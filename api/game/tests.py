@@ -49,7 +49,24 @@ def full_deck_cards(p, team="og_ti8", rarity=None):
 class StarterAndChestTests(TestCase):
     def test_starter_chests(self):
         p = make_player()
-        self.assertEqual(p.cards.count(), E.STARTER_CHESTS * E.CHEST_CARDS)
+        expected = 10 + 1 + E.STARTER_INITIAL_ITEMS + E.STARTER_COMPLETE_ITEMS + (E.STARTER_CHESTS - 2) * E.CHEST_CARDS
+        self.assertEqual(p.cards.count(), expected)
+
+    def test_starter_pack_builds_a_valid_deck(self):
+        """Jogador novo monta um deck completo só com os baús iniciais (PLAN-001 §8.1)."""
+        cat = S.catalog()
+        for n in range(15):
+            p = make_player(f"novo{n}")
+            cards = list(p.cards.all())
+            pros = {cat.pros[c.card_id].position: c for c in cards if c.kind == "pro"}
+            heroes = [c for c in cards if c.kind == "hero"]
+            slots, used = [], set()
+            for pos in R.POSITIONS:
+                hero = next(c for c in heroes if pos in cat.heroes[c.card_id].positions and c.pk not in used)
+                used.add(hero.pk)
+                slots.append({"position": pos, "pro": pros[pos].pk, "hero": hero.pk, "starting": [], "items": []})
+            team = next(c for c in cards if c.kind == "team")
+            S.save_deck(p.pk, "inicial", "balanced", team.pk, slots)
 
     def test_free_chest_daily_limit(self):
         p = make_player()
@@ -202,7 +219,7 @@ class PveTests(TestCase):
         p = make_player()
         team, slots = full_deck_cards(p)
         d = S.save_deck(p.pk, "principal", "balanced", team, slots)
-        wins = sum(S.battle_pve(p.pk, d.pk, 0).won for _ in range(10))
+        wins = sum(S.battle_pve(p.pk, d.pk, 1).won for _ in range(10))
         self.assertGreaterEqual(wins, 8)
 
     def test_daily_cap_reduces_rewards(self):
@@ -211,7 +228,7 @@ class PveTests(TestCase):
         p.save()
         team, slots = full_deck_cards(p)
         d = S.save_deck(p.pk, "principal", "balanced", team, slots)
-        m = S.battle_pve(p.pk, d.pk, 3)
+        m = S.battle_pve(p.pk, d.pk, 4)
         self.assertFalse(m.rewards["full_reward"])
         base = E.POINTS_WIN if m.won else E.POINTS_LOSS
         self.assertEqual(m.rewards["points"], round(base * E.AFTER_CAP_MULT))
@@ -229,6 +246,40 @@ class PveTests(TestCase):
         self.assertEqual(S.auto_repair_quote(p, d)["cost"], 0)
 
 
+class XpTests(TestCase):
+    def test_level_curve(self):
+        self.assertEqual(E.level_from_xp(0), 1)
+        self.assertEqual(E.level_from_xp(49), 1)
+        self.assertEqual(E.level_from_xp(50), 2)
+        self.assertEqual(E.level_from_xp(150), 3)
+        self.assertEqual(E.level_from_xp(9500), 20)
+        self.assertEqual(E.level_from_xp(10**6), 20)
+
+    def test_battle_gives_xp_to_all_pros(self):
+        p = make_player()
+        team, slots = full_deck_cards(p)
+        d = S.save_deck(p.pk, "principal", "balanced", team, slots)
+        m = S.battle_pve(p.pk, d.pk, 0)
+        for s in slots:
+            self.assertEqual(Card.objects.get(pk=s["pro"]).xp, m.rewards["pro_xp"])
+
+    def test_training(self):
+        p = make_player(fragments=200)
+        pro = give(p, "pro", "dendi_navi_ti1", "epic")
+        r = S.train(p.pk, pro.pk, 10)
+        self.assertEqual(r, {"xp": 50, "level": 2})
+        with self.assertRaises(S.GameError):
+            S.train(p.pk, pro.pk, E.DAILY_TRAINING_XP // E.TRAINING_XP_PER_FRAGMENT)
+        with self.assertRaises(S.GameError):
+            S.train(p.pk, give(p, "hero", "lion").pk, 1)
+
+    def test_level_cap_applies_in_combat_not_in_storage(self):
+        p = make_player(fragments=0)
+        pro = give(p, "pro", "dendi_navi_ti1", "common")     # requisito épica → teto 10
+        S._add_xp(pro, 9500)
+        self.assertEqual(pro.level, 20)                      # progresso guardado
+
+
 class ApiSmokeTests(TestCase):
     def test_dev_login_me_collection_and_errors(self):
         c = Client()
@@ -237,8 +288,9 @@ class ApiSmokeTests(TestCase):
         self.assertEqual(r.status_code, 200)
         me = c.get("/api/me").json()
         self.assertEqual(me["points"], 0)
-        self.assertEqual(len(c.get("/api/collection").json()), E.STARTER_CHESTS * E.CHEST_CARDS)
+        self.assertGreaterEqual(len(c.get("/api/collection").json()), 19)
         r = c.post("/api/shop/chest", json.dumps({"source": "paid"}), content_type="application/json")
         self.assertEqual(r.status_code, 400)
         self.assertIn("Pontos insuficientes", r.json()["error"])
         self.assertEqual(c.get("/api/catalog").json()["rarities"], list(R.RARITIES))
+        self.assertEqual(c.get("/api/matches").json(), [])

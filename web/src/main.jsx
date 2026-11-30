@@ -1,76 +1,117 @@
-// Front mínimo do M1.1: login de desenvolvimento, carteira e coleção. O M1.2 traz o front completo.
-import { StrictMode, useEffect, useState } from "react";
+import { StrictMode, useCallback, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
+import "./styles.css";
+import { api, indexCatalog } from "./api.js";
+import Dashboard from "./pages/Dashboard.jsx";
+import Collection from "./pages/Collection.jsx";
+import Shop from "./pages/Shop.jsx";
+import CombatShop from "./pages/CombatShop.jsx";
+import Decks from "./pages/Decks.jsx";
+import Pve from "./pages/Pve.jsx";
+import Matches from "./pages/Matches.jsx";
 
-function csrf() {
-  return document.cookie.split("; ").find((c) => c.startsWith("csrftoken="))?.split("=")[1] ?? "";
+const PAGES = [
+  ["inicio", "Início", Dashboard],
+  ["colecao", "Coleção", Collection],
+  ["loja", "Loja de colecionáveis", Shop],
+  ["combate", "Loja de combate", CombatShop],
+  ["decks", "Decks", Decks],
+  ["pve", "Jogar PvE", Pve],
+  ["partidas", "Partidas", Matches],
+];
+
+function useHash() {
+  const read = () => window.location.hash.replace(/^#\/?/, "") || "inicio";
+  const [hash, setHash] = useState(read);
+  useEffect(() => {
+    const on = () => setHash(read());
+    window.addEventListener("hashchange", on);
+    return () => window.removeEventListener("hashchange", on);
+  }, []);
+  return hash;
 }
 
-async function api(path, body) {
-  const opts = body
-    ? { method: "POST", headers: { "Content-Type": "application/json", "X-CSRFToken": csrf() }, body: JSON.stringify(body) }
-    : {};
-  const r = await fetch(`/api/${path}`, { credentials: "same-origin", ...opts });
-  const data = await r.json();
-  if (!r.ok) throw new Error(data.error || r.statusText);
-  return data;
+function Login({ onDone }) {
+  const [name, setName] = useState("");
+  const [error, setError] = useState("");
+  const submit = async (e) => {
+    e.preventDefault();
+    try {
+      await api("me").catch(() => {}); // garante o cookie CSRF
+      await api("auth/dev-login", { username: name });
+      onDone();
+    } catch (err) {
+      setError(err.message);
+    }
+  };
+  return (
+    <div style={{ display: "grid", placeItems: "center", height: "100%" }}>
+      <form className="panel" style={{ width: 340 }} onSubmit={submit}>
+        <div className="brand" style={{ margin: "0 0 8px" }}>DOTA<span>86</span></div>
+        <p className="muted small">Login de desenvolvimento. A conta Marizverso entra aqui depois.</p>
+        {error && <div className="error">{error}</div>}
+        <div className="row">
+          <input autoFocus value={name} onChange={(e) => setName(e.target.value)} placeholder="usuário" style={{ flex: 1 }} />
+          <button className="primary" disabled={!name.trim()}>Entrar</button>
+        </div>
+      </form>
+    </div>
+  );
 }
 
 function App() {
+  const page = useHash().split("?")[0];
   const [me, setMe] = useState(null);
-  const [cards, setCards] = useState([]);
-  const [name, setName] = useState("");
-  const [error, setError] = useState("");
+  const [cat, setCat] = useState(null);
+  const [state, setState] = useState("loading");
+  const [toast, setToast] = useState("");
 
-  const refresh = async () => {
+  const refresh = useCallback(async () => {
     try {
       setMe(await api("me"));
-      setCards(await api("collection"));
-      setError("");
+      if (!cat) setCat(indexCatalog(await api("catalog")));
+      setState("ready");
     } catch (e) {
-      setMe(null);
-      if (e.message !== "login necessário") setError(e.message);
+      setState(e.status === 401 ? "login" : "error");
     }
-  };
-  useEffect(() => { refresh(); }, []);
+  }, [cat]);
+  useEffect(() => { refresh(); }, [refresh]);
 
-  const act = (fn) => async () => {
-    try { await fn(); await refresh(); } catch (e) { setError(e.message); }
+  const notify = (msg) => {
+    setToast(msg);
+    setTimeout(() => setToast(""), 2600);
   };
 
-  if (!me) {
-    return (
-      <main style={{ fontFamily: "system-ui", padding: 24 }}>
-        <h1>Dota86</h1>
-        <p>Login de desenvolvimento (a conta Marizverso entra depois).</p>
-        <input value={name} onChange={(e) => setName(e.target.value)} placeholder="usuário" />
-        <button onClick={act(async () => { await api("me").catch(() => {}); await api("auth/dev-login", { username: name }); })}>
-          Entrar
-        </button>
-        {error && <p style={{ color: "crimson" }}>{error}</p>}
-      </main>
-    );
-  }
+  if (state === "loading") return <p className="muted" style={{ padding: 20 }}>Carregando…</p>;
+  if (state === "login") return <Login onDone={refresh} />;
+  if (state === "error" || !me || !cat) return <p className="bad" style={{ padding: 20 }}>A API não respondeu. Ela está rodando?</p>;
+
+  const Page = (PAGES.find(([id]) => id === page) ?? PAGES[0])[2];
+  const ctx = { me, cat, refresh, notify, go: (id) => (window.location.hash = `/${id}`) };
+  const t = me.today;
   return (
-    <main style={{ fontFamily: "system-ui", padding: 24 }}>
-      <h1>Dota86</h1>
-      <p>
-        {me.username} · {me.points} Pontos · {me.fragments} Fragmentos ·{" "}
-        baú grátis {me.today.free_chests_claimed}/{me.today.free_chests_cap}
-      </p>
-      <button onClick={act(() => api("shop/chest", { source: "free" }))}>Abrir baú grátis</button>{" "}
-      <button onClick={act(() => api("shop/chest", { source: "paid" }))}>Comprar baú ({me.prices.chest} Pontos)</button>
-      {error && <p style={{ color: "crimson" }}>{error}</p>}
-      <h2>Coleção ({cards.length})</h2>
-      <ul>
-        {cards.map((c) => (
-          <li key={c.id}>
-            {c.kind} · {c.card_id} · {c.rarity}
-            {c.kind === "item" && ` · durabilidade ${c.durability}/${c.durability_max}`}
-          </li>
+    <div className="shell">
+      <nav className="side">
+        <div className="brand">DOTA<span>86</span></div>
+        {PAGES.map(([id, label]) => (
+          <a key={id} className={`nav ${page === id ? "on" : ""}`} href={`#/${id}`}>{label}</a>
         ))}
-      </ul>
-    </main>
+        <div style={{ flex: 1 }} />
+        <button className="ghost small" onClick={async () => { await api("auth/logout", {}); setState("login"); }}>Sair ({me.username})</button>
+      </nav>
+      <header className="top">
+        <span className="pill">Pontos <b>{me.points}</b></span>
+        <span className="pill">Fragmentos <b>{me.fragments}</b></span>
+        <span className="pill small">recompensa cheia {t.full_reward_matches}/{t.full_reward_cap}</span>
+        <span className="spacer" />
+        <button onClick={() => ctx.go("loja")} disabled={t.free_chests_claimed >= t.free_chests_cap}>
+          Baú grátis {t.free_chests_claimed}/{t.free_chests_cap}
+        </button>
+        <button className="primary" onClick={() => ctx.go("pve")}>Jogar</button>
+      </header>
+      <main className="main"><Page ctx={ctx} /></main>
+      {toast && <div className="toast">{toast}</div>}
+    </div>
   );
 }
 

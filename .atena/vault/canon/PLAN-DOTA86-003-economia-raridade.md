@@ -162,3 +162,11 @@ Perguntas originais:
 - **Q7**: O que a loja de combate vende: fusão, reparo, treino de XP, entradas de PvE/torneio. Algo a tirar ou acrescentar?
 - **Q8**: Nomes das moedas ("Pontos" e "Fragmentos" são provisórios).
 - **Q9**: Fazer o simulador de economia (M0.5) antes do M1?
+
+## 8. Adendo: XP do pro (aprovado em 2026-11-30)
+
+- Cada pro do deck ganha **30 XP por vitória e 10 por derrota**, com a mesma redução após o limite diário de partidas.
+- Subir do nível n para n+1 custa **50 × n XP** (1→20: 9.500 XP; ~47 dias para um jogador ativo, alinhado aos ~45 dias da raridade).
+- O XP é **permanente**; o teto de nível por raridade só limita o nível usado no combate.
+- **Treino** na loja de combate: 1 Fragmento = 5 XP, até 500 XP por pro por dia.
+- `.atena/generated/` fica fora do git (artefatos derivados; regenerar a partir das specs).

@@ -59,3 +59,19 @@ Pendências:
 - **Conta central Marizverso**: protocolo de autenticação (OAuth/OIDC?) e endpoint, a definir pelo dono. Hoje: login de desenvolvimento só com DEBUG.
 - **Treino de XP do pro** (loja de combate): regra de XP por partida e preço ainda não definidos; o nível do pro fica em 1 por enquanto.
 - O PvE usa uma escada provisória de 4 níveis (bots com raridade máxima comum/rara/épica/lendária); o circuito de verdade é o M1.3.
+
+## Execução M1.2 + ajustes (2026-11-30)
+
+**XP do pro** (adendo aprovado ao PLAN-003): 30/10 XP por partida para cada pro do deck, curva 50×n, treino 1 Fragmento = 5 XP (até 500/dia por pro), XP permanente e teto de nível só no combate. Migração 0002.
+
+**Front (React + Vite, sem dependências extras)** em `web/src`: menu lateral + atalhos no topo (Pontos, Fragmentos, recompensa cheia do dia, baú grátis, Jogar); páginas Início (carteira, limites do dia, decks com poder efetivo e **reparo automático com orçamento**, últimas partidas), Coleção (álbum com filtros, potencial, durabilidade, nível/XP e desmontar em lote), Loja de colecionáveis (baús grátis/comprados/em lote com **abertura animada e pulável**, carta avulsa), Loja de combate (fusão por pares, reparo e queima, treino), Decks (montagem com ordem de compra, **potencial por carta**, **previsão de build** por item, "Preencher com a coleção"), Jogar PvE e Partidas (replay com barra de push, lojas e rolagens). Visual grafite e laranja; raridade por cor, moldura e brilho. Responsivo (menu vira faixa no celular). `npm run build` sem erros.
+
+**API**: lista de partidas (`GET /api/matches`), treino (`POST /api/combat/train`).
+
+**Achados do teste de ponta a ponta** (script pelo proxy do front, imitando um jogador novo):
+1. **Baús iniciais não garantiam um deck** (vieram 3 pros e 5 heróis). Corrigido conforme o PLAN-001 §8.1: o 1º baú traz 5 pros (um por posição) e 5 heróis aptos; o 2º, 1 time e 8 itens (5 iniciais baratos + 3 completos de requisito Comum); o 3º é aleatório. Teste: 15 jogadores novos montam deck válido.
+2. **Jogador novo perdia 6/6 para o PvE nível 0** (bots com build otimizada). Criado o nível **Iniciante** (bot montado como baú inicial, 1 inicial + 1 completo, sem carta de time): jogador novo vence 10/12 e 12/12. A escada passa a ter 5 níveis (Iniciante, Comum, Rara, Épica, Completo). O circuito de verdade continua sendo o M1.3.
+
+Testes: 53 do motor e 25 da API passam.
+
+**Não verificado**: a aparência no navegador (não há navegador disponível nesta sessão). O front compila e todos os fluxos foram exercidos pela API através do proxy.

@@ -1,0 +1,74 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+
+// Replay da partida a partir do log do motor: lojas, duelos por fase e a barra de push.
+// Positivo = rumo à base do adversário (você é o lado A).
+function parse(log) {
+  return log.map((line) => {
+    const shop = line.startsWith("[LOJA");
+    const phase = line.match(/^\[(EARLY|MID|LATE)\]/)?.[1];
+    const bar = Number(line.match(/barra ([+-]?\d+(?:\.\d+)?)/)?.[1] ?? NaN);
+    const win = /→ A empurra/.test(line) ? "win" : /→ B empurra/.test(line) ? "lose" : "";
+    const ownShop = shop && / A pos\d /.test(line);
+    return { line, shop, ownShop, phase, bar, win, throne: line.includes("TRONO") };
+  });
+}
+
+export default function Replay({ match }) {
+  const events = useMemo(() => parse(match.log), [match]);
+  const [step, setStep] = useState(0);
+  const [showShops, setShowShops] = useState(false);
+  const timer = useRef(null);
+
+  useEffect(() => {
+    setStep(0);
+    clearInterval(timer.current);
+    timer.current = setInterval(() => setStep((s) => {
+      if (s >= events.length) { clearInterval(timer.current); return s; }
+      return s + 1;
+    }), 140);
+    return () => clearInterval(timer.current);
+  }, [events]);
+
+  const seen = events.slice(0, step);
+  const lastBar = [...seen].reverse().find((e) => !Number.isNaN(e.bar))?.bar ?? 0;
+  const done = step >= events.length;
+  const visible = seen.filter((e) => !e.shop || (showShops && e.ownShop));
+  const pct = (v) => `${50 + v / 2}%`;
+  return (
+    <div className="grid">
+      <div className="row" style={{ justifyContent: "space-between" }}>
+        <span>vs <b>{match.opponent}</b> · seed {match.seed}</span>
+        <div className="row">
+          <label className="small"><input type="checkbox" checked={showShops} onChange={(e) => setShowShops(e.target.checked)} /> mostrar suas lojas</label>
+          {!done && <button onClick={() => { clearInterval(timer.current); setStep(events.length); }}>Pular</button>}
+        </div>
+      </div>
+      <div>
+        <div className="row small muted" style={{ justifyContent: "space-between" }}><span>sua base</span><span>base do adversário</span></div>
+        <div className="push">
+          <span className="mid" />
+          <span className="hg" style={{ left: pct(-50) }} />
+          <span className="hg" style={{ left: pct(50) }} />
+          <span className="knob" style={{ left: pct(lastBar) }} />
+        </div>
+      </div>
+      {done && (
+        <div className={`panel ${match.won ? "ok" : "bad"}`}>
+          <h2>{match.won ? "Vitória" : "Derrota"} {match.reason === "throne" ? "por trono" : "pela barra"} ({match.ended_phase})</h2>
+          <span className="muted">
+            +{match.rewards.points} Pontos · +{match.rewards.fragments} Fragmentos · +{match.rewards.pro_xp ?? 0} XP por pro
+            {!match.rewards.full_reward && " · recompensa reduzida (limite diário)"} · {match.rewards.worn_cards.length} itens desgastados
+          </span>
+        </div>
+      )}
+      <div className="events">
+        {visible.map((e, i) => (
+          <div key={i} className={`event ${e.shop ? "shop" : "duel"} ${e.win}`}>
+            {e.phase && <span className="phase-tag">{e.phase}</span>}
+            {e.line.replace(/^\[(EARLY|MID|LATE)\]\s*/, "")}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}

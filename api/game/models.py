@@ -31,6 +31,9 @@ class Card(models.Model):
     rarity = models.CharField(max_length=10, choices=RARITY_CHOICES)
     durability = models.PositiveSmallIntegerField(null=True, blank=True)
     level = models.PositiveSmallIntegerField(default=1)
+    xp = models.PositiveIntegerField(default=0)                 # XP total do pro (progresso permanente)
+    trained_today = models.PositiveIntegerField(default=0)      # XP comprado em treino no dia
+    trained_day = models.DateField(null=True, blank=True)
     created = models.DateTimeField(auto_now_add=True)
 
     class Meta:

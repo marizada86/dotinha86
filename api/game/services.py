@@ -20,8 +20,9 @@ from .models import Card, Deck, Ledger, Match, Player
 
 _rng = random.SystemRandom()
 NEXT_RARITY = dict(zip(R.RARITIES, R.RARITIES[1:]))
-PVE_TIERS = {   # escada inicial do PvE (M1.3 detalha): raridade máxima dos bots e nível dos pros
-    0: ("common", 1), 1: ("rare", 5), 2: ("epic", 10), 3: ("legendary", 20),
+PVE_TIERS = {   # escada provisória do PvE (M1.3 detalha): raridade máxima dos bots e nível dos pros
+    0: ("starter", 1),                  # Iniciante: bot montado como um baú inicial
+    1: ("common", 1), 2: ("rare", 5), 3: ("epic", 10), 4: ("legendary", 20),
 }
 
 
@@ -65,11 +66,32 @@ def _locked(player_id: int) -> Player:
 def ensure_player(user) -> Player:
     p, created = Player.objects.get_or_create(user=user)
     if created:
-        for _ in range(E.STARTER_CHESTS):
+        _starter_pack(p)
+        for _ in range(E.STARTER_CHESTS - 2):
             _draw_chest(p)
         Ledger.objects.create(player=p, action="starter_chests", points_after=0, fragments_after=0,
                               detail={"chests": E.STARTER_CHESTS})
     return p
+
+
+def _starter_pack(p: Player) -> list[Card]:
+    """Baús iniciais garantidos: dá para montar um deck completo no primeiro dia."""
+    cat = catalog()
+    out, heroes = [], set()
+    for pos in R.POSITIONS:
+        pro = _rng.choice(sorted(x.id for x in cat.pros.values() if x.position == pos))
+        hero = _rng.choice(sorted(h.id for h in cat.heroes.values() if pos in h.positions and h.id not in heroes))
+        heroes.add(hero)
+        out += [_new_card(p, "pro", pro, "common"), _new_card(p, "hero", hero, "common")]
+    out.append(_new_card(p, "team", _rng.choice(sorted(cat.teams)), "common"))
+    cheap_initial = sorted(i for i, it in cat.items.items() if it.tier == "initial" and it.cost <= R.STARTING_GOLD
+                           and sum(it.attrs.values()) > 0)
+    cheap_complete = sorted(i for i, it in cat.items.items() if it.tier == "complete" and it.required_rarity == "common")
+    for i in _rng.choices(cheap_initial, k=E.STARTER_INITIAL_ITEMS):
+        out.append(_new_card(p, "item", i, "common"))
+    for i in _rng.sample(cheap_complete, E.STARTER_COMPLETE_ITEMS):
+        out.append(_new_card(p, "item", i, "common"))
+    return out
 
 
 # --- cartas ------------------------------------------------------------------
@@ -298,9 +320,28 @@ def deck_preview(p: Player, deck: Deck) -> dict:
 
 # --- PvE ---------------------------------------------------------------------
 
+def starter_bot(rng: random.Random) -> Lineup:
+    """Deck como o de um jogador novo: pros e heróis aleatórios, poucos itens baratos, tudo Comum."""
+    cat = catalog()
+    cheap_initial = sorted(i for i, it in cat.items.items() if it.tier == "initial" and it.cost <= R.STARTING_GOLD
+                           and sum(it.attrs.values()) > 0)
+    cheap_complete = sorted(i for i, it in cat.items.items() if it.tier == "complete" and it.required_rarity == "common")
+    slots, heroes = [], set()
+    for pos in R.POSITIONS:
+        pro = rng.choice(sorted(x.id for x in cat.pros.values() if x.position == pos))
+        hero = rng.choice(sorted(h.id for h in cat.heroes.values() if pos in h.positions and h.id not in heroes))
+        heroes.add(hero)
+        st = [ItemInstance(i, "common", 3) for i in rng.sample(cheap_initial, 1)]
+        it = [ItemInstance(i, "common", 3) for i in rng.sample(cheap_complete, 1)]
+        slots.append(Slot(pos, pro, hero, it, 1, st, "common", "common"))
+    return Lineup(slots, None, rng.choice(sorted(R.TACTICS)), "bot", "common")   # sem carta de time
+
+
 def bot_lineup(tier: int, rng: random.Random) -> tuple[Lineup, str]:
     cat = catalog()
     cap, level = PVE_TIERS[tier]
+    if cap == "starter":
+        return starter_bot(rng), "Bot iniciante (nível 0)"
     team = rng.choice(sorted(cat.teams))
     lu = smart_lineup(cat, team, rng, tactic=rng.choice(sorted(R.TACTICS)))
 
@@ -347,10 +388,42 @@ def battle_pve(player_id: int, deck_id: int, tier: int) -> Match:
     frags = 0
     if won:
         frags = E.FRAGMENTS_WIN + (E.FRAGMENTS_THRONE_BONUS if res.throne_before_late else 0)
-    rewards = {"points": points, "fragments": frags, "full_reward": full, "worn_cards": worn}
+    xp = round((E.PRO_XP_WIN if won else E.PRO_XP_LOSS) * mult)
+    for pos in R.POSITIONS:
+        pro = Card.objects.select_for_update().get(pk=next(s["pro"] for s in deck.slots if int(s["position"]) == pos))
+        _add_xp(pro, xp)
+    rewards = {"points": points, "fragments": frags, "full_reward": full, "worn_cards": worn, "pro_xp": xp}
     _move(p, "match_reward", points=points, fragments=frags, seed=seed, won=won)
     return Match.objects.create(owner=p, deck=deck, mode="pve", opponent=bot_name, seed=seed, won=won,
                                 reason=res.reason, ended_phase=res.ended_phase, log=res.log, rewards=rewards)
+
+
+def _add_xp(card: Card, xp: int) -> None:
+    card.xp += xp
+    card.level = E.level_from_xp(card.xp, R.MAX_LEVEL)
+    card.save(update_fields=["xp", "level"])
+
+
+@transaction.atomic
+def train(player_id: int, card_pk: int, fragments: int) -> dict:
+    """Treino na loja de combate: Fragmentos viram XP do pro, com limite diário por pro."""
+    p = _locked(player_id)
+    c = _owned(p, [card_pk])[0]
+    if c.kind != "pro":
+        raise GameError("Só pros treinam")
+    if fragments <= 0:
+        raise GameError("Informe quantos Fragmentos gastar")
+    today = timezone.localdate()
+    if c.trained_day != today:
+        c.trained_day, c.trained_today = today, 0
+    xp = fragments * E.TRAINING_XP_PER_FRAGMENT
+    if c.trained_today + xp > E.DAILY_TRAINING_XP:
+        raise GameError(f"Limite diário de treino: {E.DAILY_TRAINING_XP - c.trained_today} XP restantes")
+    _move(p, "train", fragments=-fragments, card_id=c.card_id, xp=xp)
+    c.trained_today += xp
+    c.save(update_fields=["trained_day", "trained_today"])
+    _add_xp(c, xp)
+    return {"xp": c.xp, "level": c.level}
 
 
 def deck_power(p: Player, deck: Deck) -> float:

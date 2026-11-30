@@ -14,9 +14,11 @@ urlpatterns = [
     path("combat/dismantle", v.dismantle),
     path("combat/burn", v.burn),
     path("combat/repair", v.repair),
+    path("combat/train", v.train),
     path("decks", v.decks),
     path("decks/<int:deck_id>/preview", v.deck_preview),
     path("decks/<int:deck_id>/auto-repair", v.auto_repair),
     path("pve/battle", v.pve),
+    path("matches", v.matches),
     path("matches/<int:match_id>", v.match_detail),
 ]

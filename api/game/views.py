@@ -49,6 +49,8 @@ def card_json(c: Card) -> dict:
         d["durability_max"] = R.RARITY_DURABILITY[c.rarity]
     if c.kind == "pro":
         d["level"] = c.level
+        d["xp"] = c.xp
+        d["next_level_xp"] = sum(E.XP_PER_LEVEL_STEP * n for n in range(1, c.level + 1))
     return d
 
 
@@ -93,7 +95,9 @@ def me(request, p):
                       "singles_bought": p.singles_bought, "singles_cap": E.DAILY_SINGLE_CARDS,
                       "free_chests_claimed": p.free_chests_claimed, "free_chests_cap": E.DAILY_FREE_CHESTS[tier]},
             "prices": {"chest": E.CHEST_PRICE, "single": E.SINGLE_CARD_PRICE, "fusion": E.FUSION_COST,
-                       "dismantle": E.DISMANTLE, "repair_per_point": E.REPAIR_FRAGMENTS_PER_POINT}}
+                       "dismantle": E.DISMANTLE, "repair_per_point": E.REPAIR_FRAGMENTS_PER_POINT,
+                       "training_xp_per_fragment": E.TRAINING_XP_PER_FRAGMENT,
+                       "daily_training_xp": E.DAILY_TRAINING_XP}}
 
 
 @require_GET
@@ -159,6 +163,13 @@ def burn(request, p):
 
 @require_POST
 @api
+def train(request, p):
+    b = _body(request)
+    return S.train(p.pk, int(b["card"]), int(b["fragments"]))
+
+
+@require_POST
+@api
 def repair(request, p):
     return {"cost": S.repair(p.pk, int(_body(request)["card"]))}
 
@@ -195,6 +206,12 @@ def pve(request, p):
 def match_json(m: Match) -> dict:
     return {"id": m.pk, "opponent": m.opponent, "seed": m.seed, "won": m.won, "reason": m.reason,
             "ended_phase": m.ended_phase, "log": m.log, "rewards": m.rewards, "created": m.created.isoformat()}
+
+
+@require_GET
+@api
+def matches(request, p):
+    return [{k: v for k, v in match_json(m).items() if k != "log"} for m in p.matches.order_by("-created")[:20]]
 
 
 @require_GET

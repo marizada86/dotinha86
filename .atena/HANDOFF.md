@@ -1,0 +1,36 @@
+Atena, vamos continuar o Dota86. Leia este contexto antes de qualquer ação.
+
+## Projeto
+- **Dota86**: jogo colecionável de combate do Marizverso, irmão do CS86 (o CS86 simula, o Dota86 compara: "super trunfo" em 3 fases). Fan game com nomes reais de heróis, itens e pros; arte própria.
+- Pasta: `d:\dev\marizverso\games\dota86` (repositório git local, branch `main`, **sem remote**).
+- Metodologia **ADD** em `.atena/`: `vault/canon/` (planos aprovados), `specs/`, `evidence/`, `generated/` (fora do git). Política em `.atena/add.yaml`: **commits, merge, publicação e dependências novas exigem aprovação explícita minha**; nunca dar push nem publicar sem eu pedir.
+- Eu costumo responder "tudo aprovado de acordo com suas recomendações". Então sempre feche com recomendações claras e marque qual é a recomendada.
+
+## Leia primeiro
+1. `README.md` (estado e comandos)
+2. `.atena/vault/canon/PLAN-DOTA86-001.md` (jogo, roadmap M0–M4, decisões Q2/Q3/Q8 em §10)
+3. `.atena/vault/canon/PLAN-DOTA86-002-farm.md` (ouro, lojas inicial/fim do early/late, itens iniciais, ordem de build; r3 em §9)
+4. `.atena/vault/canon/PLAN-DOTA86-003-economia-raridade.md` (Pontos × Fragmentos, 4 raridades com potencial, XP do pro em §8)
+5. `.atena/specs/SPEC-DOTA86-004/spec.md` (M1: execução M1.1 e M1.2, achados e pendências)
+6. Evidências mais recentes: `.atena/evidence/M0-balance-r6.md` e `.atena/evidence/ECON-r1.md`
+
+## Estado (2026-11-30)
+- **Motor offline** (`engine/dota86`, Python puro): fases early/mid/late, duelos por lane, barra de push com high ground, farm de ouro por posição e herói, três lojas, ordem de build estrita, inventário de 6, raridade com potencial (−15% por degrau abaixo do requisito; teto de nível do pro), variação de ±10% por duelo com seed, um herói por time, durabilidade só dos itens comprados, queima doa a durabilidade restante, previsão de build (`forecast.py`). Regras só em `rules.py`; economia só em `economy.py`.
+- **Ferramentas**: `tools/simulate.py` (critérios A1–A8, F1–F6, E1), `tools/calibrate.py` (curvas de herói), `tools/economy_sim.py` (E2–E4). Todos os critérios passam.
+- **Site local (M1)** em Docker Compose: PostgreSQL 17 + Django (`api/`, app `game`) + React/Vite (`web/`). API: carteira, baús (iniciais garantidos, grátis, comprados), carta avulsa, fusão, desmontar, queima, reparo, reparo automático com orçamento, treino de XP, decks, PvE com 5 níveis provisórios (Iniciante → Completo), partidas e replay. Front com todas as páginas do M1.2.
+- Testes: 53 do motor (`python -B -m unittest discover -s tests`) e 25 da API (`docker compose run --rm api python manage.py test game`).
+- **A aparência do front ainda não foi verificada num navegador**; só compilação e fluxos pela API.
+
+## Pendências
+- **Conta central Marizverso**: protocolo de login (OAuth/OIDC?) ainda não definido; hoje há só login de desenvolvimento (com DEBUG).
+- Curadoria com dados reais (OpenDota): custos e atributos de itens, farm, push e curvas de heróis, pools assinatura, 3 times atuais.
+- Catálogo do beta: ~60 heróis, ~60 itens completos + 16 iniciais, ~60 pros em 12 times.
+- Achados de balanceamento: "Farmar para o late" é a tática mais fraca (~38–45%); a durabilidade é o maior ralo da economia (por isso o reparo automático).
+
+## Próximo passo recomendado
+**M1.3: circuito PvE em escada** (decks-bot com poder efetivo crescente, recompensas de progressão, limite diário). Depois o **M1.4: playtest interno**, com a meta de o jogador novo montar o deck e vencer o 1º circuito em < 15 min. Escreva a spec, implemente com testes e me traga as recomendações.
+
+## Dicas de ambiente
+- Windows; `python` é o 3.14 local; Docker Desktop rodando (`docker compose up -d`; front em http://127.0.0.1:5173, admin em :8000/admin).
+- No Bash, heredocs com aspas simples dentro às vezes quebram: grave scripts longos com a ferramenta Write no scratchpad e rode com `python -I`.
+- Antes de reescrever arquivos de dados, faça cópia no scratchpad; os JSON em `data/seed/` são a fonte de verdade.

@@ -8,3 +8,4 @@ node_modules/
 
 # artefatos derivados (regenerar a partir das specs; nunca fonte de verdade)
 .atena/generated/
+web/dist/
