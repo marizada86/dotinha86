@@ -87,3 +87,19 @@ inflação de Pontos). Se as primeiras linhas já derem 1,5×, as outras ficam d
 - **Q5**: 3 dias de VIP de cortesia ao fechar o Circuito Amador?
 - **Q6**: Ordem: VIP (economia) junto com a expansão do catálogo, numa só rodada de calibração (ECON-r4), antes do
   playtest M1.4?
+
+## 8. Implementação e calibração (2026-11-30)
+
+- `economy.py`: `DAILY_LIMITS` por nível (gratuito × VIP), `VIP_REWARD_MULT` 1,5, `VIP_FIRST_CLEAR_MULT` 1,5,
+  `VIP_TRIAL_DAYS` 3; helpers `limits(vip)` e `reward_mult(vip)`. Produto da carteira: `dota86_vip` (10 Marizetes, 30 dias).
+- API: todas as recompensas e limites pelo nível; `vip_would_get` no fim da partida do gratuito; cortesia de 3 dias
+  ao fechar o Amador (`Player.vip_trial_used`, migração 0006); `GET /api/me` com `vip` e `vip_offer`.
+- Front: "VIP e Marizetes" (quadro gratuito × VIP), selo/botão "Seja VIP: +50%" no topo, limites com "· VIP: N",
+  "com VIP esta partida rendia…" e aviso da cortesia no replay.
+- Calibração ([ECON-r4](../../evidence/ECON-r4.md), junto com o catálogo beta): baú passa de 5 para **7 cartas**
+  (diluição do catálogo de 208 cartas); VIP com 8 baús comprados, 2 grátis, 2 forjas, **5** cartas avulsas (6 deixava o
+  VIP rápido demais), 15 partidas cheias, 750 XP de treino. **E3 = 1,55 / 1,56 / 1,50** (três seeds; alvo 1,4–1,6);
+  E2 gratuito 52 dias; E4 estável.
+- **E5 falha** (ganho da Forja no dia 7: +6,6 p.p.; alvo +8): com 7 cartas por baú o gratuito já tem mais itens
+  utilizáveis sem forjar (62% → 69% com a Forja, contra 57% → 65% antes). Decisão do dono (2026-11-30): E5 passa a ser "itens utilizáveis no dia 7 com a Forja ≥ 65% e ganho ≥ +5 p.p."; baú com 7 cartas aprovado.
+- Testes: API 64 (5 do VIP), motor 64.

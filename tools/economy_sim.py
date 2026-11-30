@@ -224,7 +224,7 @@ def simulate_player(cat, rng, subscriber: bool, matches_per_day: int, days: int)
             if price is None:
                 continue
             short = len(reqs) - sum(1 for c in coll.get(key, []) if (c.dur or 0) > 0)
-            while short > 0 and st[wallet] >= price and forges < E.DAILY_FORGES:
+            while short > 0 and st[wallet] >= price and forges < lim["forges"]:
                 forges += 1
                 st[wallet] -= price
                 coll[key].append(Copy(0, R.RARITY_DURABILITY["common"], forged=True))
@@ -233,16 +233,16 @@ def simulate_player(cat, rng, subscriber: bool, matches_per_day: int, days: int)
 
     for _ in range(E.STARTER_CHESTS):
         open_chest()
-    daily = E.DAILY_CHESTS["subscriber" if subscriber else "free"]
-    free_daily = E.DAILY_FREE_CHESTS["subscriber" if subscriber else "free"]
+    lim, rmult = E.limits(subscriber), E.reward_mult(subscriber)      # VIP (PLAN-DOTA86-007)
+    daily, free_daily = lim["chests"], lim["free_chests"]
     for day in range(1, days + 1):
         assigned = assign(entries, coll)
         for m in range(matches_per_day):
             win = rng.random() < 0.5
-            mult = 1.0 if m < E.DAILY_FULL_REWARD_MATCHES else E.AFTER_CAP_MULT
+            mult = (1.0 if m < lim["full_reward_matches"] else E.AFTER_CAP_MULT) * rmult
             st["points"] += (E.POINTS_WIN if win else E.POINTS_LOSS) * mult
             if win:
-                st["frags"] += E.FRAGMENTS_WIN + (E.FRAGMENTS_THRONE_BONUS if rng.random() < THRONE_SHARE_OF_WINS else 0)
+                st["frags"] += (E.FRAGMENTS_WIN + (E.FRAGMENTS_THRONE_BONUS if rng.random() < THRONE_SHARE_OF_WINS else 0)) * mult
             for (key, _), c in assigned[0]:
                 if c is not None and c.dur and rng.random() < USE_P[key[0]]:
                     c.dur -= R.DURABILITY_PER_MATCH
@@ -257,7 +257,7 @@ def simulate_player(cat, rng, subscriber: bool, matches_per_day: int, days: int)
         singles = 0
         if len(unmet) <= SINGLES_WHEN_UNMET:
             for key, req in sorted(unmet, key=lambda e: -e[1]):
-                if singles >= E.DAILY_SINGLE_CARDS or st["points"] < E.SINGLE_CARD_PRICE:
+                if singles >= lim["singles"] or st["points"] < E.SINGLE_CARD_PRICE:
                     break
                 st["points"] -= E.SINGLE_CARD_PRICE
                 st["points_spent"] += E.SINGLE_CARD_PRICE
@@ -305,7 +305,7 @@ def run(players: int, days: int, seed: int) -> dict:
     cat = load_catalog()
     profiles = {
         "gratuito ativo (10 partidas/dia)": (False, 10),
-        "assinante ativo (10 partidas/dia)": (True, 10),
+        "VIP ativo (10 partidas/dia)": (True, 10),
         "gratuito casual (5 partidas/dia)": (False, 5),
     }
     out = {}
@@ -336,22 +336,22 @@ def run(players: int, days: int, seed: int) -> dict:
     rng = random.Random(seed)
     base7 = round(statistics.mean(simulate_player(cat, rng, False, 10, days)[4][7] for _ in range(players)), 3)
     E.FORGE_ENABLED = was
-    sub = out["assinante ativo (10 partidas/dia)"]
+    sub = out["VIP ativo (10 partidas/dia)"]
     e2 = free["median_days"]
     e3 = None if (free["median_days"] is None or sub["median_days"] is None) else \
-        round(1 - sub["median_days"] / free["median_days"], 3)
+        round(free["median_days"] / sub["median_days"], 3)
     pts = [free["snapshots"][d]["points"] for d in (30, 60, 90)]
     criteria = {
         "E2": {"metric": "mediana de dias até o 1º deck a 100% (gratuito ativo)", "value": e2, "target": "30–60",
                "pass": e2 is not None and 30 <= e2 <= 60},
-        "E3": {"metric": "assinante mais rápido que gratuito (fração)", "value": e3, "target": "<= 0.20",
-               "pass": e3 is not None and e3 <= 0.20},
+        "E3": {"metric": "VIP progride X vezes o gratuito (dias do gratuito ÷ dias do VIP; PLAN-DOTA86-007)",
+               "value": e3, "target": "1.4–1.6", "pass": e3 is not None and 1.4 <= e3 <= 1.6},
         "E4": {"metric": "Pontos parados (gratuito ativo) nos dias 30/60/90", "value": pts,
                "target": "estável", "pass": pts[2] <= max(pts[1] * 1.10, pts[1] + 50)},
         "E5": {"metric": "itens do deck-alvo utilizáveis no dia 7, gratuito ativo: sem Forja → com Forja (ganho)",
                "value": [base7, free["usable_items"][7], round(free["usable_items"][7] - base7, 3)],
-               "target": "ganho >= +0.08",
-               "pass": free["usable_items"][7] - base7 >= 0.08},
+               "target": "com Forja >= 0.65 e ganho >= +0.05 (alvo revisto em 2026-11-30)",
+               "pass": free["usable_items"][7] >= 0.65 and free["usable_items"][7] - base7 >= 0.05},
     }
     return {"date": date.today().isoformat(), "players": players, "days": days, "seed": seed,
             "economy": {k: getattr(E, k) for k in dir(E) if k.isupper()},

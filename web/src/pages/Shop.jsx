@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import Card from "../Card.jsx";
-import { KIND_LABEL, api } from "../api.js";
+import { KIND_LABEL, api, vipCap } from "../api.js";
 
 // Loja de colecionáveis (Pontos): baús e carta avulsa. Abertura animada, pulável e em lote.
 export default function Shop({ ctx }) {
@@ -67,11 +67,11 @@ export default function Shop({ ctx }) {
               Comprar {paidLeft > 1 ? paidLeft : ""} em lote
             </button>
           </div>
-          <p className="small muted">Comprados hoje: {t.chests_bought}/{t.chests_cap}</p>
+          <p className="small muted">Comprados hoje: {t.chests_bought}/{t.chests_cap}{vipCap(me, "chests")}</p>
         </div>
         <div className="panel">
           <h3>Carta avulsa</h3>
-          <p className="small muted">Cópia Comum da carta que você escolher: {me.prices.single} Pontos · hoje {t.singles_bought}/{t.singles_cap}.</p>
+          <p className="small muted">Cópia Comum da carta que você escolher: {me.prices.single} Pontos · hoje {t.singles_bought}/{t.singles_cap}{vipCap(me, "singles")}.</p>
           <div className="row">
             <select value={kind} onChange={(e) => { setKind(e.target.value); setCardId(""); }}>
               {Object.entries(KIND_LABEL).map(([k, l]) => <option key={k} value={k}>{l}</option>)}

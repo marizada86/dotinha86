@@ -59,6 +59,12 @@ export default function Replay({ match }) {
             +{match.rewards.points} Pontos · +{match.rewards.fragments} Fragmentos · +{match.rewards.pro_xp ?? 0} XP por pro
             {!match.rewards.full_reward && " · recompensa reduzida (limite diário)"} · {match.rewards.worn_cards.length} itens desgastados
           </span>
+          {match.rewards.vip_would_get && (
+            <p className="small">Com VIP esta partida rendia <b>+{match.rewards.vip_would_get.points} Pontos</b> e <b>+{match.rewards.vip_would_get.fragments} Fragmentos</b>. <a href="#/marizetes">Seja VIP</a></p>
+          )}
+          {match.rewards.vip_trial_days && (
+            <p><b>Presente: {match.rewards.vip_trial_days} dias de VIP de cortesia!</b> Recompensa +50% e limites maiores.</p>
+          )}
           {match.rewards.first_clear && (
             <p><b>1ª vitória na etapa!</b> +{match.rewards.first_clear.points} Pontos · +{match.rewards.first_clear.fragments} Fragmentos · próxima etapa liberada</p>
           )}

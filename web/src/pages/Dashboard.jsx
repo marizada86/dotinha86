@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { api } from "../api.js";
+import { api, vipCap } from "../api.js";
 
 export default function Dashboard({ ctx }) {
   const { me, go, refresh, notify } = ctx;
@@ -45,8 +45,9 @@ export default function Dashboard({ ctx }) {
         <div className="panel">
           <h3>Hoje</h3>
           <p>Partidas com recompensa cheia: <b>{t.full_reward_matches}/{t.full_reward_cap}</b></p>
-          <p>Baús grátis: <b>{t.free_chests_claimed}/{t.free_chests_cap}</b> · comprados: <b>{t.chests_bought}/{t.chests_cap}</b></p>
-          <p>Cartas avulsas: <b>{t.singles_bought}/{t.singles_cap}</b></p>
+          <p>Baús grátis: <b>{t.free_chests_claimed}/{t.free_chests_cap}</b>{vipCap(me, "free_chests")} · comprados: <b>{t.chests_bought}/{t.chests_cap}</b>{vipCap(me, "chests")}</p>
+          <p>Cartas avulsas: <b>{t.singles_bought}/{t.singles_cap}</b>{vipCap(me, "singles")} · Forja: <b>{t.forges}/{t.forges_cap}</b>{vipCap(me, "forges")}</p>
+          {!me.vip && <p className="small"><a href="#/marizetes">Com VIP: +50% de recompensa e limites maiores →</a></p>}
           <p>Circuito PvE: <b>{me.pve.cleared}/{me.pve.total}</b> etapas vencidas</p>
           <div className="row">
             <button onClick={() => go("loja")}>Abrir baús</button>

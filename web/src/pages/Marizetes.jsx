@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { api } from "../api.js";
 
-// DOTA86+ com Marizetes (PLAN-DOTA86-004): orçamento → confirmação → entrega pela fila do central.
+// VIP com Marizetes (PLAN-DOTA86-004 e 007): orçamento → confirmação → entrega pela fila do central.
 const STATE = {
   registered: "orçamento aberto", confirming: "confirmando", pending_delivery: "pago, entregando",
   delivered: "entregue", void: "cancelada", compensated: "estornada",
@@ -46,28 +46,46 @@ export default function Marizetes({ ctx }) {
           try { intent = (await api(`wallet/intents/${quote.id}`)).intent; setQuote(intent); } catch { /* tenta de novo */ }
           if (intent.state === "delivered" || tries >= 15) { clearInterval(timer.current); load(); refresh(); }
         }, 2000);
-      } else { notify("DOTA86+ ativado"); }
+      } else { notify("VIP ativado"); }
       await load(); await refresh();
     } catch (e) { fail(e); }
     setBusy(false);
   };
 
-  if (!data) return <div className="grid"><h1>DOTA86+ e Marizetes</h1>{error && <div className="error">{error}</div>}</div>;
-  const plus = data.products.dota86_plus;
+  if (!data) return <div className="grid"><h1>VIP e Marizetes</h1>{error && <div className="error">{error}</div>}</div>;
+  const plus = data.products.dota86_vip;
+  const free = { full_reward_matches: 10, chests: 5, free_chests: 1, forges: 1, singles: 4, training_xp: 500 };
+  const vip = me.vip_offer.limits;
+  const ROWS = [
+    ["Recompensa por partida (Pontos, Fragmentos, XP)", "100%", `${Math.round(me.vip_offer.reward_mult * 100)}%`],
+    ["Partidas com recompensa cheia por dia", free.full_reward_matches, vip.full_reward_matches],
+    ["Baús grátis por dia", free.free_chests, vip.free_chests],
+    ["Baús comprados por dia", free.chests, vip.chests],
+    ["Forja por dia", free.forges, vip.forges],
+    ["Cartas avulsas por dia", free.singles, vip.singles],
+    ["Treino de XP por pro, por dia", free.training_xp, vip.training_xp],
+    ["1ª vitória no circuito PvE", "100%", "150%"],
+  ];
   const central = me.account === "marizverso";
   return (
     <div className="grid">
-      <h1>DOTA86+ e Marizetes</h1>
+      <h1>VIP e Marizetes</h1>
+      <div className="panel">
+        <h3>Gratuito × VIP</h3>
+        <p className="small muted">O VIP progride cerca de 1,5× mais rápido. A partida é a mesma para todos: o VIP chega antes a cartas melhores.</p>
+        <table className="cmp"><thead><tr><th></th><th>Gratuito</th><th>VIP</th></tr></thead>
+          <tbody>{ROWS.map(([k, a, b]) => <tr key={k}><td>{k}</td><td>{a}</td><td><b>{b}</b></td></tr>)}</tbody>
+        </table>
+      </div>
       {error && <div className="error">{error}</div>}
       <div className="grid cols-2">
         <div className="panel">
           <h3>Sua assinatura</h3>
           {data.subscriber
-            ? <p><b className="ok">DOTA86+ ativo</b>{data.subscriber_until && <> até <b>{date(data.subscriber_until)}</b></>}</p>
+            ? <p><b className="ok">VIP ativo</b>{data.subscriber_until && <> até <b>{date(data.subscriber_until)}</b></>}</p>
             : <p className="muted">Você não é assinante.</p>}
           <p className="small muted">
-            DOTA86+ dá 2 baús grátis por dia em vez de 1. Marizetes nunca compram Pontos, Fragmentos, cartas,
-            raridade ou vantagem de combate.
+            Marizetes vêm de doações ao Marizverso e nunca compram Pontos, Fragmentos ou cartas avulsas: o VIP compra ritmo.
           </p>
         </div>
         <div className="panel">
@@ -89,7 +107,7 @@ export default function Marizetes({ ctx }) {
         <h3>{plus.label}</h3>
         <p>{plus.price} Marizetes · soma {plus.days} dias ao que restar da assinatura.</p>
         {!quote || quote.state !== "registered" ? (
-          <button className="primary" disabled={busy || !data.enabled || !central} onClick={() => ask("dota86_plus")}>
+          <button className="primary" disabled={busy || !data.enabled || !central} onClick={() => ask("dota86_vip")}>
             {data.subscriber ? "Estender assinatura" : "Assinar"}
           </button>
         ) : (

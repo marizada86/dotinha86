@@ -13,7 +13,8 @@ class Player(models.Model):
     points = models.PositiveIntegerField(default=0)        # Pontos (loja de colecionáveis)
     fragments = models.PositiveIntegerField(default=0)     # Fragmentos (loja de combate)
     subscriber = models.BooleanField(default=False)          # assinatura concedida pelo admin (testes)
-    subscriber_until = models.DateTimeField(null=True, blank=True)   # DOTA86+ comprado com Marizetes
+    subscriber_until = models.DateTimeField(null=True, blank=True)   # VIP comprado com Marizetes (ou cortesia)
+    vip_trial_used = models.BooleanField(default=False)               # 3 dias de VIP ao fechar o Amador (uma vez)
     # contadores diários (zerados quando muda o dia)
     day = models.DateField(null=True, blank=True)
     full_reward_matches = models.PositiveIntegerField(default=0)

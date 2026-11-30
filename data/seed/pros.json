@@ -388,5 +388,395 @@
   ],
   "edition": "historic",
   "required_rarity": "epic"
+ },
+ {
+  "id": "zhou_ig_ti2",
+  "name": "Zhou",
+  "team": "ig_ti2",
+  "position": 1,
+  "signature_pool": [
+   "lone_druid",
+   "luna",
+   "anti_mage"
+  ],
+  "edition": "historic",
+  "required_rarity": "epic"
+ },
+ {
+  "id": "ferrari_430_ig_ti2",
+  "name": "Ferrari_430",
+  "team": "ig_ti2",
+  "position": 2,
+  "signature_pool": [
+   "templar_assassin",
+   "tinker",
+   "queen_of_pain"
+  ],
+  "edition": "historic",
+  "required_rarity": "epic"
+ },
+ {
+  "id": "yyf_ig_ti2",
+  "name": "YYF",
+  "team": "ig_ti2",
+  "position": 3,
+  "signature_pool": [
+   "dark_seer",
+   "nature_s_prophet",
+   "tidehunter"
+  ],
+  "edition": "historic",
+  "required_rarity": "epic"
+ },
+ {
+  "id": "chuan_ig_ti2",
+  "name": "ChuaN",
+  "team": "ig_ti2",
+  "position": 4,
+  "signature_pool": [
+   "shadow_shaman",
+   "crystal_maiden",
+   "lina"
+  ],
+  "edition": "historic",
+  "required_rarity": "epic"
+ },
+ {
+  "id": "faith_ig_ti2",
+  "name": "Faith",
+  "team": "ig_ti2",
+  "position": 5,
+  "signature_pool": [
+   "enchantress",
+   "rubick",
+   "chen"
+  ],
+  "edition": "historic",
+  "required_rarity": "epic"
+ },
+ {
+  "id": "loda_alliance_ti3",
+  "name": "Loda",
+  "team": "alliance_ti3",
+  "position": 1,
+  "signature_pool": [
+   "gyrocopter",
+   "spectre",
+   "juggernaut"
+  ],
+  "edition": "historic",
+  "required_rarity": "epic"
+ },
+ {
+  "id": "s4_alliance_ti3",
+  "name": "s4",
+  "team": "alliance_ti3",
+  "position": 2,
+  "signature_pool": [
+   "puck",
+   "timbersaw",
+   "templar_assassin"
+  ],
+  "edition": "historic",
+  "required_rarity": "epic"
+ },
+ {
+  "id": "admiralbulldog_alliance_ti3",
+  "name": "AdmiralBulldog",
+  "team": "alliance_ti3",
+  "position": 3,
+  "signature_pool": [
+   "nature_s_prophet",
+   "lone_druid",
+   "doom"
+  ],
+  "edition": "historic",
+  "required_rarity": "epic"
+ },
+ {
+  "id": "akke_alliance_ti3",
+  "name": "Akke",
+  "team": "alliance_ti3",
+  "position": 4,
+  "signature_pool": [
+   "chen",
+   "crystal_maiden",
+   "enchantress"
+  ],
+  "edition": "historic",
+  "required_rarity": "epic"
+ },
+ {
+  "id": "egm_alliance_ti3",
+  "name": "EGM",
+  "team": "alliance_ti3",
+  "position": 5,
+  "signature_pool": [
+   "io",
+   "rubick",
+   "lina"
+  ],
+  "edition": "historic",
+  "required_rarity": "epic"
+ },
+ {
+  "id": "fear_eg_ti5",
+  "name": "Fear",
+  "team": "eg_ti5",
+  "position": 1,
+  "signature_pool": [
+   "gyrocopter",
+   "anti_mage",
+   "ember_spirit"
+  ],
+  "edition": "historic",
+  "required_rarity": "epic"
+ },
+ {
+  "id": "sumail_eg_ti5",
+  "name": "SumaiL",
+  "team": "eg_ti5",
+  "position": 2,
+  "signature_pool": [
+   "storm_spirit",
+   "lina",
+   "queen_of_pain"
+  ],
+  "edition": "historic",
+  "required_rarity": "epic"
+ },
+ {
+  "id": "universe_eg_ti5",
+  "name": "UNiVeRsE",
+  "team": "eg_ti5",
+  "position": 3,
+  "signature_pool": [
+   "clockwerk",
+   "sand_king",
+   "dark_seer"
+  ],
+  "edition": "historic",
+  "required_rarity": "epic"
+ },
+ {
+  "id": "aui_2000_eg_ti5",
+  "name": "Aui_2000",
+  "team": "eg_ti5",
+  "position": 4,
+  "signature_pool": [
+   "bounty_hunter",
+   "lina",
+   "winter_wyvern"
+  ],
+  "edition": "historic",
+  "required_rarity": "epic"
+ },
+ {
+  "id": "ppd_eg_ti5",
+  "name": "ppd",
+  "team": "eg_ti5",
+  "position": 5,
+  "signature_pool": [
+   "dazzle",
+   "crystal_maiden",
+   "winter_wyvern"
+  ],
+  "edition": "historic",
+  "required_rarity": "epic"
+ },
+ {
+  "id": "yatoro_spirit_2026",
+  "name": "Yatoro",
+  "team": "spirit_2026",
+  "position": 1,
+  "signature_pool": [
+   "kez",
+   "shadow_fiend",
+   "terrorblade"
+  ],
+  "edition": "current",
+  "required_rarity": "rare"
+ },
+ {
+  "id": "larl_spirit_2026",
+  "name": "Larl",
+  "team": "spirit_2026",
+  "position": 2,
+  "signature_pool": [
+   "sand_king",
+   "storm_spirit",
+   "pangolier"
+  ],
+  "edition": "current",
+  "required_rarity": "rare"
+ },
+ {
+  "id": "batyuk_spirit_2026",
+  "name": "Batyuk",
+  "team": "spirit_2026",
+  "position": 3,
+  "signature_pool": [
+   "tidehunter",
+   "largo",
+   "doom"
+  ],
+  "edition": "current",
+  "required_rarity": "rare"
+ },
+ {
+  "id": "rue_spirit_2026",
+  "name": "rue",
+  "team": "spirit_2026",
+  "position": 4,
+  "signature_pool": [
+   "hoodwink",
+   "witch_doctor",
+   "tusk"
+  ],
+  "edition": "current",
+  "required_rarity": "rare"
+ },
+ {
+  "id": "not_me_spirit_2026",
+  "name": "not_me",
+  "team": "spirit_2026",
+  "position": 5,
+  "signature_pool": [
+   "hoodwink",
+   "dark_willow",
+   "rubick"
+  ],
+  "edition": "current",
+  "required_rarity": "rare"
+ },
+ {
+  "id": "watson_yandex_2026",
+  "name": "watson",
+  "team": "yandex_2026",
+  "position": 1,
+  "signature_pool": [
+   "kez",
+   "templar_assassin",
+   "shadow_fiend"
+  ],
+  "edition": "current",
+  "required_rarity": "rare"
+ },
+ {
+  "id": "chira_junior_yandex_2026",
+  "name": "CHIRA_JUNIOR",
+  "team": "yandex_2026",
+  "position": 2,
+  "signature_pool": [
+   "invoker",
+   "ember_spirit",
+   "puck"
+  ],
+  "edition": "current",
+  "required_rarity": "rare"
+ },
+ {
+  "id": "dm_yandex_2026",
+  "name": "DM",
+  "team": "yandex_2026",
+  "position": 3,
+  "signature_pool": [
+   "centaur_warrunner",
+   "doom",
+   "dark_seer"
+  ],
+  "edition": "current",
+  "required_rarity": "rare"
+ },
+ {
+  "id": "saksa_yandex_2026",
+  "name": "Saksa",
+  "team": "yandex_2026",
+  "position": 4,
+  "signature_pool": [
+   "windranger",
+   "hoodwink",
+   "shadow_shaman"
+  ],
+  "edition": "current",
+  "required_rarity": "rare"
+ },
+ {
+  "id": "maladych_yandex_2026",
+  "name": "Maladych",
+  "team": "yandex_2026",
+  "position": 5,
+  "signature_pool": [
+   "jakiro",
+   "winter_wyvern",
+   "warlock"
+  ],
+  "edition": "current",
+  "required_rarity": "rare"
+ },
+ {
+  "id": "skiter_aurora_2026",
+  "name": "skiter",
+  "team": "aurora_2026",
+  "position": 1,
+  "signature_pool": [
+   "lone_druid",
+   "kez",
+   "shadow_fiend"
+  ],
+  "edition": "current",
+  "required_rarity": "rare"
+ },
+ {
+  "id": "mikoto_aurora_2026",
+  "name": "Mikoto",
+  "team": "aurora_2026",
+  "position": 2,
+  "signature_pool": [
+   "puck",
+   "ember_spirit",
+   "storm_spirit"
+  ],
+  "edition": "current",
+  "required_rarity": "rare"
+ },
+ {
+  "id": "ws_aurora_2026",
+  "name": "Ws`",
+  "team": "aurora_2026",
+  "position": 3,
+  "signature_pool": [
+   "timbersaw",
+   "mars",
+   "largo"
+  ],
+  "edition": "current",
+  "required_rarity": "rare"
+ },
+ {
+  "id": "mira_aurora_2026",
+  "name": "Mira",
+  "team": "aurora_2026",
+  "position": 4,
+  "signature_pool": [
+   "hoodwink",
+   "lion",
+   "dark_willow"
+  ],
+  "edition": "current",
+  "required_rarity": "rare"
+ },
+ {
+  "id": "kaori_aurora_2026",
+  "name": "kaori",
+  "team": "aurora_2026",
+  "position": 5,
+  "signature_pool": [
+   "jakiro",
+   "warlock",
+   "winter_wyvern"
+  ],
+  "edition": "current",
+  "required_rarity": "rare"
  }
 ]

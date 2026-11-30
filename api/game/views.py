@@ -129,21 +129,23 @@ def federation_callback(request):
 @api
 def me(request, p):
     S._roll_day(p)
-    tier = "subscriber" if p.is_subscriber else "free"
+    lim, vip_lim = E.limits(p.is_subscriber), E.DAILY_LIMITS["vip"]
     federated = hasattr(request.user, "federated")
     return {"username": request.user.email if federated else request.user.username,
             "account": "marizverso" if federated else "dev", "points": p.points, "fragments": p.fragments,
-            "subscriber": p.is_subscriber,
-            "subscriber_until": p.subscriber_until.isoformat() if p.subscriber_until else None, "pve": {"cleared": p.pve_cleared, "total": S.pve.STAGE_COUNT},
-            "today": {"full_reward_matches": p.full_reward_matches, "full_reward_cap": E.DAILY_FULL_REWARD_MATCHES,
-                      "chests_bought": p.chests_bought, "chests_cap": E.DAILY_CHESTS[tier],
-                      "singles_bought": p.singles_bought, "singles_cap": E.DAILY_SINGLE_CARDS,
-                      "free_chests_claimed": p.free_chests_claimed, "free_chests_cap": E.DAILY_FREE_CHESTS[tier],
-                      "forges": p.forges_today, "forges_cap": E.DAILY_FORGES},
+            "subscriber": p.is_subscriber, "vip": p.is_subscriber,
+            "subscriber_until": p.subscriber_until.isoformat() if p.subscriber_until else None,
+            "pve": {"cleared": p.pve_cleared, "total": S.pve.STAGE_COUNT},
+            "vip_offer": {"reward_mult": E.VIP_REWARD_MULT, "limits": vip_lim, "price": E.MARIZETE_PRODUCTS["dota86_vip"]["price"]},
+            "today": {"full_reward_matches": p.full_reward_matches, "full_reward_cap": lim["full_reward_matches"],
+                      "chests_bought": p.chests_bought, "chests_cap": lim["chests"],
+                      "singles_bought": p.singles_bought, "singles_cap": lim["singles"],
+                      "free_chests_claimed": p.free_chests_claimed, "free_chests_cap": lim["free_chests"],
+                      "forges": p.forges_today, "forges_cap": lim["forges"]},
             "prices": {"chest": E.CHEST_PRICE, "single": E.SINGLE_CARD_PRICE, "fusion": E.FUSION_COST,
                        "dismantle": E.DISMANTLE, "repair_per_point": E.REPAIR_FRAGMENTS_PER_POINT,
                        "training_xp_per_fragment": E.TRAINING_XP_PER_FRAGMENT,
-                       "daily_training_xp": E.DAILY_TRAINING_XP}}
+                       "daily_training_xp": lim["training_xp"]}}
 
 
 @require_GET

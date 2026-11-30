@@ -4,6 +4,8 @@ from __future__ import annotations
 import random
 from functools import lru_cache
 
+from datetime import timedelta
+
 from django.db import transaction
 from django.utils import timezone
 
@@ -124,14 +126,13 @@ def _owned(p: Player, ids, *, free: bool = False) -> list[Card]:
 def open_chest(player_id: int, source: str) -> list[Card]:
     p = _locked(player_id)
     if source == "free":
-        limit = E.DAILY_FREE_CHESTS["subscriber" if p.is_subscriber else "free"]
+        limit = E.limits(p.is_subscriber)["free_chests"]
         if p.free_chests_claimed >= limit:
             raise GameError("Baú grátis de hoje já aberto")
         p.free_chests_claimed += 1
         _move(p, "chest_free")
     elif source == "paid":
-        tier = "subscriber" if p.is_subscriber else "free"
-        if p.chests_bought >= E.DAILY_CHESTS[tier]:
+        if p.chests_bought >= E.limits(p.is_subscriber)["chests"]:
             raise GameError("Limite diário de baús atingido")
         p.chests_bought += 1
         _move(p, "chest_paid", points=-E.CHEST_PRICE)
@@ -147,7 +148,7 @@ def buy_single(player_id: int, kind: str, card_id: str) -> Card:
     valid = {"pro": cat.pros, "hero": cat.heroes, "team": cat.teams, "item": cat.items}.get(kind, {})
     if card_id not in valid:
         raise GameError("Carta inexistente")
-    if p.singles_bought >= E.DAILY_SINGLE_CARDS:
+    if p.singles_bought >= E.limits(p.is_subscriber)["singles"]:
         raise GameError("Limite diário de cartas avulsas atingido")
     p.singles_bought += 1
     _move(p, "single_card", points=-E.SINGLE_CARD_PRICE, kind=kind, card_id=card_id)
@@ -260,7 +261,8 @@ def forge_state(p: Player) -> dict:
     for i in sorted(catalog().items):
         price = forge_price(i)
         items.append({"item_id": i, "discovered": i in found, "forgeable": price is not None, "price": price})
-    return {"today": p.forges_today, "cap": E.DAILY_FORGES, "currency": E.FORGE_CURRENCY, "items": items}
+    return {"today": p.forges_today, "cap": E.limits(p.is_subscriber)["forges"], "currency": E.FORGE_CURRENCY,
+            "vip_cap": E.DAILY_LIMITS["vip"]["forges"], "items": items}
 
 
 @transaction.atomic
@@ -273,7 +275,7 @@ def forge(player_id: int, item_id: str) -> Card:
         raise GameError("Este item não é forjável (requisito Épico ou Lendário: só baú e fusão)")
     if not p.discoveries.filter(item_id=item_id).exists():
         raise GameError("Descubra o item primeiro (baú, carta avulsa ou recompensa)")
-    if p.forges_today >= E.DAILY_FORGES:
+    if p.forges_today >= E.limits(p.is_subscriber)["forges"]:
         raise GameError("Limite diário da Forja atingido")
     p.forges_today += 1
     if price:
@@ -413,9 +415,10 @@ def battle_pve(player_id: int, deck_id: int, stage: int) -> Match:
                     c.save(update_fields=["durability"])
                     worn.append(c.pk)
 
-    full = p.full_reward_matches < E.DAILY_FULL_REWARD_MATCHES
+    vip = p.is_subscriber
+    full = p.full_reward_matches < E.limits(vip)["full_reward_matches"]
     p.full_reward_matches += 1
-    mult = 1.0 if full else E.AFTER_CAP_MULT
+    mult = (1.0 if full else E.AFTER_CAP_MULT) * E.reward_mult(vip)     # VIP: +50% (PLAN-DOTA86-007)
     points = round((E.POINTS_WIN if won else E.POINTS_LOSS) * mult)
     frags = 0
     if won:   # Fragmentos de desempenho seguem o mesmo limite diário dos Pontos
@@ -424,13 +427,17 @@ def battle_pve(player_id: int, deck_id: int, stage: int) -> Match:
     for pos in R.POSITIONS:
         pro = Card.objects.select_for_update().get(pk=next(s["pro"] for s in deck.slots if int(s["position"]) == pos))
         _add_xp(pro, xp)
-    rewards = {"points": points, "fragments": frags, "full_reward": full, "worn_cards": worn, "pro_xp": xp}
+    rewards = {"points": points, "fragments": frags, "full_reward": full, "worn_cards": worn, "pro_xp": xp, "vip": vip}
+    if not vip:     # o que o VIP teria ganhado nesta partida (mostrado no fim da partida)
+        rewards["vip_would_get"] = {"points": round(points * E.VIP_REWARD_MULT),
+                                    "fragments": round(frags * E.VIP_REWARD_MULT)}
     _move(p, "match_reward", points=points, fragments=frags, seed=seed, won=won, stage=stage)
 
     # progressão: 1ª vitória na etapa (uma vez por conta, fora do limite diário) e fecho do circuito
     if won and stage == p.pve_cleared + 1:
         p.pve_cleared = stage
-        fp, ff = E.PVE_FIRST_CLEAR[circuit.id]
+        fm = E.VIP_FIRST_CLEAR_MULT if vip else 1.0
+        fp, ff = (round(x * fm) for x in E.PVE_FIRST_CLEAR[circuit.id])
         _move(p, "pve_first_clear", points=fp, fragments=ff, stage=stage)
         rewards["first_clear"] = {"points": fp, "fragments": ff}
         if pve.is_circuit_final(stage):
@@ -439,6 +446,14 @@ def battle_pve(player_id: int, deck_id: int, stage: int) -> Match:
             _move(p, "pve_circuit_clear", fragments=cf, circuit=circuit.id, chests=chests)
             rewards["circuit_clear"] = {"circuit": circuit.name, "chests": chests, "fragments": cf,
                                         "cards": [c.pk for c in cards]}
+            if circuit.id == pve.CIRCUITS[0].id and not p.vip_trial_used:   # cortesia ao fechar o Amador
+                start = max(timezone.now(), p.subscriber_until or timezone.now())
+                p.subscriber_until = start + timedelta(days=E.VIP_TRIAL_DAYS)
+                p.vip_trial_used = True
+                p.save(update_fields=["subscriber_until", "vip_trial_used"])
+                Ledger.objects.create(player=p, action="vip_trial", points_after=p.points,
+                                      fragments_after=p.fragments, detail={"days": E.VIP_TRIAL_DAYS})
+                rewards["vip_trial_days"] = E.VIP_TRIAL_DAYS
     name = f"{bot.name} · {catalog().teams[bot.team_id].name}" if bot.team_id else bot.name
     return Match.objects.create(owner=p, deck=deck, mode="pve", stage=stage, opponent=name[:80], seed=seed,
                                 won=won, reason=res.reason, ended_phase=res.ended_phase, log=res.log,
@@ -464,8 +479,9 @@ def train(player_id: int, card_pk: int, fragments: int) -> dict:
     if c.trained_day != today:
         c.trained_day, c.trained_today = today, 0
     xp = fragments * E.TRAINING_XP_PER_FRAGMENT
-    if c.trained_today + xp > E.DAILY_TRAINING_XP:
-        raise GameError(f"Limite diário de treino: {E.DAILY_TRAINING_XP - c.trained_today} XP restantes")
+    cap = E.limits(p.is_subscriber)["training_xp"]
+    if c.trained_today + xp > cap:
+        raise GameError(f"Limite diário de treino: {cap - c.trained_today} XP restantes")
     _move(p, "train", fragments=-fragments, card_id=c.card_id, xp=xp)
     c.trained_today += xp
     c.save(update_fields=["trained_day", "trained_today"])

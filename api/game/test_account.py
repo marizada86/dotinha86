@@ -172,12 +172,12 @@ class WalletTests(TestCase):
             x.stop()
 
     def buy(self):
-        intent = W.prepare(self.req, self.p, "dota86_plus")["intent"]
+        intent = W.prepare(self.req, self.p, "dota86_vip")["intent"]
         return W.confirm(self.req, self.p, intent["id"], str(uuid.uuid4()))
 
     def test_prepare_registers_and_reuses_intent(self):
-        a = W.prepare(self.req, self.p, "dota86_plus")["intent"]
-        b = W.prepare(self.req, self.p, "dota86_plus")["intent"]
+        a = W.prepare(self.req, self.p, "dota86_vip")["intent"]
+        b = W.prepare(self.req, self.p, "dota86_vip")["intent"]
         self.assertEqual(a["id"], b["id"])
         self.assertEqual((a["price"], a["currency"], a["state"]), (10, "Marizetes", "registered"))
         sent = self.central.intents[a["id"]]
@@ -210,7 +210,7 @@ class WalletTests(TestCase):
 
     def test_insufficient_balance_returns_to_registered(self):
         self.central.balance = 5
-        intent = W.prepare(self.req, self.p, "dota86_plus")["intent"]
+        intent = W.prepare(self.req, self.p, "dota86_vip")["intent"]
         with self.assertRaises(W.WalletError):
             W.confirm(self.req, self.p, intent["id"], str(uuid.uuid4()))
         self.assertEqual(WalletIntent.objects.get(pk=intent["id"]).state, "registered")
@@ -218,10 +218,10 @@ class WalletTests(TestCase):
         self.assertFalse(self.p.is_subscriber)
 
     def test_projection_is_idempotent_and_refuses_tampering(self):
-        intent = W.prepare(self.req, self.p, "dota86_plus")["intent"]
+        intent = W.prepare(self.req, self.p, "dota86_vip")["intent"]
         row = WalletIntent.objects.get(pk=intent["id"])
         event = {"eventId": str(uuid.uuid4()), "purchaseId": str(uuid.uuid4()), "intentId": intent["id"],
-                 "subject": "conta-1", "product": "dota86_plus", "quantity": 1, "fingerprint": row.fingerprint,
+                 "subject": "conta-1", "product": "dota86_vip", "quantity": 1, "fingerprint": row.fingerprint,
                  "action": "apply"}
         for key, value in [("subject", "outra"), ("quantity", 2), ("quantity", True), ("fingerprint", "0" * 64),
                            ("product", "outro"), ("action", "dar")]:
@@ -239,10 +239,10 @@ class WalletTests(TestCase):
         self.assertEqual(WalletDelivery.objects.count(), 1)
 
     def test_void_never_grants(self):
-        intent = W.prepare(self.req, self.p, "dota86_plus")["intent"]
+        intent = W.prepare(self.req, self.p, "dota86_vip")["intent"]
         row = WalletIntent.objects.get(pk=intent["id"])
         event = {"eventId": str(uuid.uuid4()), "purchaseId": str(uuid.uuid4()), "intentId": intent["id"],
-                 "subject": "conta-1", "product": "dota86_plus", "quantity": 1, "fingerprint": row.fingerprint,
+                 "subject": "conta-1", "product": "dota86_vip", "quantity": 1, "fingerprint": row.fingerprint,
                  "action": "void"}
         self.assertEqual(W.project(event), "void")
         self.p.refresh_from_db()
@@ -259,7 +259,7 @@ class WalletTests(TestCase):
         c.force_login(self.p.user)
         data = c.get("/api/wallet").json()
         self.assertEqual(data["snapshot"]["balance"], 100)
-        r = c.post("/api/wallet/intents", '{"product": "dota86_plus"}', content_type="application/json")
+        r = c.post("/api/wallet/intents", '{"product": "dota86_vip"}', content_type="application/json")
         intent = r.json()["intent"]
         r = c.post(f"/api/wallet/intents/{intent['id']}", f'{{"key": "{uuid.uuid4()}"}}', content_type="application/json")
         self.assertEqual(r.json()["intent"]["state"], "delivered")

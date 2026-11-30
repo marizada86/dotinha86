@@ -40,5 +40,47 @@
   "edition": "TI13 2024",
   "signature_tactic": "balanced",
   "required_rarity": "epic"
+ },
+ {
+  "id": "ig_ti2",
+  "name": "Invictus Gaming",
+  "edition": "TI2 2012",
+  "signature_tactic": "balanced",
+  "required_rarity": "epic"
+ },
+ {
+  "id": "alliance_ti3",
+  "name": "Alliance",
+  "edition": "TI3 2013",
+  "signature_tactic": "early_push",
+  "required_rarity": "epic"
+ },
+ {
+  "id": "eg_ti5",
+  "name": "Evil Geniuses",
+  "edition": "TI5 2015",
+  "signature_tactic": "gank_mid",
+  "required_rarity": "epic"
+ },
+ {
+  "id": "spirit_2026",
+  "name": "Team Spirit",
+  "edition": "Atual 2026",
+  "signature_tactic": "farm_late",
+  "required_rarity": "rare"
+ },
+ {
+  "id": "yandex_2026",
+  "name": "Team Yandex",
+  "edition": "Atual 2026",
+  "signature_tactic": "balanced",
+  "required_rarity": "rare"
+ },
+ {
+  "id": "aurora_2026",
+  "name": "Aurora Gaming",
+  "edition": "Atual 2026",
+  "signature_tactic": "gank_mid",
+  "required_rarity": "rare"
  }
 ]

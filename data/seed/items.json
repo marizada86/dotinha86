@@ -989,5 +989,188 @@
   },
   "push": 0,
   "required_rarity": "common"
+ },
+ {
+  "id": "echo_sabre",
+  "name": "Echo Sabre",
+  "category": "str",
+  "cost": 2700,
+  "attrs": {
+   "str": 6,
+   "agi": 0,
+   "int": 2
+  },
+  "push": 0,
+  "tier": "complete",
+  "required_rarity": "common"
+ },
+ {
+  "id": "spirit_vessel",
+  "name": "Spirit Vessel",
+  "category": "universal",
+  "cost": 2725,
+  "attrs": {
+   "str": 3,
+   "agi": 3,
+   "int": 3
+  },
+  "push": 1,
+  "tier": "complete",
+  "required_rarity": "common"
+ },
+ {
+  "id": "lotus_orb",
+  "name": "Lotus Orb",
+  "category": "universal",
+  "cost": 3850,
+  "attrs": {
+   "str": 4,
+   "agi": 4,
+   "int": 4
+  },
+  "push": 0,
+  "tier": "complete",
+  "required_rarity": "rare"
+ },
+ {
+  "id": "nullifier",
+  "name": "Nullifier",
+  "category": "agi",
+  "cost": 4350,
+  "attrs": {
+   "str": 1,
+   "agi": 10,
+   "int": 0
+  },
+  "push": 0,
+  "tier": "complete",
+  "required_rarity": "rare"
+ },
+ {
+  "id": "hurricane_pike",
+  "name": "Hurricane Pike",
+  "category": "agi",
+  "cost": 4550,
+  "attrs": {
+   "str": 2,
+   "agi": 11,
+   "int": 2
+  },
+  "push": 0,
+  "tier": "complete",
+  "required_rarity": "epic"
+ },
+ {
+  "id": "sange_and_yasha",
+  "name": "Sange and Yasha",
+  "category": "str",
+  "cost": 4000,
+  "attrs": {
+   "str": 6,
+   "agi": 6,
+   "int": 0
+  },
+  "push": 0,
+  "tier": "complete",
+  "required_rarity": "rare"
+ },
+ {
+  "id": "kaya_and_sange",
+  "name": "Kaya and Sange",
+  "category": "int",
+  "cost": 4000,
+  "attrs": {
+   "str": 6,
+   "agi": 0,
+   "int": 6
+  },
+  "push": 0,
+  "tier": "complete",
+  "required_rarity": "rare"
+ },
+ {
+  "id": "ethereal_blade",
+  "name": "Ethereal Blade",
+  "category": "agi",
+  "cost": 5200,
+  "attrs": {
+   "str": 0,
+   "agi": 7,
+   "int": 7
+  },
+  "push": 0,
+  "tier": "complete",
+  "required_rarity": "epic"
+ },
+ {
+  "id": "silver_edge",
+  "name": "Silver Edge",
+  "category": "agi",
+  "cost": 5700,
+  "attrs": {
+   "str": 6,
+   "agi": 9,
+   "int": 0
+  },
+  "push": 0,
+  "tier": "complete",
+  "required_rarity": "legendary",
+  "passive": {
+   "type": "phase_flat",
+   "phase": "mid",
+   "value": 2
+  }
+ },
+ {
+  "id": "bloodthorn",
+  "name": "Bloodthorn",
+  "category": "int",
+  "cost": 6250,
+  "attrs": {
+   "str": 0,
+   "agi": 2,
+   "int": 15
+  },
+  "push": 0,
+  "tier": "complete",
+  "required_rarity": "legendary"
+ },
+ {
+  "id": "overwhelming_blink",
+  "name": "Overwhelming Blink",
+  "category": "str",
+  "cost": 6800,
+  "attrs": {
+   "str": 16,
+   "agi": 0,
+   "int": 0
+  },
+  "push": 0,
+  "tier": "complete",
+  "required_rarity": "legendary",
+  "passive": {
+   "type": "phase_flat",
+   "phase": "early",
+   "value": 2
+  }
+ },
+ {
+  "id": "arcane_blink",
+  "name": "Arcane Blink",
+  "category": "int",
+  "cost": 6800,
+  "attrs": {
+   "str": 0,
+   "agi": 0,
+   "int": 16
+  },
+  "push": 0,
+  "tier": "complete",
+  "required_rarity": "legendary",
+  "passive": {
+   "type": "phase_flat",
+   "phase": "early",
+   "value": 2
+  }
  }
 ]

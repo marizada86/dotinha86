@@ -6,16 +6,38 @@ Valores calibrados pelo simulador de economia (ECON-r1, 2026-11-30).
 """
 
 # --- Pontos (loja de colecionáveis) --------------------------------------
+# --- VIP (PLAN-DOTA86-007, aprovado em 2026-11-30) ------------------------
+# O VIP (10 Marizetes por mês) é a única forma de pay-to-win: progride ~1,5× o gratuito. Só progressão:
+# a fórmula de combate é a mesma para todos. Valores calibrados no simulador de economia (ECON-r4).
+DAILY_LIMITS = {
+    "free": {"full_reward_matches": 10, "chests": 5, "free_chests": 1, "forges": 1, "singles": 4, "training_xp": 500},
+    "vip": {"full_reward_matches": 15, "chests": 8, "free_chests": 2, "forges": 2, "singles": 5, "training_xp": 750},
+}
+VIP_REWARD_MULT = 1.5               # Pontos, Fragmentos e XP do pro por partida
+VIP_FIRST_CLEAR_MULT = 1.5          # 1ª vitória nas etapas do circuito PvE
+VIP_TRIAL_DAYS = 3                  # cortesia ao fechar o Circuito Amador (uma vez por conta)
+
+
+def tier(vip: bool) -> str:
+    return "vip" if vip else "free"
+
+
+def limits(vip: bool) -> dict:
+    return DAILY_LIMITS[tier(vip)]
+
+
+def reward_mult(vip: bool) -> float:
+    return VIP_REWARD_MULT if vip else 1.0
+
+
 POINTS_WIN = 30
 POINTS_LOSS = 10                    # derrota rende ~1/3
-DAILY_FULL_REWARD_MATCHES = 10      # depois disso, recompensa reduzida
+DAILY_FULL_REWARD_MATCHES = DAILY_LIMITS["free"]["full_reward_matches"]   # depois disso, recompensa reduzida
 AFTER_CAP_MULT = 0.25
 
 CHEST_PRICE = 60                    # Pontos
-CHEST_CARDS = 5
-DAILY_CHESTS = {"free": 5, "subscriber": 5}        # limite de baús comprados por dia
-# "Mais aberturas diárias" do assinante (PLAN-001 §6) = baús grátis por dia, sem Pontos.
-DAILY_FREE_CHESTS = {"free": 1, "subscriber": 2}
+CHEST_CARDS = 7                     # 5 → 7 com o catálogo beta de 208 cartas (diluição; ECON-r4)
+
 STARTER_CHESTS = 3                  # baús iniciais gratuitos
 # Garantia dos baús iniciais (PLAN-001 §8.1): o 1º traz 5 pros (um por posição) e 5 heróis aptos
 # (um por posição, sem repetir); o 2º traz 1 time e 8 itens (5 iniciais baratos + 3 completos de
@@ -25,7 +47,6 @@ STARTER_COMPLETE_ITEMS = 3
 
 # Carta avulsa (PLAN-003 §4.1): cópia Comum de uma carta escolhida, na loja de colecionáveis.
 SINGLE_CARD_PRICE = 40              # Pontos
-DAILY_SINGLE_CARDS = 4
 
 CARD_TYPE_WEIGHTS = {               # o que sai em cada carta do baú
     "item_complete": 0.35,
@@ -47,7 +68,6 @@ PRO_XP_WIN = 30                     # por pro do deck, por partida (mesma reduç
 PRO_XP_LOSS = 10
 XP_PER_LEVEL_STEP = 50              # subir do nível n para n+1 custa 50 × n XP (1→20: 9.500 XP)
 TRAINING_XP_PER_FRAGMENT = 5        # treino na loja de combate
-DAILY_TRAINING_XP = 500             # por pro, por dia
 
 
 def level_from_xp(xp: int, max_level: int = 20) -> int:
@@ -71,7 +91,6 @@ REPAIR_FRAGMENTS_PER_POINT = 5      # reparo por Fragmentos (a queima continua s
 FORGE_ENABLED = True
 FORGE_CURRENCY = "fragments"         # moeda quando o preço é > 0 ("fragments" ou "points")
 FORGE_PRICE = {"initial": 0, "common": 0, "rare": 0, "epic": None, "legendary": None}
-DAILY_FORGES = 1                    # decisão do dono em 2026-11-30 (simulado com 2: ECON-r2)
 
 # --- Circuito PvE (SPEC-DOTA86-005, M1.3) ---------------------------------
 # 1ª vitória em cada etapa (uma vez por conta; não conta no limite diário). Por circuito 1–4.
@@ -92,5 +111,13 @@ def draw_chest_slots(rng) -> list[tuple[str, str]]:
 # Marizetes nunca compram Pontos, Fragmentos, cartas, raridade ou vantagem de combate (PLAN-003 §4.4).
 # O preço que vale é o do central (carteira); este é o preço esperado, mostrado antes do orçamento.
 MARIZETE_PRODUCTS = {
-    "dota86_plus": {"label": "DOTA86+ (30 dias)", "price": 10, "days": 30},
+    "dota86_vip": {"label": "VIP (30 dias)", "price": 10, "days": 30},
 }
+
+
+# Nomes antigos = valores do gratuito (ferramentas e testes que não distinguem o nível)
+DAILY_SINGLE_CARDS = DAILY_LIMITS["free"]["singles"]
+DAILY_TRAINING_XP = DAILY_LIMITS["free"]["training_xp"]
+DAILY_FORGES = DAILY_LIMITS["free"]["forges"]
+DAILY_CHESTS = {t: v["chests"] for t, v in DAILY_LIMITS.items()}
+DAILY_FREE_CHESTS = {t: v["free_chests"] for t, v in DAILY_LIMITS.items()}

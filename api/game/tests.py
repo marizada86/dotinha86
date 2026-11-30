@@ -427,6 +427,78 @@ class ForgeTests(TestCase):
         self.assertEqual(c.get("/api/me").json()["today"]["forges"], 1)
 
 
+class VipTests(TestCase):
+    """PLAN-DOTA86-007: VIP progride ~1,5× (só progressão; a partida é a mesma)."""
+
+    def _deck(self, p):
+        team, slots = full_deck_cards(p)
+        return S.save_deck(p.pk, "principal", "balanced", team, slots)
+
+    def test_vip_rewards_are_150_percent(self):
+        free, vip = make_player("gratis", pve_cleared=1), make_player("vip", subscriber=True, pve_cleared=1)
+        for p in (free, vip):
+            p.refresh_from_db()
+            m = S.battle_pve(p.pk, self._deck(p).pk, 1)
+            base = E.POINTS_WIN if m.won else E.POINTS_LOSS
+            expected = round(base * (E.VIP_REWARD_MULT if p.is_subscriber else 1.0))
+            self.assertEqual(m.rewards["points"], expected)
+            self.assertEqual(m.rewards["vip"], p.is_subscriber)
+            self.assertEqual("vip_would_get" in m.rewards, not p.is_subscriber)
+
+    def test_vip_limits(self):
+        vip = make_player("vip", subscriber=True)
+        for _ in range(E.DAILY_LIMITS["vip"]["free_chests"]):
+            S.open_chest(vip.pk, "free")
+        with self.assertRaises(S.GameError):
+            S.open_chest(vip.pk, "free")
+        vip.refresh_from_db()
+        item = next(i for i in sorted(vip.discoveries.values_list("item_id", flat=True)) if S.forge_price(i) is not None)
+        for _ in range(E.DAILY_LIMITS["vip"]["forges"]):
+            S.forge(vip.pk, item)
+        with self.assertRaises(S.GameError):
+            S.forge(vip.pk, item)
+        self.assertGreater(E.DAILY_LIMITS["vip"]["full_reward_matches"], E.DAILY_LIMITS["free"]["full_reward_matches"])
+
+    def test_vip_full_reward_cap_is_higher(self):
+        vip = make_player("vip", subscriber=True, full_reward_matches=E.DAILY_LIMITS["free"]["full_reward_matches"],
+                          pve_cleared=1)
+        vip.day = S.timezone.localdate()
+        vip.save()
+        m = S.battle_pve(vip.pk, self._deck(vip).pk, 1)
+        self.assertTrue(m.rewards["full_reward"])          # o gratuito já estaria no limite
+
+    def test_trial_once_after_amateur_circuit(self):
+        p = make_player(pve_cleared=4)
+        d = self._deck(p)
+        last = len(pve.CIRCUITS[0].stages)
+        for _ in range(30):
+            m = S.battle_pve(p.pk, d.pk, last)
+            if m.won:
+                break
+        self.assertEqual(m.rewards.get("vip_trial_days"), E.VIP_TRIAL_DAYS)
+        p.refresh_from_db()
+        self.assertTrue(p.is_subscriber and p.vip_trial_used)
+        until = p.subscriber_until
+        p.pve_cleared = 4                                     # mesmo repetindo o fecho, a cortesia não volta
+        p.save()
+        for _ in range(30):
+            m = S.battle_pve(p.pk, d.pk, last)
+            if m.won:
+                break
+        self.assertNotIn("vip_trial_days", m.rewards)
+        p.refresh_from_db()
+        self.assertEqual(p.subscriber_until, until)
+
+    def test_me_shows_vip_offer(self):
+        p = make_player()
+        c = Client()
+        c.force_login(p.user)
+        me = c.get("/api/me").json()
+        self.assertFalse(me["vip"])
+        self.assertEqual(me["vip_offer"]["reward_mult"], E.VIP_REWARD_MULT)
+        self.assertEqual(me["vip_offer"]["price"], 10)
+
+
 class XpTests(TestCase):
     def test_level_curve(self):
         self.assertEqual(E.level_from_xp(0), 1)

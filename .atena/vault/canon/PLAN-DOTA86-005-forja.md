@@ -53,7 +53,7 @@ sorte; só na loja, o colecionador perde metade do álbum.
 
 - Com 1 forja por dia (ECON-r3): E2 45–46 dias, E5 +8 a +9,5 p.p., E3 0,174 / 0,178 / 0,217 em três seeds (sem Forja
   0,165–0,187). E3 oscila em torno do teto entre seeds: observar no playtest.
-- Métrica nova E5: ganho de itens utilizáveis no dia 7 contra o jogo sem Forja ≥ +8 p.p. (r2: +10,4 p.p.).
+- Métrica nova E5: ganho de itens utilizáveis no dia 7 contra o jogo sem Forja ≥ +8 p.p. (r2: +10,4 p.p.). **Revista em 2026-11-30** (catálogo beta e baú de 7 cartas): com a Forja ≥ 65% e ganho ≥ +5 p.p.
 - Achado do simulador corrigido: a montagem do deck-alvo preferia uma cópia quebrada de raridade certa a uma cópia
   Comum utilizável; a métrica de itens utilizáveis conta cópias com durabilidade.
 

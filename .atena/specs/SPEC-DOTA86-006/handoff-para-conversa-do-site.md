@@ -35,12 +35,12 @@ num módulo `dota86-*`, sem mexer no código da Ruth. Generalizar quando houver 
 | Rota | `/api/internal/dota86-wallet/v1` com os mesmos caminhos da Ruth: `GET /snapshot`, `POST /purchases`, `GET /purchases/<id>` (token delegado); `POST /intents`, `POST /projections/lease`, `POST /projections/<eventId>/ack`, `POST /purchases/<id>/void`, `POST /purchases/<id>/void-ack` (credencial de serviço) |
 | Credencial de serviço | cabeçalho `Dota86-Projector <segredo de 43 caracteres>`, serviço `dota86-projector` |
 | Escopo exigido | leitura `wallet:read`; compra `dota86:purchase` |
-| Produto | `dota86_plus`: **10 Marizetes**, entrega 30 dias de assinatura DOTA86+ (o Dota86 soma ao período restante) |
+| Produto | `dota86_vip`: **10 Marizetes**, entrega 30 dias de assinatura DOTA86+ (o Dota86 soma ao período restante) |
 | Intenção | `{intentId, subject, product, quantity, fingerprint, expiresAt}`; `quantity` = 1; validade até 15 min; resposta `{intentId, price, currency, expiresAt}` |
 | Impressão digital | sha256 do JSON compacto `[intentId, subject, product, quantity]` |
 | Ack / void-ack | corpo `{purchaseId, quantity, fingerprint}` |
 | Evento da fila | `{eventId, purchaseId, intentId, subject, product, quantity, fingerprint, action: apply|void}` |
-| Ledger premium | origem nova `dota86_plus` (migração no `CHECK` de `platform_premium_ledger.source`, hoje em `drizzle/0009_platform_wallet.sql`) |
+| Ledger premium | origem nova `dota86_vip` (migração no `CHECK` de `platform_premium_ledger.source`, hoje em `drizzle/0009_platform_wallet.sql`) |
 | Idempotência e concorrência | iguais às da Ruth (`store.once`, sem transação durante HTTP, `void` só antes de `delivered`) |
 
 Diferença em relação à Ruth: o produto **pode ser comprado várias vezes** (cada compra soma 30 dias). Não há

@@ -19,7 +19,7 @@ const PAGES = [
   ["decks", "Decks", Decks],
   ["pve", "Jogar PvE", Pve],
   ["partidas", "Partidas", Matches],
-  ["marizetes", "DOTA86+ e Marizetes", Marizetes],
+  ["marizetes", "VIP e Marizetes", Marizetes],
 ];
 
 function useHash() {
@@ -132,8 +132,9 @@ function App() {
       <header className="top">
         <span className="pill">Pontos <b>{me.points}</b></span>
         <span className="pill">Fragmentos <b>{me.fragments}</b></span>
-        <span className="pill small">recompensa cheia {t.full_reward_matches}/{t.full_reward_cap}</span>
-        {me.subscriber && <span className="pill small"><b>DOTA86+</b></span>}
+        <span className="pill small">recompensa cheia {t.full_reward_matches}/{t.full_reward_cap}{me.vip ? "" : ` · VIP: ${me.vip_offer.limits.full_reward_matches}`}</span>
+        {me.vip ? <span className="pill small"><b>VIP</b></span>
+          : <button className="small" onClick={() => ctx.go("marizetes")}>Seja VIP: +50%</button>}
         <span className="spacer" />
         <button onClick={() => ctx.go("loja")} disabled={t.free_chests_claimed >= t.free_chests_cap}>
           Baú grátis {t.free_chests_claimed}/{t.free_chests_cap}

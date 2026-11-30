@@ -156,3 +156,13 @@ Ficaram de fora com 2 aparições: Naga Siren, Sven.
 
 ### 9.4 Itens
 Sem mudança na §4 (os dados de custo e atributos do patch estão no arquivo de proposta em `.atena/generated/`).
+
+## 10. Aplicado (2026-11-30)
+
+`tools/catalog_beta.py --apply`: 60 heróis, 60 itens completos + 16 iniciais, 60 pros, 12 times; atributos de
+Clockwerk, Dark Seer, Mirana e Nature's Prophet corrigidos para o patch. Perfil dos heróis novos pela forma da curva no
+OpenDota (exceções de desenho: Lone Druid e Chen como push), valores pelo molde do perfil. Rodada única de calibração:
+[M0-balance-r7](../../evidence/M0-balance-r7.md) (A1–A8, F1–F6, E1 passam sem recalibrar curvas),
+[ECON-r4](../../evidence/ECON-r4.md) (baú com 7 cartas), [PVE-r4](../../evidence/PVE-r4.md) (P1–P4 passam; muro
+Amador → Regional com mediana de 1 dia). Posições dos pros novos para o dono confirmar:
+[tabela](../drafts/CATALOGO-posicoes-para-confirmar.md).
