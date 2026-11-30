@@ -17,6 +17,7 @@ class Player(models.Model):
     chests_bought = models.PositiveIntegerField(default=0)
     singles_bought = models.PositiveIntegerField(default=0)
     free_chests_claimed = models.PositiveIntegerField(default=0)
+    forges_today = models.PositiveIntegerField(default=0)       # Forja (PLAN-DOTA86-005)
     pve_cleared = models.PositiveSmallIntegerField(default=0)   # etapas do circuito PvE já vencidas (1..n)
     created = models.DateTimeField(auto_now_add=True)
 
@@ -35,10 +36,21 @@ class Card(models.Model):
     xp = models.PositiveIntegerField(default=0)                 # XP total do pro (progresso permanente)
     trained_today = models.PositiveIntegerField(default=0)      # XP comprado em treino no dia
     trained_day = models.DateField(null=True, blank=True)
+    forged = models.BooleanField(default=False)                 # cópia da Forja: não funde nem desmonta
     created = models.DateTimeField(auto_now_add=True)
 
     class Meta:
         indexes = [models.Index(fields=["owner", "kind", "card_id"])]
+
+
+class ItemDiscovery(models.Model):
+    """Item descoberto (1º exemplar recebido): libera a Forja e marca o álbum (PLAN-DOTA86-005)."""
+    player = models.ForeignKey(Player, on_delete=models.CASCADE, related_name="discoveries")
+    item_id = models.CharField(max_length=64)
+    created = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["player", "item_id"], name="unique_item_discovery")]
 
     def __str__(self):
         return f"{self.kind}:{self.card_id} ({self.rarity})"

@@ -2,7 +2,50 @@ import { useEffect, useMemo, useState } from "react";
 import Card from "../Card.jsx";
 import { RARITIES, RARITY_LABEL, api, cardInfo } from "../api.js";
 
-// Loja de combate (Fragmentos): fusão, reparo/queima e treino de pros.
+// Forja (PLAN-DOTA86-005): cópia Comum de item descoberto; grátis, com limite diário; não funde nem desmonta.
+function Forge({ ctx, cards, onDone, setError }) {
+  const { cat, notify } = ctx;
+  const [state, setState] = useState(null);
+  const [filter, setFilter] = useState("");
+  const load = () => api("combat/forge").then(setState).catch((e) => setError(e.message));
+  useEffect(() => { load(); }, [cards.length]);
+  if (!state) return null;
+  const owned = (id) => cards.filter((c) => c.kind === "item" && c.card_id === id && c.durability > 0).length;
+  const found = state.items.filter((x) => x.discovered);
+  const list = found.filter((x) => x.forgeable)
+    .filter((x) => !filter || cat.item[x.item_id]?.name.toLowerCase().includes(filter.toLowerCase()))
+    .sort((a, b) => cat.item[a.item_id].name.localeCompare(cat.item[b.item_id].name));
+  const left = state.cap - state.today;
+  const forge = async (id) => {
+    setError("");
+    try { await api("combat/forge", { item_id: id }); notify(`Forjado: ${cat.item[id].name}`); await load(); onDone(); }
+    catch (e) { setError(e.message); }
+  };
+  return (
+    <div className="panel">
+      <div className="row" style={{ justifyContent: "space-between" }}>
+        <h3 style={{ margin: 0 }}>Forja</h3>
+        <span className="pill">Hoje <b>{left}</b>/{state.cap}</span>
+      </div>
+      <p className="small muted">
+        Fabrica uma cópia Comum de um item que você já descobriu ({found.length}/{state.items.length} no álbum). Grátis, {state.cap} por dia.
+        Cópias forjadas não se fundem nem se desmontam, mas podem ser queimadas. Itens de requisito Épico ou Lendário só vêm de baú e fusão.
+      </p>
+      <input placeholder="filtrar item…" value={filter} onChange={(e) => setFilter(e.target.value)} />
+      <div className="forge-list">
+        {list.map((x) => (
+          <div className="li" key={x.item_id}>
+            <span className="grow">{cat.item[x.item_id].name} <span className="tag">{cat.item[x.item_id].tier === "initial" ? "inicial" : "completo"}</span></span>
+            <span className="small muted">tem {owned(x.item_id)}</span>
+            <button disabled={left <= 0} onClick={() => forge(x.item_id)}>Forjar</button>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// Loja de combate (Fragmentos): Forja, fusão, reparo/queima e treino de pros.
 export default function CombatShop({ ctx }) {
   const { me, cat, refresh, notify } = ctx;
   const [cards, setCards] = useState([]);
@@ -20,7 +63,7 @@ export default function CombatShop({ ctx }) {
   const pairs = useMemo(() => {
     const g = {};
     for (const c of cards) {
-      if (c.in_deck || c.rarity === "legendary") continue;
+      if (c.in_deck || c.forged || c.rarity === "legendary") continue;
       (g[`${c.kind}:${c.card_id}:${c.rarity}`] ??= []).push(c);
     }
     return Object.values(g).filter((l) => l.length >= 2);
@@ -35,6 +78,8 @@ export default function CombatShop({ ctx }) {
       <h1>Loja de combate</h1>
       <p className="muted">Você tem <b>{me.fragments}</b> Fragmentos. Eles vêm de desmontar cartas (na Coleção) e de vitórias.</p>
       {error && <div className="error">{error}</div>}
+
+      <Forge ctx={ctx} cards={cards} onDone={() => { load(); refresh(); }} setError={setError} />
 
       <div className="panel">
         <h3>Fusão: 2 cartas iguais sobem um degrau de raridade</h3>

@@ -31,6 +31,7 @@ export default function Card({ cat, card, selected, onClick, count, children }) 
         </>
       )}
       {card.in_deck && <span className="tag">no deck</span>}
+      {card.forged && <span className="tag">forjada</span>}
       {children}
     </div>
   );

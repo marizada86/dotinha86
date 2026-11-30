@@ -16,7 +16,7 @@ from dota86.match import play_match
 from dota86.model import ItemInstance, Lineup, Slot
 from dota86.power import effective_power
 
-from .models import Card, Deck, Ledger, Match, Player
+from .models import Card, Deck, ItemDiscovery, Ledger, Match, Player
 
 _rng = random.SystemRandom()
 NEXT_RARITY = dict(zip(R.RARITIES, R.RARITIES[1:]))
@@ -37,7 +37,7 @@ def _roll_day(p: Player) -> None:
     today = timezone.localdate()
     if p.day != today:
         p.day = today
-        p.full_reward_matches = p.chests_bought = p.singles_bought = p.free_chests_claimed = 0
+        p.full_reward_matches = p.chests_bought = p.singles_bought = p.free_chests_claimed = p.forges_today = 0
 
 
 def _move(p: Player, action: str, points: int = 0, fragments: int = 0, **detail) -> None:
@@ -78,9 +78,11 @@ def _starter_pack(p: Player) -> list[Card]:
 
 # --- cartas ------------------------------------------------------------------
 
-def _new_card(p: Player, kind: str, card_id: str, rarity: str) -> Card:
+def _new_card(p: Player, kind: str, card_id: str, rarity: str, forged: bool = False) -> Card:
     dur = R.RARITY_DURABILITY[rarity] if kind == "item" else None
-    return Card.objects.create(owner=p, kind=kind, card_id=card_id, rarity=rarity, durability=dur)
+    if kind == "item" and not forged:
+        ItemDiscovery.objects.get_or_create(player=p, item_id=card_id)
+    return Card.objects.create(owner=p, kind=kind, card_id=card_id, rarity=rarity, durability=dur, forged=forged)
 
 
 def _pool(kind_key: str) -> list[str]:
@@ -158,6 +160,8 @@ def fuse(player_id: int, a: int, b: int) -> Card:
     ca, cb = _owned(p, [a, b], free=True)
     if (ca.kind, ca.card_id, ca.rarity) != (cb.kind, cb.card_id, cb.rarity):
         raise GameError("A fusão exige duas cartas iguais da mesma raridade")
+    if ca.forged or cb.forged:
+        raise GameError("Cópias da Forja não se fundem")
     nxt = NEXT_RARITY.get(ca.rarity)
     if nxt is None:
         raise GameError("Carta já é Lendária")
@@ -171,6 +175,8 @@ def fuse(player_id: int, a: int, b: int) -> Card:
 def dismantle(player_id: int, ids: list[int]) -> int:
     p = _locked(player_id)
     cards = _owned(p, ids, free=True)
+    if any(c.forged for c in cards):
+        raise GameError("Cópias da Forja não se desmontam (podem ser queimadas)")
     gain = sum(E.DISMANTLE[c.rarity] for c in cards)
     _move(p, "dismantle", fragments=gain, cards=[f"{c.card_id}:{c.rarity}" for c in cards])
     for c in cards:
@@ -235,6 +241,48 @@ def auto_repair(player_id: int, deck_id: int, expected_cost: int) -> int:
             c.durability = R.RARITY_DURABILITY[c.rarity]
             c.save()
     return q["cost"]
+
+
+# --- Forja (PLAN-DOTA86-005) ---------------------------------------------------
+
+def forge_price(item_id: str) -> int | None:
+    """Preço da Forja para o item, ou None se ele não é forjável."""
+    if not E.FORGE_ENABLED:
+        return None
+    item = catalog().items[item_id]
+    return E.FORGE_PRICE["initial" if item.tier == "initial" else item.required_rarity]
+
+
+def forge_state(p: Player) -> dict:
+    _roll_day(p)
+    found = set(p.discoveries.values_list("item_id", flat=True))
+    items = []
+    for i in sorted(catalog().items):
+        price = forge_price(i)
+        items.append({"item_id": i, "discovered": i in found, "forgeable": price is not None, "price": price})
+    return {"today": p.forges_today, "cap": E.DAILY_FORGES, "currency": E.FORGE_CURRENCY, "items": items}
+
+
+@transaction.atomic
+def forge(player_id: int, item_id: str) -> Card:
+    p = _locked(player_id)
+    if item_id not in catalog().items:
+        raise GameError("Item inexistente")
+    price = forge_price(item_id)
+    if price is None:
+        raise GameError("Este item não é forjável (requisito Épico ou Lendário: só baú e fusão)")
+    if not p.discoveries.filter(item_id=item_id).exists():
+        raise GameError("Descubra o item primeiro (baú, carta avulsa ou recompensa)")
+    if p.forges_today >= E.DAILY_FORGES:
+        raise GameError("Limite diário da Forja atingido")
+    p.forges_today += 1
+    if price:
+        _move(p, "forge", **{"points" if E.FORGE_CURRENCY == "points" else "fragments": -price}, item=item_id)
+    else:
+        p.save()
+        Ledger.objects.create(player=p, action="forge", points_after=p.points, fragments_after=p.fragments,
+                              detail={"item": item_id})
+    return _new_card(p, "item", item_id, "common", forged=True)
 
 
 # --- deck --------------------------------------------------------------------

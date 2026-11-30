@@ -356,6 +356,76 @@ class CircuitTests(TestCase):
         self.assertEqual(len(r.json()["slots"]), 5)
 
 
+class ForgeTests(TestCase):
+    """PLAN-DOTA86-005: descobrir no baú, forjar a cópia."""
+
+    def _cheap_item(self):
+        cat = S.catalog()
+        return next(i for i in sorted(cat.items) if S.forge_price(i) is not None)
+
+    def _expensive_item(self):
+        cat = S.catalog()
+        return next(i for i in sorted(cat.items) if S.forge_price(i) is None)
+
+    def test_starter_items_are_discovered(self):
+        p = make_player()
+        owned = set(p.cards.filter(kind="item").values_list("card_id", flat=True))
+        self.assertEqual(set(p.discoveries.values_list("item_id", flat=True)), owned)
+
+    def test_forge_needs_discovery_and_respects_daily_cap(self):
+        p = make_player()
+        found = set(p.discoveries.values_list("item_id", flat=True))
+        unknown = next(i for i in sorted(S.catalog().items) if i not in found and S.forge_price(i) is not None)
+        with self.assertRaises(S.GameError):
+            S.forge(p.pk, unknown)
+        item = next(i for i in sorted(found) if S.forge_price(i) is not None)
+        cards = [S.forge(p.pk, item) for _ in range(E.DAILY_FORGES)]
+        for c in cards:
+            self.assertTrue(c.forged)
+            self.assertEqual((c.rarity, c.durability), ("common", R.RARITY_DURABILITY["common"]))
+        with self.assertRaises(S.GameError):
+            S.forge(p.pk, item)
+        self.assertEqual(Ledger.objects.filter(player=p, action="forge").count(), E.DAILY_FORGES)
+
+    def test_epic_and_legendary_items_not_forgeable(self):
+        p = make_player()
+        item = self._expensive_item()
+        give(p, "item", item, "legendary")                  # descoberto, mas fora da Forja
+        with self.assertRaises(S.GameError):
+            S.forge(p.pk, item)
+
+    def test_forged_copies_cannot_fuse_or_dismantle_but_can_burn(self):
+        p = make_player(fragments=500)
+        item = self._cheap_item()
+        give(p, "item", item)
+        a, b = S.forge(p.pk, item), S.forge(p.pk, item)
+        with self.assertRaises(S.GameError):
+            S.fuse(p.pk, a.pk, b.pk)
+        with self.assertRaises(S.GameError):
+            S.dismantle(p.pk, [a.pk])
+        target = give(p, "item", item, durability=1)
+        self.assertEqual(S.burn(p.pk, target.pk, a.pk), 2)
+
+    def test_forged_copy_does_not_count_as_discovery(self):
+        p = make_player()
+        item = self._cheap_item()
+        p.discoveries.all().delete()
+        S._new_card(p, "item", item, "common", forged=True)
+        self.assertFalse(p.discoveries.filter(item_id=item).exists())
+
+    def test_forge_api(self):
+        p = make_player()
+        c = Client()
+        c.force_login(p.user)
+        state = c.get("/api/combat/forge").json()
+        self.assertEqual(state["cap"], E.DAILY_FORGES)
+        item = next(x["item_id"] for x in state["items"] if x["discovered"] and x["forgeable"])
+        r = c.post("/api/combat/forge", json.dumps({"item_id": item}), content_type="application/json")
+        self.assertEqual(r.status_code, 200)
+        self.assertTrue(r.json()["forged"])
+        self.assertEqual(c.get("/api/me").json()["today"]["forges"], 1)
+
+
 class XpTests(TestCase):
     def test_level_curve(self):
         self.assertEqual(E.level_from_xp(0), 1)

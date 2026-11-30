@@ -62,6 +62,17 @@ def level_from_xp(xp: int, max_level: int = 20) -> int:
 
 REPAIR_FRAGMENTS_PER_POINT = 5      # reparo por Fragmentos (a queima continua sendo a via barata)
 
+# --- Forja (PLAN-DOTA86-005, opção C aprovada em 2026-11-30; valores do ECON-r2) ----------
+# Item descoberto (já recebido em baú ou carta avulsa) pode ser forjado: cópia Comum, que não funde
+# nem desmonta, mas pode ser queimada. Calibrada no ECON-r2: paga em Fragmentos ou Pontos, a Forja
+# disputa a moeda da fusão (ou dos baús), atrasa o gratuito mais que o assinante e quebra E2/E3. Grátis e
+# com limite diário, ela só economiza reparo. Itens de requisito Épico/Lendário ficam fora (None): em
+# Comum rendem 55–70% e são o motor da fusão.
+FORGE_ENABLED = True
+FORGE_CURRENCY = "fragments"         # moeda quando o preço é > 0 ("fragments" ou "points")
+FORGE_PRICE = {"initial": 0, "common": 0, "rare": 0, "epic": None, "legendary": None}
+DAILY_FORGES = 1                    # decisão do dono em 2026-11-30 (simulado com 2: ECON-r2)
+
 # --- Circuito PvE (SPEC-DOTA86-005, M1.3) ---------------------------------
 # 1ª vitória em cada etapa (uma vez por conta; não conta no limite diário). Por circuito 1–4.
 PVE_FIRST_CLEAR = {1: (20, 5), 2: (30, 10), 3: (40, 15), 4: (60, 20)}     # (Pontos, Fragmentos)

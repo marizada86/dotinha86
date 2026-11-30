@@ -21,7 +21,7 @@ export default function Collection({ ctx }) {
     cardInfo(cat, c).name.toLowerCase().includes(q.toLowerCase())), [cards, kind, rarity, q, cat]);
 
   const toggle = (c) => {
-    if (c.in_deck) return;
+    if (c.in_deck || c.forged) return;   // cópias da Forja não se desmontam
     const s = new Set(sel);
     s.has(c.id) ? s.delete(c.id) : s.add(c.id);
     setSel(s);

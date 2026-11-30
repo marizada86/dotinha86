@@ -34,11 +34,12 @@ SINGLES_WHEN_UNMET = 25                                 # política: compra avul
 
 
 class Copy:
-    __slots__ = ("r", "dur")
+    __slots__ = ("r", "dur", "forged")
 
-    def __init__(self, r: int, dur: int | None):
+    def __init__(self, r: int, dur: int | None, forged: bool = False):
         self.r = r          # índice em RARITIES
         self.dur = dur      # durabilidade (None para pro/herói/time)
+        self.forged = forged  # cópia da Forja: Comum, não funde nem desmonta, pode ser queimada
 
 
 def card_pool(cat):
@@ -103,6 +104,16 @@ def assign(entries, coll):
     return out, ok, used
 
 
+def forge_price(cat, key) -> int | None:
+    """Preço da Forja (PLAN-DOTA86-005) ou None se a Forja estiver desligada."""
+    if not E.FORGE_ENABLED:
+        return None
+    kind, cid = key
+    if kind == "item_initial":
+        return E.FORGE_PRICE["initial"]
+    return E.FORGE_PRICE[cat.items[cid].required_rarity]
+
+
 def simulate_player(cat, rng, subscriber: bool, matches_per_day: int, days: int):
     pool = card_pool(cat)
     entries = target_entries(cat, rng)
@@ -113,7 +124,10 @@ def simulate_player(cat, rng, subscriber: bool, matches_per_day: int, days: int)
     st = {"points": 0.0, "frags": 0.0, "broken": 0, "chests": 0, "fusions": 0,
           "repair_burn": 0, "repair_frag": 0, "dismantled": 0, "points_spent": 0.0, "singles": 0}
     snapshots = {}
+    usable = {}
     done_day = None
+    discovered = set()
+    st["forged"] = 0
 
     def open_chest():
         types = list(E.CARD_TYPE_WEIGHTS)
@@ -122,6 +136,7 @@ def simulate_player(cat, rng, subscriber: bool, matches_per_day: int, days: int)
             cid = rng.choice(pool[kind])
             r = RAR.index(rng.choices(list(E.RARITY_ODDS), list(E.RARITY_ODDS.values()))[0])
             coll[(kind, cid)].append(new_copy(kind, r))
+            discovered.add((kind, cid))
         st["chests"] += 1
 
     def fuse():
@@ -134,7 +149,7 @@ def simulate_player(cat, rng, subscriber: bool, matches_per_day: int, days: int)
                 unmet = len(reqs) - sum(1 for q in sorted(reqs, reverse=True)
                                         if any(c.r >= q for c in coll.get(key, [])))
                 need_r = max(reqs)
-                spare = [c for c in coll.get(key, []) if c.r < need_r and c not in satisfied]
+                spare = [c for c in coll.get(key, []) if c.r < need_r and c not in satisfied and not c.forged]
                 if not spare and unmet <= 0:
                     continue
                 for r in range(need_r):
@@ -184,6 +199,9 @@ def simulate_player(cat, rng, subscriber: bool, matches_per_day: int, days: int)
                 if id(c) in used:
                     keep.append(c)
                     continue
+                if c.forged:
+                    keep.append(c)              # cópia da Forja: não desmonta (vira reserva de queima)
+                    continue
                 if reqs and c.r < max(reqs):
                     keep.append(c)              # material de fusão
                     continue
@@ -194,6 +212,24 @@ def simulate_player(cat, rng, subscriber: bool, matches_per_day: int, days: int)
                 st["frags"] += E.DISMANTLE[RAR[c.r]]
                 st["dismantled"] += 1
             coll[key] = keep
+
+    def forge_day(wallet):
+        """Forja: para cada item do deck-alvo já descoberto, completa as cópias utilizáveis que faltam."""
+        forges = 0
+        items_needed = [(k, v) for k, v in keys_needed.items() if k[0].startswith("item")]
+        for key, reqs in sorted(items_needed, key=lambda kv: forge_price(cat, kv[0]) or 0):
+            if key not in discovered:
+                continue
+            price = forge_price(cat, key)
+            if price is None:
+                continue
+            short = len(reqs) - sum(1 for c in coll.get(key, []) if (c.dur or 0) > 0)
+            while short > 0 and st[wallet] >= price and forges < E.DAILY_FORGES:
+                forges += 1
+                st[wallet] -= price
+                coll[key].append(Copy(0, R.RARITY_DURABILITY["common"], forged=True))
+                st["forged"] += 1
+                short -= 1
 
     for _ in range(E.STARTER_CHESTS):
         open_chest()
@@ -226,8 +262,11 @@ def simulate_player(cat, rng, subscriber: bool, matches_per_day: int, days: int)
                 st["points"] -= E.SINGLE_CARD_PRICE
                 st["points_spent"] += E.SINGLE_CARD_PRICE
                 coll[key].append(new_copy(key[0], 0))
+                discovered.add(key)
                 st["singles"] += 1
                 singles += 1
+        if E.FORGE_CURRENCY == "points":
+            forge_day("points")            # Forja em Pontos: disputa com os baús, não com a fusão
         opened = 0
         while opened < daily and st["points"] >= E.CHEST_PRICE:
             st["points"] -= E.CHEST_PRICE
@@ -237,14 +276,29 @@ def simulate_player(cat, rng, subscriber: bool, matches_per_day: int, days: int)
         fuse()
         assigned = assign(entries, coll)
         repair(assigned)
-        dismantle(assigned)
+        dismantle(assign(entries, coll))     # desmonta as sobras antes de forjar (Fragmentos do dia)
+        if E.FORGE_CURRENCY == "fragments":
+            forge_day("frags")
         _, ok, _ = assign(entries, coll)
         if done_day is None and ok == len(entries):
             done_day = day
+        if day in (3, 7, 14):
+            # utilizável = há uma cópia com durabilidade para a entrada (qualquer raridade)
+            total = ok_n = undisc = 0
+            for key, reqs in keys_needed.items():
+                if not key[0].startswith("item"):
+                    continue
+                have = min(len(reqs), sum(1 for c in coll.get(key, []) if (c.dur or 0) > 0))
+                total += len(reqs)
+                ok_n += have
+                undisc += 0 if key in discovered else len(reqs)
+            usable[day] = ok_n / total
+            usable[f"undiscovered_{day}"] = undisc / total
+            usable[f"frags_{day}"] = st["frags"]
         if day in (30, 60, 90):
             snapshots[day] = {"points": round(st["points"]), "frags": round(st["frags"]),
                               "progress": round(ok / len(entries), 3)}
-    return done_day, snapshots, st, len(entries)
+    return done_day, snapshots, st, len(entries), usable
 
 
 def run(players: int, days: int, seed: int) -> dict:
@@ -269,10 +323,19 @@ def run(players: int, days: int, seed: int) -> dict:
             "snapshots": snap,
             "per_player_avg": {k: round(statistics.mean(r[2][k] for r in res), 1)
                                for k in ("chests", "singles", "fusions", "repair_burn", "repair_frag",
-                                         "dismantled", "broken")},
+                                         "dismantled", "broken", "forged")},
             "deck_entries": res[0][3],
+            "usable_items": {d: round(statistics.mean(r[4][d] for r in res), 3) for d in (3, 7, 14)},
+            "undiscovered_items": {d: round(statistics.mean(r[4][f"undiscovered_{d}"] for r in res), 3) for d in (3, 7, 14)},
+            "frags_early": {d: round(statistics.mean(r[4][f"frags_{d}"] for r in res), 1) for d in (3, 7, 14)},
         }
     free = out["gratuito ativo (10 partidas/dia)"]
+    # E5 compara com o mesmo perfil sem Forja (mesma seed)
+    was = E.FORGE_ENABLED
+    E.FORGE_ENABLED = False
+    rng = random.Random(seed)
+    base7 = round(statistics.mean(simulate_player(cat, rng, False, 10, days)[4][7] for _ in range(players)), 3)
+    E.FORGE_ENABLED = was
     sub = out["assinante ativo (10 partidas/dia)"]
     e2 = free["median_days"]
     e3 = None if (free["median_days"] is None or sub["median_days"] is None) else \
@@ -285,6 +348,10 @@ def run(players: int, days: int, seed: int) -> dict:
                "pass": e3 is not None and e3 <= 0.20},
         "E4": {"metric": "Pontos parados (gratuito ativo) nos dias 30/60/90", "value": pts,
                "target": "estável", "pass": pts[2] <= max(pts[1] * 1.10, pts[1] + 50)},
+        "E5": {"metric": "itens do deck-alvo utilizáveis no dia 7, gratuito ativo: sem Forja → com Forja (ganho)",
+               "value": [base7, free["usable_items"][7], round(free["usable_items"][7] - base7, 3)],
+               "target": "ganho >= +0.08",
+               "pass": free["usable_items"][7] - base7 >= 0.08},
     }
     return {"date": date.today().isoformat(), "players": players, "days": days, "seed": seed,
             "economy": {k: getattr(E, k) for k in dir(E) if k.isupper()},
@@ -305,6 +372,12 @@ def to_md(rep, rev):
         L.append(f"| {name} | {p['median_days']} | {p['completed_share']:.0%} | {p['p25_p75']} | "
                  f"{s[30]['progress']:.0%} / {s[60]['progress']:.0%} / {s[90]['progress']:.0%} | "
                  f"{s[90]['points']} | {s[90]['frags']} |")
+    L += ["", "Itens do deck-alvo utilizáveis (qualquer raridade, durabilidade > 0) nos dias 3 / 7 / 14:", ""]
+    for name, p in rep["profiles"].items():
+        u = p["usable_items"]
+        L.append(f"- {name}: {u[3]:.0%} / {u[7]:.0%} / {u[14]:.0%}")
+    f = rep["economy"]
+    L += ["", f"Forja: {'ligada, preços ' + str(f['FORGE_PRICE']) + ', até ' + str(f['DAILY_FORGES']) + ' por dia' if f['FORGE_ENABLED'] else 'desligada'}."]
     L += ["", "Médias por jogador no período:", ""]
     for name, p in rep["profiles"].items():
         L.append(f"- {name}: {p['per_player_avg']}")
@@ -319,7 +392,19 @@ def main():
     ap.add_argument("--days", type=int, default=180)
     ap.add_argument("--seed", type=int, default=86)
     ap.add_argument("--rev", type=int, default=0)
+    ap.add_argument("--forge-daily", type=int)
+    ap.add_argument("--forge-currency", choices=("fragments", "points"))
+    ap.add_argument("--no-forge", action="store_true", help="desliga a Forja (comparação)")
+    ap.add_argument("--forge", help="preços da Forja: inicial,comum,rara,épica,lendária; '-' = não forjável (ex.: 0,0,0,-,-)")
     args = ap.parse_args()
+    if args.no_forge:
+        E.FORGE_ENABLED = False
+    if args.forge_currency:
+        E.FORGE_CURRENCY = args.forge_currency
+    if args.forge_daily is not None:
+        E.DAILY_FORGES = args.forge_daily
+    if args.forge:
+        E.FORGE_PRICE = dict(zip(("initial", *RAR), (None if x == "-" else int(x) for x in args.forge.split(","))))
     rep = run(args.players, args.days, args.seed)
     for k, c in rep["criteria"].items():
         print(f"{k} {'PASS ' if c['pass'] else 'FALHA'} {c['metric']}: {c['value']} (alvo {c['target']})")

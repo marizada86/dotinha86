@@ -9,6 +9,7 @@ Jogo colecionável de combate do Marizverso, irmão do CS86: o CS86 simula, o Do
 - [Plano do farm](.atena/vault/canon/PLAN-DOTA86-002-farm.md) · [spec do farm](.atena/specs/SPEC-DOTA86-002/spec.md)
 - [Plano de moedas e raridade](.atena/vault/canon/PLAN-DOTA86-003-economia-raridade.md) · [spec](.atena/specs/SPEC-DOTA86-003/spec.md)
 - [Relatório do motor r5](.atena/evidence/M0-balance-r5.md) (r1–r4 mantidos) · [Relatório de economia r1](.atena/evidence/ECON-r1.md)
+- [Plano de conta e Marizetes](.atena/vault/canon/PLAN-DOTA86-004-conta-marizetes.md) · [Plano da Forja](.atena/vault/canon/PLAN-DOTA86-005-forja.md) · [Economia r2](.atena/evidence/ECON-r2.md)
 - [Spec do M1](.atena/specs/SPEC-DOTA86-004/spec.md) · [spec do circuito PvE (M1.3)](.atena/specs/SPEC-DOTA86-005/spec.md) · [Relatório do circuito r1](.atena/evidence/PVE-r1.md)
 
 ## Rodar o site local (M1, em construção)
@@ -39,7 +40,7 @@ Login de desenvolvimento só funciona com DEBUG; a conta Marizverso entra depois
     python -B -m unittest discover -s tests -v
     python -B tools/simulate.py --matches 20000 --seed 86          # só imprime
     python -B tools/simulate.py --matches 20000 --seed 86 --rev 6  # grava .atena/evidence/M0-balance-r6.*
-    python -B tools/economy_sim.py --players 100 --days 180         # economia; --rev N grava ECON-rN
+    python -B tools/economy_sim.py --players 100 --days 180         # economia (E2–E5); --rev N grava ECON-rN; --no-forge compara
     python -B tools/calibrate.py --iterations 4                   # só sugere; --apply reescreve heroes.json
     python -B tools/pve_sim.py                                      # circuito PvE: critérios P1–P4; --rev N grava PVE-rN
     python -B tools/pve_sim.py --calibrate --apply                  # recalibra os bots (~4 min; reescreve pve_bots.json)

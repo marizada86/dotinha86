@@ -15,6 +15,7 @@ urlpatterns = [
     path("combat/burn", v.burn),
     path("combat/repair", v.repair),
     path("combat/train", v.train),
+    path("combat/forge", v.forge),
     path("decks", v.decks),
     path("decks/autofill", v.deck_autofill),
     path("pve/circuits", v.pve_circuits),
