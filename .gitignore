@@ -10,3 +10,4 @@ node_modules/
 .atena/generated/
 web/dist/
 .env.central
+data/raw/

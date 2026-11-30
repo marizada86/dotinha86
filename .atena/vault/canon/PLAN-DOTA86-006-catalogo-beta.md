@@ -112,3 +112,47 @@ Os 16 atuais já cobrem botas, atributos e consumíveis. Mudar mexe na loja inic
 - **Q3**: Os 20 heróis e 12 itens da §3–§4 como ponto de partida, ajustados pelos pools assinatura na curadoria?
 - **Q4**: Manter os 16 itens iniciais?
 - **Q5**: Autorizar um importador do OpenDota (API pública) para curvas de heróis e pools dos pros atuais?
+
+## 9. Revisão r2 pelos dados do OpenDota (2026-11-30, **aprovada**: times, 20 heróis e correção dos 4 atributos)
+
+Fonte: `tools/opendota_import.py` (aprovado), dados brutos em `data/raw/opendota/2026-11-30/` (fora do git). Campeões
+confirmados pela última partida de cada TI no explorador SQL do OpenDota; pools = 3 heróis mais jogados no TI (históricos)
+ou nos últimos 365 dias (atuais).
+
+### 9.1 Achados que mudam o plano
+1. **Team Falcons não é mais um time atual**: só 1 membro atual no OpenDota, último jogo em agosto; Malr1ne está no
+   Liquid e skiter na Aurora.
+2. **Existe o TI 2026, vencido pelo Team Spirit** (final contra TEAM VISION). O TI 2025 foi do Falcons (contra Xtreme Gaming).
+3. **A lista de heróis da §3 (feita de memória) cobria só 59% dos pools reais dos pros novos**; o catálogo de 40 cobre 43%.
+4. **Atributos do patch** divergem do seed em 4 heróis (Clockwerk STR, Dark Seer INT, Mirana AGI, Nature's Prophet
+   Universal) e da §3 em 2 (Lone Druid é AGI, Chen é INT).
+5. **Win rate por duração (pubs) quase não explica as curvas do Dota86** (correlação 0,22 com os perfis atuais): as curvas
+   do seed são moldes por perfil (late/early 1,2 · 1,8 · 2,2 · 4,4). Usar o OpenDota para atributo e para o perfil, e os
+   valores pelos moldes + `calibrate.py`.
+
+### 9.2 Times (substitui a §2)
+| Tipo | Times |
+|---|---|
+| Históricos já no seed (6) | Na'Vi TI1, Liquid TI7, OG TI8, Spirit TI10, Tundra TI11, Liquid TI13 |
+| Históricos novos (3) | **iG TI2 2012** (Zhou, Ferrari_430, YYF, ChuaN, Faith), **Alliance TI3 2013** (Loda, s4, AdmiralBulldog, Akke, EGM), **EG TI5 2015** (Fear, SumaiL, UNiVeRsE, Aui_2000, ppd) |
+| Atuais (3), ativos em nov/2026 e entre os mais bem avaliados | **Team Spirit** (campeão do TI 2026; Yatoro, Larl, Batyuk, rue, not_me), **Team Yandex** (watson, CHIRA_JUNIOR, DM ou AMMAR_THE_F, Saksa, Maladych), **Aurora Gaming** (skiter ou Palos, Mikoto, Ws`, Mira, kaori) |
+
+Alternativas: Team Liquid atual no lugar da Aurora (mais bem avaliado, mas seria a 3ª carta Liquid); Falcons TI 2025 e
+Spirit TI 2026 como edições históricas numa temporada futura.
+Posições: no OpenDota não há posição; a proposta vem dos heróis jogados. Para os atuais com 6 membros (Yandex, Aurora),
+o dono escolhe os 5.
+
+### 9.3 Heróis: +20 pela cobertura dos pools (substitui a §3)
+| Posição | Heróis |
+|---|---|
+| 1 | Kez, Gyrocopter, Terrorblade, Lone Druid |
+| 2 | Pangolier, Lina, Windranger, Tiny |
+| 3 | Doom, Largo, Primal Beast, Sand King |
+| 4 | Hoodwink, Bounty Hunter, Snapfire, Dark Willow |
+| 5 | Winter Wyvern, Enchantress, Chen, Io |
+
+Cobertura dos pools (3 heróis por pro, 41 pros novos e candidatos): **80%**; pros com ≥ 2 dos 3 no catálogo: **87%**.
+Ficaram de fora com 2 aparições: Naga Siren, Sven.
+
+### 9.4 Itens
+Sem mudança na §4 (os dados de custo e atributos do patch estão no arquivo de proposta em `.atena/generated/`).
