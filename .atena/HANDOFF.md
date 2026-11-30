@@ -1,41 +1,47 @@
 Atena, vamos continuar o Dota86. Leia este contexto antes de qualquer ação.
 
 ## Projeto
-- **Dota86**: jogo colecionável de combate do Marizverso, irmão do CS86 (o CS86 simula, o Dota86 compara: "super trunfo" em 3 fases). Fan game com nomes reais de heróis, itens e pros; arte própria.
-- Pasta: `d:\dev\marizverso\games\dota86` (repositório git local, branch `main`, **sem remote**).
-- Metodologia **ADD** em `.atena/`: `vault/canon/` (planos aprovados), `specs/`, `evidence/`, `generated/` (fora do git). Política em `.atena/add.yaml`: **commits, merge, publicação e dependências novas exigem aprovação explícita minha**; nunca dar push nem publicar sem eu pedir.
-- Eu costumo responder "tudo aprovado de acordo com suas recomendações". Então sempre feche com recomendações claras e marque qual é a recomendada.
+- **Dota86**: jogo colecionável de combate do Marizverso, irmão do CS86 (o CS86 simula, o Dota86 compara: "super trunfo" em 3 fases). Fan game com nomes reais de heróis, itens e pros; arte própria. A revisão de propriedade intelectual fica para depois (decisão do dono).
+- Pasta: `d:\dev\marizverso\games\dota86` (git local, branch `main`, **sem remote**).
+- Metodologia **ADD** em `.atena/`: `vault/canon/` (planos aprovados), `vault/drafts/`, `specs/`, `evidence/`, `generated/` (fora do git). Política em `.atena/add.yaml`: **commits, merge, publicação e dependências novas exigem aprovação explícita minha**; nunca dar push nem publicar sem eu pedir.
+- Eu costumo responder "recomendações aprovadas". Sempre feche com recomendações claras, marcando a recomendada.
 
 ## Leia primeiro
 1. `README.md` (estado e comandos)
-2. `.atena/vault/canon/PLAN-DOTA86-001.md` (jogo, roadmap M0–M4, decisões Q2/Q3/Q8 em §10)
-3. `.atena/vault/canon/PLAN-DOTA86-002-farm.md` (ouro, lojas inicial/fim do early/late, itens iniciais, ordem de build; r3 em §9)
-4. `.atena/vault/canon/PLAN-DOTA86-003-economia-raridade.md` (Pontos × Fragmentos, 4 raridades com potencial, XP do pro em §8)
-5. `.atena/specs/SPEC-DOTA86-004/spec.md` (M1: execução M1.1 e M1.2, achados e pendências)
-6. Evidências mais recentes: `.atena/evidence/M0-balance-r6.md` e `.atena/evidence/ECON-r1.md`
+2. Planos em `.atena/vault/canon/`:
+   - `PLAN-DOTA86-001` (jogo, roadmap M0–M4), `-002-farm` (ouro, lojas, ordem de build), `-003-economia-raridade` (Pontos × Fragmentos, 4 raridades com potencial, XP do pro)
+   - `-004-conta-marizetes` (login OIDC e compras no padrão da Ruth; Marizetes vêm de **doações**)
+   - `-005-forja` (item descoberto no baú pode ser forjado: cópia Comum, grátis, 1/dia, só requisito até Rara; não funde nem desmonta)
+   - `-006-catalogo-beta` (r2 pelos dados do OpenDota, §9–§10)
+   - `-007-vip` (VIP 10 Marizetes/mês, **única forma de pay-to-win**, progride 1,5×, só progressão)
+3. Specs: `SPEC-DOTA86-004` (M1), `-005` (circuito PvE), `-006` (conta e carteira + `handoff-para-conversa-do-site.md`), `-007` (roteiro do playtest M1.4, DRAFT)
+4. Evidências mais recentes: `M0-balance-r7`, `ECON-r4`, `PVE-r4`
 
-## Estado (2026-11-30)
-- **Motor offline** (`engine/dota86`, Python puro): fases early/mid/late, duelos por lane, barra de push com high ground, farm de ouro por posição e herói, três lojas, ordem de build estrita, inventário de 6, raridade com potencial (−15% por degrau abaixo do requisito; teto de nível do pro), variação de ±10% por duelo com seed, um herói por time, durabilidade só dos itens comprados, queima doa a durabilidade restante, previsão de build (`forecast.py`). Regras só em `rules.py`; economia só em `economy.py`.
-- **Ferramentas**: `tools/simulate.py` (critérios A1–A8, F1–F6, E1), `tools/calibrate.py` (curvas de herói), `tools/economy_sim.py` (E2–E4). Todos os critérios passam.
-- **Site local (M1)** em Docker Compose: PostgreSQL 17 + Django (`api/`, app `game`) + React/Vite (`web/`). API: carteira, baús (iniciais garantidos, grátis, comprados), carta avulsa, fusão, desmontar, queima, reparo, reparo automático com orçamento, treino de XP, decks, PvE com 5 níveis provisórios (Iniciante → Completo), partidas e replay. Front com todas as páginas do M1.2.
-- Testes: 64 do motor (`python -B -m unittest discover -s tests`) e 33 da API (`docker compose run --rm api python manage.py test game`).
-- **M1.3 circuito PvE (2026-11-30, aprovado)**: `engine/dota86/pve.py` (4 circuitos × 5 etapas, bot fixo por etapa, coleção inicial e "Preencher com a coleção" no motor), seeds calibradas em `data/seed/pve_bots.json` por `tools/pve_sim.py --calibrate --apply`, recompensas de 1ª vitória e de circuito em `economy.py`, API (`/api/pve/circuits`, `/api/pve/battle {deck, stage}`, `/api/decks/autofill`), página do circuito no front. Spec: `.atena/specs/SPEC-DOTA86-005/spec.md` (decisões D1–D3 em §6). Evidência: `.atena/evidence/PVE-r1.md` (P1–P4 passam). Testes: 64 do motor e 64 da API.
-- **Forja (PLAN-DOTA86-005, 2026-11-30)**: item descoberto no baú pode ser forjado (cópia Comum, grátis, 1/dia, só requisito até Rara; não funde nem desmonta). ECON-r3: E2–E5 passam na seed 86; E3 oscila 0,17–0,22 entre seeds.
-- **Conta Marizverso e Marizetes (PLAN-DOTA86-004 aprovado)**: padrão da Ruth (OIDC + carteira intenção → confirmação → fila → entrega); passagem para a conversa do site em `.atena/specs/SPEC-DOTA86-006/handoff-para-conversa-do-site.md`. M1.5a login e M1.5b DOTA86+ feitos do lado do Dota86 (SPEC-DOTA86-006; desligados por padrão); falta o central entregar e a integração local.
-- **Catálogo beta aplicado (PLAN-DOTA86-006 r2)**: 60 heróis, 60+16 itens, 60 pros, 12 times, dados do OpenDota (`tools/opendota_import.py`, `tools/catalog_beta.py`). Posições dos pros novos aguardam confirmação do dono (`.atena/vault/drafts/CATALOGO-posicoes-para-confirmar.md`).
-- **VIP (PLAN-DOTA86-007)**: 10 Marizetes/mês, progride 1,5× (ECON-r4: E3 1,50–1,56), só progressão; 3 dias de cortesia ao fechar o Amador. E5 revisto e aprovado (com a Forja ≥ 65% e ganho ≥ +5 p.p.); baú com 7 cartas aprovado.
-- **A aparência do front ainda não foi verificada num navegador**; só compilação e fluxos pela API.
+## Estado (2026-11-30, último commit `9dc3021`)
+- **Motor** (`engine/dota86`, Python puro): fases early/mid/late, barra de push com high ground, farm, três lojas (inicial, fim do early, late), ordem de build estrita, **sem receitas** (compra o item final com o ouro), raridade com potencial, variação ±10% por duelo com seed. Regras só em `rules.py`; economia só em `economy.py` (inclui a tabela `DAILY_LIMITS` gratuito × VIP e o produto `dota86_vip`).
+- **Catálogo beta** (`data/seed/`, fonte de verdade): 60 heróis, 60 itens completos + 16 iniciais, 60 pros, 12 times (9 campeões históricos do TI + Team Spirit, Team Yandex e Aurora atuais). Gerado por `tools/catalog_beta.py` a partir de `tools/opendota_import.py` (dados brutos em `data/raw/`, fora do git).
+- **Circuito PvE** (`engine/dota86/pve.py`): 4 circuitos × 5 etapas, bot fixo por etapa calibrado por taxa de vitória (`tools/pve_sim.py --calibrate --apply` → `data/seed/pve_bots.json`); Amador sem desgaste; 1ª vitória e fecho de circuito dão recompensa; ponte Amador → Regional calibrada contra o deck do 3º dia.
+- **Economia**: baú com **7 cartas**; Forja grátis 1/dia (VIP 2); VIP com recompensa ×1,5 e limites maiores; 3 dias de VIP de cortesia ao fechar o Amador.
+- **Site local** (Docker Compose: PostgreSQL 17 + Django `api/` + React/Vite `web/`): coleção, lojas, Forja, decks com "Preencher com a coleção" (pelo motor), circuito PvE com replay, página "VIP e Marizetes". Login com a conta Marizverso (OIDC) e compra do VIP com Marizetes implementados do lado do Dota86, **desligados por padrão** (`.env.central`, ver `.env.central.example`); login de desenvolvimento só com DEBUG.
+- **Critérios**: A1–A8, F1–F6, E1 (combate); E2–E5 (economia; E3 = VIP 1,50–1,56×; E5 revisto); P1–P4 (circuito). Todos passam.
+- **Testes**: 64 do motor (`python -B -m unittest discover -s tests`) e 64 da API (`docker compose run --rm api python manage.py test game`).
 
 ## Pendências
-- **Conta central Marizverso**: protocolo de login (OAuth/OIDC?) ainda não definido; hoje há só login de desenvolvimento (com DEBUG).
-- Curadoria com dados reais (OpenDota): custos e atributos de itens, farm, push e curvas de heróis, pools assinatura, 3 times atuais.
-- Catálogo do beta: ~60 heróis, ~60 itens completos + 16 iniciais, ~60 pros em 12 times.
-- Achados de balanceamento: "Farmar para o late" é a tática mais fraca (~38–45%); a durabilidade é o maior ralo da economia (por isso o reparo automático).
+- **Conta e carteira no central**: a passagem `.atena/specs/SPEC-DOTA86-006/handoff-para-conversa-do-site.md` precisa ser levada pelo dono à conversa do site (cliente OIDC `dota86`, escopo `dota86:purchase`, carteira `/api/internal/dota86-wallet/v1`, produto `dota86_vip`). Depois: integração local ponta a ponta.
+- **Posições dos 30 pros novos**: tratadas como aprovadas na proposta; tabela para conferência em `.atena/vault/drafts/CATALOGO-posicoes-para-confirmar.md` (mais incertos: suportes 4×5 dos times atuais, DM × AMMAR_THE_F na Yandex, skiter × Palos na Aurora). Correção: trocar em `tools/catalog_beta.py` e rodar `--apply` + recalibrar.
+- **Aparência do front nunca foi vista num navegador** (só build e fluxos pela API).
+- **Playtest M1.4** (`SPEC-DOTA86-007`): meta de o jogador novo montar o deck e vencer o 1º circuito em < 15 min; precisa de pessoas e, pela decisão do dono, da conta Marizverso funcionando.
+- Pontos de observação: Push cedo aparece muito nos bots; "Farmar para o late" foi a tática mais fraca no pool antigo.
+- Roadmap depois do M1: M2 (PvP assíncrono e ranking; medir antes de confiar no poder efetivo para o matchmaking), M3 (mercado), M4 (temporadas, passe, cosméticos), beta (VPS e domínio, só com aprovação).
 
 ## Próximo passo recomendado
-~~M1.3: circuito PvE em escada~~ (feito e aprovado). Agora: medir o muro Amador → Regional no simulador de economia e depois o **M1.4: playtest interno**, com a meta de o jogador novo montar o deck e vencer o 1º circuito em < 15 min. Escreva a spec, implemente com testes e me traga as recomendações.
+Se o site já entregou a carteira: integração local ponta a ponta e depois o playtest M1.4. Se não: preparar o M2 (spec de PvP assíncrono) ou revisar a tabela de posições comigo.
 
 ## Dicas de ambiente
-- Windows; `python` é o 3.14 local; Docker Desktop rodando (`docker compose up -d`; front em http://127.0.0.1:5173, admin em :8000/admin).
-- No Bash, heredocs com aspas simples dentro às vezes quebram: grave scripts longos com a ferramenta Write no scratchpad e rode com `python -I`.
-- Antes de reescrever arquivos de dados, faça cópia no scratchpad; os JSON em `data/seed/` são a fonte de verdade.
+- Windows; `python` é o 3.14 local; Docker Desktop (`docker compose up -d`; front em http://127.0.0.1:5173, admin em :8000/admin).
+- **`docker compose build` falha com "failed to execute bake"**: gere a imagem com `docker build -t dota86-api api`.
+- No Bash, heredocs com aspas simples ou crases dentro quebram: grave scripts no scratchpad com a ferramenta Write e rode com `python -I`.
+- O console do Windows é cp1252: em scripts que imprimem nomes de pros, use `sys.stdout.reconfigure(encoding="utf-8", errors="replace")`.
+- OpenDota limita chamadas (HTTP 429): o importador já espera e tenta de novo.
+- Calibrações longas (`pve_sim.py --calibrate`, `economy_sim.py` com 100 jogadores) levam minutos: rode em segundo plano.
+- Antes de reescrever dados, copie `data/seed/` para o scratchpad.
