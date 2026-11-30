@@ -14,6 +14,7 @@ from dota86 import CatalogError, ItemInstance, Lineup, Slot, load_catalog, play_
 from dota86 import rules as R  # noqa: E402
 from dota86.builders import as_common, best_items, fresh, random_lineup, smart_lineup  # noqa: E402
 from dota86.durability import burn_repair, consume_after_match  # noqa: E402
+from dota86.forecast import card_potentials, forecast_build  # noqa: E402
 from dota86.match import _apply_high_ground  # noqa: E402
 from dota86.power import (effective_power, inventory, item_attr_value, potential,  # noqa: E402
                           pro_level_cap, slot_power, synergy, team_bonus)
@@ -86,6 +87,16 @@ class CatalogTests(unittest.TestCase):
                 load_catalog(tmp)
         finally:
             shutil.rmtree(tmp)
+
+    def test_same_hero_twice_in_team_rejected(self):
+        lu = lineup_from_team("og_ti8")
+        lu.slot(2).hero_id = lu.slot(1).hero_id
+        with self.assertRaises(CatalogError):
+            CAT.validate_lineup(lu)
+
+    def test_same_hero_on_both_sides_allowed(self):
+        a, b = lineup_from_team("og_ti8"), lineup_from_team("og_ti8")
+        play_match(CAT, a, b)   # não levanta erro
 
     def test_lineup_validation(self):
         lu = lineup_from_team("og_ti8")
@@ -407,6 +418,23 @@ class DurabilityTests(unittest.TestCase):
     def test_burned_card_with_zero_repairs_nothing(self):
         target = ItemInstance("yasha", "common", 1)
         self.assertEqual(burn_repair(target, ItemInstance("kaya", "epic", 0)), 0)
+
+
+class ForecastTests(unittest.TestCase):
+    def test_forecast_follows_shops_and_order(self):
+        lu = lineup_from_team("og_ti8", items=["butterfly", "swift_blink"], starting=["magic_wand", "phase_boots"])
+        fc = forecast_build(CAT, lu)
+        self.assertEqual(fc[1]["starting"][0]["loja"], "inicial")       # 450 cabe nos 600
+        self.assertEqual(fc[1]["starting"][1]["loja"], "fim do early")
+        self.assertEqual(fc[1]["items"][0]["loja"], "late")             # completos só no late
+        self.assertIn(fc[5]["items"][1]["loja"], ("late", "não chega"))
+
+    def test_card_potentials(self):
+        lu = lineup_from_team("og_ti8")
+        lu.slot(1).pro_rarity = "common"
+        info = card_potentials(CAT, lu)
+        self.assertEqual(info["slots"][1]["pro"]["teto_nivel"], 10)
+        self.assertGreater(info["poder_efetivo"], 0)
 
 
 class BalanceSmokeTests(unittest.TestCase):

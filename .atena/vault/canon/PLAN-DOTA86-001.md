@@ -190,6 +190,9 @@ Por que esse tamanho:
 
 ## 10. Questões em aberto
 
+> **Respondidas em 2026-11-30:** Q2: beta com pool de testes ampliado (~60 heróis, ~60 itens completos + 16 iniciais, ~60 pros em 12 times, 12 cartas de time), crescendo por temporada. Q3: um herói por time; os dois times podem usar o mesmo herói. Q8: só o desenho do CS86; código próprio, com o motor offline como biblioteca do Django. Ambiente do M1: Docker Compose local (Django + PostgreSQL + React/Vite), autorizado a baixar imagens e pacotes dentro dos containers.
+
+
 - ~~Q1~~: resolvida em D13 (toda partida gasta).
 - ~~Q4~~: resolvida em D14 (carta de time existe).
 - Q2: Quantos heróis o catálogo completo terá (todos os ~126 ou um recorte)? E quantos pros?

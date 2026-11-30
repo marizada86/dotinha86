@@ -1,0 +1,244 @@
+"""Testes do M1.1 (SPEC-DOTA86-004 C2)."""
+import json
+
+from django.contrib.auth import get_user_model
+from django.test import Client, TestCase
+
+from dota86 import economy as E
+from dota86 import rules as R
+from dota86.builders import best_items, best_starting
+
+from . import services as S
+from .models import Card, Ledger, Match
+
+
+def make_player(name="ana", **kw):
+    user = get_user_model().objects.create(username=name)
+    p = S.ensure_player(user)
+    for k, v in kw.items():
+        setattr(p, k, v)
+    p.save()
+    return p
+
+
+def give(p, kind, card_id, rarity="common", **kw):
+    c = S._new_card(p, kind, card_id, rarity)
+    for k, v in kw.items():
+        setattr(c, k, v)
+    c.save()
+    return c
+
+
+def full_deck_cards(p, team="og_ti8", rarity=None):
+    """Cria as cartas de um deck completo do time e devolve (team_card, slots)."""
+    cat = S.catalog()
+    slots, taken = [], set()
+    for pos in R.POSITIONS:
+        pro = next(x for x in cat.pros.values() if x.team == team and x.position == pos)
+        hero = next(h for h in pro.signature_pool if pos in cat.heroes[h].positions and h not in taken)
+        taken.add(hero)
+        pc = give(p, "pro", pro.id, rarity or pro.required_rarity)
+        hc = give(p, "hero", hero, rarity or cat.heroes[hero].required_rarity)
+        st = [give(p, "item", i, rarity or cat.items[i].required_rarity).pk for i in best_starting(cat, hero)]
+        it = [give(p, "item", i, rarity or cat.items[i].required_rarity).pk for i in best_items(cat, hero)]
+        slots.append({"position": pos, "pro": pc.pk, "hero": hc.pk, "starting": st, "items": it})
+    tc = give(p, "team", team, rarity or cat.teams[team].required_rarity)
+    return tc.pk, slots
+
+
+class StarterAndChestTests(TestCase):
+    def test_starter_chests(self):
+        p = make_player()
+        self.assertEqual(p.cards.count(), E.STARTER_CHESTS * E.CHEST_CARDS)
+
+    def test_free_chest_daily_limit(self):
+        p = make_player()
+        S.open_chest(p.pk, "free")
+        with self.assertRaises(S.GameError):
+            S.open_chest(p.pk, "free")
+        sub = make_player("bia", subscriber=True)
+        S.open_chest(sub.pk, "free")
+        S.open_chest(sub.pk, "free")
+        with self.assertRaises(S.GameError):
+            S.open_chest(sub.pk, "free")
+
+    def test_paid_chest_costs_points_and_has_limit(self):
+        p = make_player(points=E.CHEST_PRICE * 10)
+        before = p.cards.count()
+        for _ in range(E.DAILY_CHESTS["free"]):
+            self.assertEqual(len(S.open_chest(p.pk, "paid")), E.CHEST_CARDS)
+        with self.assertRaises(S.GameError):
+            S.open_chest(p.pk, "paid")
+        p.refresh_from_db()
+        self.assertEqual(p.points, E.CHEST_PRICE * (10 - E.DAILY_CHESTS["free"]))
+        self.assertEqual(p.cards.count(), before + E.CHEST_CARDS * E.DAILY_CHESTS["free"])
+        self.assertEqual(Ledger.objects.filter(player=p, action="chest_paid").count(), E.DAILY_CHESTS["free"])
+
+    def test_insufficient_points_changes_nothing(self):
+        p = make_player(points=E.CHEST_PRICE - 1)
+        with self.assertRaises(S.GameError):
+            S.open_chest(p.pk, "paid")
+        p.refresh_from_db()
+        self.assertEqual(p.points, E.CHEST_PRICE - 1)
+        self.assertEqual(p.chests_bought, 0)
+
+
+class ShopTests(TestCase):
+    def test_single_card(self):
+        p = make_player(points=1000)
+        c = S.buy_single(p.pk, "item", "butterfly")
+        self.assertEqual((c.rarity, c.durability), ("common", 3))
+        with self.assertRaises(S.GameError):
+            S.buy_single(p.pk, "item", "nao_existe")
+        for _ in range(E.DAILY_SINGLE_CARDS - 1):
+            S.buy_single(p.pk, "hero", "lion")
+        with self.assertRaises(S.GameError):
+            S.buy_single(p.pk, "hero", "lion")
+
+
+class CombatShopTests(TestCase):
+    def test_fuse(self):
+        p = make_player(fragments=100)
+        a, b = give(p, "item", "butterfly"), give(p, "item", "butterfly")
+        c = S.fuse(p.pk, a.pk, b.pk)
+        self.assertEqual((c.rarity, c.durability), ("rare", 4))
+        p.refresh_from_db()
+        self.assertEqual(p.fragments, 100 - E.FUSION_COST["rare"])
+        self.assertFalse(Card.objects.filter(pk__in=[a.pk, b.pk]).exists())
+
+    def test_fuse_requires_equal_cards_and_fragments(self):
+        p = make_player(fragments=100)
+        with self.assertRaises(S.GameError):
+            S.fuse(p.pk, give(p, "item", "butterfly").pk, give(p, "item", "daedalus").pk)
+        poor = make_player("bia", fragments=0)
+        with self.assertRaises(S.GameError):
+            S.fuse(poor.pk, give(poor, "hero", "lion").pk, give(poor, "hero", "lion").pk)
+
+    def test_dismantle(self):
+        p = make_player()
+        ids = [give(p, "hero", "lion", "rare").pk, give(p, "item", "yasha", "epic").pk]
+        self.assertEqual(S.dismantle(p.pk, ids), E.DISMANTLE["rare"] + E.DISMANTLE["epic"])
+
+    def test_burn_donates_remaining_durability(self):
+        p = make_player()
+        target = give(p, "item", "butterfly", "epic", durability=1)
+        burned = give(p, "item", "yasha", "common", durability=2)
+        self.assertEqual(S.burn(p.pk, target.pk, burned.pk), 2)
+        target.refresh_from_db()
+        self.assertEqual(target.durability, 3)
+        self.assertFalse(Card.objects.filter(pk=burned.pk).exists())
+
+    def test_repair(self):
+        p = make_player(fragments=100)
+        c = give(p, "item", "butterfly", "rare", durability=1)
+        self.assertEqual(S.repair(p.pk, c.pk), 3 * E.REPAIR_FRAGMENTS_PER_POINT)
+        c.refresh_from_db()
+        self.assertEqual(c.durability, 4)
+
+    def test_cards_in_deck_are_protected(self):
+        p = make_player(fragments=500)
+        team, slots = full_deck_cards(p)
+        S.save_deck(p.pk, "principal", "balanced", team, slots)
+        with self.assertRaises(S.GameError):
+            S.dismantle(p.pk, [slots[0]["hero"]])
+
+
+class DeckTests(TestCase):
+    def test_save_and_preview(self):
+        p = make_player()
+        team, slots = full_deck_cards(p)
+        d = S.save_deck(p.pk, "principal", "gank_mid", team, slots)
+        pv = S.deck_preview(p, d)
+        self.assertIn("poder_efetivo", pv["potenciais"])
+        self.assertEqual(pv["build"][1]["starting"][0]["loja"], "inicial")
+        self.assertEqual(pv["reparo"]["cost"], 0)
+
+    def test_rejects_same_hero_twice_and_same_card_twice(self):
+        p = make_player()
+        team, slots = full_deck_cards(p)
+        slots[1]["hero"] = give(p, "hero", S.Card.objects.get(pk=slots[0]["hero"]).card_id).pk
+        with self.assertRaises(S.GameError):
+            S.save_deck(p.pk, "x", "balanced", team, slots)
+        team, slots = full_deck_cards(p, "liquid_ti7")
+        slots[1]["items"].append(slots[0]["items"][0])
+        with self.assertRaises(S.GameError):
+            S.save_deck(p.pk, "x", "balanced", team, slots)
+
+    def test_rejects_card_in_wrong_place(self):
+        p = make_player()
+        team, slots = full_deck_cards(p)
+        slots[0]["items"][0] = slots[0]["starting"][0]       # inicial na lista de completos
+        slots[0]["starting"] = slots[0]["starting"][1:]
+        with self.assertRaises(S.GameError):
+            S.save_deck(p.pk, "x", "balanced", team, slots)
+
+    def test_other_players_cards_rejected(self):
+        p, q = make_player(), make_player("bia")
+        team, slots = full_deck_cards(q)
+        with self.assertRaises(S.GameError):
+            S.save_deck(p.pk, "x", "balanced", team, slots)
+
+
+class PveTests(TestCase):
+    def test_battle_rewards_and_wear(self):
+        p = make_player()
+        team, slots = full_deck_cards(p)
+        d = S.save_deck(p.pk, "principal", "balanced", team, slots)
+        m = S.battle_pve(p.pk, d.pk, 0)
+        self.assertTrue(Match.objects.filter(pk=m.pk).exists())
+        p.refresh_from_db()
+        expected = E.POINTS_WIN if m.won else E.POINTS_LOSS
+        self.assertEqual(p.points, expected)
+        self.assertEqual(p.full_reward_matches, 1)
+        worn = set(m.rewards["worn_cards"])
+        self.assertTrue(worn)                                 # a loja inicial sempre compra
+        for c in Card.objects.filter(owner=p, kind="item", pk__in=d.card_ids()):
+            full = R.RARITY_DURABILITY[c.rarity]
+            self.assertEqual(c.durability, full - 1 if c.pk in worn else full)
+        self.assertTrue(any("LOJA inicial" in line for line in m.log))
+        self.assertTrue(any("rolagem" in line for line in m.log))
+
+    def test_full_deck_beats_tier0_bots_mostly(self):
+        p = make_player()
+        team, slots = full_deck_cards(p)
+        d = S.save_deck(p.pk, "principal", "balanced", team, slots)
+        wins = sum(S.battle_pve(p.pk, d.pk, 0).won for _ in range(10))
+        self.assertGreaterEqual(wins, 8)
+
+    def test_daily_cap_reduces_rewards(self):
+        p = make_player(full_reward_matches=E.DAILY_FULL_REWARD_MATCHES)
+        p.day = S.timezone.localdate()
+        p.save()
+        team, slots = full_deck_cards(p)
+        d = S.save_deck(p.pk, "principal", "balanced", team, slots)
+        m = S.battle_pve(p.pk, d.pk, 3)
+        self.assertFalse(m.rewards["full_reward"])
+        base = E.POINTS_WIN if m.won else E.POINTS_LOSS
+        self.assertEqual(m.rewards["points"], round(base * E.AFTER_CAP_MULT))
+
+    def test_auto_repair(self):
+        p = make_player(fragments=1000)
+        team, slots = full_deck_cards(p)
+        d = S.save_deck(p.pk, "principal", "balanced", team, slots)
+        S.battle_pve(p.pk, d.pk, 0)
+        q = S.auto_repair_quote(p, d)
+        self.assertGreater(q["cost"], 0)
+        with self.assertRaises(S.GameError):
+            S.auto_repair(p.pk, d.pk, q["cost"] + 1)
+        self.assertEqual(S.auto_repair(p.pk, d.pk, q["cost"]), q["cost"])
+        self.assertEqual(S.auto_repair_quote(p, d)["cost"], 0)
+
+
+class ApiSmokeTests(TestCase):
+    def test_dev_login_me_collection_and_errors(self):
+        c = Client()
+        self.assertEqual(c.get("/api/me").status_code, 401)
+        r = c.post("/api/auth/dev-login", json.dumps({"username": "ana"}), content_type="application/json")
+        self.assertEqual(r.status_code, 200)
+        me = c.get("/api/me").json()
+        self.assertEqual(me["points"], 0)
+        self.assertEqual(len(c.get("/api/collection").json()), E.STARTER_CHESTS * E.CHEST_CARDS)
+        r = c.post("/api/shop/chest", json.dumps({"source": "paid"}), content_type="application/json")
+        self.assertEqual(r.status_code, 400)
+        self.assertIn("Pontos insuficientes", r.json()["error"])
+        self.assertEqual(c.get("/api/catalog").json()["rarities"], list(R.RARITIES))

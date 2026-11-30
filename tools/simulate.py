@@ -107,8 +107,8 @@ def run(matches: int, seed: int) -> dict:
     reached = late_won = 0
     for _ in range(n_side):
         a, b = random_lineup(cat, rng, tactic="balanced"), random_lineup(cat, rng, tactic="balanced")
-        a.slot(1).hero_id = rng.choice(late1)
-        b.slot(1).hero_id = rng.choice(early1)
+        a.slot(1).hero_id = rng.choice([h for h in late1 if h not in {s.hero_id for s in a.slots[1:]}])
+        b.slot(1).hero_id = rng.choice([h for h in early1 if h not in {s.hero_id for s in b.slots[1:]}])
         b.slot(1).items = copy.deepcopy(a.slot(1).items)
         res = pm(a, b)
         late = [d for d in res.duels if d.phase == "late"]

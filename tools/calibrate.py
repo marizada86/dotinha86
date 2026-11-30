@@ -34,10 +34,12 @@ HEROES_JSON = ROOT / "data" / "seed" / "heroes.json"
 def built_lineup(cat, rng) -> Lineup:
     """Pro aleatório da posição jogando um herói do próprio pool assinatura (apto), melhores itens."""
     slots = []
+    taken = set()                       # um herói por time
     for pos in R.POSITIONS:
         pro = cat.pros[rng.choice(sorted(p.id for p in cat.pros.values() if p.position == pos))]
-        pool = sorted(h for h in pro.signature_pool if pos in cat.heroes[h].positions)
-        hero = rng.choice(pool or sorted(h.id for h in cat.heroes.values() if pos in h.positions))
+        pool = sorted(h for h in pro.signature_pool if pos in cat.heroes[h].positions and h not in taken)
+        hero = rng.choice(pool or sorted(h.id for h in cat.heroes.values() if pos in h.positions and h.id not in taken))
+        taken.add(hero)
         items, starting = smart_slot_items(cat, hero)
         slots.append(Slot(pos, pro.id, hero, items, 10, starting))
     return Lineup(slots, rng.choice(sorted(cat.teams)), rng.choice(sorted(R.TACTICS)), "build otimizada")

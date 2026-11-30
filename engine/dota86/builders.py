@@ -52,9 +52,11 @@ def random_lineup(catalog: Catalog, rng: random.Random, level: int = 10,
     complete = ids_of_tier(catalog, "complete")
     initial = ids_of_tier(catalog, "initial")
     slots = []
+    taken = set()                       # um herói por time
     for pos in R.POSITIONS:
         pro = rng.choice(sorted(p.id for p in catalog.pros.values() if p.position == pos))
-        hero = rng.choice(sorted(h.id for h in catalog.heroes.values() if pos in h.positions))
+        hero = rng.choice(sorted(h.id for h in catalog.heroes.values() if pos in h.positions and h.id not in taken))
+        taken.add(hero)
         items = [fresh(catalog, i, random_rarity(rng, catalog.items[i].required_rarity))
                  for i in rng.sample(complete, R.MAX_ITEMS)]
         starting = [fresh(catalog, i, random_rarity(rng, catalog.items[i].required_rarity))
@@ -117,10 +119,13 @@ def smart_lineup(catalog: Catalog, team_id: str, rng: random.Random, level: int 
     Tática: a assinatura do time, salvo se `tactic` for informada.
     """
     slots = []
+    taken = set()                       # um herói por time
     for pos in R.POSITIONS:
         pro = next(p for p in catalog.pros.values() if p.team == team_id and p.position == pos)
-        pool = [h for h in pro.signature_pool if pos in catalog.heroes[h].positions] or list(pro.signature_pool)
+        pool = [h for h in pro.signature_pool if pos in catalog.heroes[h].positions and h not in taken] \
+            or [h.id for h in catalog.heroes.values() if pos in h.positions and h.id not in taken]
         hero = rng.choice(sorted(pool))
+        taken.add(hero)
         items, starting = smart_slot_items(catalog, hero, rarity)
         slots.append(Slot(pos, pro.id, hero, items, level, starting))
     return Lineup(slots, team_id, tactic or catalog.teams[team_id].signature_tactic, f"critério {team_id}")

@@ -26,6 +26,9 @@ class Catalog:
         positions = sorted(s.position for s in lineup.slots)
         if positions != list(R.POSITIONS):
             raise CatalogError(f"lineup precisa das posições 1–5, recebeu {positions}")
+        heroes = [s.hero_id for s in lineup.slots]
+        if len(set(heroes)) != len(heroes):
+            raise CatalogError("o mesmo herói não pode aparecer duas vezes no time")
         if lineup.tactic not in R.TACTICS:
             raise CatalogError(f"tática desconhecida: {lineup.tactic}")
         if lineup.team_id is not None and lineup.team_id not in self.teams:
