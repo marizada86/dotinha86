@@ -1,0 +1,63 @@
+---
+id: HANDOFF-DOTA86-CONTA-CARTEIRA-20261130
+plan: PLAN-DOTA86-004 r1 (aprovado em 2026-11-30)
+from: frente Dota86 (d:/dev/marizverso/games/dota86)
+to: conversa do site (D:/dev/marizverso.com, dona do central e da VPS)
+status: READY (pedido; nada no central foi alterado pela frente Dota86)
+---
+
+# Passagem: conta Marizverso e carteira para o Dota86
+
+O Dota86 vai entrar com a conta Marizverso e vender um produto com Marizetes, **no mesmo padrão da Ruth**
+(OIDC + carteira com intenção → confirmação → fila → entrega). Esta passagem pede ao site as peças do
+central. Não autoriza produção, push, merge nem cobrança real.
+
+## 1. Cliente OIDC
+
+| Item | Valor |
+|---|---|
+| Cliente | `dota86` (confidencial, `client_secret_basic`, PKCE S256, só `authorization_code`) |
+| Retorno local | `http://127.0.0.1:8000/api/auth/federation/callback` |
+| Retorno de produção | `https://dota86.marizverso.com/api/auth/federation/callback` (quando houver VPS/domínio aprovados) |
+| Escopos | `openid profile email wallet:read dota86:purchase` |
+| Recurso (audience) | `<SITE_URL>/api/internal/dota86-wallet/v1` |
+| Introspecção | cliente de recurso separado, como `RUTH_RESOURCE_CLIENT_ID` |
+
+Mudança no central: acrescentar `dota86:purchase` em `OIDC_SCOPES` (`lib/account-auth/oidc.ts`).
+
+## 2. Carteira do Dota86
+
+Recomendação aprovada pelo dono do Dota86: **espelhar** `ruth-purchases.ts` / `ruth-http.ts` / `ruth-runtime.ts`
+num módulo `dota86-*`, sem mexer no código da Ruth. Generalizar quando houver um 3º app.
+
+| Item | Valor |
+|---|---|
+| Rota | `/api/internal/dota86-wallet/v1` com os mesmos caminhos da Ruth: `GET /snapshot`, `POST /purchases`, `GET /purchases/<id>` (token delegado); `POST /intents`, `POST /projections/lease`, `POST /projections/<eventId>/ack`, `POST /purchases/<id>/void`, `POST /purchases/<id>/void-ack` (credencial de serviço) |
+| Credencial de serviço | cabeçalho `Dota86-Projector <segredo de 43 caracteres>`, serviço `dota86-projector` |
+| Escopo exigido | leitura `wallet:read`; compra `dota86:purchase` |
+| Produto | `dota86_plus`: **10 Marizetes**, entrega 30 dias de assinatura DOTA86+ (o Dota86 soma ao período restante) |
+| Intenção | `{intentId, subject, product, quantity, fingerprint, expiresAt}`; `quantity` = 1; validade até 15 min |
+| Evento da fila | `{eventId, purchaseId, intentId, subject, product, quantity, fingerprint, action: apply|void}` |
+| Ledger premium | origem nova `dota86_plus` (migração no `CHECK` de `platform_premium_ledger.source`, hoje em `drizzle/0009_platform_wallet.sql`) |
+| Idempotência e concorrência | iguais às da Ruth (`store.once`, sem transação durante HTTP, `void` só antes de `delivered`) |
+
+Diferença em relação à Ruth: o produto **pode ser comprado várias vezes** (cada compra soma 30 dias). Não há
+"versão esperada" de direito; a fila entrega cada compra uma vez (por `purchaseId`).
+
+## 3. Regras de produto (Dota86)
+
+- Marizetes **nunca** compram Pontos, Fragmentos, cartas, raridade ou vantagem de combate (PLAN-DOTA86-003 §4.4).
+- **Só com Marizetes de teste** (DEC-ECON-CREDITO-TESTE-20261129) até a revisão de IP do Dota86 (nomes reais de
+  heróis, itens e pros; PLAN-DOTA86-001 §9). Pedido: um liga/desliga `DOTA86_WALLET_ENABLED` no central.
+
+## 4. O que a frente Dota86 entrega do lado dela
+
+Adaptador OIDC e cliente de carteira copiados da Ruth (Authlib 1.9.1, cryptography 50.0.2, requests 2.34.2,
+aprovadas), worker de entrega, DOTA86+ com `subscriber_until`, testes com provedor e carteira falsos. Integração
+ponta a ponta contra o central **local** quando o site entregar §1–§2.
+
+## 5. Perguntas para o site
+
+1. O emissor local é `http://127.0.0.1:<porta>/api/account-auth`? A API do Dota86 roda em Docker; pode ser preciso
+   apontar para `host.docker.internal` só no laboratório local.
+2. Preferem que o Dota86 use a mesma credencial de introspecção da Ruth ou uma própria (recomendado: própria)?

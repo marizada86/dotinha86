@@ -79,3 +79,11 @@ Evidência: [PVE-r1](../../evidence/PVE-r1.md) (`python -B tools/pve_sim.py --re
 
 1. Medir no simulador de economia quantos dias levam do deck inicial a vencer a etapa 6 (muro Amador → Regional); se passar de ~3 dias, recalibrar as etapas 6–7 com uma referência intermediária.
 2. M1.4: roteiro de playtest interno e medição do tempo real por partida.
+
+## 10. Execução do item 1 da §9 (2026-11-30)
+
+- Muro medido com `tools/pve_wall.py` (r1 dos bots): mediana de **5 dias** até vencer a etapa 6 em 50%, e 26% não conseguiam em 21 dias. Passou do limite de ~3 dias.
+- Correção: etapas 6–7 calibradas contra um **deck do 3º dia** (coleção inicial + 15 baús), alvos 65% e 50% (`BotSpec.reference`). Calibração e conferência passaram a usar 300 decks por referência.
+- Depois: mediana de **2 dias**, P90 de 5, 100% em até 21 dias. Evidência: [PVE-r2](../../evidence/PVE-r2.md).
+- P3 da r2 falha por 0,3 p.p.: a etapa 17 (Mundial 2/5) dá 80% ao deck a 100%, contra alvo de 70%. A calibração já não achava bot mais perto (78%) com poder crescente e time diferente. Está mais fácil que o alvo, não mais difícil.
+- Ajuste aprovado em 2026-11-30: etapa 17 com pros nível 15 (era 14) e recalibração. [PVE-r3](../../evidence/PVE-r3.md): **P1–P4 passam** (maior desvio 8,7 p.p.; etapa 17 em 77% contra alvo de 70%).

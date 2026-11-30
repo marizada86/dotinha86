@@ -31,10 +31,12 @@ class BotSpec:
     initial: int         # quantos itens iniciais por herói
     complete: int        # quantos itens completos por herói
     team_card: bool      # usa a carta de time
-    target: float        # taxa de vitória-alvo do deck de referência do circuito contra este bot
+    target: float        # taxa de vitória-alvo do deck de referência contra este bot
+    reference: str | None = None   # referência própria da etapa (None = a do circuito)
 
     def key(self) -> list:
-        return [self.style, self.rarity, self.level, self.initial, self.complete, self.team_card, self.target]
+        return [self.style, self.rarity, self.level, self.initial, self.complete, self.team_card, self.target,
+                self.reference]
 
 
 @dataclass(frozen=True)
@@ -55,8 +57,8 @@ CIRCUITS: tuple[Circuit, ...] = (
         BotSpec(S, "common", 1, 3, 2, False, 0.85),
     )),
     Circuit(2, "Circuito Regional", "comum_nv1", (        # line-ups de verdade, tudo Comum
-        BotSpec(T, "common", 1, 3, 3, False, 0.80),
-        BotSpec(T, "common", 1, 3, 4, True, 0.70),
+        BotSpec(T, "common", 1, 3, 3, False, 0.65, "dia3"),   # ponte: deck do 3º dia de jogo
+        BotSpec(T, "common", 1, 3, 4, True, 0.50, "dia3"),    # (muro medido em tools/pve_wall.py)
         BotSpec(T, "common", 3, 4, 5, True, 0.60),
         BotSpec(T, "common", 5, 4, 6, True, 0.55),
         BotSpec(T, "common", 8, 4, 6, True, 0.50),
@@ -70,7 +72,7 @@ CIRCUITS: tuple[Circuit, ...] = (
     )),
     Circuit(4, "Circuito Mundial", "cheio_nv20", (        # chega ao deck completo
         BotSpec(T, "legendary", 12, 4, 6, True, 0.80),
-        BotSpec(T, "legendary", 14, 4, 6, True, 0.70),
+        BotSpec(T, "legendary", 15, 4, 6, True, 0.70),
         BotSpec(T, "legendary", 16, 4, 6, True, 0.60),
         BotSpec(T, "legendary", 18, 4, 6, True, 0.55),
         BotSpec(T, "legendary", 20, 4, 6, True, 0.50),
@@ -88,6 +90,11 @@ def stage_info(n: int) -> tuple[Circuit, int, BotSpec]:
     if not 1 <= n <= STAGE_COUNT:
         raise ValueError(f"etapa {n} inexistente")
     return STAGES[n - 1]
+
+
+def stage_reference(n: int) -> str:
+    c, _, spec = stage_info(n)
+    return spec.reference or c.reference
 
 
 def is_circuit_final(n: int) -> bool:

@@ -46,16 +46,18 @@ DECK_MINUTES = 3.0           # montar o deck pela 1ª vez (estimativa; o M1.4 me
 MINUTES_PER_MATCH = 1.0      # replay de 20–40 s + leitura do resultado
 MAX_MATCHES = 40
 CANDIDATES = 80              # candidatos por etapa na calibração
-REF_DECKS = 150              # decks de referência por circuito (a variedade de decks pesa mais que repetir)
+REF_DECKS = 300              # decks de referência por circuito (a variedade de decks pesa mais que repetir)
 REF_REPEATS = 1              # partidas por deck de referência
 SEED_BASE = 86_000           # seeds dos candidatos da etapa n: SEED_BASE + 100n + k
 TOLERANCE = 0.10
+REPORT_DECKS = 300           # decks por referência na conferência do relatório (P3)
+DAY3_CHESTS = 15             # baús abertos até o fim do 3º dia (1 do circuito + grátis + comprados; pve_wall.py)
 CLOSE = 0.04                 # calibração: folga de desvio do alvo
 
 
 # --- decks de referência ------------------------------------------------------
 
-def new_collection(cat, rng) -> list[list]:
+def new_collection(cat, rng, extra_chests: int = 0) -> list[list]:
     """Baús iniciais como na API: pacote garantido + baús aleatórios. [tipo, id, raridade, durabilidade]."""
     cards = [[k, i, "common", R.RARITY_DURABILITY["common"] if k == "item" else None]
              for k, i in pve.starter_pack(cat, rng, E.STARTER_INITIAL_ITEMS, E.STARTER_COMPLETE_ITEMS)]
@@ -64,7 +66,7 @@ def new_collection(cat, rng) -> list[list]:
         "item_initial": sorted(i for i, it in cat.items.items() if it.tier == "initial"),
         "hero": sorted(cat.heroes), "pro": sorted(cat.pros), "team": sorted(cat.teams),
     }
-    for _ in range(E.STARTER_CHESTS - 2):
+    for _ in range(E.STARTER_CHESTS - 2 + extra_chests):
         for key, rar in E.draw_chest_slots(rng):
             kind = "item" if key.startswith("item") else key
             cards.append([kind, rng.choice(pools[key]), rar, R.RARITY_DURABILITY[rar] if kind == "item" else None])
@@ -92,6 +94,8 @@ def capped(cat, lu, cap: str):
 def reference(cat, name: str, rng):
     if name == "novo":
         return pve.collection_deck(cat, [tuple(c) for c in new_collection(cat, rng)])
+    if name == "dia3":
+        return pve.collection_deck(cat, [tuple(c) for c in new_collection(cat, rng, DAY3_CHESTS)])
     team = rng.choice(sorted(cat.teams))
     if name == "comum_nv1":
         return capped(cat, smart_lineup(cat, team, rng, level=1), "common")
@@ -102,13 +106,13 @@ def reference(cat, name: str, rng):
     raise KeyError(name)
 
 
-REF_LABEL = {"novo": "jogador novo", "comum_nv1": "deck pronto Comum nv1",
+REF_LABEL = {"novo": "jogador novo", "dia3": "deck do 3º dia", "comum_nv1": "deck pronto Comum nv1",
              "raro_nv10": "deck pronto até Rara nv10", "cheio_nv20": "deck a 100% nv20"}
 
 
-def ref_pool(cat, name: str, seed: int) -> list:
+def ref_pool(cat, name: str, seed: int, n: int = REF_DECKS) -> list:
     rng = random.Random(seed)
-    return [reference(cat, name, rng) for _ in range(REF_DECKS)]
+    return [reference(cat, name, rng) for _ in range(n)]
 
 
 def win_rate(cat, refs, bot, seed: int) -> float:
@@ -128,11 +132,14 @@ def calibrate(cat, seed: int) -> list[dict]:
     que minimiza o desvio dos alvos, com poder ≥ +2% a cada etapa e time diferente da etapa anterior."""
     rows, pools = [], {}
     for c in pve.CIRCUITS:
-        refs = pools.setdefault(c.reference, ref_pool(cat, c.reference, seed + c.id))
         first = next(n for n in range(1, pve.STAGE_COUNT + 1) if pve.stage_info(n)[0] is c)
         cands = []                                  # por etapa: [(seed, poder, time, vitória)]
         for idx, spec in enumerate(c.stages):
             n = first + idx
+            name = pve.stage_reference(n)
+            if name not in pools:
+                pools[name] = ref_pool(cat, name, seed + (c.id if name == c.reference else 50))
+            refs = pools[name]
             row = []
             for k in range(CANDIDATES):
                 s = SEED_BASE + 100 * n + k
@@ -248,11 +255,12 @@ def report(cat, a) -> dict:
     p2 = worst["mediana"] <= 8 and worst["p90"] <= 12 and worst["fecharam"] >= 0.95
 
     # taxa de vitória de cada referência em cada etapa (pools independentes dos da calibração)
-    names = [c.reference for c in pve.CIRCUITS]
-    pools = {nm: ref_pool(cat, nm, a.seed + 500 + i) for i, nm in enumerate(names)}
+    names = list(dict.fromkeys(pve.stage_reference(n) for n in range(1, pve.STAGE_COUNT + 1)))
+    # amostra de conferência independente da calibração, maior e com seed fixa por referência
+    pools = {nm: ref_pool(cat, nm, a.seed + 500 + list(REF_LABEL).index(nm), REPORT_DECKS) for nm in names}
     table = {nm: [round(win_rate(cat, pools[nm], pve.stage_bot(cat, n), a.seed + 900 + n), 3)
                   for n in range(1, pve.STAGE_COUNT + 1)] for nm in names}
-    gaps = [abs(table[pve.stage_info(n)[0].reference][n - 1] - pve.stage_info(n)[2].target)
+    gaps = [abs(table[pve.stage_reference(n)][n - 1] - pve.stage_info(n)[2].target)
             for n in range(1, pve.STAGE_COUNT + 1)]
     p3 = max(gaps) <= TOLERANCE and table["novo"][reg_last - 1] <= 0.35
 
@@ -281,7 +289,7 @@ def report(cat, a) -> dict:
 def render(o) -> str:
     L = [f"# Circuito PvE — simulação r{o['rev']}" if o["rev"] else "# Circuito PvE — simulação", "",
          f"Data: {o['date']} · jogadores novos: {o['players']} por política · seed: {o['seed']} · "
-         f"{REF_DECKS * REF_REPEATS} partidas por etapa e referência",
+         f"{REPORT_DECKS} partidas por etapa e referência (calibração: {REF_DECKS * REF_REPEATS})",
          "Gerado por `python -B tools/pve_sim.py`. Bots de `data/seed/pve_bots.json` (calibração).", "",
          "| Critério | Métrica | Valor | Alvo | Resultado |", "|---|---|---|---|---|"]
     for c in o["criteria"]:
@@ -306,7 +314,7 @@ def render(o) -> str:
           + " | ".join(REF_LABEL[n] for n in names) + " |",
           "|---|---|---|---|---|---|---|---|---|" + "---|" * len(names)]
     for i, s in enumerate(o["ladder"]):
-        ref = pve.stage_info(s["stage"])[0].reference
+        ref = pve.stage_reference(s["stage"])
         cells = [f"**{wr[n][i]:.0%}**" if n == ref else f"{wr[n][i]:.0%}" for n in names]
         L.append(f"| {s['stage']} | {s['circuit_name']} {s['index']}/{s['of']} | {s['team'] or 'sem time'} | "
                  f"{s['tactic']} | {s['rarity']} | {s['level']} | {s['initial']}/{s['complete']} | {s['power']} | "

@@ -12,12 +12,13 @@
     1,
     0,
     false,
-    0.95
+    0.95,
+    null
    ],
    "seed": 86138,
    "power": 538.2,
    "target": 0.95,
-   "win_rate": 0.973
+   "win_rate": 0.977
   },
   {
    "stage": 2,
@@ -28,12 +29,13 @@
     1,
     1,
     false,
-    0.93
+    0.93,
+    null
    ],
    "seed": 86209,
    "power": 557.3,
    "target": 0.93,
-   "win_rate": 0.92
+   "win_rate": 0.943
   },
   {
    "stage": 3,
@@ -44,7 +46,8 @@
     2,
     1,
     false,
-    0.9
+    0.9,
+    null
    ],
    "seed": 86307,
    "power": 602.8,
@@ -60,12 +63,13 @@
     2,
     2,
     false,
-    0.88
+    0.88,
+    null
    ],
    "seed": 86412,
    "power": 619.3,
    "target": 0.88,
-   "win_rate": 0.9
+   "win_rate": 0.907
   },
   {
    "stage": 5,
@@ -76,12 +80,13 @@
     3,
     2,
     false,
-    0.85
+    0.85,
+    null
    ],
    "seed": 86552,
    "power": 653.6,
    "target": 0.85,
-   "win_rate": 0.867
+   "win_rate": 0.853
   },
   {
    "stage": 6,
@@ -92,12 +97,13 @@
     3,
     3,
     false,
-    0.8
+    0.65,
+    "dia3"
    ],
-   "seed": 86629,
-   "power": 870.8,
-   "target": 0.8,
-   "win_rate": 0.82
+   "seed": 86639,
+   "power": 861.8,
+   "target": 0.65,
+   "win_rate": 0.66
   },
   {
    "stage": 7,
@@ -108,12 +114,13 @@
     3,
     4,
     true,
-    0.7
+    0.5,
+    "dia3"
    ],
-   "seed": 86712,
-   "power": 1013.7,
-   "target": 0.7,
-   "win_rate": 0.707
+   "seed": 86730,
+   "power": 997.3,
+   "target": 0.5,
+   "win_rate": 0.483
   },
   {
    "stage": 8,
@@ -124,12 +131,13 @@
     4,
     5,
     true,
-    0.6
+    0.6,
+    null
    ],
    "seed": 86878,
    "power": 1126.0,
    "target": 0.6,
-   "win_rate": 0.647
+   "win_rate": 0.633
   },
   {
    "stage": 9,
@@ -140,12 +148,13 @@
     4,
     6,
     true,
-    0.55
+    0.55,
+    null
    ],
    "seed": 86929,
    "power": 1199.5,
    "target": 0.55,
-   "win_rate": 0.533
+   "win_rate": 0.537
   },
   {
    "stage": 10,
@@ -156,12 +165,13 @@
     4,
     6,
     true,
-    0.5
+    0.5,
+    null
    ],
-   "seed": 87031,
-   "power": 1463.1,
+   "seed": 87020,
+   "power": 1257.7,
    "target": 0.5,
-   "win_rate": 0.44
+   "win_rate": 0.507
   },
   {
    "stage": 11,
@@ -172,12 +182,13 @@
     4,
     6,
     true,
-    0.8
+    0.8,
+    null
    ],
-   "seed": 87147,
-   "power": 1428.8,
+   "seed": 87137,
+   "power": 1394.8,
    "target": 0.8,
-   "win_rate": 0.82
+   "win_rate": 0.793
   },
   {
    "stage": 12,
@@ -188,12 +199,13 @@
     4,
     6,
     true,
-    0.7
+    0.7,
+    null
    ],
    "seed": 87256,
    "power": 1463.0,
    "target": 0.7,
-   "win_rate": 0.733
+   "win_rate": 0.73
   },
   {
    "stage": 13,
@@ -204,12 +216,13 @@
     4,
     6,
     true,
-    0.6
+    0.6,
+    null
    ],
    "seed": 87319,
    "power": 1505.8,
    "target": 0.6,
-   "win_rate": 0.607
+   "win_rate": 0.577
   },
   {
    "stage": 14,
@@ -220,12 +233,13 @@
     4,
     6,
     true,
-    0.55
+    0.55,
+    null
    ],
-   "seed": 87468,
-   "power": 1542.1,
+   "seed": 87459,
+   "power": 1565.3,
    "target": 0.55,
-   "win_rate": 0.56
+   "win_rate": 0.553
   },
   {
    "stage": 15,
@@ -236,12 +250,13 @@
     4,
     6,
     true,
-    0.5
+    0.5,
+    null
    ],
-   "seed": 87534,
-   "power": 1838.2,
+   "seed": 87558,
+   "power": 1703.9,
    "target": 0.5,
-   "win_rate": 0.5
+   "win_rate": 0.49
   },
   {
    "stage": 16,
@@ -252,28 +267,30 @@
     4,
     6,
     true,
-    0.8
+    0.8,
+    null
    ],
    "seed": 87600,
    "power": 1648.5,
    "target": 0.8,
-   "win_rate": 0.813
+   "win_rate": 0.807
   },
   {
    "stage": 17,
    "spec": [
     "team",
     "legendary",
-    14,
+    15,
     4,
     6,
     true,
-    0.7
+    0.7,
+    null
    ],
    "seed": 87772,
-   "power": 1713.2,
+   "power": 1728.2,
    "target": 0.7,
-   "win_rate": 0.78
+   "win_rate": 0.763
   },
   {
    "stage": 18,
@@ -284,12 +301,13 @@
     4,
     6,
     true,
-    0.6
+    0.6,
+    null
    ],
    "seed": 87857,
    "power": 1772.8,
    "target": 0.6,
-   "win_rate": 0.633
+   "win_rate": 0.623
   },
   {
    "stage": 19,
@@ -300,12 +318,13 @@
     4,
     6,
     true,
-    0.55
+    0.55,
+    null
    ],
-   "seed": 87919,
-   "power": 2103.9,
+   "seed": 87903,
+   "power": 1850.0,
    "target": 0.55,
-   "win_rate": 0.553
+   "win_rate": 0.55
   },
   {
    "stage": 20,
@@ -316,12 +335,13 @@
     4,
     6,
     true,
-    0.5
+    0.5,
+    null
    ],
-   "seed": 88018,
-   "power": 2176.8,
+   "seed": 88032,
+   "power": 2091.3,
    "target": 0.5,
-   "win_rate": 0.507
+   "win_rate": 0.503
   }
  ]
 }
