@@ -8,8 +8,8 @@ from django.db import transaction
 from django.utils import timezone
 
 from dota86 import economy as E
+from dota86 import pve
 from dota86 import rules as R
-from dota86.builders import smart_lineup
 from dota86.catalog import CatalogError, load_catalog
 from dota86.forecast import card_potentials, forecast_build
 from dota86.match import play_match
@@ -20,10 +20,6 @@ from .models import Card, Deck, Ledger, Match, Player
 
 _rng = random.SystemRandom()
 NEXT_RARITY = dict(zip(R.RARITIES, R.RARITIES[1:]))
-PVE_TIERS = {   # escada provisória do PvE (M1.3 detalha): raridade máxima dos bots e nível dos pros
-    0: ("starter", 1),                  # Iniciante: bot montado como um baú inicial
-    1: ("common", 1), 2: ("rare", 5), 3: ("epic", 10), 4: ("legendary", 20),
-}
 
 
 class GameError(Exception):
@@ -75,23 +71,9 @@ def ensure_player(user) -> Player:
 
 
 def _starter_pack(p: Player) -> list[Card]:
-    """Baús iniciais garantidos: dá para montar um deck completo no primeiro dia."""
-    cat = catalog()
-    out, heroes = [], set()
-    for pos in R.POSITIONS:
-        pro = _rng.choice(sorted(x.id for x in cat.pros.values() if x.position == pos))
-        hero = _rng.choice(sorted(h.id for h in cat.heroes.values() if pos in h.positions and h.id not in heroes))
-        heroes.add(hero)
-        out += [_new_card(p, "pro", pro, "common"), _new_card(p, "hero", hero, "common")]
-    out.append(_new_card(p, "team", _rng.choice(sorted(cat.teams)), "common"))
-    cheap_initial = sorted(i for i, it in cat.items.items() if it.tier == "initial" and it.cost <= R.STARTING_GOLD
-                           and sum(it.attrs.values()) > 0)
-    cheap_complete = sorted(i for i, it in cat.items.items() if it.tier == "complete" and it.required_rarity == "common")
-    for i in _rng.choices(cheap_initial, k=E.STARTER_INITIAL_ITEMS):
-        out.append(_new_card(p, "item", i, "common"))
-    for i in _rng.sample(cheap_complete, E.STARTER_COMPLETE_ITEMS):
-        out.append(_new_card(p, "item", i, "common"))
-    return out
+    """Baús iniciais garantidos: dá para montar um deck completo no primeiro dia (regra em dota86.pve)."""
+    pack = pve.starter_pack(catalog(), _rng, E.STARTER_INITIAL_ITEMS, E.STARTER_COMPLETE_ITEMS)
+    return [_new_card(p, kind, cid, "common") for kind, cid in pack]
 
 
 # --- cartas ------------------------------------------------------------------
@@ -111,11 +93,8 @@ def _pool(kind_key: str) -> list[str]:
 
 
 def _draw_chest(p: Player) -> list[Card]:
-    types = list(E.CARD_TYPE_WEIGHTS)
     out = []
-    for _ in range(E.CHEST_CARDS):
-        key = _rng.choices(types, [E.CARD_TYPE_WEIGHTS[t] for t in types])[0]
-        rarity = _rng.choices(list(E.RARITY_ODDS), list(E.RARITY_ODDS.values()))[0]
+    for key, rarity in E.draw_chest_slots(_rng):
         kind = "item" if key.startswith("item") else key
         out.append(_new_card(p, kind, _rng.choice(_pool(key)), rarity))
     return out
@@ -318,84 +297,104 @@ def deck_preview(p: Player, deck: Deck) -> dict:
             "reparo": auto_repair_quote(p, deck)}
 
 
-# --- PvE ---------------------------------------------------------------------
+# --- deck automático -----------------------------------------------------------
 
-def starter_bot(rng: random.Random) -> Lineup:
-    """Deck como o de um jogador novo: pros e heróis aleatórios, poucos itens baratos, tudo Comum."""
+def autofill_deck(p: Player, tactic: str = "balanced") -> dict:
+    """"Preencher com a coleção" pelo motor (dota86.pve.autofill): slots com ids de Card, sem salvar."""
+    if tactic not in R.TACTICS:
+        raise GameError("Tática inválida")
+    cards = list(p.cards.order_by("pk"))
+    rows = [(c.kind, c.card_id, c.rarity, c.durability) for c in cards]
+    try:
+        _, keys = pve.autofill(catalog(), rows, tactic)
+    except ValueError as e:
+        raise GameError(str(e)) from e
+    slots = [{"position": pos, "pro": cards[k["pro"]].pk, "hero": cards[k["hero"]].pk,
+              "starting": [cards[i].pk for i in k["starting"]], "items": [cards[i].pk for i in k["items"]]}
+             for pos, k in keys["slots"].items()]
+    team = cards[keys["team"]].pk if keys["team"] is not None else None
+    return {"tactic": tactic, "team_card": team, "slots": slots}
+
+
+# --- PvE: circuito em escada (SPEC-DOTA86-005) -----------------------------------
+
+def circuits(p: Player) -> dict:
+    """Circuitos, etapas (bot, poder, alvo, recompensas) e o progresso do jogador."""
     cat = catalog()
-    cheap_initial = sorted(i for i, it in cat.items.items() if it.tier == "initial" and it.cost <= R.STARTING_GOLD
-                           and sum(it.attrs.values()) > 0)
-    cheap_complete = sorted(i for i, it in cat.items.items() if it.tier == "complete" and it.required_rarity == "common")
-    slots, heroes = [], set()
-    for pos in R.POSITIONS:
-        pro = rng.choice(sorted(x.id for x in cat.pros.values() if x.position == pos))
-        hero = rng.choice(sorted(h.id for h in cat.heroes.values() if pos in h.positions and h.id not in heroes))
-        heroes.add(hero)
-        st = [ItemInstance(i, "common", 3) for i in rng.sample(cheap_initial, 1)]
-        it = [ItemInstance(i, "common", 3) for i in rng.sample(cheap_complete, 1)]
-        slots.append(Slot(pos, pro, hero, it, 1, st, "common", "common"))
-    return Lineup(slots, None, rng.choice(sorted(R.TACTICS)), "bot", "common")   # sem carta de time
-
-
-def bot_lineup(tier: int, rng: random.Random) -> tuple[Lineup, str]:
-    cat = catalog()
-    cap, level = PVE_TIERS[tier]
-    if cap == "starter":
-        return starter_bot(rng), "Bot iniciante (nível 0)"
-    team = rng.choice(sorted(cat.teams))
-    lu = smart_lineup(cat, team, rng, tactic=rng.choice(sorted(R.TACTICS)))
-
-    def capped(req):
-        return R.RARITIES[min(R.RARITIES.index(req), R.RARITIES.index(cap))]
-
-    for s in lu.slots:
-        s.pro_level = level
-        s.pro_rarity = capped(cat.pros[s.pro_id].required_rarity)
-        s.hero_rarity = capped(cat.heroes[s.hero_id].required_rarity)
-        for inst in s.items + s.starting:
-            inst.rarity = capped(cat.items[inst.item_id].required_rarity)
-            inst.durability = R.RARITY_DURABILITY[inst.rarity]
-    lu.team_rarity = capped(cat.teams[team].required_rarity)
-    return lu, f"Bot {cat.teams[team].name} {cat.teams[team].edition} (nível {tier})"
+    out = []
+    for c in pve.CIRCUITS:
+        pts, frags = E.PVE_FIRST_CLEAR[c.id]
+        chests, cfrags = E.PVE_CIRCUIT_CLEAR[c.id]
+        stages = []
+        for n in range(1, pve.STAGE_COUNT + 1):
+            if pve.stage_info(n)[0] is not c:
+                continue
+            b = pve.bot_summary(cat, n)
+            b["status"] = "cleared" if n <= p.pve_cleared else "next" if n == p.pve_cleared + 1 else "locked"
+            stages.append(b)
+        out.append({"id": c.id, "name": c.name, "stages": stages, "wear": c.id not in R.PVE_NO_WEAR_CIRCUITS,
+                    "first_clear": {"points": pts, "fragments": frags},
+                    "circuit_clear": {"chests": chests, "fragments": cfrags},
+                    "cleared": all(s["status"] == "cleared" for s in stages)})
+    return {"cleared": p.pve_cleared, "total": pve.STAGE_COUNT, "circuits": out}
 
 
 @transaction.atomic
-def battle_pve(player_id: int, deck_id: int, tier: int) -> Match:
+def battle_pve(player_id: int, deck_id: int, stage: int) -> Match:
     p = _locked(player_id)
-    if tier not in PVE_TIERS:
-        raise GameError("Nível de PvE inválido")
+    if not 1 <= stage <= pve.STAGE_COUNT:
+        raise GameError("Etapa inexistente")
+    if stage > p.pve_cleared + 1:
+        raise GameError("Etapa bloqueada: vença a etapa anterior")
+    circuit = pve.stage_info(stage)[0]
     deck = Deck.objects.get(pk=deck_id, owner=p)
     lu, mapping = _lineup(p, deck.tactic, deck.team_card_id, deck.slots)
     seed = _rng.randrange(1 << 31)
-    bot, bot_name = bot_lineup(tier, random.Random(seed))
+    bot = pve.stage_bot(catalog(), stage)
     res = play_match(catalog(), lu, bot, seed=seed)
     won = res.winner == "A"
 
-    # desgaste: só itens comprados (PLAN-002 Q5)
+    # desgaste: só itens comprados (PLAN-002 Q5); o tutorial pode não gastar (R.PVE_NO_WEAR_CIRCUITS)
     worn = []
-    for pos, b in res.bought["A"].items():
-        for lst in ("starting", "items"):
-            for idx in b[lst]:
-                c = mapping[(pos, lst, idx)]
-                c.durability = max(0, c.durability - R.DURABILITY_PER_MATCH)
-                c.save(update_fields=["durability"])
-                worn.append(c.pk)
+    if circuit.id not in R.PVE_NO_WEAR_CIRCUITS:
+        for pos, b in res.bought["A"].items():
+            for lst in ("starting", "items"):
+                for idx in b[lst]:
+                    c = mapping[(pos, lst, idx)]
+                    c.durability = max(0, c.durability - R.DURABILITY_PER_MATCH)
+                    c.save(update_fields=["durability"])
+                    worn.append(c.pk)
 
     full = p.full_reward_matches < E.DAILY_FULL_REWARD_MATCHES
     p.full_reward_matches += 1
     mult = 1.0 if full else E.AFTER_CAP_MULT
     points = round((E.POINTS_WIN if won else E.POINTS_LOSS) * mult)
     frags = 0
-    if won:
-        frags = E.FRAGMENTS_WIN + (E.FRAGMENTS_THRONE_BONUS if res.throne_before_late else 0)
+    if won:   # Fragmentos de desempenho seguem o mesmo limite diário dos Pontos
+        frags = round((E.FRAGMENTS_WIN + (E.FRAGMENTS_THRONE_BONUS if res.throne_before_late else 0)) * mult)
     xp = round((E.PRO_XP_WIN if won else E.PRO_XP_LOSS) * mult)
     for pos in R.POSITIONS:
         pro = Card.objects.select_for_update().get(pk=next(s["pro"] for s in deck.slots if int(s["position"]) == pos))
         _add_xp(pro, xp)
     rewards = {"points": points, "fragments": frags, "full_reward": full, "worn_cards": worn, "pro_xp": xp}
-    _move(p, "match_reward", points=points, fragments=frags, seed=seed, won=won)
-    return Match.objects.create(owner=p, deck=deck, mode="pve", opponent=bot_name, seed=seed, won=won,
-                                reason=res.reason, ended_phase=res.ended_phase, log=res.log, rewards=rewards)
+    _move(p, "match_reward", points=points, fragments=frags, seed=seed, won=won, stage=stage)
+
+    # progressão: 1ª vitória na etapa (uma vez por conta, fora do limite diário) e fecho do circuito
+    if won and stage == p.pve_cleared + 1:
+        p.pve_cleared = stage
+        fp, ff = E.PVE_FIRST_CLEAR[circuit.id]
+        _move(p, "pve_first_clear", points=fp, fragments=ff, stage=stage)
+        rewards["first_clear"] = {"points": fp, "fragments": ff}
+        if pve.is_circuit_final(stage):
+            chests, cf = E.PVE_CIRCUIT_CLEAR[circuit.id]
+            cards = [c for _ in range(chests) for c in _draw_chest(p)]
+            _move(p, "pve_circuit_clear", fragments=cf, circuit=circuit.id, chests=chests)
+            rewards["circuit_clear"] = {"circuit": circuit.name, "chests": chests, "fragments": cf,
+                                        "cards": [c.pk for c in cards]}
+    name = f"{bot.name} · {catalog().teams[bot.team_id].name}" if bot.team_id else bot.name
+    return Match.objects.create(owner=p, deck=deck, mode="pve", stage=stage, opponent=name[:80], seed=seed,
+                                won=won, reason=res.reason, ended_phase=res.ended_phase, log=res.log,
+                                rewards=rewards)
 
 
 def _add_xp(card: Card, xp: int) -> None:

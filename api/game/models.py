@@ -17,6 +17,7 @@ class Player(models.Model):
     chests_bought = models.PositiveIntegerField(default=0)
     singles_bought = models.PositiveIntegerField(default=0)
     free_chests_claimed = models.PositiveIntegerField(default=0)
+    pve_cleared = models.PositiveSmallIntegerField(default=0)   # etapas do circuito PvE já vencidas (1..n)
     created = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
@@ -66,6 +67,7 @@ class Match(models.Model):
     owner = models.ForeignKey(Player, on_delete=models.CASCADE, related_name="matches")
     deck = models.ForeignKey(Deck, null=True, on_delete=models.SET_NULL)
     mode = models.CharField(max_length=10, default="pve")
+    stage = models.PositiveSmallIntegerField(null=True, blank=True)   # etapa do circuito PvE
     opponent = models.CharField(max_length=80)
     seed = models.BigIntegerField()
     won = models.BooleanField()

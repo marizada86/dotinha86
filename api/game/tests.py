@@ -1,15 +1,16 @@
-"""Testes do M1.1 (SPEC-DOTA86-004 C2)."""
+"""Testes do M1 (SPEC-DOTA86-004 C2 e SPEC-DOTA86-005)."""
 import json
 
 from django.contrib.auth import get_user_model
 from django.test import Client, TestCase
 
 from dota86 import economy as E
+from dota86 import pve
 from dota86 import rules as R
 from dota86.builders import best_items, best_starting
 
 from . import services as S
-from .models import Card, Ledger, Match
+from .models import Card, Ledger, Match, Player
 
 
 def make_player(name="ana", **kw):
@@ -198,10 +199,10 @@ class DeckTests(TestCase):
 
 class PveTests(TestCase):
     def test_battle_rewards_and_wear(self):
-        p = make_player()
+        p = make_player(pve_cleared=6)                        # Regional já aberto: gasta durabilidade
         team, slots = full_deck_cards(p)
         d = S.save_deck(p.pk, "principal", "balanced", team, slots)
-        m = S.battle_pve(p.pk, d.pk, 0)
+        m = S.battle_pve(p.pk, d.pk, 6)
         self.assertTrue(Match.objects.filter(pk=m.pk).exists())
         p.refresh_from_db()
         expected = E.POINTS_WIN if m.won else E.POINTS_LOSS
@@ -215,7 +216,7 @@ class PveTests(TestCase):
         self.assertTrue(any("LOJA inicial" in line for line in m.log))
         self.assertTrue(any("rolagem" in line for line in m.log))
 
-    def test_full_deck_beats_tier0_bots_mostly(self):
+    def test_full_deck_beats_first_stage_mostly(self):
         p = make_player()
         team, slots = full_deck_cards(p)
         d = S.save_deck(p.pk, "principal", "balanced", team, slots)
@@ -228,22 +229,131 @@ class PveTests(TestCase):
         p.save()
         team, slots = full_deck_cards(p)
         d = S.save_deck(p.pk, "principal", "balanced", team, slots)
-        m = S.battle_pve(p.pk, d.pk, 4)
+        m = S.battle_pve(p.pk, d.pk, 1)
         self.assertFalse(m.rewards["full_reward"])
         base = E.POINTS_WIN if m.won else E.POINTS_LOSS
         self.assertEqual(m.rewards["points"], round(base * E.AFTER_CAP_MULT))
 
     def test_auto_repair(self):
-        p = make_player(fragments=1000)
+        p = make_player(fragments=1000, pve_cleared=6)
         team, slots = full_deck_cards(p)
         d = S.save_deck(p.pk, "principal", "balanced", team, slots)
-        S.battle_pve(p.pk, d.pk, 0)
+        S.battle_pve(p.pk, d.pk, 6)
         q = S.auto_repair_quote(p, d)
         self.assertGreater(q["cost"], 0)
         with self.assertRaises(S.GameError):
             S.auto_repair(p.pk, d.pk, q["cost"] + 1)
         self.assertEqual(S.auto_repair(p.pk, d.pk, q["cost"]), q["cost"])
         self.assertEqual(S.auto_repair_quote(p, d)["cost"], 0)
+
+
+class CircuitTests(TestCase):
+    """M1.3: circuito PvE em escada (SPEC-DOTA86-005)."""
+
+    def _deck(self, p):
+        team, slots = full_deck_cards(p)
+        return S.save_deck(p.pk, "principal", "balanced", team, slots)
+
+    def _win(self, p, d, stage, tries=30):
+        for _ in range(tries):
+            m = S.battle_pve(p.pk, d.pk, stage)
+            if m.won:
+                return m
+        self.fail(f"deck completo não venceu a etapa {stage} em {tries} partidas")
+
+    def test_locked_stages(self):
+        p = make_player()
+        d = self._deck(p)
+        for bad in (0, 2, pve.STAGE_COUNT + 1):
+            with self.assertRaises(S.GameError):
+                S.battle_pve(p.pk, d.pk, bad)
+
+    def test_first_clear_once_and_unlocks_next(self):
+        p = make_player()
+        d = self._deck(p)
+        m = self._win(p, d, 1)
+        fp, ff = E.PVE_FIRST_CLEAR[1]
+        self.assertEqual(m.rewards["first_clear"], {"points": fp, "fragments": ff})
+        self.assertEqual(m.stage, 1)
+        p.refresh_from_db()
+        self.assertEqual(p.pve_cleared, 1)
+        self.assertEqual(Ledger.objects.filter(player=p, action="pve_first_clear").count(), 1)
+        again = self._win(p, d, 1)                           # repetir a etapa não paga de novo
+        self.assertNotIn("first_clear", again.rewards)
+        self.assertEqual(Ledger.objects.filter(player=p, action="pve_first_clear").count(), 1)
+        S.battle_pve(p.pk, d.pk, 2)                          # a etapa 2 abriu
+
+    def test_circuit_clear_opens_chests(self):
+        p = make_player(pve_cleared=4)
+        d = self._deck(p)
+        before = p.cards.count()
+        m = self._win(p, d, 5)
+        chests, cf = E.PVE_CIRCUIT_CLEAR[1]
+        cc = m.rewards["circuit_clear"]
+        self.assertEqual((cc["chests"], cc["fragments"]), (chests, cf))
+        self.assertEqual(len(cc["cards"]), chests * E.CHEST_CARDS)
+        self.assertEqual(p.cards.count(), before + chests * E.CHEST_CARDS)
+        p.refresh_from_db()
+        self.assertEqual(p.pve_cleared, 5)
+        self.assertTrue(Ledger.objects.filter(player=p, action="pve_circuit_clear").exists())
+
+    def test_wear_follows_no_wear_circuits(self):
+        p = make_player(pve_cleared=6)
+        d = self._deck(p)
+        tutorial = S.battle_pve(p.pk, d.pk, 1)
+        regional = S.battle_pve(p.pk, d.pk, 6)
+        self.assertEqual(bool(tutorial.rewards["worn_cards"]), 1 not in R.PVE_NO_WEAR_CIRCUITS)
+        self.assertTrue(regional.rewards["worn_cards"])
+
+    def test_fragments_follow_daily_cap(self):
+        p = make_player(full_reward_matches=E.DAILY_FULL_REWARD_MATCHES, pve_cleared=1)
+        p.day = S.timezone.localdate()
+        p.save()
+        d = self._deck(p)
+        m = self._win(p, d, 1)
+        self.assertLessEqual(m.rewards["fragments"],
+                             round((E.FRAGMENTS_WIN + E.FRAGMENTS_THRONE_BONUS) * E.AFTER_CAP_MULT))
+
+    def test_autofill_builds_valid_deck_for_new_players(self):
+        for n in range(10):
+            p = make_player(f"auto{n}")
+            fill = S.autofill_deck(p)
+            d = S.save_deck(p.pk, "auto", fill["tactic"], fill["team_card"], fill["slots"])
+            self.assertEqual(len(d.slots), 5)
+            self.assertTrue(any(s["starting"] for s in d.slots))
+
+    def test_new_player_clears_amateur_circuit(self):
+        """Critério do M1 em miniatura: jogador novo, deck automático, fecha o Amador (seed fixa)."""
+        import random
+        old = S._rng
+        S._rng = random.Random(86)
+        try:
+            p = make_player("novato")
+            fill = S.autofill_deck(p)
+            d = S.save_deck(p.pk, "auto", fill["tactic"], fill["team_card"], fill["slots"])
+            last = len(pve.CIRCUITS[0].stages)
+            for played in range(1, 21):
+                S.battle_pve(p.pk, d.pk, Player.objects.get(pk=p.pk).pve_cleared + 1)
+                if Player.objects.get(pk=p.pk).pve_cleared >= last:
+                    break
+            self.assertEqual(Player.objects.get(pk=p.pk).pve_cleared, last)
+            self.assertLessEqual(played, 12)
+        finally:
+            S._rng = old
+
+    def test_circuits_view(self):
+        p = make_player(pve_cleared=2)
+        data = S.circuits(p)
+        self.assertEqual(data["total"], pve.STAGE_COUNT)
+        stages = [s for c in data["circuits"] for s in c["stages"]]
+        self.assertEqual([s["status"] for s in stages[:4]], ["cleared", "cleared", "next", "locked"])
+        c = Client()
+        c.force_login(p.user)
+        r = c.get("/api/pve/circuits")
+        self.assertEqual(r.status_code, 200)
+        r = c.post("/api/decks/autofill", "{}", content_type="application/json")
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(len(r.json()["slots"]), 5)
 
 
 class XpTests(TestCase):
@@ -259,7 +369,7 @@ class XpTests(TestCase):
         p = make_player()
         team, slots = full_deck_cards(p)
         d = S.save_deck(p.pk, "principal", "balanced", team, slots)
-        m = S.battle_pve(p.pk, d.pk, 0)
+        m = S.battle_pve(p.pk, d.pk, 1)
         for s in slots:
             self.assertEqual(Card.objects.get(pk=s["pro"]).xp, m.rewards["pro_xp"])
 

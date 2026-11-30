@@ -18,7 +18,8 @@ Atena, vamos continuar o Dota86. Leia este contexto antes de qualquer ação.
 - **Motor offline** (`engine/dota86`, Python puro): fases early/mid/late, duelos por lane, barra de push com high ground, farm de ouro por posição e herói, três lojas, ordem de build estrita, inventário de 6, raridade com potencial (−15% por degrau abaixo do requisito; teto de nível do pro), variação de ±10% por duelo com seed, um herói por time, durabilidade só dos itens comprados, queima doa a durabilidade restante, previsão de build (`forecast.py`). Regras só em `rules.py`; economia só em `economy.py`.
 - **Ferramentas**: `tools/simulate.py` (critérios A1–A8, F1–F6, E1), `tools/calibrate.py` (curvas de herói), `tools/economy_sim.py` (E2–E4). Todos os critérios passam.
 - **Site local (M1)** em Docker Compose: PostgreSQL 17 + Django (`api/`, app `game`) + React/Vite (`web/`). API: carteira, baús (iniciais garantidos, grátis, comprados), carta avulsa, fusão, desmontar, queima, reparo, reparo automático com orçamento, treino de XP, decks, PvE com 5 níveis provisórios (Iniciante → Completo), partidas e replay. Front com todas as páginas do M1.2.
-- Testes: 53 do motor (`python -B -m unittest discover -s tests`) e 25 da API (`docker compose run --rm api python manage.py test game`).
+- Testes: 64 do motor (`python -B -m unittest discover -s tests`) e 33 da API (`docker compose run --rm api python manage.py test game`).
+- **M1.3 circuito PvE (2026-11-30, aprovado)**: `engine/dota86/pve.py` (4 circuitos × 5 etapas, bot fixo por etapa, coleção inicial e "Preencher com a coleção" no motor), seeds calibradas em `data/seed/pve_bots.json` por `tools/pve_sim.py --calibrate --apply`, recompensas de 1ª vitória e de circuito em `economy.py`, API (`/api/pve/circuits`, `/api/pve/battle {deck, stage}`, `/api/decks/autofill`), página do circuito no front. Spec: `.atena/specs/SPEC-DOTA86-005/spec.md` (decisões D1–D3 em §6). Evidência: `.atena/evidence/PVE-r1.md` (P1–P4 passam). Testes: 64 do motor e 33 da API.
 - **A aparência do front ainda não foi verificada num navegador**; só compilação e fluxos pela API.
 
 ## Pendências
@@ -28,7 +29,7 @@ Atena, vamos continuar o Dota86. Leia este contexto antes de qualquer ação.
 - Achados de balanceamento: "Farmar para o late" é a tática mais fraca (~38–45%); a durabilidade é o maior ralo da economia (por isso o reparo automático).
 
 ## Próximo passo recomendado
-**M1.3: circuito PvE em escada** (decks-bot com poder efetivo crescente, recompensas de progressão, limite diário). Depois o **M1.4: playtest interno**, com a meta de o jogador novo montar o deck e vencer o 1º circuito em < 15 min. Escreva a spec, implemente com testes e me traga as recomendações.
+~~M1.3: circuito PvE em escada~~ (feito e aprovado). Agora: medir o muro Amador → Regional no simulador de economia e depois o **M1.4: playtest interno**, com a meta de o jogador novo montar o deck e vencer o 1º circuito em < 15 min. Escreva a spec, implemente com testes e me traga as recomendações.
 
 ## Dicas de ambiente
 - Windows; `python` é o 3.14 local; Docker Desktop rodando (`docker compose up -d`; front em http://127.0.0.1:5173, admin em :8000/admin).

@@ -47,6 +47,7 @@ export default function Dashboard({ ctx }) {
           <p>Partidas com recompensa cheia: <b>{t.full_reward_matches}/{t.full_reward_cap}</b></p>
           <p>Baús grátis: <b>{t.free_chests_claimed}/{t.free_chests_cap}</b> · comprados: <b>{t.chests_bought}/{t.chests_cap}</b></p>
           <p>Cartas avulsas: <b>{t.singles_bought}/{t.singles_cap}</b></p>
+          <p>Circuito PvE: <b>{me.pve.cleared}/{me.pve.total}</b> etapas vencidas</p>
           <div className="row">
             <button onClick={() => go("loja")}>Abrir baús</button>
             <button className="primary" onClick={() => go("pve")}>Jogar PvE</button>

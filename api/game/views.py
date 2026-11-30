@@ -89,7 +89,7 @@ def me(request, p):
     S._roll_day(p)
     tier = "subscriber" if p.subscriber else "free"
     return {"username": request.user.username, "points": p.points, "fragments": p.fragments,
-            "subscriber": p.subscriber,
+            "subscriber": p.subscriber, "pve": {"cleared": p.pve_cleared, "total": S.pve.STAGE_COUNT},
             "today": {"full_reward_matches": p.full_reward_matches, "full_reward_cap": E.DAILY_FULL_REWARD_MATCHES,
                       "chests_bought": p.chests_bought, "chests_cap": E.DAILY_CHESTS[tier],
                       "singles_bought": p.singles_bought, "singles_cap": E.DAILY_SINGLE_CARDS,
@@ -197,14 +197,30 @@ def auto_repair(request, p, deck_id):
 
 @require_POST
 @api
+def deck_autofill(request, p):
+    return S.autofill_deck(p, _body(request).get("tactic", "balanced"))
+
+
+@require_GET
+@api
+def pve_circuits(request, p):
+    return S.circuits(p)
+
+
+@require_POST
+@api
 def pve(request, p):
     b = _body(request)
-    m = S.battle_pve(p.pk, int(b["deck"]), int(b.get("tier", 0)))
-    return match_json(m)
+    m = S.battle_pve(p.pk, int(b["deck"]), int(b["stage"]))
+    out = match_json(m)
+    cc = m.rewards.get("circuit_clear")
+    if cc:   # cartas dos baús do circuito, para a animação de abertura
+        out["chest_cards"] = [card_json(c) for c in Card.objects.filter(owner=p, pk__in=cc["cards"])]
+    return out
 
 
 def match_json(m: Match) -> dict:
-    return {"id": m.pk, "opponent": m.opponent, "seed": m.seed, "won": m.won, "reason": m.reason,
+    return {"id": m.pk, "opponent": m.opponent, "stage": m.stage, "seed": m.seed, "won": m.won, "reason": m.reason,
             "ended_phase": m.ended_phase, "log": m.log, "rewards": m.rewards, "created": m.created.isoformat()}
 
 

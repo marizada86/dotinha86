@@ -59,6 +59,12 @@ export default function Replay({ match }) {
             +{match.rewards.points} Pontos · +{match.rewards.fragments} Fragmentos · +{match.rewards.pro_xp ?? 0} XP por pro
             {!match.rewards.full_reward && " · recompensa reduzida (limite diário)"} · {match.rewards.worn_cards.length} itens desgastados
           </span>
+          {match.rewards.first_clear && (
+            <p><b>1ª vitória na etapa!</b> +{match.rewards.first_clear.points} Pontos · +{match.rewards.first_clear.fragments} Fragmentos · próxima etapa liberada</p>
+          )}
+          {match.rewards.circuit_clear && (
+            <p><b>{match.rewards.circuit_clear.circuit} concluído!</b> {match.rewards.circuit_clear.chests} baú(s) abertos · +{match.rewards.circuit_clear.fragments} Fragmentos</p>
+          )}
         </div>
       )}
       <div className="events">

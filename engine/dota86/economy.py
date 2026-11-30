@@ -61,3 +61,17 @@ def level_from_xp(xp: int, max_level: int = 20) -> int:
 
 
 REPAIR_FRAGMENTS_PER_POINT = 5      # reparo por Fragmentos (a queima continua sendo a via barata)
+
+# --- Circuito PvE (SPEC-DOTA86-005, M1.3) ---------------------------------
+# 1ª vitória em cada etapa (uma vez por conta; não conta no limite diário). Por circuito 1–4.
+PVE_FIRST_CLEAR = {1: (20, 5), 2: (30, 10), 3: (40, 15), 4: (60, 20)}     # (Pontos, Fragmentos)
+# Ao fechar o circuito (1ª vitória na etapa final): baús abertos na hora + Fragmentos.
+PVE_CIRCUIT_CLEAR = {1: (1, 20), 2: (1, 30), 3: (2, 50), 4: (3, 80)}       # (baús, Fragmentos)
+
+
+def draw_chest_slots(rng) -> list[tuple[str, str]]:
+    """O que sai em cada carta de um baú: [(tipo, raridade)] com as chances acima."""
+    types = list(CARD_TYPE_WEIGHTS)
+    rars = list(RARITY_ODDS)
+    return [(rng.choices(types, [CARD_TYPE_WEIGHTS[t] for t in types])[0],
+             rng.choices(rars, [RARITY_ODDS[r] for r in rars])[0]) for _ in range(CHEST_CARDS)]

@@ -21,7 +21,7 @@ web (React + Vite)  ──HTTP JSON──▶  api (Django)  ──▶  db (Postg
 |---|---|
 | **M1.1 Backend** | Compose (db, api, web); modelos; serviços de economia e batalha; API JSON; testes no container |
 | **M1.2 Front** | Menu lateral + atalhos; dashboard; álbum; abertura de baú animada, pulável e em lote; montagem do deck com **potencial** e **previsão de build**; lojas (colecionáveis e combate); replay da partida em fases |
-| **M1.3 PvE** | Circuito em escada de decks-bot com poder efetivo crescente; recompensas com limite diário |
+| **M1.3 PvE** | Circuito em escada de decks-bot com poder efetivo crescente; recompensas com limite diário. **Detalhado e implementado em [SPEC-DOTA86-005](../SPEC-DOTA86-005/spec.md)** (substitui a escada provisória de 5 níveis) |
 | **M1.4 Playtest interno** | Roteiro: novo jogador monta o deck e vence o 1º circuito em < 15 min (critério do PLAN-001) |
 
 ## M1.1 — Requisitos

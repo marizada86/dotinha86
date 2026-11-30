@@ -125,6 +125,9 @@ COMEBACK_GOLD_MULT = 1.06                       # lado atrás na barra ao fim da
 
 # --- Durabilidade e raridade ---------------------------------------------
 DURABILITY_PER_MATCH = 1
+# Circuitos PvE que não gastam durabilidade (SPEC-DOTA86-005 D1, aprovada em 2026-11-30: revê a D13
+# do PLAN-001 só no tutorial). () = D13 puro, toda partida gasta.
+PVE_NO_WEAR_CIRCUITS = (1,)
 # Raridade (PLAN-DOTA86-003): define a durabilidade do item e o potencial de qualquer carta.
 RARITIES = ("common", "rare", "epic", "legendary")
 RARITY_DURABILITY = {"common": 3, "rare": 4, "epic": 5, "legendary": 6}

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { RARITIES, RARITY_LABEL, api, cardInfo, levelCap, potential } from "../api.js";
+import { RARITY_LABEL, api, cardInfo, levelCap, potential } from "../api.js";
 
 const POS_LABEL = { 1: "Pos 1 · Safe", 2: "Pos 2 · Mid", 3: "Pos 3 · Off", 4: "Pos 4 · Sup", 5: "Pos 5 · Hard sup" };
 const emptySlots = () => [1, 2, 3, 4, 5].map((position) => ({ position, pro: null, hero: null, starting: [], items: [] }));
@@ -51,25 +51,14 @@ export default function Decks({ ctx }) {
   };
 
   // Preenche o deck com o que há na coleção (ajuda o jogador novo a começar rápido).
-  const autofill = () => {
-    const taken = new Set();
-    const best = (list) => [...list].sort((a, b) => RARITIES.indexOf(b.rarity) - RARITIES.indexOf(a.rarity));
-    const take = (c) => { if (c) taken.add(c.id); return c?.id ?? null; };
-    const heroesTaken = new Set();
-    const slots = [1, 2, 3, 4, 5].map((position) => {
-      const pro = best(pool("pro")).find((c) => !taken.has(c.id) && cat.pro[c.card_id]?.position === position)
-        ?? best(pool("pro")).find((c) => !taken.has(c.id));
-      const heroes = best(pool("hero")).filter((c) => !taken.has(c.id) && !heroesTaken.has(c.card_id));
-      const hero = heroes.find((c) => cat.hero[c.card_id]?.positions.includes(position)) ?? heroes[0];
-      if (hero) heroesTaken.add(hero.card_id);
-      const byCost = (tier) => pool("item", tier).filter((c) => !taken.has(c.id) && c.durability > 0)
-        .sort((a, b) => cat.item[a.card_id].cost - cat.item[b.card_id].cost);
-      const starting = byCost("initial").slice(0, 3).map(take);
-      const items = byCost("complete").slice(0, position <= 2 ? 3 : 2).map(take);
-      return { position, pro: take(pro), hero: take(hero), starting, items };
-    });
-    const team = best(pool("team"))[0];
-    setDeck({ ...deck, slots, team_card: team?.id ?? null });
+  // O motor escolhe: pro da posição, herói apto (assinatura primeiro) e itens no herói que mais aproveita o atributo.
+  const autofill = async () => {
+    setError("");
+    try {
+      const fill = await api("decks/autofill", { tactic: deck.tactic });
+      setDeck({ ...deck, slots: fill.slots, team_card: fill.team_card });
+      notify("Deck preenchido: confira e salve");
+    } catch (e) { setError(e.message); }
   };
 
   const save = async () => {

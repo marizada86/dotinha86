@@ -2,13 +2,14 @@
 
 Jogo colecionável de combate do Marizverso, irmão do CS86: o CS86 simula, o Dota86 compara ("super trunfo" em 3 fases).
 
-**Estado (2026-11-30):** planos 001 (jogo), 002 (farm) e 003 (moedas e raridade) aprovados. Motor offline completo (fases, push, farm, lojas, ordem de build, raridade com potencial, variação com seed) e simulador de economia calibrado. Evidências: [motor r5](.atena/evidence/M0-balance-r5.md) e [economia r1](.atena/evidence/ECON-r1.md), todos os critérios passam. Sem site, banco, VPS, dependências, commits ou publicação.
+**Estado (2026-11-30):** planos 001 (jogo), 002 (farm) e 003 (moedas e raridade) aprovados. Motor offline completo (fases, push, farm, lojas, ordem de build, raridade com potencial, variação com seed), simulador de economia calibrado e site local do M1 (Docker Compose) com coleção, lojas, decks e **circuito PvE em escada** (M1.3, aprovado). Evidências: [motor r6](.atena/evidence/M0-balance-r6.md), [economia r1](.atena/evidence/ECON-r1.md) e [circuito r1](.atena/evidence/PVE-r1.md), todos os critérios passam. Sem VPS, domínio, remote ou publicação.
 
 - [Plano aprovado](.atena/vault/canon/PLAN-DOTA86-001.md)
 - [Spec M0](.atena/specs/SPEC-DOTA86-001/spec.md) · [plano de execução](.atena/specs/SPEC-DOTA86-001/plan.md)
 - [Plano do farm](.atena/vault/canon/PLAN-DOTA86-002-farm.md) · [spec do farm](.atena/specs/SPEC-DOTA86-002/spec.md)
 - [Plano de moedas e raridade](.atena/vault/canon/PLAN-DOTA86-003-economia-raridade.md) · [spec](.atena/specs/SPEC-DOTA86-003/spec.md)
 - [Relatório do motor r5](.atena/evidence/M0-balance-r5.md) (r1–r4 mantidos) · [Relatório de economia r1](.atena/evidence/ECON-r1.md)
+- [Spec do M1](.atena/specs/SPEC-DOTA86-004/spec.md) · [spec do circuito PvE (M1.3)](.atena/specs/SPEC-DOTA86-005/spec.md) · [Relatório do circuito r1](.atena/evidence/PVE-r1.md)
 
 ## Rodar o site local (M1, em construção)
 
@@ -28,7 +29,8 @@ Login de desenvolvimento só funciona com DEBUG; a conta Marizverso entra depois
 - `tools/simulate.py`: simulação em lote e relatório.
 - `tools/calibrate.py`: sugere ou aplica (`--apply`) a escala das curvas de herói.
 - `engine/dota86/economy.py` + `tools/economy_sim.py`: parâmetros e simulação da economia (Pontos, Fragmentos, baús, fusão, reparo).
-- `tests/`: testes `unittest` do motor.
+- `engine/dota86/pve.py` + `data/seed/pve_bots.json` + `tools/pve_sim.py`: circuito PvE em escada (4 circuitos × 5 etapas), coleção inicial, "Preencher com a coleção" e a calibração dos bots.
+- `tests/`: testes `unittest` do motor e do circuito PvE.
 - `api/`: Django (app `game`: modelos, serviços, API JSON, testes). `web/`: React + Vite.
 - `docker-compose.yml`: ambiente local.
 
@@ -39,3 +41,5 @@ Login de desenvolvimento só funciona com DEBUG; a conta Marizverso entra depois
     python -B tools/simulate.py --matches 20000 --seed 86 --rev 6  # grava .atena/evidence/M0-balance-r6.*
     python -B tools/economy_sim.py --players 100 --days 180         # economia; --rev N grava ECON-rN
     python -B tools/calibrate.py --iterations 4                   # só sugere; --apply reescreve heroes.json
+    python -B tools/pve_sim.py                                      # circuito PvE: critérios P1–P4; --rev N grava PVE-rN
+    python -B tools/pve_sim.py --calibrate --apply                  # recalibra os bots (~4 min; reescreve pve_bots.json)
