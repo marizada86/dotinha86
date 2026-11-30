@@ -46,6 +46,11 @@ Fluxo no Dota86 (igual à Ruth): `POST /api/wallet/intents {product}` → orçam
 
 ## 3. Portões (gates)
 
+> **Decisão do dono em 2026-11-30:** a propriedade intelectual (nomes reais de heróis, itens e pros) fica como está e será resolvida depois. Os Marizetes vêm de **doações** (apoio ao Marizverso). As compras com Marizetes não ficam restritas aos Marizetes de teste.
+
+A linha "Revisão de IP antes de cobrar" abaixo foi substituída por essa decisão.
+
+
 | Gate | Por quê | Recomendação |
 |---|---|---|
 | Dependências novas no Dota86: **Authlib 1.9.1, cryptography 50.0.2, requests 2.34.2** (as mesmas da Ruth) | `add.yaml`: dependências exigem aprovação | Aprovar |
@@ -66,7 +71,7 @@ Fluxo no Dota86 (igual à Ruth): `POST /api/wallet/intents {product}` → orçam
 
 ## 5. Decisões (aprovadas em 2026-11-30)
 
-Q1 sim (padrão da Ruth) · Q2 DOTA86+ 30 dias por 10 Marizetes · Q3 Authlib 1.9.1, cryptography 50.0.2 e requests 2.34.2 aprovadas · Q4 passagem para a conversa do site · Q5 compras só com Marizetes de teste até a revisão de IP · Q6 login e Marizetes antes do playtest M1.4.
+Q1 sim (padrão da Ruth) · Q2 DOTA86+ 30 dias por 10 Marizetes · Q3 Authlib 1.9.1, cryptography 50.0.2 e requests 2.34.2 aprovadas · Q4 passagem para a conversa do site · Q5 compras só com Marizetes de teste até a revisão de IP (**substituída em 2026-11-30**: IP depois; Marizetes vêm de doações) · Q6 login e Marizetes antes do playtest M1.4.
 
 Perguntas originais:
 

@@ -49,8 +49,7 @@ Diferença em relação à Ruth: o produto **pode ser comprado várias vezes** (
 ## 3. Regras de produto (Dota86)
 
 - Marizetes **nunca** compram Pontos, Fragmentos, cartas, raridade ou vantagem de combate (PLAN-DOTA86-003 §4.4).
-- **Só com Marizetes de teste** (DEC-ECON-CREDITO-TESTE-20261129) até a revisão de IP do Dota86 (nomes reais de
-  heróis, itens e pros; PLAN-DOTA86-001 §9). Pedido: um liga/desliga `DOTA86_WALLET_ENABLED` no central.
+- Decisão do dono do Dota86 (2026-11-30): a revisão de IP fica para depois; os Marizetes vêm de **doações**. As compras do Dota86 seguem as regras da carteira central como a Ruth. Pedido: um liga/desliga `DOTA86_WALLET_ENABLED` no central.
 
 ## 4. O que a frente Dota86 entrega do lado dela
 

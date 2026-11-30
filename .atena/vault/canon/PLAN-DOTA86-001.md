@@ -178,6 +178,9 @@ Por que esse tamanho:
 
 ## 9. Riscos e recomendações
 
+> **Decisão do dono em 2026-11-30:** a propriedade intelectual (nomes reais de heróis, itens e pros) fica como está e será resolvida depois. Os Marizetes vêm de **doações** (apoio ao Marizverso). As compras com Marizetes não ficam restritas aos Marizetes de teste.
+
+
 1. **Propriedade intelectual (D3)**: heróis e itens são da Valve, e os pros são pessoas reais. Mitigações recomendadas:
    - arte 100% própria, sem ícones, retratos ou assets do Dota 2 e sem logos de times
    - aviso de fan game não afiliado
