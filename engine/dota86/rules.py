@@ -1,0 +1,132 @@
+"""Constantes de regra do Dota86. Balancear aqui, não na lógica.
+
+Referências: .atena/vault/canon/PLAN-DOTA86-001.md §4–5 e PLAN-DOTA86-002-farm.md.
+"""
+
+PHASES = ("early", "mid", "late")
+POSITIONS = (1, 2, 3, 4, 5)
+MAX_ITEMS = 6
+MAX_LEVEL = 20
+
+# --- Poder (PW) -----------------------------------------------------------
+# Item comprado vale ×1,0 (o antigo multiplicador por fase saiu: o farm faz esse papel).
+MAIN_ATTR_WEIGHT = 1.0
+OFF_ATTR_WEIGHT = 0.3
+# Herói universal: soma dos atributos × SUM + maior atributo do item × MAX.
+# Calibrado para empatar com heróis de atributo único quando a build é otimizada.
+UNIVERSAL_SUM_WEIGHT = 0.45
+UNIVERSAL_MAX_WEIGHT = 0.35
+PRO_LEVEL_BONUS = 0.01               # +1% por nível
+
+SYN_SIGNATURE = 1.15                 # herói no pool assinatura do pro
+SYN_APT = 1.00                       # herói apto para a posição do slot
+SYN_INAPT = 0.80                     # herói fora das posições aptas
+PRO_OFF_POSITION = 0.90              # pro jogando fora da própria posição
+
+TEAM_BONUS = {0: 0.0, 1: 0.0, 2: 0.03, 3: 0.06, 4: 0.09, 5: 0.12}
+TEAM_SIGNATURE_TACTIC_BONUS = 0.05   # na fase favorecida pela tática
+TEAM_SIGNATURE_BALANCED_BONUS = 0.02 # assinatura "equilibrada": bônus menor em todas as fases
+
+# --- Táticas pré-jogo -----------------------------------------------------
+# mult: PW por fase · push_mult: empurrão por fase · gold_mult: renda por fase
+# tower_gold: ouro por herói do time a cada duelo vencido (early/mid)
+# mid_gold_bonus: fração extra do bônus de duelo para o mid quando vence a lane mid
+TACTICS = {
+    "balanced": {
+        "label": "Equilibrada",
+        "mult": {"early": 1.04, "mid": 1.04, "late": 1.04},
+        "push_mult": {"early": 1.00, "mid": 1.00, "late": 1.00},
+        "gold_mult": {"early": 1.00, "mid": 1.00},
+        "tower_gold": 0,
+        "mid_lane_weight": 1.0,
+        "mid_gold_bonus": 0.0,
+        "favored": None,
+    },
+    "early_push": {
+        "label": "Push cedo",
+        "mult": {"early": 1.12, "mid": 1.05, "late": 0.85},
+        "push_mult": {"early": 1.20, "mid": 1.20, "late": 1.00},
+        "gold_mult": {"early": 1.00, "mid": 1.00},
+        "tower_gold": 150,
+        "mid_lane_weight": 1.0,
+        "mid_gold_bonus": 0.0,
+        "favored": "early",
+    },
+    "farm_late": {
+        "label": "Farmar para o late",
+        "mult": {"early": 0.90, "mid": 1.00, "late": 1.20},
+        "push_mult": {"early": 1.00, "mid": 1.00, "late": 1.00},
+        "gold_mult": {"early": 1.50, "mid": 1.50},
+        "tower_gold": 0,
+        "mid_lane_weight": 1.0,
+        "mid_gold_bonus": 0.0,
+        "favored": "late",
+    },
+    "gank_mid": {
+        "label": "Gank mid",
+        "mult": {"early": 1.00, "mid": 1.12, "late": 0.90},
+        "push_mult": {"early": 1.00, "mid": 1.00, "late": 1.00},
+        "gold_mult": {"early": 1.00, "mid": 1.00},
+        "tower_gold": 0,
+        "mid_lane_weight": 1.5,
+        "mid_gold_bonus": 0.5,
+        "favored": "mid",
+    },
+}
+
+# --- Partida e barra de push ---------------------------------------------
+PUSH_LIMIT = 100.0
+MARGIN_SCALE = 8.0      # margem relativa (a-b)/(a+b) × escala, limitada a 1
+PUSH_STAT_SCALE = 0.5   # fator de push = 1 + (push médio dos participantes / 10) × escala
+# Variação por duelo (revisão da D1, aprovada em 2026-11-30): cada lado rola um fator
+# uniforme em [1 − v, 1 + v] sobre o PW do duelo. Só com seed; a mesma seed reproduz a partida.
+DUEL_VARIANCE = 0.10
+# High ground: empurrar além deste ponto da barra (rumo à base inimiga) rende menos.
+HIGH_GROUND_THRESHOLD = 50.0
+HIGH_GROUND_PUSH_MULT = 0.6
+
+# Duelos por fase: (id, rótulo, posições do lado A, posições do lado B, peso de push)
+DUELS = {
+    "early": [
+        ("safe", "Safe × Off", (1, 5), (3, 4), 35.0),
+        ("mid", "Mid × Mid", (2,), (2,), 35.0),
+        ("off", "Off × Safe", (3, 4), (1, 5), 35.0),
+    ],
+    "mid": [
+        ("safe", "Safe × Off", (1, 5), (3, 4), 25.0),
+        ("mid", "Mid × Mid", (2,), (2,), 25.0),
+        ("off", "Off × Safe", (3, 4), (1, 5), 25.0),
+        ("fight3", "Luta 3v3", (2, 4, 5), (2, 4, 5), 40.0),
+    ],
+    "late": [
+        ("fight5", "Teamfight 5v5", (1, 2, 3, 4, 5), (1, 2, 3, 4, 5), 65.0),
+    ],
+}
+
+# --- Ouro da partida (PLAN-DOTA86-002) -----------------------------------
+FARM_PHASES = ("early", "mid")      # fases que geram ouro
+STARTING_GOLD = 600                 # ouro inicial por herói (como no Dota)
+# Lojas: (nome, depois de qual fase — None = antes do early, tipo de item vendido).
+# Itens iniciais até o mid; completos só na loja do late (PLAN-DOTA86-002 §9).
+SHOPS = (
+    ("inicial", None, "initial"),
+    ("fim do early", "early", "initial"),
+    ("late", "mid", "complete"),
+)
+POSITION_GOLD = {                   # renda base por posição e fase (prioridade de farm)
+    1: {"early": 4500, "mid": 15400},
+    2: {"early": 4000, "mid": 13300},
+    3: {"early": 3200, "mid": 10500},
+    4: {"early": 2200, "mid": 9100},
+    5: {"early": 1600, "mid": 6900},
+}
+DUEL_GOLD = {"early": 1500.0, "mid": 2500.0}   # bônus do duelo × margem, dividido entre os vencedores
+COMEBACK_GOLD_MULT = 1.06                       # lado atrás na barra ao fim da fase
+
+# --- Durabilidade e raridade ---------------------------------------------
+DURABILITY_PER_MATCH = 1
+# Raridade (PLAN-DOTA86-003): define a durabilidade do item e o potencial de qualquer carta.
+RARITIES = ("common", "rare", "epic", "legendary")
+RARITY_DURABILITY = {"common": 3, "rare": 4, "epic": 5, "legendary": 6}
+POTENTIAL_STEP = 0.15          # cada degrau abaixo do requisito tira 15%
+PRO_LEVEL_CAP_STEP = 5         # teto de nível do pro: 20 − 5 por degrau abaixo do requisito

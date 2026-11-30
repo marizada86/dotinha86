@@ -1,0 +1,135 @@
+"""Carga e validação do catálogo (R2)."""
+from __future__ import annotations
+
+import json
+from dataclasses import dataclass
+from pathlib import Path
+
+from . import rules as R
+from .model import Hero, Item, Lineup, Pro, Team
+
+DEFAULT_SEED = Path(__file__).resolve().parents[2] / "data" / "seed"
+
+
+class CatalogError(ValueError):
+    pass
+
+
+@dataclass
+class Catalog:
+    heroes: dict[str, Hero]
+    items: dict[str, Item]
+    pros: dict[str, Pro]
+    teams: dict[str, Team]
+
+    def validate_lineup(self, lineup: Lineup) -> None:
+        positions = sorted(s.position for s in lineup.slots)
+        if positions != list(R.POSITIONS):
+            raise CatalogError(f"lineup precisa das posições 1–5, recebeu {positions}")
+        if lineup.tactic not in R.TACTICS:
+            raise CatalogError(f"tática desconhecida: {lineup.tactic}")
+        if lineup.team_id is not None and lineup.team_id not in self.teams:
+            raise CatalogError(f"time desconhecido: {lineup.team_id}")
+        if lineup.team_rarity not in R.RARITIES:
+            raise CatalogError(f"raridade inválida do time: {lineup.team_rarity}")
+        for s in lineup.slots:
+            if s.pro_id not in self.pros:
+                raise CatalogError(f"pro desconhecido: {s.pro_id}")
+            if s.hero_id not in self.heroes:
+                raise CatalogError(f"herói desconhecido: {s.hero_id}")
+            if len(s.items) > R.MAX_ITEMS:
+                raise CatalogError(f"slot {s.position}: mais de {R.MAX_ITEMS} itens completos")
+            if len(s.starting) > R.MAX_ITEMS:
+                raise CatalogError(f"slot {s.position}: mais de {R.MAX_ITEMS} itens iniciais")
+            if not 1 <= s.pro_level <= R.MAX_LEVEL:
+                raise CatalogError(f"slot {s.position}: nível inválido {s.pro_level}")
+            if s.pro_rarity not in R.RARITIES or s.hero_rarity not in R.RARITIES:
+                raise CatalogError(f"slot {s.position}: raridade inválida de pro/herói")
+            for tier, insts in (("complete", s.items), ("initial", s.starting)):
+                for inst in insts:
+                    if inst.item_id not in self.items:
+                        raise CatalogError(f"item desconhecido: {inst.item_id}")
+                    if self.items[inst.item_id].tier != tier:
+                        raise CatalogError(f"slot {s.position}: {inst.item_id} não é item {tier}")
+                    cap = R.RARITY_DURABILITY.get(inst.rarity)
+                    if cap is None:
+                        raise CatalogError(f"{inst.item_id}: raridade inválida {inst.rarity}")
+                    if not 0 <= inst.durability <= cap:
+                        raise CatalogError(f"{inst.item_id}: durabilidade fora de 0..{cap}")
+
+
+def _load(path: Path, name: str) -> list[dict]:
+    with open(path / f"{name}.json", encoding="utf-8") as f:
+        return json.load(f)
+
+
+def _unique(rows: list[dict], kind: str) -> None:
+    seen = set()
+    for r in rows:
+        if r["id"] in seen:
+            raise CatalogError(f"{kind}: id duplicado {r['id']}")
+        seen.add(r["id"])
+
+
+def _required(row: dict, kind: str) -> str:
+    r = row.get("required_rarity")
+    if r not in R.RARITIES:
+        raise CatalogError(f"{kind} {row['id']}: required_rarity ausente ou inválida")
+    return r
+
+
+def load_catalog(path: str | Path = DEFAULT_SEED) -> Catalog:
+    path = Path(path)
+    raw = {n: _load(path, n) for n in ("heroes", "items", "pros", "teams")}
+    for kind, rows in raw.items():
+        _unique(rows, kind)
+
+    heroes = {}
+    for h in raw["heroes"]:
+        if h["attr"] not in ("str", "agi", "int", "uni"):
+            raise CatalogError(f"herói {h['id']}: atributo inválido {h['attr']}")
+        if set(h["base"]) != set(R.PHASES):
+            raise CatalogError(f"herói {h['id']}: base precisa de early/mid/late")
+        if not h["positions"] or any(p not in R.POSITIONS for p in h["positions"]):
+            raise CatalogError(f"herói {h['id']}: posições inválidas")
+        if not 0.5 <= float(h.get("farm", 1.0)) <= 1.5:
+            raise CatalogError(f"herói {h['id']}: farm fora de 0,5..1,5")
+        heroes[h["id"]] = Hero(h["id"], h["name"], h["attr"], tuple(h["positions"]),
+                               h["profile"], dict(h["base"]), float(h["push"]), float(h.get("farm", 1.0)),
+                               _required(h, "herói"))
+
+    items = {}
+    for i in raw["items"]:
+        if "rarity" in i:
+            raise CatalogError(f"item {i['id']}: raridade é da carta possuída, não da definição")
+        if int(i.get("cost", 0)) <= 0:
+            raise CatalogError(f"item {i['id']}: custo ausente ou inválido")
+        if i.get("tier") not in ("initial", "complete"):
+            raise CatalogError(f"item {i['id']}: tier precisa ser initial ou complete")
+        p = i.get("passive")
+        if p and (p["type"] not in ("phase_flat", "phase_mult") or p["phase"] not in R.PHASES):
+            raise CatalogError(f"item {i['id']}: passiva inválida")
+        items[i["id"]] = Item(i["id"], i["name"], i["category"], i["tier"], int(i["cost"]), dict(i["attrs"]),
+                              float(i["push"]), p, _required(i, "item"))
+
+    teams = {}
+    for t in raw["teams"]:
+        if t["signature_tactic"] not in R.TACTICS:
+            raise CatalogError(f"time {t['id']}: tática assinatura inválida")
+        teams[t["id"]] = Team(t["id"], t["name"], t["edition"], t["signature_tactic"], _required(t, "time"))
+
+    pros = {}
+    for p in raw["pros"]:
+        if p["team"] not in teams:
+            raise CatalogError(f"pro {p['id']}: time inexistente {p['team']}")
+        if p["position"] not in R.POSITIONS:
+            raise CatalogError(f"pro {p['id']}: posição inválida")
+        for h in p["signature_pool"]:
+            if h not in heroes:
+                raise CatalogError(f"pro {p['id']}: herói assinatura inexistente {h}")
+        if p.get("edition", "historic") not in ("current", "historic", "commemorative"):
+            raise CatalogError(f"pro {p['id']}: edição inválida")
+        pros[p["id"]] = Pro(p["id"], p["name"], p["team"], p["position"], tuple(p["signature_pool"]),
+                            p.get("edition", "historic"), _required(p, "pro"))
+
+    return Catalog(heroes, items, pros, teams)

@@ -1,0 +1,261 @@
+{
+ "date": "2026-11-30",
+ "matches": 20000,
+ "seed": 86,
+ "rules": {
+  "UNIVERSAL_SUM_WEIGHT": 0.45,
+  "UNIVERSAL_MAX_WEIGHT": 0.35,
+  "MARGIN_SCALE": 8.0,
+  "PUSH_STAT_SCALE": 0.5,
+  "POSITION_GOLD": {
+   "1": {
+    "early": 4500,
+    "mid": 15400
+   },
+   "2": {
+    "early": 4000,
+    "mid": 13300
+   },
+   "3": {
+    "early": 3200,
+    "mid": 10500
+   },
+   "4": {
+    "early": 2200,
+    "mid": 9100
+   },
+   "5": {
+    "early": 1600,
+    "mid": 6900
+   }
+  },
+  "DUEL_GOLD": {
+   "early": 1500.0,
+   "mid": 2500.0
+  },
+  "COMEBACK_GOLD_MULT": 1.06,
+  "RARITY_DURABILITY": {
+   "common": 3,
+   "rare": 4,
+   "epic": 5,
+   "legendary": 6
+  }
+ },
+ "duel_weights": {
+  "early": [
+   35.0,
+   35.0,
+   35.0
+  ],
+  "mid": [
+   25.0,
+   25.0,
+   25.0,
+   40.0
+  ],
+  "late": [
+   65.0
+  ]
+ },
+ "criteria": {
+  "A1": {
+   "metric": "max win rate por tática",
+   "value": 0.5517,
+   "target": "<= 0.60",
+   "pass": true
+  },
+  "A2": {
+   "metric": "max win rate por herói / time",
+   "value": [
+    0.5412,
+    0.5114
+   ],
+   "target": "<= 0.60",
+   "pass": true
+  },
+  "A3": {
+   "metric": "trono antes do late",
+   "value": 0.2364,
+   "target": "0.20–0.35",
+   "pass": true
+  },
+  "A4": {
+   "metric": "carry late vence a luta late (pos1 late × early)",
+   "value": 0.7868,
+   "target": "> 0.65",
+   "pass": true,
+   "reached_late": 4616
+  },
+  "A5": {
+   "metric": "violações item fora do atributo (por ouro)",
+   "value": 0,
+   "target": "0",
+   "pass": true,
+   "violations": []
+  },
+  "A6": {
+   "metric": "partidas até 1º item (inicial ou completo) zerar (times com critério, cartas comuns)",
+   "value": [
+    3,
+    3
+   ],
+   "target": "3–5",
+   "pass": true
+  },
+  "A7": {
+   "metric": "critério × aleatório",
+   "value": 0.998,
+   "target": ">= 0.75",
+   "pass": true
+  },
+  "A8": {
+   "metric": "partidas com log completo",
+   "value": 1.0,
+   "target": "1.0",
+   "pass": true
+  },
+  "F1": {
+   "metric": "itens completos comprados até o late, por posição",
+   "value": {
+    "1": 4.27,
+    "2": 3.6,
+    "3": 2.33,
+    "4": 2.0,
+    "5": 1.18
+   },
+   "target": "1: 3–5 · 2: 3–4 · 3: 2–3 · 4: 2 · 5: 1–2",
+   "pass": true
+  },
+  "F2": {
+   "metric": "melhor − pior ordem da mesma build (pontos)",
+   "value": 6.4,
+   "target": "5–20",
+   "pass": true,
+   "orders": {
+    "asc": 0.502,
+    "desc": 0.4382,
+    "shuffle": 0.477
+   }
+  },
+  "F3": {
+   "metric": "quem lidera a barra no fim do early vence",
+   "value": 0.5578,
+   "target": "0.55–0.70",
+   "pass": true
+  },
+  "E1": {
+   "metric": "deck todo Comum × decks todos Comuns de outros times (mesma categoria)",
+   "value": 0.492,
+   "target": "0.40–0.60",
+   "pass": true,
+   "vs_full_decks": 0.0008
+  },
+  "F6": {
+   "metric": "linhas de loja / esperadas",
+   "value": 1.0,
+   "target": "1.0",
+   "pass": true
+  }
+ },
+ "informative": {
+  "I1": {
+   "metric": "times com critério, tática aleatória: max / min",
+   "value": [
+    0.5771,
+    0.4481
+   ],
+   "target": "0.40–0.60",
+   "pass": true
+  },
+  "I2": {
+   "metric": "times com critério, tática assinatura: max / min",
+   "value": [
+    0.6228,
+    0.328
+   ],
+   "target": "0.40–0.60",
+   "pass": false
+  }
+ },
+ "smart_team_win_rates": {
+  "liquid_ti13": 0.5395,
+  "liquid_ti7": 0.4628,
+  "navi_ti1": 0.473,
+  "og_ti8": 0.4481,
+  "spirit_ti10": 0.4982,
+  "tundra_ti11": 0.5771
+ },
+ "smart_team_signature_win_rates": {
+  "liquid_ti13": 0.5655,
+  "liquid_ti7": 0.328,
+  "navi_ti1": 0.4727,
+  "og_ti8": 0.4844,
+  "spirit_ti10": 0.5199,
+  "tundra_ti11": 0.6228
+ },
+ "reasons": {
+  "throne": 5609,
+  "bar": 14391
+ },
+ "ended_phase": {
+  "mid": 3425,
+  "late": 15272,
+  "early": 1303
+ },
+ "tactic_win_rates": {
+  "balanced": 0.5517,
+  "early_push": 0.5409,
+  "farm_late": 0.3973,
+  "gank_mid": 0.5099
+ },
+ "team_win_rates": {
+  "liquid_ti13": 0.5043,
+  "liquid_ti7": 0.4784,
+  "navi_ti1": 0.506,
+  "og_ti8": 0.5114,
+  "spirit_ti10": 0.5034,
+  "tundra_ti11": 0.4969
+ },
+ "hero_win_rates": {
+  "drow_ranger": 0.5412,
+  "underlord": 0.5388,
+  "luna": 0.5384,
+  "tidehunter": 0.5363,
+  "spectre": 0.5352,
+  "faceless_void": 0.5324,
+  "axe": 0.5302,
+  "dazzle": 0.5256,
+  "storm_spirit": 0.5229,
+  "rubick": 0.5212,
+  "dark_seer": 0.5198,
+  "ember_spirit": 0.5175,
+  "mirana": 0.5168,
+  "tinker": 0.5151,
+  "puck": 0.5127,
+  "phantom_assassin": 0.5117,
+  "shadow_shaman": 0.506,
+  "anti_mage": 0.5055,
+  "centaur_warrunner": 0.5049,
+  "ancient_apparition": 0.5027,
+  "juggernaut": 0.5026,
+  "medusa": 0.5024,
+  "clockwerk": 0.5012,
+  "queen_of_pain": 0.5003,
+  "nature_s_prophet": 0.4991,
+  "earthshaker": 0.499,
+  "warlock": 0.4983,
+  "invoker": 0.4938,
+  "mars": 0.4885,
+  "lion": 0.4869,
+  "timbersaw": 0.4853,
+  "shadow_fiend": 0.4828,
+  "tusk": 0.482,
+  "pudge": 0.4789,
+  "lich": 0.4785,
+  "jakiro": 0.4783,
+  "crystal_maiden": 0.4713,
+  "templar_assassin": 0.4664,
+  "witch_doctor": 0.4554,
+  "earth_spirit": 0.4547
+ }
+}

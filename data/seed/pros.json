@@ -1,0 +1,392 @@
+[
+ {
+  "id": "xboct_navi_ti1",
+  "name": "XBOCT",
+  "team": "navi_ti1",
+  "position": 1,
+  "signature_pool": [
+   "spectre",
+   "faceless_void",
+   "luna"
+  ],
+  "edition": "historic",
+  "required_rarity": "epic"
+ },
+ {
+  "id": "dendi_navi_ti1",
+  "name": "Dendi",
+  "team": "navi_ti1",
+  "position": 2,
+  "signature_pool": [
+   "invoker",
+   "puck",
+   "pudge"
+  ],
+  "edition": "historic",
+  "required_rarity": "epic"
+ },
+ {
+  "id": "ars_art_navi_ti1",
+  "name": "ARS-ART",
+  "team": "navi_ti1",
+  "position": 3,
+  "signature_pool": [
+   "dark_seer",
+   "axe",
+   "tidehunter"
+  ],
+  "edition": "historic",
+  "required_rarity": "epic"
+ },
+ {
+  "id": "puppey_navi_ti1",
+  "name": "Puppey",
+  "team": "navi_ti1",
+  "position": 4,
+  "signature_pool": [
+   "rubick",
+   "earthshaker",
+   "mirana"
+  ],
+  "edition": "historic",
+  "required_rarity": "epic"
+ },
+ {
+  "id": "lightofheaven_navi_ti1",
+  "name": "LighTofHeaveN",
+  "team": "navi_ti1",
+  "position": 5,
+  "signature_pool": [
+   "crystal_maiden",
+   "lion",
+   "warlock"
+  ],
+  "edition": "historic",
+  "required_rarity": "epic"
+ },
+ {
+  "id": "matumbaman_liquid_ti7",
+  "name": "MATUMBAMAN",
+  "team": "liquid_ti7",
+  "position": 1,
+  "signature_pool": [
+   "anti_mage",
+   "juggernaut",
+   "luna"
+  ],
+  "edition": "historic",
+  "required_rarity": "epic"
+ },
+ {
+  "id": "miracle_liquid_ti7",
+  "name": "Miracle-",
+  "team": "liquid_ti7",
+  "position": 2,
+  "signature_pool": [
+   "invoker",
+   "shadow_fiend",
+   "storm_spirit"
+  ],
+  "edition": "historic",
+  "required_rarity": "epic"
+ },
+ {
+  "id": "mind_control_liquid_ti7",
+  "name": "MinD_ContRoL",
+  "team": "liquid_ti7",
+  "position": 3,
+  "signature_pool": [
+   "nature_s_prophet",
+   "timbersaw",
+   "axe"
+  ],
+  "edition": "historic",
+  "required_rarity": "epic"
+ },
+ {
+  "id": "gh_liquid_ti7",
+  "name": "GH",
+  "team": "liquid_ti7",
+  "position": 4,
+  "signature_pool": [
+   "earth_spirit",
+   "earthshaker",
+   "rubick"
+  ],
+  "edition": "historic",
+  "required_rarity": "epic"
+ },
+ {
+  "id": "kuroky_liquid_ti7",
+  "name": "KuroKy",
+  "team": "liquid_ti7",
+  "position": 5,
+  "signature_pool": [
+   "crystal_maiden",
+   "jakiro",
+   "lich"
+  ],
+  "edition": "historic",
+  "required_rarity": "epic"
+ },
+ {
+  "id": "ana_og_ti8",
+  "name": "ana",
+  "team": "og_ti8",
+  "position": 1,
+  "signature_pool": [
+   "juggernaut",
+   "spectre",
+   "phantom_assassin"
+  ],
+  "edition": "historic",
+  "required_rarity": "epic"
+ },
+ {
+  "id": "topson_og_ti8",
+  "name": "Topson",
+  "team": "og_ti8",
+  "position": 2,
+  "signature_pool": [
+   "invoker",
+   "puck",
+   "storm_spirit"
+  ],
+  "edition": "historic",
+  "required_rarity": "epic"
+ },
+ {
+  "id": "ceb_og_ti8",
+  "name": "Ceb",
+  "team": "og_ti8",
+  "position": 3,
+  "signature_pool": [
+   "axe",
+   "mars",
+   "tidehunter"
+  ],
+  "edition": "historic",
+  "required_rarity": "epic"
+ },
+ {
+  "id": "jerax_og_ti8",
+  "name": "JerAx",
+  "team": "og_ti8",
+  "position": 4,
+  "signature_pool": [
+   "earth_spirit",
+   "tusk",
+   "earthshaker"
+  ],
+  "edition": "historic",
+  "required_rarity": "epic"
+ },
+ {
+  "id": "n0tail_og_ti8",
+  "name": "N0tail",
+  "team": "og_ti8",
+  "position": 5,
+  "signature_pool": [
+   "dazzle",
+   "warlock",
+   "lion"
+  ],
+  "edition": "historic",
+  "required_rarity": "epic"
+ },
+ {
+  "id": "yatoro_spirit_ti10",
+  "name": "Yatoro",
+  "team": "spirit_ti10",
+  "position": 1,
+  "signature_pool": [
+   "faceless_void",
+   "medusa",
+   "phantom_assassin"
+  ],
+  "edition": "historic",
+  "required_rarity": "epic"
+ },
+ {
+  "id": "torontotokyo_spirit_ti10",
+  "name": "TORONTOTOKYO",
+  "team": "spirit_ti10",
+  "position": 2,
+  "signature_pool": [
+   "storm_spirit",
+   "ember_spirit",
+   "shadow_fiend"
+  ],
+  "edition": "historic",
+  "required_rarity": "epic"
+ },
+ {
+  "id": "collapse_spirit_ti10",
+  "name": "Collapse",
+  "team": "spirit_ti10",
+  "position": 3,
+  "signature_pool": [
+   "mars",
+   "tidehunter",
+   "underlord"
+  ],
+  "edition": "historic",
+  "required_rarity": "epic"
+ },
+ {
+  "id": "mira_spirit_ti10",
+  "name": "Mira",
+  "team": "spirit_ti10",
+  "position": 4,
+  "signature_pool": [
+   "rubick",
+   "clockwerk",
+   "earth_spirit"
+  ],
+  "edition": "historic",
+  "required_rarity": "epic"
+ },
+ {
+  "id": "miposhka_spirit_ti10",
+  "name": "Miposhka",
+  "team": "spirit_ti10",
+  "position": 5,
+  "signature_pool": [
+   "lich",
+   "warlock",
+   "ancient_apparition"
+  ],
+  "edition": "historic",
+  "required_rarity": "epic"
+ },
+ {
+  "id": "skiter_tundra_ti11",
+  "name": "skiter",
+  "team": "tundra_ti11",
+  "position": 1,
+  "signature_pool": [
+   "medusa",
+   "spectre",
+   "drow_ranger"
+  ],
+  "edition": "historic",
+  "required_rarity": "epic"
+ },
+ {
+  "id": "nine_tundra_ti11",
+  "name": "Nine",
+  "team": "tundra_ti11",
+  "position": 2,
+  "signature_pool": [
+   "queen_of_pain",
+   "templar_assassin",
+   "ember_spirit"
+  ],
+  "edition": "historic",
+  "required_rarity": "epic"
+ },
+ {
+  "id": "33_tundra_ti11",
+  "name": "33",
+  "team": "tundra_ti11",
+  "position": 3,
+  "signature_pool": [
+   "dark_seer",
+   "underlord",
+   "centaur_warrunner"
+  ],
+  "edition": "historic",
+  "required_rarity": "epic"
+ },
+ {
+  "id": "saksa_tundra_ti11",
+  "name": "Saksa",
+  "team": "tundra_ti11",
+  "position": 4,
+  "signature_pool": [
+   "tusk",
+   "clockwerk",
+   "pudge"
+  ],
+  "edition": "historic",
+  "required_rarity": "epic"
+ },
+ {
+  "id": "sneyking_tundra_ti11",
+  "name": "Sneyking",
+  "team": "tundra_ti11",
+  "position": 5,
+  "signature_pool": [
+   "dazzle",
+   "jakiro",
+   "crystal_maiden"
+  ],
+  "edition": "historic",
+  "required_rarity": "epic"
+ },
+ {
+  "id": "micke_liquid_ti13",
+  "name": "miCKe",
+  "team": "liquid_ti13",
+  "position": 1,
+  "signature_pool": [
+   "faceless_void",
+   "luna",
+   "drow_ranger"
+  ],
+  "edition": "historic",
+  "required_rarity": "epic"
+ },
+ {
+  "id": "nisha_liquid_ti13",
+  "name": "Nisha",
+  "team": "liquid_ti13",
+  "position": 2,
+  "signature_pool": [
+   "tinker",
+   "templar_assassin",
+   "storm_spirit"
+  ],
+  "edition": "historic",
+  "required_rarity": "epic"
+ },
+ {
+  "id": "zai_liquid_ti13",
+  "name": "zai",
+  "team": "liquid_ti13",
+  "position": 3,
+  "signature_pool": [
+   "timbersaw",
+   "centaur_warrunner",
+   "underlord"
+  ],
+  "edition": "historic",
+  "required_rarity": "epic"
+ },
+ {
+  "id": "boxi_liquid_ti13",
+  "name": "Boxi",
+  "team": "liquid_ti13",
+  "position": 4,
+  "signature_pool": [
+   "mirana",
+   "shadow_shaman",
+   "earthshaker"
+  ],
+  "edition": "historic",
+  "required_rarity": "epic"
+ },
+ {
+  "id": "insania_liquid_ti13",
+  "name": "Insania",
+  "team": "liquid_ti13",
+  "position": 5,
+  "signature_pool": [
+   "ancient_apparition",
+   "witch_doctor",
+   "dazzle"
+  ],
+  "edition": "historic",
+  "required_rarity": "epic"
+ }
+]

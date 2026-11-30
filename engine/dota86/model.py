@@ -1,0 +1,86 @@
+"""Modelos de dados do Dota86."""
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+
+
+@dataclass(frozen=True)
+class Hero:
+    id: str
+    name: str
+    attr: str                 # "str" | "agi" | "int" | "uni"
+    positions: tuple[int, ...]
+    profile: str              # "early" | "mid" | "late" | "push"
+    base: dict                # {"early": float, "mid": float, "late": float}
+    push: float
+    farm: float = 1.0         # multiplicador de ouro da partida
+    required_rarity: str = "common"   # raridade para render 100%
+
+
+@dataclass(frozen=True)
+class Item:
+    """Definição do item. Igual em todas as edições: a raridade é da carta (ItemInstance)."""
+    id: str
+    name: str
+    category: str             # "str" | "agi" | "int" | "universal"
+    tier: str                 # "initial" (até o mid) | "complete" (só na loja do late)
+    cost: int                 # ouro da partida
+    attrs: dict               # {"str": n, "agi": n, "int": n}
+    push: float
+    passive: dict | None = None
+    required_rarity: str = "common"
+
+
+@dataclass(frozen=True)
+class Pro:
+    id: str
+    name: str
+    team: str
+    position: int
+    signature_pool: tuple[str, ...]
+    edition: str = "historic"         # "current" | "historic" | "commemorative"
+    required_rarity: str = "epic"
+
+
+@dataclass(frozen=True)
+class Team:
+    id: str
+    name: str
+    edition: str
+    signature_tactic: str
+    required_rarity: str = "epic"
+
+
+@dataclass
+class ItemInstance:
+    """Carta de item possuída. A raridade define a durabilidade máxima e o potencial."""
+    item_id: str
+    rarity: str               # "common" | "rare" | "epic"
+    durability: int
+
+
+@dataclass
+class Slot:
+    position: int
+    pro_id: str
+    hero_id: str
+    items: list[ItemInstance] = field(default_factory=list)      # completos, em ordem de compra
+    pro_level: int = 1
+    starting: list[ItemInstance] = field(default_factory=list)   # iniciais, em ordem de compra
+    pro_rarity: str = "legendary"     # raridade das cartas possuídas (padrão: máxima = 100%)
+    hero_rarity: str = "legendary"
+
+
+@dataclass
+class Lineup:
+    slots: list[Slot]          # um por posição 1–5
+    team_id: str | None = None
+    tactic: str = "balanced"
+    name: str = ""
+    team_rarity: str = "legendary"
+
+    def slot(self, position: int) -> Slot:
+        for s in self.slots:
+            if s.position == position:
+                return s
+        raise KeyError(position)

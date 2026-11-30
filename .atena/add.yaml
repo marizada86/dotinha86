@@ -1,0 +1,25 @@
+add_version: "0.2"
+project:
+  id: "PRJ-DOTA86"
+  name: "Dota86"
+interaction:
+  default_mode: "guided"
+policies:
+  canon_promotion: "explicit-approval"
+  publishing: "explicit-approval"
+  dependencies: "explicit-approval"
+git:
+  # 2026-11-30: dono aprovou git init + primeiro commit local (sem remote, sem push)
+  local_commits: "explicit-approval"
+  merge: "explicit-approval"
+  publish: "explicit-approval"
+autonomy:
+  approval_selection: "required-per-plan"
+sources:
+  - id: "SRC-001"
+    kind: "transcript"
+    path: "D:/dev/video-editor/output/2026-11-28 13-51-54/transcript.txt"
+    note: "Conversa de design gravada em 2026-11-28 (Whisper small, pt). Transcrição com ruído."
+  - id: "SRC-002"
+    kind: "conversation"
+    note: "Resumo do CS86 fornecido pelo usuário em 2026-11-30 como estrutura-base."
