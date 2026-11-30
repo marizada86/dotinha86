@@ -9,7 +9,7 @@ Jogo colecionável de combate do Marizverso, irmão do CS86: o CS86 simula, o Do
 - [Plano do farm](.atena/vault/canon/PLAN-DOTA86-002-farm.md) · [spec do farm](.atena/specs/SPEC-DOTA86-002/spec.md)
 - [Plano de moedas e raridade](.atena/vault/canon/PLAN-DOTA86-003-economia-raridade.md) · [spec](.atena/specs/SPEC-DOTA86-003/spec.md)
 - [Relatório do motor r5](.atena/evidence/M0-balance-r5.md) (r1–r4 mantidos) · [Relatório de economia r1](.atena/evidence/ECON-r1.md)
-- [Plano de conta e Marizetes](.atena/vault/canon/PLAN-DOTA86-004-conta-marizetes.md) · [Plano da Forja](.atena/vault/canon/PLAN-DOTA86-005-forja.md) · [Economia r2](.atena/evidence/ECON-r2.md)
+- [Plano de conta e Marizetes](.atena/vault/canon/PLAN-DOTA86-004-conta-marizetes.md) · [spec M1.5](.atena/specs/SPEC-DOTA86-006/spec.md) · [Plano da Forja](.atena/vault/canon/PLAN-DOTA86-005-forja.md) · [Economia r2](.atena/evidence/ECON-r2.md)
 - [Spec do M1](.atena/specs/SPEC-DOTA86-004/spec.md) · [spec do circuito PvE (M1.3)](.atena/specs/SPEC-DOTA86-005/spec.md) · [Relatório do circuito r1](.atena/evidence/PVE-r1.md)
 
 ## Rodar o site local (M1, em construção)
@@ -21,7 +21,11 @@ Requer Docker Desktop.
     docker compose run --rm api python manage.py test game  # testes da API
     docker compose down                                    # parar (os dados ficam no volume dbdata)
 
-Login de desenvolvimento só funciona com DEBUG; a conta Marizverso entra depois.
+Login de desenvolvimento só funciona com DEBUG. Conta Marizverso e Marizetes (OIDC + carteira, padrão da Ruth) ficam
+desligadas até o central entregar o cliente e a carteira do Dota86: copie `.env.central.example` para `.env.central`,
+preencha e suba com `docker compose --profile central up -d` (inclui o `worker` de entrega). Spec: SPEC-DOTA86-006.
+
+Se `docker compose build` falhar com "failed to execute bake", gere a imagem com `docker build -t dota86-api api`.
 
 ## Estrutura
 

@@ -398,7 +398,8 @@ class ForgeTests(TestCase):
         p = make_player(fragments=500)
         item = self._cheap_item()
         give(p, "item", item)
-        a, b = S.forge(p.pk, item), S.forge(p.pk, item)
+        a = S.forge(p.pk, item)                                   # 1 forja por dia
+        b = S._new_card(p, "item", item, "common", forged=True)
         with self.assertRaises(S.GameError):
             S.fuse(p.pk, a.pk, b.pk)
         with self.assertRaises(S.GameError):

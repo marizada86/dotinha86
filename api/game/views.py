@@ -6,14 +6,16 @@ from functools import wraps
 
 from django.conf import settings
 from django.contrib.auth import get_user_model, login, logout
-from django.http import JsonResponse
+from django.http import HttpResponseRedirect, JsonResponse
 from django.views.decorators.csrf import ensure_csrf_cookie
 from django.views.decorators.http import require_GET, require_POST
 
 from dota86 import economy as E
 from dota86 import rules as R
 
+from . import federation as F
 from . import services as S
+from . import wallet as W
 from .models import Card, Deck, Match
 
 
@@ -35,6 +37,8 @@ def api(view):
             return JsonResponse(view(request, player, *args, **kwargs), safe=False)
         except S.GameError as e:
             return JsonResponse({"error": str(e)}, status=400)
+        except W.WalletError as e:
+            return JsonResponse({"error": e.code}, status=e.status)
         except (Deck.DoesNotExist, Card.DoesNotExist, Match.DoesNotExist):
             return JsonResponse({"error": "não encontrado"}, status=404)
         except (KeyError, TypeError, ValueError) as e:
@@ -79,8 +83,45 @@ def dev_login(request):
 
 @require_POST
 def do_logout(request):
-    logout(request)
+    if F.enabled() and request.user.is_authenticated and hasattr(request.user, "federated"):
+        F.configured().sign_out(request)      # revoga o token no central e limpa a sessão
+    else:
+        logout(request)
     return JsonResponse({"ok": True})
+
+
+@ensure_csrf_cookie
+@require_GET
+def auth_mode(request):
+    """Como entrar: conta Marizverso (OIDC) e/ou login de desenvolvimento (só com DEBUG)."""
+    return JsonResponse({"central": F.enabled(), "dev": bool(settings.DOTA86_DEV_LOGIN), "wallet": W.enabled()})
+
+
+@require_POST
+def federation_begin(request):
+    try:
+        return JsonResponse({"authorization_url": F.configured().begin(request).url})
+    except F.FederationError as e:
+        return JsonResponse({"error": e.code}, status=e.status)
+    except Exception:
+        return JsonResponse({"error": "federation_unavailable"}, status=503)
+
+
+@require_GET
+def federation_callback(request):
+    try:
+        user = F.configured().finish(request)
+        S.ensure_player(user)                  # 1º login: cria o jogador com os baús iniciais
+        suffix = "#/?conta=conectada"
+    except F.FederationError as e:
+        suffix = "#/?conta_erro=" + (e.code if e.code in {"account_disabled", "identity_link_conflict",
+                                                           "federation_session_revoked"} else "federation_failed")
+    except Exception:
+        suffix = "#/?conta_erro=federation_unavailable"
+    response = HttpResponseRedirect(settings.PUBLIC_APP_URL.rstrip("/") + "/" + suffix)
+    response["Cache-Control"] = "private, no-store"
+    response["Referrer-Policy"] = "no-referrer"
+    return response
 
 
 @ensure_csrf_cookie
@@ -88,9 +129,12 @@ def do_logout(request):
 @api
 def me(request, p):
     S._roll_day(p)
-    tier = "subscriber" if p.subscriber else "free"
-    return {"username": request.user.username, "points": p.points, "fragments": p.fragments,
-            "subscriber": p.subscriber, "pve": {"cleared": p.pve_cleared, "total": S.pve.STAGE_COUNT},
+    tier = "subscriber" if p.is_subscriber else "free"
+    federated = hasattr(request.user, "federated")
+    return {"username": request.user.email if federated else request.user.username,
+            "account": "marizverso" if federated else "dev", "points": p.points, "fragments": p.fragments,
+            "subscriber": p.is_subscriber,
+            "subscriber_until": p.subscriber_until.isoformat() if p.subscriber_until else None, "pve": {"cleared": p.pve_cleared, "total": S.pve.STAGE_COUNT},
             "today": {"full_reward_matches": p.full_reward_matches, "full_reward_cap": E.DAILY_FULL_REWARD_MATCHES,
                       "chests_bought": p.chests_bought, "chests_cap": E.DAILY_CHESTS[tier],
                       "singles_bought": p.singles_bought, "singles_cap": E.DAILY_SINGLE_CARDS,
@@ -243,3 +287,33 @@ def matches(request, p):
 @api
 def match_detail(request, p, match_id):
     return match_json(Match.objects.get(pk=match_id, owner=p))
+
+
+# --- Marizetes (PLAN-DOTA86-004) ------------------------------------------------
+
+@require_GET
+@api
+def wallet_view(request, p):
+    out = {"enabled": W.enabled(), "products": E.MARIZETE_PRODUCTS, "subscriber": p.is_subscriber,
+           "subscriber_until": p.subscriber_until.isoformat() if p.subscriber_until else None,
+           "intents": [W.envelope(i) for i in p.wallet_intents.order_by("-created")[:10]], "snapshot": None}
+    if W.enabled():
+        try:
+            out["snapshot"] = W.snapshot(request).get("snapshot")
+        except W.WalletError as e:
+            out["snapshot_error"] = e.code
+    return out
+
+
+@require_POST
+@api
+def wallet_prepare(request, p):
+    return W.prepare(request, p, str(_body(request)["product"]))
+
+
+@api
+def wallet_intent(request, p, intent_id):
+    if request.method == "POST":
+        body, status = W.confirm(request, p, str(intent_id), _body(request)["key"])
+        return body
+    return W.status(request, p, str(intent_id))

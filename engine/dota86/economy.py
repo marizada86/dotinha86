@@ -86,3 +86,11 @@ def draw_chest_slots(rng) -> list[tuple[str, str]]:
     rars = list(RARITY_ODDS)
     return [(rng.choices(types, [CARD_TYPE_WEIGHTS[t] for t in types])[0],
              rng.choices(rars, [RARITY_ODDS[r] for r in rars])[0]) for _ in range(CHEST_CARDS)]
+
+
+# --- Produtos com Marizetes (PLAN-DOTA86-004) ------------------------------
+# Marizetes nunca compram Pontos, Fragmentos, cartas, raridade ou vantagem de combate (PLAN-003 §4.4).
+# O preço que vale é o do central (carteira); este é o preço esperado, mostrado antes do orçamento.
+MARIZETE_PRODUCTS = {
+    "dota86_plus": {"label": "DOTA86+ (30 dias)", "price": 10, "days": 30},
+}

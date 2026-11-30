@@ -26,6 +26,9 @@ services:
       PYTHONDONTWRITEBYTECODE: "1"
     volumes:
       - .:/app
+    env_file:                       # conta Marizverso e carteira (PLAN-DOTA86-004); fora do git
+      - path: .env.central
+        required: false
     working_dir: /app/api
     command: sh -c "python manage.py migrate --noinput && python manage.py runserver 0.0.0.0:8000"
     ports:
@@ -33,6 +36,28 @@ services:
     depends_on:
       db:
         condition: service_healthy
+
+  worker:                           # entrega das compras com Marizetes; só com: docker compose --profile central up -d
+    image: dota86-api
+    profiles: ["central"]
+    environment:
+      DJANGO_DEBUG: "1"
+      DJANGO_SECRET_KEY: "dev-only-not-a-secret"
+      POSTGRES_HOST: db
+      POSTGRES_DB: dota86
+      POSTGRES_USER: dota86
+      POSTGRES_PASSWORD: dota86-dev-only
+      PYTHONPATH: /app/engine
+      PYTHONDONTWRITEBYTECODE: "1"
+    env_file:
+      - path: .env.central
+        required: false
+    volumes:
+      - .:/app
+    working_dir: /app/api
+    command: python manage.py reconcile_wallet --every 5
+    depends_on:
+      - api
 
   web:
     image: node:24-alpine

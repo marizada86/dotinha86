@@ -54,5 +54,22 @@ USE_I18N = True
 USE_TZ = True
 STATIC_URL = "static/"
 
-# Login de desenvolvimento (a conta central Marizverso entra por adaptador; protocolo pendente)
+# Login de desenvolvimento (só com DEBUG). A conta Marizverso entra por OIDC (abaixo).
 DOTA86_DEV_LOGIN = DEBUG
+
+# --- Conta Marizverso e carteira (PLAN-DOTA86-004; mesmo padrão da Ruth) ------------------
+# Tudo desligado por padrão. Segredos só por variável de ambiente; nada de segredo no repositório.
+LOCAL = DEBUG
+SESSION_ENGINE = "django.contrib.sessions.backends.db"     # a federação guarda o token cifrado no servidor
+PUBLIC_APP_URL = os.environ.get("DOTA86_PUBLIC_URL", "http://127.0.0.1:5173")
+FEDERATION_ENABLED = os.environ.get("DOTA86_FEDERATION_ENABLED") == "1"
+OIDC_ISSUER = os.environ.get("DOTA86_OIDC_ISSUER", "")
+OIDC_CLIENT_ID = os.environ.get("DOTA86_OIDC_CLIENT_ID", "")
+OIDC_CLIENT_SECRET = os.environ.get("DOTA86_OIDC_CLIENT_SECRET", "")
+OIDC_CALLBACK = os.environ.get("DOTA86_OIDC_CALLBACK", PUBLIC_APP_URL.rstrip("/") + "/api/auth/federation/callback")
+OIDC_WALLET_RESOURCE = os.environ.get("DOTA86_OIDC_WALLET_RESOURCE", "")
+FEDERATION_TOKEN_KEY = os.environ.get("DOTA86_FEDERATION_TOKEN_KEY", "")     # chave Fernet
+WALLET_ENABLED = os.environ.get("DOTA86_WALLET_ENABLED") == "1"
+WALLET_PROJECTOR_SECRET = os.environ.get("DOTA86_WALLET_PROJECTOR_SECRET", "")
+if WALLET_ENABLED and not FEDERATION_ENABLED:
+    raise RuntimeError("A carteira exige a conta Marizverso (DOTA86_FEDERATION_ENABLED=1)")

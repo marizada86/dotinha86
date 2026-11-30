@@ -1,0 +1,298 @@
+"""Compras com Marizetes (PLAN-DOTA86-004), no mesmo padrão da Ruth.
+
+Adaptado de apps/ruth/backend/ruth_api/wallet_client.py e wallet_purchases.py (D:/dev/marizverso.com):
+1. intenção: o Dota86 registra no central, com credencial de serviço, o produto e a impressão digital;
+2. confirmação: o jogador confirma com o token delegado (escopo dota86:purchase) e uma chave de
+   idempotência; o central debita os Marizetes;
+3. entrega: o central põe o evento numa fila; o Dota86 busca a fila, aplica o direito numa transação
+   local e só então confirma (ack). A resposta da compra nunca entrega nada sozinha.
+Nunca há transação de banco aberta durante HTTP.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+import uuid
+from datetime import timedelta
+from urllib.parse import urlsplit
+
+from django.conf import settings
+from django.db import transaction
+from django.utils import timezone
+
+from dota86 import economy as E
+
+from . import federation
+from .models import Ledger, Player, WalletDelivery, WalletIntent
+
+WALLET_PATH = "/api/internal/dota86-wallet/v1"
+SAFE_CODES = {"insufficient_balance", "intent_expired", "revision_conflict", "purchase_pending", "not_found",
+              "idempotency_conflict", "terminal_void", "already_delivered", "void_fence_required"}
+EVENT_FIELDS = {"eventId", "purchaseId", "intentId", "subject", "product", "quantity", "fingerprint", "action"}
+INTENT_MINUTES = 15
+
+
+class WalletError(Exception):
+    def __init__(self, code: str, status: int = 400):
+        self.code, self.status = code, status
+        super().__init__(code)
+
+
+# --- transporte ----------------------------------------------------------------
+
+class CentralWallet:
+    """Transporte só do servidor, preso à origem do emissor OIDC; o token nunca vai ao navegador."""
+
+    def __init__(self, resource: str, service_secret: str):
+        parsed = urlsplit(resource)
+        if parsed.query or parsed.fragment or parsed.username or parsed.password or parsed.path != WALLET_PATH:
+            raise ValueError("Fixed wallet resource required")
+        local_http = settings.LOCAL and parsed.scheme == "http" and parsed.hostname in ("127.0.0.1", "host.docker.internal")
+        if parsed.scheme != "https" and not local_http:
+            raise ValueError("HTTPS wallet required")
+        if federation.origin(resource) != federation.origin(settings.OIDC_ISSUER) \
+                or not re.fullmatch("[A-Za-z0-9_-]{43}", service_secret):
+            raise ValueError("Separate projector configuration required")
+        self.resource, self.service_secret = resource, service_secret
+
+    def call(self, path: str, *, data=None, token=None) -> dict:
+        if not re.fullmatch(r"/(snapshot|intents|purchases(?:/[0-9a-f-]{36}(?:/void(?:-ack)?)?)?|"
+                            r"projections/(?:lease|[0-9a-f-]{36}/ack))", path):
+            raise WalletError("wallet_endpoint_refused", 503)
+        payload = None if data is None else json.dumps(data, ensure_ascii=False, allow_nan=False,
+                                                       separators=(",", ":")).encode()
+        if payload and len(payload) > 8192:
+            raise WalletError("wallet_request_too_large", 413)
+        headers = {"Authorization": "Bearer " + token if token else "Dota86-Projector " + self.service_secret,
+                   "Accept": "application/json", "Content-Type": "application/json"}
+        import requests
+        try:
+            with requests.Session() as session:       # sem proxy do ambiente, sem redirecionamento, sem retentativa
+                session.trust_env = False
+                with session.request("GET" if data is None else "POST", self.resource + path, data=payload,
+                                     headers=headers, timeout=(3, 5), allow_redirects=False, verify=True,
+                                     stream=True) as response:
+                    chunks, size = [], 0
+                    for chunk in response.iter_content(8192):
+                        size += len(chunk)
+                        if size > 262144:
+                            raise WalletError("wallet_unavailable", 503)
+                        chunks.append(chunk)
+                    result = json.loads(b"".join(chunks))
+                    if not isinstance(result, dict):
+                        raise WalletError("wallet_unavailable", 503)
+                    if response.status_code not in (200, 201, 202):
+                        code = result.get("code")
+                        status = response.status_code if response.status_code in (401, 403, 404, 409, 429) else 503
+                        raise WalletError(code if code in SAFE_CODES else "wallet_unavailable", status)
+                    return result
+        except WalletError:
+            raise
+        except Exception:
+            raise WalletError("wallet_unavailable", 503) from None
+
+
+def enabled() -> bool:
+    return bool(getattr(settings, "WALLET_ENABLED", False))
+
+
+def configured_wallet() -> CentralWallet:
+    if not enabled():
+        raise WalletError("wallet_unavailable", 503)
+    return CentralWallet(settings.OIDC_WALLET_RESOURCE, settings.WALLET_PROJECTOR_SECRET)
+
+
+def delegated(request) -> tuple[str, str]:
+    """(sub da conta central, token) depois de introspecção; derruba a sessão se revogada."""
+    try:
+        return federation.configured().authorize(request)
+    except federation.FederationError as e:
+        raise WalletError(e.code, e.status) from None
+
+
+# --- intenção e confirmação -----------------------------------------------------
+
+def fingerprint(intent: WalletIntent) -> str:
+    values = [str(intent.pk), intent.subject, intent.product, intent.quantity]
+    return hashlib.sha256(json.dumps(values, ensure_ascii=False, separators=(",", ":")).encode()).hexdigest()
+
+
+def registration(intent: WalletIntent) -> dict:
+    return {"intentId": str(intent.pk), "subject": intent.subject, "product": intent.product,
+            "quantity": intent.quantity, "fingerprint": intent.fingerprint,
+            "expiresAt": int(intent.expires_at.timestamp() * 1000)}
+
+
+def envelope(intent: WalletIntent) -> dict:
+    product = E.MARIZETE_PRODUCTS[intent.product]
+    return {"id": str(intent.pk), "product": intent.product, "label": product["label"], "quantity": intent.quantity,
+            "price": intent.price if intent.price is not None else product["price"], "currency": "Marizetes",
+            "expires_at": intent.expires_at.isoformat(), "state": intent.state,
+            "purchase_id": str(intent.central_purchase_id) if intent.central_purchase_id else None,
+            "receipt": intent.receipt}
+
+
+def prepare(request, player: Player, product: str) -> dict:
+    if product not in E.MARIZETE_PRODUCTS:
+        raise WalletError("invalid_product")
+    subject, _ = delegated(request)
+    with transaction.atomic():
+        Player.objects.select_for_update().get(pk=player.pk)
+        intent = (WalletIntent.objects.filter(player=player, product=product, state="registered",
+                                              expires_at__gt=timezone.now()).order_by("-created").first())
+        if intent and intent.subject != subject:
+            raise WalletError("identity_link_conflict", 409)
+        if not intent:
+            intent = WalletIntent(player=player, subject=subject, product=product, quantity=1,
+                                  expires_at=timezone.now() + timedelta(minutes=INTENT_MINUTES))
+            intent.fingerprint = fingerprint(intent)
+            intent.save()
+    # o registro é idempotente no central; uma interrupção deixa a intenção pronta para nova tentativa
+    quote = configured_wallet().call("/intents", data=registration(intent))
+    price = quote.get("price")
+    if type(price) is int and price > 0 and intent.price != price:
+        WalletIntent.objects.filter(pk=intent.pk).update(price=price)
+        intent.price = price
+    return {"intent": envelope(intent)}
+
+
+def confirm(request, player: Player, intent_id: str, key: str) -> tuple[dict, int]:
+    key = str(uuid.UUID(str(key)))
+    subject, token = delegated(request)
+    with transaction.atomic():
+        Player.objects.select_for_update().get(pk=player.pk)
+        intent = WalletIntent.objects.select_for_update().filter(pk=uuid.UUID(str(intent_id)), player=player,
+                                                                 subject=subject).first()
+        if not intent:
+            raise WalletError("not_found", 404)
+        if intent.state == "registered":
+            if intent.expires_at <= timezone.now():
+                raise WalletError("intent_expired", 409)
+            intent.state = "confirming"
+            intent.save(update_fields=["state", "updated"])
+        if intent.state in ("void", "compensated", "delivered"):
+            return {"intent": envelope(intent)}, 200
+    client = configured_wallet()
+    try:
+        result = client.call("/purchases", data={"intentId": str(intent.pk), "key": key}, token=token)
+    except WalletError as error:
+        # recusa determinística volta a \"registered\"; resultado desconhecido fica pendente
+        if error.code in ("insufficient_balance", "intent_expired"):
+            WalletIntent.objects.filter(pk=intent.pk, state="confirming",
+                                        central_purchase_id__isnull=True).update(state="registered")
+            raise
+        if error.status >= 500:
+            intent.refresh_from_db()
+            return {"intent": envelope(intent), "pending": True}, 202
+        raise
+    remember(intent.pk, result)
+    try:
+        reconcile(client)            # entrega já, se o evento estiver na fila; senão o worker entrega
+    except WalletError:
+        pass
+    intent.refresh_from_db()
+    return {"intent": envelope(intent), "snapshot": result.get("snapshot")}, 200 if intent.state == "delivered" else 202
+
+
+def remember(intent_id, result: dict) -> None:
+    purchase_id = uuid.UUID(str(result.get("purchaseId")))
+    if result.get("state") not in ("pending_delivery", "delivered", "void_pending", "compensated") \
+            or not isinstance(result.get("receipt"), dict):
+        raise WalletError("wallet_receipt_refused", 503)
+    with transaction.atomic():
+        intent = WalletIntent.objects.select_for_update().get(pk=intent_id)
+        if result.get("intentId") != str(intent.pk) or (result.get("snapshot") or {}).get("accountId") != intent.subject \
+                or (intent.central_purchase_id and intent.central_purchase_id != purchase_id):
+            raise WalletError("wallet_receipt_refused", 503)
+        intent.central_purchase_id = purchase_id
+        intent.receipt = result["receipt"]
+        if intent.state not in ("delivered", "void", "compensated"):   # a fila é quem entrega
+            intent.state = "pending_delivery" if result["state"] in ("delivered", "pending_delivery") else "void"
+        intent.save(update_fields=["central_purchase_id", "receipt", "state", "updated"])
+
+
+def status(request, player: Player, intent_id: str) -> dict:
+    subject, token = delegated(request)
+    intent = WalletIntent.objects.filter(pk=uuid.UUID(str(intent_id)), player=player, subject=subject).first()
+    if not intent:
+        raise WalletError("not_found", 404)
+    if intent.central_purchase_id and intent.state not in ("delivered", "compensated"):
+        result = configured_wallet().call("/purchases/" + str(intent.central_purchase_id), token=token)
+        remember(intent.pk, result)
+        intent.refresh_from_db()
+    return {"intent": envelope(intent)}
+
+
+def snapshot(request) -> dict:
+    _, token = delegated(request)
+    return configured_wallet().call("/snapshot", token=token)
+
+
+# --- entrega (fila do central) ---------------------------------------------------
+
+def project(event) -> str:
+    """Aplica (ou cerca, se void) um evento da fila numa transação local. Idempotente por eventId."""
+    if not isinstance(event, dict) or set(event) != EVENT_FIELDS or event["action"] not in ("apply", "void"):
+        raise WalletError("projection_refused", 409)
+    try:
+        event_id, purchase_id, intent_id = (uuid.UUID(str(event[k])) for k in ("eventId", "purchaseId", "intentId"))
+    except ValueError:
+        raise WalletError("projection_refused", 409) from None
+    with transaction.atomic():
+        intent = WalletIntent.objects.select_for_update().filter(pk=intent_id).first()
+        if (not intent or intent.subject != event["subject"] or intent.product != event["product"]
+                or type(event["quantity"]) is not int or intent.quantity != event["quantity"]
+                or intent.fingerprint != event["fingerprint"] or intent.fingerprint != fingerprint(intent)
+                or (intent.central_purchase_id and intent.central_purchase_id != purchase_id)):
+            raise WalletError("projection_refused", 409)
+        prior = WalletDelivery.objects.filter(event_id=event_id).first()
+        if prior:
+            if prior.purchase_id != purchase_id or prior.intent_id != intent.pk:
+                raise WalletError("projection_refused", 409)
+            return prior.state
+        if WalletDelivery.objects.filter(purchase_id=purchase_id).exists() or WalletDelivery.objects.filter(intent=intent).exists():
+            raise WalletError("projection_revision_conflict", 409)
+        player = Player.objects.select_for_update().get(pk=intent.player_id)
+        void = event["action"] == "void"
+        WalletDelivery.objects.create(event_id=event_id, purchase_id=purchase_id, intent=intent,
+                                      state="void" if void else "applied")
+        if not void:
+            days = E.MARIZETE_PRODUCTS[intent.product]["days"] * intent.quantity
+            start = max(timezone.now(), player.subscriber_until or timezone.now())
+            player.subscriber_until = start + timedelta(days=days)
+            player.save(update_fields=["subscriber_until"])
+        intent.central_purchase_id = purchase_id
+        intent.state = "void" if void else "delivered"
+        intent.save(update_fields=["central_purchase_id", "state", "updated"])
+        Ledger.objects.create(player=player, action="marizetes_void" if void else "marizetes_delivery",
+                              points_after=player.points, fragments_after=player.fragments,
+                              detail={"product": intent.product, "purchase": str(purchase_id),
+                                      "subscriber_until": player.subscriber_until.isoformat()
+                                      if player.subscriber_until else None})
+        return "void" if void else "applied"
+
+
+def deliver(client: CentralWallet, event: dict) -> str:
+    state = project(event)          # grava a entrega local antes de confirmar pela rede
+    receipt = {"purchaseId": event["purchaseId"], "quantity": event["quantity"], "fingerprint": event["fingerprint"]}
+    path = "/purchases/" + event["purchaseId"] + "/void-ack" if state == "void" else "/projections/" + event["eventId"] + "/ack"
+    result = client.call(path, data=receipt)
+    if state == "void" and result.get("state") == "compensated":
+        WalletIntent.objects.filter(pk=event["intentId"], state="void").update(state="compensated")
+    return state
+
+
+def reconcile(client: CentralWallet | None = None) -> dict:
+    client = client or configured_wallet()
+    events = client.call("/projections/lease", data={}).get("events")
+    if not isinstance(events, list) or len(events) > 100:
+        raise WalletError("projection_refused", 503)
+    applied = failed = 0
+    for event in events:
+        try:
+            deliver(client, event)
+            applied += 1
+        except WalletError:
+            failed += 1          # nova tentativa no próximo lease; nunca estorna nem descarta em silêncio
+    return {"processed": applied, "pending_retry": failed}

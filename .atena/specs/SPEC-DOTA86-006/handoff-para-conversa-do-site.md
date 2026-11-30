@@ -17,7 +17,7 @@ central. Não autoriza produção, push, merge nem cobrança real.
 | Item | Valor |
 |---|---|
 | Cliente | `dota86` (confidencial, `client_secret_basic`, PKCE S256, só `authorization_code`) |
-| Retorno local | `http://127.0.0.1:8000/api/auth/federation/callback` |
+| Retorno local | `http://127.0.0.1:5173/api/auth/federation/callback` (o front Vite repassa `/api` para o Django; o cookie de sessão é do `:5173`) |
 | Retorno de produção | `https://dota86.marizverso.com/api/auth/federation/callback` (quando houver VPS/domínio aprovados) |
 | Escopos | `openid profile email wallet:read dota86:purchase` |
 | Recurso (audience) | `<SITE_URL>/api/internal/dota86-wallet/v1` |
@@ -36,7 +36,9 @@ num módulo `dota86-*`, sem mexer no código da Ruth. Generalizar quando houver 
 | Credencial de serviço | cabeçalho `Dota86-Projector <segredo de 43 caracteres>`, serviço `dota86-projector` |
 | Escopo exigido | leitura `wallet:read`; compra `dota86:purchase` |
 | Produto | `dota86_plus`: **10 Marizetes**, entrega 30 dias de assinatura DOTA86+ (o Dota86 soma ao período restante) |
-| Intenção | `{intentId, subject, product, quantity, fingerprint, expiresAt}`; `quantity` = 1; validade até 15 min |
+| Intenção | `{intentId, subject, product, quantity, fingerprint, expiresAt}`; `quantity` = 1; validade até 15 min; resposta `{intentId, price, currency, expiresAt}` |
+| Impressão digital | sha256 do JSON compacto `[intentId, subject, product, quantity]` |
+| Ack / void-ack | corpo `{purchaseId, quantity, fingerprint}` |
 | Evento da fila | `{eventId, purchaseId, intentId, subject, product, quantity, fingerprint, action: apply|void}` |
 | Ledger premium | origem nova `dota86_plus` (migração no `CHECK` de `platform_premium_ledger.source`, hoje em `drizzle/0009_platform_wallet.sql`) |
 | Idempotência e concorrência | iguais às da Ruth (`store.once`, sem transação durante HTTP, `void` só antes de `delivered`) |
@@ -58,6 +60,8 @@ ponta a ponta contra o central **local** quando o site entregar §1–§2.
 
 ## 5. Perguntas para o site
 
-1. O emissor local é `http://127.0.0.1:<porta>/api/account-auth`? A API do Dota86 roda em Docker; pode ser preciso
-   apontar para `host.docker.internal` só no laboratório local.
+1. O emissor local é `http://127.0.0.1:<porta>/api/account-auth`? A API do Dota86 roda em Docker e não alcança o
+   `127.0.0.1` do Windows. Proposta para o laboratório local: o central local com `SITE_URL=http://host.docker.internal:<porta>`
+   (o Docker Desktop põe esse nome no arquivo hosts do Windows, então o navegador também o resolve). O adaptador do
+   Dota86 aceita `http` só para `127.0.0.1` e `host.docker.internal`, e só com DEBUG.
 2. Preferem que o Dota86 use a mesma credencial de introspecção da Ruth ou uma própria (recomendado: própria)?

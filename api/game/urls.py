@@ -5,6 +5,12 @@ from . import views as v
 urlpatterns = [
     path("auth/dev-login", v.dev_login),
     path("auth/logout", v.do_logout),
+    path("auth/mode", v.auth_mode),
+    path("auth/federation/begin", v.federation_begin),
+    path("auth/federation/callback", v.federation_callback),
+    path("wallet", v.wallet_view),
+    path("wallet/intents", v.wallet_prepare),
+    path("wallet/intents/<uuid:intent_id>", v.wallet_intent),
     path("me", v.me),
     path("catalog", v.catalog_view),
     path("collection", v.collection),

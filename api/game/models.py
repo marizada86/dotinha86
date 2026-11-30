@@ -1,4 +1,6 @@
 """Modelos do M1 (SPEC-DOTA86-004 B1–B3, B7, B9). Regras ficam no motor (engine/dota86)."""
+import uuid
+
 from django.conf import settings
 from django.db import models
 
@@ -10,7 +12,8 @@ class Player(models.Model):
     user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="player")
     points = models.PositiveIntegerField(default=0)        # Pontos (loja de colecionáveis)
     fragments = models.PositiveIntegerField(default=0)     # Fragmentos (loja de combate)
-    subscriber = models.BooleanField(default=False)
+    subscriber = models.BooleanField(default=False)          # assinatura concedida pelo admin (testes)
+    subscriber_until = models.DateTimeField(null=True, blank=True)   # DOTA86+ comprado com Marizetes
     # contadores diários (zerados quando muda o dia)
     day = models.DateField(null=True, blank=True)
     full_reward_matches = models.PositiveIntegerField(default=0)
@@ -20,6 +23,11 @@ class Player(models.Model):
     forges_today = models.PositiveIntegerField(default=0)       # Forja (PLAN-DOTA86-005)
     pve_cleared = models.PositiveSmallIntegerField(default=0)   # etapas do circuito PvE já vencidas (1..n)
     created = models.DateTimeField(auto_now_add=True)
+
+    @property
+    def is_subscriber(self) -> bool:
+        from django.utils import timezone
+        return self.subscriber or bool(self.subscriber_until and self.subscriber_until > timezone.now())
 
     def __str__(self):
         return f"{self.user} ({self.points} Pontos, {self.fragments} Fragmentos)"
@@ -99,4 +107,54 @@ class Ledger(models.Model):
     points_after = models.PositiveIntegerField()
     fragments_after = models.PositiveIntegerField()
     detail = models.JSONField(default=dict)
+    created = models.DateTimeField(auto_now_add=True)
+
+
+# --- Conta Marizverso (PLAN-DOTA86-004; mesmo padrão da Ruth) -------------------------
+
+class FederatedIdentity(models.Model):
+    """Vínculo explícito conta central (issuer, sub) → usuário local. O e-mail nunca é chave de vínculo."""
+    issuer = models.URLField(max_length=500)
+    subject = models.CharField(max_length=255)
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="federated")
+    created = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["issuer", "subject"], name="dota86_federated_subject")]
+
+
+class FederatedSession(models.Model):
+    """Token de acesso do central, cifrado, preso à sessão do servidor."""
+    session = models.OneToOneField("sessions.Session", primary_key=True, on_delete=models.CASCADE)
+    binding = models.ForeignKey(FederatedIdentity, on_delete=models.CASCADE)
+    token_ciphertext = models.BinaryField()
+    identity_revision = models.PositiveBigIntegerField()
+    expires_at = models.DateTimeField()
+    created = models.DateTimeField(auto_now_add=True)
+
+
+class WalletIntent(models.Model):
+    """Intenção de compra com Marizetes (intenção → confirmação → fila do central → entrega)."""
+    STATES = [(s, s) for s in ("registered", "confirming", "pending_delivery", "delivered", "void", "compensated")]
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    player = models.ForeignKey(Player, on_delete=models.CASCADE, related_name="wallet_intents")
+    subject = models.CharField(max_length=255)
+    product = models.CharField(max_length=30)
+    quantity = models.PositiveSmallIntegerField(default=1)
+    price = models.PositiveIntegerField(null=True, blank=True)      # informado pelo central no registro
+    fingerprint = models.CharField(max_length=64)
+    expires_at = models.DateTimeField()
+    state = models.CharField(max_length=20, choices=STATES, default="registered")
+    central_purchase_id = models.UUIDField(null=True, blank=True)
+    receipt = models.JSONField(null=True, blank=True)
+    created = models.DateTimeField(auto_now_add=True)
+    updated = models.DateTimeField(auto_now=True)
+
+
+class WalletDelivery(models.Model):
+    """Evento da fila do central já aplicado (idempotência da entrega)."""
+    event_id = models.UUIDField(primary_key=True)
+    purchase_id = models.UUIDField(unique=True)
+    intent = models.ForeignKey(WalletIntent, on_delete=models.PROTECT, related_name="deliveries")
+    state = models.CharField(max_length=10)          # applied | void
     created = models.DateTimeField(auto_now_add=True)

@@ -124,13 +124,13 @@ def _owned(p: Player, ids, *, free: bool = False) -> list[Card]:
 def open_chest(player_id: int, source: str) -> list[Card]:
     p = _locked(player_id)
     if source == "free":
-        limit = E.DAILY_FREE_CHESTS["subscriber" if p.subscriber else "free"]
+        limit = E.DAILY_FREE_CHESTS["subscriber" if p.is_subscriber else "free"]
         if p.free_chests_claimed >= limit:
             raise GameError("Baú grátis de hoje já aberto")
         p.free_chests_claimed += 1
         _move(p, "chest_free")
     elif source == "paid":
-        tier = "subscriber" if p.subscriber else "free"
+        tier = "subscriber" if p.is_subscriber else "free"
         if p.chests_bought >= E.DAILY_CHESTS[tier]:
             raise GameError("Limite diário de baús atingido")
         p.chests_bought += 1

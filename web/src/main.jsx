@@ -9,6 +9,7 @@ import CombatShop from "./pages/CombatShop.jsx";
 import Decks from "./pages/Decks.jsx";
 import Pve from "./pages/Pve.jsx";
 import Matches from "./pages/Matches.jsx";
+import Marizetes from "./pages/Marizetes.jsx";
 
 const PAGES = [
   ["inicio", "Início", Dashboard],
@@ -18,6 +19,7 @@ const PAGES = [
   ["decks", "Decks", Decks],
   ["pve", "Jogar PvE", Pve],
   ["partidas", "Partidas", Matches],
+  ["marizetes", "DOTA86+ e Marizetes", Marizetes],
 ];
 
 function useHash() {
@@ -31,30 +33,58 @@ function useHash() {
   return hash;
 }
 
+const ACCOUNT_ERRORS = {
+  account_disabled: "Esta conta está desativada.",
+  identity_link_conflict: "Esta conta Marizverso já está ligada a outro jogador.",
+  federation_session_revoked: "A sessão da conta Marizverso expirou. Entre de novo.",
+  federation_failed: "Não foi possível entrar com a conta Marizverso.",
+  federation_unavailable: "A conta Marizverso está indisponível agora.",
+};
+
 function Login({ onDone }) {
+  const [mode, setMode] = useState(null);
   const [name, setName] = useState("");
-  const [error, setError] = useState("");
-  const submit = async (e) => {
+  const [error, setError] = useState(() => {
+    const code = new URLSearchParams(window.location.hash.split("?")[1] ?? "").get("conta_erro");
+    return code ? ACCOUNT_ERRORS[code] ?? ACCOUNT_ERRORS.federation_failed : "";
+  });
+  useEffect(() => { api("auth/mode").then(setMode).catch(() => setMode({ central: false, dev: false })); }, []);
+
+  const central = async () => {
+    setError("");
+    try {
+      const { authorization_url } = await api("auth/federation/begin", {});
+      window.location.assign(authorization_url);        // volta em /api/auth/federation/callback
+    } catch (err) { setError(ACCOUNT_ERRORS[err.message] ?? err.message); }
+  };
+  const dev = async (e) => {
     e.preventDefault();
     try {
-      await api("me").catch(() => {}); // garante o cookie CSRF
       await api("auth/dev-login", { username: name });
       onDone();
-    } catch (err) {
-      setError(err.message);
-    }
+    } catch (err) { setError(err.message); }
   };
   return (
     <div style={{ display: "grid", placeItems: "center", height: "100%" }}>
-      <form className="panel" style={{ width: 340 }} onSubmit={submit}>
-        <div className="brand" style={{ margin: "0 0 8px" }}>DOTA<span>86</span></div>
-        <p className="muted small">Login de desenvolvimento. A conta Marizverso entra aqui depois.</p>
+      <div className="panel grid" style={{ width: 360 }}>
+        <div className="brand" style={{ margin: 0 }}>DOTA<span>86</span></div>
         {error && <div className="error">{error}</div>}
-        <div className="row">
-          <input autoFocus value={name} onChange={(e) => setName(e.target.value)} placeholder="usuário" style={{ flex: 1 }} />
-          <button className="primary" disabled={!name.trim()}>Entrar</button>
-        </div>
-      </form>
+        {!mode ? <p className="muted">Carregando…</p> : (
+          <>
+            {mode.central && <button className="primary" onClick={central}>Entrar com a conta Marizverso</button>}
+            {!mode.central && !mode.dev && <p className="muted">O login ainda não está disponível.</p>}
+            {mode.dev && (
+              <form onSubmit={dev} className="grid" style={{ gap: 6 }}>
+                <span className="small muted">Login de desenvolvimento (só no ambiente local)</span>
+                <div className="row">
+                  <input autoFocus={!mode.central} value={name} onChange={(e) => setName(e.target.value)} placeholder="usuário" style={{ flex: 1 }} />
+                  <button disabled={!name.trim()}>Entrar</button>
+                </div>
+              </form>
+            )}
+          </>
+        )}
+      </div>
     </div>
   );
 }
@@ -103,6 +133,7 @@ function App() {
         <span className="pill">Pontos <b>{me.points}</b></span>
         <span className="pill">Fragmentos <b>{me.fragments}</b></span>
         <span className="pill small">recompensa cheia {t.full_reward_matches}/{t.full_reward_cap}</span>
+        {me.subscriber && <span className="pill small"><b>DOTA86+</b></span>}
         <span className="spacer" />
         <button onClick={() => ctx.go("loja")} disabled={t.free_chests_claimed >= t.free_chests_cap}>
           Baú grátis {t.free_chests_claimed}/{t.free_chests_cap}
