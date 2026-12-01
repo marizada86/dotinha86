@@ -45,7 +45,7 @@ function Forge({ ctx, cards, onDone, setError }) {
   );
 }
 
-// Loja de combate (Fragmentos): Forja, fusão, reparo/queima e treino de pros.
+// Oficina, antiga Loja de combate (Fragmentos): Forja, fusão, reparo/queima e treino de pros.
 export default function CombatShop({ ctx }) {
   const { me, cat, refresh, notify } = ctx;
   const [cards, setCards] = useState([]);
@@ -75,7 +75,7 @@ export default function CombatShop({ ctx }) {
 
   return (
     <div className="grid">
-      <h1>Loja de combate</h1>
+      <h1>Oficina</h1>
       <p className="muted">Você tem <b>{me.fragments}</b> Fragmentos. Eles vêm de desmontar cartas (na Coleção) e de vitórias.</p>
       {error && <div className="error">{error}</div>}
 

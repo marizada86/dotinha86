@@ -21,7 +21,11 @@ export default function Dashboard({ ctx }) {
   const autoRepair = async (deck) => {
     try {
       const cost = previews[deck.id].reparo.cost;
-      if (!window.confirm(`Reparar todos os itens do deck "${deck.name}" por ${cost} Fragmentos?`)) return;
+      const ok = await ctx.confirm({
+        title: "Reparar o deck", confirmLabel: `Reparar por ${cost} Fragmentos`,
+        body: <p>Todos os itens do deck <b>{deck.name}</b> voltam à durabilidade máxima por <b>{cost} Fragmentos</b>.</p>,
+      });
+      if (!ok) return;
       await api(`decks/${deck.id}/auto-repair`, { expected_cost: cost });
       notify("Deck reparado");
       await refresh();
@@ -48,7 +52,7 @@ export default function Dashboard({ ctx }) {
             {t.full_reward_matches >= t.full_reward_cap && <span className="small muted"> · as próximas rendem {Math.round(me.prices.after_cap_mult * 100)}%</span>}</p>
           <p>Baús grátis: <b>{t.free_chests_claimed}/{t.free_chests_cap}</b>{vipCap(me, "free_chests")} · comprados: <b>{t.chests_bought}/{t.chests_cap}</b>{vipCap(me, "chests")}</p>
           <p>Cartas avulsas: <b>{t.singles_bought}/{t.singles_cap}</b>{vipCap(me, "singles")} · Forja: <b>{t.forges}/{t.forges_cap}</b>{vipCap(me, "forges")}</p>
-          {!me.vip && <p className="small"><a href="#/marizetes">Com VIP: +50% de recompensa e limites maiores →</a></p>}
+          {!me.vip && <p className="small"><a href="#/marizetes">Com DOTA86+: +50% de recompensa e limites maiores →</a></p>}
           <p>Circuito PvE: <b>{me.pve.cleared}/{me.pve.total}</b> etapas vencidas</p>
           <div className="row">
             <button onClick={() => go("loja")}>Abrir baús</button>

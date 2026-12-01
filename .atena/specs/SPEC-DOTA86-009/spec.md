@@ -1,7 +1,7 @@
 ---
 id: SPEC-DOTA86-009
 title: Execução do plano de UI/UX (PLAN-DOTA86-008) com a bíblia visual (VISUAL-DOTA86-001)
-status: EM EXECUÇÃO (fase 0 feita; próxima: fase 1)
+status: EM EXECUÇÃO (fases 0 e 1 feitas; próxima: fase 2, Decks)
 date: 2026-11-30
 ---
 
@@ -15,7 +15,7 @@ Executa o PLAN-DOTA86-008 (aprovado) seguindo a VISUAL-DOTA86-001 (aprovada). Ca
 | Fase | Estado | Evidência |
 |---|---|---|
 | 0. Ver e corrigir o óbvio | **feita** (2026-11-30) | [UI-r0](../../evidence/UI-r0.md) |
-| 1. Fundação da bíblia (tokens, fontes, ícones, componentes, moldura de carta, navegação, `#/biblia`) | em parte: tokens, fontes, ícones da carta, moldura e `#/biblia` feitos pela SPEC-010 C2 ([CARD-r2](../../evidence/CARD-r2.md)); faltam componentes base, navegação e migração das cores antigas | UI-r1 |
+| 1. Fundação da bíblia (tokens, fontes, ícones, componentes, moldura de carta, navegação, `#/biblia`) | **feita** (2026-11-30; a carta pela SPEC-010 C2) | [UI-r1](../../evidence/UI-r1.md) · [CARD-r2](../../evidence/CARD-r2.md) |
 | 2. Decks (lanes, seletor de carta, linha do tempo de build, `POST /api/decks/preview`) | a fazer | UI-r2 |
 | 3. Jogar (trilha, confronto, fim de partida, replay "placar de trunfo", eventos estruturados) | a fazer | UI-r3 |
 | 4. Coleção (álbum empilhado, descobertas, detalhe, modo desmontar) | a fazer | UI-r4 |

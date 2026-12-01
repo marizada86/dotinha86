@@ -73,7 +73,7 @@ export function cardInfo(cat, card) {
 
 export const gold = (n) => Math.round(n).toLocaleString("pt-BR");
 
-// VIP (PLAN-DOTA86-007): para quem não é VIP, mostra o limite VIP ao lado ("10/10 · VIP: 15").
+// DOTA86+ (PLAN-DOTA86-007): para quem não é DOTA86+, mostra o limite DOTA86+ ao lado ("10/10 · DOTA86+: 15").
 export function vipCap(me, key) {
-  return me.vip ? "" : ` · VIP: ${me.vip_offer.limits[key]}`;
+  return me.vip ? "" : ` · DOTA86+: ${me.vip_offer.limits[key]}`;
 }

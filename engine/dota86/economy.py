@@ -111,7 +111,7 @@ def draw_chest_slots(rng) -> list[tuple[str, str]]:
 # Marizetes nunca compram Pontos, Fragmentos, cartas, raridade ou vantagem de combate (PLAN-003 §4.4).
 # O preço que vale é o do central (carteira); este é o preço esperado, mostrado antes do orçamento.
 MARIZETE_PRODUCTS = {
-    "dota86_vip": {"label": "VIP (30 dias)", "price": 10, "days": 30},
+    "dota86_vip": {"label": "DOTA86+ (30 dias)", "price": 10, "days": 30},
 }
 
 

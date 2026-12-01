@@ -54,7 +54,11 @@ export default function Collection({ ctx }) {
   const gain = (cards ?? []).filter((c) => sel.has(c.id)).reduce((n, c) => n + me.prices.dismantle[c.rarity], 0);
 
   const dismantle = async () => {
-    if (!window.confirm(`Desmontar ${sel.size} cartas por ${gain} Fragmentos? Não dá para desfazer.`)) return;
+    const ok = await ctx.confirm({
+      title: "Desmontar cartas", confirmLabel: `Desmontar ${sel.size}`, danger: true, irreversible: true,
+      body: <p>{sel.size} {sel.size === 1 ? "carta" : "cartas"} → <b>+{gain} Fragmentos</b></p>,
+    });
+    if (!ok) return;
     try {
       await api("combat/dismantle", { cards: [...sel] });
       notify(`+${gain} Fragmentos`);

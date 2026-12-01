@@ -202,7 +202,8 @@ function Durability({ card }) {
   return (
     <>
       <span className={`small ${broken ? "bad" : "muted"}`}>
-        {broken ? "quebrado: repare na Loja de combate" : `durabilidade ${card.durability}/${card.durability_max}`}
+        {(broken || low) && <Glyph id="gear-broken" size={13} />}{" "}
+        {broken ? "quebrado: repare na Oficina" : `durabilidade ${card.durability}/${card.durability_max}`}
       </span>
       <span className={`segs ${low ? "low" : ""}`} aria-hidden="true">
         {Array.from({ length: card.durability_max }, (_, i) => <i key={i} className={i < card.durability ? "on" : ""} />)}

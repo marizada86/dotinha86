@@ -1,0 +1,201 @@
+// Componentes padrão da bíblia visual (§7), SPEC-DOTA86-009 fase 1.
+// Botão, Tag e Painel são só CSS (button.primary/.danger/.ghost, .tag, .panel + h3); aqui ficam os que têm
+// comportamento: Moeda, Contador do dia, Abas, Modal de confirmação, Toast, Estado vazio, Esqueleto e Seletor
+// de carta.
+import { createContext, useCallback, useContext, useEffect, useId, useMemo, useRef, useState } from "react";
+import Card from "./Card.jsx";
+import { RARITIES, RARITY_LABEL, cardInfo } from "./api.js";
+import { Glyph } from "./Icons.jsx";
+
+const n = (v) => Number(v ?? 0).toLocaleString("pt-BR");
+
+// ---------------------------------------------------------------- Moeda
+export const COIN = {
+  points: { icon: "coin", label: "Pontos", hint: "Pontos: vêm das partidas. Compram baús e cartas na Loja." },
+  fragments: { icon: "crystal", label: "Fragmentos", hint: "Fragmentos: vêm de desmontar cartas e das vitórias. Gastos na Oficina (Forja, fusão, reparo, treino)." },
+};
+export function Coin({ kind, value, compact = false, hint }) {
+  const c = COIN[kind];
+  return (
+    <span className={`coin ${kind}`} title={hint ?? c.hint} aria-label={`${n(value)} ${c.label}`}>
+      <Glyph id={c.icon} size={18} />
+      <b>{n(value)}</b>
+      {!compact && <span className="coin-label">{c.label}</span>}
+    </span>
+  );
+}
+
+// ---------------------------------------------------------------- Contador do dia (anel de progresso)
+export function DayCounter({ label, value, cap, hint, onClick, doneText }) {
+  const pct = cap ? Math.min(1, value / cap) : 0;
+  const done = cap && value >= cap;
+  const R = 7, C = 2 * Math.PI * R;
+  const body = (
+    <>
+      <svg className="ring" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+        <circle cx="10" cy="10" r={R} className="track" />
+        <circle cx="10" cy="10" r={R} className="fill" strokeDasharray={`${C * pct} ${C}`} transform="rotate(-90 10 10)" />
+      </svg>
+      <span>{label}</span>
+      <b>{done && doneText ? doneText : `${value}/${cap}`}</b>
+    </>
+  );
+  const cls = `day ${done ? "done" : ""}`;
+  return onClick
+    ? <button type="button" className={cls} title={hint} onClick={onClick} disabled={done}>{body}</button>
+    : <span className={cls} title={hint}>{body}</span>;
+}
+
+// ---------------------------------------------------------------- Abas (setas do teclado trocam de aba)
+export function Tabs({ tabs, value, onChange, label }) {
+  const refs = useRef({});
+  const key = (e, i) => {
+    const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+    if (!d) return;
+    e.preventDefault();
+    const next = tabs[(i + d + tabs.length) % tabs.length];
+    onChange(next.id);
+    refs.current[next.id]?.focus();
+  };
+  return (
+    <div className="tabs" role="tablist" aria-label={label}>
+      {tabs.map((t, i) => (
+        <button key={t.id} ref={(el) => { refs.current[t.id] = el; }} type="button" role="tab"
+          aria-selected={value === t.id} tabIndex={value === t.id ? 0 : -1}
+          className={value === t.id ? "on" : ""} onClick={() => onChange(t.id)} onKeyDown={(e) => key(e, i)}>
+          {t.label}{t.count != null && <span className="count">{t.count}</span>}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------- Modal de confirmação (substitui window.confirm)
+const ConfirmCtx = createContext(null);
+export const useConfirm = () => useContext(ConfirmCtx);
+
+export function ConfirmProvider({ children }) {
+  const [req, setReq] = useState(null);
+  const ref = useRef(null);
+  const confirm = useCallback((opts) => new Promise((resolve) => setReq({ ...opts, resolve })), []);
+  useEffect(() => { if (req) ref.current?.showModal(); }, [req]);
+  const close = (ok) => {
+    ref.current?.close();
+    req?.resolve(ok);
+    setReq(null);
+  };
+  return (
+    <ConfirmCtx.Provider value={confirm}>
+      {children}
+      {req && (
+        <dialog ref={ref} className="modal" aria-labelledby="confirm-title" onCancel={(e) => { e.preventDefault(); close(false); }}>
+          <h2 id="confirm-title">{req.title}</h2>
+          {req.body && <div className="modal-body">{req.body}</div>}
+          {req.irreversible && <p className="small bad"><Glyph id="alert" size={14} /> Não dá para desfazer.</p>}
+          <div className="modal-actions">
+            <button type="button" className="ghost" onClick={() => close(false)} autoFocus>Cancelar</button>
+            <button type="button" className={req.danger ? "danger" : "primary"} onClick={() => close(true)}>{req.confirmLabel ?? "Confirmar"}</button>
+          </div>
+        </dialog>
+      )}
+    </ConfirmCtx.Provider>
+  );
+}
+
+// ---------------------------------------------------------------- Toast (4 s, pausa com o mouse em cima)
+export function useToasts() {
+  const [items, setItems] = useState([]);
+  const notify = useCallback((text, kind = "ok") => {
+    setItems((l) => [...l.slice(-2), { id: Math.random().toString(36).slice(2), text, kind }]);
+  }, []);
+  const dismiss = useCallback((id) => setItems((l) => l.filter((t) => t.id !== id)), []);
+  return { items, notify, dismiss };
+}
+
+function ToastItem({ t, dismiss }) {
+  const [paused, setPaused] = useState(false);
+  useEffect(() => {
+    if (paused) return undefined;
+    const h = setTimeout(() => dismiss(t.id), 4000);
+    return () => clearTimeout(h);
+  }, [paused, t.id, dismiss]);
+  return (
+    <div className={`toast ${t.kind}`} onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
+      <Glyph id={t.kind === "error" ? "alert" : "shield-ok"} size={16} />
+      <span>{t.text}</span>
+    </div>
+  );
+}
+
+export function ToastZone({ items, dismiss }) {
+  return (
+    <div className="toast-zone" role="status" aria-live="polite">
+      {items.map((t) => <ToastItem key={t.id} t={t} dismiss={dismiss} />)}
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------- Estado vazio e Esqueleto
+export function EmptyState({ icon = "chest", text, action }) {
+  return (
+    <div className="empty">
+      <Glyph id={icon} size={28} />
+      <p>{text}</p>
+      {action && <button type="button" className="primary" onClick={action.onClick}>{action.label}</button>}
+    </div>
+  );
+}
+
+export function Skeleton({ cards = 0, lines = 0 }) {
+  return (
+    <div className="skel" aria-busy="true" aria-label="Carregando">
+      {cards > 0 && <div className="cards">{Array.from({ length: cards }, (_, i) => <div key={i} className="sk sk-card" />)}</div>}
+      {Array.from({ length: lines }, (_, i) => <div key={i} className="sk sk-line" style={{ width: `${90 - (i % 3) * 18}%` }} />)}
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------- Seletor de carta (gaveta; folha inferior no celular)
+// cards: cartas candidatas; reason(card) → texto curto do porquê da sugestão; onPick(card).
+export function CardPicker({ open, onClose, cat, cards, onPick, title = "Escolher carta", reason }) {
+  const ref = useRef(null);
+  const sid = useId();
+  const [q, setQ] = useState("");
+  const [rar, setRar] = useState(null);
+  useEffect(() => {
+    const d = ref.current;
+    if (!d) return;
+    if (open && !d.open) d.showModal();
+    if (!open && d.open) d.close();
+  }, [open]);
+  const shown = useMemo(() => {
+    const t = q.trim().toLowerCase();
+    return cards.filter((c) => (!rar || c.rarity === rar) && (!t || cardInfo(cat, c).name.toLowerCase().includes(t)));
+  }, [cards, cat, q, rar]);
+  return (
+    <dialog ref={ref} className="drawer" aria-labelledby={`${sid}-t`} onCancel={(e) => { e.preventDefault(); onClose(); }}>
+      <header className="drawer-head">
+        <h2 id={`${sid}-t`}>{title}</h2>
+        <button type="button" className="ghost icon" onClick={onClose} aria-label="Fechar"><Glyph id="close" size={18} /></button>
+      </header>
+      <input type="search" placeholder="buscar pelo nome" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Buscar carta" />
+      <div className="chips" role="group" aria-label="Raridade">
+        <button type="button" className={`chip ${!rar ? "on" : ""}`} aria-pressed={!rar} onClick={() => setRar(null)}>Todas</button>
+        {RARITIES.map((r) => (
+          <button key={r} type="button" className={`chip ${rar === r ? "on" : ""}`} aria-pressed={rar === r} onClick={() => setRar(r)}>
+            {RARITY_LABEL[r]}
+          </button>
+        ))}
+      </div>
+      <div className="drawer-list">
+        {shown.length === 0 && <EmptyState icon="chest" text="Nenhuma carta com esse filtro." />}
+        {shown.map((c) => (
+          <div key={c.id} className="pick">
+            <Card size="s" cat={cat} card={c} onClick={() => { onPick(c); onClose(); }} />
+            {reason && <span className="small muted why">{reason(c)}</span>}
+          </div>
+        ))}
+      </div>
+    </dialog>
+  );
+}

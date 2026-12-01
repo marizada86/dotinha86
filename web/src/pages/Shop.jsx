@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import Card from "../Card.jsx";
 import { KIND_LABEL, RARITY_LABEL, api, vipCap } from "../api.js";
 
-// Loja de colecionáveis (Pontos): baús e carta avulsa. Abertura animada, pulável e em lote.
+// Loja, antiga Loja de colecionáveis (Pontos): baús e carta avulsa. Abertura animada, pulável e em lote.
 export default function Shop({ ctx }) {
   const { me, cat, refresh, notify } = ctx;
   const [opened, setOpened] = useState([]);
@@ -52,7 +52,7 @@ export default function Shop({ ctx }) {
   const options = Object.values(cat[kind]).sort((a, b) => a.name.localeCompare(b.name));
   return (
     <div className="grid">
-      <h1>Loja de colecionáveis</h1>
+      <h1>Loja</h1>
       {error && <div className="error">{error}</div>}
       <div className="grid cols-2">
         <div className="panel">

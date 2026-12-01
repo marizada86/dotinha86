@@ -12,19 +12,18 @@ import Pve from "./pages/Pve.jsx";
 import Matches from "./pages/Matches.jsx";
 import Marizetes from "./pages/Marizetes.jsx";
 import Bible from "./pages/Bible.jsx";
-import { IconSprite } from "./Icons.jsx";
+import { Glyph, IconSprite } from "./Icons.jsx";
+import { Coin, ConfirmProvider, DayCounter, ToastZone, useConfirm, useToasts } from "./ui.jsx";
 import { OFFICIAL_NOTICE, loadArtManifest } from "./art.js";
 
-const PAGES = [
-  ["inicio", "Início", Dashboard],
-  ["colecao", "Coleção", Collection],
-  ["loja", "Loja de colecionáveis", Shop],
-  ["combate", "Loja de combate", CombatShop],
-  ["decks", "Decks", Decks],
-  ["pve", "Jogar PvE", Pve],
-  ["partidas", "Partidas", Matches],
-  ["marizetes", "VIP e Marizetes", Marizetes],
+// Navegação agrupada (PLAN-DOTA86-008 G3): [grupo, [[id, rótulo, página, glifo da moeda?]]].
+const NAV = [
+  ["Jogar", [["inicio", "Início", Dashboard], ["pve", "Jogar PvE", Pve], ["partidas", "Partidas", Matches]]],
+  ["Cartas", [["colecao", "Coleção", Collection], ["decks", "Decks", Decks]]],
+  ["Gastar", [["loja", "Loja", Shop, "coin"], ["combate", "Oficina", CombatShop, "crystal"]]],
+  ["Conta", [["marizetes", "DOTA86+ e Marizetes", Marizetes, "crown-plus"]]],
 ];
+const PAGES = NAV.flatMap(([, items]) => items);
 // Rotas internas, fora do menu (guia vivo da bíblia visual, §12).
 const HIDDEN_PAGES = [["biblia", "Bíblia visual", Bible]];
 
@@ -91,11 +90,18 @@ function Login({ onDone }) {
 }
 
 function App() {
+  return <ConfirmProvider><Shell /></ConfirmProvider>;
+}
+
+function Shell() {
   const page = useHash().split("?")[0];
+  const confirm = useConfirm();
+  const toasts = useToasts();
+  const [navOpen, setNavOpen] = useState(false);
+  useEffect(() => { setNavOpen(false); }, [page]);
   const [me, setMe] = useState(null);
   const [cat, setCat] = useState(null);
   const [state, setState] = useState("loading");
-  const [toast, setToast] = useState("");
 
   const refresh = useCallback(async () => {
     try {
@@ -112,52 +118,57 @@ function App() {
   }, [cat]);
   useEffect(() => { refresh(); }, [refresh]);
 
-  const notify = (msg) => {
-    setToast(msg);
-    setTimeout(() => setToast(""), 2600);
-  };
+  const notify = toasts.notify;
 
   if (state === "loading") return <p className="muted" style={{ padding: 20 }}>Carregando…</p>;
   if (state === "login") return <Login onDone={refresh} />;
   if (state === "error" || !me || !cat) return <p className="bad" style={{ padding: 20 }}>A API não respondeu. Ela está rodando?</p>;
 
   const Page = ([...PAGES, ...HIDDEN_PAGES].find(([id]) => id === page) ?? PAGES[0])[2];
-  const ctx = { me, cat, refresh, notify, go: (id) => (window.location.hash = `/${id}`) };
+  const ctx = { me, cat, refresh, notify, confirm, go: (id) => (window.location.hash = `/${id}`) };
   const t = me.today;
   return (
-    <div className="shell">
+    <div className={`shell ${navOpen ? "nav-open" : ""}`}>
       <IconSprite />
-      <nav className="side">
+      <nav className="side" id="menu" aria-label="Menu principal">
         <div className="brand">DOTA<span>86</span></div>
-        {PAGES.map(([id, label]) => (
-          <a key={id} className={`nav ${page === id ? "on" : ""}`} href={`#/${id}`}>{label}</a>
+        {NAV.map(([group, items]) => (
+          <div key={group} className="nav-group">
+            <span className="nav-title">{group}</span>
+            {items.map(([id, label, , icon]) => (
+              <a key={id} className={`nav ${page === id ? "on" : ""}`} href={`#/${id}`} aria-current={page === id ? "page" : undefined}>
+                <span>{label}</span>{icon && <Glyph id={icon} size={16} className="nav-ico" />}
+              </a>
+            ))}
+          </div>
         ))}
         <div style={{ flex: 1 }} />
         <p className="disclaimer">{DISCLAIMER}{cat.art === "official" ? ` ${OFFICIAL_NOTICE}` : ""}</p>
         <button className="ghost small" onClick={async () => { await api("auth/logout", {}); setState("login"); }}>Sair ({me.username})</button>
       </nav>
+      <button type="button" className="nav-backdrop" aria-label="Fechar menu" tabIndex={-1} onClick={() => setNavOpen(false)} />
       <header className="top">
-        <span className="pill">Pontos <b>{me.points}</b></span>
-        <span className="pill">Fragmentos <b>{me.fragments}</b></span>
-        <button onClick={() => ctx.go("loja")} disabled={t.free_chests_claimed >= t.free_chests_cap}>
-          Baú grátis {t.free_chests_claimed}/{t.free_chests_cap}
-        </button>
-        <span className="pill small" title={`Partidas de hoje com recompensa cheia. Depois do limite, a recompensa cai para ${Math.round(me.prices.after_cap_mult * 100)}%.`}>
-          {t.full_reward_matches >= t.full_reward_cap
-            ? "recompensa cheia: esgotada hoje"
-            : `recompensa cheia ${t.full_reward_matches}/${t.full_reward_cap}`}
-        </span>
+        <button type="button" className="ghost icon menu-btn" aria-label="Abrir menu" aria-controls="menu"
+          aria-expanded={navOpen} onClick={() => setNavOpen(true)}><Glyph id="menu" size={20} /></button>
+        <span className="brand top-brand">DOTA<span>86</span></span>
+        <Coin kind="points" value={me.points} />
+        <Coin kind="fragments" value={me.fragments} />
+        <DayCounter label="Baú grátis" value={t.free_chests_claimed} cap={t.free_chests_cap}
+          onClick={() => ctx.go("loja")} hint="Baú grátis do dia: abra na Loja." />
+        <DayCounter label="Partidas cheias" value={t.full_reward_matches} cap={t.full_reward_cap} doneText="esgotadas"
+          hint={`Partidas de hoje com recompensa cheia. Depois do limite, a recompensa cai para ${Math.round(me.prices.after_cap_mult * 100)}%.${me.vip ? "" : ` Com DOTA86+: ${me.vip_offer.limits.full_reward_matches} por dia.`}`} />
         <span className="spacer" />
-        {/* VIP e Marizetes ficam à direita (pedido do dono, 2026-11-30) */}
+        {/* DOTA86+ e Marizetes ficam à direita (pedido do dono, 2026-11-30) */}
         <MarizeteBalance version={me} />
-        {me.vip ? <span className="pill small"><b>VIP</b></span>
-          : <button className="small" onClick={() => ctx.go("marizetes")}
-                    title={`VIP: +50% de recompensa, ${me.vip_offer.limits.full_reward_matches} partidas cheias por dia e limites maiores`}>
-              Seja VIP: +50%
-            </button>}
+        {me.vip
+          ? <span className="seal" title="Assinante DOTA86+"><Glyph id="crown-plus" size={16} /> DOTA86+</span>
+          : <a className="seal ghost" href="#/marizetes"
+               title={`DOTA86+: +50% de recompensa, ${me.vip_offer.limits.full_reward_matches} partidas cheias por dia e limites maiores`}>
+              <Glyph id="crown-plus" size={16} /> DOTA86+
+            </a>}
       </header>
       <main className="main"><Page ctx={ctx} /></main>
-      <div className="toast-zone" role="status" aria-live="polite">{toast && <div className="toast">{toast}</div>}</div>
+      <ToastZone items={toasts.items} dismiss={toasts.dismiss} />
     </div>
   );
 }

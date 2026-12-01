@@ -1,6 +1,18 @@
+import { useState } from "react";
 import Card from "../Card.jsx";
 import { KIND_LABEL, RARITIES, RARITY_LABEL } from "../api.js";
 import { AttrGlyph, Glyph, PosGlyph } from "../Icons.jsx";
+import { CardPicker, Coin, DayCounter, EmptyState, Skeleton, Tabs } from "../ui.jsx";
+
+const TOKENS = [
+  ["pedra-950", "fundo"], ["pedra-900", "lateral, topo"], ["pedra-800", "painel"], ["pedra-700", "elevado, campo"],
+  ["pedra-600", "linhas"], ["pedra-500", "bordas fortes"], ["texto", "texto"], ["texto-2", "texto secundário"],
+  ["luz", "seu lado, ação principal"], ["sombra", "adversário, erro, destrutivo"], ["ouro", "Pontos, foco, seleção"],
+  ["fragmento", "Fragmentos"], ["brasa", "marca e ornamento"], ["forca", "Força"], ["agilidade", "Agilidade"],
+  ["inteligencia", "Inteligência"], ["comum", "Comum"], ["rara", "Rara"], ["epica", "Épica"], ["lendaria", "Lendária"],
+];
+const ICONS = ["coin", "crystal", "chest", "anvil", "tower-1", "tower-2", "tower-3", "throne", "swords", "shield-ok",
+  "shield-broken", "crown-plus", "gear-broken", "alert", "menu", "close"];
 
 // Guia vivo da bíblia visual (§12), rota interna #/biblia, fora do menu.
 // SPEC-DOTA86-010 C2: todas as cartas (4 tipos × 4 raridades × 3 tamanhos) com dados reais do catálogo.
@@ -29,6 +41,95 @@ function fakeCard(cat, kind, def, rarity, i) {
   return c;
 }
 
+function Foundation({ ctx }) {
+  const { cat, notify, confirm } = ctx;
+  const [tab, setTab] = useState("forja");
+  const [picker, setPicker] = useState(false);
+  const [picked, setPicked] = useState(null);
+  const pool = RARITIES.flatMap((r, i) => cat.heroes.slice(i * 3, i * 3 + 3).map((h) => (
+    { id: `pick-${h.id}-${r}`, kind: "hero", card_id: h.id, rarity: r })));
+  return (
+    <>
+      <section className="panel grid">
+        <h3>Cores (§2)</h3>
+        <div className="swatches">
+          {TOKENS.map(([t, use]) => (
+            <span key={t} className="swatch"><i style={{ background: `var(--${t})` }} /><span><b>--{t}</b><br /><span className="muted">{use}</span></span></span>
+          ))}
+        </div>
+      </section>
+
+      <section className="panel grid">
+        <h3>Tipografia (§3)</h3>
+        <h1 style={{ margin: 0 }}>Título de página em Cinzel</h1>
+        <h2 style={{ margin: 0 }}>Subtítulo em Barlow 600</h2>
+        <p style={{ margin: 0 }}>Texto em Barlow 400, 15 px. Termos do Dota em inglês: early, mid, late, push, farm.</p>
+        <span className="stat">1.250 <span className="small muted">números em Barlow Semi Condensed</span></span>
+      </section>
+
+      <section className="panel grid">
+        <h3>Ícones (§5)</h3>
+        <div className="row small">
+          {["str", "agi", "int", "uni"].map((a) => <span key={a} className="row"><AttrGlyph attr={a} size={20} />{a}</span>)}
+          {[1, 2, 3, 4, 5].map((p) => <PosGlyph key={p} pos={p} size={20} />)}
+          {ICONS.map((id) => <span key={id} className="row"><Glyph id={id} size={20} />{id}</span>)}
+        </div>
+      </section>
+
+      <section className="panel grid">
+        <h3>Botões, moedas, contadores e selos (§7)</h3>
+        <div className="row">
+          <button className="primary">Desafiar</button>
+          <button>Secundário</button>
+          <button className="ghost">Fantasma</button>
+          <button className="danger">Desmontar</button>
+          <button className="primary" disabled>Desabilitado</button>
+        </div>
+        <div className="row">
+          <Coin kind="points" value={1250} /> <Coin kind="fragments" value={84} />
+          <DayCounter label="Partidas cheias" value={3} cap={10} hint="exemplo" />
+          <DayCounter label="Baú grátis" value={1} cap={1} doneText="aberto" />
+          <span className="tag">no deck</span> <span className="tag warn">atenção</span>
+          <span className="tag ok">vitória</span> <span className="tag bad">derrota</span>
+          <span className="seal"><Glyph id="crown-plus" size={16} /> DOTA86+</span>
+        </div>
+        <div className="error"><Glyph id="alert" size={16} /> Faltam 12 Fragmentos. Desmonte cartas repetidas na Coleção.</div>
+      </section>
+
+      <section className="panel grid">
+        <h3>Abas, modal, toast e seletor de carta (§7)</h3>
+        <Tabs label="Oficina" value={tab} onChange={setTab}
+          tabs={[{ id: "forja", label: "Forja", count: "1/1" }, { id: "fusao", label: "Fusão" }, { id: "reparo", label: "Reparo" }, { id: "treino", label: "Treino", count: "0/300" }]} />
+        <p className="small muted" style={{ margin: 0 }}>Aba ativa: {tab}. Setas ← → trocam de aba.</p>
+        <div className="row">
+          <button className="danger" onClick={async () => {
+            const ok = await confirm({ title: "Desmontar cartas", body: <p>7 cartas → <b>+84 Fragmentos</b></p>,
+              confirmLabel: "Desmontar 7", danger: true, irreversible: true });
+            notify(ok ? "Confirmado (exemplo, nada mudou)" : "Cancelado");
+          }}>Abrir modal de confirmação</button>
+          <button onClick={() => notify("+4 Fragmentos (exemplo)")}>Toast de sucesso</button>
+          <button onClick={() => notify("Faltam 12 Fragmentos (exemplo)", "error")}>Toast de erro</button>
+          <button onClick={() => setPicker(true)}>Abrir seletor de carta</button>
+          {picked && <span className="small">escolhida: <b>{cat.hero[picked.card_id]?.name}</b> ({RARITY_LABEL[picked.rarity]})</span>}
+        </div>
+        <CardPicker open={picker} onClose={() => setPicker(false)} cat={cat} cards={pool} onPick={setPicked}
+          title="Escolher herói (exemplo)" reason={(c) => `apto para Pos ${cat.hero[c.card_id]?.positions.join(", ")}`} />
+      </section>
+
+      <section className="panel grid cols-2">
+        <div>
+          <h3>Estado vazio</h3>
+          <EmptyState icon="swords" text="Você ainda não tem deck." action={{ label: "Montar meu primeiro time", onClick: () => notify("exemplo") }} />
+        </div>
+        <div>
+          <h3>Esqueleto</h3>
+          <Skeleton lines={4} />
+        </div>
+      </section>
+    </>
+  );
+}
+
 export default function Bible({ ctx }) {
   const { cat } = ctx;
   const ex = samples(cat);
@@ -37,21 +138,12 @@ export default function Bible({ ctx }) {
     <div className="grid">
       <h1>Bíblia visual · guia vivo</h1>
       <p className="muted small">
-        Rota interna. Mostra a carta em todos os tipos, raridades e tamanhos, com números reais do catálogo
-        (VISUAL-DOTA86-001 §6, SPEC-DOTA86-010 C2). Os estados de exemplo (nível, durabilidade, selos) são fictícios.
+        Rota interna. Mostra os tokens, os componentes padrão (§7) e a carta em todos os tipos, raridades e
+        tamanhos, com números reais do catálogo (VISUAL-DOTA86-001, SPEC-DOTA86-009 fase 1 e SPEC-DOTA86-010). Os estados de exemplo (nível, durabilidade, selos) são fictícios.
       </p>
 
-      <section className="panel">
-        <h3>Ícones</h3>
-        <div className="row small">
-          {["str", "agi", "int", "uni"].map((a) => <span key={a} className="row"><AttrGlyph attr={a} size={20} />{a}</span>)}
-          {[1, 2, 3, 4, 5].map((p) => <PosGlyph key={p} pos={p} size={20} />)}
-          <span className="row"><Glyph id="tower-1" size={20} />early</span>
-          <span className="row"><Glyph id="tower-2" size={20} />mid</span>
-          <span className="row"><Glyph id="tower-3" size={20} />late</span>
-          <span className="row"><Glyph id="anvil" size={20} />forjada</span>
-        </div>
-      </section>
+      <Foundation ctx={ctx} />
+
 
       {KINDS.map((kind) => (
         <section key={kind} className="panel grid">
