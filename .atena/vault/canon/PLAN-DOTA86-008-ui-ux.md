@@ -10,7 +10,7 @@ related: PLAN-DOTA86-001 §5.4 e §9, PLAN-DOTA86-002 §5, PLAN-DOTA86-003 §M1,
 # Plano de UI/UX do site do Dota86
 
 > **Decisões do dono (2026-11-30, "aprovado por plano"):** Q1 (a) identidade "pedra e brasa"; Q2 (a) Você ×
-> Adversário, sem facções; Q3 (a) Cinzel + Barlow locais; Q4 (a) arte procedural; Q5 (a) DOTA86+; Q6 ordem das
+> Adversário, sem facções; Q3 (a) Cinzel + Barlow locais; Q4 (a) arte procedural (**complementada em 2026-11-30 pelo PLAN-DOTA86-009**: imagens oficiais de herói e item atrás da chave `DOTA86_ART`); Q5 (a) DOTA86+; Q6 ordem das
 > fases 0 → 7 com `POST /api/decks/preview` e eventos estruturados do replay; Q7 Playwright só para
 > desenvolvimento. Execução em `SPEC-DOTA86-009`.
 

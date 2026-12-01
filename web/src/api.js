@@ -47,14 +47,18 @@ export const RARITY_LABEL = { common: "Comum", rare: "Rara", epic: "Épica", leg
 export const KIND_LABEL = { pro: "Pro", hero: "Herói", team: "Time", item: "Item" };
 export const RARITIES = ["common", "rare", "epic", "legendary"];
 
+// Regras vindas de GET /api/catalog (`cat.rules`, gerado por engine/dota86/export.py). O padrão abaixo só
+// cobre o instante antes do catálogo carregar; a fonte é sempre o motor.
+export const DEFAULT_RULES = { potential_step: 0.15, max_level: 20, pro_level_cap_step: 5 };
+
 // Potencial (PLAN-DOTA86-003): 100% no requisito ou acima; −15% por degrau abaixo.
-export function potential(rarity, required) {
+export function potential(rarity, required, rules = DEFAULT_RULES) {
   const gap = RARITIES.indexOf(required) - RARITIES.indexOf(rarity);
-  return gap <= 0 ? 1 : Math.max(0, 1 - 0.15 * gap);
+  return gap <= 0 ? 1 : Math.max(0, 1 - rules.potential_step * gap);
 }
-export function levelCap(rarity, required) {
+export function levelCap(rarity, required, rules = DEFAULT_RULES) {
   const gap = Math.max(0, RARITIES.indexOf(required) - RARITIES.indexOf(rarity));
-  return 20 - 5 * gap;
+  return rules.max_level - rules.pro_level_cap_step * gap;
 }
 
 export function indexCatalog(cat) {

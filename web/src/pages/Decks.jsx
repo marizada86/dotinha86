@@ -7,7 +7,7 @@ const emptySlots = () => [1, 2, 3, 4, 5].map((position) => ({ position, pro: nul
 function label(cat, c) {
   if (!c) return "";
   const { name, required } = cardInfo(cat, c);
-  const extra = c.kind === "pro" ? ` · teto ${levelCap(c.rarity, required)}` : ` · ${Math.round(potential(c.rarity, required) * 100)}%`;
+  const extra = c.kind === "pro" ? ` · teto ${levelCap(c.rarity, required, cat.rules)}` : ` · ${Math.round(potential(c.rarity, required, cat.rules) * 100)}%`;
   return `${name} (${RARITY_LABEL[c.rarity]}${extra})`;
 }
 

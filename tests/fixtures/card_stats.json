@@ -1,0 +1,357 @@
+{
+ "cases": [
+  {
+   "card": {
+    "card_id": "ancient_apparition",
+    "kind": "hero",
+    "rarity": "epic"
+   },
+   "expected": {
+    "farm": 0.85,
+    "phases": {
+     "early": 21.2,
+     "late": 93.0,
+     "mid": 42.3
+    },
+    "potential": 1.0,
+    "push": 3.0
+   }
+  },
+  {
+   "card": {
+    "card_id": "ancient_apparition",
+    "kind": "hero",
+    "rarity": "rare"
+   },
+   "expected": {
+    "farm": 0.85,
+    "phases": {
+     "early": 18.02,
+     "late": 79.05,
+     "mid": 35.955
+    },
+    "potential": 0.85,
+    "push": 3.0
+   }
+  },
+  {
+   "card": {
+    "card_id": "axe",
+    "kind": "hero",
+    "rarity": "legendary"
+   },
+   "expected": {
+    "farm": 0.95,
+    "phases": {
+     "early": 34.3,
+     "late": 41.4,
+     "mid": 44.9
+    },
+    "potential": 1.0,
+    "push": 4.0
+   }
+  },
+  {
+   "card": {
+    "card_id": "aeon_disk",
+    "kind": "item",
+    "rarity": "rare"
+   },
+   "expected": {
+    "attrs": {
+     "agi": 3.0,
+     "int": 3.0,
+     "str": 3.0
+    },
+    "passive_value": 4.0,
+    "potential": 1.0,
+    "push": 0.0
+   }
+  },
+  {
+   "card": {
+    "card_id": "black_king_bar",
+    "kind": "item",
+    "rarity": "common"
+   },
+   "expected": {
+    "attrs": {
+     "int": 1.7,
+     "str": 8.5
+    },
+    "passive_value": 0.068,
+    "potential": 0.85,
+    "push": 0.0
+   }
+  },
+  {
+   "card": {
+    "card_id": "33_tundra_ti11",
+    "kind": "pro",
+    "level": 18,
+    "rarity": "common",
+    "xp": 0
+   },
+   "expected": {
+    "cap": 10,
+    "levelBonus": 0.1,
+    "potential": 0.7,
+    "signatureBonus": 0.1499999999999999
+   }
+  },
+  {
+   "card": {
+    "card_id": "33_tundra_ti11",
+    "kind": "pro",
+    "level": 7,
+    "rarity": "epic",
+    "xp": 0
+   },
+   "expected": {
+    "cap": 20,
+    "levelBonus": 0.07,
+    "potential": 1.0,
+    "signatureBonus": 0.1499999999999999
+   }
+  },
+  {
+   "card": {
+    "card_id": "alliance_ti3",
+    "kind": "team",
+    "rarity": "rare"
+   },
+   "expected": {
+    "bonusByCount": {
+     "2": 0.0255,
+     "3": 0.051,
+     "4": 0.0765,
+     "5": 0.102
+    },
+    "favored": "early",
+    "potential": 0.85,
+    "signatureBonus": 0.0425
+   }
+  },
+  {
+   "card": {
+    "card_id": "ig_ti2",
+    "kind": "team",
+    "rarity": "epic"
+   },
+   "expected": {
+    "bonusByCount": {
+     "2": 0.03,
+     "3": 0.06,
+     "4": 0.09,
+     "5": 0.12
+    },
+    "favored": null,
+    "potential": 1.0,
+    "signatureBonus": 0.02
+   }
+  }
+ ],
+ "catalog": {
+  "heroes": [
+   {
+    "attr": "str",
+    "base": {
+     "early": 34.3,
+     "late": 41.4,
+     "mid": 44.9
+    },
+    "farm": 0.95,
+    "id": "axe",
+    "name": "Axe",
+    "positions": [
+     3
+    ],
+    "profile": "early",
+    "push": 4.0,
+    "required_rarity": "rare"
+   },
+   {
+    "attr": "str",
+    "base": {
+     "early": 34.5,
+     "late": 41.6,
+     "mid": 45.3
+    },
+    "farm": 0.95,
+    "id": "centaur_warrunner",
+    "name": "Centaur Warrunner",
+    "positions": [
+     3
+    ],
+    "profile": "early",
+    "push": 4.0,
+    "required_rarity": "rare"
+   },
+   {
+    "attr": "int",
+    "base": {
+     "early": 27.0,
+     "late": 59.4,
+     "mid": 50.4
+    },
+    "farm": 0.95,
+    "id": "dark_seer",
+    "name": "Dark Seer",
+    "positions": [
+     3
+    ],
+    "profile": "mid",
+    "push": 5.0,
+    "required_rarity": "rare"
+   },
+   {
+    "attr": "str",
+    "base": {
+     "early": 30.2,
+     "late": 54.6,
+     "mid": 47.1
+    },
+    "farm": 0.95,
+    "id": "underlord",
+    "name": "Underlord",
+    "positions": [
+     3
+    ],
+    "profile": "push",
+    "push": 8.0,
+    "required_rarity": "rare"
+   },
+   {
+    "attr": "int",
+    "base": {
+     "early": 21.2,
+     "late": 93.0,
+     "mid": 42.3
+    },
+    "farm": 0.85,
+    "id": "ancient_apparition",
+    "name": "Ancient Apparition",
+    "positions": [
+     5
+    ],
+    "profile": "late",
+    "push": 3.0,
+    "required_rarity": "epic"
+   }
+  ],
+  "items": [
+   {
+    "attrs": {
+     "agi": 0,
+     "int": 2,
+     "str": 10
+    },
+    "category": "str",
+    "cost": 4050,
+    "id": "black_king_bar",
+    "name": "Black King Bar",
+    "passive": {
+     "phase": "late",
+     "type": "phase_mult",
+     "value": 0.08
+    },
+    "push": 0.0,
+    "required_rarity": "rare",
+    "tier": "complete"
+   },
+   {
+    "attrs": {
+     "agi": 3,
+     "int": 3,
+     "str": 3
+    },
+    "category": "universal",
+    "cost": 3000,
+    "id": "aeon_disk",
+    "name": "Aeon Disk",
+    "passive": {
+     "phase": "late",
+     "type": "phase_flat",
+     "value": 4
+    },
+    "push": 0.0,
+    "required_rarity": "rare",
+    "tier": "complete"
+   }
+  ],
+  "pros": [
+   {
+    "edition": "historic",
+    "id": "33_tundra_ti11",
+    "name": "33",
+    "position": 3,
+    "required_rarity": "epic",
+    "signature_pool": [
+     "dark_seer",
+     "underlord",
+     "centaur_warrunner"
+    ],
+    "team": "tundra_ti11"
+   }
+  ],
+  "rarities": [
+   "common",
+   "rare",
+   "epic",
+   "legendary"
+  ],
+  "rules": {
+   "max_level": 20,
+   "potential_step": 0.15,
+   "pro_level_bonus": 0.01,
+   "pro_level_cap_step": 5,
+   "syn_signature": 1.15,
+   "tactic_favored": {
+    "balanced": null,
+    "early_push": "early",
+    "farm_late": "late",
+    "gank_mid": "mid"
+   },
+   "team_bonus": {
+    "0": 0.0,
+    "1": 0.0,
+    "2": 0.03,
+    "3": 0.06,
+    "4": 0.09,
+    "5": 0.12
+   },
+   "team_signature_balanced_bonus": 0.02,
+   "team_signature_tactic_bonus": 0.05
+  },
+  "tactics": {
+   "balanced": "Equilibrada",
+   "early_push": "Push cedo",
+   "farm_late": "Farmar para o late",
+   "gank_mid": "Gank mid"
+  },
+  "teams": [
+   {
+    "edition": "TI11 2022",
+    "id": "tundra_ti11",
+    "name": "Tundra Esports",
+    "required_rarity": "epic",
+    "signature_tactic": "early_push"
+   },
+   {
+    "edition": "TI2 2012",
+    "id": "ig_ti2",
+    "name": "Invictus Gaming",
+    "required_rarity": "epic",
+    "signature_tactic": "balanced"
+   },
+   {
+    "edition": "TI3 2013",
+    "id": "alliance_ti3",
+    "name": "Alliance",
+    "required_rarity": "epic",
+    "signature_tactic": "early_push"
+   }
+  ]
+ },
+ "generated_by": "tools/card_stats_fixture.py"
+}

@@ -12,6 +12,7 @@ from django.views.decorators.http import require_GET, require_POST
 
 from dota86 import economy as E
 from dota86 import rules as R
+from dota86.export import catalog_json
 
 from . import federation as F
 from . import services as S
@@ -152,22 +153,7 @@ def me(request, p):
 @require_GET
 @api
 def catalog_view(request, p):
-    cat = S.catalog()
-    return {
-        "heroes": [{"id": h.id, "name": h.name, "attr": h.attr, "positions": h.positions, "profile": h.profile,
-                    "base": h.base, "push": h.push, "farm": h.farm, "required_rarity": h.required_rarity}
-                   for h in cat.heroes.values()],
-        "items": [{"id": i.id, "name": i.name, "category": i.category, "tier": i.tier, "cost": i.cost,
-                   "attrs": i.attrs, "push": i.push, "passive": i.passive, "required_rarity": i.required_rarity}
-                  for i in cat.items.values()],
-        "pros": [{"id": x.id, "name": x.name, "team": x.team, "position": x.position,
-                  "signature_pool": x.signature_pool, "edition": x.edition, "required_rarity": x.required_rarity}
-                 for x in cat.pros.values()],
-        "teams": [{"id": t.id, "name": t.name, "edition": t.edition, "signature_tactic": t.signature_tactic,
-                   "required_rarity": t.required_rarity} for t in cat.teams.values()],
-        "tactics": {k: v["label"] for k, v in R.TACTICS.items()},
-        "rarities": list(R.RARITIES),
-    }
+    return catalog_json(S.catalog())
 
 
 @require_GET

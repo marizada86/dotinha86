@@ -1,7 +1,7 @@
 ---
 id: VISUAL-DOTA86-001
 title: Bíblia visual do Dota86
-status: APROVADO r1 (2026-11-30, dono: "aprovado por plano")
+status: APROVADO r2 (2026-11-30; r2: ressalva da arte oficial com chave, PLAN-DOTA86-009)
 date: 2026-11-30
 used_by: PLAN-DOTA86-008 (plano de UI/UX) e toda tela nova (M2, M3, M4)
 ---
@@ -34,12 +34,17 @@ por ouro e pelas cores dos atributos. Sombrio, mas legível; épico, mas rápido
 | Pode usar (convenções do gênero e do jogo) | Não usar (ativos e marcas da Valve e de terceiros) |
 |---|---|
 | Cinco posições, lanes, torres T1/T2/T3, high ground, trono, fases early/mid/late, ouro, farm, push | Logo, tipografia ou interface do Dota 2; nomes "Radiant" e "Dire" e seus emblemas |
-| Três atributos com a convenção vermelho / verde / azul | Retratos, ícones de herói e de item, minimapa, Aegis ou qualquer arte oficial |
+| Três atributos com a convenção vermelho / verde / azul | Retratos, ícones de herói e de item, minimapa, Aegis ou qualquer arte oficial (**exceção r2**: imagens de herói e item atrás da chave `DOTA86_ART=official`, ver abaixo) |
 | Nomes reais de heróis, itens e pros (decisão do dono, revisão de IP adiada) | Fotos de pros e logos de times (pros com tratamento artístico próprio, como no CS86) |
 | Clima de fantasia sombria e materiais (pedra, metal, ouro) | Copiar telas, molduras ou layouts específicos do cliente do Dota 2 |
 
+**Exceção r2 (PLAN-DOTA86-009, 2026-11-30):** com `DOTA86_ART=official`, cartas de **herói e item** podem usar as
+imagens públicas do Dota 2 (OpenDota + CDN da Steam), baixadas por `tools/art_fetch.py` para pasta fora do git,
+com o tratamento da §6.6. A chave fica **ligada só em desenvolvimento e playtest fechado** e **desligada no beta
+aberto** até a revisão de IP. Pros e times continuam sem foto e sem logo, sempre.
+
 Aviso fixo (rodapé e tela de entrada): *"Dota86 é um fan game sem afiliação com a Valve. Dota 2 é marca da Valve
-Corporation."*
+Corporation."* Com a chave ligada, acrescentar: *"Imagens de heróis e itens © Valve Corporation."*
 
 ## 2. Cor
 
@@ -195,6 +200,11 @@ não poder (PLAN-003): nunca muda a cor da raridade.
 Gerada no front, em SVG, a partir do id da carta: fundo em gradiente da cor do atributo (herói/item) ou da
 posição (pro), padrão geométrico de pedra entalhada determinístico pelo id, e monograma de 2 letras em Cinzel.
 Pro: silhueta genérica com a posição; nunca foto. Time: brasão geométrico gerado, nunca o logo real.
+
+**Arte oficial com chave (r2).** A carta pede a arte a um resolvedor único (`artFor`); com `DOTA86_ART=official` e
+a imagem presente, herói e item mostram a imagem recortada na moldura chanfrada, levemente dessaturada, com
+vinheta na cor do atributo e gema e faixa de edição por cima. Sem a chave ou sem a imagem, cai na arte
+procedural acima; a carta nunca quebra. Nunca copiar a moldura do cliente do Dota 2.
 
 ## 7. Componentes padrão
 

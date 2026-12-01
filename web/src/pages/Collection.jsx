@@ -9,10 +9,10 @@ const KIND_ORDER = ["pro", "hero", "item", "team"];
 // × potencial. Pro: nível em uso (limitado pelo teto da raridade). Time: potencial.
 export function cardPower(cat, c) {
   const { def, required } = cardInfo(cat, c);
-  const pot = potential(c.rarity, required);
+  const pot = potential(c.rarity, required, cat.rules);
   if (c.kind === "item") return (def?.cost ?? 0) * pot;
   if (c.kind === "hero") return Object.values(def?.base ?? {}).reduce((a, b) => a + b, 0) * pot;
-  if (c.kind === "pro") return Math.min(c.level ?? 1, levelCap(c.rarity, required));
+  if (c.kind === "pro") return Math.min(c.level ?? 1, levelCap(c.rarity, required, cat.rules));
   return pot;
 }
 
