@@ -18,6 +18,8 @@ from dota86.export import catalog_json
 from . import federation as F
 from . import guide as G
 from . import pvp as P
+from . import playtest as PT
+from . import sandbox as SB
 from . import services as S
 from . import wallet as W
 from .models import Card, Deck, Match
@@ -39,6 +41,8 @@ def api(view):
         player = S.ensure_player(request.user)
         try:
             return JsonResponse(view(request, player, *args, **kwargs), safe=False)
+        except PT.Denied:
+            return JsonResponse({"error": "modo playtester não liberado para esta conta"}, status=403)
         except S.GameError as e:
             return JsonResponse({"error": str(e)}, status=400)
         except W.WalletError as e:
@@ -379,3 +383,76 @@ def pvp_battle(request, p):
 @api
 def pvp_ranking(request, p):
     return P.ranking(p)
+
+
+
+# --- modo playtester: sandbox (PLAN-DOTA86-011 §2–§3, SPEC-DOTA86-012 PT2) --------------------------------
+
+def playtest_api(view):
+    """Como `api`, mas toda rota exige a permissão de playtester, reconferida a cada uso (cache de 5 min)."""
+    @api
+    @wraps(view)
+    def inner(request, p, *args, **kwargs):
+        if not PT.check(request, p):
+            raise PT.Denied()
+        return view(request, p, *args, **kwargs)
+    return inner
+
+
+@playtest_api
+def playtest_decks(request, p):
+    """GET: decks do sandbox. POST {name, deck}: cria (importar = colar o JSON exportado)."""
+    if request.method == "POST":
+        b = _body(request)
+        return SB.deck_json(SB.save(p, b.get("name", ""), b["deck"]))
+    if request.method != "GET":
+        raise S.GameError("Método não permitido")
+    return [SB.deck_json(d) for d in p.sandbox_decks.order_by("-updated")]
+
+
+@playtest_api
+def playtest_deck(request, p, deck_id):
+    """GET: o deck (exportar). PUT {name, deck}: salva. DELETE: apaga."""
+    if request.method == "PUT":
+        b = _body(request)
+        return SB.deck_json(SB.save(p, b.get("name", ""), b["deck"], deck_id))
+    d = SB.get(p, deck_id)
+    if request.method == "DELETE":
+        d.delete()
+        return {"ok": True}
+    if request.method != "GET":
+        raise S.GameError("Método não permitido")
+    return SB.deck_json(d)
+
+
+@require_POST
+@playtest_api
+def playtest_source(request, p):
+    """Atalhos: {from: "deck", id} copia um deck real; {from: "bot", stage}; {from: "engine", rarity, tactic}."""
+    b = _body(request)
+    src = b.get("from")
+    if src == "deck":
+        return {"deck": SB.from_real_deck(p, int(b["id"]))}
+    if src == "bot":
+        return {"deck": SB.from_bot(int(b["stage"]))}
+    if src == "engine":
+        return {"deck": SB.autofill(b.get("rarity", "common"), b.get("tactic", "balanced"))}
+    raise S.GameError("Origem inválida")
+
+
+@require_POST
+@playtest_api
+def playtest_preview(request, p):
+    b = _body(request)
+    data = SB.get(p, int(b["sandbox"])).deck if "sandbox" in b else b["deck"]
+    return SB.preview(data, with_index=bool(b.get("index")))
+
+
+@require_POST
+@playtest_api
+def playtest_battle(request, p):
+    b = _body(request)
+    seed = b.get("seed")
+    m = SB.battle(p.pk, b["a"], b["b"], seed=None if seed in (None, "") else int(seed),
+                  no_variance=bool(b.get("no_variance")))
+    return match_json(m)

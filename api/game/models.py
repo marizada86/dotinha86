@@ -134,6 +134,15 @@ class Rating(models.Model):
     offer_at = models.DateTimeField(null=True, blank=True)
 
 
+class SandboxDeck(models.Model):
+    """Deck do sandbox do playtester (PLAN-DOTA86-011 §2, SPEC-DOTA86-012 PT2): ids do catálogo com raridade, nível e
+    durabilidade escolhidos à mão, no formato do retrato (`dota86.snapshot`, v1). Não cria cartas."""
+    owner = models.ForeignKey(Player, on_delete=models.CASCADE, related_name="sandbox_decks")
+    name = models.CharField(max_length=60)
+    deck = models.JSONField()
+    updated = models.DateTimeField(auto_now=True)
+
+
 class Ledger(models.Model):
     """Registro de toda movimentação de moeda (B9)."""
     player = models.ForeignKey(Player, on_delete=models.CASCADE, related_name="ledger")

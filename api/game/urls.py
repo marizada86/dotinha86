@@ -35,5 +35,10 @@ urlpatterns = [
     path("pvp/opponents", v.pvp_opponents),
     path("pvp/battle", v.pvp_battle),
     path("pvp/ranking", v.pvp_ranking),
+    path("playtest/decks", v.playtest_decks),
+    path("playtest/decks/<int:deck_id>", v.playtest_deck),
+    path("playtest/source", v.playtest_source),
+    path("playtest/preview", v.playtest_preview),
+    path("playtest/battle", v.playtest_battle),
     path("matches/<int:match_id>", v.match_detail),
 ]

@@ -19,6 +19,10 @@ CLAIM = "marizverso_playtester"
 RECHECK = timedelta(minutes=5)
 
 
+class Denied(Exception):
+    """Rota do modo playtester sem a permissão: a API responde 403 (PLAN-011 §1, PS1)."""
+
+
 def claim_value(proof: dict | None) -> bool:
     """Só o booleano True liga o modo (PC1)."""
     return isinstance(proof, dict) and proof.get(CLAIM) is True

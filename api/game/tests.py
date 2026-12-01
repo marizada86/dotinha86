@@ -1042,3 +1042,111 @@ class PvpTests(TestCase):
         self.assertEqual(rk["me"]["pos"], next(x["pos"] for x in rk["top"] if x["me"]))
         bad = {"deck": self.da.pk, "opponent": {"kind": "x", "id": 1}}
         self.assertEqual(c.post("/api/pvp/battle", json.dumps(bad), content_type="application/json").status_code, 400)
+
+
+class SandboxTests(TestCase):
+    """SPEC-DOTA86-012 PT2. PS1: 403 sem permissão em toda rota. PS2: o sandbox não cria carta nem move moeda,
+    ranking ou progresso. PS3: as regras de montagem são as do motor; exportar e importar dão o mesmo deck."""
+
+    def setUp(self):
+        from django.test import override_settings
+        self.debug = override_settings(DEBUG=True)        # conta de dev só é playtester com DEBUG (PC1)
+        self.debug.enable()
+        self.addCleanup(self.debug.disable)
+        self.p = open_pack(make_player("sandbox_pt", playtester=True, points=33, fragments=44))
+        fill = S.autofill_deck(self.p)
+        self.real = S.save_deck(self.p.pk, "real", fill["tactic"], fill["team_card"], fill["slots"])
+        self.c = Client()
+        self.c.force_login(self.p.user)
+
+    def post(self, url, body, client=None):
+        return (client or self.c).post(url, json.dumps(body), content_type="application/json")
+
+    def bot_deck(self, stage=8):
+        return self.post("/api/playtest/source", {"from": "bot", "stage": stage}).json()["deck"]
+
+    def test_ps1_forbidden_without_permission(self):
+        other = make_player("sem_permissao")
+        c = Client()
+        c.force_login(other.user)
+        calls = [("get", "/api/playtest/decks", None), ("post", "/api/playtest/decks", {"deck": {}}),
+                 ("get", "/api/playtest/decks/1", None), ("post", "/api/playtest/source", {"from": "bot", "stage": 1}),
+                 ("post", "/api/playtest/preview", {"deck": {}}),
+                 ("post", "/api/playtest/battle", {"a": {"bot": 1}, "b": {"bot": 1}})]
+        for method, url, body in calls:
+            r = c.get(url) if method == "get" else self.post(url, body, c)
+            self.assertEqual(r.status_code, 403, url)
+        from django.test import override_settings
+        with override_settings(DEBUG=False):                       # sem DEBUG, conta de dev nunca é playtester
+            self.assertEqual(self.c.get("/api/playtest/decks").status_code, 403)
+
+    def test_ps2_sandbox_moves_nothing(self):
+        before = (Player.objects.get(pk=self.p.pk).points, Player.objects.get(pk=self.p.pk).fragments,
+                  Card.objects.count(), dict(Card.objects.filter(owner=self.p).values_list("pk", "durability")),
+                  Player.objects.get(pk=self.p.pk).pve_cleared)
+        legend = self.post("/api/playtest/source", {"from": "engine", "rarity": "legendary"}).json()["deck"]
+        d = self.post("/api/playtest/decks", {"name": "lendário", "deck": legend}).json()
+        for a, b in (({"sandbox": d["id"]}, {"bot": 20}), ({"deck": self.real.pk}, {"bot": 15}),
+                     ({"sandbox": d["id"]}, {"sandbox": d["id"]})):
+            r = self.post("/api/playtest/battle", {"a": a, "b": b})
+            self.assertEqual(r.status_code, 200, r.content)
+            self.assertTrue(r.json()["casual"])
+        after = (Player.objects.get(pk=self.p.pk).points, Player.objects.get(pk=self.p.pk).fragments,
+                 Card.objects.count(), dict(Card.objects.filter(owner=self.p).values_list("pk", "durability")),
+                 Player.objects.get(pk=self.p.pk).pve_cleared)
+        self.assertEqual(after, before)
+        acts = set(Ledger.objects.filter(player=self.p).values_list("action", flat=True))
+        self.assertFalse(acts & {"match_reward", "pve_first_clear", "pvp_reward", "pve_circuit_clear"})
+        self.assertEqual(Match.objects.filter(owner=self.p, mode="playtest", casual=True).count(), 3)
+
+    def test_ps3_engine_rules_and_roundtrip(self):
+        deck = self.bot_deck()
+        r = self.post("/api/playtest/decks", {"name": "bot 8", "deck": deck})
+        self.assertEqual(r.status_code, 200, r.content)
+        exported = self.c.get(f"/api/playtest/decks/{r.json()['id']}").json()["deck"]
+        again = self.post("/api/playtest/decks", {"name": "importado", "deck": exported}).json()["deck"]
+        self.assertEqual(again, exported)                            # exportar → importar: o mesmo deck
+        import copy
+        bad = []
+        x = copy.deepcopy(deck); x["slots"][1]["hero"] = x["slots"][0]["hero"]; bad.append(x)       # herói repetido
+        x = copy.deepcopy(deck); x["slots"][0]["items"].append(x["slots"][0]["starting"][0] if x["slots"][0]["starting"] else ["x", "common", 1]); bad.append(x)
+        x = copy.deepcopy(deck); x["slots"][0]["level"] = 99; bad.append(x)                          # nível
+        x = copy.deepcopy(deck); x["v"] = 9; bad.append(x)                                           # versão
+        x = copy.deepcopy(deck); x["slots"][0]["pro"] = "nao_existe"; bad.append(x)
+        x = copy.deepcopy(deck); del x["slots"][0]["hero"]; bad.append(x)
+        for b in bad:
+            r = self.post("/api/playtest/decks", {"name": "ruim", "deck": b})
+            self.assertEqual(r.status_code, 400, b)
+
+    def test_copy_real_deck_and_bot_and_engine_fill(self):
+        real = self.post("/api/playtest/source", {"from": "deck", "id": self.real.pk}).json()["deck"]
+        self.assertEqual(len(real["slots"]), 5)
+        for rar in ("common", "legendary"):
+            d = self.post("/api/playtest/source", {"from": "engine", "rarity": rar}).json()["deck"]
+            self.assertTrue(all(s["hero_rarity"] == rar for s in d["slots"]))
+        self.assertEqual(self.post("/api/playtest/source", {"from": "bot", "stage": 99}).status_code, 400)
+        self.assertEqual(self.post("/api/playtest/source", {"from": "engine", "rarity": "x"}).status_code, 400)
+
+    def test_seed_fixed_and_no_variance(self):
+        bot = self.bot_deck(10)
+        logs = [self.post("/api/playtest/battle", {"a": {"json": bot}, "b": {"bot": 10}, "seed": 123}).json()["log"]
+                for _ in range(2)]
+        self.assertEqual(logs[0], logs[1])                           # rejogar com a mesma seed
+        m = self.post("/api/playtest/battle", {"a": {"json": bot}, "b": {"bot": 10}, "no_variance": True}).json()
+        self.assertTrue(m["rewards"]["no_variance"])
+        self.assertTrue(m["trace"])
+        self.assertEqual(self.post("/api/playtest/battle", {"a": {"bot": 1}, "b": {"bot": 1}}).status_code, 400)
+
+    def test_preview_and_limit(self):
+        deck = self.bot_deck()
+        pv = self.post("/api/playtest/preview", {"deck": deck, "index": True}).json()
+        self.assertGreater(pv["poder_efetivo"], 0)
+        self.assertIn("index", pv)
+        self.assertEqual(set(pv["lanes"]), {"1", "2", "3", "4", "5"})
+        from .models import SandboxDeck
+        from . import sandbox as SB
+        SandboxDeck.objects.bulk_create([SandboxDeck(owner=self.p, name=f"d{i}", deck=deck) for i in range(SB.MAX_DECKS)])
+        self.assertEqual(self.post("/api/playtest/decks", {"name": "demais", "deck": deck}).status_code, 400)
+        d = SandboxDeck.objects.filter(owner=self.p).first()
+        self.assertEqual(self.c.delete(f"/api/playtest/decks/{d.pk}").status_code, 200)
+        self.assertEqual(self.post("/api/playtest/decks", {"name": "cabe", "deck": deck}).status_code, 200)

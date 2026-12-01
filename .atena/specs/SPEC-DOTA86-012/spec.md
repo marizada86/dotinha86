@@ -2,7 +2,7 @@
 id: SPEC-DOTA86-012
 title: Execução do modo playtester (PLAN-DOTA86-011)
 plan: PLAN-DOTA86-011 (APROVADO r2, Q1–Q9)
-status: EM EXECUÇÃO (PT1 feita em 2026-11-30, commit e2fe5ad; PT0 feita em 2026-12-01)
+status: EM EXECUÇÃO (PT1 feita em 2026-11-30, commit e2fe5ad; PT0 e PT2 feitas em 2026-12-01)
 order: COORD-DOTA86-001 §4 (migrações: 0010 PT0 → 0011 M2.2 → 0012 PT2)
 ---
 
@@ -14,7 +14,7 @@ order: COORD-DOTA86-001 §4 (migrações: 0010 PT0 → 0011 M2.2 → 0012 PT2)
 |---|---|---|---|---|
 | PT0 Regras | `Player.playtester` + `playtester_checked` (espelho do claim `marizverso_playtester`), leitura no `bind`, reconferência com cache de 5 min e falha fechada; `Match.casual` + `Match.trace`; `_is_casual(p)`; `battle_pve` casual; guia ignora casual; admin | 0010 | **feita** (2026-12-01) | PC1–PC4 ok |
 | PT1 Motor | `trace=True`, fatores do `slot_power` | — | **feita** (e2fe5ad) | T1, T2 |
-| PT2 Sandbox API | `SandboxDeck` (até 30), `/api/playtest/*` com 403 sem permissão: decks, prévia, batalha (qualquer etapa, espelho, seed, sem variação), copiar real e bot, preencher pelo motor, exportar e importar | 0012 | a fazer | PS1–PS3 |
+| PT2 Sandbox API | `SandboxDeck` (até 30), `/api/playtest/*` com 403 sem permissão: decks, prévia, batalha (qualquer etapa, espelho, seed, sem variação), copiar real e bot, preencher pelo motor, exportar e importar | 0012 | **feita** (2026-12-01) | PS1–PS3 ok |
 | PT3 Front | faixa "MODO PLAYTESTER", editor do sandbox, console com filtros e detalhe sincronizado ao replay, selo Teste e filtro em Partidas | — | a fazer | U1–U7 |
 | PT4 Lote e ferramentas | lote de 50, 200 ou 1000 (1 por conta, 5.000 partidas/dia, em segundo plano), pacote de reprodução, zerar limites do dia, definir etapa (Ledger `playtest_*`) | — | a fazer | PL1 |
 | PT5 PvP | defesas de playtester fora da busca; desafio casual a defesas reais sem efeito no defensor | — | depois do M2.2 | — |
@@ -62,3 +62,25 @@ Testes (92 da API no total):
 - Conta normal mantém a trava de etapa, as recompensas e fica sem trace.
 
 Até o central publicar o claim, o modo só pode ser testado com conta de dev marcada no admin (com DEBUG).
+
+## PT2: peças (2026-12-01)
+
+Formato do deck do sandbox: o **retrato** do motor (`dota86.snapshot`, v1), em vez de um esquema novo. Ele já leva
+ids do catálogo, raridade, nível, durabilidade, tática e time; exportar e importar usam o mesmo JSON, e o deck vira
+`Lineup` sem passar por cartas (`_draft`).
+
+| Rota (`/api/playtest/…`, 403 sem a permissão, reconferida a cada uso) | Faz |
+|---|---|
+| `GET/POST decks` | lista; cria (importar = colar o JSON exportado); até 30 por conta |
+| `GET/PUT/DELETE decks/<id>` | exporta, salva, apaga |
+| `POST source {from: deck, id}` · `{from: bot, stage}` · `{from: engine, rarity, tactic}` | copiar deck real, copiar o bot de qualquer etapa, preencher pelo motor com o catálogo inteiro numa raridade (devolve o JSON; salvar é outra chamada) |
+| `POST preview {deck \| sandbox, index?}` | poder efetivo, potenciais, build, poder por lane e fase, sinergia; índice de força só se pedido (~0,5 s) |
+| `POST battle {a, b, seed?, no_variance?}` | A = sandbox, deck real ou JSON; B = bot de qualquer etapa, sandbox (espelho) ou JSON; seed fixa ou sorteada; sem variação = seed nula; `Match.mode = "playtest"`, casual, com trace e os dois decks no replay; Ledger `playtest_match` |
+
+Critérios (6 testes; 109 da API no total):
+- **PS1**: as 6 rotas dão 403 para conta sem permissão, e conta de dev sem DEBUG também.
+- **PS2**: três partidas (sandbox × bot, deck real × bot, espelho) não mudam Pontos, Fragmentos, cartas, durabilidade
+  do deck real nem circuito; nenhum Ledger de recompensa.
+- **PS3**: herói repetido, item no tier errado, nível fora de 1–20, versão desconhecida, id inexistente e campo
+  faltando são recusados (400); exportar → importar devolve o mesmo deck.
+- Também: mesma seed dá o mesmo log; sem variação marca a partida; limite de 30 decks; atalhos com entrada inválida dão 400.
