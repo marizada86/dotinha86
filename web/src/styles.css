@@ -656,3 +656,7 @@ select.mini option { color: var(--texto); }
 @media (max-width: 1280px) { .pt-match { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 1100px) { .pt-result { grid-template-columns: minmax(0, 1fr); } .console { position: static; max-height: none; grid-template-rows: none; } .console-list { max-height: 50vh; } .console-detail { max-height: none; } }
 @media (max-width: 820px) { .pt-match { grid-template-columns: minmax(0, 1fr); } .console-ev, .console-filters button.chip, .pt-match button.chip { min-height: 40px; } .console-table { display: block; overflow-x: auto; } }
+
+/* PLAN-DOTA86-017: selo da durabilidade máxima no topo da faixa da raridade */
+.card .dur-top { display: inline-block; padding: 0 4px; border: 1px solid var(--luz); color: var(--luz); font-size: 10px;
+  line-height: 14px; letter-spacing: .04em; text-transform: uppercase; vertical-align: 1px; }

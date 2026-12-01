@@ -83,7 +83,7 @@ export default function Card({ cat, card, selected, onClick, count, children, si
       <span className="name" title={name}>{name}</span>
       <Sub st={st} />
       <Band st={st} size={size} />
-      {size === "l" && <Rules st={st} />}
+      {size === "l" && <Rules st={st} card={card} />}
 
       <div className="c-foot">
         {st.below && (
@@ -195,7 +195,7 @@ function Band({ st, size }) {
 }
 
 // Texto de regra, só no tamanho L (detalhe).
-function Rules({ st }) {
+function Rules({ st, card }) {
   const lines = [];
   if (st.kind === "hero") {
     lines.push(st.strong ? `Fase forte: ${PHASE_LABEL[st.strong]}.` : "Perfil push: empurra a barra mais que a média.");
@@ -208,20 +208,29 @@ function Rules({ st }) {
   if (st.kind === "item") {
     lines.push(st.tier === "initial" ? "Inicial: vale do early em diante." : "Completo: só entra no late.");
     lines.push("Gasta durabilidade nas partidas em que é comprado; quebrado não entra.");
+    if (card.durability_range) lines.push(`Durabilidade máxima ${card.durability_max}, sorteada quando a carta saiu `
+      + `(${RARITY_LABEL[card.rarity]}: ${card.durability_range[0]}–${card.durability_range[1]}).`);
   }
   if (st.kind === "team") lines.push("Com 2 ou mais pros do time no deck, todos ganham o bônus.");
   return <div className="rules small muted">{lines.map((l) => <p key={l}>{l}</p>)}</div>;
 }
 
-// Durabilidade em barra segmentada (bíblia §6.2).
+// Durabilidade em barra segmentada (bíblia §6.2). O máximo é da carta, sorteado na faixa da raridade (PLAN-DOTA86-017);
+// no topo da faixa a carta ganha o selo "resistente" (só o topo: o fundo da faixa não ganha selo, Q7).
+export const isTopDurability = (card) => Boolean(card.durability_range && card.durability_range[0] !== card.durability_range[1]
+  && card.durability_max === card.durability_range[1]);
+
 function Durability({ card }) {
   const broken = card.durability === 0;
   const low = card.durability / card.durability_max <= 0.34;
+  const range = card.durability_range;
+  const title = range ? `Durabilidade máxima ${card.durability_max} (${RARITY_LABEL[card.rarity]}: ${range[0]}–${range[1]})` : undefined;
   return (
     <>
-      <span className={`small ${broken ? "bad" : "muted"}`}>
+      <span className={`small ${broken ? "bad" : "muted"}`} title={title}>
         {(broken || low) && <Glyph id="gear-broken" size={13} />}{" "}
         {broken ? "quebrado: repare na Oficina" : `durabilidade ${card.durability}/${card.durability_max}`}
+        {isTopDurability(card) && <> <span className="dur-top">resistente</span></>}
       </span>
       <span className={`segs ${low ? "low" : ""}`} aria-hidden="true">
         {Array.from({ length: card.durability_max }, (_, i) => <i key={i} className={i < card.durability ? "on" : ""} />)}

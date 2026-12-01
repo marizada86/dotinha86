@@ -25,9 +25,23 @@ const snap = {
   })),
 };
 
-// U3: ida e volta sem perda (raridade, nível, durabilidade, ordem dos itens, time)
+// U3: retrato v1 (sem máximo) é lido com o máximo no meio da faixa e gravado como v2 (PLAN-DOTA86-017)
+const mid = cat.rules.rarity_durability;
+const v2 = { ...snap, v: 2, slots: snap.slots.map((s) => ({ ...s,
+  starting: s.starting.map(([i, r, d]) => [i, r, d, mid[r]]), items: s.items.map(([i, r, d]) => [i, r, d, mid[r]]) })) };
 const { deck, pool } = fromSnapshot(cat, snap);
-eq("ida e volta", toSnapshot(deck, pool), snap);
+eq("v1 → v2", toSnapshot(deck, pool), v2);
+// ida e volta v2 sem perda (raridade, nível, durabilidade atual e máxima, ordem dos itens, time)
+const v2top = { ...v2, slots: v2.slots.map((s) => ({ ...s, starting: s.starting.map(([i, r]) => [i, r, 1, 4]) })) };
+const back = fromSnapshot(cat, v2top);
+eq("ida e volta v2", toSnapshot(back.deck, back.pool), v2top);
+
+// máximo editável só dentro da faixa, e o item fica cheio
+const it = pool[deck.slots[0].starting[0]];
+const [lo, hi] = cat.rules.rarity_durability_range[it.rarity];
+eq("máximo no topo", [retune(cat, it, { durabilityMax: hi }).durability_max, retune(cat, it, { durabilityMax: hi }).durability], [hi, hi]);
+eq("máximo limitado", [retune(cat, it, { durabilityMax: 99 }).durability_max, retune(cat, it, { durabilityMax: 0 }).durability_max], [hi, lo]);
+eq("faixa na carta", it.durability_range, [lo, hi]);
 eq("completo", missingOf(deck), []);
 
 // deck vazio: o que falta
@@ -38,7 +52,7 @@ eq("falta no vazio", missingOf(empty.deck).length, 10);
 const leg = toSnapshot(deck, setAllRarity(cat, pool, "legendary"));
 eq("lendário: time", leg.team_rarity, "legendary");
 eq("lendário: pros e heróis", leg.slots.every((s) => s.pro_rarity === "legendary" && s.hero_rarity === "legendary"), true);
-eq("lendário: itens", leg.slots.flatMap((s) => [...s.starting, ...s.items]).every(([, r, d]) => r === "legendary" && d === cat.rules.rarity_durability.legendary), true);
+eq("lendário: itens", leg.slots.flatMap((s) => [...s.starting, ...s.items]).every(([, r, d, m]) => r === "legendary" && d === mid.legendary && m === mid.legendary), true);
 eq("lendário: nível mantido", leg.slots.map((s) => s.level), snap.slots.map((s) => s.level));
 
 // retune: nível limitado a 1..max
@@ -60,8 +74,8 @@ eq("cópia com id novo", cp.id !== cands[0].id && !cp.id.startsWith("cat:"), tru
 
 // versão desconhecida é recusada
 let threw = false;
-try { fromSnapshot(cat, { ...snap, v: 2 }); } catch { threw = true; }
-eq("versão 2 recusada", threw, true);
+try { fromSnapshot(cat, { ...snap, v: 3 }); } catch { threw = true; }
+eq("versão 3 recusada", threw, true);
 
 if (fails.length) {
   console.error(fails.join("\n"));

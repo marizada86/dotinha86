@@ -1,31 +1,46 @@
 // Sandbox do playtester (PLAN-DOTA86-011 §2, SPEC-DOTA86-012 PT3a): funções puras.
-// O servidor guarda o deck como o retrato v1 do motor (ids do catálogo com raridade, nível e durabilidade).
+// O servidor guarda o deck como o retrato do motor (ids do catálogo com raridade, nível e durabilidade; v2 traz
+// também a durabilidade máxima de cada item, PLAN-DOTA86-017). Lê v1 e v2, grava v2.
 // O editor de Decks trabalha com ids de carta; aqui cada carta do sandbox vira uma carta "virtual" com id próprio,
 // guardada num `pool` { id: carta }, para reaproveitar as lanes, a linha do tempo e o seletor sem mudança.
 import { RARITIES } from "./api.js";
 import { emptySlots } from "./deck.js";
 
-export const SNAPSHOT_VERSION = 1;
+export const SNAPSHOT_VERSION = 2;
+export const READABLE_VERSIONS = [1, 2];
 const KINDS = ["pro", "hero", "team", "item"];
 let seq = 0;
 const nextId = () => `v${++seq}`;
 
-const maxDur = (cat, rarity) => cat.rules?.rarity_durability?.[rarity] ?? 1;
+const maxDur = (cat, rarity) => cat.rules?.rarity_durability?.[rarity] ?? 1;          // meio da faixa
+/** Faixa da durabilidade máxima da raridade [mín, máx] (PLAN-DOTA86-017). */
+export const durRange = (cat, rarity) => cat.rules?.rarity_durability_range?.[rarity] ?? [maxDur(cat, rarity), maxDur(cat, rarity)];
+const clamp = (v, [lo, hi]) => Math.max(lo, Math.min(hi, Math.round(v)));
 
-/** Carta virtual do sandbox (formato de `card_json` da API, para Card e cardStats). */
-export function makeCard(cat, kind, cardId, rarity = "common", { level = 1, durability } = {}) {
+/** Carta virtual do sandbox (formato de `card_json` da API, para Card e cardStats). Item: máximo no meio da faixa. */
+export function makeCard(cat, kind, cardId, rarity = "common", { level = 1, durability, durabilityMax } = {}) {
   const c = { id: nextId(), kind, card_id: cardId, rarity };
   if (kind === "pro") Object.assign(c, { level, xp: 0, next_level_xp: null });
-  if (kind === "item") Object.assign(c, { durability: durability ?? maxDur(cat, rarity), durability_max: maxDur(cat, rarity), forged: true });
+  if (kind === "item") {
+    const max = durabilityMax ?? maxDur(cat, rarity);
+    Object.assign(c, { durability: durability ?? max, durability_max: max, durability_range: durRange(cat, rarity), forged: true });
+  }
   return c;
 }
 
-/** Muda a raridade (e o nível, no pro) de uma carta; o item volta à durabilidade cheia da raridade nova. */
-export function retune(cat, card, { rarity, level }) {
+/** Muda a raridade (e o nível, no pro; o máximo, no item) de uma carta. Raridade nova: item volta ao meio da faixa,
+ *  cheio. Máximo novo (`durabilityMax`): limitado à faixa, cheio. */
+export function retune(cat, card, { rarity, level, durabilityMax }) {
   const c = { ...card };
   if (rarity && rarity !== card.rarity) {
     c.rarity = rarity;
-    if (c.kind === "item") { c.durability = maxDur(cat, rarity); c.durability_max = c.durability; }
+    if (c.kind === "item") {
+      c.durability = maxDur(cat, rarity); c.durability_max = c.durability; c.durability_range = durRange(cat, rarity);
+    }
+  }
+  if (durabilityMax != null && c.kind === "item") {
+    c.durability_max = clamp(durabilityMax, durRange(cat, c.rarity));
+    c.durability = c.durability_max;
   }
   if (level != null && c.kind === "pro") c.level = Math.max(1, Math.min(cat.rules?.max_level ?? 20, Math.round(level)));
   return c;
@@ -47,12 +62,13 @@ export function catalogCards(cat, rarity, level = 1) {
 /** Cópia nova (id próprio) de uma candidata do seletor: a mesma carta pode entrar em mais de um lugar. */
 export const placeCopy = (card) => ({ ...card, id: nextId() });
 
-/** Retrato v1 → { deck (modelo do editor), pool }. */
+/** Retrato (v1 ou v2) → { deck (modelo do editor), pool }. */
 export function fromSnapshot(cat, snap) {
-  if (!snap || snap.v !== SNAPSHOT_VERSION) throw new Error(`Versão de deck desconhecida: ${snap?.v}`);
+  if (!snap || !READABLE_VERSIONS.includes(snap.v)) throw new Error(`Versão de deck desconhecida: ${snap?.v}`);
   const pool = {};
   const put = (c) => { pool[c.id] = c; return c.id; };
-  const items = (lst) => (lst ?? []).map(([id, rarity, durability]) => put(makeCard(cat, "item", id, rarity, { durability })));
+  const items = (lst) => (lst ?? []).map(([id, rarity, durability, durabilityMax]) =>
+    put(makeCard(cat, "item", id, rarity, { durability, durabilityMax: durabilityMax ?? undefined })));
   const byPos = Object.fromEntries((snap.slots ?? []).map((s) => [s.pos, s]));
   const slots = emptySlots().map(({ position }) => {
     const s = byPos[position];
@@ -73,9 +89,9 @@ export function fromSnapshot(cat, snap) {
 export const missingOf = (deck) =>
   deck.slots.flatMap((s) => [!s.pro && `Pos ${s.position}: pro`, !s.hero && `Pos ${s.position}: herói`].filter(Boolean));
 
-/** Modelo do editor → retrato v1. Só para deck completo (ver missingOf). */
+/** Modelo do editor → retrato v2. Só para deck completo (ver missingOf). */
 export function toSnapshot(deck, pool) {
-  const item = (id) => { const c = pool[id]; return [c.card_id, c.rarity, c.durability]; };
+  const item = (id) => { const c = pool[id]; return [c.card_id, c.rarity, c.durability, c.durability_max]; };
   const team = deck.team_card ? pool[deck.team_card] : null;
   return {
     v: SNAPSHOT_VERSION,

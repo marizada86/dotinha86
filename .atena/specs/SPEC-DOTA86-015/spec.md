@@ -2,7 +2,7 @@
 id: SPEC-DOTA86-015
 title: Execução da durabilidade com faixa aleatória (PLAN-DOTA86-017)
 plan: PLAN-DOTA86-017 (APROVADO r1, Q1–Q7 como recomendado)
-status: EM EXECUÇÃO (2026-12-01: DUR0 7443de2, DUR1 feita (DUR-r1); próxima DUR2)
+status: EM EXECUÇÃO (2026-12-01: DUR0 7443de2, DUR1 4d0480c, DUR2 feita (DUR-r2); próxima DUR3)
 ---
 
 # SPEC-DOTA86-015: Durabilidade com faixa aleatória por raridade

@@ -37,8 +37,9 @@ function fakeCard(cat, kind, def, rarity, i) {
   const c = { id: `bib-${kind}-${def.id}-${rarity}`, kind, card_id: def.id, rarity };
   if (kind === "pro") Object.assign(c, { level: 6 + i * 4, xp: 1500 + i * 2000, next_level_xp: 2100 + i * 3000 });
   if (kind === "item") {
-    const max = cat.rules?.rarity_durability?.[rarity] ?? 3;
-    Object.assign(c, { durability_max: max, durability: [max, max - 1, 1, 0][i], forged: i === 1 });
+    const range = cat.rules?.rarity_durability_range?.[rarity];
+    const max = i === 0 && range ? range[1] : (cat.rules?.rarity_durability?.[rarity] ?? 3);   // 1ª cópia: topo (selo)
+    Object.assign(c, { durability_max: max, durability_range: range, durability: [max, max - 1, 1, 0][i], forged: i === 1 });
   }
   if (i === 2) c.in_deck = true;
   return c;

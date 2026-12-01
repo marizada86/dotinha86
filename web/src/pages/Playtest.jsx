@@ -5,7 +5,7 @@ import { RARITIES, RARITY_LABEL, api } from "../api.js";
 import { candidates, tacticText } from "../deck.js";
 import { Glyph } from "../Icons.jsx";
 import {
-  catalogCards, fromSnapshot, missingOf, placeCopy, prune, retune, setAllRarity, toSnapshot,
+  catalogCards, durRange, fromSnapshot, missingOf, placeCopy, prune, retune, setAllRarity, toSnapshot,
 } from "../sandbox.js";
 import { CardPicker, EmptyState, Skeleton, Tabs } from "../ui.jsx";
 import PlaytestMatch from "./PlaytestMatch.jsx";
@@ -186,6 +186,16 @@ export default function Playtest({ ctx }) {
           <label className="small">nv <input className="mini" type="number" min={1} max={cat.rules.max_level} value={c.level}
             aria-label={`Nível de ${cat.pro[c.card_id]?.name ?? c.card_id}`} onChange={(e) => tune(id, { level: Number(e.target.value) || 1 })} /></label>
         )}
+        {c.kind === "item" && (() => {
+          const [lo, hi] = durRange(cat, c.rarity);
+          return (
+            <select className="mini" value={c.durability_max} title={`Durabilidade máxima (${RARITY_LABEL[c.rarity]}: ${lo}–${hi})`}
+              aria-label={`Durabilidade máxima de ${cat.item[c.card_id]?.name ?? c.card_id}`}
+              onChange={(e) => tune(id, { durabilityMax: Number(e.target.value) })}>
+              {Array.from({ length: hi - lo + 1 }, (_, k) => lo + k).map((v) => <option key={v} value={v}>{short ? `${v}` : `máx ${v}`}</option>)}
+            </select>
+          );
+        })()}
       </span>
     );
   };
