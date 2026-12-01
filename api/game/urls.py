@@ -48,5 +48,6 @@ urlpatterns = [
     path("playtest/batch/<int:batch_id>/open", pv.batch_open),
     path("playtest/tools", pv.tools),
     path("playtest/versions", pv.versions),
+    path("playtest/defenses", pv.defenses),
     path("matches/<int:match_id>", v.match_detail),
 ]

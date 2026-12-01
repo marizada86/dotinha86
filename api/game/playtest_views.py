@@ -1,5 +1,6 @@
-"""Rotas do modo playtester da PT4 (PLAN-DOTA86-011 §3 e §5, SPEC-DOTA86-012): lote de partidas, abrir uma partida
-do lote, ferramentas da conta e versões para o pacote de reprodução. Mesma permissão das rotas do PT2."""
+"""Rotas do modo playtester da PT4 e PT5b (PLAN-DOTA86-011 §3 e §5, SPEC-DOTA86-012): lote de partidas, abrir uma
+partida do lote, ferramentas da conta, versões para o pacote de reprodução e defesas reais como lado B. Mesma
+permissão das rotas do PT2."""
 from __future__ import annotations
 
 from django.views.decorators.http import require_GET, require_POST
@@ -49,6 +50,17 @@ def tools(request, p):
     if b.get("action") == "set_stage":
         return SB.set_stage(p.pk, int(b["cleared"]))
     raise S.GameError("Ferramenta inválida")
+
+
+@require_GET
+@playtest_api
+def defenses(request, p):
+    """Defesas reais que podem ser lado B (PT5b). `?sandbox=ID` ou `?deck=ID` ordena pela distância ao índice do lado A."""
+    a = None
+    for kind in ("sandbox", "deck"):
+        if request.GET.get(kind):
+            a = {kind: int(request.GET[kind])}
+    return SB.defenses(p, a)
 
 
 @require_GET

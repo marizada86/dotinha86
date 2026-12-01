@@ -2,7 +2,7 @@
 id: SPEC-DOTA86-012
 title: Execução do modo playtester (PLAN-DOTA86-011)
 plan: PLAN-DOTA86-011 (APROVADO r2, Q1–Q9)
-status: EM EXECUÇÃO (PT1 feita em 2026-11-30, commit e2fe5ad; PT0 e PT2 feitas em 2026-12-01; PT3 em execução, recorte aprovado em 2026-12-01)
+status: FEITA (PT1 em 2026-11-30, commit e2fe5ad; PT0, PT2, PT3, PT4 e PT5 em 2026-12-01; evidências PT3a–PT5b)
 order: COORD-DOTA86-001 §4 (migrações: 0010 PT0 → 0011 M2.2 → 0012 PT2)
 ---
 
@@ -17,7 +17,7 @@ order: COORD-DOTA86-001 §4 (migrações: 0010 PT0 → 0011 M2.2 → 0012 PT2)
 | PT2 Sandbox API | `SandboxDeck` (até 30), `/api/playtest/*` com 403 sem permissão: decks, prévia, batalha (qualquer etapa, espelho, seed, sem variação), copiar real e bot, preencher pelo motor, exportar e importar | 0012 | **feita** (2026-12-01) | PS1–PS3 ok |
 | PT3 Front | faixa "MODO PLAYTESTER", editor do sandbox, console com filtros e detalhe sincronizado ao replay, selo Teste e filtro em Partidas | — | **feita**: PT3a (d68c424, evidência PT3a), PT3b (7ea73d1, evidência PT3b), PT3c (evidência PT3c) | U1–U7 |
 | PT4 Lote e ferramentas | lote de 50, 200 ou 1000 (1 por conta, 5.000 partidas/dia, em segundo plano), pacote de reprodução, zerar limites do dia, definir etapa (Ledger `playtest_*`) | — | **feita** (evidência PT4; corte abaixo) | PL1–PL4 |
-| PT5 PvP | defesas de playtester fora da busca; desafio casual a defesas reais sem efeito no defensor; defesa real como lado B da partida de teste | — | em execução: **PT5a feita** (evidência PT5a); PT5b a fazer | PV1–PV4 |
+| PT5 PvP | defesas de playtester fora da busca; desafio casual a defesas reais sem efeito no defensor; defesa real como lado B da partida de teste | — | **feita**: PT5a (fc268b5, evidência PT5a), PT5b (evidência PT5b) | PV1–PV4 |
 
 ## Critérios
 

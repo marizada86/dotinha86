@@ -28,13 +28,20 @@ export default function PlaytestMatch({ ctx, active, prefer }) {
   }, []);
   // ao abrir a aba, relê os decks (o Sandbox pode ter salvo um novo)
   useEffect(() => { if (active) load().catch((e) => setError(e.message)); }, [active, load]);
+  // defesas reais como lado B (PT5b): ordenadas pela distância ao índice do lado A
+  const [defs, setDefs] = useState(null);
+  useEffect(() => {
+    if (!active || !a) return;
+    const [k, id] = a.split(":");
+    api(`playtest/defenses?${k}=${id}`).then(setDefs).catch(() => setDefs({ defenses: [], index: null }));
+  }, [active, a]);
   useEffect(() => {
     if (!opts) return;
     const ok = (v) => (v.startsWith("sandbox:") ? opts.sb : opts.real).some((d) => `${v.split(":")[0]}:${d.id}` === v);
     setA((cur) => (cur && ok(cur) ? cur
       : prefer && opts.sb.some((d) => d.id === prefer) ? `sandbox:${prefer}`
         : opts.sb[0] ? `sandbox:${opts.sb[0].id}` : opts.real[0] ? `deck:${opts.real[0].id}` : ""));
-    setB((cur) => (cur.startsWith("bot:") || ok(cur) ? cur : "bot:1"));
+    setB((cur) => (cur.startsWith("bot:") || cur.startsWith("defense:") || ok(cur) ? cur : "bot:1"));
   }, [opts, prefer]);
 
   // sem variação: o servidor guarda seed 0 e marca `replay.playtest.no_variance` (PT2)
@@ -78,6 +85,15 @@ export default function PlaytestMatch({ ctx, active, prefer }) {
               {opts.stages.map((s) => <option key={s.stage} value={`bot:${s.stage}`}>Etapa {s.stage} · {s.circuit_name} {s.index}/{s.of} · poder {Math.round(s.power)}</option>)}
             </optgroup>
             {opts.sb.length > 0 && <optgroup label="Sandbox (espelho)">{opts.sb.map((d) => <option key={d.id} value={`sandbox:${d.id}`}>{d.name}</option>)}</optgroup>}
+            {defs?.defenses.length > 0 && (
+              <optgroup label="Defesas reais (o defensor não é afetado)">
+                {defs.defenses.map((d) => (
+                  <option key={d.id} value={`defense:${d.id}`}>
+                    {d.name} · {cat.team?.[d.team]?.name ?? d.team ?? "sem time"} · índice {d.index.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}
+                  </option>
+                ))}
+              </optgroup>
+            )}
           </select>
         </label>
         <div className="field">
