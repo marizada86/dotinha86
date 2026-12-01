@@ -1,11 +1,13 @@
-"""Baixa as imagens oficiais de heróis e itens para uso local (PLAN-DOTA86-009 C3; bíblia §1.2 exceção r2).
+"""Baixa as imagens oficiais de heróis, itens e logos de times para uso local (PLAN-DOTA86-009 C3; PLAN-DOTA86-015;
+bíblia §1.2 exceção r2).
 
 Uso:
     python -B tools/art_fetch.py            # baixa o que falta e regrava o manifesto
     python -B tools/art_fetch.py --check    # só confere o que já está no disco (não acessa a rede)
 
-Fonte: OpenDota (/constants/heroes e /constants/items) aponta o caminho de cada imagem no CDN público da Steam.
-Destino: web/public/art/official/{heroes,items}/<art_key>.png + art_manifest.json. A pasta fica FORA do git
+Fonte: OpenDota (/constants/heroes e /constants/items) aponta o caminho de cada imagem no CDN público da Steam;
+para times, /teams/<id> dá o `logo_url` (CDN da Steam ou conteúdo da comunidade Steam).
+Destino: web/public/art/official/{heroes,items,teams}/<art_key>.png + art_manifest.json. A pasta fica FORA do git
 (imagens © Valve): as imagens só aparecem com DOTA86_ART=official, ligado em desenvolvimento e no playtest
 fechado, desligado no beta aberto até a revisão de IP.
 
@@ -33,6 +35,10 @@ PNG = b"\x89PNG\r\n\x1a\n"
 MAX_BYTES = 2 * 1024 * 1024
 KEY_RE = re.compile(r"^[a-z0-9_]+$")
 IMG_RE = re.compile(r"^/apps/dota2/images/dota_react/(heroes|items)/[a-z0-9_]+\.png$")
+# logo de time: só estes hosts e caminhos (o arquivo continua tendo de ser PNG)
+LOGO_RE = re.compile(r"^https://(steamcdn-a\.akamaihd\.net/apps/dota2/images/team_logos/[0-9]+\.png"
+                     r"|cdn\.steamusercontent\.com/ugc/[0-9]+/[0-9A-F]+/?)$")
+KINDS = ("heroes", "items", "teams")
 
 
 def _get(url: str) -> bytes:
@@ -46,7 +52,7 @@ def _get(url: str) -> bytes:
 
 def seed_keys() -> dict[str, list[str]]:
     out = {}
-    for kind in ("heroes", "items"):
+    for kind in KINDS:
         data = json.loads((SEED / f"{kind}.json").read_text(encoding="utf-8"))
         keys = sorted({d["art_key"] for d in data if d.get("art_key")})
         bad = [k for k in keys if not KEY_RE.match(k)]
@@ -72,15 +78,24 @@ def image_paths() -> dict[str, dict[str, str]]:
 
 
 def manifest(keys: dict[str, list[str]]) -> dict:
-    present = {k: sorted(p.stem for p in (OUT / k).glob("*.png")) for k in ("heroes", "items")}
+    present = {k: sorted(p.stem for p in (OUT / k).glob("*.png")) for k in KINDS}
     missing = [f"{k}:{x}" for k in keys for x in keys[k] if x not in present[k]]
     return {
-        "source": "OpenDota /constants + CDN público da Steam (imagens © Valve Corporation)",
+        "source": "OpenDota /constants e /teams + CDN público da Steam (imagens © Valve Corporation; logos © das organizações)",
         "fetched": date.today().isoformat(),
         "heroes": [x for x in present["heroes"] if x in keys["heroes"]],
         "items": [x for x in present["items"] if x in keys["items"]],
+        "teams": [x for x in present["teams"] if x in keys["teams"]],
         "missing": missing,
     }
+
+
+def logo_url(team_id: str) -> str:
+    t = json.loads(_get(f"{API}/teams/{team_id}"))
+    url = str(t.get("logo_url") or "")
+    if not LOGO_RE.match(url):
+        raise ValueError(f"logo fora dos hosts aceitos: {url[:80]}")
+    return url
 
 
 def fetch(keys: dict[str, list[str]]) -> list[str]:
@@ -92,12 +107,16 @@ def fetch(keys: dict[str, list[str]]) -> list[str]:
             dest = OUT / kind / f"{key}.png"
             if dest.exists():
                 continue
-            img = paths[kind].get(key)
-            if not img or not IMG_RE.match(img):
-                errors.append(f"{kind}:{key} sem imagem no OpenDota")
-                continue
             try:
-                data = _get(CDN + img)
+                if kind == "teams":
+                    url = logo_url(key)
+                else:
+                    img = paths[kind].get(key)
+                    if not img or not IMG_RE.match(img):
+                        errors.append(f"{kind}:{key} sem imagem no OpenDota")
+                        continue
+                    url = CDN + img
+                data = _get(url)
                 if not data.startswith(PNG):
                     raise ValueError("não é PNG")
                 tmp = dest.with_suffix(".part")
@@ -119,6 +138,7 @@ def main() -> int:
     m = manifest(keys)
     (OUT / "art_manifest.json").write_text(json.dumps(m, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print(f"heróis {len(m['heroes'])}/{len(keys['heroes'])} · itens {len(m['items'])}/{len(keys['items'])}"
+          f" · times {len(m['teams'])}/{len(keys['teams'])}"
           f" · faltando {len(m['missing'])}")
     for e in errors:
         print("  ", e)

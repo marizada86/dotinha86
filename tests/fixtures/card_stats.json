@@ -427,6 +427,11 @@
   },
   "teams": [
    {
+    "art_key": "8291895",
+    "colors": [
+     "#E8E8E8",
+     "#141414"
+    ],
     "edition": "TI11 2022",
     "id": "tundra_ti11",
     "name": "Tundra Esports",
@@ -434,6 +439,11 @@
     "signature_tactic": "early_push"
    },
    {
+    "art_key": "5",
+    "colors": [
+     "#E8E8E8",
+     "#141414"
+    ],
     "edition": "TI2 2012",
     "id": "ig_ti2",
     "name": "Invictus Gaming",
@@ -441,6 +451,11 @@
     "signature_tactic": "balanced"
    },
    {
+    "art_key": "111474",
+    "colors": [
+     "#2F8F3E",
+     "#C7CDD4"
+    ],
     "edition": "TI3 2013",
     "id": "alliance_ti3",
     "name": "Alliance",

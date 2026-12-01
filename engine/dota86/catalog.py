@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import re
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -119,7 +120,11 @@ def load_catalog(path: str | Path = DEFAULT_SEED) -> Catalog:
     for t in raw["teams"]:
         if t["signature_tactic"] not in R.TACTICS:
             raise CatalogError(f"time {t['id']}: tática assinatura inválida")
-        teams[t["id"]] = Team(t["id"], t["name"], t["edition"], t["signature_tactic"], _required(t, "time"))
+        colors = tuple(t.get("colors", ()))
+        if colors and (len(colors) != 2 or not all(re.fullmatch(r"#[0-9A-Fa-f]{6}", c) for c in colors)):
+            raise CatalogError(f"time {t['id']}: colors precisa de 2 cores #RRGGBB")
+        teams[t["id"]] = Team(t["id"], t["name"], t["edition"], t["signature_tactic"], _required(t, "time"),
+                              t.get("art_key"), colors)
 
     pros = {}
     for p in raw["pros"]:

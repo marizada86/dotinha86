@@ -1,6 +1,7 @@
 // Resolvedor único da arte da carta (PLAN-DOTA86-009 §3.4, bíblia §6.6).
 // Procedural sempre; com a chave DOTA86_ART=official (cat.art) e o arquivo listado no manifesto, herói e item
-// ganham a imagem oficial (C3). Pro e time nunca têm imagem (K4).
+// ganham a imagem oficial (C3) e o time ganha o logo original (PLAN-DOTA86-015). Pro nunca tem foto (K4): é um
+// jogador genérico na camisa do time, com o herói de assinatura ao fundo.
 // O Card nunca monta URL nem escolhe fonte sozinho: pergunta aqui.
 
 export const ATTR_TONE = { str: "var(--forca)", agi: "var(--agilidade)", int: "var(--inteligencia)", uni: "var(--texto-2)" };
@@ -42,8 +43,9 @@ export function attrOf(cat, card) {
   return a === "universal" ? "uni" : a;
 }
 
-export const OFFICIAL_NOTICE = "Imagens de heróis e itens © Valve Corporation.";
-const ART_DIR = { hero: "heroes", item: "items" };
+export const OFFICIAL_NOTICE = "Imagens de heróis e itens © Valve Corporation. Logos de times © das respectivas organizações.";
+const ART_DIR = { hero: "heroes", item: "items", team: "teams" };
+const FIT = { hero: "cover", item: "icon", team: "logo" };
 
 /** Manifesto das imagens baixadas por tools/art_fetch.py; null se não existir (a carta cai na procedural). */
 export async function loadArtManifest() {
@@ -51,7 +53,7 @@ export async function loadArtManifest() {
     const r = await fetch("/art/official/art_manifest.json", { cache: "no-cache" });
     if (!r.ok) return null;
     const m = await r.json();
-    return { hero: new Set(m.heroes ?? []), item: new Set(m.items ?? []) };
+    return { hero: new Set(m.heroes ?? []), item: new Set(m.items ?? []), team: new Set(m.teams ?? []) };
   } catch {
     return null;
   }
@@ -60,8 +62,10 @@ export async function loadArtManifest() {
 function officialImage(cat, card, def) {
   if (cat.art !== "official" || !ART_DIR[card.kind] || !def?.art_key) return null;
   if (!cat.artManifest?.[card.kind]?.has(def.art_key)) return null;
-  return { src: `/art/official/${ART_DIR[card.kind]}/${def.art_key}.png`, fit: card.kind === "hero" ? "cover" : "icon" };
+  return { src: `/art/official/${ART_DIR[card.kind]}/${def.art_key}.png`, fit: FIT[card.kind] };
 }
+
+const imageOf = (cat, kind, id) => officialImage(cat, { kind, card_id: id }, cat[kind]?.[id]);
 
 /** Arte da carta: { kind, seed, monogram, tone, motif, edition, image }. `image` só com a chave ligada. */
 export function artFor(cat, card) {
@@ -71,14 +75,24 @@ export function artFor(cat, card) {
   let edition = null;
   if (card.kind === "team") edition = def?.edition ?? null;
   if (card.kind === "pro") edition = cat.team?.[def?.team]?.edition ?? null;
-  const image = officialImage(cat, card, def);
+  const team = card.kind === "team" ? def : card.kind === "pro" ? cat.team?.[def?.team] : null;
+  const colors = team?.colors?.length === 2 ? team.colors : null;     // cores originais do time
+  const signature = card.kind === "pro" ? def?.signature_pool?.[0] : null;
+  const image = card.kind === "pro" ? null : officialImage(cat, card, def);
+  const sigAttr = signature ? attrOf(cat, { kind: "hero", card_id: signature }) : null;
   return {
     kind: image ? "image" : "procedural",
     image,
     seed: hashId(`${card.kind}:${card.card_id}`),
     monogram: monogram(name),
-    tone: attr ? ATTR_TONE[attr] : "var(--texto-2)",
-    motif: card.kind === "pro" ? "silhouette" : card.kind === "team" ? "crest" : "stone",
+    tone: attr ? ATTR_TONE[attr] : sigAttr ? ATTR_TONE[sigAttr] : "var(--texto-2)",
+    motif: card.kind === "pro" ? "player" : card.kind === "team" ? "crest" : "stone",
     edition,
+    colors,
+    // pro: herói de assinatura ao fundo e logo do time no peito (com a chave); sem a chave, null → procedural
+    backdrop: signature ? imageOf(cat, "hero", signature) : null,
+    badge: team ? imageOf(cat, "team", team.id) : null,
+    teamMonogram: team ? monogram(team.name) : null,
+    position: card.kind === "pro" ? def?.position : null,
   };
 }

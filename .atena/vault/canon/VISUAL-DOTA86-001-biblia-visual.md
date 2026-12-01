@@ -1,7 +1,7 @@
 ---
 id: VISUAL-DOTA86-001
 title: Bíblia visual do Dota86
-status: APROVADO r7 (2026-12-01; r2: ressalva da arte oficial com chave, PLAN-DOTA86-009; r3: universal, fundo do pro e barra de XP, CARD-r2; r4: Holofote e Balão de guia, PLAN-DOTA86-010; r5: §2.5 em matriz cor × fundo, UI-r7, COORD-DOTA86-001 D11; r6: Título da conta e Cartão de conquista, PLAN-DOTA86-013; r7: Lateral do Guia e Painel de trava, UI-guia-lateral-e-travas)
+status: APROVADO r8 (2026-12-01; r2: ressalva da arte oficial com chave, PLAN-DOTA86-009; r3: universal, fundo do pro e barra de XP, CARD-r2; r4: Holofote e Balão de guia, PLAN-DOTA86-010; r5: §2.5 em matriz cor × fundo, UI-r7, COORD-DOTA86-001 D11; r6: Título da conta e Cartão de conquista, PLAN-DOTA86-013; r7: Lateral do Guia e Painel de trava, UI-guia-lateral-e-travas; r8: arte de pro e logo/cores originais de time, PLAN-DOTA86-015)
 date: 2026-12-01
 used_by: PLAN-DOTA86-008 (plano de UI/UX) e toda tela nova (M2, M3, M4)
 ---
@@ -35,16 +35,20 @@ por ouro e pelas cores dos atributos. Sombrio, mas legível; épico, mas rápido
 |---|---|
 | Cinco posições, lanes, torres T1/T2/T3, high ground, trono, fases early/mid/late, ouro, farm, push | Logo, tipografia ou interface do Dota 2; nomes "Radiant" e "Dire" e seus emblemas |
 | Três atributos com a convenção vermelho / verde / azul | Retratos, ícones de herói e de item, minimapa, Aegis ou qualquer arte oficial (**exceção r2**: imagens de herói e item atrás da chave `DOTA86_ART=official`, ver abaixo) |
-| Nomes reais de heróis, itens e pros (decisão do dono, revisão de IP adiada) | Fotos de pros e logos de times (pros com tratamento artístico próprio, como no CS86) |
+| Nomes reais de heróis, itens e pros (decisão do dono, revisão de IP adiada) | Fotos, avatares ou retratos de pros (pro é sempre o jogador genérico da §6.6) |
 | Clima de fantasia sombria e materiais (pedra, metal, ouro) | Copiar telas, molduras ou layouts específicos do cliente do Dota 2 |
 
 **Exceção r2 (PLAN-DOTA86-009, 2026-11-30):** com `DOTA86_ART=official`, cartas de **herói e item** podem usar as
 imagens públicas do Dota 2 (OpenDota + CDN da Steam), baixadas por `tools/art_fetch.py` para pasta fora do git,
 com o tratamento da §6.6. A chave fica **ligada só em desenvolvimento e playtest fechado** e **desligada no beta
-aberto** até a revisão de IP. Pros e times continuam sem foto e sem logo, sempre.
+aberto** até a revisão de IP. Pros continuam sem foto, sempre.
+
+**Times (r8, PLAN-DOTA86-015, decisão do dono 2026-12-01):** logo original do time atrás da mesma chave (baixado por
+`tools/art_fetch.py` para a mesma pasta fora do git) e as **cores originais** no catálogo, que valem com a chave ligada
+ou desligada.
 
 Aviso fixo (rodapé e tela de entrada): *"Dota86 é um fan game sem afiliação com a Valve. Dota 2 é marca da Valve
-Corporation."* Com a chave ligada, acrescentar: *"Imagens de heróis e itens © Valve Corporation."*
+Corporation."* Com a chave ligada, acrescentar: *"Imagens de heróis e itens © Valve Corporation. Logos de times © das respectivas organizações."*
 
 ## 2. Cor
 
@@ -232,7 +236,11 @@ não poder (PLAN-003): nunca muda a cor da raridade.
 
 Gerada no front, em SVG, a partir do id da carta: fundo em gradiente da cor do atributo (herói/item) ou neutro
 (pro e time; r3: não há cor de posição), padrão geométrico de pedra entalhada determinístico pelo id, e monograma de 2 letras em Cinzel.
-Pro: silhueta genérica com a posição; nunca foto. Time: brasão geométrico gerado, nunca o logo real.
+Pro (r8): **jogador genérico** de frente, rosto sem feições, fone, camisa nas cores originais do time com o número da
+posição e o logo do time (com a chave) ou o brasão gerado no peito; ao fundo, o 1º herói de assinatura (com a chave,
+dessaturado a 55% e a 50% de opacidade) ou o gradiente do atributo dele. Cabelo, fone, gola e um leve deslocamento
+variam pelo id. Nunca foto nem retrato. Time (r8): logo original centralizado sobre a cor escura do time (com a
+chave); sem a chave, brasão gerado com a partição nas duas cores originais e as iniciais.
 
 **Arte oficial com chave (r2).** A carta pede a arte a um resolvedor único (`artFor`); com `DOTA86_ART=official` e
 a imagem presente, herói e item mostram a imagem recortada na moldura chanfrada, levemente dessaturada, com

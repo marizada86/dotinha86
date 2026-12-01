@@ -752,11 +752,16 @@ class CardArtTests(TestCase):
         with self.settings(DOTA86_ART="official"):
             self.assertEqual(self._catalog()["art"], "official")
 
-    def test_heroi_e_item_tem_art_key_pro_e_time_nao(self):
+    def test_art_key_de_heroi_item_e_time_pro_nunca(self):
         cat = self._catalog()
         self.assertTrue(all(h["art_key"] for h in cat["heroes"]))
         self.assertTrue(all(i["art_key"] for i in cat["items"]))
-        self.assertTrue(all("art_key" not in x for x in cat["pros"] + cat["teams"]))  # K4: sem foto nem logo
+        self.assertTrue(all("art_key" not in x for x in cat["pros"]))          # K4: pro nunca tem foto
+        # PLAN-DOTA86-015 (decisão do dono): time com logo original (atrás da chave) e as duas cores originais
+        self.assertTrue(all(len(t["colors"]) == 2 for t in cat["teams"]))
+        logos = {t["id"] for t in cat["teams"] if t["art_key"]}
+        self.assertEqual(len(logos), len(cat["teams"]) - 1)
+        self.assertNotIn("aurora_2026", logos)      # logo com patrocinador de apostas: fica com o brasão gerado
 
 
 

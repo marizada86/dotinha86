@@ -48,7 +48,8 @@ def catalog_json(cat: Catalog) -> dict:
                   "required_rarity": x.required_rarity}
                  for x in cat.pros.values()],
         "teams": [{"id": t.id, "name": t.name, "edition": t.edition, "signature_tactic": t.signature_tactic,
-                   "required_rarity": t.required_rarity} for t in cat.teams.values()],
+                   "required_rarity": t.required_rarity, "art_key": t.art_key, "colors": list(t.colors)}
+                  for t in cat.teams.values()],
         "tactics": {k: v["label"] for k, v in R.TACTICS.items()},
         "rarities": list(R.RARITIES),
         "rules": rules_json(),

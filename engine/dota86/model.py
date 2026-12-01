@@ -51,6 +51,8 @@ class Team:
     edition: str
     signature_tactic: str
     required_rarity: str = "epic"
+    art_key: str | None = None        # id do time no OpenDota: chave do logo oficial (PLAN-DOTA86-015)
+    colors: tuple[str, ...] = ()      # cores originais (primária, secundária), #RRGGBB
 
 
 @dataclass

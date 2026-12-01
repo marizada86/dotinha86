@@ -4,83 +4,142 @@
   "name": "Natus Vincere",
   "edition": "TI1 2011",
   "signature_tactic": "balanced",
-  "required_rarity": "epic"
+  "required_rarity": "epic",
+  "art_key": "36",
+  "colors": [
+   "#FFE500",
+   "#151515"
+  ]
  },
  {
   "id": "liquid_ti7",
   "name": "Team Liquid",
   "edition": "TI7 2017",
   "signature_tactic": "farm_late",
-  "required_rarity": "epic"
+  "required_rarity": "epic",
+  "art_key": "2163",
+  "colors": [
+   "#0C2340",
+   "#E8EDF3"
+  ]
  },
  {
   "id": "og_ti8",
   "name": "OG",
   "edition": "TI8 2018",
   "signature_tactic": "gank_mid",
-  "required_rarity": "epic"
+  "required_rarity": "epic",
+  "art_key": "2586976",
+  "colors": [
+   "#14306B",
+   "#E8EDF3"
+  ]
  },
  {
   "id": "spirit_ti10",
   "name": "Team Spirit",
   "edition": "TI10 2021",
   "signature_tactic": "early_push",
-  "required_rarity": "epic"
+  "required_rarity": "epic",
+  "art_key": "7119388",
+  "colors": [
+   "#E8E8E8",
+   "#141414"
+  ]
  },
  {
   "id": "tundra_ti11",
   "name": "Tundra Esports",
   "edition": "TI11 2022",
   "signature_tactic": "early_push",
-  "required_rarity": "epic"
+  "required_rarity": "epic",
+  "art_key": "8291895",
+  "colors": [
+   "#E8E8E8",
+   "#141414"
+  ]
  },
  {
   "id": "liquid_ti13",
   "name": "Team Liquid",
   "edition": "TI13 2024",
   "signature_tactic": "balanced",
-  "required_rarity": "epic"
+  "required_rarity": "epic",
+  "art_key": "2163",
+  "colors": [
+   "#0C2340",
+   "#E8EDF3"
+  ]
  },
  {
   "id": "ig_ti2",
   "name": "Invictus Gaming",
   "edition": "TI2 2012",
   "signature_tactic": "balanced",
-  "required_rarity": "epic"
+  "required_rarity": "epic",
+  "art_key": "5",
+  "colors": [
+   "#E8E8E8",
+   "#141414"
+  ]
  },
  {
   "id": "alliance_ti3",
   "name": "Alliance",
   "edition": "TI3 2013",
   "signature_tactic": "early_push",
-  "required_rarity": "epic"
+  "required_rarity": "epic",
+  "art_key": "111474",
+  "colors": [
+   "#2F8F3E",
+   "#C7CDD4"
+  ]
  },
  {
   "id": "eg_ti5",
   "name": "Evil Geniuses",
   "edition": "TI5 2015",
   "signature_tactic": "gank_mid",
-  "required_rarity": "epic"
+  "required_rarity": "epic",
+  "art_key": "8255756",
+  "colors": [
+   "#0B1A3D",
+   "#E8EDF5"
+  ]
  },
  {
   "id": "spirit_2026",
   "name": "Team Spirit",
   "edition": "Atual 2026",
   "signature_tactic": "farm_late",
-  "required_rarity": "rare"
+  "required_rarity": "rare",
+  "art_key": "7119388",
+  "colors": [
+   "#E8E8E8",
+   "#141414"
+  ]
  },
  {
   "id": "yandex_2026",
   "name": "Team Yandex",
   "edition": "Atual 2026",
   "signature_tactic": "balanced",
-  "required_rarity": "rare"
+  "required_rarity": "rare",
+  "art_key": "9823272",
+  "colors": [
+   "#E3262F",
+   "#141414"
+  ]
  },
  {
   "id": "aurora_2026",
   "name": "Aurora Gaming",
   "edition": "Atual 2026",
   "signature_tactic": "gank_mid",
-  "required_rarity": "rare"
+  "required_rarity": "rare",
+  "colors": [
+   "#2CC3B5",
+   "#0E2A33"
+  ]
  }
 ]
