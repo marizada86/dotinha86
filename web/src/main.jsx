@@ -241,6 +241,8 @@ function Shell() {
           <DayCounter label="Baú grátis" value={t.free_chests_claimed} cap={t.free_chests_cap}
             onClick={() => ctx.go("loja")} hint="Baú grátis do dia: abra na Loja." />
           <DayCounter label="Partidas cheias" value={t.full_reward_matches} cap={t.full_reward_cap} doneText="esgotadas" />
+          {/* abaixo de 400 px o saldo de Marizetes também sai do topo e fica aqui (TOP-r1) */}
+          <MarizeteBalance version={me} />
         </div>
         {(me.playtester ? [...NAV, PLAYTEST_NAV] : NAV).map(([group, items]) => (
           <div key={group} className="nav-group">
@@ -271,12 +273,14 @@ function Shell() {
         <span className="spacer" />
         {me.title && <a href="#/conquistas" className="top-title" aria-label={`Título: ${me.title.text}. Abrir conquistas`}><TitleTag title={me.title} small /></a>}
         {/* DOTA86+ e Marizetes ficam à direita (pedido do dono, 2026-11-30) */}
-        <MarizeteBalance version={me} />
+        <span className="top-wallet"><MarizeteBalance version={me} /></span>
+        {/* no celular (< 420 px) o selo fica só com a coroa; o nome segue no rótulo acessível (TOP-r1) */}
         {me.vip
-          ? <span className="seal" title="Assinante DOTA86+"><Glyph id="crown-plus" size={16} /> DOTA86+</span>
-          : <a className="seal ghost" href="#/marizetes"
+          ? <span className="seal" title="Assinante DOTA86+" role="img" aria-label="Assinante DOTA86+">
+              <Glyph id="crown-plus" size={16} /> <span className="seal-text" aria-hidden="true">DOTA86+</span></span>
+          : <a className="seal ghost" href="#/marizetes" aria-label="DOTA86+: conhecer a assinatura"
                title={`DOTA86+: +50% de recompensa, ${me.vip_offer.limits.full_reward_matches} partidas cheias por dia e limites maiores`}>
-              <Glyph id="crown-plus" size={16} /> DOTA86+
+              <Glyph id="crown-plus" size={16} /> <span className="seal-text">DOTA86+</span>
             </a>}
         <button type="button" ref={guideBtnRef} data-guide="nav.guia" className={`guide-toggle ${guideOpen ? "on" : ""}`}
           aria-controls="guia" aria-expanded={guideOpen} onClick={toggleGuide}>
