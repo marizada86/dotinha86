@@ -216,6 +216,10 @@ class AccountFederation:
                     "token_ciphertext": self.cipher.encrypt(json.dumps({"access_token": access_token}).encode()),
                     "identity_revision": proof["identity_revision"],
                     "expires_at": datetime.fromtimestamp(proof["exp"], tz=dt_timezone.utc)})
+                # modo playtester (PLAN-DOTA86-011): espelha o claim do central a cada login
+                from . import playtest
+                from .services import ensure_player
+                playtest.sync_from_proof(ensure_player(user), proof)
             return user
         except IntegrityError:
             raise FederationError("identity_link_conflict", 409) from None

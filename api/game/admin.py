@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.contrib import admin
 
 from .models import Card, Deck, Ledger, Match, Player
@@ -5,7 +6,15 @@ from .models import Card, Deck, Ledger, Match, Player
 
 @admin.register(Player)
 class PlayerAdmin(admin.ModelAdmin):
-    list_display = ("user", "points", "fragments", "subscriber", "day")
+    list_display = ("user", "points", "fragments", "subscriber", "playtester", "day")
+    list_filter = ("playtester",)
+
+    def get_readonly_fields(self, request, obj=None):
+        # a permissão de playtester vem do central (PLAN-DOTA86-011); só contas de dev com DEBUG são marcadas aqui
+        ro = ["playtester_checked"]
+        if not settings.DEBUG or (obj is not None and hasattr(obj.user, "federated")):
+            ro.append("playtester")
+        return ro
 
 
 @admin.register(Card)
@@ -22,7 +31,8 @@ class DeckAdmin(admin.ModelAdmin):
 
 @admin.register(Match)
 class MatchAdmin(admin.ModelAdmin):
-    list_display = ("owner", "opponent", "won", "reason", "ended_phase", "created")
+    list_display = ("owner", "opponent", "won", "casual", "reason", "ended_phase", "created")
+    list_filter = ("casual",)
 
 
 @admin.register(Ledger)

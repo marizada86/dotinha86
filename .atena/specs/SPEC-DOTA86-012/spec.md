@@ -1,0 +1,64 @@
+---
+id: SPEC-DOTA86-012
+title: Execução do modo playtester (PLAN-DOTA86-011)
+plan: PLAN-DOTA86-011 (APROVADO r2, Q1–Q9)
+status: EM EXECUÇÃO (PT1 feita em 2026-11-30, commit e2fe5ad; PT0 feita em 2026-12-01)
+order: COORD-DOTA86-001 §4 (migrações: 0010 PT0 → 0011 M2.2 → 0012 PT2)
+---
+
+# SPEC-DOTA86-012: modo playtester
+
+## Etapas
+
+| Etapa | Conteúdo | Migração | Estado | Critérios |
+|---|---|---|---|---|
+| PT0 Regras | `Player.playtester` + `playtester_checked` (espelho do claim `marizverso_playtester`), leitura no `bind`, reconferência com cache de 5 min e falha fechada; `Match.casual` + `Match.trace`; `_is_casual(p)`; `battle_pve` casual; guia ignora casual; admin | 0010 | **feita** (2026-12-01) | PC1–PC4 ok |
+| PT1 Motor | `trace=True`, fatores do `slot_power` | — | **feita** (e2fe5ad) | T1, T2 |
+| PT2 Sandbox API | `SandboxDeck` (até 30), `/api/playtest/*` com 403 sem permissão: decks, prévia, batalha (qualquer etapa, espelho, seed, sem variação), copiar real e bot, preencher pelo motor, exportar e importar | 0012 | a fazer | PS1–PS3 |
+| PT3 Front | faixa "MODO PLAYTESTER", editor do sandbox, console com filtros e detalhe sincronizado ao replay, selo Teste e filtro em Partidas | — | a fazer | U1–U7 |
+| PT4 Lote e ferramentas | lote de 50, 200 ou 1000 (1 por conta, 5.000 partidas/dia, em segundo plano), pacote de reprodução, zerar limites do dia, definir etapa (Ledger `playtest_*`) | — | a fazer | PL1 |
+| PT5 PvP | defesas de playtester fora da busca; desafio casual a defesas reais sem efeito no defensor | — | depois do M2.2 | — |
+
+## Critérios
+
+- **PC1 (permissão fecha)**: sem o campo, com o campo falso, com erro de rede ou com o central desligado, a conta **não**
+  é playtester. Conta de dev só é playtester com `DEBUG` e marcada no admin.
+- **PC2 (nada vaza para a economia)**: partida casual não muda Pontos, Fragmentos, XP de pro, durabilidade,
+  `full_reward_matches`, `pve_cleared`, `subscriber_until` nem `vip_trial_used`, e não grava Ledger de recompensa
+  (`match_reward`, `pve_first_clear`, `pve_circuit_clear`, `vip_trial`). Um teste por efeito.
+- **PC3 (teria ganho)**: a partida casual guarda em `rewards.would_get` o que uma conta normal ganharia
+  (Pontos, Fragmentos, XP e 1ª vitória), e guarda o trace do motor em `Match.trace`.
+- **PC4 (guia)**: partidas casuais não concluem tarefas do guia.
+- **T1, T2**: os do PLAN-011 §4.2 (`tests/test_trace.py`).
+
+## Decisões de execução
+
+- Partida casual não tem trava de etapa (PLAN-011 §3: "bot de qualquer etapa"); como não avança o circuito, a conta
+  playtester joga qualquer etapa com deck real.
+- Para auditoria, toda partida casual grava um Ledger `playtest_match` sem movimento de moeda.
+- A reconferência roda ao usar `/api/playtest/*` (PT2). A PT0 deixa pronta a função `playtest.check(request, p)`.
+- O `battle_pve` decide pelo valor guardado em `Player.playtester`. Se a permissão cair no central, a partida
+  continua casual até a próxima reconferência. É o lado seguro: casual não paga nada.
+
+## PT0: peças (2026-12-01)
+
+| Peça | Arquivo |
+|---|---|
+| Campos `Player.playtester`, `playtester_checked`, `Match.casual`, `Match.trace` | `models.py`, migração `0010_playtester` |
+| Permissão: `claim_value`, `is_casual` (ponto único), `sync_from_proof`, `check` (cache de 5 min, falha fechada) | `api/game/playtest.py` |
+| Leitura do claim a cada login federado | `federation.bind` |
+| Partida casual (sem trava de etapa, nada aplicado, `would_get`, trace, Ledger `playtest_match`) | `services.battle_pve` |
+| Guia ignora casual | `guide.progress` |
+| Admin: `playtester` só editável com DEBUG e em conta de dev; filtros | `admin.py` |
+| API: `me.playtester`; partida com `casual` e `trace` (o trace só no detalhe) | `views.py` |
+
+Testes (92 da API no total):
+- PC1: claim espelhado no login (só o booleano True liga); cache, reconferência e falha fechada; conta de dev só com DEBUG.
+- PC2: um teste joga 4 partidas casuais (Amador, fecho do Amador, Regional com desgaste, fecho do Regional) e confere,
+  de uma vez, Pontos, Fragmentos, `full_reward_matches`, `pve_cleared`, VIP, cartas, durabilidade, XP e nível de
+  cada carta, e que o Ledger só ganhou `playtest_match` sem movimento.
+- PC3: `would_get` e trace com duelos e resultado; detalhe da partida traz o trace, a lista não.
+- PC4: partida casual não conclui "Desafiar a 1ª etapa".
+- Conta normal mantém a trava de etapa, as recompensas e fica sem trace.
+
+Até o central publicar o claim, o modo só pode ser testado com conta de dev marcada no admin (com DEBUG).

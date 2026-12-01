@@ -26,6 +26,10 @@ class Player(models.Model):
     starter_chests_left = models.PositiveSmallIntegerField(default=0)   # pacote inicial ainda fechado (PLAN-012)
     # Guia (PLAN-DOTA86-010 Q3): só o que não dá para derivar do estado. {"seen": [ids], "dismissed": [...]}
     guide = models.JSONField(default=dict, blank=True)
+    # Modo playtester (PLAN-DOTA86-011, SPEC-DOTA86-012 PT0): espelho do claim `marizverso_playtester` do central.
+    # Só leitura no admin, exceto contas de dev com DEBUG. Toda partida desta conta é casual.
+    playtester = models.BooleanField(default=False)
+    playtester_checked = models.DateTimeField(null=True, blank=True)
     created = models.DateTimeField(auto_now_add=True)
 
     @property
@@ -99,6 +103,8 @@ class Match(models.Model):
     ended_phase = models.CharField(max_length=10)
     log = models.JSONField(default=list)
     replay = models.JSONField(default=dict, blank=True)   # resumo estruturado (MatchResult.replay); {} em partidas antigas
+    casual = models.BooleanField(default=False)            # partida de teste (PLAN-011): não paga nem gasta nada
+    trace = models.JSONField(default=list, blank=True)     # eventos estruturados do motor; só em partidas casuais
     rewards = models.JSONField(default=dict)
     created = models.DateTimeField(auto_now_add=True)
 

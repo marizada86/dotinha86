@@ -19,6 +19,7 @@ from dota86.match import play_match
 from dota86.model import ItemInstance, Lineup, Slot
 from dota86.power import effective_power, slot_power, synergy
 
+from . import playtest
 from .models import Card, Deck, ItemDiscovery, Ledger, Match, Player
 
 _rng = random.SystemRandom()
@@ -456,18 +457,51 @@ def circuits(p: Player) -> dict:
 
 @transaction.atomic
 def battle_pve(player_id: int, deck_id: int, stage: int) -> Match:
+    """Partida do circuito PvE. Conta playtester (PLAN-DOTA86-011): partida casual, sem trava de etapa, que não
+    gasta nem paga nada (PC2); guarda o trace do motor e o que uma conta normal teria ganho (PC3)."""
     p = _locked(player_id)
+    casual = playtest.is_casual(p)
     if not 1 <= stage <= pve.STAGE_COUNT:
         raise GameError("Etapa inexistente")
-    if stage > p.pve_cleared + 1:
+    if stage > p.pve_cleared + 1 and not casual:
         raise GameError("Etapa bloqueada: vença a etapa anterior")
     circuit = pve.stage_info(stage)[0]
     deck = Deck.objects.get(pk=deck_id, owner=p)
     lu, mapping = _lineup(p, deck.tactic, deck.team_card_id, deck.slots)
     seed = _rng.randrange(1 << 31)
     bot = pve.stage_bot(catalog(), stage)
-    res = play_match(catalog(), lu, bot, seed=seed)
+    res = play_match(catalog(), lu, bot, seed=seed, trace=casual)
     won = res.winner == "A"
+    name = f"{bot.name} · {catalog().teams[bot.team_id].name}" if bot.team_id else bot.name
+
+    # o que esta partida paga numa conta normal (calculado antes de aplicar; na casual vira só informação)
+    vip = p.is_subscriber
+    full = p.full_reward_matches < E.limits(vip)["full_reward_matches"]
+    mult = (1.0 if full else E.AFTER_CAP_MULT) * E.reward_mult(vip)     # VIP: +50% (PLAN-DOTA86-007)
+    points = round((E.POINTS_WIN if won else E.POINTS_LOSS) * mult)
+    frags = 0
+    if won:   # Fragmentos de desempenho seguem o mesmo limite diário dos Pontos
+        frags = round((E.FRAGMENTS_WIN + (E.FRAGMENTS_THRONE_BONUS if res.throne_before_late else 0)) * mult)
+    xp = round((E.PRO_XP_WIN if won else E.PRO_XP_LOSS) * mult)
+    first = won and stage == p.pve_cleared + 1
+    fm = E.VIP_FIRST_CLEAR_MULT if vip else 1.0
+    first_clear = dict(zip(("points", "fragments"), (round(x * fm) for x in E.PVE_FIRST_CLEAR[circuit.id]))) if first else None
+
+    if casual:
+        would = {"points": points, "fragments": frags, "pro_xp": xp, "full_reward": full}
+        if first_clear:
+            would["first_clear"] = first_clear
+        if first and pve.is_circuit_final(stage):
+            chests, cf = E.PVE_CIRCUIT_CLEAR[circuit.id]
+            would["circuit_clear"] = {"circuit": circuit.name, "chests": chests, "fragments": cf}
+        # valores reais zerados (o fim de partida atual lê estas chaves); a PT3 mostra o "teria ganho"
+        rewards = {"casual": True, "would_get": would, "points": 0, "fragments": 0, "pro_xp": 0,
+                   "full_reward": False, "worn_cards": [], "vip": vip}
+        Ledger.objects.create(player=p, action="playtest_match", points_after=p.points, fragments_after=p.fragments,
+                              detail={"seed": seed, "won": won, "stage": stage})
+        return Match.objects.create(owner=p, deck=deck, mode="pve", stage=stage, opponent=name[:80], seed=seed,
+                                    won=won, reason=res.reason, ended_phase=res.ended_phase, log=res.log,
+                                    replay=res.replay(), rewards=rewards, casual=True, trace=res.trace)
 
     # desgaste: só itens comprados (PLAN-002 Q5); o tutorial pode não gastar (R.PVE_NO_WEAR_CIRCUITS)
     worn = []
@@ -480,15 +514,7 @@ def battle_pve(player_id: int, deck_id: int, stage: int) -> Match:
                     c.save(update_fields=["durability"])
                     worn.append(c.pk)
 
-    vip = p.is_subscriber
-    full = p.full_reward_matches < E.limits(vip)["full_reward_matches"]
     p.full_reward_matches += 1
-    mult = (1.0 if full else E.AFTER_CAP_MULT) * E.reward_mult(vip)     # VIP: +50% (PLAN-DOTA86-007)
-    points = round((E.POINTS_WIN if won else E.POINTS_LOSS) * mult)
-    frags = 0
-    if won:   # Fragmentos de desempenho seguem o mesmo limite diário dos Pontos
-        frags = round((E.FRAGMENTS_WIN + (E.FRAGMENTS_THRONE_BONUS if res.throne_before_late else 0)) * mult)
-    xp = round((E.PRO_XP_WIN if won else E.PRO_XP_LOSS) * mult)
     for pos in R.POSITIONS:
         pro = Card.objects.select_for_update().get(pk=next(s["pro"] for s in deck.slots if int(s["position"]) == pos))
         _add_xp(pro, xp)
@@ -499,12 +525,10 @@ def battle_pve(player_id: int, deck_id: int, stage: int) -> Match:
     _move(p, "match_reward", points=points, fragments=frags, seed=seed, won=won, stage=stage)
 
     # progressão: 1ª vitória na etapa (uma vez por conta, fora do limite diário) e fecho do circuito
-    if won and stage == p.pve_cleared + 1:
+    if first:
         p.pve_cleared = stage
-        fm = E.VIP_FIRST_CLEAR_MULT if vip else 1.0
-        fp, ff = (round(x * fm) for x in E.PVE_FIRST_CLEAR[circuit.id])
-        _move(p, "pve_first_clear", points=fp, fragments=ff, stage=stage)
-        rewards["first_clear"] = {"points": fp, "fragments": ff}
+        _move(p, "pve_first_clear", points=first_clear["points"], fragments=first_clear["fragments"], stage=stage)
+        rewards["first_clear"] = first_clear
         if pve.is_circuit_final(stage):
             chests, cf = E.PVE_CIRCUIT_CLEAR[circuit.id]
             cards = [c for _ in range(chests) for c in _draw_chest(p)]
@@ -519,7 +543,6 @@ def battle_pve(player_id: int, deck_id: int, stage: int) -> Match:
                 Ledger.objects.create(player=p, action="vip_trial", points_after=p.points,
                                       fragments_after=p.fragments, detail={"days": E.VIP_TRIAL_DAYS})
                 rewards["vip_trial_days"] = E.VIP_TRIAL_DAYS
-    name = f"{bot.name} · {catalog().teams[bot.team_id].name}" if bot.team_id else bot.name
     return Match.objects.create(owner=p, deck=deck, mode="pve", stage=stage, opponent=name[:80], seed=seed,
                                 won=won, reason=res.reason, ended_phase=res.ended_phase, log=res.log, replay=res.replay(),
                                 rewards=rewards)

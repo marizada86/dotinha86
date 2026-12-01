@@ -140,6 +140,7 @@ def me(request, p):
             "subscriber": p.is_subscriber, "vip": p.is_subscriber,
             "subscriber_until": p.subscriber_until.isoformat() if p.subscriber_until else None,
             "pve": {"cleared": p.pve_cleared, "total": S.pve.STAGE_COUNT},
+            "playtester": p.playtester,
             "starter": {"left": p.starter_chests_left, "total": E.STARTER_CHESTS,
                         "next": None if p.starter_chests_left <= 0
                         else E.STARTER_CHEST_THEMES[E.STARTER_CHESTS - p.starter_chests_left]},
@@ -286,13 +287,14 @@ def pve(request, p):
 
 def match_json(m: Match) -> dict:
     return {"id": m.pk, "opponent": m.opponent, "stage": m.stage, "seed": m.seed, "won": m.won, "reason": m.reason,
-            "ended_phase": m.ended_phase, "log": m.log, "replay": m.replay, "rewards": m.rewards, "created": m.created.isoformat()}
+            "ended_phase": m.ended_phase, "log": m.log, "replay": m.replay, "rewards": m.rewards, "created": m.created.isoformat(),
+            "casual": m.casual, "trace": m.trace}
 
 
 @require_GET
 @api
 def matches(request, p):
-    return [{k: v for k, v in match_json(m).items() if k not in ("log", "replay")} for m in p.matches.order_by("-created")[:20]]
+    return [{k: v for k, v in match_json(m).items() if k not in ("log", "replay", "trace")} for m in p.matches.order_by("-created")[:20]]
 
 
 @require_GET

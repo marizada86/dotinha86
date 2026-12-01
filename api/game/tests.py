@@ -795,3 +795,73 @@ class GuideTests(TestCase):
         p = make_player("antiga", starter_chests_left=0)
         give(p, "pro", next(iter(S.catalog().pros)))
         self.assertTrue(G.progress(p)["done"]["open-starter"])
+
+
+
+class PlaytesterCasualTests(TestCase):
+    """PLAN-DOTA86-011 / SPEC-DOTA86-012 PT0: partida casual não move nada da economia (PC2), guarda o "teria
+    ganho" e o trace (PC3) e não conclui tarefa do guia (PC4)."""
+
+    def setUp(self):
+        self.p = open_pack(make_player("teste_pt", playtester=True, fragments=50, points=70))
+        fill = S.autofill_deck(self.p)
+        self.deck = S.save_deck(self.p.pk, "pt", fill["tactic"], fill["team_card"], fill["slots"])
+
+    def snapshot(self):
+        p = Player.objects.get(pk=self.p.pk)
+        cards = {c.pk: (c.durability, c.xp, c.level) for c in p.cards.all()}
+        return (p.points, p.fragments, p.full_reward_matches, p.pve_cleared, p.subscriber_until, p.vip_trial_used,
+                p.cards.count(), cards)
+
+    def test_casual_moves_nothing(self):
+        before = self.snapshot()
+        ledger_before = set(Ledger.objects.filter(player=self.p).values_list("pk", flat=True))
+        for stage in (1, 5, 6, 10):        # Amador, fecho do Amador, Regional (com desgaste), fecho do Regional
+            m = S.battle_pve(self.p.pk, self.deck.pk, stage)   # sem trava de etapa na conta playtester
+            self.assertTrue(m.casual)
+        self.assertEqual(self.snapshot(), before)
+        new = Ledger.objects.filter(player=self.p).exclude(pk__in=ledger_before)
+        self.assertEqual(set(new.values_list("action", flat=True)), {"playtest_match"})
+        self.assertTrue(all(x.points_delta == 0 and x.fragments_delta == 0 for x in new))
+
+    def test_would_get_and_trace(self):
+        m = S.battle_pve(self.p.pk, self.deck.pk, 1)
+        w = m.rewards["would_get"]
+        self.assertGreater(w["points"], 0)
+        self.assertGreater(w["pro_xp"], 0)
+        self.assertEqual((m.rewards["points"], m.rewards["fragments"]), (0, 0))
+        if m.won:
+            self.assertIn("first_clear", w)
+        types = {e["type"] for e in m.trace}
+        self.assertTrue({"duelo", "resultado"} <= types)
+        c = Client()
+        c.force_login(self.p.user)
+        detail = c.get(f"/api/matches/{m.pk}").json()
+        self.assertTrue(detail["casual"])
+        self.assertTrue(detail["trace"])
+        self.assertNotIn("trace", c.get("/api/matches").json()[0])
+
+    def test_casual_does_not_complete_guide(self):
+        from . import guide as G
+        S.battle_pve(self.p.pk, self.deck.pk, 1)
+        self.assertFalse(G.progress(Player.objects.get(pk=self.p.pk))["done"]["first-battle"])
+
+    def test_normal_player_keeps_rules(self):
+        p = open_pack(make_player("normal_pt"))
+        fill = S.autofill_deck(p)
+        d = S.save_deck(p.pk, "n", fill["tactic"], fill["team_card"], fill["slots"])
+        with self.assertRaises(S.GameError):
+            S.battle_pve(p.pk, d.pk, 6)                         # trava de etapa continua
+        m = S.battle_pve(p.pk, d.pk, 1)
+        self.assertFalse(m.casual)
+        self.assertEqual(m.trace, [])
+        self.assertGreater(Player.objects.get(pk=p.pk).points, 0)
+
+    def test_dev_account_needs_debug(self):
+        from django.test import override_settings
+        from . import playtest
+        req = type("R", (), {"user": self.p.user})()
+        with override_settings(DEBUG=False):
+            self.assertFalse(playtest.check(req, self.p))
+        with override_settings(DEBUG=True):
+            self.assertTrue(playtest.check(req, self.p))

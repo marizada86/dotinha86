@@ -49,12 +49,43 @@ class FederationTests(TestCase):
     def setUp(self):
         self.fed = F.configured()
 
-    def bind(self, sub="conta-1", email="ana@example.com", verified=True, proof_sub=None):
+    def bind(self, sub="conta-1", email="ana@example.com", verified=True, proof_sub=None, **extra):
         req = request_with_session()
         claims = {"sub": sub, "iss": ISSUER}
         profile = {"sub": sub, "email": email, "email_verified": verified}
-        user = self.fed.bind(req, claims, profile, proof(proof_sub or sub), "token-de-acesso")
+        user = self.fed.bind(req, claims, profile, proof(proof_sub or sub, **extra), "token-de-acesso")
         return req, user
+
+    # --- modo playtester (PLAN-DOTA86-011, SPEC-DOTA86-012 PT0, PC1) ---------------------------------------
+    def test_bind_mirrors_playtester_claim(self):
+        _, user = self.bind(marizverso_playtester=True)
+        self.assertTrue(user.player.playtester)
+        self.assertIsNotNone(user.player.playtester_checked)
+        _, user = self.bind()                                     # claim ausente no login seguinte: desliga
+        user.player.refresh_from_db()
+        self.assertFalse(user.player.playtester)
+        for value in ("true", 1, None, False):                    # só o booleano True liga
+            _, user = self.bind(marizverso_playtester=value)
+            user.player.refresh_from_db()
+            self.assertFalse(user.player.playtester, value)
+
+    def test_recheck_uses_cache_and_fails_closed(self):
+        from . import playtest
+        req, user = self.bind(marizverso_playtester=True)
+        req.user = user
+        p = user.player
+        with patch.object(F.AccountFederation, "introspect", side_effect=AssertionError("não devia chamar")):
+            self.assertTrue(playtest.check(req, p))               # checado há menos de 5 min: usa o cache
+        p.playtester_checked = timezone.now() - timedelta(minutes=6)
+        p.save()
+        with patch.object(F.AccountFederation, "introspect", return_value=proof(marizverso_playtester=True)):
+            self.assertTrue(playtest.check(req, p))
+        p.playtester_checked = timezone.now() - timedelta(minutes=6)
+        p.save()
+        with patch.object(F.AccountFederation, "introspect", side_effect=F.FederationError("rede")):
+            self.assertFalse(playtest.check(req, p))              # central fora do ar: não é playtester
+        p.refresh_from_db()
+        self.assertFalse(p.playtester)
 
     def test_first_login_creates_user_and_reuses_binding(self):
         _, user = self.bind()

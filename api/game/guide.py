@@ -39,7 +39,7 @@ def progress(p: Player) -> dict:
     seen = set(p.guide.get("seen", []))
     amateur = len(pve.CIRCUITS[0].stages)
     has_cards = p.cards.exists()
-    played_pve = p.matches.filter(mode="pve").exists()   # PT0 (PLAN-011): partidas casuais ficarão de fora
+    played_pve = p.matches.filter(mode="pve", casual=False).exists()   # casual não conclui tarefa (PC4)
     done = {
         "open-starter": p.starter_chests_left == 0 and has_cards,
         "know-cards": "know-cards" in seen,

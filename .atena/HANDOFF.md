@@ -51,7 +51,7 @@ Atena, vamos continuar o Dota86. Leia este contexto antes de qualquer ação.
 - Recrutar 3 a 5 pessoas para o playtest M1.4.
 
 ## Próximo passo recomendado
-Seguir a §4 do COORD-DOTA86-001: SPEC-012 e PT0 do playtester (migração `0010`) → M2.2 do PvP (`0011`) → PT2 (`0012`). Quando o site entregar a carteira: integração ponta a ponta e playtest M1.4 junto com a G5.
+PT0 do playtester feita (SPEC-DOTA86-012, migração `0010`). Seguir a §4 do COORD-DOTA86-001: M2.2 do PvP (`0011`) → PT2 (`0012`). Quando o site entregar a carteira: integração ponta a ponta e playtest M1.4 junto com a G5.
 
 ## Dicas de ambiente
 - Windows; `python` é o 3.14 local; Docker Desktop (`docker compose up -d`; front em http://127.0.0.1:5173, admin em :8000/admin).
