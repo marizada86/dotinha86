@@ -1,57 +1,33 @@
 import { useEffect, useMemo, useState } from "react";
 import Card from "../Card.jsx";
-import { RARITIES, RARITY_LABEL, api, cardInfo } from "../api.js";
+import { RARITIES, RARITY_LABEL, api, cardInfo, levelCap } from "../api.js";
+import { Glyph } from "../Icons.jsx";
+import { CardPicker, Coin, EmptyState, Skeleton, Tabs } from "../ui.jsx";
 
-// Forja (PLAN-DOTA86-005): cópia Comum de item descoberto; grátis, com limite diário; não funde nem desmonta.
-function Forge({ ctx, cards, onDone, setError }) {
-  const { cat, notify } = ctx;
-  const [state, setState] = useState(null);
-  const [filter, setFilter] = useState("");
-  const load = () => api("combat/forge").then(setState).catch((e) => setError(e.message));
-  useEffect(() => { load(); }, [cards.length]);
-  if (!state) return null;
-  const owned = (id) => cards.filter((c) => c.kind === "item" && c.card_id === id && c.durability > 0).length;
-  const found = state.items.filter((x) => x.discovered);
-  const list = found.filter((x) => x.forgeable)
-    .filter((x) => !filter || cat.item[x.item_id]?.name.toLowerCase().includes(filter.toLowerCase()))
-    .sort((a, b) => cat.item[a.item_id].name.localeCompare(cat.item[b.item_id].name));
-  const left = state.cap - state.today;
-  const forge = async (id) => {
-    setError("");
-    try { await api("combat/forge", { item_id: id }); notify(`Forjado: ${cat.item[id].name}`); await load(); onDone(); }
-    catch (e) { setError(e.message); }
-  };
-  return (
-    <div className="panel">
-      <div className="row" style={{ justifyContent: "space-between" }}>
-        <h3 style={{ margin: 0 }}>Forja</h3>
-        <span className="pill">Hoje <b>{left}</b>/{state.cap}</span>
-      </div>
-      <p className="small muted">
-        Fabrica uma cópia Comum de um item que você já descobriu ({found.length}/{state.items.length} no álbum). Grátis, {state.cap} por dia.
-        Cópias forjadas não se fundem nem se desmontam, mas podem ser queimadas. Itens de requisito Épico ou Lendário só vêm de baú e fusão.
-      </p>
-      <input placeholder="filtrar item…" value={filter} onChange={(e) => setFilter(e.target.value)} />
-      <div className="forge-list">
-        {list.map((x) => (
-          <div className="li" key={x.item_id}>
-            <span className="grow">{cat.item[x.item_id].name} <span className="tag">{cat.item[x.item_id].tier === "initial" ? "inicial" : "completo"}</span></span>
-            <span className="small muted">tem {owned(x.item_id)}</span>
-            <button disabled={left <= 0} onClick={() => forge(x.item_id)}>Forjar</button>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
+// Oficina (Fragmentos), antiga Loja de combate (PLAN-DOTA86-008 §2.5, SPEC-DOTA86-009 fase 5): abas Forja · Fusão ·
+// Reparo · Treino, cada uma com o contador no rótulo e a prévia do resultado antes de gastar.
+const TABS = ["forja", "fusao", "reparo", "treino"];
+const next = (r) => RARITIES[RARITIES.indexOf(r) + 1];
+
+// Nível alcançado com o XP total (mesma regra de engine/dota86/economy.level_from_xp; passo vem de cat.rules).
+export function levelFromXp(xp, step, max) {
+  let level = 1, need = step;
+  while (level < max && xp >= need) { xp -= need; level += 1; need = step * level; }
+  return level;
 }
 
-// Oficina, antiga Loja de combate (Fragmentos): Forja, fusão, reparo/queima e treino de pros.
 export default function CombatShop({ ctx }) {
   const { me, cat, refresh, notify } = ctx;
-  const [cards, setCards] = useState([]);
+  const initial = window.location.hash.split("?")[1];
+  const [tab, setTab] = useState(TABS.includes(initial) ? initial : "forja");
+  const [cards, setCards] = useState(null);
+  const [forge, setForge] = useState(null);
   const [error, setError] = useState("");
-  const [fodder, setFodder] = useState({});
-  const load = async () => setCards(await api("collection"));
+  const load = async () => {
+    const [cs, fs] = await Promise.all([api("collection"), api("combat/forge")]);
+    setCards(cs);
+    setForge(fs);
+  };
   useEffect(() => { load().catch((e) => setError(e.message)); }, []);
 
   const run = async (fn, msg) => {
@@ -59,97 +35,203 @@ export default function CombatShop({ ctx }) {
     try { await fn(); notify(msg); await load(); await refresh(); } catch (e) { setError(e.message); }
   };
 
-  // pares fundíveis: mesma carta e raridade, fora de deck, não lendária
+  // pares fundíveis: mesma carta e raridade, fora de deck, não forjada, não Lendária
   const pairs = useMemo(() => {
     const g = {};
-    for (const c of cards) {
+    for (const c of cards ?? []) {
       if (c.in_deck || c.forged || c.rarity === "legendary") continue;
       (g[`${c.kind}:${c.card_id}:${c.rarity}`] ??= []).push(c);
     }
     return Object.values(g).filter((l) => l.length >= 2);
   }, [cards]);
-  const worn = cards.filter((c) => c.kind === "item" && c.durability < c.durability_max);
-  const freeItems = cards.filter((c) => c.kind === "item" && !c.in_deck && c.durability > 0);
-  const pros = cards.filter((c) => c.kind === "pro");
-  const next = (r) => RARITIES[RARITIES.indexOf(r) + 1];
+  const worn = (cards ?? []).filter((c) => c.kind === "item" && c.durability < c.durability_max);
+  const pros = (cards ?? []).filter((c) => c.kind === "pro");
+
+  if (!cards || !forge) return <div className="grid"><h1>Oficina</h1>{error ? <div className="error">{error}</div> : <Skeleton lines={6} />}</div>;
+
+  const forgeLeft = forge.cap - forge.today;
+  const labels = {
+    forja: { label: "Forja", count: `${forgeLeft}/${forge.cap}` },
+    fusao: { label: "Fusão", count: pairs.length },
+    reparo: { label: "Reparo", count: worn.length },
+    treino: { label: "Treino", count: pros.length },
+  };
 
   return (
     <div className="grid">
-      <h1>Oficina</h1>
-      <p className="muted">Você tem <b>{me.fragments}</b> Fragmentos. Eles vêm de desmontar cartas (na Coleção) e de vitórias.</p>
-      {error && <div className="error">{error}</div>}
-
-      <Forge ctx={ctx} cards={cards} onDone={() => { load(); refresh(); }} setError={setError} />
-
-      <div className="panel">
-        <h3>Fusão: 2 cartas iguais sobem um degrau de raridade</h3>
-        {pairs.length === 0 ? <p className="muted">Nenhum par disponível fora dos decks.</p> : (
-          <div className="cards">
-            {pairs.map((l) => {
-              const [a, b] = l;
-              const cost = me.prices.fusion[next(a.rarity)];
-              return (
-                <Card key={a.id} cat={cat} card={a} count={l.length}>
-                  <button disabled={me.fragments < cost}
-                    onClick={() => run(() => api("combat/fuse", { a: a.id, b: b.id }), `${cardInfo(cat, a).name} agora é ${RARITY_LABEL[next(a.rarity)]}`)}>
-                    Fundir → {RARITY_LABEL[next(a.rarity)]} ({cost})
-                  </button>
-                </Card>
-              );
-            })}
-          </div>
-        )}
+      <div className="row" style={{ justifyContent: "space-between" }}>
+        <h1 style={{ margin: 0 }}>Oficina</h1>
+        <span className="small muted">Gasta Fragmentos (vêm de desmontar cartas e de vitórias) · você tem <Coin kind="fragments" value={me.fragments} /></span>
       </div>
-
-      <div className="panel">
-        <h3>Reparo: Fragmentos ou queima de outro item</h3>
-        <p className="small muted">Queimar: o item queimado doa a durabilidade que ainda tem. Reparar com Fragmentos: {me.prices.repair_per_point} por ponto.</p>
-        {worn.length === 0 ? <p className="muted">Nenhum item desgastado.</p> : (
-          <div className="cards">
-            {worn.map((c) => {
-              const cost = (c.durability_max - c.durability) * me.prices.repair_per_point;
-              const options = freeItems.filter((f) => f.id !== c.id);
-              return (
-                <Card key={c.id} cat={cat} card={c}>
-                  <button disabled={me.fragments < cost} onClick={() => run(() => api("combat/repair", { card: c.id }), "Reparado")}>
-                    Reparar ({cost})
-                  </button>
-                  <select value={fodder[c.id] ?? ""} onChange={(e) => setFodder({ ...fodder, [c.id]: e.target.value })}>
-                    <option value="">queimar…</option>
-                    {options.map((f) => <option key={f.id} value={f.id}>{cardInfo(cat, f).name} ({f.durability})</option>)}
-                  </select>
-                  <button disabled={!fodder[c.id]}
-                    onClick={() => run(() => api("combat/burn", { target: c.id, burned: Number(fodder[c.id]) }), "Queimada")}>
-                    Queimar
-                  </button>
-                </Card>
-              );
-            })}
-          </div>
-        )}
-      </div>
-
-      <div className="panel">
-        <h3>Treino de pros</h3>
-        <p className="small muted">1 Fragmento = {me.prices.training_xp_per_fragment} XP, até {me.prices.daily_training_xp} XP por pro por dia. O nível usado no combate respeita o teto da raridade.</p>
-        {pros.length === 0 ? <p className="muted">Nenhum pro na coleção.</p> : (
-          <div className="cards">
-            {pros.map((c) => (
-              <Card key={c.id} cat={cat} card={c}>
-                <span className="small muted">próximo nível em {c.next_level_xp} XP</span>
-                <div className="row">
-                  {[10, 50, 100].map((f) => (
-                    <button key={f} disabled={me.fragments < f}
-                      onClick={() => run(() => api("combat/train", { card: c.id, fragments: f }), `+${f * me.prices.training_xp_per_fragment} XP`)}>
-                      {f}
-                    </button>
-                  ))}
-                </div>
-              </Card>
-            ))}
-          </div>
-        )}
-      </div>
+      {error && <div className="error" role="alert"><Glyph id="alert" size={16} /> {error}</div>}
+      <Tabs label="Oficina" value={tab} onChange={(v) => { setTab(v); window.history.replaceState(null, "", `#/combate?${v}`); }}
+        tabs={TABS.map((id) => ({ id, ...labels[id] }))} />
+      {tab === "forja" && <Forge ctx={ctx} cards={cards} forge={forge} left={forgeLeft} run={run} />}
+      {tab === "fusao" && <Fusion ctx={ctx} pairs={pairs} run={run} />}
+      {tab === "reparo" && <Repair ctx={ctx} cards={cards} worn={worn} run={run} />}
+      {tab === "treino" && <Training ctx={ctx} pros={pros} run={run} />}
     </div>
+  );
+}
+
+// Forja (PLAN-DOTA86-005): cópia Comum de item descoberto; grátis, com limite diário; não funde nem desmonta.
+function Forge({ ctx, cards, forge, left, run }) {
+  const { cat } = ctx;
+  const [filter, setFilter] = useState("");
+  const owned = (id) => {
+    const cs = cards.filter((c) => c.kind === "item" && c.card_id === id);
+    const broken = cs.filter((c) => c.durability === 0).length;
+    return `você tem ${cs.length}${broken ? ` (${broken} ${broken === 1 ? "quebrado" : "quebrados"})` : ""}`;
+  };
+  const found = forge.items.filter((x) => x.discovered);
+  const list = found.filter((x) => x.forgeable)
+    .filter((x) => !filter || cat.item[x.item_id]?.name.toLowerCase().includes(filter.toLowerCase()))
+    .sort((a, b) => cat.item[a.item_id].name.localeCompare(cat.item[b.item_id].name));
+  return (
+    <section className="panel grid">
+      <p className="small muted" style={{ margin: 0 }}>
+        Fabrica uma cópia Comum de um item que você já descobriu ({found.length}/{forge.items.length} no álbum). Grátis, {forge.cap} por dia.
+        Cópias forjadas não se fundem nem se desmontam, mas podem ser queimadas. Itens de requisito Épico ou Lendário só vêm de baú e fusão.
+      </p>
+      <input type="search" placeholder="filtrar item" value={filter} onChange={(e) => setFilter(e.target.value)} aria-label="Filtrar item" style={{ maxWidth: 320 }} />
+      {list.length === 0 ? <EmptyState icon="anvil" text="Nenhum item forjável descoberto ainda. Abra baús na Loja para descobrir itens." /> : (
+        <div className="work-list">
+          {list.map((x) => (
+            <div className="work" key={x.item_id}>
+              <Card size="s" cat={cat} card={{ id: `forge-${x.item_id}`, kind: "item", card_id: x.item_id, rarity: "common" }} />
+              <span className="small muted">{owned(x.item_id)}</span>
+              <button disabled={left <= 0} onClick={() => run(() => api("combat/forge", { item_id: x.item_id }), `Forjado: ${cat.item[x.item_id].name}`)}>
+                <Glyph id="anvil" size={14} /> Forjar
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
+
+// Fusão: "2 × Comum → 1 Rara", lado a lado.
+function Fusion({ ctx, pairs, run }) {
+  const { me, cat } = ctx;
+  if (!pairs.length) return <section className="panel"><EmptyState icon="crystal" text="Nenhum par de cartas iguais fora dos decks. Duas cópias da mesma carta e raridade sobem um degrau." /></section>;
+  return (
+    <section className="panel grid">
+      <p className="small muted" style={{ margin: 0 }}>Duas cópias iguais (mesma carta e raridade, fora de deck) viram uma cópia da raridade seguinte.</p>
+      {pairs.map((l) => {
+        const [a, b] = l;
+        const to = next(a.rarity);
+        const cost = me.prices.fusion[to];
+        const name = cardInfo(cat, a).name;
+        return (
+          <div className="fusion" key={a.id}>
+            <div className="fusion-in">
+              <Card cat={cat} card={a} />
+              <span className="op">+</span>
+              <Card cat={cat} card={b} />
+            </div>
+            <span className="op arrow" aria-hidden="true">→</span>
+            <div className="fusion-out">
+              <Card cat={cat} card={{ ...a, id: `fused-${a.id}`, rarity: to, in_deck: false }} />
+            </div>
+            <div className="fusion-act">
+              <p className="small" style={{ margin: 0 }}>2 × {RARITY_LABEL[a.rarity]} → 1 <b>{RARITY_LABEL[to]}</b>{l.length > 2 ? ` · você tem ${l.length}` : ""}</p>
+              <button className="primary" disabled={me.fragments < cost}
+                onClick={() => run(() => api("combat/fuse", { a: a.id, b: b.id }), `${name} agora é ${RARITY_LABEL[to]}`)}>
+                Fundir · {cost} Fragmentos
+              </button>
+            </div>
+          </div>
+        );
+      })}
+    </section>
+  );
+}
+
+// Reparo: com Fragmentos ou queimando outra carta (seletor), com a durabilidade final antes de confirmar.
+function Repair({ ctx, cards, worn, run }) {
+  const { me, cat, confirm } = ctx;
+  const [target, setTarget] = useState(null);
+  if (!worn.length) return <section className="panel"><EmptyState icon="shield-ok" text="Nenhum item desgastado." /></section>;
+  const fodder = target ? cards.filter((c) => c.kind === "item" && !c.in_deck && c.durability > 0 && c.id !== target.id) : [];
+  const after = (t, f) => Math.min(t.durability_max, t.durability + f.durability);
+  const burn = async (f) => {
+    const t = target;
+    const ok = await confirm({ title: "Queimar carta", confirmLabel: `Queimar ${cardInfo(cat, f).name}`, danger: true, irreversible: true,
+      body: <p><b>{cardInfo(cat, f).name}</b> ({RARITY_LABEL[f.rarity]}) doa {f.durability} de durabilidade e sai da coleção.
+        <br /><b>{cardInfo(cat, t).name}</b> fica com <b>{after(t, f)}/{t.durability_max}</b>.</p> });
+    if (ok) await run(() => api("combat/burn", { target: t.id, burned: f.id }), `${cardInfo(cat, t).name}: ${after(t, f)}/${t.durability_max}`);
+  };
+  return (
+    <section className="panel grid">
+      <p className="small muted" style={{ margin: 0 }}>
+        Reparar com Fragmentos: {me.prices.repair_per_point} por ponto. Queimar: outra carta de item (fora de deck) doa a durabilidade que ainda tem.
+      </p>
+      <div className="work-list">
+        {worn.map((c) => {
+          const cost = (c.durability_max - c.durability) * me.prices.repair_per_point;
+          return (
+            <div className="work" key={c.id}>
+              <Card size="s" cat={cat} card={c} />
+              <span className={`segs ${c.durability / c.durability_max <= 0.34 ? "low" : ""}`} title={`durabilidade ${c.durability}/${c.durability_max}`}>
+                {Array.from({ length: c.durability_max }, (_, i) => <i key={i} className={i < c.durability ? "on" : ""} />)}
+              </span>
+              <span className="small">{c.durability}/{c.durability_max}{c.in_deck ? " · no deck" : ""}</span>
+              <button disabled={me.fragments < cost} onClick={() => run(() => api("combat/repair", { card: c.id }), `${cardInfo(cat, c).name} reparado`)}>
+                Reparar · {cost} Fragmentos
+              </button>
+              <button className="ghost" onClick={() => setTarget(c)}>Queimar outra carta</button>
+            </div>
+          );
+        })}
+      </div>
+      <CardPicker open={!!target} onClose={() => setTarget(null)} cat={cat} cards={fodder}
+        title={target ? `Queimar para reparar ${cardInfo(cat, target).name}` : ""}
+        reason={(f) => `doa ${f.durability} → fica ${after(target, f)}/${target.durability_max}`}
+        onPick={burn} />
+    </section>
+  );
+}
+
+// Treino: "Gastar 10 / 50 / 100 Fragmentos" com a prévia "+300 XP → nível 7 (teto 15)".
+function Training({ ctx, pros, run }) {
+  const { me, cat } = ctx;
+  const step = cat.rules.xp_per_level_step;
+  const max = cat.rules.max_level;
+  const perFrag = me.prices.training_xp_per_fragment;
+  const daily = me.prices.daily_training_xp;
+  if (!pros.length) return <section className="panel"><EmptyState icon="swords" text="Nenhum pro na coleção." /></section>;
+  return (
+    <section className="panel grid">
+      <p className="small muted" style={{ margin: 0 }}>
+        1 Fragmento = {perFrag} XP, até {daily} XP por pro por dia. O nível usado no combate respeita o teto da raridade.
+      </p>
+      <div className="work-list">
+        {pros.map((c) => {
+          const cap = levelCap(c.rarity, cat.pro[c.card_id]?.required_rarity ?? "common", cat.rules);
+          const left = daily - (c.trained_today ?? 0);
+          return (
+            <div className="work train" key={c.id}>
+              <Card size="s" cat={cat} card={c} />
+              <span className="small muted">nv {c.level} · teto {cap} · hoje {c.trained_today ?? 0}/{daily} XP</span>
+              <div className="train-opts">
+                {[10, 50, 100].map((f) => {
+                  const xp = f * perFrag;
+                  const lv = levelFromXp(c.xp + xp, step, max);
+                  const blocked = me.fragments < f ? "Fragmentos insuficientes" : xp > left ? `passa do limite do dia (restam ${left} XP)` : "";
+                  return (
+                    <button key={f} disabled={!!blocked} title={blocked || undefined}
+                      onClick={() => run(() => api("combat/train", { card: c.id, fragments: f }), `+${xp} XP · ${cardInfo(cat, c).name}`)}>
+                      <span>Gastar {f}</span>
+                      <small>+{xp} XP → nv {lv}{lv > cap ? ` (teto ${cap})` : ""}</small>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </section>
   );
 }

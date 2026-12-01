@@ -5,6 +5,7 @@ o front nunca copia constante de regra à mão.
 """
 from __future__ import annotations
 
+from . import economy as E
 from . import rules as R
 from .catalog import Catalog
 
@@ -28,6 +29,7 @@ def rules_json() -> dict:
                         "favored": v["favored"]} for k, v in R.TACTICS.items()},
         "syn_apt": R.SYN_APT, "syn_inapt": R.SYN_INAPT, "pro_off_position": R.PRO_OFF_POSITION,
         "starting_gold": R.STARTING_GOLD,
+        "xp_per_level_step": E.XP_PER_LEVEL_STEP,   # subir do nível n para n+1 custa este × n XP (prévia do treino)
     }
 
 

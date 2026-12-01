@@ -186,8 +186,8 @@ function Detail({ cat, entry, cards, onClose, go }) {
   const stack = entry && (entry.stacks.find((s) => s.rarity === rarity) ?? entry.stacks[0]);
   const list = entry ? combos(cat, entry, owned) : [];
   const action = entry && {
-    hero: ["Fundir cópias iguais na Oficina", "combate"], pro: ["Treinar na Oficina", "combate"],
-    item: ["Forjar, fundir ou reparar na Oficina", "combate"], team: ["Usar num deck", "decks"],
+    hero: ["Fundir cópias iguais na Oficina", "combate?fusao"], pro: ["Treinar na Oficina", "combate?treino"],
+    item: ["Reparar ou fundir na Oficina", "combate?reparo"], team: ["Usar num deck", "decks"],
   }[entry.kind];
   return (
     <dialog ref={ref} className="drawer detail" aria-label="Detalhe da carta" onCancel={(e) => { e.preventDefault(); onClose(); }}>

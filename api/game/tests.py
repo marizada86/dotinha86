@@ -640,3 +640,22 @@ class CardArtTests(TestCase):
         self.assertTrue(all(h["art_key"] for h in cat["heroes"]))
         self.assertTrue(all(i["art_key"] for i in cat["items"]))
         self.assertTrue(all("art_key" not in x for x in cat["pros"] + cat["teams"]))  # K4: sem foto nem logo
+
+
+
+class TrainingPreviewTests(TestCase):
+    """SPEC-DOTA86-009 fase 5: a coleção informa o treino do dia do pro (prévia na Oficina)."""
+
+    def test_trained_today_vem_na_colecao_e_zera_no_dia_seguinte(self):
+        p = make_player(fragments=100)
+        pro = give(p, "pro", next(iter(S.catalog().pros)), "epic")
+        S.train(p.pk, pro.pk, 10)
+        c = Client()
+        c.force_login(p.user)
+        row = next(x for x in c.get("/api/collection").json() if x["id"] == pro.pk)
+        self.assertEqual(row["trained_today"], 10 * E.TRAINING_XP_PER_FRAGMENT)
+        pro.refresh_from_db()
+        pro.trained_day = pro.trained_day.replace(year=pro.trained_day.year - 1)
+        pro.save()
+        row = next(x for x in c.get("/api/collection").json() if x["id"] == pro.pk)
+        self.assertEqual(row["trained_today"], 0)

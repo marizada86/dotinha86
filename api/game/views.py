@@ -7,6 +7,7 @@ from functools import wraps
 from django.conf import settings
 from django.contrib.auth import get_user_model, login, logout
 from django.http import HttpResponseRedirect, JsonResponse
+from django.utils import timezone
 from django.views.decorators.csrf import ensure_csrf_cookie
 from django.views.decorators.http import require_GET, require_POST
 
@@ -57,6 +58,7 @@ def card_json(c: Card) -> dict:
         d["level"] = c.level
         d["xp"] = c.xp
         d["next_level_xp"] = sum(E.XP_PER_LEVEL_STEP * n for n in range(1, c.level + 1))
+        d["trained_today"] = c.trained_today if c.trained_day == timezone.localdate() else 0   # prévia do treino
     return d
 
 

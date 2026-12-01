@@ -416,7 +416,8 @@
     "5": 0.12
    },
    "team_signature_balanced_bonus": 0.02,
-   "team_signature_tactic_bonus": 0.05
+   "team_signature_tactic_bonus": 0.05,
+   "xp_per_level_step": 50
   },
   "tactics": {
    "balanced": "Equilibrada",

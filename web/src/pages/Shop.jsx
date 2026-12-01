@@ -1,32 +1,55 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Card from "../Card.jsx";
-import { KIND_LABEL, RARITY_LABEL, api, vipCap } from "../api.js";
+import { KIND_LABEL, RARITIES, RARITY_LABEL, api, vipCap } from "../api.js";
+import { Glyph } from "../Icons.jsx";
+import { CardPicker, Coin, DayCounter } from "../ui.jsx";
 
-// Loja, antiga Loja de colecionáveis (Pontos): baús e carta avulsa. Abertura animada, pulável e em lote.
+// Loja (Pontos): baús e carta avulsa (PLAN-DOTA86-008 §2.4, SPEC-DOTA86-009 fase 5).
+// Abertura como momento (bíblia §8): baú treme → abre com a luz da maior raridade → cartas viradas → cada uma vira
+// em 420 ms, 250 ms entre elas; Épica e Lendária param 600 ms antes. Pular sempre; movimento reduzido = direto.
+const reduced = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+const best = (cards) => cards.reduce((r, c) => (RARITIES.indexOf(c.rarity) > RARITIES.indexOf(r) ? c.rarity : r), "common");
+
 export default function Shop({ ctx }) {
-  const { me, cat, refresh, notify } = ctx;
-  const [opened, setOpened] = useState([]);
-  const [shown, setShown] = useState(0);
-  const [error, setError] = useState("");
-  const [kind, setKind] = useState("item");
-  const [cardId, setCardId] = useState("");
-  const timer = useRef(null);
+  const { me, cat, refresh, notify, confirm } = ctx;
   const t = me.today;
+  const [owned, setOwned] = useState(null);       // Set "kind:card_id" antes da abertura (selo NOVA)
+  const [found, setFound] = useState(new Set());  // itens já descobertos
+  const [forgeable, setForgeable] = useState(new Set());
+  const [opening, setOpening] = useState(null);   // { cards, phase: "shake" | "deal" | "done", shown, isNew: Set }
+  const [picker, setPicker] = useState(null);     // kind
+  const [error, setError] = useState("");
+  const timers = useRef([]);
 
-  useEffect(() => () => clearInterval(timer.current), []);
-
-  const reveal = (cards) => {
-    clearInterval(timer.current);
-    setOpened(cards);
-    setShown(0);
-    let i = 0;
-    timer.current = setInterval(() => {
-      i += 1;
-      setShown(i);
-      if (i >= cards.length) clearInterval(timer.current);
-    }, 380);
+  const loadOwned = async () => {
+    const [cs, forge] = await Promise.all([api("collection"), api("combat/forge")]);
+    setOwned(new Set(cs.map((c) => `${c.kind}:${c.card_id}`)));
+    setFound(new Set(forge.items.filter((i) => i.discovered).map((i) => i.item_id)));
+    setForgeable(new Set(forge.items.filter((i) => i.forgeable).map((i) => i.item_id)));
   };
-  const skip = () => { clearInterval(timer.current); setShown(opened.length); };
+  useEffect(() => { loadOwned().catch((e) => setError(e.message)); return () => timers.current.forEach(clearTimeout); }, []);
+
+  const later = (fn, ms) => timers.current.push(setTimeout(fn, ms));
+  const skip = () => { timers.current.forEach(clearTimeout); setOpening((o) => o && { ...o, phase: "done", shown: o.cards.length }); };
+
+  const stage = (cards) => {
+    timers.current.forEach(clearTimeout);
+    timers.current = [];
+    const seen = new Set(owned ?? []);
+    const isNew = new Set();
+    for (const c of cards) {
+      const k = `${c.kind}:${c.card_id}`;
+      if (!seen.has(k)) { isNew.add(c.id); seen.add(k); }
+    }
+    if (reduced()) { setOpening({ cards, phase: "done", shown: cards.length, isNew }); return; }
+    setOpening({ cards, phase: "shake", shown: 0, isNew });
+    let at = 300;
+    later(() => setOpening((o) => ({ ...o, phase: "deal" })), at);
+    cards.forEach((c, i) => {
+      at += 250 + (c.rarity === "epic" || c.rarity === "legendary" ? 600 : 0);
+      later(() => setOpening((o) => ({ ...o, shown: i + 1, phase: i + 1 === cards.length ? "done" : o.phase })), at);
+    });
+  };
 
   const open = async (source, n = 1) => {
     setError("");
@@ -34,74 +57,112 @@ export default function Shop({ ctx }) {
     try {
       for (let k = 0; k < n; k++) all.push(...(await api("shop/chest", { source })));
     } catch (e) { setError(e.message); }
-    if (all.length) reveal(all);
+    if (all.length) stage(all);
     await refresh();
   };
 
-  const buySingle = async () => {
+  const buySingle = async (card) => {
+    const def = cat[card.kind][card.card_id];
+    const ok = await confirm({ title: "Comprar carta avulsa", confirmLabel: `Comprar por ${me.prices.single} Pontos`,
+      body: <p>Uma cópia <b>Comum</b> de <b>{def.name}</b> ({KIND_LABEL[card.kind]}) por <b>{me.prices.single} Pontos</b>.</p> });
+    if (!ok) return;
     try {
-      const c = await api("shop/single", { kind, card_id: cardId });
-      notify(`Comprada: ${cat[kind][c.card_id]?.name}`);
-      reveal([c]);
+      const c = await api("shop/single", { kind: card.kind, card_id: card.card_id });
+      notify(`Comprada: ${def.name}`);
+      stage([c]);
       await refresh();
     } catch (e) { setError(e.message); }
   };
 
+  // ao terminar, atualiza o que o jogador tem (o próximo baú compara com isto)
+  useEffect(() => { if (opening?.phase === "done") loadOwned().catch(() => {}); }, [opening?.phase]);
+
+  const summary = useMemo(() => {
+    if (!opening) return null;
+    const cs = opening.cards;
+    const byR = RARITIES.slice().reverse().map((r) => [r, cs.filter((c) => c.rarity === r).length]).filter(([, n]) => n);
+    const newItems = cs.filter((c) => c.kind === "item" && !found.has(c.card_id) && forgeable.has(c.card_id));
+    return { n: cs.length, fresh: opening.isNew.size, byR, forge: new Set(newItems.map((c) => c.card_id)).size };
+  }, [opening, found, forgeable]);
+
   const freeLeft = t.free_chests_cap - t.free_chests_claimed;
   const paidLeft = Math.min(t.chests_cap - t.chests_bought, Math.floor(me.points / me.prices.chest));
-  const options = Object.values(cat[kind]).sort((a, b) => a.name.localeCompare(b.name));
+  const singleOk = me.points >= me.prices.single && t.singles_bought < t.singles_cap;
+  const pool = picker ? Object.values(cat[picker]).map((d) => ({ id: `cat:${picker}:${d.id}`, kind: picker, card_id: d.id, rarity: "common" })) : [];
+  const busy = opening && opening.phase !== "done";
+
   return (
     <div className="grid">
-      <h1>Loja</h1>
-      {error && <div className="error">{error}</div>}
+      <div className="row" style={{ justifyContent: "space-between" }}>
+        <h1 style={{ margin: 0 }}>Loja</h1>
+        <span className="small muted">Gasta Pontos · você tem <Coin kind="points" value={me.points} /></span>
+      </div>
+      {error && <div className="error" role="alert"><Glyph id="alert" size={16} /> {error}</div>}
+
       <div className="grid cols-2">
-        <div className="panel">
+        <section className="panel grid">
           <h3>Baús</h3>
-          <p className="small muted">
+          <p className="small muted" style={{ margin: 0 }}>
             {me.prices.chest_cards} cartas por baú. Chances por carta:{" "}
             {Object.entries(me.prices.chest_odds).map(([r, p]) => `${RARITY_LABEL[r]} ${Math.round(p * 100)}%`).join(" · ")}.
           </p>
           <div className="row">
-            <button className="primary" disabled={freeLeft <= 0} onClick={() => open("free", freeLeft)}>
-              Abrir grátis ({freeLeft})
-            </button>
-            <button disabled={paidLeft <= 0} onClick={() => open("paid")}>Comprar 1 ({me.prices.chest} Pontos)</button>
-            <button disabled={paidLeft <= 1} onClick={() => open("paid", paidLeft)}>
-              Comprar {paidLeft > 1 ? paidLeft : ""} em lote
-            </button>
+            <DayCounter label="Grátis hoje" value={t.free_chests_claimed} cap={t.free_chests_cap} />
+            <DayCounter label="Comprados" value={t.chests_bought} cap={t.chests_cap} hint={`Baús comprados hoje${vipCap(me, "chests")}`} />
           </div>
-          <p className="small muted">Comprados hoje: {t.chests_bought}/{t.chests_cap}{vipCap(me, "chests")}</p>
-        </div>
-        <div className="panel">
-          <h3>Carta avulsa</h3>
-          <p className="small muted">Cópia Comum da carta que você escolher: {me.prices.single} Pontos · hoje {t.singles_bought}/{t.singles_cap}{vipCap(me, "singles")}.</p>
           <div className="row">
-            <select value={kind} onChange={(e) => { setKind(e.target.value); setCardId(""); }}>
-              {Object.entries(KIND_LABEL).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
-            </select>
-            <select value={cardId} onChange={(e) => setCardId(e.target.value)} style={{ minWidth: 200 }}>
-              <option value="">escolha…</option>
-              {options.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
-            </select>
-            <button disabled={!cardId || me.points < me.prices.single || t.singles_bought >= t.singles_cap} onClick={buySingle}>
-              Comprar
+            <button className="primary" disabled={freeLeft <= 0 || busy} onClick={() => open("free", freeLeft)}>
+              <Glyph id="chest" size={16} /> Abrir {freeLeft > 1 ? `${freeLeft} baús grátis` : "baú grátis"}
             </button>
+            <button disabled={paidLeft <= 0 || busy} onClick={() => open("paid")}>Comprar 1 baú · {me.prices.chest} Pontos</button>
+            {paidLeft > 1 && <button disabled={busy} onClick={() => open("paid", paidLeft)}>Comprar {paidLeft} · {paidLeft * me.prices.chest} Pontos</button>}
           </div>
-        </div>
-      </div>
-      {opened.length > 0 && (
-        <div className="panel">
-          <div className="row" style={{ justifyContent: "space-between" }}>
-            <h3>Você recebeu {opened.length} cartas</h3>
-            {shown < opened.length && <button onClick={skip}>Pular animação</button>}
+        </section>
+
+        <section className="panel grid">
+          <h3>Carta avulsa</h3>
+          <p className="small muted" style={{ margin: 0 }}>Uma cópia Comum da carta que você escolher, por {me.prices.single} Pontos.</p>
+          <div className="row">
+            <DayCounter label="Avulsas hoje" value={t.singles_bought} cap={t.singles_cap} hint={`Cartas avulsas hoje${vipCap(me, "singles")}`} />
           </div>
-          <div className="reveal">
-            {opened.map((c, i) => (
-              <div key={c.id} className={`flip ${i < shown ? "shown" : ""}`}><Card cat={cat} card={c} /></div>
+          <div className="row">
+            {Object.entries(KIND_LABEL).map(([k, l]) => (
+              <button key={k} disabled={!singleOk || busy} onClick={() => setPicker(k)}>Escolher {l.toLowerCase()}</button>
             ))}
           </div>
-        </div>
+        </section>
+      </div>
+
+      {opening && (
+        <section className={`panel grid opening ${opening.phase}`} aria-live="polite">
+          <div className="row" style={{ justifyContent: "space-between" }}>
+            <h3 style={{ margin: 0 }}>{opening.phase === "done" ? `Você recebeu ${opening.cards.length} ${opening.cards.length === 1 ? "carta" : "cartas"}` : "Abrindo…"}</h3>
+            {opening.phase !== "done" && <button onClick={skip}>Pular</button>}
+          </div>
+          {opening.phase === "shake" && (
+            <div className={`chest-big ${best(opening.cards)}`}><Glyph id="chest" size={72} /></div>
+          )}
+          {opening.phase !== "shake" && (
+            <div className="reveal">
+              {opening.cards.map((c, i) => (i < opening.shown
+                ? <div key={c.id} className={`flip shown burst ${c.rarity}`}><Card cat={cat} card={c} isNew={opening.isNew.has(c.id)} /></div>
+                : <div key={c.id} className="card-back" aria-label="carta virada"><span>86</span></div>))}
+            </div>
+          )}
+          {opening.phase === "done" && summary && (
+            <p className="summary">
+              <b>{summary.n}</b> {summary.n === 1 ? "carta" : "cartas"}
+              {summary.fresh > 0 && <> · <span className="ok"><b>{summary.fresh}</b> {summary.fresh === 1 ? "nova" : "novas"} no álbum</span></>}
+              {" · "}{summary.byR.map(([r, n]) => `${n} ${RARITY_LABEL[r]}`).join(", ")}
+              {summary.forge > 0 && <> · <Glyph id="anvil" size={14} /> +{summary.forge} {summary.forge === 1 ? "item forjável" : "itens forjáveis"} na Oficina</>}
+            </p>
+          )}
+        </section>
       )}
+
+      <CardPicker open={!!picker} onClose={() => setPicker(null)} cat={cat} title={`Carta avulsa: ${KIND_LABEL[picker] ?? ""}`}
+        cards={pool} onPick={buySingle}
+        reason={(c) => (owned?.has(`${c.kind}:${c.card_id}`) ? "você já tem" : "nova para o álbum")} />
     </div>
   );
 }
