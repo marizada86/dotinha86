@@ -137,7 +137,6 @@ function App() {
             ? "recompensa cheia: esgotada hoje"
             : `recompensa cheia ${t.full_reward_matches}/${t.full_reward_cap}`}
         </span>
-        <button className="primary" onClick={() => ctx.go("pve")}>Jogar</button>
         <span className="spacer" />
         {/* VIP e Marizetes ficam à direita (pedido do dono, 2026-11-30) */}
         <MarizeteBalance version={me} />
