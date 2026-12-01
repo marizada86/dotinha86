@@ -1,0 +1,88 @@
+# SPEC-DOTA86-008 — M2: PvP assíncrono e ranking
+
+Status: **APROVADA r1** (2026-11-30: Q1–Q6 aprovadas pelo dono conforme as recomendações). Derivada de PLAN-DOTA86-001 §7 (M2: "times de defesa salvos, desafio, patente por
+categoria de poder, recompensas com limite"; saída: "matchmaking sem extremos de poder; replay reproduzível pela seed"),
+PLAN-DOTA86-003 §3.4 item 3 (matchmaking por poder efetivo), PLAN-DOTA86-007 §4 (VIP no PvP) e no achado 1 da
+SPEC-DOTA86-005 §7 (o poder efetivo prevê mal a dificuldade real).
+Nada aqui depende do central: o M2 pode andar enquanto a conta e a carteira esperam a conversa do site.
+
+## 1. Objetivo
+
+O jogador salva um **deck de defesa**; outros jogadores o desafiam a qualquer hora, sem o dono estar online. O desafiante
+escolhe um entre poucos oponentes de força parecida, a partida roda no servidor com seed registrada, e o resultado move
+uma **pontuação de ranking** com patentes.
+
+## 2. O problema central: como medir a força de um deck
+
+O plano aprovado manda casar por **poder efetivo** (`power.effective_power`). O circuito PvE mostrou que isso falha:
+dois bots com poder quase igual deram 95% e 23% de vitória ao mesmo deck, porque times, heróis e táticas pesam mais que a
+soma de PW.
+
+**Recomendação: índice de força medido.** Quando o deck de defesa é salvo, o servidor joga o deck contra os **20 bots do
+circuito PvE** (fixos, já calibrados, poder crescente) com seeds fixas, alguns duelos por etapa, e resume a curva de
+vitória num número: a etapa em que o deck vence 50% (com interpolação). Ex.: índice 12,4 = "um pouco acima do
+Profissional 2/5".
+
+| Por que | |
+|---|---|
+| Mede o que importa | vitória real contra um painel fixo, não soma de PW |
+| Legível | "seu deck está no nível da etapa 12" casa com a escada que o jogador já conhece |
+| Determinístico | painel e seeds fixos: o mesmo deck dá sempre o mesmo índice |
+| Barato (medido em 2026-11-30) | 20 etapas × 10 seeds = 200 partidas em **0,13 s** (0,64 ms por partida, Python 3.14 local) |
+| Muda junto | se os bots forem recalibrados, os índices são recalculados (mesmo controle do `StaleBotsError`) |
+
+O poder efetivo continua na tela como sinal de progresso, mas não decide o matchmaking. O M2.0 compara os dois
+(critério MM3) antes de implementar.
+
+## 3. Desenho proposto
+
+| Item | Proposta |
+|---|---|
+| Deck de defesa | Um por jogador, escolhido entre os decks salvos. Ao salvar, vira um **retrato congelado** (cartas, raridade, nível, durabilidade, tática); mudanças na coleção não alteram a defesa até salvar de novo. Cartas da defesa continuam livres para uso (o retrato é uma cópia de valores) |
+| Desgaste | Atacante gasta durabilidade como em toda partida (D13). **Defesa não gasta** (o dono não está jogando; senão a defesa quebra sozinha) |
+| Desafio | O desafiante vê **3 oponentes** dentro da faixa de índice (±1,5 etapa, alargando se faltar gente), com time, tática, heróis e índice visíveis, como no PvE. Pode trocar a lista 1× por hora |
+| Partida | `play_match` no servidor com seed do servidor; `Match` guarda modo `pvp`, os **dois retratos** e a seed → replay idêntico a qualquer momento (MM2) |
+| Pouca gente (beta) | Se não houver 3 humanos na faixa, completar com **bots do circuito** de índice próximo, marcados como bot (rendem só Pontos de partida normal, sem ranking) |
+| Ranking | Pontuação tipo Elo (começa em 1000, K = 32, esperado pelo índice dos dois decks). Patentes por faixa: Arauto, Guardião, Cruzado, Arconte, Lenda, Ancestral, Divino, Imortal (nomes provisórios) |
+| Categoria de poder | A "patente por categoria de poder" do PLAN-001 vira a **faixa de índice**: só se ganha ranking contra oponentes da própria faixa (sem "farmar" decks fracos) |
+| Recompensas | Partidas PvP **dividem o mesmo limite diário** de recompensa cheia do PvE (10 / VIP 15). Vitória na defesa: +Pontos pequenos, até 5 por dia. Sem baú por vitória no M2 (recompensa de temporada fica para o M4) |
+| Anti-abuso | Mesmo oponente no máximo 3× por dia com ranking; vitória contra bot ou fora da faixa não mexe no ranking; ledger registra tudo (`pvp_reward`, `pvp_defense_reward`) |
+| VIP | Igual ao PvE: só progressão (+50% de recompensa). O matchmaking por índice faz o VIP enfrentar decks de força parecida |
+| Temporada | Sem reset no M2 (o reset de 90 dias é do M4); o ranking do M2 é "pré-temporada" |
+
+## 4. Etapas
+
+| Etapa | Entrega | Depende de |
+|---|---|---|
+| **M2.0 Medir** | `engine/dota86/strength.py` (índice contra o painel do PvE) e `tools/pvp_sim.py`: população simulada de decks (coleções de 1 a 90 dias, gratuito e VIP, do `economy_sim`), matchmaking pelo índice × pelo poder efetivo, evidência **PVP-r1** | aprovação desta spec |
+| **M2.1 Motor** | índice, faixa, Elo esperado, testes | M2.0 passar MM1–MM3 |
+| **M2.2 API** | `DefenseSnapshot`, `Rating`, `Match` com os retratos; `GET /api/pvp/opponents`, `POST /api/pvp/battle`, `PUT /api/pvp/defense`, `GET /api/pvp/ranking`; limites e ledger; testes | M2.1 |
+| **M2.3 Front** | página PvP (defesa, oponentes, desafio, replay), ranking, histórico de defesas | M2.2 |
+
+## 5. Critérios (medidos no `pvp_sim.py`, depois nos testes)
+
+| ID | Critério | Alvo inicial |
+|---|---|---|
+| MM1 | Sem extremos: vitória real do desafiante nas partidas casadas | 35–65% em ≥ 90% das partidas |
+| MM2 | Replay reproduzível: refazer a partida com seed e retratos dá o mesmo log | 100% |
+| MM3 | O índice prevê melhor que o poder efetivo: erro médio entre vitória esperada e real | índice ≤ 5 p.p. e menor que o do poder efetivo |
+| MM4 | Jogador novo (deck dos baús iniciais) nunca casa com deck a 100% | 0 casos |
+| MM5 | Economia: PvP não muda E2–E5 (o limite diário é o mesmo) | E2–E5 continuam passando |
+| MM6 | Custo do índice ao salvar a defesa | ≤ 1 s no servidor local |
+
+## 6. Riscos
+
+- **Índice "decorável"**: jogadores podem otimizar contra os 20 bots em vez de contra pessoas. Mitigação: o painel é só
+  medida de faixa; o ranking vem das partidas reais.
+- **Push cedo** domina os bots do circuito; o painel pode favorecer decks anti-Push. Medir no M2.0 por tática.
+- **Defesa forte e parada**: quem não joga mais continua no ranking. Mitigação: defesa sem uso há 14 dias sai da lista.
+- **Base pequena no beta**: o preenchimento com bots resolve a lista, mas o ranking só tem sentido com gente.
+
+## 7. Perguntas (recomendação marcada)
+
+- **Q1**: Casar pelo **índice medido contra os bots do PvE** (recomendado) ou pelo poder efetivo, como no plano?
+- **Q2**: Defesa **não gasta durabilidade** (recomendado) ou gasta como o resto (D13 pura)?
+- **Q3**: PvP **divide o limite diário** com o PvE (recomendado) ou tem limite próprio?
+- **Q4**: Completar a lista com **bots do circuito** quando faltar gente, sem ranking (recomendado)?
+- **Q5**: Elo simples com patentes por faixa e sem reset até o M4 (recomendado)?
+- **Q6**: Começar pelo **M2.0 (só medir, evidência PVP-r1)** antes de qualquer modelo ou tela (recomendado)?

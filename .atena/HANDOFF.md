@@ -35,6 +35,8 @@ Atena, vamos continuar o Dota86. Leia este contexto antes de qualquer ação.
 - Pontos de observação: Push cedo aparece muito nos bots; "Farmar para o late" foi a tática mais fraca no pool antigo.
 - Roadmap depois do M1: M2 (PvP assíncrono e ranking; medir antes de confiar no poder efetivo para o matchmaking), M3 (mercado), M4 (temporadas, passe, cosméticos), beta (VPS e domínio, só com aprovação).
 
+- **M2 (PvP assíncrono e ranking)**: rascunho em `.atena/specs/SPEC-DOTA86-008/spec.md` (APROVADA r1: Q1–Q6 conforme as recomendações; próximo: M2.0, só medir). Ideia central: casar por **índice de força medido** contra os 20 bots do PvE (200 partidas = 0,13 s), não pelo poder efetivo.
+
 ## Próximo passo recomendado
 Se o site já entregou a carteira: integração local ponta a ponta e depois o playtest M1.4. Se não: preparar o M2 (spec de PvP assíncrono) ou revisar a tabela de posições comigo.
 
