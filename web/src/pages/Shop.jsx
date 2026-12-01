@@ -100,7 +100,7 @@ export default function Shop({ ctx }) {
       {error && <div className="error" role="alert"><Glyph id="alert" size={16} /> {error}</div>}
 
       <div className="grid cols-2">
-        <section className="panel grid">
+        <section className="panel grid" data-guide="loja.chests">
           <h3>Baús</h3>
           <p className="small muted" style={{ margin: 0 }}>
             {me.prices.chest_cards} cartas por baú. Chances por carta:{" "}
@@ -111,7 +111,7 @@ export default function Shop({ ctx }) {
             <DayCounter label="Comprados" value={t.chests_bought} cap={t.chests_cap} hint={`Baús comprados hoje${vipCap(me, "chests")}`} />
           </div>
           <div className="row">
-            <button className="primary" disabled={freeLeft <= 0 || busy} onClick={() => open("free", freeLeft)}>
+            <button className="primary" data-guide="loja.free-chest" disabled={freeLeft <= 0 || busy} onClick={() => open("free", freeLeft)}>
               <Glyph id="chest" size={16} /> Abrir {freeLeft > 1 ? `${freeLeft} baús grátis` : "baú grátis"}
             </button>
             <button disabled={paidLeft <= 0 || busy} onClick={() => open("paid")}>Comprar 1 baú · {me.prices.chest} Pontos</button>
@@ -134,7 +134,7 @@ export default function Shop({ ctx }) {
       </div>
 
       {opening && (
-        <section className={`panel grid opening ${opening.phase}`} aria-live="polite">
+        <section className={`panel grid opening ${opening.phase}`} aria-live="polite" data-guide="loja.opening">
           <div className="row" style={{ justifyContent: "space-between" }}>
             <h3 style={{ margin: 0 }}>{opening.phase === "done" ? `Você recebeu ${opening.cards.length} ${opening.cards.length === 1 ? "carta" : "cartas"}` : "Abrindo…"}</h3>
             {opening.phase !== "done" && <button onClick={skip}>Pular</button>}

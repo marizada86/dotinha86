@@ -64,7 +64,7 @@ export default function CombatShop({ ctx }) {
         <span className="small muted">Gasta Fragmentos (vêm de desmontar cartas e de vitórias) · você tem <Coin kind="fragments" value={me.fragments} /></span>
       </div>
       {error && <div className="error" role="alert"><Glyph id="alert" size={16} /> {error}</div>}
-      <Tabs label="Oficina" value={tab} onChange={(v) => { setTab(v); window.history.replaceState(null, "", `#/combate?${v}`); }}
+      <Tabs label="Oficina" guide="combate.tabs" value={tab} onChange={(v) => { setTab(v); window.history.replaceState(null, "", `#/combate?${v}`); }}
         tabs={TABS.map((id) => ({ id, ...labels[id] }))} />
       {tab === "forja" && <Forge ctx={ctx} cards={cards} forge={forge} left={forgeLeft} run={run} />}
       {tab === "fusao" && <Fusion ctx={ctx} pairs={pairs} run={run} />}
@@ -100,7 +100,7 @@ function Forge({ ctx, cards, forge, left, run }) {
             <div className="work" key={x.item_id}>
               <Card size="s" cat={cat} card={{ id: `forge-${x.item_id}`, kind: "item", card_id: x.item_id, rarity: "common" }} />
               <span className="small muted">{owned(x.item_id)}</span>
-              <button disabled={left <= 0} onClick={() => run(() => api("combat/forge", { item_id: x.item_id }), `Forjado: ${cat.item[x.item_id].name}`)}>
+              <button data-guide="combate.forge-action" disabled={left <= 0} onClick={() => run(() => api("combat/forge", { item_id: x.item_id }), `Forjado: ${cat.item[x.item_id].name}`)}>
                 <Glyph id="anvil" size={14} /> Forjar
               </button>
             </div>
@@ -136,7 +136,7 @@ function Fusion({ ctx, pairs, run }) {
             </div>
             <div className="fusion-act">
               <p className="small" style={{ margin: 0 }}>2 × {RARITY_LABEL[a.rarity]} → 1 <b>{RARITY_LABEL[to]}</b>{l.length > 2 ? ` · você tem ${l.length}` : ""}</p>
-              <button className="primary" disabled={me.fragments < cost}
+              <button className="primary" data-guide="combate.fuse-action" disabled={me.fragments < cost}
                 onClick={() => run(() => api("combat/fuse", { a: a.id, b: b.id }), `${name} agora é ${RARITY_LABEL[to]}`)}>
                 Fundir · {cost} Fragmentos
               </button>
@@ -173,14 +173,14 @@ function Repair({ ctx, cards, worn, run }) {
           return (
             <div className="work" key={c.id}>
               <Card size="s" cat={cat} card={c} />
-              <span className={`segs ${c.durability / c.durability_max <= 0.34 ? "low" : ""}`} title={`durabilidade ${c.durability}/${c.durability_max}`}>
+              <span data-guide="combate.repair-bar" className={`segs ${c.durability / c.durability_max <= 0.34 ? "low" : ""}`} title={`durabilidade ${c.durability}/${c.durability_max}`}>
                 {Array.from({ length: c.durability_max }, (_, i) => <i key={i} className={i < c.durability ? "on" : ""} />)}
               </span>
               <span className="small">{c.durability}/{c.durability_max}{c.in_deck ? " · no deck" : ""}</span>
-              <button disabled={me.fragments < cost} onClick={() => run(() => api("combat/repair", { card: c.id }), `${cardInfo(cat, c).name} reparado`)}>
+              <button data-guide="combate.repair-action" disabled={me.fragments < cost} onClick={() => run(() => api("combat/repair", { card: c.id }), `${cardInfo(cat, c).name} reparado`)}>
                 Reparar · {cost} Fragmentos
               </button>
-              <button className="ghost" onClick={() => setTarget(c)}>Queimar outra carta</button>
+              <button className="ghost" data-guide="combate.burn-action" onClick={() => setTarget(c)}>Queimar outra carta</button>
             </div>
           );
         })}
@@ -214,7 +214,7 @@ function Training({ ctx, pros, run }) {
             <div className="work train" key={c.id}>
               <Card size="s" cat={cat} card={c} />
               <span className="small muted">nv {c.level} · teto {cap} · hoje {c.trained_today ?? 0}/{daily} XP</span>
-              <div className="train-opts">
+              <div className="train-opts" data-guide="combate.train-options">
                 {[10, 50, 100].map((f) => {
                   const xp = f * perFrag;
                   const lv = levelFromXp(c.xp + xp, step, max);

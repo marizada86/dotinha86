@@ -129,12 +129,12 @@ export default function Decks({ ctx }) {
       )}
       {error && <div className="error" role="alert"><Glyph id="alert" size={16} /> {error}</div>}
 
-      <section className="panel deck-head" aria-label="Deck">
+      <section className="panel deck-head" aria-label="Deck" data-guide="decks.head">
         <label className="field">
           <span>Nome</span>
           <input value={deck.name} maxLength={60} onChange={(e) => setDeck({ ...deck, name: e.target.value })} />
         </label>
-        <label className="field">
+        <label className="field" data-guide="decks.tactic">
           <span>Tática</span>
           <select value={deck.tactic} onChange={(e) => setDeck({ ...deck, tactic: e.target.value })}>
             {Object.entries(cat.tactics).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
@@ -154,12 +154,12 @@ export default function Decks({ ctx }) {
           )}
         </div>
         <div className="deck-actions">
-          <span className="power" title="Soma do poder das 5 lanes nas 3 fases, com a build completa">
+          <span className="power" data-guide="decks.power" title="Soma do poder das 5 lanes nas 3 fases, com a build completa">
             Poder <b>{power != null ? power.toLocaleString("pt-BR") : "—"}</b>
           </span>
           {dirty && <span className="tag warn">alterações não salvas</span>}
-          <button type="button" onClick={autofill}>Preencher com a coleção</button>
-          <button type="button" className="primary" disabled={missing.length > 0 || !dirty} onClick={save}
+          <button type="button" data-guide="decks.autofill" onClick={autofill}>Preencher com a coleção</button>
+          <button type="button" className="primary" data-guide="decks.save" disabled={missing.length > 0 || !dirty} onClick={save}
             title={missing.length ? `Falta: ${missing.join(", ")}` : dirty ? "" : "Nada para salvar"}>Salvar</button>
         </div>
       </section>
@@ -167,12 +167,12 @@ export default function Decks({ ctx }) {
       {empty ? (
         <div className="panel">
           <EmptyState icon="swords" text="Este deck ainda está vazio. O jogo pode montar um time com as suas cartas, e você ajusta depois."
-            action={{ label: "Montar meu time em 1 clique", onClick: autofill }} />
+            action={{ label: "Montar meu time em 1 clique", onClick: autofill, guide: "decks.autofill" }} />
         </div>
       ) : (
         <>
           {missing.length > 0 && <p className="small muted" style={{ margin: 0 }}>Para salvar, falta: {missing.join(", ")}.</p>}
-          <div className="lanes">
+          <div className="lanes" data-guide="decks.lanes">
             {deck.slots.map((s) => (
               <Lane key={s.position} cat={cat} slot={s} byId={byId} build={preview?.build?.[s.position]}
                 lane={preview?.lanes?.[s.position]} setPicker={setPicker} setSlot={setSlot} moveItem={moveItem} />
@@ -240,7 +240,7 @@ function Timeline({ cat, slot, byId, build }) {
   const late = [...at("não chega"), ...at("quebrado")];
   const name = (x) => cat.item[byId[x.id]?.card_id]?.name ?? x.item;
   return (
-    <ol className="rail" aria-label="Linha do tempo de build">
+    <ol className="rail" aria-label="Linha do tempo de build" data-guide="decks.rail">
       {MILESTONES.map(([key, label, icon]) => (
         <li key={key}>
           <span className="mark"><Glyph id={icon} size={12} /> {label}</span>

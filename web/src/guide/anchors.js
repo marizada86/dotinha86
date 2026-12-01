@@ -1,0 +1,61 @@
+// Catálogo das marcas `data-guide` que o tutorial pode apontar (PLAN-DOTA86-010 §3.1, fase G0).
+// Convenção: pagina.elemento (id da rota). Conferido por scripts/check_guide.mjs: cada marca precisa existir
+// em algum .jsx e todo `target` de tasks.js precisa estar aqui.
+// Marcas dinâmicas: `nav.<id>` (um por item do menu) e `<guide>.<aba>` das Abas (ui.jsx, prop `guide`).
+export const ANCHORS = {
+  // menu
+  "nav.menu": "botão do menu no celular",
+  "nav.inicio": "menu: Início", "nav.pve": "menu: Jogar PvE", "nav.partidas": "menu: Partidas",
+  "nav.colecao": "menu: Coleção", "nav.decks": "menu: Decks",
+  "nav.loja": "menu: Loja", "nav.combate": "menu: Oficina", "nav.marizetes": "menu: DOTA86+ e Marizetes",
+  // Início
+  "inicio.next": "cartão Próximo desafio",
+  "inicio.challenge": "botão Desafiar do Próximo desafio",
+  "inicio.first-deck": "estado vazio: Montar meu primeiro time",
+  "inicio.tasks": "Tarefas do dia",
+  // Decks
+  "decks.head": "cabeçalho do deck (nome, tática, carta de time)",
+  "decks.tactic": "campo Tática",
+  "decks.power": "Poder do deck",
+  "decks.autofill": "Preencher com a coleção / Montar meu time em 1 clique",
+  "decks.save": "botão Salvar",
+  "decks.lanes": "as 5 lanes",
+  "decks.rail": "linha do tempo de build (uma por lane)",
+  // Jogar PvE
+  "pve.matchup": "painel de confronto Você × Bot",
+  "pve.challenge": "botão Desafiar do confronto",
+  "pve.rules": "recompensas do circuito",
+  "pve.trail": "trilha de etapas do circuito",
+  "pve.result": "fim de partida + replay",
+  "pve.chests": "baús do circuito revelados",
+  // Replay (placar de trunfo)
+  "replay.map": "barra de push como mapa",
+  "replay.skip": "botão Pular do replay",
+  "replay.phase": "bloco de uma fase (Early, Mid, Late)",
+  "replay.duels": "duelos por lane de uma fase",
+  // Coleção
+  "colecao.progress": "progresso do álbum (descobertas)",
+  "colecao.tabs": "abas por tipo de carta",
+  "colecao.tabs.hero": "aba Heróis", "colecao.tabs.pro": "aba Pros", "colecao.tabs.item": "aba Itens", "colecao.tabs.team": "aba Times",
+  "colecao.cards": "grade do álbum",
+  "colecao.detail": "detalhe da carta (gaveta)",
+  // Loja
+  "loja.chests": "painel de baús",
+  "loja.free-chest": "botão Abrir baú grátis",
+  "loja.opening": "abertura do baú (revelação)",
+  // Oficina
+  "combate.tabs": "abas da Oficina",
+  "combate.tabs.forja": "aba Forja", "combate.tabs.fusao": "aba Fusão", "combate.tabs.reparo": "aba Reparo", "combate.tabs.treino": "aba Treino",
+  "combate.forge-action": "botão Forjar (1º item forjável)",
+  "combate.fuse-action": "botão Fundir (1º par)",
+  "combate.repair-bar": "barra de durabilidade (1º item desgastado)",
+  "combate.repair-action": "botão Reparar (1º item desgastado)",
+  "combate.burn-action": "botão Queimar outra carta (abre o seletor; não queima sozinho)",
+  "combate.train-options": "opções Gastar 10 / 50 / 100 do 1º pro",
+  // Guia vivo
+  "biblia.guide-a": "guia vivo: alvo de leitura do exemplo",
+  "biblia.guide-b": "guia vivo: alvo de clique do exemplo",
+};
+
+// Marcas previstas que ainda não têm elemento no código (a checagem recusa se alguma também estiver no catálogo).
+export const PENDING_ANCHORS = [];

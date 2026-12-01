@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "test:cards": "node scripts/check_card_stats.mjs"
+    "test:cards": "node scripts/check_card_stats.mjs",
+    "test:guide": "node scripts/check_guide.mjs"
   },
   "dependencies": {
     "react": "^19.0.0",

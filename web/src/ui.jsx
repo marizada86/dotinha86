@@ -47,7 +47,7 @@ export function DayCounter({ label, value, cap, hint, onClick, doneText }) {
 }
 
 // ---------------------------------------------------------------- Abas (setas do teclado trocam de aba)
-export function Tabs({ tabs, value, onChange, label }) {
+export function Tabs({ tabs, value, onChange, label, guide }) {
   const refs = useRef({});
   const key = (e, i) => {
     const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
@@ -58,9 +58,9 @@ export function Tabs({ tabs, value, onChange, label }) {
     refs.current[next.id]?.focus();
   };
   return (
-    <div className="tabs" role="tablist" aria-label={label}>
+    <div className="tabs" role="tablist" aria-label={label} data-guide={guide}>
       {tabs.map((t, i) => (
-        <button key={t.id} ref={(el) => { refs.current[t.id] = el; }} type="button" role="tab"
+        <button key={t.id} ref={(el) => { refs.current[t.id] = el; }} type="button" role="tab" data-guide={guide && `${guide}.${t.id}`}
           aria-selected={value === t.id} tabIndex={value === t.id ? 0 : -1}
           className={value === t.id ? "on" : ""} onClick={() => onChange(t.id)} onKeyDown={(e) => key(e, i)}>
           {t.label}{t.count != null && <span className="count">{t.count}</span>}
@@ -141,7 +141,7 @@ export function EmptyState({ icon = "chest", text, action }) {
     <div className="empty">
       <Glyph id={icon} size={28} />
       <p>{text}</p>
-      {action && <button type="button" className="primary" onClick={action.onClick}>{action.label}</button>}
+      {action && <button type="button" className="primary" data-guide={action.guide} onClick={action.onClick}>{action.label}</button>}
     </div>
   );
 }

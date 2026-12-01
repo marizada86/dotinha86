@@ -33,7 +33,7 @@ function Matchup({ decks, deck, setDeck, powers, current, total, tactics, busy, 
   const mine = powers[deck];
   const share = mine ? (100 * mine) / (mine + current.power) : 50;
   return (
-    <div className="panel pve-match">
+    <div className="panel pve-match" data-guide="pve.matchup">
       <div className="pve-side you">
         <span className="pve-who"><Glyph id="shield-ok" size={14} /> Você</span>
         <select value={deck} onChange={(e) => setDeck(e.target.value)} aria-label="Deck">
@@ -50,7 +50,7 @@ function Matchup({ decks, deck, setDeck, powers, current, total, tactics, busy, 
           <span className="them" style={{ width: `${100 - share}%` }} />
         </div>
         <span className="small muted">O poder é um sinal; táticas e confrontos de herói decidem muita partida.</span>
-        <button className="primary" disabled={busy || !deck || current.status === "locked"} onClick={onPlay}>
+        <button className="primary" data-guide="pve.challenge" disabled={busy || !deck || current.status === "locked"} onClick={onPlay}>
           <Glyph id="swords" size={16} /> {busy ? "Jogando…" : "Desafiar"}
         </button>
       </div>
@@ -144,7 +144,7 @@ export default function Pve({ ctx }) {
           tactics={cat.tactics} busy={busy} onPlay={play} />
       )}
       {circuit && (
-        <ul className="pve-rules small">
+        <ul className="pve-rules small" data-guide="pve.rules">
           <li><Glyph id="shield-ok" size={14} /> 1ª vitória em cada etapa do {circuit.name}:{" "}
             <Coin kind="points" value={circuit.first_clear.points} compact /> <Coin kind="fragments" value={circuit.first_clear.fragments} compact /> (uma vez)</li>
           <li><Glyph id="throne" size={14} /> Fechar o circuito: {circuit.circuit_clear.chests} baú(s) e{" "}
@@ -155,7 +155,7 @@ export default function Pve({ ctx }) {
         </ul>
       )}
       {match && (
-        <div className="panel" ref={replayRef}>
+        <div className="panel" ref={replayRef} data-guide="pve.result">
           <Replay key={match.id} match={match} onDone={() => setReplayDone(true)} actions={(
             <>
               {current && current.status !== "locked" && (
@@ -171,7 +171,7 @@ export default function Pve({ ctx }) {
           {replayDone && match.chest_cards?.length > 0 && (
             <>
               <h3>Baús do circuito</h3>
-              <div className="reveal">
+              <div className="reveal" data-guide="pve.chests">
                 {match.chest_cards.map((c, i) => (
                   <div key={c.id} className={`flip ${i < shown ? "shown" : ""}`}><Card cat={cat} card={c} /></div>
                 ))}
@@ -189,7 +189,7 @@ export default function Pve({ ctx }) {
             <h3 style={{ margin: 0 }}>{c.name} {c.cleared && <span className="ok small">· concluído</span>}</h3>
             <span className="small muted">{c.stages.filter((s) => s.status === "cleared").length}/{c.stages.length}</span>
           </div>
-          <div className="ladder pve-trail">
+          <div className="ladder pve-trail" data-guide="pve.trail">
             {c.stages.map((s) => (
               <Stage key={s.stage} s={s} tactics={cat.tactics} myPower={myPower} selected={s.stage === stage} onSelect={setStage}
                 firstClear={c.first_clear} />

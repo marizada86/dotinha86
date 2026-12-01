@@ -1,7 +1,7 @@
 ---
 id: VISUAL-DOTA86-001
 title: Bíblia visual do Dota86
-status: APROVADO r3 (2026-11-30; r2: ressalva da arte oficial com chave, PLAN-DOTA86-009; r3: universal, fundo do pro e barra de XP, CARD-r2)
+status: APROVADO r4 (2026-11-30; r2: ressalva da arte oficial com chave, PLAN-DOTA86-009; r3: universal, fundo do pro e barra de XP, CARD-r2; r4: Holofote e Balão de guia, PLAN-DOTA86-010)
 date: 2026-11-30
 used_by: PLAN-DOTA86-008 (plano de UI/UX) e toda tela nova (M2, M3, M4)
 ---
@@ -228,6 +228,8 @@ procedural acima; a carta nunca quebra. Nunca copiar a moldura do cliente do Dot
 | **Barra de push (mapa)** | trilho da sua base (esquerda, verde) ao trono inimigo (direita, vermelho); marcas T1/T2/T3 de cada lado; faixa hachurada de high ground a partir de ±50; marcador com rastro |
 | **Barra de durabilidade** | segmentada (um segmento por ponto); fica `--sombra` com ícone de engrenagem quebrada em ≤ 1/3 |
 | **Etapas de compra** | Orçamento → Confirmar → Entregando → Ativo, com contagem regressiva no orçamento |
+| **Holofote** (r4) | modo tutorial: tela escurecida (`--pedra-950` a 72%), recorte com chanfro de 6 px em volta do alvo (+8 px de folga), contorno 2 px `--ouro` pulsando em 1,6 s (parado em movimento reduzido). Fora do recorte o clique é bloqueado; no passo de leitura o recorte também |
+| **Balão de guia** (r4) | cartão pedra-800 com chanfro, fio `--ouro` no topo e seta para o alvo; título da tarefa em Barlow Semi Condensed 600 e passo "2/5" em `--ouro`; texto ≤ 160 caracteres; figura opcional feita com componentes reais; Voltar e Sair (fantasma) e Próximo (primário) ou "Clique no destaque". Folha inferior abaixo de 640 px. Nunca confirma ação pelo jogador |
 
 ## 8. Movimento
 

@@ -37,6 +37,10 @@ Atena, vamos continuar o Dota86. Leia este contexto antes de qualquer ação.
 
 - **M2 (PvP assíncrono e ranking)**: `.atena/specs/SPEC-DOTA86-008/spec.md` (APROVADA r1). **M2.0 feito** ([PVP-r1](evidence/PVP-r1.md), [PVP-r2](evidence/PVP-r2.md)). Decisão (§10): buscar oponente pelo **índice de força** (±1,5, abrindo até ±3, depois bots); teste de confronto fica de fora; MM1 revisto (mediana |vitória − 50%| ≤ 20 p.p.; índice dá 18). **M2.1 feito** (motor: `find_opponents`, `rating_update`, `rank_name` em `strength.py`). Retrato congelado do deck pronto (`snapshot.py`) e desenho da API no §12 da spec. Próximo: **M2.2** (API), **só quando a API estiver livre** (a frente de UI/replay está mexendo em `api/game/` e na migração 0007).
 
+- **Guia e modo tutorial** (`PLAN-DOTA86-010`, APROVADO; execução em `SPEC-DOTA86-011`): G1 feita ([GUIDE-r1](evidence/GUIDE-r1.md)): holofote + balão + tarefa "Montar o primeiro time" (botão provisório no Início). G0 feita (54 marcas `data-guide`, inclusive Coleção, Loja e Oficina depois do `faf7c0c`). Próximo: ok do dono no visual → G2 (API `/api/guide`, migração 0008, página `#/guia`), **antes do M2.2** (Q8). Checagem: `npm run test:guide`; percurso: `python tools/guide_shots.py`.
+
+- **Plano único das frentes** (`.atena/vault/canon/COORD-DOTA86-001-ordem-das-frentes.md`, APROVADO r2 em 2026-12-01): conta começa sem cartas com pacote inicial de 5 baús, baús temáticos, guia com o caminho do colecionável (Forja, Fusão…) antes da Missão 1 (primeiro combate), UI fase 7, ordem das migrações 0008–0012. Siga a §4 dele.
+
 ## Próximo passo recomendado
 Se o site já entregou a carteira: integração local ponta a ponta e depois o playtest M1.4. Se não: preparar o M2 (spec de PvP assíncrono) ou revisar a tabela de posições comigo.
 

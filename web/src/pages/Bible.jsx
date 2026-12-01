@@ -3,6 +3,7 @@ import Card from "../Card.jsx";
 import { KIND_LABEL, RARITIES, RARITY_LABEL } from "../api.js";
 import { AttrGlyph, Glyph, PosGlyph } from "../Icons.jsx";
 import { CardPicker, Coin, DayCounter, EmptyState, Skeleton, Tabs } from "../ui.jsx";
+import { BalloonSample } from "../guide/Guide.jsx";
 
 const TOKENS = [
   ["pedra-950", "fundo"], ["pedra-900", "lateral, topo"], ["pedra-800", "painel"], ["pedra-700", "elevado, campo"],
@@ -114,6 +115,23 @@ function Foundation({ ctx }) {
         </div>
         <CardPicker open={picker} onClose={() => setPicker(false)} cat={cat} cards={pool} onPick={setPicked}
           title="Escolher herói (exemplo)" reason={(c) => `apto para Pos ${cat.hero[c.card_id]?.positions.join(", ")}`} />
+      </section>
+
+      <section className="panel grid">
+        <h3>Holofote e balão de guia (§7, PLAN-DOTA86-010)</h3>
+        <p className="small muted" style={{ margin: 0 }}>
+          O tutorial escurece a tela, recorta o alvo marcado com <code>data-guide</code> e explica num balão. Passos de
+          leitura avançam com Próximo; passos de ação esperam o clique no destaque. Esc ou Sair fecham.
+        </p>
+        <div className="row" style={{ alignItems: "flex-start", gap: 24 }}>
+          <BalloonSample title="Montar o primeiro time" count="5/7" figure="phases"
+            text="Poder soma as 5 lanes nas três fases. É o número que você compara com o do bot antes de desafiar." />
+          <div className="grid" style={{ gap: 10 }}>
+            <span className="tag" data-guide="biblia.guide-a">Alvo de leitura</span>
+            <button type="button" data-guide="biblia.guide-b" onClick={() => notify("Clique recebido (exemplo)")}>Alvo de ação</button>
+            <button type="button" className="primary" onClick={() => ctx.guide.start("demo")}>Testar o holofote</button>
+          </div>
+        </div>
       </section>
 
       <section className="panel grid cols-2">

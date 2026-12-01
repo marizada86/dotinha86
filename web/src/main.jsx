@@ -15,6 +15,7 @@ import Bible from "./pages/Bible.jsx";
 import { Glyph, IconSprite } from "./Icons.jsx";
 import { Coin, ConfirmProvider, DayCounter, ToastZone, useConfirm, useToasts } from "./ui.jsx";
 import { OFFICIAL_NOTICE, loadArtManifest } from "./art.js";
+import { GuideProvider, useGuide } from "./guide/Guide.jsx";
 
 // Navegação agrupada (PLAN-DOTA86-008 G3): [grupo, [[id, rótulo, página, glifo da moeda?]]].
 const NAV = [
@@ -108,11 +109,12 @@ function Login({ onDone }) {
 }
 
 function App() {
-  return <ConfirmProvider><Shell /></ConfirmProvider>;
+  return <ConfirmProvider><GuideProvider><Shell /></GuideProvider></ConfirmProvider>;
 }
 
 function Shell() {
   const confirm = useConfirm();
+  const guide = useGuide();
   const guardRef = useRef(null);
   const page = useHash(guardRef, confirm).split("?")[0];
   const toasts = useToasts();
@@ -144,7 +146,7 @@ function Shell() {
   if (state === "error" || !me || !cat) return <p className="bad" style={{ padding: 20 }}>A API não respondeu. Ela está rodando?</p>;
 
   const Page = ([...PAGES, ...HIDDEN_PAGES].find(([id]) => id === page) ?? PAGES[0])[2];
-  const ctx = { me, cat, refresh, notify, confirm, go: (id) => (window.location.hash = `/${id}`),
+  const ctx = { me, cat, refresh, notify, confirm, guide, go: (id) => (window.location.hash = `/${id}`),
     setLeaveGuard: (fn) => { guardRef.current = fn; } };
   const t = me.today;
   return (
@@ -156,7 +158,7 @@ function Shell() {
           <div key={group} className="nav-group">
             <span className="nav-title">{group}</span>
             {items.map(([id, label, , icon]) => (
-              <a key={id} className={`nav ${page === id ? "on" : ""}`} href={`#/${id}`} aria-current={page === id ? "page" : undefined}>
+              <a key={id} data-guide={`nav.${id}`} className={`nav ${page === id ? "on" : ""}`} href={`#/${id}`} aria-current={page === id ? "page" : undefined}>
                 <span>{label}</span>{icon && <Glyph id={icon} size={16} className="nav-ico" />}
               </a>
             ))}
@@ -168,7 +170,7 @@ function Shell() {
       </nav>
       <button type="button" className="nav-backdrop" aria-label="Fechar menu" tabIndex={-1} onClick={() => setNavOpen(false)} />
       <header className="top">
-        <button type="button" className="ghost icon menu-btn" aria-label="Abrir menu" aria-controls="menu"
+        <button type="button" data-guide="nav.menu" className="ghost icon menu-btn" aria-label="Abrir menu" aria-controls="menu"
           aria-expanded={navOpen} onClick={() => setNavOpen(true)}><Glyph id="menu" size={20} /></button>
         <span className="brand top-brand">DOTA<span>86</span></span>
         <Coin kind="points" value={me.points} />

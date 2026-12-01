@@ -1,0 +1,56 @@
+/* Holofote e Balão de guia (VISUAL-DOTA86-001 §7, PLAN-DOTA86-010 §3.2). Só tokens da bíblia. */
+.guide-layer { position: fixed; inset: 0; z-index: 60; pointer-events: none; }
+.guide-spot { position: fixed; inset: 0; pointer-events: none; }
+.guide-dim { fill: color-mix(in srgb, var(--pedra-950) 72%, transparent); }
+.guide-ring { fill: none; stroke: var(--ouro); stroke-width: 2; animation: guide-pulse 1.6s var(--curva) infinite; }
+@keyframes guide-pulse { 0%, 100% { stroke-opacity: 1; } 50% { stroke-opacity: .45; } }
+.guide-block { position: fixed; pointer-events: auto; background: transparent; }
+
+/* o alvo rola para longe do topo fixo quando o tutorial pede (scrollIntoView) */
+[data-guide] { scroll-margin: 96px 16px 24px; }
+
+.guide-balloon {
+  position: fixed; z-index: 61; width: min(360px, calc(100vw - 24px)); pointer-events: auto;
+  filter: drop-shadow(0 12px 32px var(--pedra-950));
+  animation: guide-in var(--medio) var(--curva);
+}
+@keyframes guide-in { from { opacity: 0; transform: translateY(4px); } }
+.guide-card {
+  position: relative; background: var(--pedra-800); clip-path: var(--cut); padding: 14px 16px 12px;
+  box-shadow: inset 0 0 0 1px var(--pedra-600), inset 0 2px 0 0 var(--ouro);
+}
+.guide-balloon.sheet { left: 8px; right: 8px; bottom: 8px; top: auto; width: auto; }
+.guide-balloon.static { position: relative; z-index: auto; margin-top: 10px; animation: none; }
+
+.guide-arrow {
+  position: absolute; width: 14px; height: 14px; background: var(--pedra-800); transform: rotate(45deg);
+  box-shadow: inset 0 0 0 1px var(--pedra-600);
+}
+.guide-balloon.bottom .guide-arrow { top: -7px; box-shadow: inset 1px 1px 0 0 var(--ouro); }
+.guide-balloon.top .guide-arrow { bottom: -7px; box-shadow: inset -1px -1px 0 0 var(--pedra-600); }
+.guide-balloon.right .guide-arrow { left: -7px; box-shadow: inset 1px -1px 0 0 var(--pedra-600); }
+.guide-balloon.left .guide-arrow { right: -7px; box-shadow: inset -1px 1px 0 0 var(--pedra-600); }
+
+.guide-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.guide-head h2 { margin: 0; font: 600 16px/1.25 var(--fonte-numero); letter-spacing: .02em; }
+.guide-count { font: 700 13px/1 var(--fonte-numero); color: var(--ouro); font-variant-numeric: tabular-nums; }
+.guide-text { margin: 8px 0 0; }
+.guide-via { margin: 8px 0 0; color: var(--ouro); display: flex; align-items: center; gap: 6px; }
+.guide-actions { display: flex; align-items: center; gap: 6px; margin-top: 12px; }
+.guide-actions .spacer { flex: 1; }
+.guide-hint { color: var(--ouro); display: inline-flex; align-items: center; gap: 4px; }
+
+.guide-figure { margin: 10px 0 0; padding: 8px; background: var(--pedra-900); border-radius: var(--raio); }
+.guide-phases { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px; }
+.guide-phase { display: inline-flex; align-items: center; gap: 4px; }
+.guide-op { color: var(--texto-2); font: 700 14px/1 var(--fonte-numero); }
+.guide-chip {
+  display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: var(--raio);
+  background: var(--pedra-700); font: 600 13px/1.2 var(--fonte-numero);
+}
+.guide-chip.gold { color: var(--ouro); box-shadow: inset 0 0 0 1px var(--ouro); }
+
+@media (prefers-reduced-motion: reduce) {
+  .guide-ring { animation: none; }
+  .guide-balloon { animation: none; }
+}

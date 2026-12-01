@@ -114,14 +114,14 @@ export default function Collection({ ctx }) {
     <div className={`grid ${mode === "dismantle" ? "with-bar" : ""}`}>
       <div className="row" style={{ justifyContent: "space-between" }}>
         <h1 style={{ margin: 0 }}>Coleção</h1>
-        <div className="album-prog" title="Cartas descobertas no álbum">
+        <div className="album-prog" title="Cartas descobertas no álbum" data-guide="colecao.progress">
           <span><b>{prog.all.found}</b>/{prog.all.total} descobertas</span>
           <div className="bar"><i style={{ width: `${pct}%` }} /></div>
         </div>
       </div>
       {error && <div className="error" role="alert"><Glyph id="alert" size={16} /> {error}</div>}
 
-      <Tabs label="Tipo de carta" value={tab} onChange={(v) => { setTab(v); setFilter({ attr: null, pos: null }); }}
+      <Tabs label="Tipo de carta" guide="colecao.tabs" value={tab} onChange={(v) => { setTab(v); setFilter({ attr: null, pos: null }); }}
         tabs={["all", ...KINDS].map((k) => ({ id: k, label: TAB_LABEL[k], count: `${prog[k].found}/${prog[k].total}` }))} />
 
       <section className="panel filters" aria-label="Filtros">
@@ -147,7 +147,7 @@ export default function Collection({ ctx }) {
         </p>
       )}
 
-      <div className="cards">
+      <div className="cards" data-guide="colecao.cards">
         {mode === "album" && tiles.map(({ e, s }) => (s
           ? <Card key={s.key} cat={cat} card={s.rep} count={s.copies.length} isNew={isNew(s)} onClick={() => openDetail(e)} />
           : <Card key={`${e.kind}:${e.card_id}`} cat={cat} card={{ kind: e.kind, card_id: e.card_id, rarity: "common" }}
@@ -190,7 +190,7 @@ function Detail({ cat, entry, cards, onClose, go }) {
     item: ["Reparar ou fundir na Oficina", "combate?reparo"], team: ["Usar num deck", "decks"],
   }[entry.kind];
   return (
-    <dialog ref={ref} className="drawer detail" aria-label="Detalhe da carta" onCancel={(e) => { e.preventDefault(); onClose(); }}>
+    <dialog ref={ref} className="drawer detail" data-guide="colecao.detail" aria-label="Detalhe da carta" onCancel={(e) => { e.preventDefault(); onClose(); }}>
       {entry && (
         <>
           <header className="drawer-head">

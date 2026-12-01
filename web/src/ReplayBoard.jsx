@@ -14,7 +14,7 @@ function PushMap({ bar, limits, done, reason }) {
   const pct = (v) => `${50 + (v / limits.push) * 50}%`;
   const hg = limits.high_ground;
   return (
-    <div className="rb-map" role="img"
+    <div className="rb-map" role="img" data-guide="replay.map"
       aria-label={`Barra de push: ${bar >= 0 ? "+" : "−"}${fmt(Math.abs(bar))} ${bar >= 0 ? "rumo ao trono do adversário" : "rumo ao seu trono"}`}>
       <div className="rb-map-ends small">
         <span className="you"><Glyph id="throne" size={14} /> sua base</span>
@@ -129,7 +129,7 @@ export default function ReplayBoard({ replay, onDone }) {
                 <button key={v} className={`small ${speed === v ? "on" : ""}`} aria-pressed={speed === v} onClick={() => setSpeed(v)}>{v}×</button>
               ))}
             </div>
-            <button className="small" onClick={() => setStep(flat.length)}>Pular</button>
+            <button className="small" data-guide="replay.skip" onClick={() => setStep(flat.length)}>Pular</button>
           </>
         )}
         {done && <button className="small" onClick={() => setStep(0)}>Ver de novo</button>}
@@ -143,9 +143,9 @@ export default function ReplayBoard({ replay, onDone }) {
         if (!duels.length) return null;
         const [label, towers] = PHASE[ph.phase];
         return (
-          <section key={ph.phase} className="rb-phase">
+          <section key={ph.phase} className="rb-phase" data-guide="replay.phase">
             <h3 className="rb-phase-title"><Glyph id={`tower-${towers}`} size={16} /> {label}</h3>
-            <ol className="rb-duels">{duels.map((d) => <DuelRow key={d.id} d={d} />)}</ol>
+            <ol className="rb-duels" data-guide="replay.duels">{duels.map((d) => <DuelRow key={d.id} d={d} />)}</ol>
             {duels.length === ph.duels.length && afterPhase[ph.phase] && <Shops shops={replay.shops} name={afterPhase[ph.phase]} />}
           </section>
         );

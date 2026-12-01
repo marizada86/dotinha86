@@ -25,7 +25,7 @@ function NextChallenge({ circuits, power, go }) {
   }
   const circuit = circuits.circuits.find((c) => c.stages.includes(next));
   return (
-    <div className="panel home-next">
+    <div className="panel home-next" data-guide="inicio.next">
       <div className="home-next-info">
         <span className="small muted">Próximo desafio · etapa {next.stage}/{circuits.total}</span>
         <h2>{next.circuit_name} {next.index}/{next.of}{next.final ? " · final" : ""}</h2>
@@ -43,7 +43,7 @@ function NextChallenge({ circuits, power, go }) {
         <Glyph id="swords" size={22} />
         <span><span className="small muted">Bot</span><b className="bad">{Math.round(next.power).toLocaleString("pt-BR")}</b></span>
       </div>
-      <button className="primary home-next-go" onClick={() => go("pve")}><Glyph id="swords" size={16} /> Desafiar</button>
+      <button className="primary home-next-go" data-guide="inicio.challenge" onClick={() => go("pve")}><Glyph id="swords" size={16} /> Desafiar</button>
     </div>
   );
 }
@@ -87,12 +87,18 @@ export default function Dashboard({ ctx }) {
   const plusHint = (key) => (me.vip ? undefined : `Com DOTA86+: ${me.vip_offer.limits[key]} por dia`);
   return (
     <div className="grid">
-      <h1>Olá, {me.username}</h1>
+      <div className="row" style={{ justifyContent: "space-between" }}>
+        <h1 style={{ margin: 0 }}>Olá, {me.username}</h1>
+        {/* provisório (SPEC-DOTA86-011 G1): dá lugar ao cartão "Próximo passo do guia" na G2 */}
+        <button type="button" className="ghost small" onClick={() => ctx.guide.start("first-deck")}>
+          Guia: montar o primeiro time
+        </button>
+      </div>
       {error && <div className="error">{error}</div>}
 
       {decks && decks.length === 0 ? (
         <EmptyState icon="swords" text="Você ainda não tem deck. Monte o primeiro time com as cartas dos baús iniciais."
-          action={{ label: "Montar meu primeiro time", onClick: () => go("decks") }} />
+          action={{ label: "Montar meu primeiro time", onClick: () => go("decks"), guide: "inicio.first-deck" }} />
       ) : (
         <NextChallenge circuits={circuits} power={best || null} go={go} />
       )}
@@ -100,7 +106,7 @@ export default function Dashboard({ ctx }) {
       <div className="grid cols-2">
         <div className="panel">
           <h3>Tarefas do dia</h3>
-          <div className="home-tasks">
+          <div className="home-tasks" data-guide="inicio.tasks">
             <DayCounter label="Baú grátis" value={t.free_chests_claimed} cap={t.free_chests_cap} doneText="aberto"
               hint={plusHint("free_chests")} onClick={() => go("loja")} />
             <DayCounter label="Forja" value={t.forges} cap={t.forges_cap} doneText="feita"
