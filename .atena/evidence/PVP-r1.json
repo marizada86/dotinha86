@@ -1,0 +1,107 @@
+{
+  "date": "2026-11-30",
+  "seed": 86,
+  "decks": 600,
+  "pairs": 1500,
+  "criteria": {
+    "MM1": {
+      "metric": "pares casados com vitória do desafiante em 35–65% (índice / poder efetivo)",
+      "value": [
+        0.46,
+        0.183
+      ],
+      "target": ">= 0.90 (índice)",
+      "pass": false
+    },
+    "MM2": {
+      "metric": "replays idênticos pela seed",
+      "value": 1.0,
+      "target": "1.0",
+      "pass": true
+    },
+    "MM3": {
+      "metric": "erro de calibração da vitória esperada (índice / poder efetivo)",
+      "value": [
+        0.019,
+        0.023
+      ],
+      "target": "índice <= 0.05 e < poder",
+      "pass": true
+    },
+    "MM4": {
+      "metric": "deck novo casado com deck a 100% (índice)",
+      "value": 0,
+      "target": "0",
+      "pass": true
+    },
+    "MM5": {
+      "metric": "economia (E2–E5)",
+      "value": "por construção",
+      "target": "limite diário compartilhado",
+      "pass": true
+    },
+    "MM6": {
+      "metric": "segundos por índice",
+      "value": 0.207,
+      "target": "<= 1.0",
+      "pass": true
+    }
+  },
+  "scale": {
+    "index": 0.52,
+    "power": 0.0995
+  },
+  "matched": {
+    "index": {
+      "inside_band": 0.46,
+      "median_abs_from_50": 0.17,
+      "worst": [
+        0.0,
+        1.0
+      ],
+      "novo_vs_full": 0
+    },
+    "power": {
+      "inside_band": 0.183,
+      "median_abs_from_50": 0.35,
+      "worst": [
+        0.0,
+        1.0
+      ],
+      "novo_vs_full": 0
+    }
+  },
+  "tactic_bias": {
+    "balanced": -0.01,
+    "early_push": 0.021,
+    "farm_late": -0.022,
+    "gank_mid": 0.011
+  },
+  "repeatability_abs": 0.14,
+  "index_by_kind": {
+    "colecao": [
+      2.8,
+      6.2,
+      7.7,
+      108
+    ],
+    "novo": [
+      0.4,
+      4.7,
+      5.7,
+      89
+    ],
+    "time": [
+      7.0,
+      10.0,
+      18.6,
+      403
+    ]
+  },
+  "corr_index_power": 0.946,
+  "seconds": {
+    "population": 0.8,
+    "indexes": 124.3,
+    "total": 244.1
+  }
+}

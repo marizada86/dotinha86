@@ -129,20 +129,23 @@ function App() {
       <header className="top">
         <span className="pill">Pontos <b>{me.points}</b></span>
         <span className="pill">Fragmentos <b>{me.fragments}</b></span>
-        <MarizeteBalance version={me} />
+        <button onClick={() => ctx.go("loja")} disabled={t.free_chests_claimed >= t.free_chests_cap}>
+          Baú grátis {t.free_chests_claimed}/{t.free_chests_cap}
+        </button>
         <span className="pill small" title={`Partidas de hoje com recompensa cheia. Depois do limite, a recompensa cai para ${Math.round(me.prices.after_cap_mult * 100)}%.`}>
           {t.full_reward_matches >= t.full_reward_cap
             ? "recompensa cheia: esgotada hoje"
             : `recompensa cheia ${t.full_reward_matches}/${t.full_reward_cap}`}
-          {me.vip ? "" : ` · VIP: ${me.vip_offer.limits.full_reward_matches}`}
         </span>
-        {me.vip ? <span className="pill small"><b>VIP</b></span>
-          : <button className="small" onClick={() => ctx.go("marizetes")}>Seja VIP: +50%</button>}
-        <span className="spacer" />
-        <button onClick={() => ctx.go("loja")} disabled={t.free_chests_claimed >= t.free_chests_cap}>
-          Baú grátis {t.free_chests_claimed}/{t.free_chests_cap}
-        </button>
         <button className="primary" onClick={() => ctx.go("pve")}>Jogar</button>
+        <span className="spacer" />
+        {/* VIP e Marizetes ficam à direita (pedido do dono, 2026-11-30) */}
+        <MarizeteBalance version={me} />
+        {me.vip ? <span className="pill small"><b>VIP</b></span>
+          : <button className="small" onClick={() => ctx.go("marizetes")}
+                    title={`VIP: +50% de recompensa, ${me.vip_offer.limits.full_reward_matches} partidas cheias por dia e limites maiores`}>
+              Seja VIP: +50%
+            </button>}
       </header>
       <main className="main"><Page ctx={ctx} /></main>
       <div className="toast-zone" role="status" aria-live="polite">{toast && <div className="toast">{toast}</div>}</div>

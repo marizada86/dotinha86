@@ -86,3 +86,29 @@ O poder efetivo continua na tela como sinal de progresso, mas não decide o matc
 - **Q4**: Completar a lista com **bots do circuito** quando faltar gente, sem ranking (recomendado)?
 - **Q5**: Elo simples com patentes por faixa e sem reset até o M4 (recomendado)?
 - **Q6**: Começar pelo **M2.0 (só medir, evidência PVP-r1)** antes de qualquer modelo ou tela (recomendado)?
+
+## 8. Execução do M2.0 (2026-11-30)
+
+`engine/dota86/strength.py` (índice: soma das vitórias contra os 20 bots, 20 seeds por etapa; `expected_win`
+logística) e `tools/pvp_sim.py` (600 decks do novo ao 100%, 1.500 pares aleatórios, 100 partidas por par casado).
+Evidência: [PVP-r1](../../evidence/PVP-r1.md).
+
+| Critério | Resultado |
+|---|---|
+| MM1 | **FALHA**: casando pelo índice, 46% dos pares ficam em 35–65% (poder efetivo: 18%); alvo 90% |
+| MM2 | PASS (replays idênticos) |
+| MM3 | PASS: erro de calibração 1,9 p.p. (índice) × 2,3 p.p. (poder efetivo) |
+| MM4 | PASS (novo nunca casa com deck a 100%) |
+| MM5 | PASS por construção |
+| MM6 | PASS: 0,33 s por índice |
+
+Achados:
+1. **O índice é melhor que o poder efetivo** para casar (46% × 18% de pares equilibrados), e prevê bem a vitória
+   média (MM3), mas o confronto entre dois decks específicos de índice parecido ainda costuma ter favorito claro.
+2. Causa provável: a variação de ±10% por duelo quase não muda o vencedor entre decks diferentes; o resultado de um
+   par é quase determinístico. É o mesmo achado do PvE (§7 da SPEC-005): o confronto de times, heróis e táticas pesa
+   mais que a força total.
+3. Viés por tática pequeno (−2,2 a +2,1 p.p.): o painel de bots não favorece uma tática.
+4. Índice repetível: o mesmo deck com outras seeds muda 0,14 etapa em média.
+
+MM1 fica para decisão do dono (próximo passo).

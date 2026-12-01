@@ -24,18 +24,18 @@ Atena, vamos continuar o Dota86. Leia este contexto antes de qualquer ação.
 - **Economia**: baú com **7 cartas**; Forja grátis 1/dia (VIP 2); VIP com recompensa ×1,5 e limites maiores; 3 dias de VIP de cortesia ao fechar o Amador.
 - **Site local** (Docker Compose: PostgreSQL 17 + Django `api/` + React/Vite `web/`): coleção, lojas, Forja, decks com "Preencher com a coleção" (pelo motor), circuito PvE com replay, página "VIP e Marizetes". Login com a conta Marizverso (OIDC) e compra do VIP com Marizetes implementados do lado do Dota86, **desligados por padrão** (`.env.central`, ver `.env.central.example`); login de desenvolvimento só com DEBUG.
 - **Critérios**: A1–A8, F1–F6, E1 (combate); E2–E5 (economia; E3 = VIP 1,50–1,56×; E5 revisto); P1–P4 (circuito). Todos passam.
-- **Testes**: 64 do motor (`python -B -m unittest discover -s tests`) e 64 da API (`docker compose run --rm api python manage.py test game`).
+- **Testes**: 68 do motor (`python -B -m unittest discover -s tests`) e 66 da API (`docker compose run --rm api python manage.py test game`).
 
 ## Pendências
 - **Acesso (decisão de 2026-11-30)**: qualquer conta Marizverso pode testar, inclusive num `dota86-dev.marizverso.com`; sem aprovação de playtester, cargo ou Discord (o playtest do site, DEC-001, é fechado por aprovação: o cliente `dota86` não deve herdar isso). Já está na passagem para o site.
 - **Conta e carteira no central** (conferido em 2026-11-30: o central ainda não tem nada do Dota86): a passagem `.atena/specs/SPEC-DOTA86-006/handoff-para-conversa-do-site.md` precisa ser levada pelo dono à conversa do site (cliente OIDC `dota86`, escopo `dota86:purchase`, carteira `/api/internal/dota86-wallet/v1`, produto `dota86_vip`). Depois: integração local ponta a ponta.
 - **Posições dos 30 pros novos**: tratadas como aprovadas na proposta; tabela para conferência em `.atena/vault/drafts/CATALOGO-posicoes-para-confirmar.md` (mais incertos: suportes 4×5 dos times atuais, DM × AMMAR_THE_F na Yandex, skiter × Palos na Aurora). Correção: trocar em `tools/catalog_beta.py` e rodar `--apply` + recalibrar.
-- **Aparência do front nunca foi vista num navegador** (só build e fluxos pela API).
+- **Rodada do dono no navegador (2026-11-30)**: [PLAYTEST-M14-2026-11-30](evidence/PLAYTEST-M14-2026-11-30.md); corrigidos login 403 (CSRF), deck incompleto com mensagem enganosa, ordem da coleção (raridade e poder) e saldo de Marizetes com o símbolo oficial no topo. Falta conferir no celular.
 - **Playtest M1.4** (`SPEC-DOTA86-007`): meta de o jogador novo montar o deck e vencer o 1º circuito em < 15 min; precisa de pessoas e, pela decisão do dono, da conta Marizverso funcionando.
 - Pontos de observação: Push cedo aparece muito nos bots; "Farmar para o late" foi a tática mais fraca no pool antigo.
 - Roadmap depois do M1: M2 (PvP assíncrono e ranking; medir antes de confiar no poder efetivo para o matchmaking), M3 (mercado), M4 (temporadas, passe, cosméticos), beta (VPS e domínio, só com aprovação).
 
-- **M2 (PvP assíncrono e ranking)**: rascunho em `.atena/specs/SPEC-DOTA86-008/spec.md` (APROVADA r1: Q1–Q6 conforme as recomendações; próximo: M2.0, só medir). Ideia central: casar por **índice de força medido** contra os 20 bots do PvE (200 partidas = 0,13 s), não pelo poder efetivo.
+- **M2 (PvP assíncrono e ranking)**: rascunho em `.atena/specs/SPEC-DOTA86-008/spec.md` (APROVADA r1). **M2.0 feito** ([PVP-r1](evidence/PVP-r1.md)): índice melhor que o poder efetivo (MM3 passa), mas **MM1 falha** (46% dos pares casados equilibrados, alvo 90%): decidir com o dono antes do M2.1. Ideia central: casar por **índice de força medido** contra os 20 bots do PvE (200 partidas = 0,13 s), não pelo poder efetivo.
 
 ## Próximo passo recomendado
 Se o site já entregou a carteira: integração local ponta a ponta e depois o playtest M1.4. Se não: preparar o M2 (spec de PvP assíncrono) ou revisar a tabela de posições comigo.
