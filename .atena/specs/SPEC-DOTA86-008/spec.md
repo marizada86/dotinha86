@@ -140,3 +140,10 @@ poder do deck**, um valor aproximado conforme as recomendações. Substitui o §
 |vitória do desafiante − 50%| ≤ 20 p.p.** (PVP-r2: 18 p.p.; poder efetivo: 39 p.p.). MM4 continua (novo nunca casa com
 deck a 100%: PASS). Aceita-se que confrontos de força parecida possam ter favorito por tática e heróis: é parte do
 "super trunfo", e o jogador vê time, tática e heróis do oponente antes de desafiar.
+
+## 11. Execução do M2.1 (2026-11-30)
+
+`engine/dota86/strength.py`: `find_opponents` (faixa ±1,5 abrindo de 0,5 em 0,5 até ±3, sorteio de 3 entre os 6 mais
+próximos, bots completam a lista), `rating_update` (Elo, K = 32, vitória esperada pelo índice com escala 0,52) e
+`rank_name` (patentes provisórias de 100 em 100 a partir de 900). Testes: 5 novos em `tests/test_strength.py` (faixa e
+tamanho da lista, ampliação e bots, novo nunca encontra deck a 100%, soma zero e zebra, patentes). Próximo: M2.2 (API).
