@@ -73,6 +73,12 @@ OIDC_CALLBACK = os.environ.get("DOTA86_OIDC_CALLBACK", PUBLIC_APP_URL.rstrip("/"
 OIDC_WALLET_RESOURCE = os.environ.get("DOTA86_OIDC_WALLET_RESOURCE", "")
 FEDERATION_TOKEN_KEY = os.environ.get("DOTA86_FEDERATION_TOKEN_KEY", "")     # chave Fernet
 WALLET_ENABLED = os.environ.get("DOTA86_WALLET_ENABLED") == "1"
+# Arte das cartas (PLAN-DOTA86-009 C3): "official" mostra imagens de herói/item (© Valve) baixadas por
+# tools/art_fetch.py. Padrão "procedural": ligar só em desenvolvimento e no playtest fechado, nunca no beta aberto
+# antes da revisão de IP.
+DOTA86_ART = os.environ.get("DOTA86_ART", "procedural")
+if DOTA86_ART not in ("procedural", "official"):
+    raise RuntimeError("DOTA86_ART precisa ser procedural ou official")
 WALLET_PROJECTOR_SECRET = os.environ.get("DOTA86_WALLET_PROJECTOR_SECRET", "")
 if WALLET_ENABLED and not FEDERATION_ENABLED:
     raise RuntimeError("A carteira exige a conta Marizverso (DOTA86_FEDERATION_ENABLED=1)")

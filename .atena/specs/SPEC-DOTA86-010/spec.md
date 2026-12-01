@@ -1,7 +1,7 @@
 ---
 id: SPEC-DOTA86-010
 title: Cartas personalizadas — números de jogo, moldura e arte por personagem (PLAN-DOTA86-009)
-status: EM EXECUÇÃO (C1 e C2 feitas; próxima: C3)
+status: EM EXECUÇÃO (C1, C2 e C3 feitas; C4 entra com a fase 4 da SPEC-009)
 date: 2026-11-30
 ---
 
@@ -16,7 +16,7 @@ Executa o PLAN-DOTA86-009 (aprovado) seguindo a VISUAL-DOTA86-001 r2. Cada fase 
 |---|---|---|
 | C1. Números na carta | **feita** (2026-11-30) | [CARD-r1](../../evidence/CARD-r1.md) |
 | C2. Moldura da bíblia (S, M, L) com slot de arte procedural | **feita** (2026-11-30) | [CARD-r2](../../evidence/CARD-r2.md) |
-| C3. Arte oficial com chave (herói e item) | a fazer | CARD-r3 |
+| C3. Arte oficial com chave (herói e item) | **feita** (2026-11-30) | [CARD-r3](../../evidence/CARD-r3.md) |
 | C4. Detalhe L ("combina com", texto de regra) | a fazer (junto da fase 4 da SPEC-009) | UI-r4 |
 
 ## C1: números na carta

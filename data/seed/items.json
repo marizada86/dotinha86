@@ -16,7 +16,8 @@
    "value": 6
   },
   "tier": "complete",
-  "required_rarity": "epic"
+  "required_rarity": "epic",
+  "art_key": "heart"
  },
  {
   "id": "black_king_bar",
@@ -35,7 +36,8 @@
    "value": 0.08
   },
   "tier": "complete",
-  "required_rarity": "rare"
+  "required_rarity": "rare",
+  "art_key": "black_king_bar"
  },
  {
   "id": "assault_cuirass",
@@ -49,7 +51,8 @@
   },
   "push": 2,
   "tier": "complete",
-  "required_rarity": "epic"
+  "required_rarity": "epic",
+  "art_key": "assault"
  },
  {
   "id": "satanic",
@@ -63,7 +66,8 @@
   },
   "push": 0,
   "tier": "complete",
-  "required_rarity": "epic"
+  "required_rarity": "epic",
+  "art_key": "satanic"
  },
  {
   "id": "abyssal_blade",
@@ -77,7 +81,8 @@
   },
   "push": 0,
   "tier": "complete",
-  "required_rarity": "legendary"
+  "required_rarity": "legendary",
+  "art_key": "abyssal_blade"
  },
  {
   "id": "radiance",
@@ -91,7 +96,8 @@
   },
   "push": 1,
   "tier": "complete",
-  "required_rarity": "epic"
+  "required_rarity": "epic",
+  "art_key": "radiance"
  },
  {
   "id": "heaven_s_halberd",
@@ -105,7 +111,8 @@
   },
   "push": 0,
   "tier": "complete",
-  "required_rarity": "rare"
+  "required_rarity": "rare",
+  "art_key": "heavens_halberd"
  },
  {
   "id": "crimson_guard",
@@ -119,7 +126,8 @@
   },
   "push": 0,
   "tier": "complete",
-  "required_rarity": "rare"
+  "required_rarity": "rare",
+  "art_key": "crimson_guard"
  },
  {
   "id": "blade_mail",
@@ -133,7 +141,8 @@
   },
   "push": 0,
   "tier": "complete",
-  "required_rarity": "common"
+  "required_rarity": "common",
+  "art_key": "blade_mail"
  },
  {
   "id": "armlet_of_mordiggian",
@@ -152,7 +161,8 @@
    "value": 3
   },
   "tier": "complete",
-  "required_rarity": "common"
+  "required_rarity": "common",
+  "art_key": "armlet"
  },
  {
   "id": "vanguard",
@@ -166,7 +176,8 @@
   },
   "push": 0,
   "tier": "complete",
-  "required_rarity": "common"
+  "required_rarity": "common",
+  "art_key": "vanguard"
  },
  {
   "id": "sange",
@@ -180,7 +191,8 @@
   },
   "push": 0,
   "tier": "complete",
-  "required_rarity": "common"
+  "required_rarity": "common",
+  "art_key": "sange"
  },
  {
   "id": "butterfly",
@@ -194,7 +206,8 @@
   },
   "push": 0,
   "tier": "complete",
-  "required_rarity": "epic"
+  "required_rarity": "epic",
+  "art_key": "butterfly"
  },
  {
   "id": "daedalus",
@@ -213,7 +226,8 @@
    "value": 0.06
   },
   "tier": "complete",
-  "required_rarity": "epic"
+  "required_rarity": "epic",
+  "art_key": "greater_crit"
  },
  {
   "id": "eye_of_skadi",
@@ -227,7 +241,8 @@
   },
   "push": 0,
   "tier": "complete",
-  "required_rarity": "epic"
+  "required_rarity": "epic",
+  "art_key": "skadi"
  },
  {
   "id": "manta_style",
@@ -241,7 +256,8 @@
   },
   "push": 0,
   "tier": "complete",
-  "required_rarity": "epic"
+  "required_rarity": "epic",
+  "art_key": "manta"
  },
  {
   "id": "desolator",
@@ -255,7 +271,8 @@
   },
   "push": 2,
   "tier": "complete",
-  "required_rarity": "rare"
+  "required_rarity": "rare",
+  "art_key": "desolator"
  },
  {
   "id": "monkey_king_bar",
@@ -269,7 +286,8 @@
   },
   "push": 0,
   "tier": "complete",
-  "required_rarity": "epic"
+  "required_rarity": "epic",
+  "art_key": "monkey_king_bar"
  },
  {
   "id": "battle_fury",
@@ -288,7 +306,8 @@
    "value": 3
   },
   "tier": "complete",
-  "required_rarity": "rare"
+  "required_rarity": "rare",
+  "art_key": "bfury"
  },
  {
   "id": "mjollnir",
@@ -302,7 +321,8 @@
   },
   "push": 0,
   "tier": "complete",
-  "required_rarity": "legendary"
+  "required_rarity": "legendary",
+  "art_key": "mjollnir"
  },
  {
   "id": "diffusal_blade",
@@ -316,7 +336,8 @@
   },
   "push": 0,
   "tier": "complete",
-  "required_rarity": "common"
+  "required_rarity": "common",
+  "art_key": "diffusal_blade"
  },
  {
   "id": "yasha",
@@ -330,7 +351,8 @@
   },
   "push": 0,
   "tier": "complete",
-  "required_rarity": "common"
+  "required_rarity": "common",
+  "art_key": "yasha"
  },
  {
   "id": "disperser",
@@ -344,7 +366,8 @@
   },
   "push": 0,
   "tier": "complete",
-  "required_rarity": "legendary"
+  "required_rarity": "legendary",
+  "art_key": "disperser"
  },
  {
   "id": "swift_blink",
@@ -363,7 +386,8 @@
    "value": 2
   },
   "tier": "complete",
-  "required_rarity": "legendary"
+  "required_rarity": "legendary",
+  "art_key": "swift_blink"
  },
  {
   "id": "aghanim_s_scepter",
@@ -377,7 +401,8 @@
   },
   "push": 0,
   "tier": "complete",
-  "required_rarity": "rare"
+  "required_rarity": "rare",
+  "art_key": "ultimate_scepter"
  },
  {
   "id": "refresher_orb",
@@ -396,7 +421,8 @@
    "value": 0.08
   },
   "tier": "complete",
-  "required_rarity": "epic"
+  "required_rarity": "epic",
+  "art_key": "refresher"
  },
  {
   "id": "scythe_of_vyse",
@@ -410,7 +436,8 @@
   },
   "push": 0,
   "tier": "complete",
-  "required_rarity": "legendary"
+  "required_rarity": "legendary",
+  "art_key": "sheepstick"
  },
  {
   "id": "octarine_core",
@@ -424,7 +451,8 @@
   },
   "push": 0,
   "tier": "complete",
-  "required_rarity": "epic"
+  "required_rarity": "epic",
+  "art_key": "octarine_core"
  },
  {
   "id": "bloodstone",
@@ -438,7 +466,8 @@
   },
   "push": 0,
   "tier": "complete",
-  "required_rarity": "rare"
+  "required_rarity": "rare",
+  "art_key": "bloodstone"
  },
  {
   "id": "shiva_s_guard",
@@ -452,7 +481,8 @@
   },
   "push": 1,
   "tier": "complete",
-  "required_rarity": "epic"
+  "required_rarity": "epic",
+  "art_key": "shivas_guard"
  },
  {
   "id": "kaya",
@@ -466,7 +496,8 @@
   },
   "push": 0,
   "tier": "complete",
-  "required_rarity": "common"
+  "required_rarity": "common",
+  "art_key": "kaya"
  },
  {
   "id": "dagon",
@@ -485,7 +516,8 @@
    "value": 3
   },
   "tier": "complete",
-  "required_rarity": "common"
+  "required_rarity": "common",
+  "art_key": "dagon"
  },
  {
   "id": "eul_s_scepter",
@@ -499,7 +531,8 @@
   },
   "push": 0,
   "tier": "complete",
-  "required_rarity": "common"
+  "required_rarity": "common",
+  "art_key": "cyclone"
  },
  {
   "id": "aether_lens",
@@ -513,7 +546,8 @@
   },
   "push": 0,
   "tier": "complete",
-  "required_rarity": "common"
+  "required_rarity": "common",
+  "art_key": "aether_lens"
  },
  {
   "id": "glimmer_cape",
@@ -527,7 +561,8 @@
   },
   "push": 0,
   "tier": "complete",
-  "required_rarity": "common"
+  "required_rarity": "common",
+  "art_key": "glimmer_cape"
  },
  {
   "id": "force_staff",
@@ -541,7 +576,8 @@
   },
   "push": 0,
   "tier": "complete",
-  "required_rarity": "common"
+  "required_rarity": "common",
+  "art_key": "force_staff"
  },
  {
   "id": "blink_dagger",
@@ -560,7 +596,8 @@
    "value": 3
   },
   "tier": "complete",
-  "required_rarity": "common"
+  "required_rarity": "common",
+  "art_key": "blink"
  },
  {
   "id": "boots_of_travel",
@@ -574,7 +611,8 @@
   },
   "push": 5,
   "tier": "complete",
-  "required_rarity": "epic"
+  "required_rarity": "epic",
+  "art_key": "travel_boots"
  },
  {
   "id": "necronomicon",
@@ -588,7 +626,8 @@
   },
   "push": 6,
   "tier": "complete",
-  "required_rarity": "epic"
+  "required_rarity": "epic",
+  "art_key": "necronomicon"
  },
  {
   "id": "helm_of_the_dominator",
@@ -602,7 +641,8 @@
   },
   "push": 4,
   "tier": "complete",
-  "required_rarity": "common"
+  "required_rarity": "common",
+  "art_key": "helm_of_the_dominator"
  },
  {
   "id": "vladmir_s_offering",
@@ -616,7 +656,8 @@
   },
   "push": 3,
   "tier": "complete",
-  "required_rarity": "common"
+  "required_rarity": "common",
+  "art_key": "vladmir"
  },
  {
   "id": "drum_of_endurance",
@@ -630,7 +671,8 @@
   },
   "push": 3,
   "tier": "complete",
-  "required_rarity": "common"
+  "required_rarity": "common",
+  "art_key": "ancient_janggo"
  },
  {
   "id": "guardian_greaves",
@@ -644,7 +686,8 @@
   },
   "push": 2,
   "tier": "complete",
-  "required_rarity": "epic"
+  "required_rarity": "epic",
+  "art_key": "guardian_greaves"
  },
  {
   "id": "pipe_of_insight",
@@ -663,7 +706,8 @@
    "value": 0.05
   },
   "tier": "complete",
-  "required_rarity": "rare"
+  "required_rarity": "rare",
+  "art_key": "pipe"
  },
  {
   "id": "linken_s_sphere",
@@ -677,7 +721,8 @@
   },
   "push": 0,
   "tier": "complete",
-  "required_rarity": "epic"
+  "required_rarity": "epic",
+  "art_key": "sphere"
  },
  {
   "id": "aeon_disk",
@@ -696,7 +741,8 @@
    "value": 4
   },
   "tier": "complete",
-  "required_rarity": "rare"
+  "required_rarity": "rare",
+  "art_key": "aeon_disk"
  },
  {
   "id": "solar_crest",
@@ -710,7 +756,8 @@
   },
   "push": 1,
   "tier": "complete",
-  "required_rarity": "common"
+  "required_rarity": "common",
+  "art_key": "solar_crest"
  },
  {
   "id": "mekansm",
@@ -729,7 +776,8 @@
    "value": 2
   },
   "tier": "complete",
-  "required_rarity": "common"
+  "required_rarity": "common",
+  "art_key": "mekansm"
  },
  {
   "id": "iron_branch",
@@ -748,7 +796,8 @@
    "phase": "early",
    "value": 0.5
   },
-  "required_rarity": "common"
+  "required_rarity": "common",
+  "art_key": "branches"
  },
  {
   "id": "tango",
@@ -767,7 +816,8 @@
    "phase": "early",
    "value": 1
   },
-  "required_rarity": "common"
+  "required_rarity": "common",
+  "art_key": "tango"
  },
  {
   "id": "healing_salve",
@@ -786,7 +836,8 @@
    "phase": "early",
    "value": 1
   },
-  "required_rarity": "common"
+  "required_rarity": "common",
+  "art_key": "flask"
  },
  {
   "id": "bracer",
@@ -800,7 +851,8 @@
    "int": 0
   },
   "push": 0,
-  "required_rarity": "common"
+  "required_rarity": "common",
+  "art_key": "bracer"
  },
  {
   "id": "wraith_band",
@@ -814,7 +866,8 @@
    "int": 0
   },
   "push": 0,
-  "required_rarity": "common"
+  "required_rarity": "common",
+  "art_key": "wraith_band"
  },
  {
   "id": "null_talisman",
@@ -828,7 +881,8 @@
    "int": 2
   },
   "push": 0,
-  "required_rarity": "common"
+  "required_rarity": "common",
+  "art_key": "null_talisman"
  },
  {
   "id": "magic_wand",
@@ -847,7 +901,8 @@
    "phase": "mid",
    "value": 1
   },
-  "required_rarity": "common"
+  "required_rarity": "common",
+  "art_key": "magic_wand"
  },
  {
   "id": "boots_of_speed",
@@ -861,7 +916,8 @@
    "int": 1
   },
   "push": 1,
-  "required_rarity": "common"
+  "required_rarity": "common",
+  "art_key": "boots"
  },
  {
   "id": "soul_ring",
@@ -875,7 +931,8 @@
    "int": 0
   },
   "push": 0,
-  "required_rarity": "common"
+  "required_rarity": "common",
+  "art_key": "soul_ring"
  },
  {
   "id": "orb_of_corrosion",
@@ -894,7 +951,8 @@
    "phase": "early",
    "value": 1
   },
-  "required_rarity": "common"
+  "required_rarity": "common",
+  "art_key": "orb_of_corrosion"
  },
  {
   "id": "urn_of_shadows",
@@ -913,7 +971,8 @@
    "phase": "mid",
    "value": 1
   },
-  "required_rarity": "common"
+  "required_rarity": "common",
+  "art_key": "urn_of_shadows"
  },
  {
   "id": "tranquil_boots",
@@ -932,7 +991,8 @@
    "phase": "mid",
    "value": 2
   },
-  "required_rarity": "common"
+  "required_rarity": "common",
+  "art_key": "tranquil_boots"
  },
  {
   "id": "arcane_boots",
@@ -946,7 +1006,8 @@
    "int": 6
   },
   "push": 0,
-  "required_rarity": "common"
+  "required_rarity": "common",
+  "art_key": "arcane_boots"
  },
  {
   "id": "phase_boots",
@@ -960,7 +1021,8 @@
    "int": 0
   },
   "push": 0,
-  "required_rarity": "common"
+  "required_rarity": "common",
+  "art_key": "phase_boots"
  },
  {
   "id": "power_treads",
@@ -974,7 +1036,8 @@
    "int": 2
   },
   "push": 1,
-  "required_rarity": "common"
+  "required_rarity": "common",
+  "art_key": "power_treads"
  },
  {
   "id": "poor_man_s_shield",
@@ -988,7 +1051,8 @@
    "int": 0
   },
   "push": 0,
-  "required_rarity": "common"
+  "required_rarity": "common",
+  "art_key": "poor_mans_shield"
  },
  {
   "id": "echo_sabre",
@@ -1002,7 +1066,8 @@
   },
   "push": 0,
   "tier": "complete",
-  "required_rarity": "common"
+  "required_rarity": "common",
+  "art_key": "echo_sabre"
  },
  {
   "id": "spirit_vessel",
@@ -1016,7 +1081,8 @@
   },
   "push": 1,
   "tier": "complete",
-  "required_rarity": "common"
+  "required_rarity": "common",
+  "art_key": "spirit_vessel"
  },
  {
   "id": "lotus_orb",
@@ -1030,7 +1096,8 @@
   },
   "push": 0,
   "tier": "complete",
-  "required_rarity": "rare"
+  "required_rarity": "rare",
+  "art_key": "lotus_orb"
  },
  {
   "id": "nullifier",
@@ -1044,7 +1111,8 @@
   },
   "push": 0,
   "tier": "complete",
-  "required_rarity": "rare"
+  "required_rarity": "rare",
+  "art_key": "nullifier"
  },
  {
   "id": "hurricane_pike",
@@ -1058,7 +1126,8 @@
   },
   "push": 0,
   "tier": "complete",
-  "required_rarity": "epic"
+  "required_rarity": "epic",
+  "art_key": "hurricane_pike"
  },
  {
   "id": "sange_and_yasha",
@@ -1072,7 +1141,8 @@
   },
   "push": 0,
   "tier": "complete",
-  "required_rarity": "rare"
+  "required_rarity": "rare",
+  "art_key": "sange_and_yasha"
  },
  {
   "id": "kaya_and_sange",
@@ -1086,7 +1156,8 @@
   },
   "push": 0,
   "tier": "complete",
-  "required_rarity": "rare"
+  "required_rarity": "rare",
+  "art_key": "kaya_and_sange"
  },
  {
   "id": "ethereal_blade",
@@ -1100,7 +1171,8 @@
   },
   "push": 0,
   "tier": "complete",
-  "required_rarity": "epic"
+  "required_rarity": "epic",
+  "art_key": "ethereal_blade"
  },
  {
   "id": "silver_edge",
@@ -1119,7 +1191,8 @@
    "type": "phase_flat",
    "phase": "mid",
    "value": 2
-  }
+  },
+  "art_key": "silver_edge"
  },
  {
   "id": "bloodthorn",
@@ -1133,7 +1206,8 @@
   },
   "push": 0,
   "tier": "complete",
-  "required_rarity": "legendary"
+  "required_rarity": "legendary",
+  "art_key": "bloodthorn"
  },
  {
   "id": "overwhelming_blink",
@@ -1152,7 +1226,8 @@
    "type": "phase_flat",
    "phase": "early",
    "value": 2
-  }
+  },
+  "art_key": "overwhelming_blink"
  },
  {
   "id": "arcane_blink",
@@ -1171,6 +1246,7 @@
    "type": "phase_flat",
    "phase": "early",
    "value": 2
-  }
+  },
+  "art_key": "arcane_blink"
  }
 ]

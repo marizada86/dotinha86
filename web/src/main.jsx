@@ -13,6 +13,7 @@ import Matches from "./pages/Matches.jsx";
 import Marizetes from "./pages/Marizetes.jsx";
 import Bible from "./pages/Bible.jsx";
 import { IconSprite } from "./Icons.jsx";
+import { OFFICIAL_NOTICE, loadArtManifest } from "./art.js";
 
 const PAGES = [
   ["inicio", "Início", Dashboard],
@@ -99,7 +100,11 @@ function App() {
   const refresh = useCallback(async () => {
     try {
       setMe(await api("me"));
-      if (!cat) setCat(indexCatalog(await api("catalog")));
+      if (!cat) {
+        const c = indexCatalog(await api("catalog"));
+        if (c.art === "official") c.artManifest = await loadArtManifest();   // PLAN-009 C3
+        setCat(c);
+      }
       setState("ready");
     } catch (e) {
       setState(e.status === 401 ? "login" : "error");
@@ -128,7 +133,7 @@ function App() {
           <a key={id} className={`nav ${page === id ? "on" : ""}`} href={`#/${id}`}>{label}</a>
         ))}
         <div style={{ flex: 1 }} />
-        <p className="disclaimer">{DISCLAIMER}</p>
+        <p className="disclaimer">{DISCLAIMER}{cat.art === "official" ? ` ${OFFICIAL_NOTICE}` : ""}</p>
         <button className="ghost small" onClick={async () => { await api("auth/logout", {}); setState("login"); }}>Sair ({me.username})</button>
       </nav>
       <header className="top">

@@ -11,3 +11,6 @@ node_modules/
 web/dist/
 .env.central
 data/raw/
+
+# imagens oficiais baixadas por tools/art_fetch.py (© Valve; PLAN-DOTA86-009 C3): nunca no git
+web/public/art/official/

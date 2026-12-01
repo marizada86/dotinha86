@@ -99,7 +99,7 @@ def load_catalog(path: str | Path = DEFAULT_SEED) -> Catalog:
             raise CatalogError(f"herói {h['id']}: farm fora de 0,5..1,5")
         heroes[h["id"]] = Hero(h["id"], h["name"], h["attr"], tuple(h["positions"]),
                                h["profile"], dict(h["base"]), float(h["push"]), float(h.get("farm", 1.0)),
-                               _required(h, "herói"))
+                               _required(h, "herói"), h.get("art_key"))
 
     items = {}
     for i in raw["items"]:
@@ -113,7 +113,7 @@ def load_catalog(path: str | Path = DEFAULT_SEED) -> Catalog:
         if p and (p["type"] not in ("phase_flat", "phase_mult") or p["phase"] not in R.PHASES):
             raise CatalogError(f"item {i['id']}: passiva inválida")
         items[i["id"]] = Item(i["id"], i["name"], i["category"], i["tier"], int(i["cost"]), dict(i["attrs"]),
-                              float(i["push"]), p, _required(i, "item"))
+                              float(i["push"]), p, _required(i, "item"), i.get("art_key"))
 
     teams = {}
     for t in raw["teams"]:

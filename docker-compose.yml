@@ -24,6 +24,7 @@ services:
       POSTGRES_PASSWORD: dota86-dev-only
       PYTHONPATH: /app/engine
       PYTHONDONTWRITEBYTECODE: "1"
+      DOTA86_ART: ${DOTA86_ART:-official}   # dev: imagens oficiais ligadas (PLAN-009 C3); DOTA86_ART=procedural desliga
     volumes:
       - .:/app
     env_file:                       # conta Marizverso e carteira (PLAN-DOTA86-004); fora do git

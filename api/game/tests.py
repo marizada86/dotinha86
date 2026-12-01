@@ -565,3 +565,28 @@ class ApiSmokeTests(TestCase):
         r = c.post("/api/auth/dev-login", json.dumps({"username": "ana"}), content_type="application/json",
                    HTTP_X_CSRFTOKEN=token, HTTP_ORIGIN="http://127.0.0.1:5173", HTTP_HOST="api:8000")
         self.assertEqual(r.status_code, 200)
+
+
+class CardArtTests(TestCase):
+    """PLAN-DOTA86-009 C3: chave da arte oficial e art_key no catálogo."""
+
+    def _catalog(self):
+        c = Client()
+        c.force_login(make_player("arte").user)
+        r = c.get("/api/catalog")
+        self.assertEqual(r.status_code, 200)
+        return r.json()
+
+    def test_padrao_e_procedural(self):
+        with self.settings(DOTA86_ART="procedural"):
+            self.assertEqual(self._catalog()["art"], "procedural")
+
+    def test_chave_official_chega_ao_front(self):
+        with self.settings(DOTA86_ART="official"):
+            self.assertEqual(self._catalog()["art"], "official")
+
+    def test_heroi_e_item_tem_art_key_pro_e_time_nao(self):
+        cat = self._catalog()
+        self.assertTrue(all(h["art_key"] for h in cat["heroes"]))
+        self.assertTrue(all(i["art_key"] for i in cat["items"]))
+        self.assertTrue(all("art_key" not in x for x in cat["pros"] + cat["teams"]))  # K4: sem foto nem logo

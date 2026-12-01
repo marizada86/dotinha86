@@ -153,7 +153,7 @@ def me(request, p):
 @require_GET
 @api
 def catalog_view(request, p):
-    return catalog_json(S.catalog())
+    return {**catalog_json(S.catalog()), "art": settings.DOTA86_ART}
 
 
 @require_GET

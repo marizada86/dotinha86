@@ -15,6 +15,7 @@ class Hero:
     push: float
     farm: float = 1.0         # multiplicador de ouro da partida
     required_rarity: str = "common"   # raridade para render 100%
+    art_key: str | None = None        # nome interno no Dota 2: chave da imagem oficial (PLAN-009 C3)
 
 
 @dataclass(frozen=True)
@@ -29,6 +30,7 @@ class Item:
     push: float
     passive: dict | None = None
     required_rarity: str = "common"
+    art_key: str | None = None        # nome interno no Dota 2: chave da imagem oficial (PLAN-009 C3)
 
 
 @dataclass(frozen=True)

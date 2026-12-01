@@ -154,6 +154,7 @@
  "catalog": {
   "heroes": [
    {
+    "art_key": "axe",
     "attr": "str",
     "base": {
      "early": 34.3,
@@ -171,6 +172,7 @@
     "required_rarity": "rare"
    },
    {
+    "art_key": "centaur",
     "attr": "str",
     "base": {
      "early": 34.5,
@@ -188,6 +190,7 @@
     "required_rarity": "rare"
    },
    {
+    "art_key": "dark_seer",
     "attr": "int",
     "base": {
      "early": 27.0,
@@ -205,6 +208,7 @@
     "required_rarity": "rare"
    },
    {
+    "art_key": "abyssal_underlord",
     "attr": "str",
     "base": {
      "early": 30.2,
@@ -222,6 +226,7 @@
     "required_rarity": "rare"
    },
    {
+    "art_key": "ancient_apparition",
     "attr": "int",
     "base": {
      "early": 21.2,
@@ -241,6 +246,7 @@
   ],
   "items": [
    {
+    "art_key": "black_king_bar",
     "attrs": {
      "agi": 0,
      "int": 2,
@@ -260,6 +266,7 @@
     "tier": "complete"
    },
    {
+    "art_key": "aeon_disk",
     "attrs": {
      "agi": 3,
      "int": 3,

@@ -29,10 +29,11 @@ def catalog_json(cat: Catalog) -> dict:
     return {
         "heroes": [{"id": h.id, "name": h.name, "attr": h.attr, "positions": list(h.positions),
                     "profile": h.profile, "base": h.base, "push": h.push, "farm": h.farm,
-                    "required_rarity": h.required_rarity}
+                    "required_rarity": h.required_rarity, "art_key": h.art_key}
                    for h in cat.heroes.values()],
         "items": [{"id": i.id, "name": i.name, "category": i.category, "tier": i.tier, "cost": i.cost,
-                   "attrs": i.attrs, "push": i.push, "passive": i.passive, "required_rarity": i.required_rarity}
+                   "attrs": i.attrs, "push": i.push, "passive": i.passive, "required_rarity": i.required_rarity,
+                   "art_key": i.art_key}
                   for i in cat.items.values()],
         "pros": [{"id": x.id, "name": x.name, "team": x.team, "position": x.position,
                   "signature_pool": list(x.signature_pool), "edition": x.edition,

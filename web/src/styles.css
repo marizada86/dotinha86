@@ -149,6 +149,19 @@ th { color: var(--muted); font-weight: 600; font-size: 13px; }
 .card .art svg { display: block; width: 100%; height: 100%; }
 .card .art .mono { font-family: var(--fonte-titulo); font-weight: 700; letter-spacing: .02em; fill: var(--texto); paint-order: stroke; stroke: var(--pedra-950); stroke-width: 2px; }
 .card.broken .art { filter: grayscale(1) brightness(.7); }
+/* arte oficial com a chave DOTA86_ART=official (SPEC-DOTA86-010 C3; bíblia §1.2 r2 e §6.6) */
+.card .art > img { position: absolute; pointer-events: none; user-select: none; }
+.card .art.cover > img { inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 30%; filter: saturate(.82) contrast(1.05); }
+.card .art.icon > img {
+  left: 50%; top: 50%; height: 78%; width: auto; aspect-ratio: 88 / 64; transform: translate(-50%, -50%);
+  border: 1px solid var(--pedra-950); box-shadow: 0 0 0 1px var(--pedra-500), 0 4px 10px #000a; filter: saturate(.9);
+}
+.card .art .vignette {
+  position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(ellipse at 50% 40%, transparent 45%, #0d0e10b3 100%),
+    linear-gradient(0deg, color-mix(in srgb, var(--tone) 28%, transparent), transparent 55%);
+}
+.card .art.icon .vignette { background: radial-gradient(ellipse at 50% 50%, transparent 40%, #0d0e1099 100%); }
 .card .edition {
   position: absolute; left: 0; right: 0; top: 0; padding: 2px 6px; font: 600 12px/1.3 var(--fonte-numero);
   letter-spacing: .06em; text-transform: uppercase; background: linear-gradient(#0d0e10e0, #0d0e1000);

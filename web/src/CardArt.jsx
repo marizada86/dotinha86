@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { useId, useState } from "react";
 import { artFor, rng } from "./art.js";
 
 // Arte procedural da carta em SVG (bíblia §6.6): gradiente na cor do atributo, pedra entalhada determinística
@@ -8,6 +8,8 @@ import { artFor, rng } from "./art.js";
 export default function CardArt({ cat, card, height = 72, width = 160 }) {
   const W = width;
   const art = artFor(cat, card);
+  const [failed, setFailed] = useState(null);         // src que falhou: volta para a procedural (K3)
+  const img = art.image && art.image.src !== failed ? art.image : null;
   const uid = useId().replace(/:/g, "");
   const H = height;
   const r = rng(art.seed);
@@ -24,7 +26,7 @@ export default function CardArt({ cat, card, height = 72, width = 160 }) {
   const fontSize = Math.round(H * 0.42);
 
   return (
-    <div className="art" style={{ height: H }}>
+    <div className={`art ${img ? `has-img ${img.fit}` : ""}`} style={{ height: H, "--tone": art.tone }}>
       <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true">
         <defs>
           <linearGradient id={`g${uid}`} x1="0" y1="0" x2="0.4" y2="1">
@@ -39,13 +41,18 @@ export default function CardArt({ cat, card, height = 72, width = 160 }) {
         ))}
         {art.motif === "silhouette" && <Silhouette W={W} H={H} />}
         {art.motif === "crest" && <Crest W={W} H={H} r={rng(art.seed ^ 0x9e3779b9)} clip={`c${uid}`} />}
-        <text
+        {!img && <text
           x={W / 2} y={art.motif === "stone" ? H / 2 : H * 0.62} textAnchor="middle" dominantBaseline="central"
           className="mono" style={{ fontSize: art.motif === "stone" ? fontSize : Math.round(fontSize * 0.62) }}
         >
           {art.monogram}
-        </text>
+        </text>}
       </svg>
+      {img && (
+        <img src={img.src} alt="" aria-hidden="true" loading="lazy" decoding="async" draggable="false"
+          onError={() => setFailed(img.src)} />
+      )}
+      {img && <i className="vignette" aria-hidden="true" />}
       {art.edition && <span className="edition">{art.edition}</span>}
     </div>
   );

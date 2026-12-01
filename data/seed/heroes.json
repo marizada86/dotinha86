@@ -14,7 +14,8 @@
   },
   "push": 3,
   "farm": 1.3,
-  "required_rarity": "epic"
+  "required_rarity": "epic",
+  "art_key": "antimage"
  },
  {
   "id": "spectre",
@@ -32,7 +33,8 @@
   },
   "push": 3,
   "farm": 1.25,
-  "required_rarity": "epic"
+  "required_rarity": "epic",
+  "art_key": "spectre"
  },
  {
   "id": "medusa",
@@ -50,7 +52,8 @@
   },
   "push": 3,
   "farm": 1.25,
-  "required_rarity": "epic"
+  "required_rarity": "epic",
+  "art_key": "medusa"
  },
  {
   "id": "phantom_assassin",
@@ -67,7 +70,8 @@
   },
   "push": 4,
   "farm": 1.15,
-  "required_rarity": "rare"
+  "required_rarity": "rare",
+  "art_key": "phantom_assassin"
  },
  {
   "id": "juggernaut",
@@ -84,7 +88,8 @@
   },
   "push": 5,
   "farm": 1.15,
-  "required_rarity": "rare"
+  "required_rarity": "rare",
+  "art_key": "juggernaut"
  },
  {
   "id": "faceless_void",
@@ -101,7 +106,8 @@
   },
   "push": 4,
   "farm": 1.15,
-  "required_rarity": "rare"
+  "required_rarity": "rare",
+  "art_key": "faceless_void"
  },
  {
   "id": "luna",
@@ -118,7 +124,8 @@
   },
   "push": 9,
   "farm": 1.15,
-  "required_rarity": "rare"
+  "required_rarity": "rare",
+  "art_key": "luna"
  },
  {
   "id": "drow_ranger",
@@ -135,7 +142,8 @@
   },
   "push": 8,
   "farm": 1.1,
-  "required_rarity": "rare"
+  "required_rarity": "rare",
+  "art_key": "drow_ranger"
  },
  {
   "id": "invoker",
@@ -152,7 +160,8 @@
   },
   "push": 4,
   "farm": 1.1,
-  "required_rarity": "epic"
+  "required_rarity": "epic",
+  "art_key": "invoker"
  },
  {
   "id": "storm_spirit",
@@ -169,7 +178,8 @@
   },
   "push": 4,
   "farm": 1.1,
-  "required_rarity": "epic"
+  "required_rarity": "epic",
+  "art_key": "storm_spirit"
  },
  {
   "id": "ember_spirit",
@@ -187,7 +197,8 @@
   },
   "push": 3,
   "farm": 1.15,
-  "required_rarity": "epic"
+  "required_rarity": "epic",
+  "art_key": "ember_spirit"
  },
  {
   "id": "puck",
@@ -204,7 +215,8 @@
   },
   "push": 4,
   "farm": 1.0,
-  "required_rarity": "rare"
+  "required_rarity": "rare",
+  "art_key": "puck"
  },
  {
   "id": "queen_of_pain",
@@ -221,7 +233,8 @@
   },
   "push": 4,
   "farm": 1.0,
-  "required_rarity": "rare"
+  "required_rarity": "rare",
+  "art_key": "queenofpain"
  },
  {
   "id": "templar_assassin",
@@ -239,7 +252,8 @@
   },
   "push": 5,
   "farm": 1.1,
-  "required_rarity": "rare"
+  "required_rarity": "rare",
+  "art_key": "templar_assassin"
  },
  {
   "id": "shadow_fiend",
@@ -257,7 +271,8 @@
   },
   "push": 8,
   "farm": 1.15,
-  "required_rarity": "rare"
+  "required_rarity": "rare",
+  "art_key": "nevermore"
  },
  {
   "id": "tinker",
@@ -274,7 +289,8 @@
   },
   "push": 9,
   "farm": 1.1,
-  "required_rarity": "epic"
+  "required_rarity": "epic",
+  "art_key": "tinker"
  },
  {
   "id": "axe",
@@ -291,7 +307,8 @@
   },
   "push": 4,
   "farm": 0.95,
-  "required_rarity": "rare"
+  "required_rarity": "rare",
+  "art_key": "axe"
  },
  {
   "id": "mars",
@@ -309,7 +326,8 @@
   },
   "push": 4,
   "farm": 0.95,
-  "required_rarity": "rare"
+  "required_rarity": "rare",
+  "art_key": "mars"
  },
  {
   "id": "centaur_warrunner",
@@ -326,7 +344,8 @@
   },
   "push": 4,
   "farm": 0.95,
-  "required_rarity": "rare"
+  "required_rarity": "rare",
+  "art_key": "centaur"
  },
  {
   "id": "tidehunter",
@@ -343,7 +362,8 @@
   },
   "push": 3,
   "farm": 1.0,
-  "required_rarity": "epic"
+  "required_rarity": "epic",
+  "art_key": "tidehunter"
  },
  {
   "id": "dark_seer",
@@ -360,7 +380,8 @@
   },
   "push": 5,
   "farm": 0.95,
-  "required_rarity": "rare"
+  "required_rarity": "rare",
+  "art_key": "dark_seer"
  },
  {
   "id": "timbersaw",
@@ -378,7 +399,8 @@
   },
   "push": 4,
   "farm": 1.05,
-  "required_rarity": "rare"
+  "required_rarity": "rare",
+  "art_key": "shredder"
  },
  {
   "id": "nature_s_prophet",
@@ -397,7 +419,8 @@
   },
   "push": 10,
   "farm": 1.15,
-  "required_rarity": "rare"
+  "required_rarity": "rare",
+  "art_key": "furion"
  },
  {
   "id": "underlord",
@@ -414,7 +437,8 @@
   },
   "push": 8,
   "farm": 0.95,
-  "required_rarity": "rare"
+  "required_rarity": "rare",
+  "art_key": "abyssal_underlord"
  },
  {
   "id": "tusk",
@@ -431,7 +455,8 @@
   },
   "push": 4,
   "farm": 0.95,
-  "required_rarity": "rare"
+  "required_rarity": "rare",
+  "art_key": "tusk"
  },
  {
   "id": "pudge",
@@ -450,7 +475,8 @@
   },
   "push": 4,
   "farm": 0.95,
-  "required_rarity": "rare"
+  "required_rarity": "rare",
+  "art_key": "pudge"
  },
  {
   "id": "clockwerk",
@@ -468,7 +494,8 @@
   },
   "push": 4,
   "farm": 0.95,
-  "required_rarity": "rare"
+  "required_rarity": "rare",
+  "art_key": "rattletrap"
  },
  {
   "id": "earthshaker",
@@ -486,7 +513,8 @@
   },
   "push": 3,
   "farm": 0.9,
-  "required_rarity": "epic"
+  "required_rarity": "epic",
+  "art_key": "earthshaker"
  },
  {
   "id": "rubick",
@@ -504,7 +532,8 @@
   },
   "push": 3,
   "farm": 0.9,
-  "required_rarity": "epic"
+  "required_rarity": "epic",
+  "art_key": "rubick"
  },
  {
   "id": "earth_spirit",
@@ -522,7 +551,8 @@
   },
   "push": 4,
   "farm": 0.95,
-  "required_rarity": "rare"
+  "required_rarity": "rare",
+  "art_key": "earth_spirit"
  },
  {
   "id": "mirana",
@@ -540,7 +570,8 @@
   },
   "push": 7,
   "farm": 0.95,
-  "required_rarity": "rare"
+  "required_rarity": "rare",
+  "art_key": "mirana"
  },
  {
   "id": "shadow_shaman",
@@ -558,7 +589,8 @@
   },
   "push": 9,
   "farm": 0.9,
-  "required_rarity": "rare"
+  "required_rarity": "rare",
+  "art_key": "shadow_shaman"
  },
  {
   "id": "lion",
@@ -576,7 +608,8 @@
   },
   "push": 4,
   "farm": 0.85,
-  "required_rarity": "rare"
+  "required_rarity": "rare",
+  "art_key": "lion"
  },
  {
   "id": "crystal_maiden",
@@ -594,7 +627,8 @@
   },
   "push": 4,
   "farm": 0.8,
-  "required_rarity": "rare"
+  "required_rarity": "rare",
+  "art_key": "crystal_maiden"
  },
  {
   "id": "witch_doctor",
@@ -612,7 +646,8 @@
   },
   "push": 2,
   "farm": 0.85,
-  "required_rarity": "rare"
+  "required_rarity": "rare",
+  "art_key": "witch_doctor"
  },
  {
   "id": "ancient_apparition",
@@ -629,7 +664,8 @@
   },
   "push": 3,
   "farm": 0.85,
-  "required_rarity": "epic"
+  "required_rarity": "epic",
+  "art_key": "ancient_apparition"
  },
  {
   "id": "dazzle",
@@ -647,7 +683,8 @@
   },
   "push": 3,
   "farm": 0.85,
-  "required_rarity": "epic"
+  "required_rarity": "epic",
+  "art_key": "dazzle"
  },
  {
   "id": "lich",
@@ -665,7 +702,8 @@
   },
   "push": 3,
   "farm": 0.85,
-  "required_rarity": "epic"
+  "required_rarity": "epic",
+  "art_key": "lich"
  },
  {
   "id": "jakiro",
@@ -683,7 +721,8 @@
   },
   "push": 7,
   "farm": 0.85,
-  "required_rarity": "rare"
+  "required_rarity": "rare",
+  "art_key": "jakiro"
  },
  {
   "id": "warlock",
@@ -700,7 +739,8 @@
   },
   "push": 6,
   "farm": 0.85,
-  "required_rarity": "rare"
+  "required_rarity": "rare",
+  "art_key": "warlock"
  },
  {
   "id": "kez",
@@ -717,7 +757,8 @@
   },
   "push": 4,
   "farm": 1.15,
-  "required_rarity": "epic"
+  "required_rarity": "epic",
+  "art_key": "kez"
  },
  {
   "id": "gyrocopter",
@@ -735,7 +776,8 @@
   },
   "push": 4,
   "farm": 1.15,
-  "required_rarity": "rare"
+  "required_rarity": "rare",
+  "art_key": "gyrocopter"
  },
  {
   "id": "terrorblade",
@@ -752,7 +794,8 @@
   },
   "push": 4,
   "farm": 1.15,
-  "required_rarity": "rare"
+  "required_rarity": "rare",
+  "art_key": "terrorblade"
  },
  {
   "id": "lone_druid",
@@ -770,7 +813,8 @@
   },
   "push": 8,
   "farm": 1.15,
-  "required_rarity": "rare"
+  "required_rarity": "rare",
+  "art_key": "lone_druid"
  },
  {
   "id": "pangolier",
@@ -788,7 +832,8 @@
   },
   "push": 4,
   "farm": 1.1,
-  "required_rarity": "rare"
+  "required_rarity": "rare",
+  "art_key": "pangolier"
  },
  {
   "id": "lina",
@@ -806,7 +851,8 @@
   },
   "push": 4,
   "farm": 1.1,
-  "required_rarity": "rare"
+  "required_rarity": "rare",
+  "art_key": "lina"
  },
  {
   "id": "windranger",
@@ -824,7 +870,8 @@
   },
   "push": 4,
   "farm": 1.1,
-  "required_rarity": "rare"
+  "required_rarity": "rare",
+  "art_key": "windrunner"
  },
  {
   "id": "tiny",
@@ -842,7 +889,8 @@
   },
   "push": 4,
   "farm": 1.1,
-  "required_rarity": "rare"
+  "required_rarity": "rare",
+  "art_key": "tiny"
  },
  {
   "id": "doom",
@@ -859,7 +907,8 @@
   },
   "push": 3,
   "farm": 0.95,
-  "required_rarity": "epic"
+  "required_rarity": "epic",
+  "art_key": "doom_bringer"
  },
  {
   "id": "largo",
@@ -877,7 +926,8 @@
   },
   "push": 3,
   "farm": 0.95,
-  "required_rarity": "epic"
+  "required_rarity": "epic",
+  "art_key": "largo"
  },
  {
   "id": "primal_beast",
@@ -895,7 +945,8 @@
   },
   "push": 4,
   "farm": 0.95,
-  "required_rarity": "rare"
+  "required_rarity": "rare",
+  "art_key": "primal_beast"
  },
  {
   "id": "sand_king",
@@ -913,7 +964,8 @@
   },
   "push": 4,
   "farm": 0.95,
-  "required_rarity": "rare"
+  "required_rarity": "rare",
+  "art_key": "sand_king"
  },
  {
   "id": "hoodwink",
@@ -931,7 +983,8 @@
   },
   "push": 4,
   "farm": 0.9,
-  "required_rarity": "rare"
+  "required_rarity": "rare",
+  "art_key": "hoodwink"
  },
  {
   "id": "bounty_hunter",
@@ -948,7 +1001,8 @@
   },
   "push": 4,
   "farm": 0.9,
-  "required_rarity": "rare"
+  "required_rarity": "rare",
+  "art_key": "bounty_hunter"
  },
  {
   "id": "snapfire",
@@ -966,7 +1020,8 @@
   },
   "push": 4,
   "farm": 0.9,
-  "required_rarity": "rare"
+  "required_rarity": "rare",
+  "art_key": "snapfire"
  },
  {
   "id": "dark_willow",
@@ -984,7 +1039,8 @@
   },
   "push": 4,
   "farm": 0.9,
-  "required_rarity": "rare"
+  "required_rarity": "rare",
+  "art_key": "dark_willow"
  },
  {
   "id": "winter_wyvern",
@@ -1002,7 +1058,8 @@
   },
   "push": 4,
   "farm": 0.85,
-  "required_rarity": "rare"
+  "required_rarity": "rare",
+  "art_key": "winter_wyvern"
  },
  {
   "id": "enchantress",
@@ -1020,7 +1077,8 @@
   },
   "push": 4,
   "farm": 0.85,
-  "required_rarity": "rare"
+  "required_rarity": "rare",
+  "art_key": "enchantress"
  },
  {
   "id": "chen",
@@ -1038,7 +1096,8 @@
   },
   "push": 8,
   "farm": 0.85,
-  "required_rarity": "epic"
+  "required_rarity": "epic",
+  "art_key": "chen"
  },
  {
   "id": "io",
@@ -1056,6 +1115,7 @@
   },
   "push": 4,
   "farm": 0.85,
-  "required_rarity": "epic"
+  "required_rarity": "epic",
+  "art_key": "wisp"
  }
 ]

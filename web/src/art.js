@@ -1,5 +1,6 @@
 // Resolvedor único da arte da carta (PLAN-DOTA86-009 §3.4, bíblia §6.6).
-// C2: só arte procedural. C3 acrescenta a imagem oficial de herói/item atrás da chave DOTA86_ART.
+// Procedural sempre; com a chave DOTA86_ART=official (cat.art) e o arquivo listado no manifesto, herói e item
+// ganham a imagem oficial (C3). Pro e time nunca têm imagem (K4).
 // O Card nunca monta URL nem escolhe fonte sozinho: pergunta aqui.
 
 export const ATTR_TONE = { str: "var(--forca)", agi: "var(--agilidade)", int: "var(--inteligencia)", uni: "var(--texto-2)" };
@@ -41,7 +42,28 @@ export function attrOf(cat, card) {
   return a === "universal" ? "uni" : a;
 }
 
-/** Arte da carta: { kind: "procedural", seed, monogram, tone, motif, edition }. */
+export const OFFICIAL_NOTICE = "Imagens de heróis e itens © Valve Corporation.";
+const ART_DIR = { hero: "heroes", item: "items" };
+
+/** Manifesto das imagens baixadas por tools/art_fetch.py; null se não existir (a carta cai na procedural). */
+export async function loadArtManifest() {
+  try {
+    const r = await fetch("/art/official/art_manifest.json", { cache: "no-cache" });
+    if (!r.ok) return null;
+    const m = await r.json();
+    return { hero: new Set(m.heroes ?? []), item: new Set(m.items ?? []) };
+  } catch {
+    return null;
+  }
+}
+
+function officialImage(cat, card, def) {
+  if (cat.art !== "official" || !ART_DIR[card.kind] || !def?.art_key) return null;
+  if (!cat.artManifest?.[card.kind]?.has(def.art_key)) return null;
+  return { src: `/art/official/${ART_DIR[card.kind]}/${def.art_key}.png`, fit: card.kind === "hero" ? "cover" : "icon" };
+}
+
+/** Arte da carta: { kind, seed, monogram, tone, motif, edition, image }. `image` só com a chave ligada. */
 export function artFor(cat, card) {
   const def = cat[card.kind]?.[card.card_id];
   const name = def?.name ?? card.card_id;
@@ -49,8 +71,10 @@ export function artFor(cat, card) {
   let edition = null;
   if (card.kind === "team") edition = def?.edition ?? null;
   if (card.kind === "pro") edition = cat.team?.[def?.team]?.edition ?? null;
+  const image = officialImage(cat, card, def);
   return {
-    kind: "procedural",
+    kind: image ? "image" : "procedural",
+    image,
     seed: hashId(`${card.kind}:${card.card_id}`),
     monogram: monogram(name),
     tone: attr ? ATTR_TONE[attr] : "var(--texto-2)",

@@ -5,6 +5,7 @@ Duas etapas:
     python -B tools/opendota_import.py fetch-teams      # times atuais mais bem avaliados, membros e heróis (365 dias)
     python -B tools/opendota_import.py fetch-ti         # heróis por jogador em cada The International (explorador SQL)
     python -B tools/opendota_import.py propose [<data>] # deriva propostas na escala do Dota86 (não grava no seed)
+    python -B tools/opendota_import.py art-keys [<data>] # grava `art_key` (nome interno do Dota 2) em heroes/items do seed
 
 Só usa a API pública (sem chave, sem dados pessoais), com User-Agent genérico e ~1 chamada a cada 2 s, com espera em caso de 429.
 Os arquivos baixados ficam fora do git e são tratados como dado não confiável: só lidos como JSON.
@@ -199,12 +200,50 @@ def propose(day: str | None):
     return out
 
 
+def latest_day() -> str:
+    return sorted(d.name for d in RAW.iterdir() if d.is_dir())[-1]
+
+
+# Nomes do seed que não batem pelo slug com o nome atual no Dota 2.
+ART_ALIASES = {"eul_s_scepter": "cyclone"}  # "Eul's Scepter of Divinity"
+
+
+def art_keys(day: str | None) -> None:
+    """Grava `art_key` no seed: o nome interno do herói/item no Dota 2 (PLAN-DOTA86-009 C3).
+
+    É a chave das imagens públicas (CDN da Steam, via OpenDota). Casa pelo mesmo `slug` do nome usado no
+    resto do importador. Só acrescenta/atualiza o campo `art_key`; não mexe em nenhum número do catálogo.
+    """
+    src = RAW / (day or latest_day())
+    raw_heroes = json.loads((src / "heroes.json").read_text(encoding="utf-8"))
+    raw_items = json.loads((src / "items.json").read_text(encoding="utf-8"))
+    hero_key = {slug(h["localized_name"]): h["name"].removeprefix("npc_dota_hero_") for h in raw_heroes}
+    item_key = {}
+    for key, it in raw_items.items():
+        if isinstance(it, dict) and it.get("dname"):
+            item_key.setdefault(slug(it["dname"]), key)
+    item_key.update(ART_ALIASES)
+    missing = []
+    for name, keys in (("heroes", hero_key), ("items", item_key)):
+        path = SEED / f"{name}.json"
+        data = json.loads(path.read_text(encoding="utf-8"))
+        for d in data:
+            k = keys.get(d["id"])
+            if k:
+                d["art_key"] = k
+            else:
+                missing.append(f"{name}:{d['id']}")
+        path.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    print(f"art_key gravado (fonte {src.name}); sem correspondência: {missing or 'nenhum'}")
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=("fetch", "fetch-teams", "fetch-ti", "propose"))
+    ap.add_argument("cmd", choices=("fetch", "fetch-teams", "fetch-ti", "propose", "art-keys"))
     ap.add_argument("day", nargs="?")
     a = ap.parse_args()
-    {"fetch": fetch, "fetch-teams": fetch_teams, "fetch-ti": fetch_ti}.get(a.cmd, lambda: propose(a.day))()
+    {"fetch": fetch, "fetch-teams": fetch_teams, "fetch-ti": fetch_ti,
+     "art-keys": lambda: art_keys(a.day)}.get(a.cmd, lambda: propose(a.day))()
 
 
 if __name__ == "__main__":
