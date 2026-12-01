@@ -467,3 +467,38 @@ button.chip.on { border-color: var(--ouro); color: var(--texto); }
 .team-pick { display: flex; align-items: center; gap: 6px; }
 .team-pick .card.s { flex: 1; min-width: 0; min-height: 44px; }
 .ilist .ico.bad { color: var(--sombra); }
+
+/* estados da carta no álbum (bíblia §6.4; SPEC-DOTA86-009 fase 4) */
+.card.blocked { opacity: .45; }
+.card .seal-new {
+  position: absolute; left: 6px; top: 4px; font: 700 12px/1.4 var(--fonte-numero); letter-spacing: .06em;
+  color: var(--luz-texto); background: var(--luz); padding: 0 6px; border-radius: var(--raio);
+}
+.card.undiscovered { --r: var(--pedra-600); --frame: var(--pedra-600); --face: var(--pedra-900); color: var(--texto-2); }
+.card.undiscovered::before { background: repeating-linear-gradient(45deg, var(--pedra-600) 0 4px, var(--pedra-700) 4px 8px); }
+.card.undiscovered .art { filter: brightness(.12) grayscale(1); }
+.card.undiscovered .name { color: var(--texto-2); }
+.card.nocopy { --r: var(--pedra-500); --frame: var(--pedra-500); --face: var(--pedra-800); color: var(--texto-2); }
+.card.nocopy .art { filter: grayscale(1) brightness(.55); }
+
+/* Coleção: álbum (SPEC-DOTA86-009 fase 4) */
+.album-prog { display: flex; flex-direction: column; gap: 4px; min-width: 180px; font-size: 13px; color: var(--texto-2); }
+.album-prog b { font: 700 18px var(--fonte-numero); color: var(--texto); }
+.album-prog .bar > i { background: var(--ouro); }
+.filters { display: flex; flex-direction: column; gap: 10px; }
+.filters input[type="search"] { max-width: 320px; }
+.filters-end { justify-content: flex-end; }
+.with-bar { padding-bottom: 72px; }
+.action-bar {
+  position: fixed; left: 232px; right: 0; bottom: 0; z-index: 30; display: flex; align-items: center; gap: 10px;
+  padding: 12px 24px; background: var(--pedra-900); border-top: 1px solid var(--sombra); box-shadow: 0 -8px 24px var(--pedra-950);
+}
+.action-bar .spacer { flex: 1; }
+.action-bar .frag { color: var(--fragmento); }
+.detail { width: min(400px, 100vw); }
+.detail-body { display: flex; flex-direction: column; gap: 14px; overflow-y: auto; padding: 2px; }
+.detail-body .card.l { align-self: center; }
+.detail-body h3 { margin-bottom: 6px; }
+.copies, .combos { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
+.copies li, .combos li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 4px 8px; background: var(--pedra-700); border-radius: var(--raio); }
+@media (max-width: 820px) { .action-bar { left: 0; padding: 10px 12px; } }

@@ -1,100 +1,253 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Card from "../Card.jsx";
-import { KIND_LABEL, RARITIES, RARITY_LABEL, api, cardInfo, levelCap, potential } from "../api.js";
+import { RARITIES, RARITY_LABEL, api } from "../api.js";
+import { KINDS, buildAlbum, cardPower, combos, duplicates, loadSeen, lockReason, markSeen, matches, progress } from "../album.js";
+import { ATTR_LABEL } from "../cardStats.js";
+import { Glyph } from "../Icons.jsx";
+import { Skeleton, Tabs } from "../ui.jsx";
 
-const KIND_ORDER = ["pro", "hero", "item", "team"];
-
-// Poder da carta para ordenar o álbum, dentro do mesmo tipo (escalas diferentes entre tipos).
-// Item: custo × potencial (o custo é o eixo de poder do item, PLAN-DOTA86-002). Herói: curva early+mid+late
-// × potencial. Pro: nível em uso (limitado pelo teto da raridade). Time: potencial.
-export function cardPower(cat, c) {
-  const { def, required } = cardInfo(cat, c);
-  const pot = potential(c.rarity, required, cat.rules);
-  if (c.kind === "item") return (def?.cost ?? 0) * pot;
-  if (c.kind === "hero") return Object.values(def?.base ?? {}).reduce((a, b) => a + b, 0) * pot;
-  if (c.kind === "pro") return Math.min(c.level ?? 1, levelCap(c.rarity, required, cat.rules));
-  return pot;
-}
-
+// Coleção como álbum (PLAN-DOTA86-008 §2.3, SPEC-DOTA86-009 fase 4): pilhas por carta e raridade, cartas não
+// descobertas em silhueta, progresso, abas e chips, detalhe da carta (C4 do PLAN-009) e modo desmontar explícito.
+const TAB_LABEL = { all: "Todas", hero: "Heróis", pro: "Pros", item: "Itens", team: "Times" };
 const SORTS = {
   power: ["Raridade e poder", (cat) => (a, b) =>
-    RARITIES.indexOf(b.rarity) - RARITIES.indexOf(a.rarity) ||
-    KIND_ORDER.indexOf(a.kind) - KIND_ORDER.indexOf(b.kind) ||
-    cardPower(cat, b) - cardPower(cat, a) ||
-    cardInfo(cat, a).name.localeCompare(cardInfo(cat, b).name)],
-  name: ["Nome", (cat) => (a, b) => cardInfo(cat, a).name.localeCompare(cardInfo(cat, b).name)],
+    RARITIES.indexOf(b.rarity) - RARITIES.indexOf(a.rarity) || KINDS.indexOf(a.kind) - KINDS.indexOf(b.kind) ||
+    cardPower(cat, b) - cardPower(cat, a)],
+  name: ["Nome", () => () => 0],
   recent: ["Mais recentes", () => (a, b) => b.id - a.id],
 };
+const STATES = [["owned", "Tenho"], ["missing", "Faltam"], ["deck", "No deck"], ["worn", "Desgastadas"]];
 
-// Álbum: todas as cartas, agrupadas, com filtros e seleção para desmontar.
+function Chips({ label, options, value, onChange }) {
+  return (
+    <div className="chips" role="group" aria-label={label}>
+      {options.map(([v, l]) => (
+        <button key={v} type="button" className={`chip ${value === v ? "on" : ""}`} aria-pressed={value === v}
+          onClick={() => onChange(value === v ? null : v)}>{l}</button>
+      ))}
+    </div>
+  );
+}
+
 export default function Collection({ ctx }) {
-  const { cat, me, refresh, notify } = ctx;
+  const { cat, me, refresh, notify, confirm } = ctx;
   const [cards, setCards] = useState(null);       // null = carregando
-  const [kind, setKind] = useState("all");
-  const [rarity, setRarity] = useState("all");
-  const [q, setQ] = useState("");
+  const [found, setFound] = useState(new Set());  // itens descobertos (registro permanente da Forja)
+  const [tab, setTab] = useState("all");
+  const [f, setF] = useState({ rarity: null, attr: null, pos: null, state: null, q: "" });
   const [sort, setSort] = useState("power");
+  const [mode, setMode] = useState("album");      // "album" | "dismantle"
   const [sel, setSel] = useState(new Set());
+  const [detail, setDetail] = useState(null);     // `${kind}:${card_id}`
+  const [seen, setSeen] = useState(null);
   const [error, setError] = useState("");
 
-  const load = async () => setCards(await api("collection"));
+  const load = async () => {
+    const [cs, forge] = await Promise.all([api("collection"), api("combat/forge")]);
+    setCards(cs);
+    setFound(new Set(forge.items.filter((i) => i.discovered).map((i) => i.item_id)));
+    setSeen((s) => s ?? loadSeen(me.username, cs));
+  };
   useEffect(() => { load().catch((e) => setError(e.message)); }, []);
 
-  const shown = useMemo(() => (cards ?? []).filter((c) =>
-    (kind === "all" || c.kind === kind) &&
-    (rarity === "all" || c.rarity === rarity) &&
-    cardInfo(cat, c).name.toLowerCase().includes(q.toLowerCase())).sort(SORTS[sort][1](cat)), [cards, kind, rarity, q, sort, cat]);
+  const album = useMemo(() => (cards ? buildAlbum(cat, cards, found) : []), [cat, cards, found]);
+  const prog = useMemo(() => progress(album), [album]);
+  const setFilter = (patch) => setF((x) => ({ ...x, ...patch }));
 
+  const tiles = useMemo(() => {
+    const entries = album.filter((e) => (tab === "all" || e.kind === tab) && matches(cat, e, f));
+    const owned = entries.flatMap((e) => e.stacks.map((s) => ({ e, s, card: s.rep })));
+    const cmp = SORTS[sort][1](cat);
+    owned.sort((a, b) => cmp(a.card, b.card) || a.e.def.name.localeCompare(b.e.def.name));
+    const rest = entries.filter((e) => !e.stacks.length).sort((a, b) => a.def.name.localeCompare(b.def.name)).map((e) => ({ e, s: null }));
+    return [...owned, ...rest];
+  }, [album, tab, f, sort, cat]);
+
+  // ---- modo desmontar
+  const copies = useMemo(() => tiles.flatMap((t) => (t.s ? t.s.copies.map((c) => ({ t, c })) : [])), [tiles]);
+  const byId = useMemo(() => Object.fromEntries((cards ?? []).map((c) => [c.id, c])), [cards]);
+  const gain = [...sel].reduce((n, id) => n + (byId[id] ? me.prices.dismantle[byId[id].rarity] : 0), 0);
   const toggle = (c) => {
-    if (c.in_deck || c.forged) return;   // cópias da Forja não se desmontam
-    const s = new Set(sel);
-    s.has(c.id) ? s.delete(c.id) : s.add(c.id);
-    setSel(s);
+    if (lockReason(c)) return;
+    setSel((s) => { const n = new Set(s); n.has(c.id) ? n.delete(c.id) : n.add(c.id); return n; });
   };
-  const gain = (cards ?? []).filter((c) => sel.has(c.id)).reduce((n, c) => n + me.prices.dismantle[c.rarity], 0);
+  const leaving = useMemo(() => album.filter((e) => e.kind !== "item" && e.stacks.length &&
+    e.stacks.every((s) => s.copies.every((c) => sel.has(c.id)))).map((e) => e.def.name), [album, sel]);
 
   const dismantle = async () => {
-    const ok = await ctx.confirm({
+    const ok = await confirm({
       title: "Desmontar cartas", confirmLabel: `Desmontar ${sel.size}`, danger: true, irreversible: true,
-      body: <p>{sel.size} {sel.size === 1 ? "carta" : "cartas"} → <b>+{gain} Fragmentos</b></p>,
+      body: (
+        <>
+          <p>{sel.size} {sel.size === 1 ? "carta" : "cartas"} → <b>+{gain} Fragmentos</b></p>
+          {leaving.length > 0 && <p className="small bad">Última cópia, sai do álbum: {leaving.join(", ")}.</p>}
+        </>
+      ),
     });
     if (!ok) return;
     try {
       await api("combat/dismantle", { cards: [...sel] });
       notify(`+${gain} Fragmentos`);
       setSel(new Set());
+      setMode("album");
       await load();
       await refresh();
     } catch (e) { setError(e.message); }
   };
 
-  if (!cards) return <div className="grid"><h1>Coleção</h1>{error ? <div className="error">{error}</div> : <p className="muted">Carregando cartas…</p>}</div>;
-  const counts = Object.fromEntries(Object.keys(KIND_LABEL).map((k) => [k, cards.filter((c) => c.kind === k).length]));
+  // ---- detalhe
+  const openDetail = (e) => {
+    setDetail(`${e.kind}:${e.card_id}`);
+    const ids = e.stacks.flatMap((s) => s.copies.map((c) => c.id));
+    if (ids.some((id) => !seen?.has(id))) setSeen((s) => markSeen(me.username, s, ids));
+  };
+  const detailEntry = detail && album.find((e) => `${e.kind}:${e.card_id}` === detail);
+
+  if (!cards) return <div className="grid"><h1>Coleção</h1>{error ? <div className="error">{error}</div> : <Skeleton cards={12} />}</div>;
+
+  const isNew = (s) => seen && s.copies.some((c) => !seen.has(c.id));
+  const showAttr = tab === "all" || tab === "hero" || tab === "item";
+  const showPos = tab === "all" || tab === "hero" || tab === "pro";
+  const pct = Math.round((100 * prog.all.found) / prog.all.total);
+
   return (
-    <div className="grid">
-      <h1>Coleção</h1>
-      {error && <div className="error">{error}</div>}
-      <div className="panel row">
-        <select value={kind} onChange={(e) => setKind(e.target.value)}>
-          <option value="all">Todos os tipos ({cards.length})</option>
-          {Object.entries(KIND_LABEL).map(([k, l]) => <option key={k} value={k}>{l} ({counts[k]})</option>)}
-        </select>
-        <select value={rarity} onChange={(e) => setRarity(e.target.value)}>
-          <option value="all">Todas as raridades</option>
-          {RARITIES.map((r) => <option key={r} value={r}>{RARITY_LABEL[r]}</option>)}
-        </select>
-        <select value={sort} onChange={(e) => setSort(e.target.value)} title="Ordem">
-          {Object.entries(SORTS).map(([k, [l]]) => <option key={k} value={k}>Ordem: {l}</option>)}
-        </select>
-        <input placeholder="buscar" value={q} onChange={(e) => setQ(e.target.value)} />
-        <span className="spacer" style={{ flex: 1 }} />
-        <span className="small muted">Clique para selecionar e desmontar (cartas fora de deck).</span>
-        <button disabled={!sel.size} onClick={dismantle}>Desmontar {sel.size || ""} {sel.size ? `(+${gain})` : ""}</button>
+    <div className={`grid ${mode === "dismantle" ? "with-bar" : ""}`}>
+      <div className="row" style={{ justifyContent: "space-between" }}>
+        <h1 style={{ margin: 0 }}>Coleção</h1>
+        <div className="album-prog" title="Cartas descobertas no álbum">
+          <span><b>{prog.all.found}</b>/{prog.all.total} descobertas</span>
+          <div className="bar"><i style={{ width: `${pct}%` }} /></div>
+        </div>
       </div>
+      {error && <div className="error" role="alert"><Glyph id="alert" size={16} /> {error}</div>}
+
+      <Tabs label="Tipo de carta" value={tab} onChange={(v) => { setTab(v); setFilter({ attr: null, pos: null }); }}
+        tabs={["all", ...KINDS].map((k) => ({ id: k, label: TAB_LABEL[k], count: `${prog[k].found}/${prog[k].total}` }))} />
+
+      <section className="panel filters" aria-label="Filtros">
+        <input type="search" placeholder="buscar pelo nome" value={f.q} onChange={(e) => setFilter({ q: e.target.value })} aria-label="Buscar carta" />
+        <Chips label="Raridade" value={f.rarity} onChange={(v) => setFilter({ rarity: v })} options={RARITIES.map((r) => [r, RARITY_LABEL[r]])} />
+        {showAttr && <Chips label="Atributo" value={f.attr} onChange={(v) => setFilter({ attr: v })} options={["str", "agi", "int", "uni"].map((a) => [a, ATTR_LABEL[a]])} />}
+        {showPos && <Chips label="Posição" value={f.pos} onChange={(v) => setFilter({ pos: v })} options={[1, 2, 3, 4, 5].map((p) => [p, `Pos ${p}`])} />}
+        <Chips label="Estado" value={f.state} onChange={(v) => setFilter({ state: v })} options={STATES} />
+        <div className="row filters-end">
+          <select value={sort} onChange={(e) => setSort(e.target.value)} aria-label="Ordem">
+            {Object.entries(SORTS).map(([k, [l]]) => <option key={k} value={k}>Ordem: {l}</option>)}
+          </select>
+          {mode === "album"
+            ? <button type="button" className="danger" onClick={() => setMode("dismantle")}>Desmontar cartas</button>
+            : <button type="button" onClick={() => { setMode("album"); setSel(new Set()); }}>Sair do modo desmontar</button>}
+        </div>
+      </section>
+
+      {mode === "dismantle" && (
+        <p className="small muted" style={{ margin: 0 }}>
+          Modo desmontar: clique nas cópias para selecionar. Cartas em deck e cópias da Forja não se desmontam.{" "}
+          <button type="button" className="ghost small" onClick={() => setSel(new Set(duplicates([...new Set(tiles.map((t) => t.e))])))}>Selecionar as repetidas visíveis</button>
+        </p>
+      )}
+
       <div className="cards">
-        {shown.map((c) => <Card key={c.id} cat={cat} card={c} selected={sel.has(c.id)} onClick={() => toggle(c)} />)}
+        {mode === "album" && tiles.map(({ e, s }) => (s
+          ? <Card key={s.key} cat={cat} card={s.rep} count={s.copies.length} isNew={isNew(s)} onClick={() => openDetail(e)} />
+          : <Card key={`${e.kind}:${e.card_id}`} cat={cat} card={{ kind: e.kind, card_id: e.card_id, rarity: "common" }}
+              undiscovered={!e.discovered} noCopy={e.discovered} onClick={() => openDetail(e)} />))}
+        {mode === "dismantle" && copies.map(({ c }) => (
+          <Card key={c.id} cat={cat} card={c} selected={sel.has(c.id)} blocked={lockReason(c)} onClick={() => toggle(c)} />
+        ))}
       </div>
-      {!shown.length && <p className="muted">Nenhuma carta com esse filtro.</p>}
+      {!tiles.length && <p className="muted">Nenhuma carta com esse filtro.</p>}
+
+      {mode === "dismantle" && (
+        <div className="action-bar" role="region" aria-label="Desmontar">
+          <span><b>{sel.size}</b> {sel.size === 1 ? "carta" : "cartas"} → <b className="frag">+{gain} Fragmentos</b></span>
+          <span className="spacer" />
+          {sel.size > 0 && <button type="button" className="ghost" onClick={() => setSel(new Set())}>Limpar</button>}
+          <button type="button" className="danger" disabled={!sel.size} onClick={dismantle}>Desmontar {sel.size || ""}</button>
+        </div>
+      )}
+
+      <Detail cat={cat} entry={detailEntry} cards={cards} onClose={() => setDetail(null)} go={ctx.go} />
     </div>
+  );
+}
+
+// Detalhe da carta (bíblia §6.3 tamanho L; PLAN-009 C4): todas as cópias, combinações e atalhos.
+function Detail({ cat, entry, cards, onClose, go }) {
+  const ref = useRef(null);
+  const [rarity, setRarity] = useState(null);
+  useEffect(() => {
+    const d = ref.current;
+    if (!d) return;
+    if (entry && !d.open) { d.showModal(); setRarity(null); }
+    if (!entry && d.open) d.close();
+  }, [entry]);
+  const owned = useMemo(() => new Set(cards.map((c) => `${c.kind}:${c.card_id}`)), [cards]);
+  const stack = entry && (entry.stacks.find((s) => s.rarity === rarity) ?? entry.stacks[0]);
+  const list = entry ? combos(cat, entry, owned) : [];
+  const action = entry && {
+    hero: ["Fundir cópias iguais na Oficina", "combate"], pro: ["Treinar na Oficina", "combate"],
+    item: ["Forjar, fundir ou reparar na Oficina", "combate"], team: ["Usar num deck", "decks"],
+  }[entry.kind];
+  return (
+    <dialog ref={ref} className="drawer detail" aria-label="Detalhe da carta" onCancel={(e) => { e.preventDefault(); onClose(); }}>
+      {entry && (
+        <>
+          <header className="drawer-head">
+            <h2>{entry.def.name}</h2>
+            <button type="button" className="ghost icon" onClick={onClose} aria-label="Fechar"><Glyph id="close" size={18} /></button>
+          </header>
+          <div className="detail-body">
+            {stack
+              ? <Card size="l" cat={cat} card={stack.rep} />
+              : <Card size="l" cat={cat} card={{ kind: entry.kind, card_id: entry.card_id, rarity: "common" }} undiscovered={!entry.discovered} noCopy={entry.discovered} />}
+
+            {entry.stacks.length > 0 && (
+              <section>
+                <h3>Suas cópias</h3>
+                {entry.stacks.length > 1 && (
+                  <div className="chips" role="group" aria-label="Raridade">
+                    {entry.stacks.map((s) => (
+                      <button key={s.rarity} type="button" className={`chip ${stack === s ? "on" : ""}`} aria-pressed={stack === s}
+                        onClick={() => setRarity(s.rarity)}>{RARITY_LABEL[s.rarity]} ×{s.copies.length}</button>
+                    ))}
+                  </div>
+                )}
+                <ul className="copies">
+                  {stack.copies.map((c) => (
+                    <li key={c.id}>
+                      <span>{RARITY_LABEL[c.rarity]}</span>
+                      {c.kind === "pro" && <span className="muted">nv {c.level} · {c.xp} XP</span>}
+                      {c.durability_max ? <span className={c.durability === 0 ? "bad" : "muted"}>durabilidade {c.durability}/{c.durability_max}</span> : null}
+                      {c.in_deck && <span className="tag">no deck</span>}
+                      {c.forged && <span className="tag"><Glyph id="anvil" size={12} /> forjada</span>}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+
+            {list.length > 0 && (
+              <section>
+                <h3>Combina com</h3>
+                <ul className="combos">
+                  {list.map((x) => (
+                    <li key={x.name + x.why}>
+                      <span className={x.owned ? "ok" : "muted"} aria-hidden="true">{x.owned ? "✓" : "○"}</span>
+                      <b>{x.name}</b> <span className="muted small">{x.why}{x.owned ? " · você tem" : " · você não tem"}</span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+
+            <div className="row">
+              {action && entry.stacks.length > 0 && <button type="button" onClick={() => { onClose(); go(action[1]); }}>{action[0]}</button>}
+              {!entry.stacks.length && <button type="button" onClick={() => { onClose(); go("loja"); }}>Procurar na Loja</button>}
+            </div>
+          </div>
+        </>
+      )}
+    </dialog>
   );
 }

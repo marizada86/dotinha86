@@ -1,7 +1,7 @@
 ---
 id: SPEC-DOTA86-009
 title: Execução do plano de UI/UX (PLAN-DOTA86-008) com a bíblia visual (VISUAL-DOTA86-001)
-status: EM EXECUÇÃO (fases 0–3 e 6 feitas; em curso: fase 4, Coleção)
+status: EM EXECUÇÃO (fases 0–4 e 6 feitas; faltam: 5, Lojas, e 7, celular e acessibilidade)
 date: 2026-11-30
 ---
 
@@ -18,7 +18,7 @@ Executa o PLAN-DOTA86-008 (aprovado) seguindo a VISUAL-DOTA86-001 (aprovada). Ca
 | 1. Fundação da bíblia (tokens, fontes, ícones, componentes, moldura de carta, navegação, `#/biblia`) | **feita** (2026-11-30; a carta pela SPEC-010 C2) | [UI-r1](../../evidence/UI-r1.md) · [CARD-r2](../../evidence/CARD-r2.md) |
 | 2. Decks (lanes, seletor de carta, linha do tempo de build, `POST /api/decks/preview`) | **feita** (2026-11-30) | [UI-r2](../../evidence/UI-r2.md) |
 | 3. Jogar (trilha, confronto, fim de partida, replay "placar de trunfo", eventos estruturados) | **feita** (2026-11-30) | [UI-r3](../../evidence/UI-r3.md) |
-| 4. Coleção (álbum empilhado, descobertas, detalhe, modo desmontar) | a fazer | UI-r4 |
+| 4. Coleção (álbum empilhado, descobertas, detalhe, modo desmontar) | **feita** (2026-11-30; fecha a C4 da SPEC-010) | [UI-r4](../../evidence/UI-r4.md) |
 | 5. Lojas (abertura de baú, Oficina em abas) | a fazer | UI-r5 |
 | 6. Início, Partidas, DOTA86+ | **feita** (2026-11-30) | [UI-r6](../../evidence/UI-r6.md) |
 | 7. Celular e acessibilidade (fecha o PT5 da SPEC-007) | a fazer | UI-r7 |

@@ -10,7 +10,9 @@ import { AttrGlyph, Glyph, PosGlyph } from "./Icons.jsx";
 const ART = { m: { height: 72, width: 160 }, l: { height: 150, width: 320 } };
 const TOWER = { early: "tower-1", mid: "tower-2", late: "tower-3" };
 
-export default function Card({ cat, card, selected, onClick, count, children, size = "m" }) {
+// Estados da bíblia §6.4: blocked = motivo de não poder usar na ação atual (esmaecida, com dica);
+// isNew = selo NOVA; undiscovered = silhueta, só no álbum.
+export default function Card({ cat, card, selected, onClick, count, children, size = "m", blocked, isNew, undiscovered, noCopy }) {
   const { name } = cardInfo(cat, card);
   const st = cardStats(cat, card);
   const rar = RARITY_LABEL[card.rarity];
@@ -24,7 +26,22 @@ export default function Card({ cat, card, selected, onClick, count, children, si
       if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onClick(e); }
     },
   } : {};
-  const cls = `card ${size} ${card.rarity} ${selected ? "sel" : ""} ${card.durability === 0 ? "broken" : ""}`;
+  const cls = `card ${size} ${card.rarity} ${selected ? "sel" : ""} ${card.durability === 0 ? "broken" : ""} ${blocked ? "blocked" : ""}`;
+
+  if (undiscovered || noCopy) {
+    return (
+      <div className={`card ${size} ${undiscovered ? "undiscovered" : "nocopy"}`} {...interactive}
+        title={undiscovered ? `${name}: ainda não descoberta` : `${name}: descoberta, sem cópia agora`}>
+        <div className="c-top"><span className="kind">{KIND_LABEL[card.kind]}</span><span className="spacer" /><span className="rar">?</span></div>
+        <div className="art-wrap"><CardArt cat={cat} card={card} {...ART[size === "l" ? "l" : "m"]} /></div>
+        <span className="name">{name}</span>
+        <span className="sub">{undiscovered ? "não descoberta" : "descoberta · sem cópia"}</span>
+        <div className="c-foot"><span className="small muted">{undiscovered
+          ? "Aparece em baús, na carta avulsa e nas recompensas."
+          : "Você já teve esta carta. Forje uma cópia na Oficina ou abra baús."}</span></div>
+      </div>
+    );
+  }
 
   if (size === "s") {
     return (
@@ -43,7 +60,7 @@ export default function Card({ cat, card, selected, onClick, count, children, si
   }
 
   return (
-    <div className={cls} {...interactive}>
+    <div className={cls} {...interactive} title={blocked || undefined} aria-disabled={blocked ? true : undefined}>
       {(card.rarity === "epic" || card.rarity === "legendary") && (
         <>{["tl", "tr", "bl", "br"].map((c) => <i key={c} className={`orn ${c}`} aria-hidden="true" />)}</>
       )}
@@ -60,6 +77,7 @@ export default function Card({ cat, card, selected, onClick, count, children, si
       <div className="art-wrap">
         <CardArt cat={cat} card={card} {...ART[size]} />
         {count > 1 && <span className="badge">×{count}</span>}
+        {isNew && <span className="seal-new">NOVA</span>}
       </div>
 
       <span className="name" title={name}>{name}</span>
