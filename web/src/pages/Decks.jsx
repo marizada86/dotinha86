@@ -22,7 +22,8 @@ export default function Decks({ ctx }) {
   const [saved, setSaved] = useState(snap(blankDeck("Meu deck")));
   const [preview, setPreview] = useState(null);
   const [error, setError] = useState("");
-  const [picker, setPicker] = useState(null);       // { kind, position?, tier?, keep?, title }
+  const [picker, setPicker] = useState(null);
+  const [showSettings, setShowSettings] = useState(false);   // celular: nome e tática atrás de "Ajustes" (TELAS-r1)       // { kind, position?, tier?, keep?, title }
   const { progress } = useGuideProgress();         // dicas do colecionador (PLAN-DOTA86-013 D5)
   const dirty = snap(deck) !== saved;
   // resultado intacto do "Preencher": refazer custa um clique, então sair não pergunta (PLAN-DOTA86-013 D4:
@@ -135,12 +136,17 @@ export default function Decks({ ctx }) {
       )}
       {error && <div className="error" role="alert"><Glyph id="alert" size={16} /> {error}</div>}
 
-      <section className="panel deck-head" aria-label="Deck" data-guide="decks.head">
-        <label className="field">
+      <section className={`panel deck-head ${showSettings ? "settings-open" : ""}`} aria-label="Deck" data-guide="decks.head">
+        <button type="button" className="ghost deck-settings-toggle" aria-expanded={showSettings} aria-controls="deck-settings-name deck-settings-tactic"
+          onClick={() => setShowSettings((v) => !v)}>
+          <span className="deck-settings-sum"><b>{deck.name || "Sem nome"}</b> · {cat.tactics[deck.tactic]}</span>
+          <span className="small"><Glyph id={showSettings ? "close" : "menu"} size={14} /> Ajustes</span>
+        </button>
+        <label className="field deck-setting" id="deck-settings-name">
           <span>Nome</span>
           <input value={deck.name} maxLength={60} onChange={(e) => setDeck({ ...deck, name: e.target.value })} />
         </label>
-        <label className="field" data-guide="decks.tactic">
+        <label className="field deck-setting" id="deck-settings-tactic" data-guide="decks.tactic">
           <span>Tática</span>
           <select value={deck.tactic} onChange={(e) => setDeck({ ...deck, tactic: e.target.value })}>
             {Object.entries(cat.tactics).map(([k, l]) => <option key={k} value={k}>{l}</option>)}

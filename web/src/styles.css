@@ -680,3 +680,13 @@ select.mini option { color: var(--texto); }
   .top-wallet { display: none; }              /* como os contadores do dia (F7): o saldo fica no menu */
   .nav-days a.pill { align-self: flex-start; }
 }
+
+/* Decks no celular (TELAS-r1): nome e tática atrás do botão "Ajustes"; poder, time e salvar sempre à vista */
+.deck-settings-toggle { display: none; }
+@media (max-width: 768px) {
+  .deck-settings-toggle { display: flex; justify-content: space-between; align-items: center; gap: 8px; width: 100%;
+    min-height: 40px; padding: 0 10px; text-align: left; }
+  .deck-settings-sum { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .deck-settings-toggle .small { display: inline-flex; align-items: center; gap: 5px; flex: none; }
+  .deck-head:not(.settings-open) .deck-setting { display: none; }
+}
