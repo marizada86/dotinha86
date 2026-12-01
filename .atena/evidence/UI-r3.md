@@ -33,7 +33,18 @@ as mesmas 3 lanes e uma luta 3v3 no mid e um teamfight 5v5 no late. O placar seg
 - Celular: nomes de heróis do lado direito eram cortados no começo ("hadow Shaman"); corrigido com heróis
   acima dos números.
 
-## Falta na fase 3
+## Parte 2: fim de partida e trilha
 
-- Tela de fim de partida com "Próxima etapa" e os baús do circuito com a revelação da Loja (fase 5).
-- Trilha do circuito como caminho até o trono (a escada atual já mostra estado e recompensa).
+| Peça | Agora |
+|---|---|
+| Início da partida | a página rola até o replay |
+| Baús do circuito | só se revelam **depois** do replay (antes entregavam o resultado) |
+| Fim de partida | no painel do resultado: "Desafiar a próxima etapa (n/5)" após a 1ª vitória, "Jogar de novo" ou "Tentar de novo"; em derrota, atalho "Ajustar o deck"; "Ver o circuito" |
+| Trilha | etapas ligadas por caminho (verde até onde você venceu); final com trono e borda dourada |
+
+Verificado no navegador: rolagem até o replay, zero baús antes do fim, ações certas após a 1ª vitória
+(captura `desktop-fim-partida.png` e `desktop-trilha.png`), sem erro de console.
+
+## Fica para outras fases
+
+- Revelação dos baús com a encenação da Loja (fase 5).

@@ -20,3 +20,14 @@
   .pve-center { grid-column: 1 / -1; grid-row: 2; }
   .pve-pw { font-size: 28px; }
 }
+
+/* Trilha do circuito: etapas ligadas por um caminho até a final (trono) */
+.pve-trail { position: relative; }
+.pve-trail .stage { position: relative; }
+.pve-trail .stage:not(:last-child)::after {
+  content: ""; position: absolute; top: 50%; right: -9px; width: 10px; height: 2px; background: var(--pedra-500); z-index: 1;
+}
+.pve-trail .stage.cleared:not(:last-child)::after { background: var(--luz); }
+.pve-trail .stage.final { box-shadow: inset 0 0 0 1px var(--ouro); }
+.pve-trail .stage.final.locked { box-shadow: none; }
+@media (max-width: 900px) { .pve-trail .stage::after { display: none; } }

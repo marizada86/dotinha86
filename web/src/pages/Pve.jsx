@@ -18,7 +18,7 @@ function Stage({ s, tactics, myPower, selected, onSelect, firstClear }) {
       <span className="small muted">
         {s.status === "cleared" && <Glyph id="shield-ok" size={12} />} {s.index}/{s.of}{s.final ? " · final" : ""} · {STATUS[s.status]}
       </span>
-      <b>{s.team ?? "Sem time"}</b>
+      <b>{s.final && <Glyph id="throne" size={14} label="Etapa final" />} {s.team ?? "Sem time"}</b>
       <span className="small">{tactics[s.tactic] ?? s.tactic} · até {RARITY_LABEL[s.rarity]} · nível {s.level}</span>
       <span className="small">Bot <b>{pw(s.power)}</b>{myPower ? <span className="muted"> · você {pw(myPower)}</span> : null}</span>
       {s.status !== "cleared" && firstClear && (
@@ -75,7 +75,10 @@ export default function Pve({ ctx }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [shown, setShown] = useState(0);
+  const [replayDone, setReplayDone] = useState(false);
   const timer = useRef(null);
+  const replayRef = useRef(null);
+  const matchupRef = useRef(null);
 
   const loadCircuits = async () => {
     const d = await api("pve/circuits");
@@ -103,19 +106,28 @@ export default function Pve({ ctx }) {
     setError("");
     try {
       const m = await api("pve/battle", { deck: Number(deck), stage });
-      setMatch(m);
       clearInterval(timer.current);
       setShown(0);
-      if (m.chest_cards?.length) {
-        let i = 0;
-        timer.current = setInterval(() => { i += 1; setShown(i); if (i >= m.chest_cards.length) clearInterval(timer.current); }, 380);
-      }
+      setReplayDone(false);
+      setMatch(m);
       const c = await loadCircuits();
       if (m.rewards.first_clear) setStage(Math.min(c.cleared + 1, c.total));
       await refresh();
     } catch (e) { setError(e.message); }
     setBusy(false);
   };
+
+  // Os baús do circuito só se revelam depois do replay (não entregar o resultado antes da hora).
+  useEffect(() => {
+    if (!replayDone || !match?.chest_cards?.length) return undefined;
+    let i = 0;
+    clearInterval(timer.current);
+    timer.current = setInterval(() => { i += 1; setShown(i); if (i >= match.chest_cards.length) clearInterval(timer.current); }, 380);
+    return () => clearInterval(timer.current);
+  }, [replayDone, match]);
+  useEffect(() => {
+    if (match) replayRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [match]);
 
   const myPower = powers[deck];
   const current = data?.circuits.flatMap((c) => c.stages).find((s) => s.stage === stage);
@@ -124,6 +136,7 @@ export default function Pve({ ctx }) {
     <div className="grid">
       <h1>Circuito PvE</h1>
       {error && <div className="error">{error}</div>}
+      <div ref={matchupRef} />
       {!data && !error ? <Skeleton lines={6} /> : decks.length === 0 ? (
         <p>Monte um deck primeiro em <a href="#/decks">Decks</a> (o botão "Preencher com a coleção" faz isso em um clique).</p>
       ) : (
@@ -142,9 +155,20 @@ export default function Pve({ ctx }) {
         </ul>
       )}
       {match && (
-        <div className="panel">
-          <Replay key={match.id} match={match} />
-          {match.chest_cards?.length > 0 && (
+        <div className="panel" ref={replayRef}>
+          <Replay key={match.id} match={match} onDone={() => setReplayDone(true)} actions={(
+            <>
+              {current && current.status !== "locked" && (
+                <button className="primary" disabled={busy} onClick={play}>
+                  <Glyph id="swords" size={16} />{" "}
+                  {match.rewards.first_clear ? `Desafiar a próxima etapa (${current.index}/${current.of})` : match.won ? "Jogar de novo" : "Tentar de novo"}
+                </button>
+              )}
+              {!match.won && <a className="small" href="#/decks">Ajustar o deck</a>}
+              <button className="ghost small" onClick={() => matchupRef.current?.scrollIntoView({ behavior: "smooth" })}>Ver o circuito</button>
+            </>
+          )} />
+          {replayDone && match.chest_cards?.length > 0 && (
             <>
               <h3>Baús do circuito</h3>
               <div className="reveal">
@@ -165,7 +189,7 @@ export default function Pve({ ctx }) {
             <h3 style={{ margin: 0 }}>{c.name} {c.cleared && <span className="ok small">· concluído</span>}</h3>
             <span className="small muted">{c.stages.filter((s) => s.status === "cleared").length}/{c.stages.length}</span>
           </div>
-          <div className="ladder">
+          <div className="ladder pve-trail">
             {c.stages.map((s) => (
               <Stage key={s.stage} s={s} tactics={cat.tactics} myPower={myPower} selected={s.stage === stage} onSelect={setStage}
                 firstClear={c.first_clear} />

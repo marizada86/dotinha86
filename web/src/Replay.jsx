@@ -14,7 +14,7 @@ function parse(log) {
   });
 }
 
-function TextReplay({ match }) {
+function TextReplay({ match, onDone, actions }) {
   const events = useMemo(() => parse(match.log), [match]);
   const [step, setStep] = useState(0);
   const [showShops, setShowShops] = useState(false);
@@ -33,6 +33,7 @@ function TextReplay({ match }) {
   const seen = events.slice(0, step);
   const lastBar = [...seen].reverse().find((e) => !Number.isNaN(e.bar))?.bar ?? 0;
   const done = step >= events.length;
+  useEffect(() => { if (done) onDone?.(); }, [done]); // eslint-disable-line react-hooks/exhaustive-deps
   const visible = seen.filter((e) => !e.shop || (showShops && e.ownShop));
   const pct = (v) => `${50 + v / 2}%`;
   return (
@@ -53,7 +54,7 @@ function TextReplay({ match }) {
           <span className="knob" style={{ left: pct(lastBar) }} />
         </div>
       </div>
-      {done && <Result match={match} />}
+      {done && <Result match={match} actions={actions} />}
       <div className="events">
         {visible.map((e, i) => (
           <div key={i} className={`event ${e.shop ? "shop" : "duel"} ${e.win}`}>
@@ -70,7 +71,7 @@ const REASON = { throne: "por trono", bar: "por pontos, no tempo", pw: "no poder
 const PHASE_NAME = { early: "Early", mid: "Mid", late: "Late" };
 
 // Fim de partida: resultado e recompensas (igual nos dois modos de replay).
-function Result({ match }) {
+function Result({ match, actions }) {
   return (
     <div className={`panel ${match.won ? "ok" : "bad"}`}>
       <h2>{match.won ? "Vitória" : "Derrota"} {REASON[match.reason] ?? ""} <span className="muted">({PHASE_NAME[match.ended_phase] ?? match.ended_phase})</span></h2>
@@ -90,23 +91,24 @@ function Result({ match }) {
       {match.rewards.circuit_clear && (
         <p><b>{match.rewards.circuit_clear.circuit} concluído!</b> {match.rewards.circuit_clear.chests} baú(s) abertos · +{match.rewards.circuit_clear.fragments} Fragmentos</p>
       )}
+      {actions && <div className="row" style={{ marginTop: 8 }}>{actions}</div>}
     </div>
   );
 }
 
 // Partidas novas trazem o resumo estruturado do motor (placar de trunfo); as antigas só o log de texto.
-export default function Replay({ match }) {
+export default function Replay({ match, onDone, actions }) {
   const [done, setDone] = useState(false);
   useEffect(() => { setDone(false); }, [match]);
-  if (match.replay?.version !== 1) return <TextReplay match={match} />;
+  if (match.replay?.version !== 1) return <TextReplay match={match} onDone={onDone} actions={actions} />;
   return (
     <div className="grid">
       <div className="row" style={{ justifyContent: "space-between" }}>
         <span><b className="ok">Você</b> × <b className="bad">{match.opponent}</b></span>
         <span className="small muted">seed {match.seed}</span>
       </div>
-      <ReplayBoard replay={match.replay} onDone={() => setDone(true)} />
-      {done && <Result match={match} />}
+      <ReplayBoard replay={match.replay} onDone={() => { setDone(true); onDone?.(); }} />
+      {done && <Result match={match} actions={actions} />}
       <details className="small">
         <summary className="muted">Detalhes da partida (log do motor)</summary>
         <div className="events" style={{ marginTop: 8 }}>
