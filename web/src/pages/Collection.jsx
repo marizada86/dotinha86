@@ -29,7 +29,7 @@ const SORTS = {
 // Álbum: todas as cartas, agrupadas, com filtros e seleção para desmontar.
 export default function Collection({ ctx }) {
   const { cat, me, refresh, notify } = ctx;
-  const [cards, setCards] = useState([]);
+  const [cards, setCards] = useState(null);       // null = carregando
   const [kind, setKind] = useState("all");
   const [rarity, setRarity] = useState("all");
   const [q, setQ] = useState("");
@@ -40,7 +40,7 @@ export default function Collection({ ctx }) {
   const load = async () => setCards(await api("collection"));
   useEffect(() => { load().catch((e) => setError(e.message)); }, []);
 
-  const shown = useMemo(() => cards.filter((c) =>
+  const shown = useMemo(() => (cards ?? []).filter((c) =>
     (kind === "all" || c.kind === kind) &&
     (rarity === "all" || c.rarity === rarity) &&
     cardInfo(cat, c).name.toLowerCase().includes(q.toLowerCase())).sort(SORTS[sort][1](cat)), [cards, kind, rarity, q, sort, cat]);
@@ -51,7 +51,7 @@ export default function Collection({ ctx }) {
     s.has(c.id) ? s.delete(c.id) : s.add(c.id);
     setSel(s);
   };
-  const gain = cards.filter((c) => sel.has(c.id)).reduce((n, c) => n + me.prices.dismantle[c.rarity], 0);
+  const gain = (cards ?? []).filter((c) => sel.has(c.id)).reduce((n, c) => n + me.prices.dismantle[c.rarity], 0);
 
   const dismantle = async () => {
     if (!window.confirm(`Desmontar ${sel.size} cartas por ${gain} Fragmentos? Não dá para desfazer.`)) return;
@@ -64,6 +64,7 @@ export default function Collection({ ctx }) {
     } catch (e) { setError(e.message); }
   };
 
+  if (!cards) return <div className="grid"><h1>Coleção</h1>{error ? <div className="error">{error}</div> : <p className="muted">Carregando cartas…</p>}</div>;
   const counts = Object.fromEntries(Object.keys(KIND_LABEL).map((k) => [k, cards.filter((c) => c.kind === k).length]));
   return (
     <div className="grid">

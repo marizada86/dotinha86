@@ -44,7 +44,8 @@ export default function Dashboard({ ctx }) {
         </div>
         <div className="panel">
           <h3>Hoje</h3>
-          <p>Partidas com recompensa cheia: <b>{t.full_reward_matches}/{t.full_reward_cap}</b></p>
+          <p>Partidas com recompensa cheia: <b>{Math.min(t.full_reward_matches, t.full_reward_cap)}/{t.full_reward_cap}</b>
+            {t.full_reward_matches >= t.full_reward_cap && <span className="small muted"> · as próximas rendem {Math.round(me.prices.after_cap_mult * 100)}%</span>}</p>
           <p>Baús grátis: <b>{t.free_chests_claimed}/{t.free_chests_cap}</b>{vipCap(me, "free_chests")} · comprados: <b>{t.chests_bought}/{t.chests_cap}</b>{vipCap(me, "chests")}</p>
           <p>Cartas avulsas: <b>{t.singles_bought}/{t.singles_cap}</b>{vipCap(me, "singles")} · Forja: <b>{t.forges}/{t.forges_cap}</b>{vipCap(me, "forges")}</p>
           {!me.vip && <p className="small"><a href="#/marizetes">Com VIP: +50% de recompensa e limites maiores →</a></p>}

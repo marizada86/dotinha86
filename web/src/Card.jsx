@@ -7,7 +7,17 @@ export default function Card({ cat, card, selected, onClick, count, children }) 
   const cap = card.kind === "pro" ? levelCap(card.rarity, required) : null;
   const durPct = card.durability_max ? (100 * card.durability) / card.durability_max : null;
   return (
-    <div className={`card ${card.rarity} ${selected ? "sel" : ""}`} onClick={onClick} role={onClick ? "button" : undefined}>
+    <div
+      className={`card ${card.rarity} ${selected ? "sel" : ""}`}
+      onClick={onClick}
+      role={onClick ? "button" : undefined}
+      tabIndex={onClick ? 0 : undefined}
+      aria-pressed={onClick ? Boolean(selected) : undefined}
+      onKeyDown={onClick ? (e) => {
+        if (e.target !== e.currentTarget) return;               // não sequestra botões e selects dentro da carta
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onClick(e); }
+      } : undefined}
+    >
       {count > 1 && <span className="badge">×{count}</span>}
       <span className="kind">
         {KIND_LABEL[card.kind]}
@@ -16,7 +26,7 @@ export default function Card({ cat, card, selected, onClick, count, children }) 
       <span className="name">{name}</span>
       <span className="rar">{RARITY_LABEL[card.rarity]}</span>
       {card.kind === "pro" ? (
-        <span className={`pot ${cap < 20 ? "bad" : "muted"}`}>
+        <span className="pot muted">
           nível {card.level} · teto {cap} · {card.xp} XP
         </span>
       ) : (
@@ -26,7 +36,9 @@ export default function Card({ cat, card, selected, onClick, count, children }) 
       )}
       {durPct !== null && (
         <>
-          <span className="small muted">durabilidade {card.durability}/{card.durability_max}</span>
+          <span className={`small ${card.durability === 0 ? "bad" : "muted"}`}>
+            {card.durability === 0 ? "quebrado: repare na Loja de combate" : `durabilidade ${card.durability}/${card.durability_max}`}
+          </span>
           <div className={`bar ${durPct <= 34 ? "low" : ""}`}><i style={{ width: `${durPct}%` }} /></div>
         </>
       )}

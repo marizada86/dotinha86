@@ -1,7 +1,8 @@
+import { MarizeteBalance } from "./Marizete.jsx";
 import { StrictMode, useCallback, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import "./styles.css";
-import { api, indexCatalog } from "./api.js";
+import { ERROR_TEXT, api, indexCatalog } from "./api.js";
 import Dashboard from "./pages/Dashboard.jsx";
 import Collection from "./pages/Collection.jsx";
 import Shop from "./pages/Shop.jsx";
@@ -22,6 +23,8 @@ const PAGES = [
   ["marizetes", "VIP e Marizetes", Marizetes],
 ];
 
+const DISCLAIMER = "Dota86 é um fan game sem afiliação com a Valve. Dota 2 é marca da Valve Corporation.";
+
 function useHash() {
   const read = () => window.location.hash.replace(/^#\/?/, "") || "inicio";
   const [hash, setHash] = useState(read);
@@ -33,20 +36,12 @@ function useHash() {
   return hash;
 }
 
-const ACCOUNT_ERRORS = {
-  account_disabled: "Esta conta está desativada.",
-  identity_link_conflict: "Esta conta Marizverso já está ligada a outro jogador.",
-  federation_session_revoked: "A sessão da conta Marizverso expirou. Entre de novo.",
-  federation_failed: "Não foi possível entrar com a conta Marizverso.",
-  federation_unavailable: "A conta Marizverso está indisponível agora.",
-};
-
 function Login({ onDone }) {
   const [mode, setMode] = useState(null);
   const [name, setName] = useState("");
   const [error, setError] = useState(() => {
     const code = new URLSearchParams(window.location.hash.split("?")[1] ?? "").get("conta_erro");
-    return code ? ACCOUNT_ERRORS[code] ?? ACCOUNT_ERRORS.federation_failed : "";
+    return code ? ERROR_TEXT[code] ?? ERROR_TEXT.federation_failed : "";
   });
   useEffect(() => { api("auth/mode").then(setMode).catch(() => setMode({ central: false, dev: false })); }, []);
 
@@ -55,7 +50,7 @@ function Login({ onDone }) {
     try {
       const { authorization_url } = await api("auth/federation/begin", {});
       window.location.assign(authorization_url);        // volta em /api/auth/federation/callback
-    } catch (err) { setError(ACCOUNT_ERRORS[err.message] ?? err.message); }
+    } catch (err) { setError(err.message); }
   };
   const dev = async (e) => {
     e.preventDefault();
@@ -84,6 +79,7 @@ function Login({ onDone }) {
             )}
           </>
         )}
+        <p className="small muted disclaimer">{DISCLAIMER}</p>
       </div>
     </div>
   );
@@ -127,12 +123,19 @@ function App() {
           <a key={id} className={`nav ${page === id ? "on" : ""}`} href={`#/${id}`}>{label}</a>
         ))}
         <div style={{ flex: 1 }} />
+        <p className="disclaimer">{DISCLAIMER}</p>
         <button className="ghost small" onClick={async () => { await api("auth/logout", {}); setState("login"); }}>Sair ({me.username})</button>
       </nav>
       <header className="top">
         <span className="pill">Pontos <b>{me.points}</b></span>
         <span className="pill">Fragmentos <b>{me.fragments}</b></span>
-        <span className="pill small">recompensa cheia {t.full_reward_matches}/{t.full_reward_cap}{me.vip ? "" : ` · VIP: ${me.vip_offer.limits.full_reward_matches}`}</span>
+        <MarizeteBalance version={me} />
+        <span className="pill small" title={`Partidas de hoje com recompensa cheia. Depois do limite, a recompensa cai para ${Math.round(me.prices.after_cap_mult * 100)}%.`}>
+          {t.full_reward_matches >= t.full_reward_cap
+            ? "recompensa cheia: esgotada hoje"
+            : `recompensa cheia ${t.full_reward_matches}/${t.full_reward_cap}`}
+          {me.vip ? "" : ` · VIP: ${me.vip_offer.limits.full_reward_matches}`}
+        </span>
         {me.vip ? <span className="pill small"><b>VIP</b></span>
           : <button className="small" onClick={() => ctx.go("marizetes")}>Seja VIP: +50%</button>}
         <span className="spacer" />
@@ -142,7 +145,7 @@ function App() {
         <button className="primary" onClick={() => ctx.go("pve")}>Jogar</button>
       </header>
       <main className="main"><Page ctx={ctx} /></main>
-      {toast && <div className="toast">{toast}</div>}
+      <div className="toast-zone" role="status" aria-live="polite">{toast && <div className="toast">{toast}</div>}</div>
     </div>
   );
 }

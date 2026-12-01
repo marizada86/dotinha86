@@ -3,16 +3,41 @@ export function csrf() {
   return document.cookie.split("; ").find((c) => c.startsWith("csrftoken="))?.split("=")[1] ?? "";
 }
 
+// Códigos da API (conta, carteira) → texto para o jogador. Os erros de jogo já vêm em português.
+export const ERROR_TEXT = {
+  account_disabled: "Esta conta está desativada.",
+  identity_link_conflict: "Esta conta Marizverso já está ligada a outro jogador.",
+  federation_session_revoked: "A sessão da conta Marizverso expirou. Saia e entre de novo.",
+  federation_session_required: "Entre com a conta Marizverso para usar Marizetes.",
+  federation_failed: "Não foi possível entrar com a conta Marizverso.",
+  federation_unavailable: "A conta Marizverso está indisponível agora. Tente de novo em instantes.",
+  insufficient_balance: "Marizetes insuficientes.",
+  intent_expired: "O orçamento expirou. Peça outro.",
+  wallet_unavailable: "A carteira Marizverso está indisponível agora.",
+};
+export const errorText = (code) => ERROR_TEXT[code] ?? code;
+
 export async function api(path, body) {
   const opts = body
     ? { method: "POST", headers: { "Content-Type": "application/json", "X-CSRFToken": csrf() }, body: JSON.stringify(body) }
     : {};
-  const r = await fetch(`/api/${path}`, { credentials: "same-origin", ...opts });
+  let r;
+  try {
+    r = await fetch(`/api/${path}`, { credentials: "same-origin", ...opts });
+  } catch {
+    const err = new Error("Sem conexão com o servidor. Confira a internet e tente de novo.");
+    err.status = 0;
+    throw err;
+  }
   let data = null;
   try { data = await r.json(); } catch { data = {}; }
   if (!r.ok) {
-    const err = new Error(data.error || r.statusText);
+    const msg = r.status >= 500 ? "Algo deu errado do nosso lado. Tente de novo em instantes."
+      : r.status === 403 && !data.error ? "Sessão expirada. Recarregue a página."
+      : data.error ? errorText(data.error) : "Não deu certo. Tente de novo.";
+    const err = new Error(msg);
     err.status = r.status;
+    err.code = data.error;
     throw err;
   }
   return data;

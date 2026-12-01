@@ -1,0 +1,302 @@
+---
+id: VISUAL-DOTA86-001
+title: Bíblia visual do Dota86
+status: APROVADO r1 (2026-11-30, dono: "aprovado por plano")
+date: 2026-11-30
+used_by: PLAN-DOTA86-008 (plano de UI/UX) e toda tela nova (M2, M3, M4)
+---
+
+# Bíblia visual do Dota86
+
+Referência padrão para qualquer tela, carta, ícone ou animação do Dota86. Quando uma tela nova não souber
+"como deve parecer", a resposta está aqui. Quando esta bíblia não responder, a decisão nova entra nela.
+
+## 1. Essência
+
+**"Pedra, ouro e três fases."** O Dota86 é um jogo de cartas sobre uma partida de Dota: cinco lanes, três fases,
+torres que caem até o trono. A interface deve parecer **um tabuleiro antigo de pedra entalhada**, iluminado
+por ouro e pelas cores dos atributos. Sombrio, mas legível; épico, mas rápido.
+
+### 1.1 Cinco princípios
+
+1. **A lane é a unidade.** Tudo que é time se mostra como 5 posições lado a lado (Pos 1 a Pos 5), na mesma ordem
+   em todas as telas: deck, confronto, replay, perfil de bot.
+2. **O tempo tem três atos.** Early, Mid e Late aparecem sempre na mesma ordem, com o mesmo marcador
+   (1, 2 e 3 torres). Números de herói vêm sempre em trio: early · mid · late.
+3. **Você à esquerda, adversário à direita.** Verde para o seu lado, vermelho para o adversário. A barra de push
+   anda da sua base (esquerda) para o trono inimigo (direita).
+4. **Raridade se vê de longe, mas não grita.** Moldura, gema e brilho mudam com a raridade; só a Lendária tem
+   movimento.
+5. **Cada cor tem um significado por contexto.** Se uma cor já quer dizer algo, ela não decora outra coisa.
+
+### 1.2 O que é de Dota e o que é nosso (limite de propriedade intelectual)
+
+| Pode usar (convenções do gênero e do jogo) | Não usar (ativos e marcas da Valve e de terceiros) |
+|---|---|
+| Cinco posições, lanes, torres T1/T2/T3, high ground, trono, fases early/mid/late, ouro, farm, push | Logo, tipografia ou interface do Dota 2; nomes "Radiant" e "Dire" e seus emblemas |
+| Três atributos com a convenção vermelho / verde / azul | Retratos, ícones de herói e de item, minimapa, Aegis ou qualquer arte oficial |
+| Nomes reais de heróis, itens e pros (decisão do dono, revisão de IP adiada) | Fotos de pros e logos de times (pros com tratamento artístico próprio, como no CS86) |
+| Clima de fantasia sombria e materiais (pedra, metal, ouro) | Copiar telas, molduras ou layouts específicos do cliente do Dota 2 |
+
+Aviso fixo (rodapé e tela de entrada): *"Dota86 é um fan game sem afiliação com a Valve. Dota 2 é marca da Valve
+Corporation."*
+
+## 2. Cor
+
+### 2.1 Neutros: pedra
+
+| Token | Hex | Uso |
+|---|---|---|
+| `--pedra-950` | `#0d0e10` | fundo da página |
+| `--pedra-900` | `#14161a` | barra lateral, topo, fundo de modal |
+| `--pedra-800` | `#1c1f24` | painel |
+| `--pedra-700` | `#252930` | painel elevado, campo de formulário, carta Comum |
+| `--pedra-600` | `#343942` | linhas e bordas |
+| `--pedra-500` | `#4a505a` | borda em foco suave, divisores fortes |
+| `--texto` | `#ece4d4` | texto principal (pergaminho, nunca branco puro) |
+| `--texto-2` | `#a69f93` | texto secundário, rótulos |
+
+### 2.2 Cores de significado
+
+| Token | Hex | Significado (único) |
+|---|---|---|
+| `--luz` | `#4caf63` | **seu lado**, ação principal (Jogar, Desafiar, Confirmar), vitória, sucesso |
+| `--sombra` | `#e8654d` | **adversário**, derrota, erro, ação destrutiva |
+| `--ouro` | `#e6b450` | **Pontos** (moeda), foco do teclado e seleção |
+| `--fragmento` | `#5cc8d6` | **Fragmentos** (moeda da Oficina) |
+| `--brasa` | `#e8743b` | destaque de marca (logo "86", títulos de seção com ornamento). Não usar em botão |
+
+Regra: botão primário é sempre `--luz` com texto `#0a1a0e` (contraste 6,5:1). Só um botão primário por área.
+
+### 2.3 Atributos
+
+| Atributo | Token | Hex | Glifo próprio |
+|---|---|---|---|
+| Força | `--forca` | `#e0634a` | punho fechado |
+| Agilidade | `--agilidade` | `#4cb865` | ponta de flecha |
+| Inteligência | `--inteligencia` | `#4a9be8` | olho em losango |
+
+Atributo aparece como glifo + cor (nunca só cor). Itens usam o atributo da sua categoria (`category` no catálogo).
+
+### 2.4 Raridade
+
+| Raridade | Token | Hex | Moldura | Gema | Efeito |
+|---|---|---|---|---|---|
+| Comum | `--comum` | `#b4b8bf` | pedra lisa | círculo | nenhum |
+| Rara | `--rara` | `#4f93f2` | borda azul, gradiente frio no topo | losango | nenhum |
+| Épica | `--epica` | `#a77cf5` | borda roxa, gradiente e cantos entalhados | hexágono | brilho parado |
+| Lendária | `--lendaria` | `#ff9a2e` | borda dourada dupla, ornamento nos cantos | estrela | **reflexo que passa** a cada ~6 s (desliga com movimento reduzido) |
+
+A gema tem **forma diferente** por raridade, para quem não distingue cores. O nome da raridade aparece por
+extenso no detalhe da carta.
+
+### 2.5 Contraste conferido (WCAG, texto sobre `--pedra-800`)
+
+Texto 13,1 · texto-2 6,3 · ouro 8,7 · fragmento 8,4 · luz 6,0 · sombra 5,0 · força 4,8 · agilidade 6,6 ·
+inteligência 5,6 · comum 8,3 · rara 5,3 · épica 5,4 · lendária 7,8 · brasa 5,5. Todos ≥ 4,5:1.
+Toda cor nova entra nesta tabela antes de ir para o código.
+
+## 3. Tipografia
+
+| Papel | Fonte | Peso | Tamanho | Observação |
+|---|---|---|---|---|
+| Marca e títulos de página | **Cinzel** | 700 | 28 / 22 px | caixa alta só na marca; letras espaçadas 0,02 em |
+| Título de seção | Barlow Semi Condensed | 600 | 14 px, caixa alta, espaçamento 0,08 em | cor `--texto-2`, com fio ornamental à esquerda |
+| Texto | **Barlow** | 400 / 600 | 15 px, altura 1,5 | — |
+| Números de jogo (poder, early/mid/late, moedas) | Barlow Semi Condensed | 700 | 16 a 40 px | `font-variant-numeric: tabular-nums` |
+| Rótulo pequeno, tags | Barlow Semi Condensed | 600 | 12 px | mínimo absoluto 12 px |
+
+Fontes OFL em `.woff2` dentro de `web/public/fonts/`, com `font-display: swap` e pilha de reserva
+`system-ui, "Segoe UI", sans-serif`. Números em pt-BR (`1.250`), datas relativas ("há 2 h") em listas.
+
+## 4. Forma, espaço e materiais
+
+- **Grade de 4 px**; espaçamentos usados: 4, 8, 12, 16, 24, 32, 48.
+- **Cantos chanfrados**, não arredondados: painéis e cartas cortam os cantos em 6 px (`clip-path`). Botões e
+  campos usam raio de 4 px. Pílulas redondas só para contadores.
+- **Materiais**: pedra (ruído fino a 3% sobre os painéis), metal envelhecido (borda interna de 1 px mais clara
+  no topo), ouro (só em detalhes: gema lendária, ornamento, moeda).
+- **Profundidade**: no máximo 3 níveis (página, painel, elevado/modal). Sombra só em modal e carta em destaque.
+- **Ornamento** com moderação: fio com losango central nos títulos de seção e cantos da carta Épica/Lendária.
+  Nunca em tabelas ou formulários.
+- Largura máxima do conteúdo: 1280 px. Pontos de quebra: 360, 768, 1024, 1440.
+
+## 5. Iconografia
+
+Conjunto **próprio em SVG** (traço de 1,75 px, cantos vivos, 20 × 20), num único sprite `web/src/icons.svg`.
+
+| Ícone | Uso |
+|---|---|
+| Moeda com "86" | Pontos |
+| Cristal facetado | Fragmentos |
+| Baú | Loja, baús |
+| Bigorna | Oficina, Forja |
+| Torre (1, 2 ou 3 ameias) | Early, Mid, Late |
+| Trono | vitória por trono, fim do circuito |
+| Espadas cruzadas | duelo, Desafiar |
+| Escudo com check / escudo partido | vitória / derrota |
+| Punho, flecha, olho em losango | Força, Agilidade, Inteligência |
+| Mini mapa de lanes com 1 a 5 pontos | Pos 1 a Pos 5 |
+| Coroa com "+" | DOTA86+ |
+| Engrenagem quebrada | durabilidade baixa |
+
+Ícone sempre com texto ao lado ou `aria-label`. Nada de bibliotecas de ícones genéricas.
+
+## 6. A carta
+
+A carta é o objeto principal do jogo. Toda tela que mostra uma carta usa a mesma moldura.
+
+### 6.1 Anatomia (tamanho M, 168 × 236 px)
+
+```
+┌─╱──────────────────────╲─┐   cantos chanfrados; borda na cor da raridade
+│ [glifo atributo]  HERÓI ◆│   tipo + gema de raridade (forma por raridade)
+│ ┌──────────────────────┐ │
+│ │                      │ │   ARTE (procedural até existir arte própria)
+│ │        AM            │ │   monograma + cor do atributo + padrão da posição
+│ └──────────────────────┘ │
+│ Anti-Mage                │   nome (Barlow 600, 15 px, 1 linha, reticências)
+│ Pos 1                    │   posições / time / categoria
+│ ┌─────┬─────┬─────┐      │
+│ │ 24  │ 47  │ 104 │      │   trio early · mid · late (herói)
+│ └─────┴─────┴─────┘      │   ou atributos (item), nível/teto (pro), push (time)
+│ ▰▰▰▰▱▱  4/6     NO DECK  │   rodapé de estado: durabilidade, selos
+└──────────────────────────┘
+```
+
+### 6.2 Faixa de números por tipo
+
+| Tipo | Faixa central | Rodapé |
+|---|---|---|
+| Herói | early · mid · late | potencial (se < 100%: "70% · requer Épica" em `--sombra`) |
+| Pro | posição, nível e teto ("nv 7 / 15"), barra de XP | assinaturas (3 mini glifos) |
+| Item | atributos (+12 Força), custo em ouro, tier (inicial / completo) | durabilidade em barra segmentada |
+| Time | push, tática sugerida | edição (ex.: TI1) |
+
+### 6.3 Tamanhos
+
+- **S** (lista, 48 px de altura): gema, nome, um número. Usado no seletor e no replay compacto.
+- **M** (grade, 168 × 236): o padrão.
+- **L** (detalhe, 320 × 450): tudo, com texto de regra e histórico.
+
+### 6.4 Estados e selos
+
+Selecionada (contorno `--ouro` 2 px, deslocado 2 px) · no deck (selo) · forjada (selo de bigorna; não funde
+nem desmonta) · **NOVA** (primeira cópia, some ao abrir o detalhe) · bloqueada para a ação atual (esmaecida a
+45% com o motivo na dica) · não descoberta (silhueta, só no álbum).
+
+### 6.5 Edições
+
+Edição histórica (ex.: "Dendi TI1") ganha **faixa de edição** no topo da arte com o ano/evento. É identidade,
+não poder (PLAN-003): nunca muda a cor da raridade.
+
+### 6.6 Arte procedural (enquanto não houver arte própria)
+
+Gerada no front, em SVG, a partir do id da carta: fundo em gradiente da cor do atributo (herói/item) ou da
+posição (pro), padrão geométrico de pedra entalhada determinístico pelo id, e monograma de 2 letras em Cinzel.
+Pro: silhueta genérica com a posição; nunca foto. Time: brasão geométrico gerado, nunca o logo real.
+
+## 7. Componentes padrão
+
+| Componente | Regras |
+|---|---|
+| **Botão** | Primário (`--luz`), Secundário (pedra-700 com borda), Fantasma (só texto), Destrutivo (borda e texto `--sombra`). Altura 36 px (40 px no celular). Rótulo com verbo: "Desafiar", "Abrir 3 baús" |
+| **Moeda** | ícone + número tabular; na cor da moeda; dica explica de onde vem e para que serve |
+| **Contador do dia** | "3/10" com anel de progresso; quando o limite DOTA86+ for maior, mostra "3/10 · + 5 com DOTA86+" só na dica, não no texto principal |
+| **Painel** | pedra-800, chanfro, título de seção com ornamento |
+| **Abas** | sublinhado em `--ouro`; contador do dia no rótulo quando houver |
+| **Modal de confirmação** | título com o verbo, o que vai acontecer em números ("7 cartas → +84 Fragmentos"), "Não dá para desfazer" quando for o caso, botão destrutivo à direita. Substitui todo `window.confirm` |
+| **Toast** | canto inferior direito, `aria-live="polite"`, ícone + texto, 4 s, pausa ao passar o mouse |
+| **Erro** | mensagem em português com o que fazer ("Faltam 12 Fragmentos. Desmonte cartas repetidas na Coleção."); nunca o código da API |
+| **Estado vazio** | ícone, uma frase, uma ação ("Você ainda não tem deck. **Montar meu primeiro time**") |
+| **Esqueleto** | blocos de pedra-700 pulsando devagar no formato do conteúdo; nunca "nenhum item" durante o carregamento |
+| **Seletor de carta** | gaveta lateral (folha inferior no celular) com busca, chips de filtro, lista S com o motivo da sugestão; mesma peça no deck, na loja e na Oficina |
+| **Slot de lane** | coluna da posição: cabeçalho "Pos 1 · Safe" com glifo, carta de pro, carta de herói, linha do tempo de build |
+| **Linha do tempo de build** | trilho horizontal com três marcos de loja (inicial 600 · fim do early · late); cada item é uma ficha colocada no marco em que chega; "não chega" em `--sombra` no fim |
+| **Barra de push (mapa)** | trilho da sua base (esquerda, verde) ao trono inimigo (direita, vermelho); marcas T1/T2/T3 de cada lado; faixa hachurada de high ground a partir de ±50; marcador com rastro |
+| **Barra de durabilidade** | segmentada (um segmento por ponto); fica `--sombra` com ícone de engrenagem quebrada em ≤ 1/3 |
+| **Etapas de compra** | Orçamento → Confirmar → Entregando → Ativo, com contagem regressiva no orçamento |
+
+## 8. Movimento
+
+| Token | Duração | Uso |
+|---|---|---|
+| `--rapido` | 120 ms | hover, foco, abas |
+| `--medio` | 220 ms | gaveta, modal, toast |
+| `--lento` | 420 ms | virar carta, marcador da barra |
+
+- Curva padrão `cubic-bezier(.2,.7,.2,1)` (sai rápido, assenta devagar, como peça pesada).
+- **Abertura de baú**: baú treme (300 ms) → abre com luz da maior raridade que saiu → cartas viradas em leque →
+  cada uma vira em 420 ms com intervalo de 250 ms; Épica e Lendária param 600 ms antes de virar.
+- **Replay**: um duelo por vez por lane; o número vencedor cresce 10%; o marcador da barra anda em 420 ms.
+  Velocidades 1× e 2× e pular.
+- `prefers-reduced-motion`: troca tudo por aparecer/sumir sem deslocamento e desliga o reflexo da Lendária.
+- Toda animação maior que 1 s pode ser pulada.
+
+## 9. Voz e texto
+
+- Português do Brasil, frases curtas, verbo na frente nos botões.
+- Termos do Dota em inglês onde a comunidade usa: **early, mid, late, pos 1–5, push, farm, high ground,
+  safe/mid/off, suporte**. O resto em português: trono, torre, baú, Oficina, Forja.
+- Números sempre com a unidade e o ícone: "60 Pontos", "+4 Fragmentos".
+- Nunca jargão interno na tela: "poder efetivo" vira **Poder**; "seed" só na aba Detalhes; "barra" vira
+  "por pontos".
+- Venda honesta: o DOTA86+ "compra ritmo, não vitória". Sem contagem regressiva falsa, sem culpa, sem convite
+  em todas as telas.
+
+## 10. Acessibilidade (obrigatório)
+
+- Contraste ≥ 4,5:1 no texto e ≥ 3:1 em ícones e bordas de estado (§2.5).
+- Foco visível em tudo: contorno `--ouro` 2 px com deslocamento de 2 px (`:focus-visible`).
+- Carta clicável é `<button>` (ou tem `tabIndex=0` e Enter/Espaço).
+- Nenhum estado só por cor: raridade tem gema com forma, vitória/derrota tem ícone e palavra, durabilidade baixa
+  tem ícone.
+- Alvos de toque ≥ 40 × 40 px no celular.
+- Toast e resultado de ação anunciados por `aria-live`.
+- Movimento reduzido respeitado (§8).
+
+## 11. Tokens para o código
+
+Ponto de partida de `web/src/styles.css` (substitui o bloco `:root` atual):
+
+```css
+:root {
+  /* pedra */
+  --pedra-950: #0d0e10; --pedra-900: #14161a; --pedra-800: #1c1f24;
+  --pedra-700: #252930; --pedra-600: #343942; --pedra-500: #4a505a;
+  --texto: #ece4d4; --texto-2: #a69f93;
+  /* significado */
+  --luz: #4caf63; --luz-texto: #0a1a0e; --sombra: #e8654d;
+  --ouro: #e6b450; --fragmento: #5cc8d6; --brasa: #e8743b;
+  /* atributos */
+  --forca: #e0634a; --agilidade: #4cb865; --inteligencia: #4a9be8;
+  /* raridade */
+  --comum: #b4b8bf; --rara: #4f93f2; --epica: #a77cf5; --lendaria: #ff9a2e;
+  /* forma */
+  --chanfro: 6px; --raio: 4px;
+  --esp-1: 4px; --esp-2: 8px; --esp-3: 12px; --esp-4: 16px; --esp-5: 24px; --esp-6: 32px; --esp-7: 48px;
+  /* tipo */
+  --fonte-titulo: "Cinzel", Georgia, serif;
+  --fonte-texto: "Barlow", system-ui, "Segoe UI", sans-serif;
+  --fonte-numero: "Barlow Semi Condensed", "Barlow", system-ui, sans-serif;
+  /* movimento */
+  --rapido: 120ms; --medio: 220ms; --lento: 420ms; --curva: cubic-bezier(.2,.7,.2,1);
+  color-scheme: dark;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root { --rapido: 0ms; --medio: 0ms; --lento: 0ms; }
+}
+```
+
+Os nomes antigos (`--accent`, `--panel`…) saem na fase 1 do PLAN-DOTA86-008; nada de cor solta em hex fora do
+`:root`.
+
+## 12. Guia vivo
+
+A fase 1 cria a rota interna `#/biblia` com todos os tokens, ícones, cartas (4 raridades × 4 tipos × 3 tamanhos)
+e componentes. Ela é a prova de que o código segue este documento; mudança visual nova entra primeiro lá.
+
+## 13. Como mudar esta bíblia
+
+Proposta em `vault/drafts/` → aprovação do dono → atualização deste arquivo em `canon/` com nova revisão e data
+→ ajuste do guia vivo. Telas novas que precisarem de algo fora da bíblia trazem a proposta junto.

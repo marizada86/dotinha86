@@ -142,7 +142,8 @@ def me(request, p):
                       "singles_bought": p.singles_bought, "singles_cap": lim["singles"],
                       "free_chests_claimed": p.free_chests_claimed, "free_chests_cap": lim["free_chests"],
                       "forges": p.forges_today, "forges_cap": lim["forges"]},
-            "prices": {"chest": E.CHEST_PRICE, "single": E.SINGLE_CARD_PRICE, "fusion": E.FUSION_COST,
+            "prices": {"chest": E.CHEST_PRICE, "chest_cards": E.CHEST_CARDS, "chest_odds": E.RARITY_ODDS, "after_cap_mult": E.AFTER_CAP_MULT,
+                       "single": E.SINGLE_CARD_PRICE, "fusion": E.FUSION_COST,
                        "dismantle": E.DISMANTLE, "repair_per_point": E.REPAIR_FRAGMENTS_PER_POINT,
                        "training_xp_per_fragment": E.TRAINING_XP_PER_FRAGMENT,
                        "daily_training_xp": lim["training_xp"]}}

@@ -64,6 +64,7 @@ services:
     working_dir: /app/web
     environment:
       API_URL: http://api:8000
+      DOTA86_WEB_POLL: "1"
     volumes:
       - ./web:/app/web
       - webnode:/app/web/node_modules

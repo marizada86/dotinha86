@@ -1,17 +1,11 @@
+import { MarizeteIcon } from "../Marizete.jsx";
 import { useEffect, useRef, useState } from "react";
-import { api } from "../api.js";
+import { api, errorText } from "../api.js";
 
 // VIP com Marizetes (PLAN-DOTA86-004 e 007): orçamento → confirmação → entrega pela fila do central.
 const STATE = {
   registered: "orçamento aberto", confirming: "confirmando", pending_delivery: "pago, entregando",
   delivered: "entregue", void: "cancelada", compensated: "estornada",
-};
-const ERRORS = {
-  insufficient_balance: "Marizetes insuficientes.",
-  intent_expired: "O orçamento expirou. Peça outro.",
-  federation_session_revoked: "A sessão da conta Marizverso expirou. Saia e entre de novo.",
-  federation_session_required: "Entre com a conta Marizverso para usar Marizetes.",
-  wallet_unavailable: "A carteira Marizverso está indisponível agora.",
 };
 const date = (iso) => new Date(iso).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric" });
 
@@ -23,10 +17,10 @@ export default function Marizetes({ ctx }) {
   const [error, setError] = useState("");
   const timer = useRef(null);
 
-  const load = () => api("wallet").then(setData).catch((e) => setError(ERRORS[e.message] ?? e.message));
+  const load = () => api("wallet").then(setData).catch((e) => setError(e.message));
   useEffect(() => { load(); return () => clearInterval(timer.current); }, []);
 
-  const fail = (e) => setError(ERRORS[e.message] ?? e.message);
+  const fail = (e) => setError(e.message);
   const ask = async (product) => {
     setError(""); setBusy(true);
     try { setQuote((await api("wallet/intents", { product })).intent); } catch (e) { fail(e); }
@@ -96,8 +90,8 @@ export default function Marizetes({ ctx }) {
             <p className="muted">Entre com a conta Marizverso para usar Marizetes.</p>
           ) : (
             <>
-              <div className="stat">{data.snapshot?.balance ?? "—"} <span className="small muted">Marizetes</span></div>
-              {data.snapshot_error && <p className="small bad">{ERRORS[data.snapshot_error] ?? data.snapshot_error}</p>}
+              <div className="stat"><MarizeteIcon size={28} /> {data.snapshot?.balance ?? "—"} <span className="small muted">Marizetes</span></div>
+              {data.snapshot_error && <p className="small bad">{errorText(data.snapshot_error)}</p>}
             </>
           )}
         </div>

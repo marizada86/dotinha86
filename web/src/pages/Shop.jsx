@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import Card from "../Card.jsx";
-import { KIND_LABEL, api, vipCap } from "../api.js";
+import { KIND_LABEL, RARITY_LABEL, api, vipCap } from "../api.js";
 
 // Loja de colecionáveis (Pontos): baús e carta avulsa. Abertura animada, pulável e em lote.
 export default function Shop({ ctx }) {
@@ -57,7 +57,10 @@ export default function Shop({ ctx }) {
       <div className="grid cols-2">
         <div className="panel">
           <h3>Baús</h3>
-          <p className="small muted">5 cartas por baú. Chances: Comum 70% · Rara 22% · Épica 7% · Lendária 1%.</p>
+          <p className="small muted">
+            {me.prices.chest_cards} cartas por baú. Chances por carta:{" "}
+            {Object.entries(me.prices.chest_odds).map(([r, p]) => `${RARITY_LABEL[r]} ${Math.round(p * 100)}%`).join(" · ")}.
+          </p>
           <div className="row">
             <button className="primary" disabled={freeLeft <= 0} onClick={() => open("free", freeLeft)}>
               Abrir grátis ({freeLeft})
