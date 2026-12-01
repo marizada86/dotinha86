@@ -1,4 +1,11 @@
-# Posições dos pros novos (catálogo beta) — para o dono confirmar
+# Posições dos pros novos (catálogo beta)
+
+Status: **APROVADA** (2026-11-30: o dono aprovou a tabela como está, conforme a revisão do assistente).
+Decisões: Spirit mantém rue 4 e not_me 5 (rue entrou no lugar do Mira como pos 4; confiança média; os dois pools têm
+Hoodwink); Yandex mantém **DM** (98 partidas pelo time × 73 do AMMAR_THE_F); Aurora mantém **skiter** (62 × 30 do Palos).
+Troca por Palos fica como opção para uma revisão de temporada. Históricos (iG TI2, Alliance TI3, EG TI5) conferem com as
+line-ups campeãs. Pools completados com heróis fora do top 5 do pro (ChuaN, Aui_2000, EGM) por falta de herói apto no
+catálogo: sem efeito no motor. Nenhuma troca: sem recalibração.
 
 Gerado em 2026-11-30 a partir de `tools/catalog_beta.py` e dos dados do OpenDota. O OpenDota não informa posição: a
 proposta vem dos heróis jogados (no TI, para os históricos; nos últimos 365 dias, para os atuais).
