@@ -28,6 +28,7 @@ GOOD = {
     "DOTA86_OIDC_CLIENT_SECRET": "s" * 40,
     "DOTA86_FEDERATION_TOKEN_KEY": "k" * 44,
     "DOTA86_WALLET_ENABLED": "0",
+    "DOTA86_ART": "official",  # o que o docker-compose.prod.yml passa (decisão do dono, 2026-12-01)
 }
 
 PROBE = (
@@ -63,7 +64,7 @@ class ProdSettingsTests(SimpleTestCase):
         self.assertEqual(s["CSRF_TRUSTED_ORIGINS"], ["https://dota86-dev.marizverso.com"])
         self.assertEqual(s["SECURE_PROXY_SSL_HEADER"], ["HTTP_X_FORWARDED_PROTO", "https"])
         self.assertEqual(s["ALLOWED_HOSTS"], ["dota86-dev.marizverso.com", "api"])
-        self.assertEqual(s["DOTA86_ART"], "procedural")
+        self.assertEqual(s["DOTA86_ART"], "official")
 
     def test_nao_sobe_sem_segredo_ou_com_segredo_de_dev(self):
         casos = {

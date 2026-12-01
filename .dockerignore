@@ -1,7 +1,6 @@
-# contexto de build = raiz do pacote; nada de segredos, arte oficial ou dependências locais
+# contexto de build = raiz do pacote; nada de segredos ou dependências locais (a arte oficial entra pelo pacote de arte)
 **/.env*
 art/
-web/public/art/official/
 **/node_modules
 web/dist
 .atena/

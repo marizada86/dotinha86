@@ -9,7 +9,18 @@ Ambiente de teste aberto a qualquer conta Marizverso, com a carteira desligada (
 fixadas, imagens base e os hashes do build da web). sha256 à parte. Gerado por `python -I tools/package_prod.py`.
 
 Fora do pacote (`.gitattributes` export-ignore e fora do git): `art/`, `web/public/art/official/`, `.atena/`,
-`data/raw/`, `.env*`, `node_modules`, `dist`. Fotos dos pros e imagens oficiais nunca entram.
+`data/raw/`, `.env*`, `node_modules`, `dist`. Fotos dos pros e imagens oficiais **não** vão neste tar: vão no pacote de arte.
+
+## Pacote de arte (arte oficial em testes)
+
+Decisão do dono (2026-12-01): enquanto o jogo estiver em testes, o dota86-dev usa a arte oficial (heróis, itens, logos
+e fotos dos pros; emenda ao §8 do PLAN-DOTA86-015). `package_prod.py` gera, além do tar do commit,
+`Dota86-art-<AAAAMMDD>.tar` (+ `.sha256`) com `web/public/art/official/` (fora do git; baixada por `tools/art_fetch.py`).
+
+**Instalador:** extrair os **dois** tar na mesma pasta (o de arte cai em `web/public/art/official/`) e só então rodar
+`docker build -f Dockerfile.web .`. Sem o tar de arte a web sobe só com a arte procedural. `DOTA86_ART=official` já é o
+padrão do `docker-compose.prod.yml`; para voltar ao procedural (beta aberto): `DOTA86_ART=procedural` e não enviar o
+pacote de arte (`package_prod.py --no-art`). Manter `noindex` e a faixa "Ambiente de teste".
 
 ## Imagens (contexto de build = raiz do pacote)
 
@@ -57,7 +68,7 @@ ele for um valor de desenvolvimento ou se `DOTA86_PUBLIC_URL` não for `https://
 | `DOTA86_WALLET_ENABLED` | | `0` | `0` | carteira (rc6b); exige a federação |
 | `DOTA86_WALLET_BUNDLES_ENABLED` | | `0` | `0` | pacotes de 3/6/12 meses |
 | `DOTA86_WALLET_PROJECTOR_SECRET` | **sim** | — | gerada (rc6b) | ≥ 32 caracteres; obrigatória com a carteira ligada |
-| `DOTA86_ART` | | `procedural` | `procedural` | `official` liga imagens oficiais e fotos dos pros: **nunca** no dota86-dev (PLAN-DOTA86-015 §8) |
+| `DOTA86_ART` | | `procedural` | `official` | `official` liga imagens oficiais e fotos dos pros (vêm do pacote de arte); no beta aberto volta a `procedural` |
 | `DOTA86_WARM_CACHES` | | `0` | `1` | aquece o índice dos bots ao subir (grava em `/tmp`) |
 
 ## Rede

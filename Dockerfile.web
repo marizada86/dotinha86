@@ -6,8 +6,9 @@ WORKDIR /src/web
 COPY web/package.json web/package-lock.json ./
 RUN npm ci --no-audit --no-fund
 COPY web/ ./
-# arte oficial nunca vai para a imagem (o pacote já não a tem; isto é só uma segunda trava)
-RUN rm -rf public/art/official
+# arte oficial (decisão do dono, 2026-12-01: ligada enquanto o jogo estiver em testes): chega pelo pacote de arte
+# Dota86-art-<data>.tar, extraído na raiz do contexto de build (web/public/art/official/). Sem ele a imagem sobe só
+# com a arte procedural e DOTA86_ART=official cai na carta procedural (manifesto ausente).
 ENV VITE_DOTA86_ENV=test
 RUN npm run build
 
