@@ -6,6 +6,7 @@ import { TitleTag } from "../Title.jsx";
 import { LockPanel } from "../Locked.jsx";
 import { EmptyState, Skeleton } from "../ui.jsx";
 import "../play.css";
+import HelpLink from "../guide/HelpLink.jsx";
 
 // Arena PvP (SPEC-DOTA86-008 M2.3). Bíblia §1.1: você à esquerda em verde, adversário à direita em vermelho;
 // nenhum estado só por cor (ícone e texto junto, U2). O índice de força vai de 0 a 20 (vitórias contra os 20 bots).
@@ -195,7 +196,7 @@ function Arena({ ctx }) {
   const canRefresh = next && next <= new Date();
   return (
     <div className="grid">
-      <h1>Arena PvP</h1>
+      <div className="row page-head"><h1 style={{ margin: 0 }}>Arena PvP</h1><HelpLink ctx={ctx} place="pvp" /></div>
       {error && <div className="error" role="alert"><Glyph id="alert" size={16} /> {error}</div>}
       {!decks ? <Skeleton lines={6} /> : decks.length === 0 ? (
         <EmptyState icon="swords" text="Para jogar contra outras pessoas você precisa de um deck salvo."

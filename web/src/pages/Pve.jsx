@@ -5,6 +5,7 @@ import { RARITY_LABEL, api } from "../api.js";
 import { Glyph } from "../Icons.jsx";
 import { Coin, Skeleton } from "../ui.jsx";
 import "../play.css";
+import HelpLink from "../guide/HelpLink.jsx";
 
 // Circuito PvE em escada (SPEC-DOTA86-005): 4 circuitos × 5 etapas, bot fixo por etapa, mostrado antes.
 const STATUS = { cleared: "vencida", next: "próxima", locked: "bloqueada" };
@@ -134,7 +135,7 @@ export default function Pve({ ctx }) {
   const circuit = data?.circuits.find((c) => c.stages.some((s) => s.stage === stage));
   return (
     <div className="grid">
-      <h1>Circuito PvE</h1>
+      <div className="row page-head"><h1 style={{ margin: 0 }}>Circuito PvE</h1><HelpLink ctx={ctx} place="pve" /></div>
       {error && <div className="error">{error}</div>}
       <div ref={matchupRef} />
       {!data && !error ? <Skeleton lines={6} /> : decks.length === 0 ? (

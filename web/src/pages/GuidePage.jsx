@@ -3,6 +3,7 @@ import { useGuideProgress } from "../guide/Guide.jsx";
 import { CHAPTERS, startIdFor } from "../guide/tasks.js";
 import DeckTips from "../guide/DeckTips.jsx";
 import Manual from "../guide/Manual.jsx";
+import { TASK_SECTION, sectionTitle } from "../guide/manual.js";
 import { Skeleton, Tabs } from "../ui.jsx";
 
 // Guia do jogador (PLAN-DOTA86-010 §1.1, SPEC-DOTA86-011 G2). O "Feita" vem do servidor (GT4);
@@ -60,6 +61,11 @@ export default function GuidePage({ ctx, onClose, view = { tab: "tarefas" }, onV
                     <div className="guide-task-body">
                       <b>{t.title}</b>
                       <span className="small muted">{t.why}</span>
+                      {TASK_SECTION[t.id] && onView && (
+                        <button type="button" className="ghost small guide-more"
+                          onClick={() => onView({ tab: "manual", section: TASK_SECTION[t.id], nonce: Date.now() })}
+                          aria-label={`Saiba mais no Manual: ${sectionTitle(TASK_SECTION[t.id])}`}>Saiba mais</button>
+                      )}
                     </div>
                     <button type="button" className={st === "now" ? "primary" : ""} data-guide={st === "now" ? "guia.show" : undefined}
                       onClick={() => ctx.guide.start(startIdFor(t.id, progress))}>Mostrar como</button>

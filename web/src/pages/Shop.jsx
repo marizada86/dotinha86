@@ -3,6 +3,7 @@ import Card from "../Card.jsx";
 import { KIND_LABEL, RARITIES, RARITY_LABEL, api, vipCap } from "../api.js";
 import { Glyph } from "../Icons.jsx";
 import { CardPicker, Coin, DayCounter } from "../ui.jsx";
+import HelpLink from "../guide/HelpLink.jsx";
 
 // Loja (Pontos): baús e carta avulsa (PLAN-DOTA86-008 §2.4, SPEC-DOTA86-009 fase 5).
 // Abertura como momento (bíblia §8): baú treme → abre com a luz da maior raridade → cartas viradas → cada uma vira
@@ -110,7 +111,7 @@ export default function Shop({ ctx }) {
   return (
     <div className="grid">
       <div className="row" style={{ justifyContent: "space-between" }}>
-        <h1 style={{ margin: 0 }}>Loja</h1>
+        <div className="row page-head"><h1 style={{ margin: 0 }}>Loja</h1><HelpLink ctx={ctx} place="loja" /></div>
         <span className="small muted">Gasta Pontos · você tem <Coin kind="points" value={me.points} /></span>
       </div>
       {error && <div className="error" role="alert"><Glyph id="alert" size={16} /> {error}</div>}

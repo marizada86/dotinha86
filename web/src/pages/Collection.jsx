@@ -5,6 +5,7 @@ import { KINDS, buildAlbum, cardPower, combos, duplicates, loadSeen, lockReason,
 import { ATTR_LABEL } from "../cardStats.js";
 import { Glyph } from "../Icons.jsx";
 import { Skeleton, Tabs } from "../ui.jsx";
+import HelpLink from "../guide/HelpLink.jsx";
 
 // Coleção como álbum (PLAN-DOTA86-008 §2.3, SPEC-DOTA86-009 fase 4): pilhas por carta e raridade, cartas não
 // descobertas em silhueta, progresso, abas e chips, detalhe da carta (C4 do PLAN-009) e modo desmontar explícito.
@@ -113,7 +114,7 @@ export default function Collection({ ctx }) {
   return (
     <div className={`grid ${mode === "dismantle" ? "with-bar" : ""}`}>
       <div className="row" style={{ justifyContent: "space-between" }}>
-        <h1 style={{ margin: 0 }}>Coleção</h1>
+        <div className="row page-head"><h1 style={{ margin: 0 }}>Coleção</h1><HelpLink ctx={ctx} place="colecao" /></div>
         <div className="album-prog" title="Cartas descobertas no álbum" data-guide="colecao.progress">
           <span><b>{prog.all.found}</b>/{prog.all.total} descobertas</span>
           <div className="bar"><i style={{ width: `${pct}%` }} /></div>

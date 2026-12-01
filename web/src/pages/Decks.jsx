@@ -7,6 +7,7 @@ import { Glyph } from "../Icons.jsx";
 import { GUIDE_CHANGED, useGuideProgress } from "../guide/Guide.jsx";
 import DeckTips from "../guide/DeckTips.jsx";
 import { CardPicker, EmptyState, Skeleton, Tabs } from "../ui.jsx";
+import HelpLink from "../guide/HelpLink.jsx";
 
 // Montagem do deck (PLAN-DOTA86-008 §2.6, SPEC-DOTA86-009 fase 2): escalação em 5 lanes, seletor de carta em
 // gaveta com o motivo da sugestão, linha do tempo de build e prévia ao vivo pelo motor (POST /api/decks/preview).
@@ -125,7 +126,7 @@ export default function Decks({ ctx }) {
   return (
     <div className="grid">
       <div className="row" style={{ justifyContent: "space-between" }}>
-        <h1 style={{ margin: 0 }}>Decks</h1>
+        <div className="row page-head"><h1 style={{ margin: 0 }}>Decks</h1><HelpLink ctx={ctx} place="decks" /></div>
         <button type="button" onClick={() => switchTo("new")}>+ Novo deck</button>
       </div>
       {decks.length > 0 && (

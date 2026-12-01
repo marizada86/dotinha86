@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { api, errorText } from "../api.js";
 import { Glyph } from "../Icons.jsx";
 import "../home.css";
+import HelpLink from "../guide/HelpLink.jsx";
 
 // DOTA86+ com Marizetes (PLAN-DOTA86-004 e 007): orçamento → confirmação → entrega pela fila do central.
 const STATE = {
@@ -92,7 +93,7 @@ export default function Marizetes({ ctx }) {
   const central = me.account === "marizverso";
   return (
     <div className="grid">
-      <h1>DOTA86+ e Marizetes</h1>
+      <div className="row page-head"><h1 style={{ margin: 0 }}>DOTA86+ e Marizetes</h1><HelpLink ctx={ctx} place="marizetes" /></div>
       <div className="panel">
         <h3>Gratuito × DOTA86+</h3>
         <p className="small muted">O DOTA86+ progride cerca de 1,5× mais rápido. A partida é a mesma para todos: o DOTA86+ chega antes a cartas melhores.</p>

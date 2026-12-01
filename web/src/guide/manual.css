@@ -20,3 +20,10 @@
   .manual button.link { min-width: 44px; }
   .manual-section > a { display: inline-flex; align-items: center; min-height: 40px; }
 }
+/* "?" das telas (MAN2): círculo com o ponto de interrogação, ao lado do título da página. */
+.page-head { gap: 10px; align-items: center; }
+.help-q { display: inline-grid; place-items: center; width: 32px; height: 32px; min-height: 0; padding: 0; border-radius: 999px;
+  font: 700 16px/1 var(--fonte-numero); color: var(--ouro); background: transparent; border: 1px solid var(--pedra-500, var(--pedra-600)); }
+.help-q:hover { border-color: var(--ouro); }
+@media (max-width: 820px) { .help-q { width: 40px; height: 40px; } }
+.guide-task .guide-more { justify-self: start; }

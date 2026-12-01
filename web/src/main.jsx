@@ -154,6 +154,7 @@ function Shell() {
   const guideBtnRef = useRef(null);
   const drawerRef = useRef(null);
   const guideWasOpen = useRef(false);
+  const guideReturn = useRef(null);
   // aba da lateral (PLAN-DOTA86-016): Tarefas ou Manual, com a seção pedida (#/guia/manual/<seção> ou ctx.openManual)
   const [guideView, setGuideView] = useState({ tab: "tarefas" });
   useEffect(() => {
@@ -171,7 +172,13 @@ function Shell() {
       document.addEventListener("keydown", onKey);
       return () => document.removeEventListener("keydown", onKey);
     }
-    if (guideWasOpen.current) { guideWasOpen.current = false; guideBtnRef.current?.focus(); }
+    if (guideWasOpen.current) {
+      guideWasOpen.current = false;
+      // quem abriu pelo "?" de uma tela recebe o foco de volta (MAN2); senão, o botão Guia do topo
+      const back = guideReturn.current;
+      guideReturn.current = null;
+      (back?.isConnected ? back : guideBtnRef.current)?.focus();
+    }
   }, [guideOpen, guide.active, setGuideOpen]);
   const [me, setMe] = useState(null);
   const [cat, setCat] = useState(null);
@@ -217,7 +224,7 @@ function Shell() {
   const toggleGuide = () => { if (!guideOpen) guideWasOpen.current = "click"; setGuideOpen(!guideOpen); };
   const ctx = { me, cat, refresh, notify, confirm, guide: tour, go: (id) => (window.location.hash = `/${id}`),
     openGuide: () => { guideWasOpen.current = "click"; setGuideOpen(true); },
-    openManual: (section) => { guideWasOpen.current = "click"; setGuideView({ tab: "manual", section: section ?? null, nonce: Date.now() }); setGuideOpen(true); },
+    openManual: (section) => { guideReturn.current = document.activeElement; guideWasOpen.current = "click"; setGuideView({ tab: "manual", section: section ?? null, nonce: Date.now() }); setGuideOpen(true); },
     setLeaveGuard: (fn) => { guardRef.current = fn; } };
   const t = me.today;
   return (

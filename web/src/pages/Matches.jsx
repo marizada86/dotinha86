@@ -5,6 +5,7 @@ import { ReplayConsole } from "../MatchConsole.jsx";
 import Replay from "../Replay.jsx";
 import { Coin, EmptyState, Skeleton } from "../ui.jsx";
 import "../home.css";
+import HelpLink from "../guide/HelpLink.jsx";
 
 // Partidas (PLAN-DOTA86-008 §2.9): fichas com resultado, fase e recompensa; replay em rota própria (#/partidas?id).
 // Partida casual da conta playtester (PLAN-DOTA86-011 §1, SPEC-012 PT3c): selo Teste, filtro Reais/Teste, sem
@@ -67,6 +68,7 @@ export default function Matches({ ctx }) {
         <div className="row">
           <a className="button-like small" href="#/partidas">← Partidas</a>
           <h1 style={{ margin: 0 }}>Replay</h1>
+          <HelpLink ctx={ctx} place="replay" />
         </div>
         {error && <div className="error">{error}</div>}
         {!open ? !error && <Skeleton lines={6} />
@@ -83,7 +85,7 @@ export default function Matches({ ctx }) {
   const tests = (list ?? []).filter((m) => m.casual).length;
   return (
     <div className="grid">
-      <h1>Partidas</h1>
+      <div className="row page-head"><h1 style={{ margin: 0 }}>Partidas</h1><HelpLink ctx={ctx} place="partidas" /></div>
       {error && <div className="error">{error}</div>}
       {!list && !error ? <Skeleton lines={5} /> : list.length === 0 ? (
         <EmptyState icon="swords" text="Nenhuma partida ainda." action={{ label: "Jogar o circuito", onClick: () => (window.location.hash = "/pve") }} />

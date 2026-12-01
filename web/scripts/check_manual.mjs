@@ -1,9 +1,10 @@
 // Confere o Manual do jogo (web/src/guide/manual.js) contra os números do motor
-// (tests/fixtures/manual_numbers.json, gerado por `python -B tools/manual_fixture.py`). SPEC-DOTA86-014 MN2–MN4.
+// (tests/fixtures/manual_numbers.json, gerado por `python -B tools/manual_fixture.py`). SPEC-DOTA86-014 MN2–MN4 e MN6.
 // Uso: npm run test:manual
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { GLOSSARY, MARK, SECTIONS, fill, search, sectionText, withExample } from "../src/guide/manual.js";
+import { GLOSSARY, HELP_PLACES, MARK, SECTIONS, TASK_SECTION, fill, search, sectionText, withExample } from "../src/guide/manual.js";
+import { CHAPTERS } from "../src/guide/tasks.js";
 
 const path = fileURLToPath(new URL("../../tests/fixtures/manual_numbers.json", import.meta.url));
 const n = withExample(JSON.parse(readFileSync(path, "utf8")));
@@ -48,6 +49,21 @@ for (const [q, want] of [["Forja", "oficina"], ["trono", "partida"], ["potencial
 check("busca vazia mostra tudo", search("", n).length === SECTIONS.length);
 check("busca sem resultado", search("zzzz", n).length === 0);
 
+// MN6: toda ligação aponta para uma seção que existe; todo "?" usado nas telas está declarado; tarefas do Guia
+const secIds = new Set(SECTIONS.map((s) => s.id));
+for (const [place, sec] of Object.entries(HELP_PLACES)) check(`"?" ${place}`, secIds.has(sec), `→ ${sec}`);
+const taskIds = new Set(CHAPTERS.flatMap((c) => c.tasks.map((t) => t.id)));
+for (const [task, sec] of Object.entries(TASK_SECTION)) {
+  check(`Saiba mais ${task}`, secIds.has(sec), `→ ${sec}`);
+  check(`Saiba mais ${task}: tarefa existe`, taskIds.has(task));
+}
+const pagesDir = fileURLToPath(new URL("../src/pages/", import.meta.url));
+const used = readdirSync(pagesDir).filter((f) => f.endsWith(".jsx"))
+  .flatMap((f) => [...readFileSync(pagesDir + f, "utf8").matchAll(/<HelpLink[^>]*place="([a-z]+)"/g)].map((m) => [f, m[1]]));
+for (const [f, place] of used) check(`"?" em ${f}`, place in HELP_PLACES, place);
+check("um \"?\" por tela declarada", Object.keys(HELP_PLACES).every((pl) => used.some(([, x]) => x === pl)),
+  Object.keys(HELP_PLACES).filter((pl) => !used.some(([, x]) => x === pl)).join(","));
+
 // exemplo do duelo fecha a conta
 check("exemplo do duelo", Math.abs(n["example.pw"] - n["example.raw"] * n.syn_signature * n["example.level_mult"] * n["tactic.balanced.mult.early"]) < 0.06);
 
@@ -55,4 +71,4 @@ if (fails.length) {
   console.error(`FALHA (${fails.length}):\n` + fails.join("\n"));
   process.exit(1);
 }
-console.log(`ok: manual (${SECTIONS.length} seções, ${GLOSSARY.length} termos, ${marks} números do motor, busca)`);
+console.log(`ok: manual (${SECTIONS.length} seções, ${GLOSSARY.length} termos, ${marks} números do motor, busca, ${used.length} "?" nas telas, ${Object.keys(TASK_SECTION).length} "Saiba mais")`);

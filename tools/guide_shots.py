@@ -96,7 +96,8 @@ def run_task(page, base, task, out, prefix, report):
     else:
         page.goto(f"{base}/#/guia")
         page.wait_for_load_state("networkidle")
-        page.locator(f'[data-guide-task="{task}"] button').click()
+        # a tarefa tem "Mostrar como" e, desde o Manual (PLAN-016 MAN2), "Saiba mais"
+        page.locator(f'[data-guide-task="{task}"] button', has_text="Mostrar como").click()
     page.wait_for_selector(LAYER, timeout=5000)
     shots = 0
     for _ in range(30):

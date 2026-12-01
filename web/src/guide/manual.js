@@ -238,3 +238,19 @@ export function search(q, n) {
     return terms.every((t) => hay.includes(t));
   }).map((s) => s.id);
 }
+
+// --- Ligações (MAN2, MN6) ----------------------------------------------------------------------------------------
+/** Onde fica o "?" em cada tela → seção do Manual que ele abre. */
+export const HELP_PLACES = {
+  replay: "partida", partidas: "partida", decks: "deck", colecao: "cartas", loja: "moedas", combate: "oficina",
+  pve: "progressao", pvp: "arena", marizetes: "dotaplus",
+};
+
+/** Tarefa do Guia → seção do "Saiba mais". Tarefa fora daqui não mostra o link. */
+export const TASK_SECTION = {
+  "open-starter": "moedas", "know-cards": "cartas", "draft-deck": "deck", "fill-deck": "deck", "save-deck": "deck",
+  "first-battle": "partida", amateur: "progressao", arena: "arena", "free-chest": "moedas", forge: "oficina",
+  fuse: "oficina", economy: "moedas", repair: "oficina", train: "oficina", themed: "moedas",
+};
+
+export const sectionTitle = (id) => SECTIONS.find((s) => s.id === id)?.title ?? id;
