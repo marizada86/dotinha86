@@ -19,6 +19,8 @@ central. Não autoriza produção, push, merge nem cobrança real.
 | Cliente | `dota86` (confidencial, `client_secret_basic`, PKCE S256, só `authorization_code`) |
 | Retorno local | `http://127.0.0.1:5173/api/auth/federation/callback` (o front Vite repassa `/api` para o Django; o cookie de sessão é do `:5173`) |
 | Retorno de produção | `https://dota86.marizverso.com/api/auth/federation/callback` (quando houver VPS/domínio aprovados) |
+| Retorno de teste (se houver) | `https://dota86-dev.marizverso.com/api/auth/federation/callback` (ambiente de teste, só com aprovação do dono) |
+| Quem pode entrar | **Qualquer conta Marizverso** (decisão do dono em 2026-11-30), inclusive no `dota86-dev`. **Não** exigir aprovação de playtester, cargo `Playtester` nem vínculo com o Discord (DEC-001 do site não se aplica a este cliente) |
 | Escopos | `openid profile email wallet:read dota86:purchase` |
 | Recurso (audience) | `<SITE_URL>/api/internal/dota86-wallet/v1` |
 | Introspecção | cliente de recurso separado, como `RUTH_RESOURCE_CLIENT_ID` |

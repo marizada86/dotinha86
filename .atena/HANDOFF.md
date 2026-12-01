@@ -27,7 +27,8 @@ Atena, vamos continuar o Dota86. Leia este contexto antes de qualquer ação.
 - **Testes**: 64 do motor (`python -B -m unittest discover -s tests`) e 64 da API (`docker compose run --rm api python manage.py test game`).
 
 ## Pendências
-- **Conta e carteira no central**: a passagem `.atena/specs/SPEC-DOTA86-006/handoff-para-conversa-do-site.md` precisa ser levada pelo dono à conversa do site (cliente OIDC `dota86`, escopo `dota86:purchase`, carteira `/api/internal/dota86-wallet/v1`, produto `dota86_vip`). Depois: integração local ponta a ponta.
+- **Acesso (decisão de 2026-11-30)**: qualquer conta Marizverso pode testar, inclusive num `dota86-dev.marizverso.com`; sem aprovação de playtester, cargo ou Discord (o playtest do site, DEC-001, é fechado por aprovação: o cliente `dota86` não deve herdar isso). Já está na passagem para o site.
+- **Conta e carteira no central** (conferido em 2026-11-30: o central ainda não tem nada do Dota86): a passagem `.atena/specs/SPEC-DOTA86-006/handoff-para-conversa-do-site.md` precisa ser levada pelo dono à conversa do site (cliente OIDC `dota86`, escopo `dota86:purchase`, carteira `/api/internal/dota86-wallet/v1`, produto `dota86_vip`). Depois: integração local ponta a ponta.
 - **Posições dos 30 pros novos**: tratadas como aprovadas na proposta; tabela para conferência em `.atena/vault/drafts/CATALOGO-posicoes-para-confirmar.md` (mais incertos: suportes 4×5 dos times atuais, DM × AMMAR_THE_F na Yandex, skiter × Palos na Aurora). Correção: trocar em `tools/catalog_beta.py` e rodar `--apply` + recalibrar.
 - **Aparência do front nunca foi vista num navegador** (só build e fluxos pela API).
 - **Playtest M1.4** (`SPEC-DOTA86-007`): meta de o jogador novo montar o deck e vencer o 1º circuito em < 15 min; precisa de pessoas e, pela decisão do dono, da conta Marizverso funcionando.

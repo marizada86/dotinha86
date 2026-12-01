@@ -50,6 +50,10 @@ Fluxo no Dota86 (igual à Ruth): `POST /api/wallet/intents {product}` → orçam
 
 A linha "Revisão de IP antes de cobrar" abaixo foi substituída por essa decisão.
 
+> **Decisão do dono em 2026-11-30 (acesso):** **todas as contas Marizverso** podem entrar e testar o Dota86, inclusive num
+> eventual `dota86-dev.marizverso.com`. Sem lista de playtesters aprovados, cargo ou vínculo com o Discord. O Dota86 só
+> exige o que já exige: conta do central com e-mail verificado.
+
 
 | Gate | Por quê | Recomendação |
 |---|---|---|
