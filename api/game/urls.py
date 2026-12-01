@@ -1,5 +1,6 @@
 from django.urls import path
 
+from . import manual_views as mv
 from . import playtest_views as pv
 from . import views as v
 
@@ -32,6 +33,7 @@ urlpatterns = [
     path("pve/battle", v.pve),
     path("matches", v.matches),
     path("guide", v.guide_view),
+    path("manual", mv.manual_numbers),
     path("achievements", v.achievements_view),
     path("title", v.title_view),
     path("pvp/defense", v.pvp_defense),

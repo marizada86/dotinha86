@@ -1,0 +1,112 @@
+"""Números do Manual do jogo (PLAN-DOTA86-016, SPEC-DOTA86-014 MAN0).
+
+O Manual no Guia não escreve número à mão: cita chaves deste dicionário (`{chest_price}`, `{rarity_odds.common|pct}`),
+e o front troca pelo valor vivo. Tudo aqui é lido de `rules.py`, `economy.py` e `pve.py`; nada é copiado.
+Ficam de fora os números de bots e da calibração do circuito (só o que o jogador vê na tela).
+"""
+from __future__ import annotations
+
+from . import economy as E
+from . import pve
+from . import rules as R
+
+
+def _flat(prefix: str, value, out: dict) -> None:
+    if isinstance(value, dict):
+        for k, v in value.items():
+            _flat(f"{prefix}.{k}" if prefix else str(k), v, out)
+    elif isinstance(value, (list, tuple)):
+        for i, v in enumerate(value):
+            _flat(f"{prefix}.{i}", v, out)
+    elif isinstance(value, bool) or value is None:
+        return
+    elif isinstance(value, (int, float)):
+        out[prefix] = value
+
+
+def tree() -> dict:
+    """Os números agrupados como o Manual os usa."""
+    xp_to_max = sum(E.XP_PER_LEVEL_STEP * n for n in range(1, R.MAX_LEVEL))
+    return {
+        # a partida
+        "max_items": R.MAX_ITEMS,
+        "push_limit": R.PUSH_LIMIT,
+        "high_ground_threshold": R.HIGH_GROUND_THRESHOLD,
+        "high_ground_push_mult": R.HIGH_GROUND_PUSH_MULT,
+        "duel_variance": R.DUEL_VARIANCE,
+        "duel_push": {ph: {d[0]: d[4] for d in duels} for ph, duels in R.DUELS.items()},
+        "duels_per_phase": {ph: len(duels) for ph, duels in R.DUELS.items()},
+        "starting_gold": R.STARTING_GOLD,
+        "comeback_gold_mult": R.COMEBACK_GOLD_MULT,
+        "position_gold": {str(pos): g for pos, g in R.POSITION_GOLD.items()},
+        # o duelo
+        "syn_signature": R.SYN_SIGNATURE,
+        "syn_apt": R.SYN_APT,
+        "syn_inapt": R.SYN_INAPT,
+        "pro_off_position": R.PRO_OFF_POSITION,
+        "pro_level_bonus": R.PRO_LEVEL_BONUS,
+        "team_bonus": {str(n): b for n, b in R.TEAM_BONUS.items()},
+        "team_signature_tactic_bonus": R.TEAM_SIGNATURE_TACTIC_BONUS,
+        "team_signature_balanced_bonus": R.TEAM_SIGNATURE_BALANCED_BONUS,
+        "tactic": {t: {"mult": v["mult"], "push_mult": v["push_mult"], "gold_mult": v["gold_mult"],
+                       "tower_gold": v["tower_gold"], "mid_lane_weight": v["mid_lane_weight"]}
+                   for t, v in R.TACTICS.items()},
+        # cartas
+        "max_level": R.MAX_LEVEL,
+        "potential_step": R.POTENTIAL_STEP,
+        "pro_level_cap_step": R.PRO_LEVEL_CAP_STEP,
+        "rarity_durability": R.RARITY_DURABILITY,
+        "durability_per_match": R.DURABILITY_PER_MATCH,
+        "xp_per_level_step": E.XP_PER_LEVEL_STEP,
+        "xp_to_max": xp_to_max,
+        "pro_xp_win": E.PRO_XP_WIN,
+        "pro_xp_loss": E.PRO_XP_LOSS,
+        # moedas e lojas
+        "points_win": E.POINTS_WIN,
+        "points_loss": E.POINTS_LOSS,
+        "fragments_win": E.FRAGMENTS_WIN,
+        "fragments_throne_bonus": E.FRAGMENTS_THRONE_BONUS,
+        "after_cap_mult": E.AFTER_CAP_MULT,
+        "chest_price": E.CHEST_PRICE,
+        "chest_cards": E.CHEST_CARDS,
+        "themed_chest_price": E.THEMED_CHEST_PRICE,
+        "themed_chest_cards": E.THEMED_CHEST_CARDS,
+        "single_card_price": E.SINGLE_CARD_PRICE,
+        "rarity_odds": E.RARITY_ODDS,
+        "card_type_weights": E.CARD_TYPE_WEIGHTS,
+        "starter_chests": E.STARTER_CHESTS,
+        "starter_kit_points": E.STARTER_KIT_POINTS,
+        "starter_kit_fragments": E.STARTER_KIT_FRAGMENTS,
+        "limits": E.DAILY_LIMITS,
+        # oficina
+        "dismantle": E.DISMANTLE,
+        "fusion_copies": E.FUSION_COPIES,
+        "fusion_cost": E.FUSION_COST,
+        "repair_fragments_per_point": E.REPAIR_FRAGMENTS_PER_POINT,
+        "training_xp_per_fragment": E.TRAINING_XP_PER_FRAGMENT,
+        "forge_price": {k: v for k, v in E.FORGE_PRICE.items() if v is not None},
+        # progressão
+        "stage_count": pve.STAGE_COUNT,
+        "circuits": len(pve.CIRCUITS),
+        "circuit_stages": {str(c.id): len(c.stages) for c in pve.CIRCUITS},
+        "pve_first_clear": {str(c): {"points": p, "fragments": f} for c, (p, f) in E.PVE_FIRST_CLEAR.items()},
+        "pve_circuit_clear": {str(c): {"chests": ch, "fragments": f} for c, (ch, f) in E.PVE_CIRCUIT_CLEAR.items()},
+        # arena
+        "pvp_defense_win_points": E.PVP_DEFENSE_WIN_POINTS,
+        "pvp_defense_daily": E.PVP_DEFENSE_DAILY,
+        "pvp_ranked_per_defender": E.PVP_RANKED_PER_DEFENDER,
+        "pvp_offer_hours": E.PVP_OFFER_HOURS,
+        "pvp_idle_days": E.PVP_IDLE_DAYS,
+        # DOTA86+
+        "vip_reward_mult": E.VIP_REWARD_MULT,
+        "vip_first_clear_mult": E.VIP_FIRST_CLEAR_MULT,
+        "vip_trial_days": E.VIP_TRIAL_DAYS,
+        "vip": {k: {"price": v["price"], "days": v["days"]} for k, v in E.MARIZETE_PRODUCTS.items()},
+    }
+
+
+def numbers() -> dict:
+    """Dicionário plano chave → número (o que o Manual pode citar)."""
+    out: dict = {}
+    _flat("", tree(), out)
+    return out
