@@ -2,6 +2,7 @@
 
 Sem rede: o provedor OIDC e a carteira do central são falsos (mock), como nos testes da Ruth.
 """
+import os
 import time
 import uuid
 from datetime import timedelta
@@ -365,5 +366,7 @@ class CentralWalletConfigTests(TestCase):
             W.CentralWallet(RESOURCE, SECRET).call("/../admin")
 
     def test_disabled_by_default(self):
-        self.assertFalse(W.enabled())
-        self.assertFalse(F.enabled())
+        self.assertFalse(W.enabled())          # carteira desligada no dev local e no dota86-dev (rc6a)
+        # a conta Marizverso só liga com DOTA86_FEDERATION_ENABLED=1 (o dota86-dev liga; a suíte roda lá também, B-D0)
+        if os.environ.get("DOTA86_FEDERATION_ENABLED") != "1":
+            self.assertFalse(F.enabled())

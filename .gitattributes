@@ -1,0 +1,5 @@
+# Pacote de produção (git archive; passagem do site B-D0 §2 e §8): fica de fora o que não pode ou não precisa ir.
+/art                       export-ignore
+/web/public/art/official   export-ignore
+/.atena                    export-ignore
+/data/raw                  export-ignore

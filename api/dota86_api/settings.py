@@ -1,4 +1,4 @@
-"""Configuração do Django do Dota86. Valores de produção virão de variáveis de ambiente (M4/VPS)."""
+"""Configuração do Django do Dota86. Tudo por variável de ambiente; ver DEPLOY.md (perfil de produção, B-D0)."""
 import os
 from pathlib import Path
 
@@ -6,7 +6,16 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 SECRET_KEY = os.environ["DJANGO_SECRET_KEY"]
 DEBUG = os.environ.get("DJANGO_DEBUG") == "1"
-ALLOWED_HOSTS = os.environ.get("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1,api").split(",")
+ALLOWED_HOSTS = [h.strip() for h in os.environ.get("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1,api").split(",") if h.strip()]
+
+# Chaves de desenvolvimento conhecidas: nunca valem com DEBUG=0.
+_DEV_SECRETS = {"dev-only-not-a-secret", "dota86-dev-only", ""}
+
+
+def _require(name: str, value: str, min_len: int = 1) -> None:
+    """Com DEBUG=0 a API não sobe sem o segredo (nada de padrão inseguro em produção)."""
+    if value in _DEV_SECRETS or len(value) < min_len:
+        raise RuntimeError(f"{name} ausente ou inseguro com DJANGO_DEBUG=0")
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -25,6 +34,7 @@ MIDDLEWARE = [
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
+    "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
 
 ROOT_URLCONF = "dota86_api.urls"
@@ -84,3 +94,36 @@ if DOTA86_ART not in ("procedural", "official"):
 WALLET_PROJECTOR_SECRET = os.environ.get("DOTA86_WALLET_PROJECTOR_SECRET", "")
 if WALLET_ENABLED and not FEDERATION_ENABLED:
     raise RuntimeError("A carteira exige a conta Marizverso (DOTA86_FEDERATION_ENABLED=1)")
+
+# --- Perfil de produção (DJANGO_DEBUG=0; dota86-dev, passagem B-D0 §3 e §8) ------------------------------
+# TLS termina no Traefik; o nginx da imagem web repassa /api/ para cá com X-Forwarded-Proto.
+if not DEBUG:
+    _require("DJANGO_SECRET_KEY", SECRET_KEY, 32)
+    _require("POSTGRES_PASSWORD", DATABASES["default"]["PASSWORD"], 16)
+    if not PUBLIC_APP_URL.startswith("https://"):
+        raise RuntimeError("DOTA86_PUBLIC_URL precisa ser https:// com DJANGO_DEBUG=0")
+    if FEDERATION_ENABLED:
+        for _n, _v in (("DOTA86_OIDC_ISSUER", OIDC_ISSUER), ("DOTA86_OIDC_CLIENT_ID", OIDC_CLIENT_ID),
+                       ("DOTA86_OIDC_CLIENT_SECRET", OIDC_CLIENT_SECRET), ("DOTA86_FEDERATION_TOKEN_KEY", FEDERATION_TOKEN_KEY)):
+            _require(_n, _v)
+    if WALLET_ENABLED:
+        _require("DOTA86_WALLET_PROJECTOR_SECRET", WALLET_PROJECTOR_SECRET, 32)
+    CSRF_TRUSTED_ORIGINS = [PUBLIC_APP_URL.rstrip("/")]
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SESSION_COOKIE_HTTPONLY = True
+    SECURE_CONTENT_TYPE_NOSNIFF = True
+    SECURE_REFERRER_POLICY = "same-origin"
+    X_FRAME_OPTIONS = "DENY"
+    # HSTS e redirecionamento para https ficam no Traefik: o healthcheck interno fala http com Host "api".
+    SILENCED_SYSTEM_CHECKS = ["security.W004", "security.W008"]
+
+# Logs no stdout (docker logs): erros 500 aparecem com DEBUG=0.
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "handlers": {"console": {"class": "logging.StreamHandler"}},
+    "root": {"handlers": ["console"], "level": "WARNING"},
+    "loggers": {"django.request": {"handlers": ["console"], "level": "ERROR", "propagate": False}},
+}

@@ -1,0 +1,21 @@
+# Web do Dota86 para produção (dota86-dev; passagem do site B-D0 §3 e §8). Contexto de build = raiz do pacote.
+# 1) vite build com a faixa "Ambiente de teste" ligada; 2) nginx não root em 0.0.0.0:8080 servindo o estático e
+# repassando /api/ para http://api:8000 na mesma origem. Raiz somente leitura (só /tmp gravável). Tem wget (healthcheck).
+FROM node:24-alpine AS build
+WORKDIR /src/web
+COPY web/package.json web/package-lock.json ./
+RUN npm ci --no-audit --no-fund
+COPY web/ ./
+# arte oficial nunca vai para a imagem (o pacote já não a tem; isto é só uma segunda trava)
+RUN rm -rf public/art/official
+ENV VITE_DOTA86_ENV=test
+RUN npm run build
+
+FROM nginxinc/nginx-unprivileged:1.29-alpine
+COPY --chown=root:root deploy/nginx.conf /etc/nginx/nginx.conf
+COPY --from=build --chown=root:root /src/web/dist /usr/share/nginx/html
+USER 101
+EXPOSE 8080
+# sem os scripts de entrada da imagem base: eles tentam escrever em /etc/nginx (a raiz é somente leitura)
+ENTRYPOINT []
+CMD ["nginx", "-g", "daemon off;"]

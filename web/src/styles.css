@@ -690,3 +690,9 @@ select.mini option { color: var(--texto); }
   .deck-settings-toggle .small { display: inline-flex; align-items: center; gap: 5px; flex: none; }
   .deck-head:not(.settings-open) .deck-setting { display: none; }
 }
+
+/* Faixa de ambiente de teste (B-D0 §5): fixa no topo, discreta; o app ocupa o resto da altura */
+#root:has(> .env-band) { display: flex; flex-direction: column; }
+#root:has(> .env-band) > :not(.env-band) { flex: 1 1 auto; min-height: 0; height: auto; }
+.env-band { flex: none; padding: 3px 12px; text-align: center; font: 500 12px/1.4 var(--fonte-numero); letter-spacing: .03em;
+  color: var(--texto-2); background: var(--pedra-900); border-bottom: 1px solid var(--pedra-600); }

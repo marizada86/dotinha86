@@ -1,0 +1,86 @@
+# Perfil de produção do Dota86 (dota86-dev; passagem do site B-D0 §7). Referência SEM segredos: o site usa o próprio
+# compose (B-D4) com as mesmas imagens e variáveis. Serve também para conferir o pacote localmente:
+#   DOTA86_ENV_FILE=<arquivo com os segredos> docker compose -f docker-compose.prod.yml -p dota86prod up -d --build
+# Segredos (DJANGO_SECRET_KEY, POSTGRES_PASSWORD, DOTA86_OIDC_*, DOTA86_FEDERATION_TOKEN_KEY…) só no arquivo de
+# DOTA86_ENV_FILE (root 600 no servidor). Lista completa de variáveis: DEPLOY.md.
+name: dota86prod
+x-hard: &hard
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  restart: unless-stopped
+services:
+  db:
+    image: postgres:17-alpine
+    cap_drop: [ALL]
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETGID, SETUID]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      POSTGRES_DB: dota86
+      POSTGRES_USER: dota86
+    env_file: [{path: "${DOTA86_ENV_FILE:?arquivo de segredos}", required: true}]   # usa só POSTGRES_PASSWORD
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+    networks: [db]
+    healthcheck: {test: ["CMD-SHELL", "pg_isready -U dota86 -d dota86"], interval: 5s, timeout: 5s, retries: 20}
+
+  # migrações: docker compose -f docker-compose.prod.yml -p dota86prod run --rm api python manage.py migrate --noinput
+  api:
+    <<: *hard
+    build: {context: ., dockerfile: Dockerfile.api}
+    image: dota86-api:prod
+    read_only: true
+    tmpfs: ["/tmp:size=64m,mode=1777"]
+    env_file: [{path: "${DOTA86_ENV_FILE:?arquivo de segredos}", required: true}]
+    environment:
+      DJANGO_DEBUG: "0"
+      DJANGO_ALLOWED_HOSTS: ${DOTA86_HOST:-dota86-dev.marizverso.com},api
+      DOTA86_PUBLIC_URL: https://${DOTA86_HOST:-dota86-dev.marizverso.com}
+      POSTGRES_HOST: db
+      POSTGRES_DB: dota86
+      POSTGRES_USER: dota86
+      DOTA86_FEDERATION_ENABLED: ${DOTA86_FEDERATION_ENABLED:-1}
+      DOTA86_WALLET_ENABLED: "0"
+      DOTA86_WALLET_BUNDLES_ENABLED: "0"
+      DOTA86_ART: procedural
+      DOTA86_WARM_CACHES: "1"
+    depends_on: {db: {condition: service_healthy}}
+    # "app" alcança a web; "out" dá saída para a internet (o login OIDC fala com a Central do lado do servidor)
+    networks: [db, app, out]
+    healthcheck: {test: ["CMD", "python", "-c", "import urllib.request,sys;sys.exit(0 if urllib.request.urlopen(urllib.request.Request('http://127.0.0.1:8000/api/health',headers={'Host':'api'}),timeout=5).status==200 else 1)"], interval: 15s, timeout: 10s, retries: 3, start_period: 60s}
+
+  # carteira (rc6b): só com DOTA86_WALLET_ENABLED=1 e --profile wallet
+  worker:
+    <<: *hard
+    image: dota86-api:prod
+    profiles: ["wallet"]
+    read_only: true
+    tmpfs: ["/tmp:size=16m,mode=1777"]
+    env_file: [{path: "${DOTA86_ENV_FILE:?arquivo de segredos}", required: true}]
+    environment:
+      DJANGO_DEBUG: "0"
+      DOTA86_PUBLIC_URL: https://${DOTA86_HOST:-dota86-dev.marizverso.com}
+      POSTGRES_HOST: db
+      POSTGRES_DB: dota86
+      POSTGRES_USER: dota86
+      DOTA86_FEDERATION_ENABLED: "1"
+      DOTA86_WALLET_ENABLED: "1"
+    command: ["python", "manage.py", "reconcile_wallet", "--every", "5"]
+    depends_on: {api: {condition: service_healthy}}
+    networks: [db, out]
+
+  web:
+    <<: *hard
+    build: {context: ., dockerfile: Dockerfile.web}
+    image: dota86-web:prod
+    read_only: true
+    tmpfs: ["/tmp:size=16m,mode=1777"]
+    depends_on: {api: {condition: service_healthy}}
+    networks: [app]
+    ports: ["127.0.0.1:${DOTA86_WEB_PORT:-8086}:8080"]   # no servidor: sem porta, atrás do Traefik
+    healthcheck: {test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/"], interval: 15s, timeout: 5s, retries: 3}
+
+volumes:
+  pgdata:
+networks:
+  db: {internal: true}
+  app: {}
+  out: {}

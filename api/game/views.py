@@ -76,6 +76,11 @@ def deck_json(d: Deck) -> dict:
 
 # --- auth (login de desenvolvimento; conta Marizverso entra por adaptador) ---
 
+def health(request):
+    """Healthcheck do contêiner (B-D0 §3/§8): 200 sem login e sem consulta ao banco."""
+    return JsonResponse({"ok": True})
+
+
 @require_POST
 def dev_login(request):
     if not settings.DOTA86_DEV_LOGIN:

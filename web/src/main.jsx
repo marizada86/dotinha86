@@ -302,4 +302,11 @@ function Shell() {
   );
 }
 
-createRoot(document.getElementById("root")).render(<StrictMode><App /></StrictMode>);
+// Faixa de ambiente de teste (dota86-dev, passagem do site B-D0 §5): ligada no build com VITE_DOTA86_ENV=test
+// (o Dockerfile.web liga); no desenvolvimento local fica desligada.
+const ENV_TEST = import.meta.env.VITE_DOTA86_ENV === "test";
+function EnvBand() {
+  return <div className="env-band" role="note">Ambiente de teste: os dados podem ser zerados.</div>;
+}
+
+createRoot(document.getElementById("root")).render(<StrictMode>{ENV_TEST && <EnvBand />}<App /></StrictMode>);

@@ -2,7 +2,7 @@
 import json
 
 from django.contrib.auth import get_user_model
-from django.test import Client, TestCase
+from django.test import Client, TestCase, override_settings
 
 from dota86 import economy as E
 from dota86 import pve
@@ -711,6 +711,10 @@ class XpTests(TestCase):
         self.assertEqual(pro.level, 20)                      # progresso guardado
 
 
+# Estes testes usam o login de desenvolvimento e a origem do Vite: valem como no ambiente local (DEBUG=1), mesmo quando a
+# suíte roda com DJANGO_DEBUG=0 (B-D0). O login de dev desligado em produção está em test_prod.py.
+@override_settings(DOTA86_DEV_LOGIN=True, CSRF_TRUSTED_ORIGINS=["http://127.0.0.1:5173"],
+                   CSRF_COOKIE_SECURE=False, SESSION_COOKIE_SECURE=False)
 class ApiSmokeTests(TestCase):
     def test_dev_login_me_collection_and_errors(self):
         c = Client()

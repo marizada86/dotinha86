@@ -1,5 +1,6 @@
-Django>=5.2,<6.1
-psycopg[binary]>=3.2,<4
+Django==6.0.10            # fixado para o pacote (era >=5.2,<6.1; mesma versão da imagem de dev)
+psycopg[binary]==3.3.9
 Authlib==1.9.1
 cryptography==50.0.2
 requests==2.34.2
+gunicorn==27.0.1          # servidor WSGI de produção (dependência aprovada pelo dono em 2026-12-01, B-D0)

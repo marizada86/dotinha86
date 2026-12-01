@@ -1,0 +1,34 @@
+# API do Dota86 para produção (dota86-dev; passagem do site B-D0 §3 e §8). Contexto de build = raiz do pacote.
+# gunicorn em 0.0.0.0:8000, usuário não root, raiz somente leitura (só /tmp gravável: cache do índice dos bots).
+# Migrações: python manage.py migrate --noinput (contêiner avulso, antes de subir a API). Ver DEPLOY.md.
+FROM python:3.13-slim
+
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PIP_NO_CACHE_DIR=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    PYTHONPATH=/app/engine \
+    TMPDIR=/tmp
+
+COPY api/requirements.txt /tmp/requirements.txt
+RUN pip install -r /tmp/requirements.txt && rm /tmp/requirements.txt \
+ && groupadd --system --gid 10086 dota86 \
+ && useradd --system --uid 10086 --gid dota86 --no-create-home --home-dir /nonexistent --shell /usr/sbin/nologin dota86
+
+# Só o que a API usa: motor, dados do catálogo e o projeto Django. Nada de web/, tools/, tests/ ou .atena/.
+COPY --chown=root:root engine /app/engine
+COPY --chown=root:root data/seed /app/data/seed
+COPY --chown=root:root api /app/api
+
+WORKDIR /app/api
+USER dota86:dota86
+EXPOSE 8000
+
+# gthread: 2 processos × 4 threads cabem nos 768 MB do dota86-dev. --worker-tmp-dir /tmp: a raiz é somente leitura.
+CMD ["gunicorn", "dota86_api.wsgi:application", \
+     "--bind", "0.0.0.0:8000", \
+     "--workers", "2", "--threads", "4", "--worker-class", "gthread", \
+     "--worker-tmp-dir", "/tmp", \
+     "--timeout", "60", "--graceful-timeout", "20", \
+     "--access-logfile", "-", "--error-logfile", "-", \
+     "--forwarded-allow-ips", "*"]

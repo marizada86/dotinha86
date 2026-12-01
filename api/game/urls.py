@@ -5,6 +5,7 @@ from . import playtest_views as pv
 from . import views as v
 
 urlpatterns = [
+    path("health", v.health),
     path("auth/dev-login", v.dev_login),
     path("auth/logout", v.do_logout),
     path("auth/mode", v.auth_mode),
