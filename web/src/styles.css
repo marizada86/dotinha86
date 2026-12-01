@@ -502,8 +502,11 @@ button.chip.on::before { content: "✓"; margin-right: 5px; color: var(--ouro); 
 .album-prog b { font: 700 18px var(--fonte-numero); color: var(--texto); }
 .album-prog .bar > i { background: var(--ouro); }
 .filters { display: flex; flex-direction: column; gap: 10px; }
-.filters input[type="search"] { max-width: 320px; }
-.filters-end { justify-content: flex-end; }
+.filters input[type="search"] { max-width: 320px; flex: 1 1 200px; }
+.filters-bar .spacer { flex: 1; }
+.filters-toggle { display: inline-flex; align-items: center; gap: 6px; }
+.filters-toggle.on { box-shadow: inset 0 0 0 1px var(--ouro); color: var(--ouro); }
+.filters-body { display: flex; flex-direction: column; gap: 10px; padding-top: 10px; border-top: 1px solid var(--pedra-600); }
 .with-bar { padding-bottom: 72px; }
 .action-bar {
   position: fixed; left: 232px; right: 0; bottom: 0; z-index: 30; display: flex; align-items: center; gap: 10px;

@@ -37,6 +37,7 @@ export default function Collection({ ctx }) {
   const [tab, setTab] = useState("all");
   const [f, setF] = useState({ rarity: null, attr: null, pos: null, state: null, q: "" });
   const [sort, setSort] = useState("power");
+  const [showFilters, setShowFilters] = useState(false);   // chips escondidos atrás do botão Filtros (pedido do dono)
   const [mode, setMode] = useState("album");      // "album" | "dismantle"
   const [sel, setSel] = useState(new Set());
   const [detail, setDetail] = useState(null);     // `${kind}:${card_id}`
@@ -110,6 +111,7 @@ export default function Collection({ ctx }) {
   const showAttr = tab === "all" || tab === "hero" || tab === "item";
   const showPos = tab === "all" || tab === "hero" || tab === "pro";
   const pct = Math.round((100 * prog.all.found) / prog.all.total);
+  const active = ["rarity", "attr", "pos", "state"].filter((k) => f[k] != null).length;   // filtros ligados (sem a busca)
 
   return (
     <div className={`grid ${mode === "dismantle" ? "with-bar" : ""}`}>
@@ -132,12 +134,14 @@ export default function Collection({ ctx }) {
         tabs={["all", ...KINDS].map((k) => ({ id: k, label: TAB_LABEL[k], count: `${prog[k].found}/${prog[k].total}` }))} />
 
       <section className="panel filters" aria-label="Filtros">
-        <input type="search" placeholder="buscar pelo nome" value={f.q} onChange={(e) => setFilter({ q: e.target.value })} aria-label="Buscar carta" />
-        <Chips label="Raridade" value={f.rarity} onChange={(v) => setFilter({ rarity: v })} options={RARITIES.map((r) => [r, RARITY_LABEL[r]])} />
-        {showAttr && <Chips label="Atributo" value={f.attr} onChange={(v) => setFilter({ attr: v })} options={["str", "agi", "int", "uni"].map((a) => [a, ATTR_LABEL[a]])} />}
-        {showPos && <Chips label="Posição" value={f.pos} onChange={(v) => setFilter({ pos: v })} options={[1, 2, 3, 4, 5].map((p) => [p, `Pos ${p}`])} />}
-        <Chips label="Estado" value={f.state} onChange={(v) => setFilter({ state: v })} options={STATES} />
-        <div className="row filters-end">
+        <div className="row filters-bar">
+          <input type="search" placeholder="buscar pelo nome" value={f.q} onChange={(e) => setFilter({ q: e.target.value })} aria-label="Buscar carta" />
+          <button type="button" className={`filters-toggle ${active ? "on" : ""}`} aria-expanded={showFilters} aria-controls="colecao-filtros"
+            onClick={() => setShowFilters((v) => !v)}>
+            <Glyph id={showFilters ? "close" : "menu"} size={14} /> Filtros{active ? <span className="tag warn">{active}</span> : null}
+          </button>
+          {active > 0 && <button type="button" className="ghost small" onClick={() => setFilter({ rarity: null, attr: null, pos: null, state: null })}>Limpar</button>}
+          <span className="spacer" />
           <select value={sort} onChange={(e) => setSort(e.target.value)} aria-label="Ordem">
             {Object.entries(SORTS).map(([k, [l]]) => <option key={k} value={k}>Ordem: {l}</option>)}
           </select>
@@ -145,6 +149,14 @@ export default function Collection({ ctx }) {
             ? <button type="button" className="danger" onClick={() => setMode("dismantle")}>Desmontar cartas</button>
             : <button type="button" onClick={() => { setMode("album"); setSel(new Set()); }}>Sair do modo desmontar</button>}
         </div>
+        {showFilters && (
+          <div id="colecao-filtros" className="filters-body">
+            <Chips label="Raridade" value={f.rarity} onChange={(v) => setFilter({ rarity: v })} options={RARITIES.map((r) => [r, RARITY_LABEL[r]])} />
+            {showAttr && <Chips label="Atributo" value={f.attr} onChange={(v) => setFilter({ attr: v })} options={["str", "agi", "int", "uni"].map((a) => [a, ATTR_LABEL[a]])} />}
+            {showPos && <Chips label="Posição" value={f.pos} onChange={(v) => setFilter({ pos: v })} options={[1, 2, 3, 4, 5].map((p) => [p, `Pos ${p}`])} />}
+            <Chips label="Estado" value={f.state} onChange={(v) => setFilter({ state: v })} options={STATES} />
+          </div>
+        )}
       </section>
 
       {mode === "dismantle" && (
