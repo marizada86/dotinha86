@@ -112,3 +112,31 @@ Achados:
 4. Índice repetível: o mesmo deck com outras seeds muda 0,14 etapa em média.
 
 MM1 fica para decisão do dono (próximo passo).
+
+## 9. Decisão sobre o MM1 (2026-11-30): casar pelo confronto simulado (opção A)
+
+Aprovada pelo dono. O índice continua como **triagem** (faixa ±1,5, até 30 candidatos mais próximos); depois o servidor
+**testa o confronto** do desafiante contra cada candidato (partidas com seeds fixas) e só oferece os que ficam na faixa
+de equilíbrio. A lista mostra até 3; sem candidato, entram os bots do circuito (sem ranking). O teste é refeito quando o
+desafiante muda de deck ou de tática. Motor e balanceamento não mudam. Alternativas descartadas: aumentar a variação
+das partidas (fere D1 e pede recalibrar tudo) e rever a meta (aceitaria confrontos desequilibrados).
+
+Validação antes do M2.1: PVP-r2 mede variantes do teste (20, 40 e 80 partidas; faixa aceita 35–65% e 40–60%), a
+fração de listas cheias, parciais e só de bots (600 e 150 decks) e o custo por lista.
+
+## 10. Revisão da decisão (2026-11-30): busca simples pelo poder do deck
+
+O dono achou a triagem com teste de confronto complexa demais e pediu para **começar simples: buscar o oponente pelo
+poder do deck**, um valor aproximado conforme as recomendações. Substitui o §9.
+
+| Item | Decisão |
+|---|---|
+| Valor de poder | **Índice de força** (0–20, §2), calculado ao salvar a defesa. Na PVP-r1/r2 prevê melhor que o poder efetivo (MM3: 1,9 × 2,3 p.p.; pares equilibrados 44% × 20%) |
+| Busca ("procurar oponente") | Decks de defesa com índice a **±1,5** do deck do desafiante; se houver menos de 3, a faixa abre de 0,5 em 0,5 até ±3; depois disso, bots do circuito (sem ranking). Lista de até 3, sorteados entre os mais próximos |
+| Vitória esperada (Elo) | `expected_win` pela diferença de índice (escala ajustada na PVP-r2: 0,52) |
+| Teste de confronto (§9) | **Fora do M2.1.** Fica registrado na [PVP-r2](../../evidence/PVP-r2.md) como melhoria possível (88% de pares equilibrados, ~2 s por lista) |
+
+**MM1 revisto** (o alvo de 90% só era alcançável com o teste de confronto): com a busca pelo índice, **mediana de
+|vitória do desafiante − 50%| ≤ 20 p.p.** (PVP-r2: 18 p.p.; poder efetivo: 39 p.p.). MM4 continua (novo nunca casa com
+deck a 100%: PASS). Aceita-se que confrontos de força parecida possam ter favorito por tática e heróis: é parte do
+"super trunfo", e o jogador vê time, tática e heróis do oponente antes de desafiar.

@@ -53,6 +53,11 @@ MATCH_REPEATS = 100          # partidas por par casado (MM1)
 PAIR_REPEATS = 20            # partidas por par aleatório (MM3)
 NEIGHBOURS = 3
 BAND = (0.35, 0.65)
+INDEX_BAND = 1.5             # triagem pelo índice (SPEC-DOTA86-008 §3)
+MAX_CANDIDATES = 30          # candidatos testados por lista (os mais próximos pelo índice)
+MATCHUP_SEEDS = 20           # partidas do teste de confronto (seeds fixas, diferentes das do resultado real)
+MATCHUP_SEED_BASE = 5_000_000
+LIST_SIZE = 3
 
 
 # --- população ----------------------------------------------------------------
@@ -143,6 +148,52 @@ def matched_rates(cat, decks, key, rng):
     return out
 
 
+VARIANTS = ((20, 0.35, 0.65), (40, 0.35, 0.65), (40, 0.40, 0.60), (80, 0.35, 0.65), (80, 0.40, 0.60))  # (partidas do teste, faixa aceita)
+
+
+def matchup_wins(cat, a, b, n=max(v[0] for v in VARIANTS)):
+    """Teste do confronto (opção A, aprovada em 2026-11-30): seeds fixas, deck A desafia B. Lista de vitórias."""
+    return [play_match(cat, a["lineup"], b["lineup"], seed=MATCHUP_SEED_BASE + k).winner == "A" for k in range(n)]
+
+
+def matched_by_matchup(cat, decks, rng):
+    """Triagem pelo índice (±1,5, até 30 mais próximos) → teste do confronto → só os da faixa → sorteia um da
+    lista de até 3 → resultado real com 100 partidas de seeds novas. Sem candidato: a lista seria de bots.
+    Mede as variantes de VARIANTS com o mesmo teste (as variantes menores usam as primeiras partidas do teste)."""
+    out = {v: {"rows": [], "fill": defaultdict(int)} for v in VARIANTS}
+    tested, secs = [], []
+    for i, d in enumerate(decks):
+        band = [j for j, o in enumerate(decks) if j != i and abs(o["index"] - d["index"]) <= INDEX_BAND]
+        band = sorted(band, key=lambda j: abs(decks[j]["index"] - d["index"]))[:MAX_CANDIDATES]
+        t = time.perf_counter()
+        wins = {j: matchup_wins(cat, d, decks[j]) for j in band}
+        secs.append(time.perf_counter() - t)
+        tested.append(len(band))
+        for v in VARIANTS:
+            n, lo, hi = v
+            ok = [j for j in band if lo <= sum(wins[j][:n]) / n <= hi]
+            listed = ok if len(ok) <= LIST_SIZE else rng.sample(ok, LIST_SIZE)
+            out[v]["fill"][len(listed)] += 1
+            if listed:
+                opp = decks[rng.choice(listed)]
+                out[v]["rows"].append((d, opp, play_rate(cat, d, opp, MATCH_REPEATS, rng) / MATCH_REPEATS))
+    n = len(decks)
+    res = {}
+    for v, o in out.items():
+        f = o["fill"]
+        res[v] = {"summary": summarize_matched(o["rows"]) if o["rows"] else None,
+                  "lists": {"cheia": round(f[3] / n, 3), "parcial": round((f[1] + f[2]) / n, 3),
+                            "bots": round(f[0] / n, 3)}}
+    # custo por lista: 80 partidas por candidato; as variantes de 20 e 40 custam 1/4 e 1/2
+    cost = {"candidatos testados (média)": round(statistics.mean(tested), 1),
+            "segundos por lista com 80 partidas (média / máx)": [round(statistics.mean(secs), 3), round(max(secs), 3)]}
+    return res, cost
+
+
+def vlabel(v):
+    return f"{v[0]} partidas, {round(v[1] * 100)}–{round(v[2] * 100)}%"
+
+
 def summarize_matched(rows):
     rates = [r for _, _, r in rows]
     inside = sum(BAND[0] <= r <= BAND[1] for r in rates) / len(rates)
@@ -186,9 +237,15 @@ def run(n_decks: int, n_pairs: int, seed: int) -> dict:
         by_tactic[a["lineup"].tactic].append(w / n - pred_index(a, b, s_index))
     tactic_bias = {t: round(statistics.mean(v), 3) for t, v in sorted(by_tactic.items())}
 
-    # MM1 e MM4
+    # MM1 e MM4: casamento pelo confronto simulado (opção A); índice e poder só como comparação
+    variants, cost = matched_by_matchup(cat, decks, rng)
     m_index = summarize_matched(matched_rates(cat, decks, "index", rng))
     m_power = summarize_matched(matched_rates(cat, decks, "power", rng))
+    # base pequena (beta): mesma regra só entre os 150 primeiros decks
+    n_small = min(150, n_decks)
+    variants_small, cost_small = matched_by_matchup(cat, decks[:n_small], rng)
+    best = max(VARIANTS, key=lambda v: (variants[v]["summary"] or {}).get("inside_band", 0))
+    m_matchup = variants[best]["summary"]
 
     # MM2: replay reproduzível
     replay_ok = 0
@@ -207,15 +264,15 @@ def run(n_decks: int, n_pairs: int, seed: int) -> dict:
     corr = statistics.correlation([d["index"] for d in decks], [d["power"] for d in decks])
 
     crit = {
-        "MM1": {"metric": "pares casados com vitória do desafiante em 35–65% (índice / poder efetivo)",
-                "value": [m_index["inside_band"], m_power["inside_band"]], "target": ">= 0.90 (índice)",
-                "pass": m_index["inside_band"] >= 0.90},
+        "MM1": {"metric": "pares casados com vitória real do desafiante em 35–65% (confronto simulado; comparação: só índice / poder efetivo)",
+                "value": [m_matchup["inside_band"], m_index["inside_band"], m_power["inside_band"]],
+                "target": f">= 0.90 (melhor variante: {vlabel(best)})", "pass": m_matchup["inside_band"] >= 0.90},
         "MM2": {"metric": "replays idênticos pela seed", "value": replay, "target": "1.0", "pass": replay == 1.0},
         "MM3": {"metric": "erro de calibração da vitória esperada (índice / poder efetivo)",
                 "value": [round(ece_index, 3), round(ece_power, 3)], "target": "índice <= 0.05 e < poder",
                 "pass": ece_index <= 0.05 and ece_index < ece_power},
-        "MM4": {"metric": "deck novo casado com deck a 100% (índice)", "value": m_index["novo_vs_full"],
-                "target": "0", "pass": m_index["novo_vs_full"] == 0},
+        "MM4": {"metric": "deck novo casado com deck a 100% (confronto simulado)", "value": m_matchup["novo_vs_full"],
+                "target": "0", "pass": m_matchup["novo_vs_full"] == 0},
         "MM5": {"metric": "economia (E2–E5)", "value": "por construção", "target": "limite diário compartilhado",
                 "pass": True},
         "MM6": {"metric": "segundos por índice", "value": round(index_cost, 3), "target": "<= 1.0",
@@ -223,7 +280,10 @@ def run(n_decks: int, n_pairs: int, seed: int) -> dict:
     }
     return {"date": date.today().isoformat(), "seed": seed, "decks": n_decks, "pairs": n_pairs,
             "criteria": crit, "scale": {"index": s_index, "power": s_power},
-            "matched": {"index": m_index, "power": m_power}, "tactic_bias": tactic_bias,
+            "matched": {"matchup": m_matchup, "index": m_index, "power": m_power},
+            "variants": {str(n_decks): {vlabel(v): r for v, r in variants.items()},
+                         str(n_small): {vlabel(v): r for v, r in variants_small.items()}},
+            "matchup_cost": {str(n_decks): cost, str(n_small): cost_small}, "best_variant": vlabel(best), "tactic_bias": tactic_bias,
             "repeatability_abs": round(rep, 2), "index_by_kind": dist, "corr_index_power": round(corr, 3),
             "seconds": {"population": round(t1 - t0, 1), "indexes": round(t2 - t1, 1),
                         "total": round(time.perf_counter() - t0, 1)}}
@@ -236,12 +296,21 @@ def to_md(rep, rev):
          "| Critério | Métrica | Valor | Alvo | Resultado |", "|---|---|---|---|---|"]
     for k, c in rep["criteria"].items():
         L.append(f"| {k} | {c['metric']} | {c['value']} | {c['target']} | {'PASS' if c['pass'] else 'FALHA'} |")
-    mi, mp = rep["matched"]["index"], rep["matched"]["power"]
-    L += ["", "## Casamento pelos 3 vizinhos mais próximos", "",
+    mi, mp, mm = rep["matched"]["index"], rep["matched"]["power"], rep["matched"]["matchup"]
+    L += ["", "## Casamento", "",
           "| Métrica de casamento | Pares em 35–65% | Mediana de |vitória − 50%| | Pior par (min / max) | Novo × deck a 100% |",
           "|---|---|---|---|---|",
-          f"| Índice de força | {mi['inside_band']:.0%} | {mi['median_abs_from_50']:.0%} | {mi['worst']} | {mi['novo_vs_full']} |",
+          f"| **Confronto simulado** ({rep['best_variant']}) | {mm['inside_band']:.0%} | {mm['median_abs_from_50']:.0%} | {mm['worst']} | {mm['novo_vs_full']} |",
+          f"| Índice de força (3 vizinhos) | {mi['inside_band']:.0%} | {mi['median_abs_from_50']:.0%} | {mi['worst']} | {mi['novo_vs_full']} |",
           f"| Poder efetivo | {mp['inside_band']:.0%} | {mp['median_abs_from_50']:.0%} | {mp['worst']} | {mp['novo_vs_full']} |",
+          "", "## Variantes do confronto simulado", "",
+          f"Triagem pelo índice ±{INDEX_BAND} (até {MAX_CANDIDATES} mais próximos); teste com seeds fixas; resultado real com {MATCH_REPEATS} partidas de seeds novas.", "",
+          "| Base | Variante | Pares em 35–65% | Pior par | Lista cheia | Lista parcial | Só bots |",
+          "|---|---|---|---|---|---|---|"] + [
+          f"| {base} decks | {lab} | " + (f"{r['summary']['inside_band']:.0%} | {r['summary']['worst']}" if r["summary"] else "— | —")
+          + f" | {r['lists']['cheia']:.0%} | {r['lists']['parcial']:.0%} | {r['lists']['bots']:.0%} |"
+          for base, vs in rep["variants"].items() for lab, r in vs.items()] + [
+          "", "Custo do teste: " + " · ".join(f"{b} decks: {c}" for b, c in rep["matchup_cost"].items()),
           "", "## Índice", "",
           f"- Escala logística ajustada: índice {rep['scale']['index']} · poder (log da razão) {rep['scale']['power']}",
           f"- Repetibilidade (mesmo deck, outras seeds): diferença média de {rep['repeatability_abs']} etapa",

@@ -1,0 +1,300 @@
+{
+  "date": "2026-11-30",
+  "seed": 86,
+  "decks": 600,
+  "pairs": 1500,
+  "criteria": {
+    "MM1": {
+      "metric": "pares casados com vitória real do desafiante em 35–65% (confronto simulado; comparação: só índice / poder efetivo)",
+      "value": [
+        0.882,
+        0.437,
+        0.205
+      ],
+      "target": ">= 0.90 (melhor variante: 80 partidas, 40–60%)",
+      "pass": false
+    },
+    "MM2": {
+      "metric": "replays idênticos pela seed",
+      "value": 1.0,
+      "target": "1.0",
+      "pass": true
+    },
+    "MM3": {
+      "metric": "erro de calibração da vitória esperada (índice / poder efetivo)",
+      "value": [
+        0.019,
+        0.023
+      ],
+      "target": "índice <= 0.05 e < poder",
+      "pass": true
+    },
+    "MM4": {
+      "metric": "deck novo casado com deck a 100% (confronto simulado)",
+      "value": 0,
+      "target": "0",
+      "pass": true
+    },
+    "MM5": {
+      "metric": "economia (E2–E5)",
+      "value": "por construção",
+      "target": "limite diário compartilhado",
+      "pass": true
+    },
+    "MM6": {
+      "metric": "segundos por índice",
+      "value": 0.209,
+      "target": "<= 1.0",
+      "pass": true
+    }
+  },
+  "scale": {
+    "index": 0.52,
+    "power": 0.0995
+  },
+  "matched": {
+    "matchup": {
+      "inside_band": 0.882,
+      "median_abs_from_50": 0.07,
+      "worst": [
+        0.23,
+        0.68
+      ],
+      "novo_vs_full": 0
+    },
+    "index": {
+      "inside_band": 0.437,
+      "median_abs_from_50": 0.18,
+      "worst": [
+        0.0,
+        1.0
+      ],
+      "novo_vs_full": 0
+    },
+    "power": {
+      "inside_band": 0.205,
+      "median_abs_from_50": 0.39,
+      "worst": [
+        0.0,
+        1.0
+      ],
+      "novo_vs_full": 0
+    }
+  },
+  "variants": {
+    "600": {
+      "20 partidas, 35–65%": {
+        "summary": {
+          "inside_band": 0.596,
+          "median_abs_from_50": 0.13,
+          "worst": [
+            0.25,
+            0.89
+          ],
+          "novo_vs_full": 0
+        },
+        "lists": {
+          "cheia": 0.977,
+          "parcial": 0.018,
+          "bots": 0.005
+        }
+      },
+      "40 partidas, 35–65%": {
+        "summary": {
+          "inside_band": 0.704,
+          "median_abs_from_50": 0.1,
+          "worst": [
+            0.17,
+            0.77
+          ],
+          "novo_vs_full": 0
+        },
+        "lists": {
+          "cheia": 0.977,
+          "parcial": 0.02,
+          "bots": 0.003
+        }
+      },
+      "40 partidas, 40–60%": {
+        "summary": {
+          "inside_band": 0.787,
+          "median_abs_from_50": 0.09,
+          "worst": [
+            0.19,
+            0.78
+          ],
+          "novo_vs_full": 0
+        },
+        "lists": {
+          "cheia": 0.933,
+          "parcial": 0.06,
+          "bots": 0.007
+        }
+      },
+      "80 partidas, 35–65%": {
+        "summary": {
+          "inside_band": 0.813,
+          "median_abs_from_50": 0.08,
+          "worst": [
+            0.19,
+            0.7
+          ],
+          "novo_vs_full": 0
+        },
+        "lists": {
+          "cheia": 0.975,
+          "parcial": 0.022,
+          "bots": 0.003
+        }
+      },
+      "80 partidas, 40–60%": {
+        "summary": {
+          "inside_band": 0.882,
+          "median_abs_from_50": 0.07,
+          "worst": [
+            0.23,
+            0.68
+          ],
+          "novo_vs_full": 0
+        },
+        "lists": {
+          "cheia": 0.932,
+          "parcial": 0.055,
+          "bots": 0.013
+        }
+      }
+    },
+    "150": {
+      "20 partidas, 35–65%": {
+        "summary": {
+          "inside_band": 0.588,
+          "median_abs_from_50": 0.13,
+          "worst": [
+            0.3,
+            0.84
+          ],
+          "novo_vs_full": 0
+        },
+        "lists": {
+          "cheia": 0.873,
+          "parcial": 0.113,
+          "bots": 0.013
+        }
+      },
+      "40 partidas, 35–65%": {
+        "summary": {
+          "inside_band": 0.703,
+          "median_abs_from_50": 0.11,
+          "worst": [
+            0.18,
+            0.67
+          ],
+          "novo_vs_full": 0
+        },
+        "lists": {
+          "cheia": 0.907,
+          "parcial": 0.08,
+          "bots": 0.013
+        }
+      },
+      "40 partidas, 40–60%": {
+        "summary": {
+          "inside_band": 0.821,
+          "median_abs_from_50": 0.09,
+          "worst": [
+            0.21,
+            0.64
+          ],
+          "novo_vs_full": 0
+        },
+        "lists": {
+          "cheia": 0.667,
+          "parcial": 0.3,
+          "bots": 0.033
+        }
+      },
+      "80 partidas, 35–65%": {
+        "summary": {
+          "inside_band": 0.776,
+          "median_abs_from_50": 0.09,
+          "worst": [
+            0.23,
+            0.69
+          ],
+          "novo_vs_full": 0
+        },
+        "lists": {
+          "cheia": 0.86,
+          "parcial": 0.12,
+          "bots": 0.02
+        }
+      },
+      "80 partidas, 40–60%": {
+        "summary": {
+          "inside_band": 0.817,
+          "median_abs_from_50": 0.08,
+          "worst": [
+            0.25,
+            0.68
+          ],
+          "novo_vs_full": 0
+        },
+        "lists": {
+          "cheia": 0.6,
+          "parcial": 0.347,
+          "bots": 0.053
+        }
+      }
+    }
+  },
+  "matchup_cost": {
+    "600": {
+      "candidatos testados (média)": 29.7,
+      "segundos por lista com 80 partidas (média / máx)": [
+        1.924,
+        4.584
+      ]
+    },
+    "150": {
+      "candidatos testados (média)": 26.1,
+      "segundos por lista com 80 partidas (média / máx)": [
+        2.04,
+        3.802
+      ]
+    }
+  },
+  "best_variant": "80 partidas, 40–60%",
+  "tactic_bias": {
+    "balanced": -0.01,
+    "early_push": 0.021,
+    "farm_late": -0.022,
+    "gank_mid": 0.011
+  },
+  "repeatability_abs": 0.14,
+  "index_by_kind": {
+    "colecao": [
+      2.8,
+      6.2,
+      7.7,
+      108
+    ],
+    "novo": [
+      0.4,
+      4.7,
+      5.7,
+      89
+    ],
+    "time": [
+      7.0,
+      10.0,
+      18.6,
+      403
+    ]
+  },
+  "corr_index_power": 0.946,
+  "seconds": {
+    "population": 1.1,
+    "indexes": 125.5,
+    "total": 2060.4
+  }
+}
