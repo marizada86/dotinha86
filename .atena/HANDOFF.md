@@ -38,7 +38,7 @@ Atena, vamos continuar o Dota86. Leia este contexto antes de qualquer ação.
 - Pontos de observação: Push cedo aparece muito nos bots; "Farmar para o late" foi a tática mais fraca no pool antigo.
 - Roadmap depois do M1: M2 (PvP assíncrono e ranking; medir antes de confiar no poder efetivo para o matchmaking), M3 (mercado), M4 (temporadas, passe, cosméticos), beta (VPS e domínio, só com aprovação).
 
-- **M2 (PvP assíncrono e ranking)**: `.atena/specs/SPEC-DOTA86-008/spec.md` (APROVADA r1). **M2.0 feito** ([PVP-r1](evidence/PVP-r1.md), [PVP-r2](evidence/PVP-r2.md)). Decisão (§10): buscar oponente pelo **índice de força** (±1,5, abrindo até ±3, depois bots); teste de confronto fica de fora; MM1 revisto (mediana |vitória − 50%| ≤ 20 p.p.; índice dá 18). **M2.1 feito** (motor: `find_opponents`, `rating_update`, `rank_name` em `strength.py`). Retrato congelado do deck pronto (`snapshot.py`) e desenho da API no §12 da spec. Próximo: **M2.2** (API), **M2.2 feito** (2026-12-01, `api/game/pvp.py`, migração `0011`; SPEC-008 §13). Próximo: M2.3 (front).
+- **M2 (PvP assíncrono e ranking)**: `.atena/specs/SPEC-DOTA86-008/spec.md` (APROVADA r1). **M2.0 feito** ([PVP-r1](evidence/PVP-r1.md), [PVP-r2](evidence/PVP-r2.md)). Decisão (§10): buscar oponente pelo **índice de força** (±1,5, abrindo até ±3, depois bots); teste de confronto fica de fora; MM1 revisto (mediana |vitória − 50%| ≤ 20 p.p.; índice dá 18). **M2.1 feito** (motor: `find_opponents`, `rating_update`, `rank_name` em `strength.py`). Retrato congelado do deck pronto (`snapshot.py`) e desenho da API no §12 da spec. Próximo: **M2.2** (API), **M2.2 feito** (2026-12-01, `api/game/pvp.py`, migração `0011`; SPEC-008 §13). M2.3 feito (Arena PvP, `#/pvp`; PVP-r3).
 
 - **Guia e modo tutorial** (`PLAN-DOTA86-010` r2; execução em `SPEC-DOTA86-011`): G0–G4 feitas ([GUIDE-r1](evidence/GUIDE-r1.md), [GUIDE-r2](evidence/GUIDE-r2.md), [GUIDE-r3](evidence/GUIDE-r3.md)). Próximo: G5 (playtest). Conta gasta para testes: `docker compose exec api python manage.py dev_worn_account <nome_novo>`. Checagem: `npm run test:guide`; percurso: `python tools/guide_shots.py --out .atena/generated/<pasta> --user <novo>`.
 
@@ -51,7 +51,7 @@ Atena, vamos continuar o Dota86. Leia este contexto antes de qualquer ação.
 - Recrutar 3 a 5 pessoas para o playtest M1.4.
 
 ## Próximo passo recomendado
-PT0 do playtester feita (SPEC-DOTA86-012, migração `0010`) e M2.2 do PvP feito (API, SPEC-DOTA86-008 §13, migração `0011`). PT2 do playtester feita (sandbox, migração `0012`). Próximo: PT3 (front do playtester) e M2.3 (front do PvP), que dependem do visual. Quando o site entregar a carteira: integração ponta a ponta e playtest M1.4 junto com a G5.
+PT0 do playtester feita (SPEC-DOTA86-012, migração `0010`) e M2.2 do PvP feito (API, SPEC-DOTA86-008 §13, migração `0011`). PT2 do playtester feita (sandbox, migração `0012`). M2.3 feito (Arena PvP no navegador, PVP-r3). Próximo: PT3 (front do playtester: faixa, editor do sandbox, console) e PT4. Quando o site entregar a carteira: integração ponta a ponta e playtest M1.4 junto com a G5.
 
 ## Dicas de ambiente
 - Windows; `python` é o 3.14 local; Docker Desktop (`docker compose up -d`; front em http://127.0.0.1:5173, admin em :8000/admin).

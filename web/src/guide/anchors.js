@@ -6,7 +6,7 @@ export const ANCHORS = {
   // menu
   "nav.menu": "botão do menu no celular",
   "nav.inicio": "menu: Início", "nav.pve": "menu: Jogar PvE", "nav.partidas": "menu: Partidas",
-  "nav.colecao": "menu: Coleção", "nav.decks": "menu: Decks", "nav.guia": "menu: Guia",
+  "nav.colecao": "menu: Coleção", "nav.decks": "menu: Decks", "nav.guia": "menu: Guia", "nav.pvp": "menu: Arena PvP",
   "nav.loja": "menu: Loja", "nav.combate": "menu: Oficina", "nav.marizetes": "menu: DOTA86+ e Marizetes",
   // Início
   "inicio.next": "cartão Próximo desafio",
@@ -60,6 +60,9 @@ export const ANCHORS = {
   "combate.repair-action": "botão Reparar (1º item desgastado)",
   "combate.burn-action": "botão Queimar outra carta (abre o seletor; não queima sozinho)",
   "combate.train-options": "opções Gastar 10 / 50 / 100 do 1º pro",
+  // Arena PvP (M2.3)
+  "pvp.rating": "patente e posição", "pvp.defense": "deck de defesa", "pvp.opponents": "desafiar: lista de oponentes",
+  "pvp.result": "fim de partida PvP", "pvp.ranking": "tabela do ranking",
   // Guia (página)
   "guia.count": "contagem de tarefas feitas",
   // Guia vivo

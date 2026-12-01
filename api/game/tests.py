@@ -920,7 +920,9 @@ class PvpTests(TestCase):
         for pid in (self.a.pk, c.pk, e.pk):
             self.assertNotIn(("human", pid), ids)
         self.assertEqual(sum(k == "bot" for k, _ in ids), 2)          # bots completam a lista
-        self.assertTrue(all({"team", "tactic", "heroes", "index", "name"} <= set(x) for x in o["opponents"]))
+        self.assertTrue(all({"team", "tactic", "heroes", "index", "name", "expected", "ranked"} <= set(x)
+                            for x in o["opponents"]))
+        self.assertTrue(all(0 <= x["expected"] <= 1 for x in o["opponents"]))
 
     def test_list_changes_at_most_once_per_hour(self):
         from datetime import timedelta
@@ -1028,6 +1030,7 @@ class PvpTests(TestCase):
     def test_api_routes(self):
         c = Client()
         c.force_login(self.a.user)
+        self.assertEqual(c.get("/api/pvp/opponents").json(), {"opponents": None})   # sem lista ainda: sem erro
         r = c.put("/api/pvp/defense", json.dumps({"deck": self.da.pk}), content_type="application/json")
         self.assertEqual(r.status_code, 200, r.content)
         self.assertEqual(c.get("/api/pvp/defense").json()["defense"]["deck"], self.da.pk)

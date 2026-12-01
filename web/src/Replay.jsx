@@ -72,9 +72,29 @@ const PHASE_NAME = { early: "Early", mid: "Mid", late: "Late" };
 
 // Fim de partida: resultado e recompensas (igual nos dois modos de replay).
 function Result({ match, actions }) {
+  const r = match.rewards;
+  if (r.casual) {   // partida de teste (PLAN-DOTA86-011): nada foi creditado; mostra o que uma conta normal ganharia
+    const w = r.would_get;
+    return (
+      <div className={`panel ${match.won ? "ok" : "bad"}`}>
+        <h2>{match.won ? "Vitória" : "Derrota"} {REASON[match.reason] ?? ""} <span className="tag warn">Teste</span></h2>
+        <span className="muted">Partida de teste: nada foi creditado nem gasto.</span>
+        {w && <p className="small">Numa conta normal teria rendido +{w.points} Pontos · +{w.fragments} Fragmentos · +{w.pro_xp} XP por pro
+          {w.first_clear && ` · 1ª vitória: +${w.first_clear.points} Pontos`}.</p>}
+        {actions && <div className="row" style={{ marginTop: 8 }}>{actions}</div>}
+      </div>
+    );
+  }
   return (
     <div className={`panel ${match.won ? "ok" : "bad"}`}>
       <h2>{match.won ? "Vitória" : "Derrota"} {REASON[match.reason] ?? ""} <span className="muted">({PHASE_NAME[match.ended_phase] ?? match.ended_phase})</span></h2>
+      {match.mode === "pvp" && (
+        <p className="small" style={{ margin: 0 }}>
+          {r.rating
+            ? <>Ranking: {Math.round(r.rating.before)} → <b>{Math.round(r.rating.after)}</b> ({r.rating.after >= r.rating.before ? "+" : "−"}{Math.abs(Math.round(r.rating.after - r.rating.before))}) · {r.rating.rank}</>
+            : "Sem efeito no ranking (bot, fora da faixa ou já 3 vezes hoje contra este jogador)."}
+        </p>
+      )}
       <span className="muted">
         +{match.rewards.points} Pontos · +{match.rewards.fragments} Fragmentos · +{match.rewards.pro_xp ?? 0} XP por pro
         {!match.rewards.full_reward && " · recompensa reduzida (limite diário)"} · {match.rewards.worn_cards.length} itens desgastados

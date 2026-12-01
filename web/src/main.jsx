@@ -11,6 +11,7 @@ import Decks from "./pages/Decks.jsx";
 import Pve from "./pages/Pve.jsx";
 import Matches from "./pages/Matches.jsx";
 import GuidePage from "./pages/GuidePage.jsx";
+import PvpPage from "./pages/PvpPage.jsx";
 import Marizetes from "./pages/Marizetes.jsx";
 import Bible from "./pages/Bible.jsx";
 import { Glyph, IconSprite } from "./Icons.jsx";
@@ -20,7 +21,7 @@ import { GuideProvider, useGuide } from "./guide/Guide.jsx";
 
 // Navegação agrupada (PLAN-DOTA86-008 G3): [grupo, [[id, rótulo, página, glifo da moeda?]]].
 const NAV = [
-  ["Jogar", [["inicio", "Início", Dashboard], ["pve", "Jogar PvE", Pve], ["partidas", "Partidas", Matches], ["guia", "Guia", GuidePage]]],
+  ["Jogar", [["inicio", "Início", Dashboard], ["pve", "Jogar PvE", Pve], ["pvp", "Arena PvP", PvpPage], ["partidas", "Partidas", Matches], ["guia", "Guia", GuidePage]]],
   ["Cartas", [["colecao", "Coleção", Collection], ["decks", "Decks", Decks]]],
   ["Gastar", [["loja", "Loja", Shop, "coin"], ["combate", "Oficina", CombatShop, "crystal"]]],
   ["Conta", [["marizetes", "DOTA86+ e Marizetes", Marizetes, "crown-plus"]]],

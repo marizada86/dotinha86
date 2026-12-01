@@ -25,7 +25,7 @@ export function MatchChip({ m, compact = false }) {
       <Glyph id={m.won ? "shield-ok" : "shield-broken"} size={18} />
       <span className="mchip-main">
         <span><b>{m.won ? "Vitória" : "Derrota"}</b> <span className="muted small">{REASON[m.reason] ?? ""} · {PHASE[m.ended_phase] ?? m.ended_phase}</span></span>
-        <span className="mchip-opp">vs {m.opponent}</span>
+        <span className="mchip-opp">vs {m.opponent}{m.mode === "pvp" && <span className="tag">PvP</span>}{m.casual && <span className="tag warn">Teste</span>}</span>
       </span>
       {!compact && (
         <span className="mchip-rew">

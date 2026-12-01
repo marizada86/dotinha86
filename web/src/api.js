@@ -17,9 +17,9 @@ export const ERROR_TEXT = {
 };
 export const errorText = (code) => ERROR_TEXT[code] ?? code;
 
-export async function api(path, body) {
+export async function api(path, body, method = "POST") {
   const opts = body
-    ? { method: "POST", headers: { "Content-Type": "application/json", "X-CSRFToken": csrf() }, body: JSON.stringify(body) }
+    ? { method, headers: { "Content-Type": "application/json", "X-CSRFToken": csrf() }, body: JSON.stringify(body) }
     : {};
   let r;
   try {

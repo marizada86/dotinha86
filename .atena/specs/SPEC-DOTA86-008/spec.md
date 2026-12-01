@@ -196,3 +196,21 @@ depois que o servidor sobe calcula os índices dos 20 bots (6,3 s, em cache depo
 índices junto dos bots na calibração (`pve_bots.json`).
 
 Próximo: **M2.3** (front do PvP e do ranking, seguindo a bíblia visual).
+
+## 14. Execução do M2.3 (2026-12-01)
+
+Página **Arena PvP** (`#/pvp`, grupo Jogar; `web/src/pages/PvpPage.jsx`, estilos em `play.css`), seguindo a bíblia
+(você em verde à esquerda, adversário em vermelho à direita, estado com ícone e texto):
+
+- **Patente**: nome, pontos, posição, vitórias e derrotas no ataque e na defesa.
+- **Sua defesa**: deck congelado com índice, time, tática e heróis; definir ou trocar.
+- **Desafiar**: deck de ataque, "Procurar oponentes", 3 cartões com nome, "jogador · vale ranking" ou "bot do
+  circuito · sem ranking", time, tática, heróis, índice dos dois lados com barra e chance estimada (`expected`, vinda
+  do motor), "Desafiar"; "Trocar a lista" com a hora da próxima troca.
+- **Fim de partida**: o replay de trunfo de sempre, mais a linha do ranking (antes → depois e patente) ou "sem efeito
+  no ranking". Partida de teste mostra o selo **Teste** e o "teria ganho" (antecipa parte da PT3).
+- **Ranking**: top 50 com a sua linha destacada.
+- **Partidas**: etiquetas "PvP" e "Teste".
+
+API: a lista de oponentes traz `expected` e `ranked`; o JSON da partida traz `mode`; sem lista ainda, `GET
+/api/pvp/opponents` responde `{opponents: null}`. Evidência: [PVP-r3](../../evidence/PVP-r3.md).

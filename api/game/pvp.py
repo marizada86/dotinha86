@@ -113,6 +113,8 @@ def opponents(player_id: int, deck_id: int | None, refresh: bool = False) -> dic
     if r.offer and refresh and fresh:
         mins = int((r.offer_at + timedelta(hours=E.PVP_OFFER_HOURS) - now).total_seconds() // 60) + 1
         raise GameError(f"A lista de oponentes troca 1 vez por hora: nova lista em {mins} min")
+    if not deck_id and not r.offer:
+        return {"opponents": None}                     # ainda sem lista: a tela pede o deck e procura
     deck = Deck.objects.filter(pk=deck_id, owner=p).first() if deck_id else None
     if deck is None:
         raise GameError("Escolha o deck com que vai desafiar")
@@ -126,11 +128,13 @@ def opponents(player_id: int, deck_id: int | None, refresh: bool = False) -> dic
     for pid in found["opponents"]:
         d = defenses[pid]
         entries.append({"kind": "human", "id": pid, "name": display_name(d.player), "index": d.index,
+                        "expected": round(ST.expected_win(my_index, d.index), 2), "ranked": True,
                         **_summary(lineup_from_json(d.snapshot))})
     bots = sorted(bot_indexes().items(), key=lambda kv: (abs(kv[1] - my_index), kv[0]))[:found["bots"]]
     for stage, idx in bots:
         bot = pve.stage_bot(cat, stage)
-        entries.append({"kind": "bot", "id": stage, "name": bot.name, "index": idx, **_summary(bot)})
+        entries.append({"kind": "bot", "id": stage, "name": bot.name, "index": idx,
+                        "expected": round(ST.expected_win(my_index, idx), 2), "ranked": False, **_summary(bot)})
     r.offer = {"deck": deck.pk, "index": my_index, "band": found["band"], "opponents": entries}
     r.offer_at = now
     r.save(update_fields=["offer", "offer_at"])

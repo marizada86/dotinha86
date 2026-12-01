@@ -293,7 +293,7 @@ def pve(request, p):
 def match_json(m: Match) -> dict:
     return {"id": m.pk, "opponent": m.opponent, "stage": m.stage, "seed": m.seed, "won": m.won, "reason": m.reason,
             "ended_phase": m.ended_phase, "log": m.log, "replay": m.replay, "rewards": m.rewards, "created": m.created.isoformat(),
-            "casual": m.casual, "trace": m.trace}
+            "casual": m.casual, "trace": m.trace, "mode": m.mode}
 
 
 @require_GET

@@ -31,3 +31,19 @@
 .pve-trail .stage.final { box-shadow: inset 0 0 0 1px var(--ouro); }
 .pve-trail .stage.final.locked { box-shadow: none; }
 @media (max-width: 900px) { .pve-trail .stage::after { display: none; } }
+
+/* Arena PvP (SPEC-DOTA86-008 M2.3) */
+.pvp-rating { display: grid; gap: var(--esp-1); align-content: start; }
+.pvp-rank { display: inline-flex; align-items: center; gap: var(--esp-1); font-family: var(--fonte-titulo); font-size: 22px; color: var(--ouro); }
+.pvp-num { font-family: var(--fonte-numero); font-weight: 700; font-size: 32px; line-height: 1; font-variant-numeric: tabular-nums; }
+.pvp-def { display: flex; gap: var(--esp-4); align-items: center; }
+.pvp-opps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--esp-3); }
+.pvp-opp { display: grid; gap: var(--esp-1); align-content: start; }
+.pvp-opp-head { display: flex; justify-content: space-between; align-items: center; gap: var(--esp-2); flex-wrap: wrap; }
+.pvp-opp-name { display: inline-flex; align-items: center; gap: var(--esp-1); color: var(--sombra); font-family: var(--fonte-titulo); }
+.pvp-idx { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--esp-2); align-items: center; font-family: var(--fonte-numero); }
+.pvp-opp button.primary { justify-self: start; display: inline-flex; align-items: center; gap: var(--esp-2); }
+.pvp-table td.num { font-family: var(--fonte-numero); font-variant-numeric: tabular-nums; }
+.pvp-table tr.me td { background: color-mix(in srgb, var(--ouro) 10%, transparent); font-weight: 600; }
+.pvp-table .tag { margin-left: var(--esp-1); }
+@media (max-width: 640px) { .pvp-def { flex-direction: column; align-items: flex-start; } }
