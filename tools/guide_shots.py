@@ -78,8 +78,12 @@ def run_task(page, base, task, out, prefix, report):
         page.screenshot(path=out / name)
         balloon = page.locator(BALLOON)
         text = balloon.locator(".guide-text").inner_text() if balloon.count() else ""
+        whole = balloon.inner_text() if balloon.count() else ""
         report["steps"].append({"task": task, "viewport": prefix, "step": int(idx) + 1, "target": target,
-                                "text": text, "shot": name})
+                                "text": text, "shot": name,
+                                # o alvo não apareceu (ou estava desativado) e o passo caiu no "use Próximo"
+                                "alvo_ausente": "não está na tela agora" in whole,
+                                "alvo_desativado": "está desativado agora" in whole})
         nxt = balloon.get_by_role("button", name="Próximo")
         done = balloon.get_by_role("button", name="Concluir")
         if done.count():
@@ -150,6 +154,9 @@ def main() -> int:
 
     (out / "index.json").write_text(json.dumps(report, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"{len(report['steps'])} passos · {len(report['failures'])} falhas · {len(report['console_errors'])} erros de console")
+    missing = [(s["viewport"], s["task"], s["step"], s["target"]) for s in report["steps"]
+               if s.get("alvo_ausente") or s.get("alvo_desativado")]
+    print("passos sem o alvo na tela (ausente ou desativado):", missing or "nenhum")
     for vp, g in report.get("progress", {}).items():
         print(vp, "progresso no servidor:", g.get("count"), "feitas:", [k for k, v in g.get("done", {}).items() if v])
     return 1 if report["failures"] else 0

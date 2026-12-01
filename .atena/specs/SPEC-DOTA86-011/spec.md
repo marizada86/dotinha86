@@ -1,7 +1,7 @@
 ---
 id: SPEC-DOTA86-011
 title: Guia do jogador e modo tutorial por tarefa (PLAN-DOTA86-010)
-status: EM EXECUÇÃO (G0–G1 em 2026-11-30; G2 e roteiros r2 em 2026-12-01)
+status: EM EXECUÇÃO (G0–G4 feitas; falta a G5, playtest)
 date: 2026-11-30
 ---
 
@@ -18,7 +18,7 @@ Cada fase fecha com evidência `.atena/evidence/GUIDE-rN.md` e os critérios GT1
 | G1. Fatia vertical (Holofote, Balão, provedor + tarefa "Montar o primeiro time") | **feita** (2026-11-30), aguardando o ok do dono sobre visual e ritmo | [GUIDE-r1](../../evidence/GUIDE-r1.md) |
 | G2. Guia: `GET/POST /api/guide`, `Player.guide` (migração **0009**; a 0008 ficou com o pacote inicial, D12 do COORD-001), página `#/guia`, cartão no Início, convite no 1º acesso | **feita** (2026-12-01): progresso calculado em `api/game/guide.py` (4 testes da API); roteiro concluído vira "visto" no servidor; F9 da UI-r7 (Tab preso no balão) | testes da API, `npm run test:guide` |
 | G3. Capítulos 1 e 2 da r2 (colecionável + Missão 1) + percurso Playwright | **feita** (2026-12-01): roteiros escritos, percurso em `tools/guide_shots.py` (uma conta faz o caminho inteiro, abrindo pelo `#/guia`) | [GUIDE-r2](../../evidence/GUIDE-r2.md) |
-| G4. Capítulo 3 da r2 (Manter e evoluir) | roteiros escritos e no mesmo percurso; falta conferir com conta que já tenha desgaste, Fragmentos e repetidas | GUIDE-r2 (parcial) → GUIDE-r3 |
+| G4. Capítulo 3 da r2 (Manter e evoluir) | **feita** (2026-12-01): percorrido com conta gasta (`dev_worn_account`), todos os alvos na tela; corrigida a rolagem do alvo no celular quando o conteúdo carrega depois (`SETTLE_MS`) | [GUIDE-r3](../../evidence/GUIDE-r3.md) |
 | G5. Playtest (SPEC-007 atualizada: guia ligado, registra quem aceitou e onde saiu) | a fazer | — |
 
 ## Peças (G0–G1)

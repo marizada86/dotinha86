@@ -19,6 +19,7 @@ const GAP = 14;          // distância do balão ao recorte
 const SHEET_BELOW = 640; // abaixo disso o balão vira folha inferior (como o seletor de carta)
 const SHEET_SPACE = 260; // altura reservada para a folha inferior ao rolar o alvo no celular
 const WAIT_MS = 900;    // tempo esperando o alvo aparecer antes de mostrar o balão no centro
+const SETTLE_MS = 1500; // tempo em que o tutorial ainda corrige a rolagem se o layout mudar
 
 const pageOf = () => window.location.hash.replace(/^#\/?/, "").split("?")[0] || "inicio";
 const routeDone = (step) => Boolean(step?.advance?.route) && step.advance.route === pageOf();
@@ -114,6 +115,7 @@ function Coachmark({ task, i, move, stop }) {
   const balloon = useRef(null);
   const primary = useRef(null);
   const scrolled = useRef(false);
+  const opened = useRef(Date.now());
 
   // acompanha o alvo (aparece depois de um pedido, muda de lugar com a rolagem e o layout)
   useEffect(() => {
@@ -122,7 +124,9 @@ function Coachmark({ task, i, move, stop }) {
       setFound((o) => (o.el === f.el && o.via === f.via ? o : f));
       setVw(window.innerWidth);
       if (!f.el) { setRect(null); return; }
-      if (!scrolled.current) {
+      // rola o alvo para a área visível; nos primeiros SETTLE_MS confere de novo, porque o conteúdo que carrega
+      // depois (ex.: cartas da Fusão) pode empurrar o alvo para baixo da folha do balão (G4, GUIDE-r3)
+      if (!scrolled.current || Date.now() - opened.current < SETTLE_MS) {
         scrolled.current = true;
         const r0 = f.el.getBoundingClientRect();
         const sheet = window.innerWidth < SHEET_BELOW;
