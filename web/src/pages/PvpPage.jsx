@@ -23,7 +23,15 @@ function Lineup({ cat, o }) {
   );
 }
 
-function RatingCard({ me }) {
+function RatingCard({ me, test }) {
+  if (test) {
+    return (
+      <section className="panel pvp-rating" data-guide="pvp.rating">
+        <h3 style={{ margin: 0 }}>Fora do ranking</h3>
+        <p className="small muted" style={{ margin: 0 }}>Conta de playtester: os desafios são partidas de teste e não contam no ranking.</p>
+      </section>
+    );
+  }
   if (!me) {
     return (
       <section className="panel pvp-rating" data-guide="pvp.rating">
@@ -43,15 +51,16 @@ function RatingCard({ me }) {
   );
 }
 
-function Defense({ cat, decks, defense, busy, onSet }) {
+function Defense({ cat, decks, defense, busy, onSet, test }) {
   const [deck, setDeck] = useState("");
   useEffect(() => { setDeck(String(defense?.deck ?? decks[0]?.id ?? "")); }, [defense, decks]);
   return (
     <section className="panel grid" data-guide="pvp.defense">
       <h3 style={{ margin: 0 }}><Glyph id="shield-ok" size={16} /> Sua defesa</h3>
       <p className="small muted" style={{ margin: 0 }}>
-        Outros jogadores desafiam este deck quando você não está jogando. Ele fica congelado como está agora: mudar a
-        coleção depois não muda a defesa, e a defesa não gasta durabilidade.
+        {test
+          ? "Conta de playtester: a defesa fica congelada como numa conta normal, mas não aparece na busca de outros jogadores."
+          : "Outros jogadores desafiam este deck quando você não está jogando. Ele fica congelado como está agora: mudar a coleção depois não muda a defesa, e a defesa não gasta durabilidade."}
       </p>
       {defense ? (
         <div className="pvp-def">
@@ -61,7 +70,7 @@ function Defense({ cat, decks, defense, busy, onSet }) {
             <Lineup cat={cat} o={defense} />
           </div>
         </div>
-      ) : <p className="small" style={{ margin: 0 }}><b>Você ainda não tem defesa.</b> Sem ela, ninguém pode desafiar você.</p>}
+      ) : <p className="small" style={{ margin: 0 }}><b>Você ainda não tem defesa.</b>{test ? "" : " Sem ela, ninguém pode desafiar você."}</p>}
       <div className="row">
         <select value={deck} onChange={(e) => setDeck(e.target.value)} aria-label="Deck de defesa">
           {decks.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
@@ -74,13 +83,14 @@ function Defense({ cat, decks, defense, busy, onSet }) {
   );
 }
 
-function Opponent({ cat, o, myIndex, busy, onPlay }) {
+function Opponent({ cat, o, myIndex, busy, onPlay, test }) {
   const share = 100 * o.expected;
+  const tag = o.kind === "bot" ? "bot do circuito · sem ranking" : test ? "jogador · teste, sem ranking" : "jogador · vale ranking";
   return (
     <li className="panel pvp-opp">
       <div className="pvp-opp-head">
         <b className="pvp-opp-name">{o.kind === "bot" ? <Glyph id="gear-broken" size={14} /> : <Glyph id="swords" size={14} />} {o.name} <TitleTag title={o.title} small /></b>
-        <span className={`tag ${o.ranked ? "" : "muted"}`}>{o.kind === "bot" ? "bot do circuito · sem ranking" : "jogador · vale ranking"}</span>
+        <span className={`tag ${o.ranked && !test ? "" : "muted"}`}>{tag}</span>
       </div>
       <Lineup cat={cat} o={o} />
       <div className="pvp-idx small">
@@ -148,6 +158,7 @@ function Arena({ ctx }) {
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
   const replayRef = useRef(null);
+  const test = !!ctx.me.playtester;     // PLAN-011 / PT5: todo desafio do playtester é casual
 
   const loadRank = () => api("pvp/ranking").then(setRank);
   useEffect(() => {
@@ -192,15 +203,22 @@ function Arena({ ctx }) {
       ) : (
         <>
           <div className="grid cols-2">
-            <RatingCard me={rank?.me} />
-            <Defense cat={cat} decks={decks} defense={defense} busy={busy === "defense"} onSet={setDef} />
+            <RatingCard me={rank?.me} test={test} />
+            <Defense cat={cat} decks={decks} defense={defense} busy={busy === "defense"} onSet={setDef} test={test} />
           </div>
 
           <section className="panel grid" data-guide="pvp.opponents">
             <div className="row" style={{ justifyContent: "space-between" }}>
               <h3 style={{ margin: 0 }}><Glyph id="swords" size={16} /> Desafiar</h3>
-              <span className="small muted">Mesmo limite diário de recompensa do PvE · seus itens gastam durabilidade</span>
+              <span className="small muted">{test ? "Modo playtester: desafios de teste, nada é gasto nem creditado"
+                : "Mesmo limite diário de recompensa do PvE · seus itens gastam durabilidade"}</span>
             </div>
+            {test && (
+              <p className="small muted" style={{ margin: 0 }}>
+                Sua defesa não aparece para outros jogadores e você não entra no ranking. Desafiar alguém não muda o
+                ranking nem os Pontos de defesa dele. Cada desafio abre no console de eventos.
+              </p>
+            )}
             <div className="row">
               <select value={deck} onChange={(e) => setDeck(e.target.value)} aria-label="Deck de ataque">
                 {decks.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
@@ -219,7 +237,7 @@ function Arena({ ctx }) {
                 </p>
                 <ol className="pvp-opps">
                   {offer.opponents.map((o) => (
-                    <Opponent key={`${o.kind}:${o.id}`} cat={cat} o={o} myIndex={offer.index} busy={!!busy} onPlay={play} />
+                    <Opponent key={`${o.kind}:${o.id}`} cat={cat} o={o} myIndex={offer.index} busy={!!busy} onPlay={play} test={test} />
                   ))}
                 </ol>
               </>
@@ -228,7 +246,8 @@ function Arena({ ctx }) {
 
           {match && (
             <div className="panel" ref={replayRef} data-guide="pvp.result">
-              <Replay key={match.id} match={match} />
+              <Replay key={match.id} match={match} actions={match.casual
+                ? <a className="small" href={`#/partidas?${match.id}`}>Abrir no console</a> : null} />
             </div>
           )}
 

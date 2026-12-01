@@ -17,7 +17,7 @@ order: COORD-DOTA86-001 §4 (migrações: 0010 PT0 → 0011 M2.2 → 0012 PT2)
 | PT2 Sandbox API | `SandboxDeck` (até 30), `/api/playtest/*` com 403 sem permissão: decks, prévia, batalha (qualquer etapa, espelho, seed, sem variação), copiar real e bot, preencher pelo motor, exportar e importar | 0012 | **feita** (2026-12-01) | PS1–PS3 ok |
 | PT3 Front | faixa "MODO PLAYTESTER", editor do sandbox, console com filtros e detalhe sincronizado ao replay, selo Teste e filtro em Partidas | — | **feita**: PT3a (d68c424, evidência PT3a), PT3b (7ea73d1, evidência PT3b), PT3c (evidência PT3c) | U1–U7 |
 | PT4 Lote e ferramentas | lote de 50, 200 ou 1000 (1 por conta, 5.000 partidas/dia, em segundo plano), pacote de reprodução, zerar limites do dia, definir etapa (Ledger `playtest_*`) | — | **feita** (evidência PT4; corte abaixo) | PL1–PL4 |
-| PT5 PvP | defesas de playtester fora da busca; desafio casual a defesas reais sem efeito no defensor | — | depois do M2.2 | — |
+| PT5 PvP | defesas de playtester fora da busca; desafio casual a defesas reais sem efeito no defensor; defesa real como lado B da partida de teste | — | em execução: **PT5a feita** (evidência PT5a); PT5b a fazer | PV1–PV4 |
 
 ## Critérios
 
@@ -122,3 +122,19 @@ Critérios:
 - **PL2 (limites)**: um lote por vez, 5.000 por dia, só os tamanhos 50/200/1000, 403 sem permissão; nada da economia se move.
 - **PL3 (reprodução)**: abrir uma seed do lote dá o mesmo resultado que ela teve no lote.
 - **PL4 (ferramentas)**: zerar limites e definir etapa funcionam, vão para o Ledger e não creditam moeda.
+
+## PT5: recorte e critérios (aprovados pelo dono em 2026-12-01)
+
+Já veio do M2.2: defesas de playtester fora da busca; desafio do playtester casual, sem ranking e sem mexer no
+defensor, com "teria ganho"; playtesters fora da tabela do ranking.
+
+| Subetapa | Conteúdo |
+|---|---|
+| PT5a Arena | a Arena diz ao playtester que o desafio é de teste (cartão "Fora do ranking", aviso, selo dos oponentes, resultado sem ranking e com "teria ganho"); "Abrir no console"; o playtester não recebe posição no ranking; teste do ranking |
+| PT5b Defesa real na partida de teste | `GET /api/playtest/defenses` (defesas ativas de não-playtesters, ordenadas pela distância ao índice do lado A, até 50); lado B `{"defense": id}` com o retrato congelado, na partida de teste (seed, sem variação) e no lote; nada muda para o defensor |
+
+Critérios:
+- **PV1 (fora da busca e do ranking)**: nenhuma defesa de playtester na busca; nenhum playtester no ranking.
+- **PV2 (sem efeito)**: o desafio do playtester, pela Arena ou pela partida de teste, não muda nada do defensor nem do atacante, e a tela diz isso.
+- **PV3 (defesa real como lado B)**: mesma seed, mesmo log; entra no lote.
+- **PV4 (console)**: o console abre para a partida da Arena.

@@ -241,7 +241,8 @@ def ranking(p: Player, top: int = 50) -> dict:
     rows = [{"pos": i + 1, "name": display_name(x.player), "title": AC.title_of(x.player),
              "rating": x.rating, "rank": ST.rank_name(x.rating),
              "wins": x.wins, "losses": x.losses, "me": x.player_id == p.pk} for i, x in enumerate(qs[:top])]
-    mine = Rating.objects.filter(player=p).first()
+    # playtester fica fora do ranking (PLAN-011 / PT5): sem posição, mesmo com um registro de Rating
+    mine = None if p.playtester else Rating.objects.filter(player=p).first()
     me = None
     if mine:
         ahead = Rating.objects.filter(player__playtester=False, rating__gt=mine.rating).count()

@@ -78,7 +78,10 @@ function Result({ match, actions }) {
     return (
       <div className={`panel ${match.won ? "ok" : "bad"}`}>
         <h2>{match.won ? "Vitória" : "Derrota"} {REASON[match.reason] ?? ""} <span className="tag warn">Teste</span></h2>
-        <span className="muted">Partida de teste: nada foi creditado nem gasto.</span>
+        <span className="muted">
+          Partida de teste: nada foi creditado nem gasto.
+          {match.mode === "pvp" && " Não conta no ranking, e o defensor não ganha nem perde nada."}
+        </span>
         {w && <p className="small">Numa conta normal teria rendido +{w.points} Pontos · +{w.fragments} Fragmentos · +{w.pro_xp} XP por pro
           {w.first_clear && ` · 1ª vitória: +${w.first_clear.points} Pontos`}.</p>}
         {actions && <div className="row" style={{ marginTop: 8 }}>{actions}</div>}
