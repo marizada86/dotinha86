@@ -1,7 +1,7 @@
 ---
 id: SPEC-DOTA86-009
 title: Execução do plano de UI/UX (PLAN-DOTA86-008) com a bíblia visual (VISUAL-DOTA86-001)
-status: EM EXECUÇÃO (fases 0–3 feitas; próxima: fase 4, Coleção)
+status: EM EXECUÇÃO (fases 0–3 e 6 feitas; em curso: fase 4, Coleção)
 date: 2026-11-30
 ---
 
@@ -20,7 +20,7 @@ Executa o PLAN-DOTA86-008 (aprovado) seguindo a VISUAL-DOTA86-001 (aprovada). Ca
 | 3. Jogar (trilha, confronto, fim de partida, replay "placar de trunfo", eventos estruturados) | **feita** (2026-11-30) | [UI-r3](../../evidence/UI-r3.md) |
 | 4. Coleção (álbum empilhado, descobertas, detalhe, modo desmontar) | a fazer | UI-r4 |
 | 5. Lojas (abertura de baú, Oficina em abas) | a fazer | UI-r5 |
-| 6. Início, Partidas, DOTA86+ | a fazer | UI-r6 |
+| 6. Início, Partidas, DOTA86+ | **feita** (2026-11-30) | [UI-r6](../../evidence/UI-r6.md) |
 | 7. Celular e acessibilidade (fecha o PT5 da SPEC-007) | a fazer | UI-r7 |
 
 ## Fase 0: escopo

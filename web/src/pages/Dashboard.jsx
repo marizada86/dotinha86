@@ -1,22 +1,70 @@
 import { useEffect, useState } from "react";
-import { api, vipCap } from "../api.js";
+import { RARITY_LABEL, api } from "../api.js";
+import { Glyph } from "../Icons.jsx";
+import { DayCounter, EmptyState, Skeleton } from "../ui.jsx";
+import { MatchChip } from "./Matches.jsx";
+import "../home.css";
+
+// Início (PLAN-DOTA86-008 §2.2): o que fazer agora. Próximo desafio, tarefas do dia, últimas partidas e decks.
+// Moedas ficam só no topo.
+function NextChallenge({ circuits, power, go }) {
+  if (!circuits) return <Skeleton lines={3} />;
+  const all = circuits.circuits.flatMap((c) => c.stages);
+  const next = all.find((s) => s.status === "next");
+  if (!next) {
+    return (
+      <div className="panel home-next done">
+        <Glyph id="throne" size={32} />
+        <div>
+          <h2>Circuito PvE completo</h2>
+          <p className="muted">Você venceu as {circuits.total} etapas. Repetir etapas rende a recompensa normal, com o limite diário.</p>
+        </div>
+        <button className="primary" onClick={() => go("pve")}>Jogar de novo</button>
+      </div>
+    );
+  }
+  const circuit = circuits.circuits.find((c) => c.stages.includes(next));
+  return (
+    <div className="panel home-next">
+      <div className="home-next-info">
+        <span className="small muted">Próximo desafio · etapa {next.stage}/{circuits.total}</span>
+        <h2>{next.circuit_name} {next.index}/{next.of}{next.final ? " · final" : ""}</h2>
+        <p>
+          contra <b>{next.team ?? "um time sem carta"}</b>{" "}
+          <span className="muted">({next.heroes.join(", ")}) · até {RARITY_LABEL[next.rarity]} · nível {next.level}</span>
+        </p>
+        <p className="small muted">
+          1ª vitória: +{circuit.first_clear.points} Pontos e +{circuit.first_clear.fragments} Fragmentos
+          {next.final ? ` · fechar o circuito: ${circuit.circuit_clear.chests} baú(s)` : ""}
+        </p>
+      </div>
+      <div className="home-next-vs">
+        <span><span className="small muted">Você</span><b className="ok">{power ? Math.round(power).toLocaleString("pt-BR") : "—"}</b></span>
+        <Glyph id="swords" size={22} />
+        <span><span className="small muted">Bot</span><b className="bad">{Math.round(next.power).toLocaleString("pt-BR")}</b></span>
+      </div>
+      <button className="primary home-next-go" onClick={() => go("pve")}><Glyph id="swords" size={16} /> Desafiar</button>
+    </div>
+  );
+}
 
 export default function Dashboard({ ctx }) {
   const { me, go, refresh, notify } = ctx;
-  const [decks, setDecks] = useState([]);
+  const [decks, setDecks] = useState(null);
   const [previews, setPreviews] = useState({});
-  const [matches, setMatches] = useState([]);
+  const [matches, setMatches] = useState(null);
+  const [circuits, setCircuits] = useState(null);
   const [error, setError] = useState("");
 
   const load = async () => {
-    const ds = await api("decks");
+    const [ds, ms, cs] = await Promise.all([api("decks"), api("matches"), api("pve/circuits")]);
     setDecks(ds);
-    setMatches(await api("matches"));
-    const pv = {};
-    for (const d of ds.slice(0, 3)) pv[d.id] = await api(`decks/${d.id}/preview`).catch(() => null);
-    setPreviews(pv);
+    setMatches(ms);
+    setCircuits(cs);
+    const pvs = await Promise.all(ds.map((d) => api(`decks/${d.id}/preview`).catch(() => null)));
+    setPreviews(Object.fromEntries(ds.map((d, i) => [d.id, pvs[i]])));
   };
-  useEffect(() => { load().catch((e) => setError(e.message)); }, []);
+  useEffect(() => { load().catch((e) => setError(e.message)); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const autoRepair = async (deck) => {
     try {
@@ -34,74 +82,74 @@ export default function Dashboard({ ctx }) {
   };
 
   const t = me.today;
-  const wins = matches.filter((m) => m.won).length;
+  const best = Math.max(0, ...Object.values(previews).map((pv) => pv?.potenciais.poder_efetivo ?? 0));
+  const wins = (matches ?? []).filter((m) => m.won).length;
+  const plusHint = (key) => (me.vip ? undefined : `Com DOTA86+: ${me.vip_offer.limits[key]} por dia`);
   return (
     <div className="grid">
       <h1>Olá, {me.username}</h1>
       {error && <div className="error">{error}</div>}
-      <div className="grid cols-3">
+
+      {decks && decks.length === 0 ? (
+        <EmptyState icon="swords" text="Você ainda não tem deck. Monte o primeiro time com as cartas dos baús iniciais."
+          action={{ label: "Montar meu primeiro time", onClick: () => go("decks") }} />
+      ) : (
+        <NextChallenge circuits={circuits} power={best || null} go={go} />
+      )}
+
+      <div className="grid cols-2">
         <div className="panel">
-          <h3>Carteira</h3>
-          <div className="stat">{me.points} <span className="small muted">Pontos</span></div>
-          <div className="stat">{me.fragments} <span className="small muted">Fragmentos</span></div>
-          <p className="small muted">Pontos vêm do combate e compram baús e cartas. Fragmentos vêm de desmontar cartas e de vitórias, e pagam fusão, reparo e treino.</p>
-        </div>
-        <div className="panel">
-          <h3>Hoje</h3>
-          <p>Partidas com recompensa cheia: <b>{Math.min(t.full_reward_matches, t.full_reward_cap)}/{t.full_reward_cap}</b>
-            {t.full_reward_matches >= t.full_reward_cap && <span className="small muted"> · as próximas rendem {Math.round(me.prices.after_cap_mult * 100)}%</span>}</p>
-          <p>Baús grátis: <b>{t.free_chests_claimed}/{t.free_chests_cap}</b>{vipCap(me, "free_chests")} · comprados: <b>{t.chests_bought}/{t.chests_cap}</b>{vipCap(me, "chests")}</p>
-          <p>Cartas avulsas: <b>{t.singles_bought}/{t.singles_cap}</b>{vipCap(me, "singles")} · Forja: <b>{t.forges}/{t.forges_cap}</b>{vipCap(me, "forges")}</p>
-          {!me.vip && <p className="small"><a href="#/marizetes">Com DOTA86+: +50% de recompensa e limites maiores →</a></p>}
-          <p>Circuito PvE: <b>{me.pve.cleared}/{me.pve.total}</b> etapas vencidas</p>
-          <div className="row">
-            <button onClick={() => go("loja")}>Abrir baús</button>
-            <button className="primary" onClick={() => go("pve")}>Jogar PvE</button>
+          <h3>Tarefas do dia</h3>
+          <div className="home-tasks">
+            <DayCounter label="Baú grátis" value={t.free_chests_claimed} cap={t.free_chests_cap} doneText="aberto"
+              hint={plusHint("free_chests")} onClick={() => go("loja")} />
+            <DayCounter label="Forja" value={t.forges} cap={t.forges_cap} doneText="feita"
+              hint={plusHint("forges")} onClick={() => go("combate")} />
+            <DayCounter label="Partidas com recompensa cheia" value={t.full_reward_matches} cap={t.full_reward_cap} doneText="esgotadas"
+              hint={`Depois do limite, a recompensa cai para ${Math.round(me.prices.after_cap_mult * 100)}%.${me.vip ? "" : ` ${plusHint("full_reward_matches")}.`}`}
+              onClick={() => go("pve")} />
+            <DayCounter label="Baús comprados" value={t.chests_bought} cap={t.chests_cap} hint={plusHint("chests")} onClick={() => go("loja")} />
+            <DayCounter label="Cartas avulsas" value={t.singles_bought} cap={t.singles_cap} hint={plusHint("singles")} onClick={() => go("loja")} />
           </div>
+          <p className="small muted">Circuito PvE: {me.pve.cleared}/{me.pve.total} etapas vencidas.</p>
         </div>
+
         <div className="panel">
-          <h3>Últimas partidas</h3>
-          {matches.length === 0 ? <p className="muted">Nenhuma ainda.</p> : (
-            <>
-              <p>{wins} vitórias em {matches.length}</p>
-              {matches.slice(0, 4).map((m) => (
-                <p key={m.id} className="small">
-                  <span className={m.won ? "ok" : "bad"}>{m.won ? "Vitória" : "Derrota"}</span> · {m.opponent} ·{" "}
-                  <a href={`#/partidas?${m.id}`}>replay</a>
-                </p>
-              ))}
-            </>
+          <div className="row" style={{ justifyContent: "space-between" }}>
+            <h3 style={{ margin: 0 }}>Últimas partidas</h3>
+            {matches?.length > 0 && <a className="small" href="#/partidas">{wins} vitórias em {matches.length} · ver todas</a>}
+          </div>
+          {!matches ? <Skeleton lines={3} /> : matches.length === 0 ? <p className="muted">Nenhuma ainda.</p> : (
+            <div className="mlist">{matches.slice(0, 4).map((m) => <MatchChip key={m.id} m={m} compact />)}</div>
           )}
         </div>
       </div>
-      <div className="panel">
-        <h3>Seus decks</h3>
-        {decks.length === 0 ? (
-          <p>Você ainda não tem deck. <a href="#/decks">Monte o primeiro</a> com as cartas dos baús iniciais.</p>
-        ) : (
-          <table>
-            <thead><tr><th>Deck</th><th>Poder efetivo</th><th>Reparo</th><th /></tr></thead>
-            <tbody>
-              {decks.map((d) => {
-                const pv = previews[d.id];
-                return (
-                  <tr key={d.id}>
-                    <td>{d.name}</td>
-                    <td>{pv ? pv.potenciais.poder_efetivo : "—"}</td>
-                    <td>{pv ? (pv.reparo.cost ? `${pv.reparo.cards.length} itens · ${pv.reparo.cost} Fragmentos` : "em dia") : "—"}</td>
-                    <td className="row">
-                      {pv && pv.reparo.cost > 0 && (
-                        <button onClick={() => autoRepair(d)} disabled={me.fragments < pv.reparo.cost}>Reparar tudo</button>
-                      )}
-                      <button onClick={() => go(`decks?${d.id}`)}>Editar</button>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        )}
-      </div>
+
+      {decks?.length > 0 && (
+        <div className="panel">
+          <h3>Seus decks</h3>
+          <div className="home-decks">
+            {decks.map((d) => {
+              const pv = previews[d.id];
+              const cost = pv?.reparo.cost ?? 0;
+              return (
+                <div key={d.id} className="home-deck">
+                  <b className="home-deck-name">{d.name}</b>
+                  <span className="small muted">{ctx.cat.tactics[d.tactic] ?? d.tactic}</span>
+                  <span className="home-deck-pw">{pv ? Math.round(pv.potenciais.poder_efetivo).toLocaleString("pt-BR") : "—"}<span className="small muted"> poder</span></span>
+                  <span className={`small ${cost ? "bad" : "muted"}`}>
+                    {!pv ? "…" : cost ? <><Glyph id="gear-broken" size={14} /> {pv.reparo.cards.length} itens desgastados · {cost} Fragmentos</> : "itens em dia"}
+                  </span>
+                  <div className="row">
+                    {cost > 0 && <button className="small" onClick={() => autoRepair(d)} disabled={me.fragments < cost}>Reparar tudo</button>}
+                    <button className="small" onClick={() => go(`decks?${d.id}`)}>Editar</button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

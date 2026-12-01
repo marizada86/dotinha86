@@ -1,12 +1,36 @@
 import { MarizeteIcon } from "../Marizete.jsx";
 import { useEffect, useRef, useState } from "react";
 import { api, errorText } from "../api.js";
+import { Glyph } from "../Icons.jsx";
+import "../home.css";
 
 // DOTA86+ com Marizetes (PLAN-DOTA86-004 e 007): orçamento → confirmação → entrega pela fila do central.
 const STATE = {
   registered: "orçamento aberto", confirming: "confirmando", pending_delivery: "pago, entregando",
   delivered: "entregue", void: "cancelada", compensated: "estornada",
 };
+// Etapas visíveis da compra (bíblia §7): Orçamento → Confirmar → Entregando → Ativo.
+const STEPS = [["registered", "Orçamento"], ["confirming", "Confirmar"], ["pending_delivery", "Entregando"], ["delivered", "Ativo"]];
+function Steps({ state }) {
+  const at = STEPS.findIndex(([k]) => k === state);
+  if (at < 0) return null;
+  return (
+    <ol className="steps" aria-label="Etapas da compra">
+      {STEPS.map(([k, l], i) => (
+        <li key={k} className={i < at ? "past" : i === at ? "now" : ""} aria-current={i === at ? "step" : undefined}>
+          {i < at ? <Glyph id="shield-ok" size={14} /> : <span className="step-n">{i + 1}</span>} {l}
+        </li>
+      ))}
+    </ol>
+  );
+}
+function Countdown({ until }) {
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => { const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, []);
+  const s = Math.max(0, Math.round((new Date(until).getTime() - now) / 1000));
+  return <span className={s < 60 ? "bad" : "muted"}>{s ? `vale por mais ${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}` : "expirou: peça outro"}</span>;
+}
+
 const date = (iso) => new Date(iso).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric" });
 
 export default function Marizetes({ ctx }) {
@@ -48,7 +72,7 @@ export default function Marizetes({ ctx }) {
 
   if (!data) return <div className="grid"><h1>DOTA86+ e Marizetes</h1>{error && <div className="error">{error}</div>}</div>;
   const plus = data.products.dota86_vip;
-  const free = { full_reward_matches: 10, chests: 5, free_chests: 1, forges: 1, singles: 4, training_xp: 500 };
+  const free = me.vip_offer.free_limits;        // números do motor (economy.DAILY_LIMITS), nunca copiados aqui
   const vip = me.vip_offer.limits;
   const ROWS = [
     ["Recompensa por partida (Pontos, Fragmentos, XP)", "100%", `${Math.round(me.vip_offer.reward_mult * 100)}%`],
@@ -58,7 +82,7 @@ export default function Marizetes({ ctx }) {
     ["Forja por dia", free.forges, vip.forges],
     ["Cartas avulsas por dia", free.singles, vip.singles],
     ["Treino de XP por pro, por dia", free.training_xp, vip.training_xp],
-    ["1ª vitória no circuito PvE", "100%", "150%"],
+    ["1ª vitória no circuito PvE", "100%", `${Math.round(me.vip_offer.first_clear_mult * 100)}%`],
   ];
   const central = me.account === "marizverso";
   return (
@@ -67,9 +91,18 @@ export default function Marizetes({ ctx }) {
       <div className="panel">
         <h3>Gratuito × DOTA86+</h3>
         <p className="small muted">O DOTA86+ progride cerca de 1,5× mais rápido. A partida é a mesma para todos: o DOTA86+ chega antes a cartas melhores.</p>
-        <table className="cmp"><thead><tr><th></th><th>Gratuito</th><th>DOTA86+</th></tr></thead>
-          <tbody>{ROWS.map(([k, a, b]) => <tr key={k}><td>{k}</td><td>{a}</td><td><b>{b}</b></td></tr>)}</tbody>
-        </table>
+        <div className="plans">
+          {[["Gratuito", 1, false], ["DOTA86+", 2, true]].map(([name, col, plus]) => (
+            <div key={name} className={`plan ${plus ? "plus" : ""}`}>
+              <h4>{plus && <Glyph id="crown-plus" size={16} />} {name}{plus && me.vip && <span className="tag">seu plano</span>}{!plus && !me.vip && <span className="tag">seu plano</span>}</h4>
+              <dl>
+                {ROWS.map((r) => (
+                  <div key={r[0]}><dt>{r[0]}</dt><dd>{plus ? <b>{r[col]}</b> : r[col]}</dd></div>
+                ))}
+              </dl>
+            </div>
+          ))}
+        </div>
       </div>
       {error && <div className="error">{error}</div>}
       <div className="grid cols-2">
@@ -106,12 +139,13 @@ export default function Marizetes({ ctx }) {
           </button>
         ) : (
           <div className="row">
-            <span>Orçamento: <b>{quote.price} {quote.currency}</b> · vale até {new Date(quote.expires_at).toLocaleTimeString("pt-BR")}</span>
+            <span>Orçamento: <b>{quote.price} {quote.currency}</b> · <Countdown until={quote.expires_at} /></span>
             <button className="primary" disabled={busy} onClick={confirm}>Confirmar compra</button>
             <button disabled={busy} onClick={() => setQuote(null)}>Cancelar</button>
           </div>
         )}
-        {quote && quote.state !== "registered" && <p className="small">Compra: <b>{STATE[quote.state] ?? quote.state}</b></p>}
+        {quote && <Steps state={quote.state} />}
+        {quote && !STEPS.some(([k]) => k === quote.state) && <p className="small">Compra: <b>{STATE[quote.state] ?? quote.state}</b></p>}
       </div>
 
       {data.intents.length > 0 && (
