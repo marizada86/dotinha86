@@ -2,7 +2,7 @@
 id: SPEC-DOTA86-012
 title: Execução do modo playtester (PLAN-DOTA86-011)
 plan: PLAN-DOTA86-011 (APROVADO r2, Q1–Q9)
-status: EM EXECUÇÃO (PT1 feita em 2026-11-30, commit e2fe5ad; PT0 e PT2 feitas em 2026-12-01)
+status: EM EXECUÇÃO (PT1 feita em 2026-11-30, commit e2fe5ad; PT0 e PT2 feitas em 2026-12-01; PT3 em execução, recorte aprovado em 2026-12-01)
 order: COORD-DOTA86-001 §4 (migrações: 0010 PT0 → 0011 M2.2 → 0012 PT2)
 ---
 
@@ -15,7 +15,7 @@ order: COORD-DOTA86-001 §4 (migrações: 0010 PT0 → 0011 M2.2 → 0012 PT2)
 | PT0 Regras | `Player.playtester` + `playtester_checked` (espelho do claim `marizverso_playtester`), leitura no `bind`, reconferência com cache de 5 min e falha fechada; `Match.casual` + `Match.trace`; `_is_casual(p)`; `battle_pve` casual; guia ignora casual; admin | 0010 | **feita** (2026-12-01) | PC1–PC4 ok |
 | PT1 Motor | `trace=True`, fatores do `slot_power` | — | **feita** (e2fe5ad) | T1, T2 |
 | PT2 Sandbox API | `SandboxDeck` (até 30), `/api/playtest/*` com 403 sem permissão: decks, prévia, batalha (qualquer etapa, espelho, seed, sem variação), copiar real e bot, preencher pelo motor, exportar e importar | 0012 | **feita** (2026-12-01) | PS1–PS3 ok |
-| PT3 Front | faixa "MODO PLAYTESTER", editor do sandbox, console com filtros e detalhe sincronizado ao replay, selo Teste e filtro em Partidas | — | a fazer | U1–U7 |
+| PT3 Front | faixa "MODO PLAYTESTER", editor do sandbox, console com filtros e detalhe sincronizado ao replay, selo Teste e filtro em Partidas | — | em execução: **PT3a feita** (2026-12-01, evidência PT3a); PT3b e PT3c a fazer | U1–U7 |
 | PT4 Lote e ferramentas | lote de 50, 200 ou 1000 (1 por conta, 5.000 partidas/dia, em segundo plano), pacote de reprodução, zerar limites do dia, definir etapa (Ledger `playtest_*`) | — | a fazer | PL1 |
 | PT5 PvP | defesas de playtester fora da busca; desafio casual a defesas reais sem efeito no defensor | — | depois do M2.2 | — |
 
@@ -84,3 +84,24 @@ Critérios (6 testes; 109 da API no total):
 - **PS3**: herói repetido, item no tier errado, nível fora de 1–20, versão desconhecida, id inexistente e campo
   faltando são recusados (400); exportar → importar devolve o mesmo deck.
 - Também: mesma seed dá o mesmo log; sem variação marca a partida; limite de 30 decks; atalhos com entrada inválida dão 400.
+
+## PT3: recorte e critérios (aprovados pelo dono em 2026-12-01)
+
+Três subetapas, cada uma com testes, percurso no navegador e pedido de commit próprio.
+
+| Subetapa | Conteúdo |
+|---|---|
+| PT3a | rota `#/playtest` (no menu só com `me.playtester`) e faixa fixa **MODO PLAYTESTER · partidas não contam** em todas as páginas; editor do sandbox reaproveitando a tela de Decks (as lanes, a linha do tempo, a lista de itens e o seletor de carta saem de `Decks.jsx` para um componente compartilhado; a "fonte" é a coleção nos decks reais e o catálogo inteiro no sandbox), com seletor de raridade e nível em cada carta e os botões Tudo Comum / Tudo Lendário; conversão modelo do editor ↔ retrato v1; prévia por `/playtest/preview`; atalhos copiar deck real, copiar bot da etapa N, preencher pelo motor, exportar (copiar e baixar JSON) e importar (colar) |
+| PT3b | partida de teste: A = sandbox ou deck real, B = bot de qualquer etapa ou sandbox (espelho); campo de seed, **Rejogar com a mesma seed** e **Sem variação**; console de eventos do `Match.trace` com filtros (tipo, lane, lado), busca por herói e painel de detalhe com a conta do duelo, sincronizado ao `ReplayBoard` nos dois sentidos |
+| PT3c | selo **Teste** e filtro Teste/Reais em Partidas; percurso em 1440 e 390 px; `ui_checks` com ação nova do modo playtester; evidência `.atena/evidence/PT3.md` |
+
+Critérios:
+- **U1 (faixa)**: aparece em todas as páginas para o playtester e nunca para conta normal; não cobre conteúdo em 1440 nem em 390 px.
+- **U2 (editor)**: monta qualquer carta do catálogo em qualquer raridade e nível; Tudo Comum e Tudo Lendário funcionam;
+  erros do motor (tier, herói repetido) aparecem na tela; salvar, renomear, apagar; o limite de 30 tem mensagem.
+- **U3 (atalhos)**: os cinco funcionam; exportar → importar devolve o mesmo deck.
+- **U4 (partida)**: a mesma seed dá o mesmo log; sem variação fica marcado na partida; bot de qualquer etapa e espelho.
+- **U5 (console)**: lista todos os eventos do trace; os filtros funcionam; o detalhe do duelo mostra os fatores e o total bate com o log.
+- **U6 (sincronia)**: clicar num duelo do console destaca o replay e vice-versa.
+- **U7 (Partidas e regressão)**: selo e filtro em Partidas; a tela de Decks reais sem regressão (`guide_shots` e
+  `ui_checks` sem achados); visual conforme a bíblia r5.

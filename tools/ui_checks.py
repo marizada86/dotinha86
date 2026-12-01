@@ -30,7 +30,7 @@ from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
-PAGES = ["inicio", "colecao", "loja", "combate", "decks", "pve", "pvp", "partidas", "guia", "marizetes", "biblia"]
+PAGES = ["inicio", "colecao", "loja", "combate", "decks", "pve", "pvp", "partidas", "guia", "marizetes", "biblia", "playtest"]
 HEIGHTS = {360: 740, 768: 1024, 1440: 900}
 CHECKS = ["overflow", "targets", "contrast", "focus", "dialogs", "motion"]
 

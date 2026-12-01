@@ -14,6 +14,7 @@ import GuidePage from "./pages/GuidePage.jsx";
 import PvpPage from "./pages/PvpPage.jsx";
 import Marizetes from "./pages/Marizetes.jsx";
 import Bible from "./pages/Bible.jsx";
+import Playtest from "./pages/Playtest.jsx";
 import { Glyph, IconSprite } from "./Icons.jsx";
 import { Coin, ConfirmProvider, DayCounter, ToastZone, useConfirm, useToasts } from "./ui.jsx";
 import { OFFICIAL_NOTICE, loadArtManifest } from "./art.js";
@@ -26,7 +27,9 @@ const NAV = [
   ["Gastar", [["loja", "Loja", Shop, "coin"], ["combate", "Oficina", CombatShop, "crystal"]]],
   ["Conta", [["marizetes", "DOTA86+ e Marizetes", Marizetes, "crown-plus"]]],
 ];
-const PAGES = NAV.flatMap(([, items]) => items);
+// Modo playtester (PLAN-DOTA86-011, SPEC-012 PT3): grupo do menu só para contas com a permissão.
+const PLAYTEST_NAV = ["Teste", [["playtest", "Modo playtester", Playtest]]];
+const PAGES = [...NAV, PLAYTEST_NAV].flatMap(([, items]) => items);
 // Rotas internas, fora do menu (guia vivo da bíblia visual, §12).
 const HIDDEN_PAGES = [["biblia", "Bíblia visual", Bible]];
 
@@ -167,8 +170,13 @@ function Shell() {
     setLeaveGuard: (fn) => { guardRef.current = fn; } };
   const t = me.today;
   return (
-    <div className={`shell ${navOpen ? "nav-open" : ""}`}>
+    <div className={`shell ${navOpen ? "nav-open" : ""} ${me.playtester ? "pt" : ""}`}>
       <IconSprite />
+      {me.playtester && (
+        <div className="pt-band" role="note" inert={navOpen || undefined}>
+          <Glyph id="alert" size={14} /> <b>MODO PLAYTESTER</b> · partidas não contam
+        </div>
+      )}
       <nav className="side" id="menu" aria-label="Menu principal" ref={sideRef}>
         <div className="brand">DOTA<span>86</span></div>
         <div className="nav-days">
@@ -176,7 +184,7 @@ function Shell() {
             onClick={() => ctx.go("loja")} hint="Baú grátis do dia: abra na Loja." />
           <DayCounter label="Partidas cheias" value={t.full_reward_matches} cap={t.full_reward_cap} doneText="esgotadas" />
         </div>
-        {NAV.map(([group, items]) => (
+        {(me.playtester ? [...NAV, PLAYTEST_NAV] : NAV).map(([group, items]) => (
           <div key={group} className="nav-group">
             <span className="nav-title">{group}</span>
             {items.map(([id, label, , icon]) => (
