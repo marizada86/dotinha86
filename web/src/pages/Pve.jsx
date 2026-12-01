@@ -167,6 +167,7 @@ export default function Pve({ ctx }) {
                 </button>
               )}
               {!match.won && <a className="small" href="#/decks">Ajustar o deck</a>}
+              {match.casual && <a className="small" href={`#/partidas?${match.id}`}>Abrir no console</a>}
               <button className="ghost small" onClick={() => matchupRef.current?.scrollIntoView({ behavior: "smooth" })}>Ver o circuito</button>
             </>
           )} />

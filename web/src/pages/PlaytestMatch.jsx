@@ -1,8 +1,6 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { api } from "../api.js";
-import MatchConsole from "../MatchConsole.jsx";
-import Replay from "../Replay.jsx";
-import { duelKey } from "../trace.js";
+import { ReplayConsole } from "../MatchConsole.jsx";
 import { Glyph } from "../Icons.jsx";
 
 // Partida de teste do modo playtester (PLAN-DOTA86-011 §3, SPEC-DOTA86-012 PT3b): A = deck do sandbox ou deck real,
@@ -21,7 +19,6 @@ export default function PlaytestMatch({ ctx, active, prefer }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [match, setMatch] = useState(null);
-  const [sel, setSel] = useState(null);         // seq do evento no console
 
   const load = useCallback(async () => {
     const [sb, real, circ] = await Promise.all([api("playtest/decks"), api("decks"), api("pve/circuits")]);
@@ -48,15 +45,9 @@ export default function PlaytestMatch({ ctx, active, prefer }) {
       const s = fixedSeed !== undefined ? fixedSeed : seed;
       const m = await api("playtest/battle", { a: parse(a), b: parse(b), seed: nv || s === "" ? null : s, no_variance: nv });
       setMatch(m);
-      setSel(null);
       if (fixedSeed !== undefined) setSeed(String(fixedSeed));
     } catch (e) { setError(e.message); } finally { setBusy(false); }
   };
-
-  // seleção compartilhada: duelo do console ↔ linha do replay
-  const events = match?.trace ?? [];
-  const selKey = useMemo(() => { const ev = events.find((e) => e.seq === sel); return ev?.type === "duelo" ? duelKey(ev) : null; }, [events, sel]);
-  const fromReplay = (key) => { const ev = events.find((e) => e.type === "duelo" && duelKey(e) === key); setSel(ev ? ev.seq : null); };
 
   if (!opts) return error ? <div className="error" role="alert">{error}</div> : <p className="muted">Carregando…</p>;
   const sideName = (v) => {
@@ -114,15 +105,11 @@ export default function PlaytestMatch({ ctx, active, prefer }) {
       {error && <div className="error" role="alert"><Glyph id="alert" size={16} /> {error}</div>}
 
       {match && (
-        <div className="pt-result">
-          <div className="pt-replay">
-            <p className="small muted" style={{ margin: 0 }}>
-              Lado A: <b>{pt?.a_name ?? sideName(a)}</b>{pt?.no_variance ? " · sem variação (sem rolagem)" : ""}
-            </p>
-            <Replay key={match.id} match={pt ? { ...match, opponent: pt.b_name, seed: pt.no_variance ? "— (sem variação)" : match.seed } : match} selected={selKey} onSelect={fromReplay} />
-          </div>
-          <MatchConsole match={match} cat={cat} selected={sel} onSelect={setSel} />
-        </div>
+        <ReplayConsole match={match} cat={cat} intro={(
+          <p className="small muted" style={{ margin: 0 }}>
+            Lado A: <b>{pt?.a_name ?? sideName(a)}</b>{pt?.no_variance ? " · sem variação (sem rolagem)" : ""}
+          </p>
+        )} />
       )}
     </div>
   );

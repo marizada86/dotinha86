@@ -27,7 +27,7 @@ Atena, vamos continuar o Dota86. Leia este contexto antes de qualquer ação.
 - **Início e baús (PLAN-DOTA86-012, 2026-12-01)**: conta nova nasce **sem cartas** e abre na Loja o **pacote inicial de 5 baús** (35 cartas, 19 garantidas). **Baús temáticos** (Pros, Heróis, Itens, Posição): 5 cartas, **80 Pontos**, chances normais, mesmo limite diário. Bots do PvE recalibrados para o novo início (PVE-r5). Migração `0008`.
 - **Guia (G2–G3, 2026-12-01)**: `/api/guide` (migração `0009`), página `#/guia`, convite no 1º acesso e "Próximo passo do guia" no Início; 13 tarefas em 3 capítulos (colecionável → Missão 1: primeiro combate → manter e evoluir). Evidência GUIDE-r2.
 - **UI fase 7**: F1–F9 corrigidas; bíblia visual **r5** (contraste em matriz). Evidência UI-r7.
-- **Testes**: 100 do motor (`python -B -m unittest discover -s tests`) e 109 da API (`docker compose run --rm api python manage.py test game`); `npm run test:guide`, `npm run test:cards`, `npm run test:sandbox` e `npm run test:trace` (em `web/`; o fixture do trace sai de `python tools/trace_fixture.py`).
+- **Testes**: 123 do motor (`python -B -m unittest discover -s tests`) e 127 da API (`docker compose run --rm api python manage.py test game`); `npm run test:guide`, `npm run test:cards`, `npm run test:sandbox` e `npm run test:trace` (em `web/`; o fixture do trace sai de `python tools/trace_fixture.py`).
 
 - **Deck pelo colecionador, Arena como conquista, conquistas e títulos (PLAN-DOTA86-013, APROVADO 2026-12-01)**:
   K0–K3 feitas e commitadas (2026-12-01) ([K-DOTA86-013](evidence/K-DOTA86-013.md), ECON-r6, PVE-r6, GUIDE-r4 em
@@ -62,7 +62,7 @@ Atena, vamos continuar o Dota86. Leia este contexto antes de qualquer ação.
 - Recrutar 3 a 5 pessoas para o playtest M1.4.
 
 ## Próximo passo recomendado
-PT0 do playtester feita (SPEC-DOTA86-012, migração `0010`) e M2.2 do PvP feito (API, SPEC-DOTA86-008 §13, migração `0011`). PT2 do playtester feita (sandbox, migração `0012`). M2.3 feito (Arena PvP no navegador, PVP-r3). PT3a feita (faixa do modo, editor do sandbox em `#/playtest` com o editor de Decks compartilhado em `DeckLanes.jsx`, atalhos, exportar e importar; evidência PT3a). PT3b feita (aba "Partida de teste" com seed, rejogar e sem variação; console de eventos em `MatchConsole.jsx` sincronizado ao replay; evidência PT3b). Próximo: PT3c (selo, filtro e console em Partidas) e PT4. Quando o site entregar a carteira: integração ponta a ponta e playtest M1.4 junto com a G5.
+PT0 do playtester feita (SPEC-DOTA86-012, migração `0010`) e M2.2 do PvP feito (API, SPEC-DOTA86-008 §13, migração `0011`). PT2 do playtester feita (sandbox, migração `0012`). M2.3 feito (Arena PvP no navegador, PVP-r3). PT3a feita (faixa do modo, editor do sandbox em `#/playtest` com o editor de Decks compartilhado em `DeckLanes.jsx`, atalhos, exportar e importar; evidência PT3a). PT3b feita (aba "Partida de teste" com seed, rejogar e sem variação; console de eventos em `MatchConsole.jsx` sincronizado ao replay; evidência PT3b). PT3c feita (selo Teste e filtro Reais/Teste em Partidas, console ao abrir partida casual, `ReplayConsole` compartilhado; comando de dev `dev_playtester USUARIO` e `tools/ui_checks.py --playtest NOVO`; evidência PT3c): **PT3 fechada**. Próximo: PT4. Quando o site entregar a carteira: integração ponta a ponta e playtest M1.4 junto com a G5.
 
 ## Dicas de ambiente
 - Windows; `python` é o 3.14 local; Docker Desktop (`docker compose up -d`; front em http://127.0.0.1:5173, admin em :8000/admin).

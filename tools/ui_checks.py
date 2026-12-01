@@ -19,11 +19,17 @@ Só lê: não compra, não salva nem desmonta (pode usar a conta de teste). Para
 Com `--actions NOVO` roda também os fluxos que gastam ou criam algo (baú grátis, salvar deck, replay da 1ª etapa,
 modo desmontar, holofote do guia) com contas de dev novas `NOVO_<largura>`. Nunca use a conta de teste ali.
 
+Com `--playtest NOVO` cria contas de dev novas `NOVO_<largura>` já marcadas como playtester
+(`manage.py dev_playtester`, pelo `docker compose` do projeto; só com DEBUG) e mede, depois de usar, as telas do modo
+playtester: Sandbox com um deck salvo, a partida de teste com o console aberto, Partidas com o filtro Teste e uma
+partida de teste aberta em Partidas (SPEC-DOTA86-012 PT3c).
+
 Gera `checks.json` (tudo) e `checks.md` (resumo) em --out. Depende só do Playwright (aprovado na Q7 do
 PLAN-DOTA86-008) e usa o Microsoft Edge instalado (`--browser chromium` para o navegador do Playwright).
 """
 import argparse
 import json
+import subprocess
 import sys
 from collections import Counter
 from pathlib import Path
@@ -482,6 +488,79 @@ def run_actions(browser, base, user, width, rep):
     ctx.close()
 
 
+def measure(page, width, checks):
+    """As medidas de página do laço principal (transbordo, alvos, contraste, foco) sobre a tela como está agora."""
+    page.evaluate(JS_COMMON)
+    rows = {}
+    if "overflow" in checks:
+        rows["overflow"] = page.evaluate(JS_OVERFLOW)
+    if "targets" in checks and width < 768:
+        rows["targets"] = page.evaluate(JS_TARGETS)
+    if "contrast" in checks:
+        rows["contrast"] = page.evaluate(JS_CONTRAST)
+    if "focus" in checks:
+        cl = page.evaluate(JS_CLICKABLES)
+        seq = focus_walk(page, limit=400)
+        reached = {f["key"] for f in seq}
+        rows["focus"] = {"seq": seq, "noRole": cl["noRole"],
+                         "unreached": [c for c in cl["all"] if c["key"] not in reached and c["tabindex"] >= 0]}
+    return rows
+
+
+def run_playtest(browser, base, user, width, rep, checks):
+    """Modo playtester depois de usar (SPEC-DOTA86-012 PT3c). Cria a conta `user` (nova) como playtester."""
+    subprocess.run(["docker", "compose", "exec", "-T", "api", "python", "manage.py", "dev_playtester", user],
+                   cwd=Path(__file__).resolve().parents[1], check=True, capture_output=True)
+    ctx = browser.new_context(viewport={"width": width, "height": HEIGHTS.get(width, 900)}, device_scale_factor=1,
+                              locale="pt-BR")
+    page = ctx.new_page()
+    page.on("console", lambda m: m.type == "error" and rep["console_errors"].append(
+        {"w": width, "url": page.url, "text": m.text}))
+    login(page, base, user)
+    pages = rep["pages"]
+
+    def take(name, fn):
+        key = f"playtest: {name} @{width}"
+        try:
+            fn()
+            pages[key] = measure(page, width, checks)
+        except Exception as e:      # registra e segue
+            pages[key] = {"erro": str(e).splitlines()[0]}
+            rep.setdefault("actions", {})[key] = {"erro": str(e).splitlines()[0]}
+
+    def sandbox():
+        goto(page, base, "playtest")
+        page.get_by_role("button", name="Preencher pelo motor").click()
+        page.wait_for_selector(".lanes .card")
+        page.get_by_role("button", name="Salvar").click()
+        page.wait_for_timeout(1500)
+    take("sandbox com deck salvo", sandbox)
+
+    def match():
+        page.get_by_role("tab", name="Partida de teste").click()
+        page.get_by_role("button", name="Jogar partida de teste").click()
+        page.wait_for_selector(".console-ev", timeout=20000)
+        page.locator('[data-guide="replay.skip"]').click()
+        page.locator(".console-ev.t-duelo").first.click()
+        page.wait_for_timeout(400)
+    take("partida de teste com o console", match)
+
+    def history():
+        goto(page, base, "partidas")
+        page.locator(".chips button", has_text="Teste").click()
+        page.wait_for_timeout(300)
+    take("Partidas com o filtro Teste", history)
+
+    def opened():
+        page.locator("a.mchip").first.click()
+        page.wait_for_selector(".console-ev", timeout=15000)
+        page.locator('[data-guide="replay.skip"]').click()
+        page.locator(".console-ev.t-duelo").first.click()
+        page.wait_for_timeout(400)
+    take("partida de teste aberta em Partidas", opened)
+    ctx.close()
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--base", default="http://127.0.0.1:5173")
@@ -494,7 +573,11 @@ def main() -> int:
     ap.add_argument("--shots", action="store_true", help="salva uma captura de página inteira por página e largura")
     ap.add_argument("--actions", metavar="USUARIO_NOVO",
                     help="roda os fluxos com ação (baú, deck, replay, desmontar, guia) com esta conta de dev NOVA")
+    ap.add_argument("--playtest", metavar="USUARIO_NOVO",
+                    help="cria NOVO_<largura> como playtester (dev, DEBUG) e mede o modo playtester depois de usar")
     a = ap.parse_args()
+    if a.playtest and a.playtest.startswith("e2e"):
+        ap.error("--playtest cria contas: use um nome novo")
     if a.actions and a.actions.startswith("e2e"):
         ap.error("--actions gasta e cria coisas: use uma conta de dev nova, nunca a e2e159567")
     out = Path(a.out)
@@ -560,6 +643,9 @@ def main() -> int:
         if a.actions:
             for w in widths:
                 run_actions(browser, a.base, f"{a.actions}_{w}", w, rep)
+        if a.playtest:
+            for w in widths:
+                run_playtest(browser, a.base, f"{a.playtest}_{w}", w, rep, checks)
         browser.close()
 
     (out / "checks.json").write_text(json.dumps(rep, ensure_ascii=False, indent=1), encoding="utf-8")

@@ -15,7 +15,7 @@ order: COORD-DOTA86-001 §4 (migrações: 0010 PT0 → 0011 M2.2 → 0012 PT2)
 | PT0 Regras | `Player.playtester` + `playtester_checked` (espelho do claim `marizverso_playtester`), leitura no `bind`, reconferência com cache de 5 min e falha fechada; `Match.casual` + `Match.trace`; `_is_casual(p)`; `battle_pve` casual; guia ignora casual; admin | 0010 | **feita** (2026-12-01) | PC1–PC4 ok |
 | PT1 Motor | `trace=True`, fatores do `slot_power` | — | **feita** (e2fe5ad) | T1, T2 |
 | PT2 Sandbox API | `SandboxDeck` (até 30), `/api/playtest/*` com 403 sem permissão: decks, prévia, batalha (qualquer etapa, espelho, seed, sem variação), copiar real e bot, preencher pelo motor, exportar e importar | 0012 | **feita** (2026-12-01) | PS1–PS3 ok |
-| PT3 Front | faixa "MODO PLAYTESTER", editor do sandbox, console com filtros e detalhe sincronizado ao replay, selo Teste e filtro em Partidas | — | em execução: **PT3a feita** (d68c424, evidência PT3a); **PT3b feita** (evidência PT3b); PT3c a fazer | U1–U7 |
+| PT3 Front | faixa "MODO PLAYTESTER", editor do sandbox, console com filtros e detalhe sincronizado ao replay, selo Teste e filtro em Partidas | — | **feita**: PT3a (d68c424, evidência PT3a), PT3b (7ea73d1, evidência PT3b), PT3c (evidência PT3c) | U1–U7 |
 | PT4 Lote e ferramentas | lote de 50, 200 ou 1000 (1 por conta, 5.000 partidas/dia, em segundo plano), pacote de reprodução, zerar limites do dia, definir etapa (Ledger `playtest_*`) | — | a fazer | PL1 |
 | PT5 PvP | defesas de playtester fora da busca; desafio casual a defesas reais sem efeito no defensor | — | depois do M2.2 | — |
 
@@ -93,7 +93,7 @@ Três subetapas, cada uma com testes, percurso no navegador e pedido de commit p
 |---|---|
 | PT3a | rota `#/playtest` (no menu só com `me.playtester`) e faixa fixa **MODO PLAYTESTER · partidas não contam** em todas as páginas; editor do sandbox reaproveitando a tela de Decks (as lanes, a linha do tempo, a lista de itens e o seletor de carta saem de `Decks.jsx` para um componente compartilhado; a "fonte" é a coleção nos decks reais e o catálogo inteiro no sandbox), com seletor de raridade e nível em cada carta e os botões Tudo Comum / Tudo Lendário; conversão modelo do editor ↔ retrato v1; prévia por `/playtest/preview`; atalhos copiar deck real, copiar bot da etapa N, preencher pelo motor, exportar (copiar e baixar JSON) e importar (colar) |
 | PT3b | partida de teste: A = sandbox ou deck real, B = bot de qualquer etapa ou sandbox (espelho); campo de seed, **Rejogar com a mesma seed** e **Sem variação**; console de eventos do `Match.trace` com filtros (tipo, lane, lado), busca por herói e painel de detalhe com a conta do duelo, sincronizado ao `ReplayBoard` nos dois sentidos |
-| PT3c | selo **Teste** e filtro Teste/Reais em Partidas; console de eventos ao abrir uma partida casual em Partidas (PLAN-011 §4.1: o console aparece em toda partida da conta playtester); percurso em 1440 e 390 px; `ui_checks` com ação nova do modo playtester; evidência `.atena/evidence/PT3.md` |
+| PT3c | selo **Teste** e filtro Teste/Reais em Partidas; console de eventos ao abrir uma partida casual em Partidas (PLAN-011 §4.1: o console aparece em toda partida da conta playtester); percurso em 1440 e 390 px; `ui_checks` com ação nova do modo playtester (`--playtest`); evidência `.atena/evidence/PT3c.md` · **feita** |
 
 Critérios:
 - **U1 (faixa)**: aparece em todas as páginas para o playtester e nunca para conta normal; não cobre conteúdo em 1440 nem em 390 px.

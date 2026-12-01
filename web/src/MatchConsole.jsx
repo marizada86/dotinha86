@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { RARITY_LABEL } from "./api.js";
+import Replay from "./Replay.jsx";
 import { Glyph, PosGlyph } from "./Icons.jsx";
 import { LANES, TYPES, checkDuel, duelKey, filterEvents, heroProduct, n1, x2 } from "./trace.js";
 
@@ -203,6 +204,29 @@ function DuelDetail({ d, cat, sides }) {
         ) : "Empate: ninguém empurra."}
         <br />Barra {signed(d.bar_before)} → <b>{signed(d.bar_after)}</b>
       </div>
+    </div>
+  );
+}
+
+/**
+ * Replay e console lado a lado, com a seleção do duelo compartilhada (U6). Usado na partida de teste e ao abrir
+ * uma partida casual em Partidas (PLAN-011 §4.1: o console aparece em toda partida da conta playtester).
+ */
+export function ReplayConsole({ match, cat, intro, actions }) {
+  const [sel, setSel] = useState(null);         // seq do evento no console
+  useEffect(() => { setSel(null); }, [match.id]);
+  const events = match.trace ?? [];
+  const selKey = useMemo(() => { const ev = events.find((e) => e.seq === sel); return ev?.type === "duelo" ? duelKey(ev) : null; }, [events, sel]);
+  const fromReplay = (key) => { const ev = events.find((e) => e.type === "duelo" && duelKey(e) === key); setSel(ev ? ev.seq : null); };
+  const pt = match.replay?.playtest;
+  const shown = pt ? { ...match, opponent: pt.b_name, seed: pt.no_variance ? "— (sem variação)" : match.seed } : match;
+  return (
+    <div className="pt-result">
+      <div className="pt-replay">
+        {intro}
+        <Replay key={match.id} match={shown} selected={selKey} onSelect={fromReplay} actions={actions} />
+      </div>
+      <MatchConsole match={match} cat={cat} selected={sel} onSelect={setSel} />
     </div>
   );
 }
