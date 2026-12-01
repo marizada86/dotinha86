@@ -16,7 +16,7 @@ order: COORD-DOTA86-001 §4 (migrações: 0010 PT0 → 0011 M2.2 → 0012 PT2)
 | PT1 Motor | `trace=True`, fatores do `slot_power` | — | **feita** (e2fe5ad) | T1, T2 |
 | PT2 Sandbox API | `SandboxDeck` (até 30), `/api/playtest/*` com 403 sem permissão: decks, prévia, batalha (qualquer etapa, espelho, seed, sem variação), copiar real e bot, preencher pelo motor, exportar e importar | 0012 | **feita** (2026-12-01) | PS1–PS3 ok |
 | PT3 Front | faixa "MODO PLAYTESTER", editor do sandbox, console com filtros e detalhe sincronizado ao replay, selo Teste e filtro em Partidas | — | **feita**: PT3a (d68c424, evidência PT3a), PT3b (7ea73d1, evidência PT3b), PT3c (evidência PT3c) | U1–U7 |
-| PT4 Lote e ferramentas | lote de 50, 200 ou 1000 (1 por conta, 5.000 partidas/dia, em segundo plano), pacote de reprodução, zerar limites do dia, definir etapa (Ledger `playtest_*`) | — | a fazer | PL1 |
+| PT4 Lote e ferramentas | lote de 50, 200 ou 1000 (1 por conta, 5.000 partidas/dia, em segundo plano), pacote de reprodução, zerar limites do dia, definir etapa (Ledger `playtest_*`) | — | **feita** (evidência PT4; corte abaixo) | PL1–PL4 |
 | PT5 PvP | defesas de playtester fora da busca; desafio casual a defesas reais sem efeito no defensor | — | depois do M2.2 | — |
 
 ## Critérios
@@ -105,3 +105,20 @@ Critérios:
 - **U6 (sincronia)**: clicar num duelo do console destaca o replay e vice-versa.
 - **U7 (Partidas e regressão)**: selo e filtro em Partidas; a tela de Decks reais sem regressão (`guide_shots` e
   `ui_checks` sem achados); visual conforme a bíblia r5.
+
+## PT4: recorte e critérios (aprovados pelo dono em 2026-12-01)
+
+Decisão: o lote roda na própria requisição, sem fila. Medido: 1000 partidas em 1,3 s no motor e 2,25 s no container.
+Os limites do PLAN-011 §3 ficam: um lote por vez por conta (pela trava da conta) e 5.000 partidas de lote por dia. Se
+o servidor de produção ficar lento, o lote passa para o worker do compose.
+
+| Subetapa | Conteúdo |
+|---|---|
+| PT4a API | `POST/GET /api/playtest/batch` (N = 50, 200 ou 1000, seeds seguidas, sem trace; `PlaytestBatch` guarda os decks como estavam, as seeds e o agregado); `GET /batch/<id>`; `POST /batch/<id>/open {seed}` (recalcula com trace); `POST /tools {reset_day \| set_stage}`; `GET /versions`; "teria ganho" na partida de sandbox contra bot; Ledger `playtest_batch`, `playtest_reset`, `playtest_stage` sem movimento |
+| PT4b Front | seção Lote na aba Partida de teste (agregado e "Abrir" em cada seed); "Copiar para relatório" no console e no lote (decks, seed, versões do motor e do catálogo, evento escolhido); aba Ferramentas |
+
+Critérios:
+- **PL1 (agregado)**: o agregado do lote bate com o motor rodado direto para os mesmos decks e seeds.
+- **PL2 (limites)**: um lote por vez, 5.000 por dia, só os tamanhos 50/200/1000, 403 sem permissão; nada da economia se move.
+- **PL3 (reprodução)**: abrir uma seed do lote dá o mesmo resultado que ela teve no lote.
+- **PL4 (ferramentas)**: zerar limites e definir etapa funcionam, vão para o Ledger e não creditam moeda.

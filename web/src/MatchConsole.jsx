@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { RARITY_LABEL } from "./api.js";
 import Replay from "./Replay.jsx";
 import { Glyph, PosGlyph } from "./Icons.jsx";
+import { reportPackage, reportText } from "./report.js";
 import { LANES, TYPES, checkDuel, duelKey, filterEvents, heroProduct, n1, x2 } from "./trace.js";
 
 // Console de eventos da partida de teste (PLAN-DOTA86-011 §4, SPEC-DOTA86-012 PT3b): a lista do Match.trace com
@@ -43,6 +44,7 @@ export default function MatchConsole({ match, cat, selected, onSelect }) {
         <span className="small muted">
           Partida #{match.id} · {match.replay?.playtest?.no_variance ? "sem variação" : `seed ${match.seed}`} · {events.length} eventos
         </span>
+        <CopyReport text={() => reportText(reportPackage(match, sel))} label={sel ? "Copiar para relatório (com o evento)" : "Copiar para relatório"} />
       </header>
       <div className="console-filters">
         <div className="chips" role="group" aria-label="Tipos de evento">
@@ -146,12 +148,37 @@ function Detail({ ev, cat, side, match }) {
     <>{head}
       <p style={{ margin: 0 }}>Lado <b>{SIDE[d.winner]}</b> venceu por {REASON[d.reason] ?? d.reason}, no {PHASE[d.ended_phase]?.toLowerCase()}.</p>
       <p className="small" style={{ margin: 0 }}>Barra final {signed(d.bar)} · poder acumulado A {n1(d.pw_total.A)} × {n1(d.pw_total.B)} B</p>
-      {w && <p className="small muted" style={{ margin: 0 }}>Teria ganho numa conta normal: +{w.points} Pontos · +{w.fragments} Fragmentos · +{w.pro_xp} XP por pro.</p>}
+      {w && (
+        <p className="small muted" style={{ margin: 0 }}>
+          Teria ganho numa conta normal: +{w.points} Pontos · +{w.fragments} Fragmentos · +{w.pro_xp} XP por pro
+          {!w.full_reward && " (depois do limite de recompensa cheia do dia)"}
+          {w.first_clear && ` · 1ª vitória na etapa: +${w.first_clear.points} Pontos e +${w.first_clear.fragments} Fragmentos`}
+          {w.circuit_clear && ` · fecha o ${w.circuit_clear.circuit}: ${w.circuit_clear.chests} baú(s) e +${w.circuit_clear.fragments} Fragmentos`}.
+        </p>
+      )}
     </>
   );
 }
 
 const signed = (x) => `${x >= 0 ? "+" : "−"}${n1(Math.abs(x))}`;
+
+/** Botão "Copiar para relatório" (PT4): copia o pacote de reprodução; avisa por 2 s, com papel de status. */
+export function CopyReport({ text, label = "Copiar para relatório" }) {
+  const [done, setDone] = useState("");
+  useEffect(() => { if (!done) return undefined; const t = setTimeout(() => setDone(""), 2000); return () => clearTimeout(t); }, [done]);
+  const copy = async () => {
+    try { await navigator.clipboard.writeText(text()); setDone("Copiado"); } catch { setDone("Não deu para copiar"); }
+  };
+  return (
+    <span className="row" style={{ gap: 6 }}>
+      <button type="button" className="ghost small" onClick={copy}
+        title="JSON com os decks, a seed, as versões do motor e do catálogo e o evento escolhido: refaz a partida">
+        {label}
+      </button>
+      <span className="small muted" role="status">{done}</span>
+    </span>
+  );
+}
 
 function DuelDetail({ d, cat, sides }) {
   const check = checkDuel(d);

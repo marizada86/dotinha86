@@ -157,6 +157,22 @@ class SandboxDeck(models.Model):
     updated = models.DateTimeField(auto_now=True)
 
 
+class PlaytestBatch(models.Model):
+    """Lote de partidas do playtester (PLAN-DOTA86-011 §3, SPEC-DOTA86-012 PT4). Guarda os dois decks como estavam,
+    a faixa de seeds e o agregado; cada partida é recalculada quando aberta (mesmos decks e seed → mesmo log)."""
+    owner = models.ForeignKey(Player, on_delete=models.CASCADE, related_name="playtest_batches")
+    a = models.JSONField()                                  # retrato v1 do lado A no momento do lote
+    b = models.JSONField()
+    a_name = models.CharField(max_length=60)
+    b_name = models.CharField(max_length=60)
+    stage = models.PositiveSmallIntegerField(null=True, blank=True)   # B = bot desta etapa
+    n = models.PositiveIntegerField()
+    seed0 = models.BigIntegerField()                       # seeds seed0, seed0+1, …, seed0+n−1
+    summary = models.JSONField(default=dict)               # agregado + [[seed, venceu, motivo, fase]]
+    versions = models.JSONField(default=dict)               # {"engine": hash, "catalog": hash}
+    created = models.DateTimeField(auto_now_add=True)
+
+
 class Ledger(models.Model):
     """Registro de toda movimentação de moeda (B9)."""
     player = models.ForeignKey(Player, on_delete=models.CASCADE, related_name="ledger")

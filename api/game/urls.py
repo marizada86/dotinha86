@@ -1,5 +1,6 @@
 from django.urls import path
 
+from . import playtest_views as pv
 from . import views as v
 
 urlpatterns = [
@@ -42,5 +43,10 @@ urlpatterns = [
     path("playtest/source", v.playtest_source),
     path("playtest/preview", v.playtest_preview),
     path("playtest/battle", v.playtest_battle),
+    path("playtest/batch", pv.batch),
+    path("playtest/batch/<int:batch_id>", pv.batch_detail),
+    path("playtest/batch/<int:batch_id>/open", pv.batch_open),
+    path("playtest/tools", pv.tools),
+    path("playtest/versions", pv.versions),
     path("matches/<int:match_id>", v.match_detail),
 ]

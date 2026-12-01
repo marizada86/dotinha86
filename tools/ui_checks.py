@@ -21,8 +21,8 @@ modo desmontar, holofote do guia) com contas de dev novas `NOVO_<largura>`. Nunc
 
 Com `--playtest NOVO` cria contas de dev novas `NOVO_<largura>` já marcadas como playtester
 (`manage.py dev_playtester`, pelo `docker compose` do projeto; só com DEBUG) e mede, depois de usar, as telas do modo
-playtester: Sandbox com um deck salvo, a partida de teste com o console aberto, Partidas com o filtro Teste e uma
-partida de teste aberta em Partidas (SPEC-DOTA86-012 PT3c).
+playtester: Sandbox com um deck salvo, a partida de teste com o console aberto, o resultado de um lote de 50, as
+ferramentas da conta, Partidas com o filtro Teste e uma partida de teste aberta em Partidas (SPEC-DOTA86-012 PT3c e PT4).
 
 Gera `checks.json` (tudo) e `checks.md` (resumo) em --out. Depende só do Playwright (aprovado na Q7 do
 PLAN-DOTA86-008) e usa o Microsoft Edge instalado (`--browser chromium` para o navegador do Playwright).
@@ -544,6 +544,18 @@ def run_playtest(browser, base, user, width, rep, checks):
         page.locator(".console-ev.t-duelo").first.click()
         page.wait_for_timeout(400)
     take("partida de teste com o console", match)
+
+    def batch():      # PT4: lote de 50 com o resultado e a lista de seeds
+        page.locator(".pt-batch .chip", has_text="50").first.click()
+        page.get_by_role("button", name="Simular 50 partidas").click()
+        page.wait_for_selector(".pt-batch-table tbody tr", timeout=20000)
+        page.locator(".pt-batch-result").scroll_into_view_if_needed()
+    take("lote de partidas", batch)
+
+    def tools():      # PT4: ferramentas da conta
+        page.get_by_role("tab", name="Ferramentas").click()
+        page.wait_for_selector(".pt-account select option >> nth=1", state="attached", timeout=10000)
+    take("ferramentas da conta", tools)
 
     def history():
         goto(page, base, "partidas")

@@ -9,6 +9,7 @@ import {
 } from "../sandbox.js";
 import { CardPicker, EmptyState, Skeleton, Tabs } from "../ui.jsx";
 import PlaytestMatch from "./PlaytestMatch.jsx";
+import PlaytestTools from "./PlaytestTools.jsx";
 
 // Modo playtester (PLAN-DOTA86-011, SPEC-DOTA86-012 PT3a): sandbox de decks com o catálogo inteiro.
 // O editor é o mesmo de Decks (lanes, linha do tempo, seletor); a diferença é a fonte das cartas e os
@@ -201,8 +202,9 @@ export default function Playtest({ ctx }) {
         )}
       </div>
       <Tabs label="Modo playtester" value={view} onChange={setView}
-        tabs={[{ id: "sandbox", label: "Sandbox" }, { id: "partida", label: "Partida de teste" }]} />
+        tabs={[{ id: "sandbox", label: "Sandbox" }, { id: "partida", label: "Partida de teste" }, { id: "ferramentas", label: "Ferramentas" }]} />
       <div hidden={view !== "partida"}><PlaytestMatch ctx={ctx} active={view === "partida"} prefer={cur.id} /></div>
+      <div hidden={view !== "ferramentas"}><PlaytestTools ctx={ctx} active={view === "ferramentas"} /></div>
       <div className="grid" hidden={view !== "sandbox"}>
       <p className="muted" style={{ margin: 0 }}>
         Sandbox: qualquer carta do catálogo, em qualquer raridade e nível, com as mesmas regras de montagem do jogo.

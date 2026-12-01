@@ -9,7 +9,8 @@
     "test:cards": "node scripts/check_card_stats.mjs",
     "test:guide": "node scripts/check_guide.mjs",
     "test:sandbox": "node scripts/check_sandbox.mjs",
-    "test:trace": "node scripts/check_trace.mjs"
+    "test:trace": "node scripts/check_trace.mjs",
+    "test:report": "node scripts/check_report.mjs"
   },
   "dependencies": {
     "react": "^19.0.0",

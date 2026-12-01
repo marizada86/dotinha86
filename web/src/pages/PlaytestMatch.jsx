@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "../api.js";
 import { ReplayConsole } from "../MatchConsole.jsx";
 import { Glyph } from "../Icons.jsx";
+import PlaytestBatch from "./PlaytestBatch.jsx";
 
 // Partida de teste do modo playtester (PLAN-DOTA86-011 §3, SPEC-DOTA86-012 PT3b): A = deck do sandbox ou deck real,
 // B = bot de qualquer etapa ou outro deck do sandbox (espelho). Seed fixa ou sorteada, "rejogar com a mesma seed"
@@ -19,6 +20,7 @@ export default function PlaytestMatch({ ctx, active, prefer }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [match, setMatch] = useState(null);
+  const resultRef = useRef(null);
 
   const load = useCallback(async () => {
     const [sb, real, circ] = await Promise.all([api("playtest/decks"), api("decks"), api("pve/circuits")]);
@@ -91,7 +93,7 @@ export default function PlaytestMatch({ ctx, active, prefer }) {
           <button type="button" className="primary" disabled={!a || busy} onClick={() => play()}>
             {busy ? "Jogando…" : "Jogar partida de teste"}
           </button>
-          {match && (
+          {match && !match.replay?.playtest?.batch && (
             <button type="button" disabled={busy} onClick={() => (isNoVar(match) ? play("", true) : play(match.seed, false))}
               title="Mesmos lados e mesma seed, com a versão salva dos decks: mostra o efeito de uma mudança isolada">
               {isNoVar(match) ? "Rejogar sem variação" : `Rejogar com a seed ${match.seed}`}
@@ -104,10 +106,15 @@ export default function PlaytestMatch({ ctx, active, prefer }) {
       </p>
       {error && <div className="error" role="alert"><Glyph id="alert" size={16} /> {error}</div>}
 
+      <PlaytestBatch a={a ? parse(a) : null} b={parse(b)} disabled={!a} active={active}
+        onOpen={(m) => { setMatch(m); requestAnimationFrame(() => resultRef.current?.scrollIntoView({ block: "start" })); }} />
+
+      <div ref={resultRef} />
       {match && (
         <ReplayConsole match={match} cat={cat} intro={(
           <p className="small muted" style={{ margin: 0 }}>
             Lado A: <b>{pt?.a_name ?? sideName(a)}</b>{pt?.no_variance ? " · sem variação (sem rolagem)" : ""}
+            {pt?.batch ? ` · partida do lote #${pt.batch}, com os decks como estavam no lote` : ""}
           </p>
         )} />
       )}
