@@ -56,12 +56,12 @@ function Defense({ cat, decks, defense, busy, onSet, test }) {
   const [deck, setDeck] = useState("");
   useEffect(() => { setDeck(String(defense?.deck ?? decks[0]?.id ?? "")); }, [defense, decks]);
   return (
-    <section className="panel grid" data-guide="pvp.defense">
+    <section className="panel grid pvp-defense" data-guide="pvp.defense">
       <h3 style={{ margin: 0 }}><Glyph id="shield-ok" size={16} /> Sua defesa</h3>
       <p className="small muted" style={{ margin: 0 }}>
         {test
           ? "Conta de playtester: a defesa fica congelada como numa conta normal, mas não aparece na busca de outros jogadores."
-          : "Outros jogadores desafiam este deck quando você não está jogando. Ele fica congelado como está agora: mudar a coleção depois não muda a defesa, e a defesa não gasta durabilidade."}
+          : "O deck que outros jogadores desafiam. Fica congelado como está agora e não gasta durabilidade."}
       </p>
       {defense ? (
         <div className="pvp-def">
@@ -203,7 +203,7 @@ function Arena({ ctx }) {
           action={{ label: "Montar meu time", onClick: () => ctx.go("decks") }} />
       ) : (
         <>
-          <div className="grid cols-2">
+          <div className="grid cols-2 pvp-top">
             <RatingCard me={rank?.me} test={test} />
             <Defense cat={cat} decks={decks} defense={defense} busy={busy === "defense"} onSet={setDef} test={test} />
           </div>
@@ -252,7 +252,7 @@ function Arena({ ctx }) {
             </div>
           )}
 
-          <section className="panel grid" data-guide="pvp.ranking">
+          <section className="panel grid pvp-ranking" data-guide="pvp.ranking">
             <h3 style={{ margin: 0 }}>Ranking</h3>
             <p className="small muted" style={{ margin: 0 }}>Patentes provisórias, sem temporada por enquanto: o ranking atual é a pré-temporada.</p>
             <Ranking data={rank} />
