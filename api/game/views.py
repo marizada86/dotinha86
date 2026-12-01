@@ -60,7 +60,8 @@ def card_json(c: Card) -> dict:
     if c.kind == "item":
         d["forged"] = c.forged
         d["durability"] = c.durability
-        d["durability_max"] = R.RARITY_DURABILITY[c.rarity]
+        d["durability_max"] = c.durability_max
+        d["durability_range"] = list(R.RARITY_DURABILITY_RANGE[c.rarity])
     if c.kind == "pro":
         d["level"] = c.level
         d["xp"] = c.xp

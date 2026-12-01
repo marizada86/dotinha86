@@ -37,7 +37,7 @@ class Command(BaseCommand):
             # pacote aleatório (PLAN-DOTA86-013): tapa os buracos como o jogador faria com as dicas do colecionador
             from dota86 import collector
             cat = S.catalog()
-            rows = [(c.kind, c.card_id, c.rarity, c.durability) for c in p.cards.all()]
+            rows = [(c.kind, c.card_id, c.rarity, c.durability, c.durability_max) for c in p.cards.all()]
             for g in collector.deck_gaps(cat, rows):
                 pos, have = g["pos"], set(p.cards.filter(kind="hero").values_list("card_id", flat=True))
                 if g["need"] == "pro":

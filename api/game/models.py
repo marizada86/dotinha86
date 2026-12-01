@@ -44,12 +44,13 @@ class Player(models.Model):
 
 
 class Card(models.Model):
-    """Um exemplar de carta. Durabilidade só para itens; nível só para pros."""
+    """Um exemplar de carta. Durabilidade (atual e máxima, sorteada na faixa da raridade) só para itens; nível só para pros."""
     owner = models.ForeignKey(Player, on_delete=models.CASCADE, related_name="cards")
     kind = models.CharField(max_length=8, choices=KIND_CHOICES)
     card_id = models.CharField(max_length=64)
     rarity = models.CharField(max_length=10, choices=RARITY_CHOICES)
     durability = models.PositiveSmallIntegerField(null=True, blank=True)
+    durability_max = models.PositiveSmallIntegerField(null=True, blank=True)   # sorteado na criação (PLAN-017)
     level = models.PositiveSmallIntegerField(default=1)
     xp = models.PositiveIntegerField(default=0)                 # XP total do pro (progresso permanente)
     trained_today = models.PositiveIntegerField(default=0)      # XP comprado em treino no dia

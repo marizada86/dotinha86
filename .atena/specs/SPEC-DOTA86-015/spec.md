@@ -2,7 +2,7 @@
 id: SPEC-DOTA86-015
 title: Execução da durabilidade com faixa aleatória (PLAN-DOTA86-017)
 plan: PLAN-DOTA86-017 (APROVADO r1, Q1–Q7 como recomendado)
-status: EM EXECUÇÃO (2026-12-01: DUR0 feita, evidência DUR-r0; próxima DUR1)
+status: EM EXECUÇÃO (2026-12-01: DUR0 7443de2, DUR1 feita (DUR-r1); próxima DUR2)
 ---
 
 # SPEC-DOTA86-015: Durabilidade com faixa aleatória por raridade
@@ -15,7 +15,7 @@ Executa o PLAN-DOTA86-017. Cada etapa fecha com evidência `.atena/evidence/DUR-
 |---|---|---|
 | DUR0 Motor | `rules.py`: `RARITY_DURABILITY_RANGE` (2–4/3–5/4–6/5–7), `DURABILITY_ROLL_WEIGHTS` (25/50/25), `RARITY_DURABILITY` passa a ser o **meio** da faixa; `durability.roll_max(rarity, rng, floor=None)` e `mid_max(rarity)`; `ItemInstance.max_durability` (padrão = meio); `durability.py`/`catalog.py` usam o máximo da carta; retrato **v2** (`[id, raridade, atual, máximo]`) lendo v1; export/Manual com as faixas | DR1–DR4 |
 | DUR1 API | `Card.durability_max` + migração com backfill pelo meio da faixa; `_new_card` sorteia (baú, pacote, avulsa) ou usa o meio (Forja, kit, tutorial); `fuse` com piso; `burn`, reparo, reparo automático, `views` e montagem do lineup usam o campo; extrato registra o máximo sorteado | DR5–DR7 |
-| DUR2 UI | Dica com "máxima N (Raridade: a–b)", selo de topo da faixa, máximo na revelação do baú, sandbox com máximo editável (retrato v2), textos do Manual/Guia; barra de 7 segmentos na carta pequena | DR8 |
+| DUR2 UI | Dica com "máxima N (Raridade: a–b)", selo de topo da faixa, máximo na revelação do baú, sandbox com máximo editável (retrato v2); Manual (`web/src/guide/manual.js`: seção "Cartas > Itens: durabilidade" e glossário "Durabilidade" passam a citar `rarity_durability_range`; `tools/manual_fixture.py` + `npm run test:manual`); barra de 7 segmentos na carta pequena | DR8 |
 | DUR3 Evidência | `economy_sim`/`pve_sim` sorteando o máximo; `ECON-r7` comparado ao ECON-r6 | DR9 |
 
 ## Critérios

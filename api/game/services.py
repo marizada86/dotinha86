@@ -10,6 +10,7 @@ from django.db import transaction
 from django.utils import timezone
 
 from dota86 import chests
+from dota86 import durability as D
 from dota86 import economy as E
 from dota86 import pve
 from dota86 import rules as R
@@ -82,11 +83,21 @@ def _give(p: Player, cards) -> list[Card]:
 
 # --- cartas ------------------------------------------------------------------
 
-def _new_card(p: Player, kind: str, card_id: str, rarity: str, forged: bool = False) -> Card:
-    dur = R.RARITY_DURABILITY[rarity] if kind == "item" else None
-    if kind == "item" and not forged:
-        ItemDiscovery.objects.get_or_create(player=p, item_id=card_id)
-    return Card.objects.create(owner=p, kind=kind, card_id=card_id, rarity=rarity, durability=dur, forged=forged)
+def _new_card(p: Player, kind: str, card_id: str, rarity: str, forged: bool = False, *,
+              durability_max: int | None = None) -> Card:
+    """Item: o máximo é sorteado na faixa da raridade (baú, avulsa); a Forja fica no meio (PLAN-DOTA86-017 Q4).
+    `durability_max` explícito: fusão (sorteio com piso)."""
+    dur = None
+    if kind == "item":
+        if durability_max is None:
+            durability_max = D.mid_max(rarity) if forged else D.roll_max(rarity, _rng)
+        dur = durability_max
+        if not forged:
+            ItemDiscovery.objects.get_or_create(player=p, item_id=card_id)
+    else:
+        durability_max = None
+    return Card.objects.create(owner=p, kind=kind, card_id=card_id, rarity=rarity, durability=dur,
+                               durability_max=durability_max, forged=forged)
 
 
 def _pool(kind_key: str) -> list[str]:
@@ -186,10 +197,15 @@ def fuse(player_id: int, a: int, b: int) -> Card:
     nxt = NEXT_RARITY.get(ca.rarity)
     if nxt is None:
         raise GameError("Carta já é Lendária")
-    _move(p, "fuse", fragments=-E.FUSION_COST[nxt], card_id=ca.card_id, to=nxt)
+    dmax = None
+    if ca.kind == "item":   # fusão nunca perde: piso = maior máximo das duas (PLAN-DOTA86-017 Q3)
+        floor = max(ca.durability_max, cb.durability_max)
+        dmax = D.roll_max(nxt, _rng, floor=floor)
+    _move(p, "fuse", fragments=-E.FUSION_COST[nxt], card_id=ca.card_id, to=nxt,
+          **({"durability_floor": floor, "durability_max": dmax} if dmax is not None else {}))
     ca.delete()
     cb.delete()
-    return _new_card(p, ca.kind, ca.card_id, nxt)
+    return _new_card(p, ca.kind, ca.card_id, nxt, durability_max=dmax)
 
 
 @transaction.atomic
@@ -213,7 +229,7 @@ def burn(player_id: int, target_id: int, burned_id: int) -> int:
     burned = _owned(p, [burned_id], free=True)[0]
     if target.pk == burned.pk or target.kind != "item" or burned.kind != "item":
         raise GameError("Queima: alvo e carta queimada precisam ser itens diferentes")
-    cap = R.RARITY_DURABILITY[target.rarity]
+    cap = target.durability_max
     new = min(cap, target.durability + burned.durability)
     repaired = new - target.durability
     target.durability = new
@@ -224,7 +240,7 @@ def burn(player_id: int, target_id: int, burned_id: int) -> int:
 
 
 def _repair_cost(c: Card) -> int:
-    return (R.RARITY_DURABILITY[c.rarity] - c.durability) * E.REPAIR_FRAGMENTS_PER_POINT
+    return (c.durability_max - c.durability) * E.REPAIR_FRAGMENTS_PER_POINT
 
 
 @transaction.atomic
@@ -237,14 +253,14 @@ def repair(player_id: int, card_pk: int) -> int:
     if cost == 0:
         return 0
     _move(p, "repair", fragments=-cost, card_id=c.card_id)
-    c.durability = R.RARITY_DURABILITY[c.rarity]
+    c.durability = c.durability_max
     c.save()
     return cost
 
 
 def auto_repair_quote(p: Player, deck: Deck) -> dict:
     items = Card.objects.filter(owner=p, kind="item", pk__in=deck.card_ids())
-    worn = [c for c in items if c.durability < R.RARITY_DURABILITY[c.rarity]]
+    worn = [c for c in items if c.durability < c.durability_max]
     return {"cards": [c.pk for c in worn], "cost": sum(_repair_cost(c) for c in worn)}
 
 
@@ -259,7 +275,7 @@ def auto_repair(player_id: int, deck_id: int, expected_cost: int) -> int:
     if q["cost"]:
         _move(p, "auto_repair", fragments=-q["cost"], cards=q["cards"])
         for c in Card.objects.select_for_update().filter(pk__in=q["cards"]):
-            c.durability = R.RARITY_DURABILITY[c.rarity]
+            c.durability = c.durability_max
             c.save()
     return q["cost"]
 
@@ -347,8 +363,8 @@ def _draft(p: Player, team_card_id: int | None, slots: list[dict], partial: bool
             for idx, c in enumerate(group):
                 mapping[(pos, lst, idx)] = c
         eng_slots.append(Slot(pos, pro.card_id if pro else "", hero.card_id,
-                              [ItemInstance(c.card_id, c.rarity, c.durability) for c in it], pro.level if pro else 1,
-                              [ItemInstance(c.card_id, c.rarity, c.durability) for c in st],
+                              [ItemInstance(c.card_id, c.rarity, c.durability, c.durability_max) for c in it], pro.level if pro else 1,
+                              [ItemInstance(c.card_id, c.rarity, c.durability, c.durability_max) for c in st],
                               pro.rarity if pro else "common", hero.rarity))
     return team, eng_slots, mapping
 
@@ -423,7 +439,7 @@ def autofill_deck(p: Player, tactic: str = "balanced") -> dict:
     if tactic not in R.TACTICS:
         raise GameError("Tática inválida")
     cards = list(p.cards.order_by("pk"))
-    rows = [(c.kind, c.card_id, c.rarity, c.durability) for c in cards]
+    rows = [(c.kind, c.card_id, c.rarity, c.durability, c.durability_max) for c in cards]
     # parcial (PLAN-DOTA86-013 D4): lane sem pro ou herói fica vazia e o guia mostra o que falta
     if not any(c.kind in ("pro", "hero") for c in cards):
         raise GameError("Sua coleção ainda não tem pros nem heróis: abra o pacote inicial na Loja")

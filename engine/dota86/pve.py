@@ -240,7 +240,7 @@ def autofill(catalog: Catalog, cards: list[tuple], tactic: str = "balanced",
     `partial` (PLAN-DOTA86-013 D4): com pros ou heróis de menos, preenche o que dá e deixa a lane com pro/herói
     None (o Lineup volta None); o jogador vê os buracos e completa pelo caminho do colecionador.
 
-    cards = [(tipo, id, raridade, durabilidade)]. Retorna o Lineup e, por posição, os índices em
+    cards = [(tipo, id, raridade, durabilidade[, máxima])]. Retorna o Lineup e, por posição, os índices em
     `cards` usados (para a API montar o deck com as cartas certas).
     Por posição: pro da posição (maior raridade), herói apto (assinatura do pro primeiro). Itens com
     durabilidade vão para o herói que mais aproveita o atributo deles (até 3 iniciais e 3 completos
@@ -328,8 +328,8 @@ def autofill(catalog: Catalog, cards: list[tuple], tactic: str = "balanced",
         if pro is None or hero is None:
             continue
         slots.append(Slot(pos, cards[pro][1], cards[hero][1],
-                          [ItemInstance(cards[i][1], cards[i][2], cards[i][3]) for i in it], 1,
-                          [ItemInstance(cards[i][1], cards[i][2], cards[i][3]) for i in st],
+                          [ItemInstance(*cards[i][1:5]) for i in it], 1,
+                          [ItemInstance(*cards[i][1:5]) for i in st],
                           cards[pro][2], cards[hero][2]))
     team = take(lambda c: c[0] == "team")
     if len(slots) < len(R.POSITIONS):

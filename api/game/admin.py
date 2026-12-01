@@ -19,7 +19,7 @@ class PlayerAdmin(admin.ModelAdmin):
 
 @admin.register(Card)
 class CardAdmin(admin.ModelAdmin):
-    list_display = ("owner", "kind", "card_id", "rarity", "durability", "level")
+    list_display = ("owner", "kind", "card_id", "rarity", "durability", "durability_max", "level")
     list_filter = ("kind", "rarity")
     search_fields = ("card_id",)
 

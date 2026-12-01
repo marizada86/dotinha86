@@ -39,7 +39,7 @@ def open_pack(p, complete=True):
 def fill_gaps(p):
     from dota86 import collector
     cat = S.catalog()
-    rows = [(c.kind, c.card_id, c.rarity, c.durability) for c in p.cards.all()]
+    rows = [(c.kind, c.card_id, c.rarity, c.durability, c.durability_max) for c in p.cards.all()]
     for g in collector.deck_gaps(cat, rows):
         pos = g["pos"]
         if g["need"] == "pro":
@@ -53,7 +53,11 @@ def fill_gaps(p):
 
 
 def give(p, kind, card_id, rarity="common", **kw):
-    c = S._new_card(p, kind, card_id, rarity)
+    """Carta de teste. Item nasce com o máximo no meio da faixa (determinístico) salvo `durability_max=`."""
+    dmax = kw.pop("durability_max", R.RARITY_DURABILITY[rarity]) if kind == "item" else None
+    c = S._new_card(p, kind, card_id, rarity, durability_max=dmax)
+    if kind == "item" and "durability" not in kw:
+        kw["durability"] = dmax
     for k, v in kw.items():
         setattr(c, k, v)
     c.save()
@@ -215,7 +219,10 @@ class ShopTests(TestCase):
     def test_single_card(self):
         p = make_player(points=1000)
         c = S.buy_single(p.pk, "item", "butterfly")
-        self.assertEqual((c.rarity, c.durability), ("common", 3))
+        self.assertEqual(c.rarity, "common")
+        lo, hi = R.RARITY_DURABILITY_RANGE["common"]
+        self.assertTrue(lo <= c.durability_max <= hi)          # sorteada (PLAN-DOTA86-017)
+        self.assertEqual(c.durability, c.durability_max)
         with self.assertRaises(S.GameError):
             S.buy_single(p.pk, "item", "nao_existe")
         for _ in range(E.DAILY_SINGLE_CARDS - 1):
@@ -229,7 +236,9 @@ class CombatShopTests(TestCase):
         p = make_player(fragments=100)
         a, b = give(p, "item", "butterfly"), give(p, "item", "butterfly")
         c = S.fuse(p.pk, a.pk, b.pk)
-        self.assertEqual((c.rarity, c.durability), ("rare", 4))
+        self.assertEqual(c.rarity, "rare")
+        self.assertTrue(3 <= c.durability_max <= 5)
+        self.assertEqual(c.durability, c.durability_max)
         p.refresh_from_db()
         self.assertEqual(p.fragments, 100 - E.FUSION_COST["rare"])
         self.assertFalse(Card.objects.filter(pk__in=[a.pk, b.pk]).exists())
@@ -380,7 +389,7 @@ class PveTests(TestCase):
         worn = set(m.rewards["worn_cards"])
         self.assertTrue(worn)                                 # a loja inicial sempre compra
         for c in Card.objects.filter(owner=p, kind="item", pk__in=d.card_ids()):
-            full = R.RARITY_DURABILITY[c.rarity]
+            full = c.durability_max
             self.assertEqual(c.durability, full - 1 if c.pk in worn else full)
         self.assertTrue(any("LOJA inicial" in line for line in m.log))
         self.assertTrue(any("rolagem" in line for line in m.log))
@@ -551,7 +560,7 @@ class ForgeTests(TestCase):
         cards = [S.forge(p.pk, item) for _ in range(E.DAILY_FORGES)]
         for c in cards:
             self.assertTrue(c.forged)
-            self.assertEqual((c.rarity, c.durability), ("common", R.RARITY_DURABILITY["common"]))
+            self.assertEqual((c.rarity, c.durability, c.durability_max), ("common",) + (R.RARITY_DURABILITY["common"],) * 2)
         with self.assertRaises(S.GameError):
             S.forge(p.pk, item)
         self.assertEqual(Ledger.objects.filter(player=p, action="forge").count(), E.DAILY_FORGES)
@@ -1219,3 +1228,47 @@ class SandboxTests(TestCase):
         d = SandboxDeck.objects.filter(owner=self.p).first()
         self.assertEqual(self.c.delete(f"/api/playtest/decks/{d.pk}").status_code, 200)
         self.assertEqual(self.post("/api/playtest/decks", {"name": "cabe", "deck": deck}).status_code, 200)
+
+
+class DurabilityRollTests(TestCase):
+    """SPEC-DOTA86-015 DUR1 (DR5–DR7): máximo por carta."""
+
+    def test_dr6_bau_sorteia_na_faixa(self):
+        p = make_player()
+        seen = set()
+        for _ in range(E.STARTER_CHESTS):
+            for c in S.open_chest(p.pk, "starter"):
+                if c.kind == "item":
+                    lo, hi = R.RARITY_DURABILITY_RANGE[c.rarity]
+                    self.assertTrue(lo <= c.durability_max <= hi)
+                    self.assertEqual(c.durability, c.durability_max)
+                    seen.add(c.durability_max - lo)
+                else:
+                    self.assertIsNone(c.durability_max)
+        self.assertGreater(len(seen), 1)                     # não é sempre o mesmo ponto da faixa
+
+    def test_dr6_fusao_tem_piso(self):
+        p = make_player(fragments=10_000)
+        for _ in range(12):
+            a = give(p, "item", "butterfly", durability_max=4)
+            b = give(p, "item", "butterfly", durability_max=2)
+            c = S.fuse(p.pk, a.pk, b.pk)
+            self.assertTrue(4 <= c.durability_max <= 5)
+        mv = Ledger.objects.filter(player=p, action="fuse").last()
+        self.assertEqual(mv.detail["durability_floor"], 4)
+
+    def test_dr7_reparo_e_queima_pelo_maximo_da_carta(self):
+        p = make_player(fragments=100)
+        c = give(p, "item", "butterfly", "common", durability_max=4, durability=1)
+        self.assertEqual(S.repair(p.pk, c.pk), 3 * E.REPAIR_FRAGMENTS_PER_POINT)
+        c.refresh_from_db()
+        self.assertEqual(c.durability, 4)
+        low = give(p, "item", "yasha", "common", durability_max=2, durability=0)
+        fodder = give(p, "item", "daedalus", "epic", durability_max=6)
+        self.assertEqual(S.burn(p.pk, low.pk, fodder.pk), 2)
+
+    def test_card_json_traz_maximo_e_faixa(self):
+        from .views import card_json
+        p = make_player()
+        d = card_json(give(p, "item", "butterfly", "rare", durability_max=5))
+        self.assertEqual((d["durability_max"], d["durability_range"]), (5, [3, 5]))

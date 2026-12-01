@@ -34,7 +34,7 @@ def deck_tips(p: Player) -> dict:
     S._roll_day(p)
     lim = E.limits(p.is_subscriber)
     cards = list(p.cards.order_by("pk"))
-    rows = [(c.kind, c.card_id, c.rarity, c.durability) for c in cards]
+    rows = [(c.kind, c.card_id, c.rarity, c.durability, c.durability_max) for c in cards]
     cat = S.catalog()
     gaps = collector.deck_gaps(cat, rows)
     tips = collector.tips(
