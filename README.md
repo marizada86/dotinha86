@@ -2,7 +2,7 @@
 
 Jogo colecionável de combate do Marizverso, irmão do CS86: o CS86 simula, o Dota86 compara ("super trunfo" em 3 fases).
 
-**Estado (2026-11-30):** planos 001 (jogo), 002 (farm) e 003 (moedas e raridade) aprovados. Motor offline completo (fases, push, farm, lojas, ordem de build, raridade com potencial, variação com seed), simulador de economia calibrado e site local do M1 (Docker Compose) com coleção, lojas, decks e **circuito PvE em escada** (M1.3, aprovado). Evidências: [motor r6](.atena/evidence/M0-balance-r6.md), [economia r1](.atena/evidence/ECON-r1.md) e [circuito r1](.atena/evidence/PVE-r1.md), todos os critérios passam. Sem VPS, domínio, remote ou publicação.
+**Estado (2026-11-30):** planos 001–009 aprovados (ver `.atena/vault/canon/`). Motor offline completo, catálogo beta de 208 cartas, economia com VIP calibrada, site local do M1 (coleção, lojas, Forja, decks, circuito PvE, conta Marizverso e Marizetes desligadas até o central entregar). M2 (PvP assíncrono): índice de força, busca de oponente e ranking no motor; API a fazer. Evidências mais recentes: [motor r7](.atena/evidence/M0-balance-r7.md), [economia r4](.atena/evidence/ECON-r4.md), [circuito r4](.atena/evidence/PVE-r4.md), [PvP r2](.atena/evidence/PVP-r2.md). Estado detalhado e pendências: [.atena/HANDOFF.md](.atena/HANDOFF.md). Sem VPS, domínio, remote ou publicação.
 
 - [Plano aprovado](.atena/vault/canon/PLAN-DOTA86-001.md)
 - [Spec M0](.atena/specs/SPEC-DOTA86-001/spec.md) · [plano de execução](.atena/specs/SPEC-DOTA86-001/plan.md)
@@ -29,13 +29,14 @@ Se `docker compose build` falhar com "failed to execute bake", gere a imagem com
 
 ## Estrutura
 
-- `data/seed/`: pool de testes de 140 cartas (40 heróis, 48 itens completos + 16 iniciais, 30 pros, 6 times). Fonte de verdade; editar à mão.
+- `data/seed/`: catálogo beta de 208 cartas (60 heróis, 60 itens completos + 16 iniciais, 60 pros, 12 times). Fonte de verdade; gerado por `tools/catalog_beta.py` a partir do OpenDota e revisado à mão.
 - `engine/dota86/`: motor em Python puro. Constantes de balanceamento só em `rules.py`.
 - `tools/simulate.py`: simulação em lote e relatório.
 - `tools/calibrate.py`: sugere ou aplica (`--apply`) a escala das curvas de herói.
 - `engine/dota86/economy.py` + `tools/economy_sim.py`: parâmetros e simulação da economia (Pontos, Fragmentos, baús, fusão, reparo).
 - `engine/dota86/pve.py` + `data/seed/pve_bots.json` + `tools/pve_sim.py`: circuito PvE em escada (4 circuitos × 5 etapas), coleção inicial, "Preencher com a coleção" e a calibração dos bots.
-- `tests/`: testes `unittest` do motor e do circuito PvE.
+- `engine/dota86/strength.py` + `snapshot.py` + `tools/pvp_sim.py`: PvP (M2): índice de força, busca de oponente, ranking, deck de defesa congelado e a medição do matchmaking.
+- `tests/`: testes `unittest` do motor, do circuito PvE e do PvP.
 - `api/`: Django (app `game`: modelos, serviços, API JSON, testes). `web/`: React + Vite.
 - `docker-compose.yml`: ambiente local.
 
@@ -48,3 +49,4 @@ Se `docker compose build` falhar com "failed to execute bake", gere a imagem com
     python -B tools/calibrate.py --iterations 4                   # só sugere; --apply reescreve heroes.json
     python -B tools/pve_sim.py                                      # circuito PvE: critérios P1–P4; --rev N grava PVE-rN
     python -B tools/pve_sim.py --calibrate --apply                  # recalibra os bots (~4 min; reescreve pve_bots.json)
+    python -B tools/pvp_sim.py                                      # matchmaking do PvP (MM1–MM6; ~20 min); --rev N grava PVP-rN

@@ -147,3 +147,24 @@ deck a 100%: PASS). Aceita-se que confrontos de força parecida possam ter favor
 próximos, bots completam a lista), `rating_update` (Elo, K = 32, vitória esperada pelo índice com escala 0,52) e
 `rank_name` (patentes provisórias de 100 em 100 a partir de 900). Testes: 5 novos em `tests/test_strength.py` (faixa e
 tamanho da lista, ampliação e bots, novo nunca encontra deck a 100%, soma zero e zebra, patentes). Próximo: M2.2 (API).
+
+## 12. Preparação do M2.2 (2026-11-30, sem tocar na API)
+
+Feito em arquivo novo, para não cruzar com a outra frente (que está mexendo na API e no replay):
+`engine/dota86/snapshot.py` — retrato congelado do deck (`lineup_to_json` / `lineup_from_json`, versão 1,
+`snapshot_hash`). Testes em `tests/test_snapshot.py`: ida e volta idêntica pelo JSON, replay igual a partir dos
+retratos e da seed (MM2), valores congelados (mudar a coleção não muda a defesa), impressão digital estável, versão
+desconhecida recusada.
+
+Desenho da API (implementar quando a API estiver livre; migração depois da `0007_match_replay`):
+
+| Peça | Desenho |
+|---|---|
+| `DefenseDeck` (1 por jogador) | `player` (1:1), `deck` (origem, opcional), `snapshot` (JSON do retrato), `snapshot_hash`, `index` (índice de força), `updated`, `last_challenged` |
+| `Rating` (1 por jogador) | `player` (1:1), `rating` (1000), `wins`, `losses`, `defense_wins`, `defense_today`, `day` |
+| `Match` | `mode = "pvp"`; `opponent` = nome do defensor ou do bot; guardar os dois retratos e o índice dos dois no `replay` (campo da 0007) para reproduzir |
+| `PUT /api/pvp/defense {deck}` | valida o deck pelo `_lineup` existente, congela o retrato, calcula o índice (~0,2 s) |
+| `GET /api/pvp/opponents` | `find_opponents` com o índice do deck escolhido pelo desafiante contra as defesas (sem a própria; sem defesa parada há 14 dias); completa com bots do circuito pelo índice mais próximo; troca a lista no máximo 1×/hora |
+| `POST /api/pvp/battle {deck, opponent}` | só oponentes da lista vigente; seed do servidor; atacante gasta durabilidade (D13), defesa não; recompensa no **mesmo limite diário** do PvE; ranking só contra humanos da faixa, no máximo 3×/dia contra o mesmo defensor; vitória da defesa paga Pontos pequenos ao defensor (até 5/dia); ledger `pvp_reward` e `pvp_defense_reward` |
+| `GET /api/pvp/ranking` | top 50 por `rating`, patente (`rank_name`) e a posição do jogador |
+| Testes | defesa congelada; lista sem a própria defesa; bots quando falta gente; limite diário compartilhado; anti-abuso (3×/dia); Elo soma zero; defesa não gasta durabilidade; replay pela seed e retratos |
