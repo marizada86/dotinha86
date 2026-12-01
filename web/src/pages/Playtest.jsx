@@ -8,6 +8,7 @@ import {
   catalogCards, fromSnapshot, missingOf, placeCopy, prune, retune, setAllRarity, toSnapshot,
 } from "../sandbox.js";
 import { CardPicker, EmptyState, Skeleton, Tabs } from "../ui.jsx";
+import PlaytestMatch from "./PlaytestMatch.jsx";
 
 // Modo playtester (PLAN-DOTA86-011, SPEC-DOTA86-012 PT3a): sandbox de decks com o catálogo inteiro.
 // O editor é o mesmo de Decks (lanes, linha do tempo, seletor); a diferença é a fonte das cartas e os
@@ -36,6 +37,7 @@ export default function Playtest({ ctx }) {
   const [newRarity, setNewRarity] = useState("common");
   const [newLevel, setNewLevel] = useState(1);
   const [importing, setImporting] = useState(false);
+  const [view, setView] = useState("sandbox");       // "sandbox" | "partida"
   const { deck, pool } = cur;
   const dirty = sig(deck, pool) !== saved;
 
@@ -193,9 +195,15 @@ export default function Playtest({ ctx }) {
     <div className="grid">
       <div className="row" style={{ justifyContent: "space-between" }}>
         <h1 style={{ margin: 0 }}>Modo playtester</h1>
-        <button type="button" disabled={list.length >= MAX_DECKS} title={list.length >= MAX_DECKS ? `Limite de ${MAX_DECKS} decks no sandbox` : ""}
-          onClick={() => switchTo("new")}>+ Novo deck</button>
+        {view === "sandbox" && (
+          <button type="button" disabled={list.length >= MAX_DECKS} title={list.length >= MAX_DECKS ? `Limite de ${MAX_DECKS} decks no sandbox` : ""}
+            onClick={() => switchTo("new")}>+ Novo deck</button>
+        )}
       </div>
+      <Tabs label="Modo playtester" value={view} onChange={setView}
+        tabs={[{ id: "sandbox", label: "Sandbox" }, { id: "partida", label: "Partida de teste" }]} />
+      <div hidden={view !== "partida"}><PlaytestMatch ctx={ctx} active={view === "partida"} prefer={cur.id} /></div>
+      <div className="grid" hidden={view !== "sandbox"}>
       <p className="muted" style={{ margin: 0 }}>
         Sandbox: qualquer carta do catálogo, em qualquer raridade e nível, com as mesmas regras de montagem do jogo.
         Nada daqui vira carta nem muda sua conta. {list.length}/{MAX_DECKS} decks.
@@ -300,6 +308,7 @@ export default function Playtest({ ctx }) {
 
       <CardPicker open={!!picker} onClose={() => setPicker(null)} cat={cat} title={picker?.title ? `${picker.title} · ${RARITY_LABEL[newRarity]}` : ""}
         cards={cands.map((x) => x.card)} reason={(c) => reasons.get(c.id)} onPick={pick} />
+      </div>
       <ImportDialog open={importing} onClose={() => setImporting(false)}
         onImport={async (data) => {
           if (dirty && !(await confirm({ title: "Descartar o rascunho atual?", confirmLabel: "Descartar", danger: true,

@@ -80,3 +80,9 @@
 @media (prefers-reduced-motion: reduce) {
   .rb-duel { animation: none; }
 }
+
+/* duelo selecionável (console do playtester, SPEC-012 PT3b) */
+.rb-duel.sel { outline: 2px solid var(--ouro); outline-offset: -2px; }
+.rb-pick { min-height: 28px; padding: 0 8px; }
+@media (max-width: 820px) { .rb-pick { min-height: 40px; } }
+@media (max-width: 820px) { .rb-shop summary, .replay-log > summary { min-height: 40px; } .replay-log > summary { display: flex; align-items: center; } }

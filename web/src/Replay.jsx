@@ -117,7 +117,7 @@ function Result({ match, actions }) {
 }
 
 // Partidas novas trazem o resumo estruturado do motor (placar de trunfo); as antigas só o log de texto.
-export default function Replay({ match, onDone, actions }) {
+export default function Replay({ match, onDone, actions, selected, onSelect }) {
   const [done, setDone] = useState(false);
   useEffect(() => { setDone(false); }, [match]);
   if (match.replay?.version !== 1) return <TextReplay match={match} onDone={onDone} actions={actions} />;
@@ -127,9 +127,9 @@ export default function Replay({ match, onDone, actions }) {
         <span><b className="ok">Você</b> × <b className="bad">{match.opponent}</b></span>
         <span className="small muted">seed {match.seed}</span>
       </div>
-      <ReplayBoard replay={match.replay} onDone={() => { setDone(true); onDone?.(); }} />
+      <ReplayBoard replay={match.replay} selected={selected} onSelect={onSelect} onDone={() => { setDone(true); onDone?.(); }} />
       {done && <Result match={match} actions={actions} />}
-      <details className="small">
+      <details className="small replay-log">
         <summary className="muted">Detalhes da partida (log do motor)</summary>
         <div className="events" style={{ marginTop: 8 }}>
           {match.log.map((line, i) => <div key={i} className="event">{line}</div>)}

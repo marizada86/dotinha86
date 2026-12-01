@@ -79,3 +79,16 @@ class TraceTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TraceFixtureTest(unittest.TestCase):
+    """O console do front (web/src/trace.js) é conferido contra tests/fixtures/trace_sample.json (SPEC-012 PT3b)."""
+
+    def test_fixture_em_dia_com_o_motor(self):
+        sys.path.insert(0, str(ROOT / "tools"))
+        import trace_fixture as F
+        saved = json.loads(F.OUT.read_text(encoding="utf-8"))
+        self.assertEqual(saved, json.loads(json.dumps(F.build(), ensure_ascii=False)),
+                         "fixture velho: rode `python tools/trace_fixture.py` e `npm run test:trace`")
+        self.assertEqual([m["reason"] for m in saved["matches"]].count("throne"), 1)
+        self.assertIsNone(saved["matches"][1]["seed"])

@@ -50,11 +50,14 @@ function Side({ side, pos, heroes, pw, win }) {
   );
 }
 
-function DuelRow({ d }) {
+// Com `onSelect` (console do playtester, SPEC-012 PT3b), o duelo ganha o botão "Ver conta" e o selecionado,
+// destaque.
+function DuelRow({ d, selected, onSelect }) {
   const you = d.winner === "A";
   const them = d.winner === "B";
+  const key = `${d.phase}:${d.id}`;
   return (
-    <li className={`rb-duel ${you ? "you" : them ? "them" : "tie"}`}>
+    <li className={`rb-duel ${you ? "you" : them ? "them" : "tie"} ${selected ? "sel" : ""}`} data-duel={key}>
       <Side side="you" pos={d.pos_a} heroes={d.heroes_a} pw={d.pw_a} win={you} />
       <div className="rb-mid">
         <span className="rb-label">{d.label}</span>
@@ -67,6 +70,10 @@ function DuelRow({ d }) {
           <span className="small muted">
             empurra {fmt(Math.abs(d.push))}{d.gold ? ` · +${d.gold.toLocaleString("pt-BR")} de ouro` : ""}
           </span>
+        )}
+        {onSelect && (
+          <button type="button" className="ghost small rb-pick" aria-pressed={!!selected}
+            onClick={() => onSelect(key)}>{selected ? "Conta aberta" : "Ver conta"}</button>
         )}
       </div>
       <Side side="them" pos={d.pos_b} heroes={d.heroes_b} pw={d.pw_b} win={them} />
@@ -96,12 +103,24 @@ function Shops({ shops, name }) {
   );
 }
 
-export default function ReplayBoard({ replay, onDone }) {
+export default function ReplayBoard({ replay, onDone, selected, onSelect }) {
   const flat = useMemo(() => replay.phases.flatMap((ph) => ph.duels.map((d) => ({ ...d, phase: ph.phase }))), [replay]);
   const [step, setStep] = useState(0);
   const [speed, setSpeed] = useState(1);
   const timer = useRef(null);
   const done = step >= flat.length;
+  const boxRef = useRef(null);
+  const ownPick = useRef(null);       // duelo escolhido aqui mesmo: não rola (o console é que vem à vista)
+  const pick = onSelect && ((key) => { if (key !== selected) ownPick.current = key; onSelect(key); });
+  // seleção vinda de fora (console): mostra até o duelo e rola até ele
+  useEffect(() => {
+    if (!selected) return;
+    if (ownPick.current === selected) { ownPick.current = null; return; }
+    const idx = flat.findIndex((d) => `${d.phase}:${d.id}` === selected);
+    if (idx < 0) return;
+    setStep((s) => Math.max(s, idx + 1));
+    requestAnimationFrame(() => boxRef.current?.querySelector(`[data-duel="${selected}"]`)?.scrollIntoView({ block: "nearest" }));
+  }, [selected, flat]);
 
   useEffect(() => { setStep(0); }, [replay]);
   useEffect(() => {
@@ -116,7 +135,7 @@ export default function ReplayBoard({ replay, onDone }) {
   const preShop = Object.keys(SHOP)[0];
   const afterPhase = { early: "fim do early", mid: "late" };
   return (
-    <div className="rb">
+    <div className="rb" ref={boxRef}>
       <div className="rb-controls row">
         <span className="small muted" aria-live="polite">
           {done ? "Partida resolvida" : `Duelo ${Math.min(step + 1, flat.length)} de ${flat.length}`}
@@ -145,7 +164,9 @@ export default function ReplayBoard({ replay, onDone }) {
         return (
           <section key={ph.phase} className="rb-phase" data-guide="replay.phase">
             <h3 className="rb-phase-title"><Glyph id={`tower-${towers}`} size={16} /> {label}</h3>
-            <ol className="rb-duels" data-guide="replay.duels">{duels.map((d) => <DuelRow key={d.id} d={d} />)}</ol>
+            <ol className="rb-duels" data-guide="replay.duels">{duels.map((d) => (
+              <DuelRow key={d.id} d={d} onSelect={pick} selected={selected === `${d.phase}:${d.id}`} />
+            ))}</ol>
             {duels.length === ph.duels.length && afterPhase[ph.phase] && <Shops shops={replay.shops} name={afterPhase[ph.phase]} />}
           </section>
         );
