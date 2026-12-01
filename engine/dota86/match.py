@@ -54,6 +54,7 @@ class MatchResult:
     shops_done: list = field(default_factory=list)        # nomes das lojas realizadas
     seed: int | None = None                               # None = sem variação (determinístico)
     shops: list = field(default_factory=list)             # compras estruturadas (replay), na ordem das lojas
+    trace: list = field(default_factory=list)             # eventos estruturados (só com trace=True; PLAN-DOTA86-011)
 
     @property
     def log(self) -> list[str]:
@@ -100,14 +101,14 @@ class _SideState:
         return inventory(slot, phase, o["starting"], o["items"])
 
 
-def _side_power(catalog, st: _SideState, positions, phase):
+def _side_power(catalog, st: _SideState, positions, phase, explain: bool = False):
     sps = []
     for p in positions:
         slot = st.lineup.slot(p)
-        sps.append(slot_power(catalog, st.lineup, slot, phase, st.active(slot, phase)))
+        sps.append(slot_power(catalog, st.lineup, slot, phase, st.active(slot, phase), explain))
     pw = sum(s.pw for s in sps)
     avg_push = sum(s.push for s in sps) / len(sps)
-    return pw, avg_push, [s.hero for s in sps]
+    return pw, avg_push, [s.hero for s in sps], sps
 
 
 def _apply_high_ground(bar: float, delta: float) -> float:
@@ -171,11 +172,13 @@ def _shop(catalog, side: str, st: _SideState, shop_name: str, tier: str, out: li
     return lines
 
 
-def play_match(catalog: Catalog, a: Lineup, b: Lineup, seed: int | None = None) -> MatchResult:
+def play_match(catalog: Catalog, a: Lineup, b: Lineup, seed: int | None = None, trace: bool = False) -> MatchResult:
     """Resolve a partida. Não altera durabilidade: use durability.consume_after_match com result.bought.
 
     Com `seed`, cada duelo aplica a variação de ±DUEL_VARIANCE a cada lado (reproduzível pela seed).
     Sem seed, o resultado é totalmente determinístico (previsões e testes).
+    Com `trace`, grava `result.trace`: eventos estruturados com a conta completa (console do playtester,
+    PLAN-DOTA86-011 §4). O trace só observa: não muda nenhum número da partida (critério T1).
     """
     rng = random.Random(seed) if seed is not None else None
     catalog.validate_lineup(a)
@@ -189,27 +192,42 @@ def play_match(catalog: Catalog, a: Lineup, b: Lineup, seed: int | None = None) 
     shops_done = []
     shop_log: list = []
     shops_after = {after: (name, tier) for name, after, tier in R.SHOPS}
+    tr: list = []
+
+    def emit(kind, phase, summary, detail):
+        if trace:
+            tr.append({"seq": len(tr) + 1, "type": kind, "phase": phase, "summary": summary, "detail": detail})
 
     def run_shop(after):
         if after not in shops_after:
             return
         name, tier = shops_after[after]
+        first = len(shop_log)
         for side in SIDES:
             events.extend(_shop(catalog, side, state[side], name, tier, shop_log))
         shops_done.append(name)
+        if trace:
+            rows = shop_log[first:]
+            n = {sd: sum(len(r["bought"]) for r in rows if r["side"] == sd) for sd in SIDES}
+            emit("loja", after, f"Loja {name}: A comprou {n['A']}, B comprou {n['B']}",
+                 {"shop": name, "tier": tier, "purchases": rows})
 
     def result(winner, reason, phase):
         bought = {s: {p: {k: sorted(v) for k, v in o.items()} for p, o in state[s].owned.items()} for s in SIDES}
+        emit("resultado", phase, f"{winner} venceu ({reason}) no {PHASE_LABEL[phase].lower()}",
+             {"winner": winner, "reason": reason, "ended_phase": phase, "bar": bar, "pw_total": dict(pw_total)})
         return MatchResult(winner, reason, phase, bar, pw_total, duels, events, bought,
-                           {s: dict(state[s].earned) for s in SIDES}, bar_after_phase, shops_done, seed, shop_log)
+                           {s: dict(state[s].earned) for s in SIDES}, bar_after_phase, shops_done, seed, shop_log, tr)
 
     run_shop(None)
     for phase in R.PHASES:
         farm_phase = phase in R.FARM_PHASES
         for duel_id, label, pos_a, pos_b, weight in R.DUELS[phase]:
-            pa, push_a, ha = _side_power(catalog, state["A"], pos_a, phase)
-            pb, push_b, hb = _side_power(catalog, state["B"], pos_b, phase)
+            pa, push_a, ha, sps_a = _side_power(catalog, state["A"], pos_a, phase, trace)
+            pb, push_b, hb, sps_b = _side_power(catalog, state["B"], pos_b, phase, trace)
             roll = ""
+            bar_before, pa_raw, pb_raw, ra, rb = bar, pa, pb, 1.0, 1.0
+            margin = w = amount = w_push = 0.0
             if rng is not None and R.DUEL_VARIANCE:
                 ra = 1 + rng.uniform(-R.DUEL_VARIANCE, R.DUEL_VARIANCE)
                 rb = 1 + rng.uniform(-R.DUEL_VARIANCE, R.DUEL_VARIANCE)
@@ -249,23 +267,49 @@ def play_match(catalog: Catalog, a: Lineup, b: Lineup, seed: int | None = None) 
                     f"{pb:.1f} B ({' + '.join(hb)}) → {who} | barra {bar:+.1f}{roll}")
             duels.append(Duel(phase, duel_id, label, ha, hb, pa, pb, winner, delta, gold, bar, line, pos_a, pos_b))
             events.append(line)
+            if trace:
+                def side(sps, push, raw, r, total):
+                    return {"heroes": [sp.factors for sp in sps], "pw_before_roll": raw, "roll": r, "pw": total,
+                            "avg_push": push}
+                emit("duelo", phase, f"{label}: A {pa:.1f} × {pb:.1f} B → "
+                     + (f"{winner} empurra {abs(delta):.1f}" if winner else "empate"),
+                     {"duel": duel_id, "label": label, "weight": weight, "pos_a": list(pos_a), "pos_b": list(pos_b),
+                      "A": side(sps_a, push_a, pa_raw, ra, pa), "B": side(sps_b, push_b, pb_raw, rb, pb),
+                      "winner": winner, "margin": margin, "lane_weight": w, "winner_push": w_push,
+                      "push_before_high_ground": amount, "push": delta,
+                      "high_ground": bool(winner) and abs(abs(delta) - amount) > 1e-9,
+                      "gold": gold, "gold_to": list(pos_a if winner == "A" else pos_b) if gold else [],
+                      "bar_before": bar_before, "bar_after": bar})
             if abs(bar) >= R.PUSH_LIMIT:
                 w = "A" if bar > 0 else "B"
                 duels[-1].line += f" | TRONO DERRUBADO por {w}"
                 events[-1] = duels[-1].line
                 bar_after_phase[phase] = bar
+                emit("trono", phase, f"Trono derrubado por {w}", {"winner": w, "bar": bar, "duel": duel_id})
                 return result(w, "throne", phase)
         bar_after_phase[phase] = bar
+        emit("fase", phase, f"Fim do {PHASE_LABEL[phase].lower()}: barra {bar:+.1f}", {"bar": bar})
 
         if farm_phase:
             behind = "B" if bar > 0 else ("A" if bar < 0 else None)
+            farm = {}
             for side in SIDES:
                 st = state[side]
                 gmult = R.TACTICS[st.lineup.tactic]["gold_mult"][phase]
                 comeback = R.COMEBACK_GOLD_MULT if side == behind else 1.0
+                farm[side] = {"tactic_mult": gmult, "comeback_mult": comeback, "positions": {}}
                 for slot in st.lineup.slots:
                     hero = catalog.heroes[slot.hero_id]
-                    st.add_gold(slot.position, R.POSITION_GOLD[slot.position][phase] * hero.farm * gmult * comeback)
+                    g = R.POSITION_GOLD[slot.position][phase] * hero.farm * gmult * comeback
+                    st.add_gold(slot.position, g)
+                    farm[side]["positions"][slot.position] = {
+                        "hero": hero.name, "position_gold": R.POSITION_GOLD[slot.position][phase],
+                        "hero_farm": hero.farm, "gold": g}
+            if trace:
+                tot = {sd: sum(x["gold"] for x in farm[sd]["positions"].values()) for sd in SIDES}
+                emit("ouro", phase, f"Farm do {PHASE_LABEL[phase].lower()}: A +{fmt_gold(tot['A'])}, "
+                     f"B +{fmt_gold(tot['B'])}" + (f" ({behind} atrás: comeback)" if behind else ""),
+                     {"behind": behind, **farm})
         run_shop(phase)
 
     if bar > 0:

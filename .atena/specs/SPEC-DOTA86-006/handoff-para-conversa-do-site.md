@@ -66,3 +66,17 @@ ponta a ponta contra o central **local** quando o site entregar §1–§2.
    (o Docker Desktop põe esse nome no arquivo hosts do Windows, então o navegador também o resolve). O adaptador do
    Dota86 aceita `http` só para `127.0.0.1` e `host.docker.internal`, e só com DEBUG.
 2. Preferem que o Dota86 use a mesma credencial de introspecção da Ruth ou uma própria (recomendado: própria)?
+
+## 6. Claim de playtester (PLAN-DOTA86-011, decisão do dono em 2026-11-30)
+
+O **acesso** continua aberto a qualquer conta Marizverso (§1). Separado disso, o Dota86 tem um **modo playtester**
+(sandbox de decks, partidas casuais e console de eventos), e a permissão vem da **conta playtester do Marizverso**
+(a aprovação de playtester do DEC-001 do site).
+
+| Item | Pedido |
+|---|---|
+| Claim | `marizverso_playtester` (booleano), `true` só para contas com a aprovação de playtester vigente |
+| Onde | no **userinfo** e na **resposta da introspecção** do cliente `dota86` (o Dota86 reconfere por introspecção a cada 5 min enquanto usa o modo) |
+| Escopo | sem escopo novo (vai junto com `profile`), salvo se o site preferir um escopo próprio (ex.: `marizverso:roles`) |
+| Revogação | tirar a aprovação deve refletir no claim da próxima introspecção (e, se o site usar, mudar o `identity_revision`) |
+| Ausente | o Dota86 trata claim ausente como `false` (falha fechada) |

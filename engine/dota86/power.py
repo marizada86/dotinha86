@@ -73,6 +73,7 @@ class SlotPower:
     pw: float
     push: float          # push do herói + itens ativos
     synergy_label: str
+    factors: dict | None = None   # conta do poder (só com explain=True; console do playtester, PLAN-DOTA86-011)
 
 
 def inventory(slot: Slot, phase: str, starting_idx=None, items_idx=None) -> list:
@@ -90,8 +91,10 @@ def inventory(slot: Slot, phase: str, starting_idx=None, items_idx=None) -> list
 
 
 def slot_power(catalog: Catalog, lineup: Lineup, slot: Slot, phase: str,
-               active: list | None = None) -> SlotPower:
-    """PW do slot na fase. `active` = itens ativos (None = inventário da build completa, para previsões)."""
+               active: list | None = None, explain: bool = False) -> SlotPower:
+    """PW do slot na fase. `active` = itens ativos (None = inventário da build completa, para previsões).
+
+    explain=True devolve também `factors`, a conta completa (não muda o valor de pw)."""
     hero = catalog.heroes[slot.hero_id]
     pro = catalog.pros[slot.pro_id]
     base = hero.base[phase] * potential(slot.hero_rarity, hero.required_rarity)
@@ -99,11 +102,16 @@ def slot_power(catalog: Catalog, lineup: Lineup, slot: Slot, phase: str,
     flat = 0.0
     mult_passive = 1.0
     push = hero.push
+    items = [] if explain else None
     for inst in (inventory(slot, phase) if active is None else active):
         if inst.durability <= 0:
             continue  # carta quebrada não entra
         item = catalog.items[inst.item_id]
         pot = potential(inst.rarity, item.required_rarity)
+        if explain:
+            items.append({"id": inst.item_id, "name": item.name, "rarity": inst.rarity, "potential": pot,
+                          "attr": item_attr_value(hero, item) * pot, "push": item.push * pot,
+                          "passive": item.passive if item.passive and item.passive["phase"] == phase else None})
         item_sum += item_attr_value(hero, item) * pot
         push += item.push * pot
         p = item.passive
@@ -118,4 +126,12 @@ def slot_power(catalog: Catalog, lineup: Lineup, slot: Slot, phase: str,
     tactic = R.TACTICS[lineup.tactic]["mult"][phase]
     team = 1 + team_bonus(catalog, lineup, phase)
     pw = raw * mult_passive * level * syn * tactic * team
-    return SlotPower(slot.position, hero.name, phase, pw, push, label)
+    factors = None
+    if explain:
+        factors = {"hero": slot.hero_id, "hero_rarity": slot.hero_rarity, "pro": slot.pro_id,
+                   "pro_rarity": slot.pro_rarity, "pro_level": slot.pro_level,
+                   "base": hero.base[phase], "hero_potential": potential(slot.hero_rarity, hero.required_rarity),
+                   "items": items, "item_sum": item_sum, "flat": flat, "raw": raw, "passive_mult": mult_passive,
+                   "level_mult": level, "synergy": syn, "synergy_label": label, "tactic_mult": tactic,
+                   "team_mult": team, "pw": pw, "push": push}
+    return SlotPower(slot.position, hero.name, phase, pw, push, label, factors)
