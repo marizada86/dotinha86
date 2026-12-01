@@ -14,7 +14,7 @@ import json
 import random
 import statistics
 import sys
-from collections import defaultdict
+from collections import Counter, defaultdict
 from datetime import date
 from pathlib import Path
 
@@ -114,7 +114,8 @@ def forge_price(cat, key) -> int | None:
     return E.FORGE_PRICE[cat.items[cid].required_rarity]
 
 
-def simulate_player(cat, rng, subscriber: bool, matches_per_day: int, days: int):
+def simulate_player(cat, rng, subscriber: bool, matches_per_day: int, days: int, themed: bool = False):
+    """themed=True: compra só baús temáticos (PLAN-DOTA86-012) do tipo com mais faltas no deck-alvo (E6)."""
     pool = card_pool(cat)
     entries = target_entries(cat, rng)
     keys_needed = defaultdict(list)
@@ -133,6 +134,20 @@ def simulate_player(cat, rng, subscriber: bool, matches_per_day: int, days: int)
         types = list(E.CARD_TYPE_WEIGHTS)
         for _ in range(E.CHEST_CARDS):
             kind = rng.choices(types, [E.CARD_TYPE_WEIGHTS[t] for t in types])[0]
+            cid = rng.choice(pool[kind])
+            r = RAR.index(rng.choices(list(E.RARITY_ODDS), list(E.RARITY_ODDS.values()))[0])
+            coll[(kind, cid)].append(new_copy(kind, r))
+            discovered.add((kind, cid))
+        st["chests"] += 1
+
+    def open_themed():
+        # tipo (pro, herói ou item completo) com mais entradas do deck-alvo ainda sem carta da raridade exigida
+        unmet = Counter()
+        for (key, req), c in assign(entries, coll)[0]:
+            if (c is None or c.r < req) and key[0] in ("pro", "hero", "item_complete"):
+                unmet[key[0]] += 1
+        kind = unmet.most_common(1)[0][0] if unmet else "item_complete"
+        for _ in range(E.THEMED_CHEST_CARDS):
             cid = rng.choice(pool[kind])
             r = RAR.index(rng.choices(list(E.RARITY_ODDS), list(E.RARITY_ODDS.values()))[0])
             coll[(kind, cid)].append(new_copy(kind, r))
@@ -268,10 +283,11 @@ def simulate_player(cat, rng, subscriber: bool, matches_per_day: int, days: int)
         if E.FORGE_CURRENCY == "points":
             forge_day("points")            # Forja em Pontos: disputa com os baús, não com a fusão
         opened = 0
-        while opened < daily and st["points"] >= E.CHEST_PRICE:
-            st["points"] -= E.CHEST_PRICE
-            st["points_spent"] += E.CHEST_PRICE
-            open_chest()
+        price = E.THEMED_CHEST_PRICE if themed else E.CHEST_PRICE
+        while opened < daily and st["points"] >= price:
+            st["points"] -= price
+            st["points_spent"] += price
+            open_themed() if themed else open_chest()
             opened += 1
         fuse()
         assigned = assign(entries, coll)
@@ -336,6 +352,14 @@ def run(players: int, days: int, seed: int) -> dict:
     rng = random.Random(seed)
     base7 = round(statistics.mean(simulate_player(cat, rng, False, 10, days)[4][7] for _ in range(players)), 3)
     E.FORGE_ENABLED = was
+    # E6 (PLAN-DOTA86-012): só baús temáticos x só baús comuns, mesma seed e mesma renda
+    e6 = {}
+    for name, sub_flag in (("gratuito", False), ("VIP", True)):
+        rng = random.Random(seed)
+        th = [simulate_player(cat, rng, sub_flag, 10, days, themed=True)[0] for _ in range(players)]
+        base = out[f"{'VIP' if sub_flag else 'gratuito'} ativo (10 partidas/dia)"]["median_days"]
+        med = statistics.median(th) if all(d is not None for d in th) else None
+        e6[name] = [base, med, None if (base is None or med is None) else round(1 - med / base, 3)]
     sub = out["VIP ativo (10 partidas/dia)"]
     e2 = free["median_days"]
     e3 = None if (free["median_days"] is None or sub["median_days"] is None) else \
@@ -352,6 +376,9 @@ def run(players: int, days: int, seed: int) -> dict:
                "value": [base7, free["usable_items"][7], round(free["usable_items"][7] - base7, 3)],
                "target": "com Forja >= 0.65 e ganho >= +0.05 (alvo revisto em 2026-11-30)",
                "pass": free["usable_items"][7] >= 0.65 and free["usable_items"][7] - base7 >= 0.05},
+        "E6": {"metric": "dias até o 1º deck: só baús comuns → só temáticos (encurtamento), gratuito e VIP",
+               "value": e6, "target": "encurtamento <= 20% (PLAN-DOTA86-012)",
+               "pass": all(v[2] is not None and v[2] <= 0.20 for v in e6.values())},
     }
     return {"date": date.today().isoformat(), "players": players, "days": days, "seed": seed,
             "economy": {k: getattr(E, k) for k in dir(E) if k.isupper()},
@@ -396,6 +423,7 @@ def main():
     ap.add_argument("--forge-currency", choices=("fragments", "points"))
     ap.add_argument("--no-forge", action="store_true", help="desliga a Forja (comparação)")
     ap.add_argument("--forge", help="preços da Forja: inicial,comum,rara,épica,lendária; '-' = não forjável (ex.: 0,0,0,-,-)")
+    ap.add_argument("--themed-price", type=int, help="preço do baú temático em Pontos (E6; PLAN-DOTA86-012)")
     args = ap.parse_args()
     if args.no_forge:
         E.FORGE_ENABLED = False
@@ -405,6 +433,8 @@ def main():
         E.DAILY_FORGES = args.forge_daily
     if args.forge:
         E.FORGE_PRICE = dict(zip(("initial", *RAR), (None if x == "-" else int(x) for x in args.forge.split(","))))
+    if args.themed_price:
+        E.THEMED_CHEST_PRICE = args.themed_price
     rep = run(args.players, args.days, args.seed)
     for k, c in rep["criteria"].items():
         print(f"{k} {'PASS ' if c['pass'] else 'FALHA'} {c['metric']}: {c['value']} (alvo {c['target']})")

@@ -36,7 +36,7 @@ sys.path.insert(0, str(ROOT / "engine"))
 
 from dota86 import economy as E  # noqa: E402
 from dota86 import load_catalog, play_match  # noqa: E402
-from dota86 import pve  # noqa: E402
+from dota86 import chests, pve  # noqa: E402
 from dota86 import rules as R  # noqa: E402
 from dota86.builders import smart_lineup  # noqa: E402
 from dota86.durability import consume_after_match  # noqa: E402
@@ -58,19 +58,10 @@ CLOSE = 0.04                 # calibração: folga de desvio do alvo
 # --- decks de referência ------------------------------------------------------
 
 def new_collection(cat, rng, extra_chests: int = 0) -> list[list]:
-    """Baús iniciais como na API: pacote garantido + baús aleatórios. [tipo, id, raridade, durabilidade]."""
-    cards = [[k, i, "common", R.RARITY_DURABILITY["common"] if k == "item" else None]
-             for k, i in pve.starter_pack(cat, rng, E.STARTER_INITIAL_ITEMS, E.STARTER_COMPLETE_ITEMS)]
-    pools = {
-        "item_complete": sorted(i for i, it in cat.items.items() if it.tier == "complete"),
-        "item_initial": sorted(i for i, it in cat.items.items() if it.tier == "initial"),
-        "hero": sorted(cat.heroes), "pro": sorted(cat.pros), "team": sorted(cat.teams),
-    }
-    for _ in range(E.STARTER_CHESTS - 2 + extra_chests):
-        for key, rar in E.draw_chest_slots(rng):
-            kind = "item" if key.startswith("item") else key
-            cards.append([kind, rng.choice(pools[key]), rar, R.RARITY_DURABILITY[rar] if kind == "item" else None])
-    return cards
+    """Pacote inicial como na API (PLAN-DOTA86-012: 5 baús com garantias) + baús aleatórios.
+    [tipo, id, raridade, durabilidade]."""
+    boxes = chests.starter_chests(cat, rng) + [chests.random_cards(cat, rng, E.CHEST_CARDS) for _ in range(extra_chests)]
+    return [[k, i, r, R.RARITY_DURABILITY[r] if k == "item" else None] for box in boxes for k, i, r in box]
 
 
 def capped(cat, lu, cap: str):

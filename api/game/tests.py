@@ -22,6 +22,14 @@ def make_player(name="ana", **kw):
     return p
 
 
+def open_pack(p):
+    """Abre o pacote inicial inteiro (PLAN-DOTA86-012: a conta nasce sem cartas)."""
+    for _ in range(p.starter_chests_left):
+        S.open_chest(p.pk, "starter")
+    p.refresh_from_db()
+    return p
+
+
 def give(p, kind, card_id, rarity="common", **kw):
     c = S._new_card(p, kind, card_id, rarity)
     for k, v in kw.items():
@@ -48,26 +56,89 @@ def full_deck_cards(p, team="og_ti8", rarity=None):
 
 
 class StarterAndChestTests(TestCase):
-    def test_starter_chests(self):
+    def test_new_account_starts_empty_with_starter_pack(self):
+        """PLAN-DOTA86-012 D1: conta nasce sem cartas, com 5 baús para abrir."""
         p = make_player()
-        expected = 10 + 1 + E.STARTER_INITIAL_ITEMS + E.STARTER_COMPLETE_ITEMS + (E.STARTER_CHESTS - 2) * E.CHEST_CARDS
-        self.assertEqual(p.cards.count(), expected)
+        self.assertEqual(p.cards.count(), 0)
+        self.assertEqual(p.starter_chests_left, E.STARTER_CHESTS)
+        self.assertTrue(Ledger.objects.filter(player=p, action="starter_pack").exists())
+
+    def test_open_starter_chests_one_by_one(self):
+        p = make_player()
+        for i in range(E.STARTER_CHESTS):
+            cards = S.open_chest(p.pk, "starter")
+            self.assertEqual(len(cards), E.CHEST_CARDS)
+        p.refresh_from_db()
+        self.assertEqual(p.starter_chests_left, 0)
+        self.assertEqual(p.cards.count(), E.STARTER_CHESTS * E.CHEST_CARDS)
+        self.assertEqual(p.points, 0)                       # grátis
+        self.assertEqual(p.chests_bought, 0)                # não gasta o limite diário
+        self.assertEqual(Ledger.objects.filter(player=p, action="chest_starter").count(), E.STARTER_CHESTS)
+        with self.assertRaises(S.GameError):
+            S.open_chest(p.pk, "starter")
+
+    def test_first_starter_chest_has_one_pro_per_position(self):
+        p = make_player()
+        cat = S.catalog()
+        cards = S.open_chest(p.pk, "starter")
+        self.assertEqual(sorted(cat.pros[c.card_id].position for c in cards[:5]), list(R.POSITIONS))
 
     def test_starter_pack_builds_a_valid_deck(self):
-        """Jogador novo monta um deck completo só com os baús iniciais (PLAN-001 §8.1)."""
-        cat = S.catalog()
-        for n in range(15):
+        """E7 na API: depois do pacote, o Preencher monta um deck válido e ele salva."""
+        for n in range(8):
             p = make_player(f"novo{n}")
-            cards = list(p.cards.all())
-            pros = {cat.pros[c.card_id].position: c for c in cards if c.kind == "pro"}
-            heroes = [c for c in cards if c.kind == "hero"]
-            slots, used = [], set()
-            for pos in R.POSITIONS:
-                hero = next(c for c in heroes if pos in cat.heroes[c.card_id].positions and c.pk not in used)
-                used.add(hero.pk)
-                slots.append({"position": pos, "pro": pros[pos].pk, "hero": hero.pk, "starting": [], "items": []})
-            team = next(c for c in cards if c.kind == "team")
-            S.save_deck(p.pk, "inicial", "balanced", team.pk, slots)
+            for _ in range(E.STARTER_CHESTS):
+                S.open_chest(p.pk, "starter")
+            c = Client()
+            c.force_login(p.user)
+            r = c.post("/api/decks/autofill", "{}", content_type="application/json")
+            self.assertEqual(r.status_code, 200, r.content)
+
+    def test_themed_chest(self):
+        p = make_player(points=E.THEMED_CHEST_PRICE * 2)
+        cards = S.open_chest(p.pk, "themed", "heroes")
+        self.assertEqual(len(cards), E.THEMED_CHEST_CARDS)
+        self.assertTrue(all(c.kind == "hero" for c in cards))
+        p.refresh_from_db()
+        self.assertEqual(p.points, E.THEMED_CHEST_PRICE)
+        self.assertEqual(p.chests_bought, 1)                # mesmo limite diário dos baús
+        cards = S.open_chest(p.pk, "themed", "position", 3)
+        cat = S.catalog()
+        for c in cards:
+            if c.kind == "pro":
+                self.assertEqual(cat.pros[c.card_id].position, 3)
+            else:
+                self.assertIn(3, cat.heroes[c.card_id].positions)
+
+    def test_themed_chest_rejects_bad_input_without_charging(self):
+        p = make_player(points=500)
+        for theme, pos in (("teams", None), ("position", None), ("position", 9), ("pros", 2), (None, None)):
+            with self.assertRaises(S.GameError):
+                S.open_chest(p.pk, "themed", theme, pos)
+        p.refresh_from_db()
+        self.assertEqual((p.points, p.chests_bought), (500, 0))
+
+    def test_themed_chest_needs_points_and_shares_daily_limit(self):
+        p = make_player(points=E.THEMED_CHEST_PRICE - 1)
+        with self.assertRaises(S.GameError):
+            S.open_chest(p.pk, "themed", "pros")
+        p = make_player("rico", points=10_000)
+        for _ in range(E.DAILY_CHESTS["free"]):
+            S.open_chest(p.pk, "paid")
+        with self.assertRaises(S.GameError):
+            S.open_chest(p.pk, "themed", "pros")
+
+    def test_me_reports_starter_and_themed(self):
+        p = make_player()
+        c = Client()
+        c.force_login(p.user)
+        me = c.get("/api/me").json()
+        self.assertEqual(me["starter"], {"left": E.STARTER_CHESTS, "total": E.STARTER_CHESTS, "next": "pros"})
+        self.assertFalse(me["has_cards"])
+        self.assertEqual(me["prices"]["themed"]["price"], E.THEMED_CHEST_PRICE)
+        r = c.post("/api/shop/chest", json.dumps({"source": "themed", "theme": "position", "position": "x"}),
+                   content_type="application/json")
+        self.assertEqual(r.status_code, 400)
 
     def test_free_chest_daily_limit(self):
         p = make_player()
@@ -375,7 +446,7 @@ class CircuitTests(TestCase):
 
     def test_autofill_builds_valid_deck_for_new_players(self):
         for n in range(10):
-            p = make_player(f"auto{n}")
+            p = open_pack(make_player(f"auto{n}"))
             fill = S.autofill_deck(p)
             d = S.save_deck(p.pk, "auto", fill["tactic"], fill["team_card"], fill["slots"])
             self.assertEqual(len(d.slots), 5)
@@ -387,7 +458,7 @@ class CircuitTests(TestCase):
         old = S._rng
         S._rng = random.Random(86)
         try:
-            p = make_player("novato")
+            p = open_pack(make_player("novato"))
             fill = S.autofill_deck(p)
             d = S.save_deck(p.pk, "auto", fill["tactic"], fill["team_card"], fill["slots"])
             last = len(pve.CIRCUITS[0].stages)
@@ -401,7 +472,7 @@ class CircuitTests(TestCase):
             S._rng = old
 
     def test_circuits_view(self):
-        p = make_player(pve_cleared=2)
+        p = open_pack(make_player(pve_cleared=2))
         data = S.circuits(p)
         self.assertEqual(data["total"], pve.STAGE_COUNT)
         stages = [s for c in data["circuits"] for s in c["stages"]]
@@ -432,7 +503,7 @@ class ForgeTests(TestCase):
         self.assertEqual(set(p.discoveries.values_list("item_id", flat=True)), owned)
 
     def test_forge_needs_discovery_and_respects_daily_cap(self):
-        p = make_player()
+        p = open_pack(make_player())
         found = set(p.discoveries.values_list("item_id", flat=True))
         unknown = next(i for i in sorted(S.catalog().items) if i not in found and S.forge_price(i) is not None)
         with self.assertRaises(S.GameError):
@@ -474,7 +545,7 @@ class ForgeTests(TestCase):
         self.assertFalse(p.discoveries.filter(item_id=item).exists())
 
     def test_forge_api(self):
-        p = make_player()
+        p = open_pack(make_player())
         c = Client()
         c.force_login(p.user)
         state = c.get("/api/combat/forge").json()
@@ -600,7 +671,11 @@ class ApiSmokeTests(TestCase):
         self.assertEqual(r.status_code, 200)
         me = c.get("/api/me").json()
         self.assertEqual(me["points"], 0)
-        self.assertGreaterEqual(len(c.get("/api/collection").json()), 19)
+        self.assertEqual(c.get("/api/collection").json(), [])             # nasce sem cartas (PLAN-012)
+        for _ in range(E.STARTER_CHESTS):
+            self.assertEqual(c.post("/api/shop/chest", json.dumps({"source": "starter"}),
+                                    content_type="application/json").status_code, 200)
+        self.assertEqual(len(c.get("/api/collection").json()), E.STARTER_CHESTS * E.CHEST_CARDS)
         r = c.post("/api/shop/chest", json.dumps({"source": "paid"}), content_type="application/json")
         self.assertEqual(r.status_code, 400)
         self.assertIn("Pontos insuficientes", r.json()["error"])
@@ -659,3 +734,64 @@ class TrainingPreviewTests(TestCase):
         pro.save()
         row = next(x for x in c.get("/api/collection").json() if x["id"] == pro.pk)
         self.assertEqual(row["trained_today"], 0)
+
+
+class GuideTests(TestCase):
+    """SPEC-DOTA86-011 G2: o estado "Feita" vem do servidor (GT4); convite no 1º acesso (GT1)."""
+    def client_for(self, p):
+        c = Client()
+        c.force_login(p.user)
+        return c
+
+    def test_new_player_gets_invite_and_starts_at_the_pack(self):
+        p = make_player()
+        g = self.client_for(p).get("/api/guide").json()
+        from . import guide as G
+        self.assertEqual(set(g["done"]), set(G.TASK_IDS))
+        self.assertFalse(any(g["done"].values()))
+        self.assertTrue(g["invite"])
+        self.assertEqual(g["next"], "open-starter")
+        self.assertEqual(g["count"], {"done": 0, "total": len(G.TASK_IDS)})
+
+    def test_dismiss_invite_is_persistent(self):
+        p = make_player()
+        c = self.client_for(p)
+        r = c.post("/api/guide", json.dumps({"dismiss": "invite"}), content_type="application/json")
+        self.assertEqual(r.status_code, 200)
+        self.assertFalse(r.json()["invite"])
+        self.assertFalse(c.get("/api/guide").json()["invite"])
+        self.assertEqual(c.post("/api/guide", json.dumps({"dismiss": "x"}), content_type="application/json").status_code, 400)
+        self.assertEqual(c.post("/api/guide", json.dumps({"seen": "x"}), content_type="application/json").status_code, 400)
+        self.assertEqual(c.post("/api/guide", "{}", content_type="application/json").status_code, 400)
+
+    def test_done_follows_the_game_state(self):
+        from . import guide as G
+        p = open_pack(make_player("trilha", fragments=500))
+        d = G.progress(p)["done"]
+        self.assertTrue(d["open-starter"])
+        self.assertFalse(d["first-deck"])
+        G.mark(p, seen="know-cards")
+        found = sorted(p.discoveries.values_list("item_id", flat=True))
+        S.forge(p.pk, next(i for i in found if S.forge_price(i) is not None))
+        fill = S.autofill_deck(p)
+        deck = S.save_deck(p.pk, "auto", fill["tactic"], fill["team_card"], fill["slots"])
+        S.battle_pve(p.pk, deck.pk, 1)
+        S.open_chest(p.pk, "free")
+        p.refresh_from_db()
+        g = G.progress(p)
+        for t in ("open-starter", "know-cards", "forge", "first-deck", "first-battle", "free-chest"):
+            self.assertTrue(g["done"][t], t)
+        for t in ("fuse", "economy", "amateur", "repair", "train", "fuse-real", "themed"):
+            self.assertFalse(g["done"][t], t)
+        self.assertEqual(g["next"], "fuse")
+        self.assertFalse(g["invite"])
+        G.mark(p, seen="fuse")                      # fusão vista até o fim conta no Capítulo 1
+        self.assertTrue(G.progress(p)["done"]["fuse"])
+        self.assertFalse(G.progress(p)["done"]["fuse-real"])
+
+    def test_old_account_without_pack_is_not_stuck(self):
+        """Contas antigas (D2): pacote zerado e cartas na coleção contam como pacote aberto."""
+        from . import guide as G
+        p = make_player("antiga", starter_chests_left=0)
+        give(p, "pro", next(iter(S.catalog().pros)))
+        self.assertTrue(G.progress(p)["done"]["open-starter"])

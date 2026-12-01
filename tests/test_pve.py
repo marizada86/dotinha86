@@ -103,10 +103,14 @@ class NewPlayerTests(unittest.TestCase):
         self.assertFalse(any(s.items or s.starting for s in lu.slots))
 
     def test_new_deck_beats_first_stage_mostly(self):
+        """Com o pacote inicial real (PLAN-DOTA86-012: 5 baús, garantias + aleatórias), não só as garantias."""
+        from dota86 import chests
         rng = random.Random(7)
         wins = 0
         for seed in range(40):
-            lu = pve.collection_deck(CAT, self._collection(100 + seed))
+            cards = [(k, i, r, R.RARITY_DURABILITY[r] if k == "item" else None)
+                     for b in chests.starter_chests(CAT, random.Random(100 + seed)) for k, i, r in b]
+            lu = pve.collection_deck(CAT, cards)
             wins += play_match(CAT, lu, pve.stage_bot(CAT, 1), seed=rng.randrange(1 << 31)).winner == "A"
         self.assertGreaterEqual(wins, 32)
 

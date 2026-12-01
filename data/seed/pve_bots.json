@@ -1,6 +1,6 @@
 {
  "generated_by": "tools/pve_sim.py --calibrate --apply",
- "date": "2026-11-30",
+ "date": "2026-12-01",
  "seed": 86,
  "stages": [
   {
@@ -15,8 +15,8 @@
     0.95,
     null
    ],
-   "seed": 86123,
-   "power": 565.6,
+   "seed": 86102,
+   "power": 572.9,
    "target": 0.95,
    "win_rate": 0.95
   },
@@ -32,10 +32,10 @@
     0.93,
     null
    ],
-   "seed": 86205,
-   "power": 611.8,
+   "seed": 86204,
+   "power": 608.4,
    "target": 0.93,
-   "win_rate": 0.927
+   "win_rate": 0.933
   },
   {
    "stage": 3,
@@ -49,10 +49,10 @@
     0.9,
     null
    ],
-   "seed": 86339,
-   "power": 626.6,
+   "seed": 86312,
+   "power": 635.0,
    "target": 0.9,
-   "win_rate": 0.887
+   "win_rate": 0.91
   },
   {
    "stage": 4,
@@ -66,10 +66,10 @@
     0.88,
     null
    ],
-   "seed": 86479,
-   "power": 640.3,
+   "seed": 86406,
+   "power": 666.5,
    "target": 0.88,
-   "win_rate": 0.88
+   "win_rate": 0.877
   },
   {
    "stage": 5,
@@ -83,10 +83,10 @@
     0.85,
     null
    ],
-   "seed": 86552,
-   "power": 665.2,
+   "seed": 86543,
+   "power": 681.1,
    "target": 0.85,
-   "win_rate": 0.857
+   "win_rate": 0.843
   },
   {
    "stage": 6,
@@ -100,10 +100,10 @@
     0.65,
     "dia3"
    ],
-   "seed": 86644,
-   "power": 886.9,
+   "seed": 86633,
+   "power": 883.2,
    "target": 0.65,
-   "win_rate": 0.66
+   "win_rate": 0.64
   },
   {
    "stage": 7,
@@ -120,7 +120,7 @@
    "seed": 86730,
    "power": 978.2,
    "target": 0.5,
-   "win_rate": 0.387
+   "win_rate": 0.437
   },
   {
    "stage": 8,

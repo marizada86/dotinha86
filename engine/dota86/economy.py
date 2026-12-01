@@ -38,12 +38,25 @@ AFTER_CAP_MULT = 0.25
 CHEST_PRICE = 60                    # Pontos
 CHEST_CARDS = 7                     # 5 → 7 com o catálogo beta de 208 cartas (diluição; ECON-r4)
 
-STARTER_CHESTS = 3                  # baús iniciais gratuitos
-# Garantia dos baús iniciais (PLAN-001 §8.1): o 1º traz 5 pros (um por posição) e 5 heróis aptos
-# (um por posição, sem repetir); o 2º traz 1 time e 8 itens (5 iniciais baratos + 3 completos de
-# requisito Comum); o 3º é aleatório. Tudo Comum.
+# Pacote inicial (PLAN-DOTA86-012, D1): a conta nasce sem cartas e abre 5 baús de CHEST_CARDS cartas,
+# um a um. As garantias (tudo Comum) são as do PLAN-001 §8.1, divididas por baú; o resto do baú sai
+# com as chances normais. Ordem e conteúdo em dota86.chests.starter_chests.
+STARTER_CHESTS = 5
+STARTER_CHEST_THEMES = ("pros", "heroes", "initial_items", "items_team", "surprise")
 STARTER_INITIAL_ITEMS = 5
 STARTER_COMPLETE_ITEMS = 3
+
+# Baús temáticos (PLAN-DOTA86-012, D4–D5): mais caros, só em Pontos, contam no limite diário de baús.
+# Cartas do tema com as chances normais de raridade (sem garantia de raridade). Preço calibrado no ECON-r5
+# dentro de 80–140 (critério E6).
+THEMED_CHEST_CARDS = 5
+THEMED_CHEST_PRICE = 80             # Pontos (ECON-r5: neutro contra o baú comum, E6)
+THEMED_CHESTS = {
+    "pros": {"label": "Baú de Pros", "types": ("pro",)},
+    "heroes": {"label": "Baú de Heróis", "types": ("hero",)},
+    "items": {"label": "Baú de Itens", "types": ("item_complete",)},
+    "position": {"label": "Baú de Posição", "types": ("pro", "hero")},   # pros e heróis aptos à posição escolhida
+}
 
 # Carta avulsa (PLAN-003 §4.1): cópia Comum de uma carta escolhida, na loja de colecionáveis.
 SINGLE_CARD_PRICE = 40              # Pontos
@@ -99,12 +112,17 @@ PVE_FIRST_CLEAR = {1: (20, 5), 2: (30, 10), 3: (40, 15), 4: (60, 20)}     # (Pon
 PVE_CIRCUIT_CLEAR = {1: (1, 20), 2: (1, 30), 3: (2, 50), 4: (3, 80)}       # (baús, Fragmentos)
 
 
-def draw_chest_slots(rng) -> list[tuple[str, str]]:
+def draw_chest_slots(rng, n: int = CHEST_CARDS) -> list[tuple[str, str]]:
     """O que sai em cada carta de um baú: [(tipo, raridade)] com as chances acima."""
     types = list(CARD_TYPE_WEIGHTS)
     rars = list(RARITY_ODDS)
     return [(rng.choices(types, [CARD_TYPE_WEIGHTS[t] for t in types])[0],
-             rng.choices(rars, [RARITY_ODDS[r] for r in rars])[0]) for _ in range(CHEST_CARDS)]
+             rng.choices(rars, [RARITY_ODDS[r] for r in rars])[0]) for _ in range(n)]
+
+
+def draw_rarity(rng) -> str:
+    rars = list(RARITY_ODDS)
+    return rng.choices(rars, [RARITY_ODDS[r] for r in rars])[0]
 
 
 # --- Produtos com Marizetes (PLAN-DOTA86-004) ------------------------------

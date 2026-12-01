@@ -108,7 +108,7 @@ class FederationTests(TestCase):
             r = Client().get("/api/auth/federation/callback?state=x&code=y")
         self.assertEqual(r.status_code, 302)
         self.assertTrue(r["Location"].endswith("#/?conta=conectada"))
-        self.assertTrue(user.player.cards.exists())             # baús iniciais
+        self.assertGreater(user.player.starter_chests_left, 0)  # pacote inicial para abrir (PLAN-012)
         with patch.object(F.AccountFederation, "finish", side_effect=F.FederationError("qualquer")):
             r = Client().get("/api/auth/federation/callback")
         self.assertIn("conta_erro=federation_failed", r["Location"])

@@ -30,5 +30,6 @@ urlpatterns = [
     path("decks/<int:deck_id>/auto-repair", v.auto_repair),
     path("pve/battle", v.pve),
     path("matches", v.matches),
+    path("guide", v.guide_view),
     path("matches/<int:match_id>", v.match_detail),
 ]

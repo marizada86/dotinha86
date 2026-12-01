@@ -16,6 +16,7 @@ from dota86 import rules as R
 from dota86.export import catalog_json
 
 from . import federation as F
+from . import guide as G
 from . import services as S
 from . import wallet as W
 from .models import Card, Deck, Match
@@ -139,6 +140,10 @@ def me(request, p):
             "subscriber": p.is_subscriber, "vip": p.is_subscriber,
             "subscriber_until": p.subscriber_until.isoformat() if p.subscriber_until else None,
             "pve": {"cleared": p.pve_cleared, "total": S.pve.STAGE_COUNT},
+            "starter": {"left": p.starter_chests_left, "total": E.STARTER_CHESTS,
+                        "next": None if p.starter_chests_left <= 0
+                        else E.STARTER_CHEST_THEMES[E.STARTER_CHESTS - p.starter_chests_left]},
+            "has_cards": p.cards.exists(),
             "vip_offer": {"reward_mult": E.VIP_REWARD_MULT, "limits": vip_lim, "free_limits": E.DAILY_LIMITS["free"],
                           "first_clear_mult": E.VIP_FIRST_CLEAR_MULT, "price": E.MARIZETE_PRODUCTS["dota86_vip"]["price"]},
             "today": {"full_reward_matches": p.full_reward_matches, "full_reward_cap": lim["full_reward_matches"],
@@ -148,6 +153,8 @@ def me(request, p):
                       "forges": p.forges_today, "forges_cap": lim["forges"]},
             "prices": {"chest": E.CHEST_PRICE, "chest_cards": E.CHEST_CARDS, "chest_odds": E.RARITY_ODDS, "after_cap_mult": E.AFTER_CAP_MULT,
                        "single": E.SINGLE_CARD_PRICE, "fusion": E.FUSION_COST,
+                       "themed": {"price": E.THEMED_CHEST_PRICE, "cards": E.THEMED_CHEST_CARDS,
+                                  "chests": {k: v["label"] for k, v in E.THEMED_CHESTS.items()}},
                        "dismantle": E.DISMANTLE, "repair_per_point": E.REPAIR_FRAGMENTS_PER_POINT,
                        "training_xp_per_fragment": E.TRAINING_XP_PER_FRAGMENT,
                        "daily_training_xp": lim["training_xp"]}}
@@ -169,7 +176,13 @@ def collection(request, p):
 @require_POST
 @api
 def chest(request, p):
-    return [card_json(c) for c in S.open_chest(p.pk, _body(request)["source"])]
+    b = _body(request)
+    pos = b.get("position")
+    try:
+        pos = int(pos) if pos not in (None, "") else None
+    except (TypeError, ValueError):
+        raise S.GameError("Posição inválida")
+    return [card_json(c) for c in S.open_chest(p.pk, b["source"], b.get("theme"), pos)]
 
 
 @require_POST
@@ -316,3 +329,15 @@ def wallet_intent(request, p, intent_id):
         body, status = W.confirm(request, p, str(intent_id), _body(request)["key"])
         return body
     return W.status(request, p, str(intent_id))
+
+
+@api
+def guide_view(request, p):
+    """Guia (SPEC-DOTA86-011 G2): GET devolve o progresso calculado no servidor; POST {seen | dismiss}."""
+    if request.method == "POST":
+        b = _body(request)
+        G.mark(p, seen=b.get("seen"), dismiss=b.get("dismiss"))
+        p.refresh_from_db()
+    elif request.method != "GET":
+        raise S.GameError("Método não permitido")
+    return G.progress(p)

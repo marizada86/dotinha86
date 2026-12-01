@@ -23,6 +23,9 @@ class Player(models.Model):
     free_chests_claimed = models.PositiveIntegerField(default=0)
     forges_today = models.PositiveIntegerField(default=0)       # Forja (PLAN-DOTA86-005)
     pve_cleared = models.PositiveSmallIntegerField(default=0)   # etapas do circuito PvE já vencidas (1..n)
+    starter_chests_left = models.PositiveSmallIntegerField(default=0)   # pacote inicial ainda fechado (PLAN-012)
+    # Guia (PLAN-DOTA86-010 Q3): só o que não dá para derivar do estado. {"seen": [ids], "dismissed": [...]}
+    guide = models.JSONField(default=dict, blank=True)
     created = models.DateTimeField(auto_now_add=True)
 
     @property

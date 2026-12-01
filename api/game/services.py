@@ -9,6 +9,7 @@ from datetime import timedelta
 from django.db import transaction
 from django.utils import timezone
 
+from dota86 import chests
 from dota86 import economy as E
 from dota86 import pve
 from dota86 import rules as R
@@ -64,18 +65,16 @@ def _locked(player_id: int) -> Player:
 def ensure_player(user) -> Player:
     p, created = Player.objects.get_or_create(user=user)
     if created:
-        _starter_pack(p)
-        for _ in range(E.STARTER_CHESTS - 2):
-            _draw_chest(p)
-        Ledger.objects.create(player=p, action="starter_chests", points_after=0, fragments_after=0,
+        # A conta nasce sem cartas, com o pacote inicial para abrir na Loja (PLAN-DOTA86-012, D1)
+        p.starter_chests_left = E.STARTER_CHESTS
+        p.save(update_fields=["starter_chests_left"])
+        Ledger.objects.create(player=p, action="starter_pack", points_after=0, fragments_after=0,
                               detail={"chests": E.STARTER_CHESTS})
     return p
 
 
-def _starter_pack(p: Player) -> list[Card]:
-    """Baús iniciais garantidos: dá para montar um deck completo no primeiro dia (regra em dota86.pve)."""
-    pack = pve.starter_pack(catalog(), _rng, E.STARTER_INITIAL_ITEMS, E.STARTER_COMPLETE_ITEMS)
-    return [_new_card(p, kind, cid, "common") for kind, cid in pack]
+def _give(p: Player, cards) -> list[Card]:
+    return [_new_card(p, kind, cid, rarity) for kind, cid, rarity in cards]
 
 
 # --- cartas ------------------------------------------------------------------
@@ -123,8 +122,25 @@ def _owned(p: Player, ids, *, free: bool = False) -> list[Card]:
 
 
 @transaction.atomic
-def open_chest(player_id: int, source: str) -> list[Card]:
+def open_chest(player_id: int, source: str, theme: str | None = None, position: int | None = None) -> list[Card]:
     p = _locked(player_id)
+    if source == "starter":
+        if p.starter_chests_left <= 0:
+            raise GameError("O pacote inicial já foi aberto")
+        index = E.STARTER_CHESTS - p.starter_chests_left
+        p.starter_chests_left -= 1
+        _move(p, "chest_starter", index=index + 1, theme=E.STARTER_CHEST_THEMES[index])
+        return _give(p, chests.starter_chest(catalog(), _rng, index))
+    if source == "themed":
+        try:
+            chests.themed_pool(catalog(), theme, position)
+        except ValueError as e:
+            raise GameError("Baú temático inválido") from e
+        if p.chests_bought >= E.limits(p.is_subscriber)["chests"]:
+            raise GameError("Limite diário de baús atingido")
+        p.chests_bought += 1
+        _move(p, "chest_themed", points=-E.THEMED_CHEST_PRICE, theme=theme, position=position)
+        return _give(p, chests.themed_chest(catalog(), _rng, theme, position))
     if source == "free":
         limit = E.limits(p.is_subscriber)["free_chests"]
         if p.free_chests_claimed >= limit:
