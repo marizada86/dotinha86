@@ -14,3 +14,6 @@ data/raw/
 
 # imagens oficiais baixadas por tools/art_fetch.py (© Valve; PLAN-DOTA86-009 C3): nunca no git
 web/public/art/official/
+
+# brutos da geração de imagem (PLAN-DOTA86-018 §7): só a escolhida, tratada, vai para web/public/art/own/
+art/raw/
