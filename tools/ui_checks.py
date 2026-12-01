@@ -252,10 +252,42 @@ def login(page, base, user):
         page.wait_for_selector("nav.side", state="attached", timeout=15000)  # no celular a gaveta fechada fica oculta (F1)
 
 
+def _track_api(page):
+    """Conta as chamadas /api/ em andamento na página (a troca de tela é por hash: `networkidle` não espera por elas)."""
+    if getattr(page, "_api_pending", None) is not None:
+        return
+    page._api_pending = set()
+    is_api = lambda r: "/api/" in r.url
+    page.on("request", lambda r: is_api(r) and page._api_pending.add(r))
+    page.on("requestfinished", lambda r: page._api_pending.discard(r))
+    page.on("requestfailed", lambda r: page._api_pending.discard(r))
+
+
+def wait_ready(page, timeout_ms=10000, step_ms=250):
+    """Espera a tela terminar de montar: nenhuma chamada /api/ pendente, nenhum esqueleto (.sk, .skel, aria-busy) no
+    main e o texto do main estável por 2 leituras. Só `networkidle` + pausa fixa não bastava: medimos telas ainda em
+    "Carregando" a 360 px e a lista da Oficina antes de chegar (TELAS-r1)."""
+    _track_api(page)
+    last, stable = -1, 0
+    for _ in range(timeout_ms // step_ms):
+        n = page.evaluate("() => { const m = document.querySelector('main');"
+                          " return m && !m.querySelector('.sk, .skel, [aria-busy=\"true\"]') ? m.innerText.length : -1; }")
+        if page._api_pending:
+            n = -1
+        stable = stable + 1 if (n > 40 and n == last) else 0
+        if stable >= 2:
+            return True
+        last = n
+        page.wait_for_timeout(step_ms)
+    return False
+
+
 def goto(page, base, pid):
+    _track_api(page)            # antes de navegar, para contar as chamadas que a tela nova dispara
     page.goto(f"{base}/#/{pid}")
     page.wait_for_load_state("networkidle")
-    page.wait_for_timeout(700)
+    page.wait_for_timeout(300)
+    wait_ready(page)
     page.evaluate(JS_COMMON)
 
 
