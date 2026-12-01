@@ -2,7 +2,7 @@
 id: SPEC-DOTA86-014
 title: Execução do Manual do jogo no Guia (PLAN-DOTA86-016)
 plan: PLAN-DOTA86-016 (APROVADO r1, Q1–Q5 = (a))
-status: EM EXECUÇÃO (2026-12-01)
+status: EM EXECUÇÃO (2026-12-01: MAN0 feita, dc7ecd2, evidência MAN-r0; MAN1 feita, evidência MAN-r1; falta MAN2)
 ---
 
 # SPEC-DOTA86-014: Manual do jogo no Guia

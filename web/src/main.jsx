@@ -154,8 +154,12 @@ function Shell() {
   const guideBtnRef = useRef(null);
   const drawerRef = useRef(null);
   const guideWasOpen = useRef(false);
+  // aba da lateral (PLAN-DOTA86-016): Tarefas ou Manual, com a seção pedida (#/guia/manual/<seção> ou ctx.openManual)
+  const [guideView, setGuideView] = useState({ tab: "tarefas" });
   useEffect(() => {
-    if (page !== "guia") return;
+    if (page !== "guia" && !page.startsWith("guia/")) return;
+    const [, tab, section] = page.split("/");
+    if (tab === "manual") setGuideView({ tab: "manual", section: section || null, nonce: Date.now() });
     setGuideOpen(true);
     window.location.hash = "/inicio";
   }, [page, setGuideOpen]);
@@ -213,6 +217,7 @@ function Shell() {
   const toggleGuide = () => { if (!guideOpen) guideWasOpen.current = "click"; setGuideOpen(!guideOpen); };
   const ctx = { me, cat, refresh, notify, confirm, guide: tour, go: (id) => (window.location.hash = `/${id}`),
     openGuide: () => { guideWasOpen.current = "click"; setGuideOpen(true); },
+    openManual: (section) => { guideWasOpen.current = "click"; setGuideView({ tab: "manual", section: section ?? null, nonce: Date.now() }); setGuideOpen(true); },
     setLeaveGuard: (fn) => { guardRef.current = fn; } };
   const t = me.today;
   return (
@@ -278,7 +283,7 @@ function Shell() {
       </main>
       <button type="button" className="guide-backdrop" aria-label="Fechar o Guia" tabIndex={-1} onClick={() => setGuideOpen(false)} />
       <aside id="guia" className="guide-drawer" aria-label="Guia" ref={drawerRef} hidden={!guideOpen} inert={navOpen || undefined}>
-        {guideOpen && <GuidePage ctx={ctx} onClose={() => setGuideOpen(false)} />}
+        {guideOpen && <GuidePage ctx={ctx} onClose={() => setGuideOpen(false)} view={guideView} onView={setGuideView} />}
       </aside>
       <ToastZone items={toasts.items} dismiss={toasts.dismiss} />
     </div>

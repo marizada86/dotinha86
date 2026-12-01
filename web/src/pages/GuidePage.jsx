@@ -2,7 +2,8 @@ import { Glyph } from "../Icons.jsx";
 import { useGuideProgress } from "../guide/Guide.jsx";
 import { CHAPTERS, startIdFor } from "../guide/tasks.js";
 import DeckTips from "../guide/DeckTips.jsx";
-import { Skeleton } from "../ui.jsx";
+import Manual from "../guide/Manual.jsx";
+import { Skeleton, Tabs } from "../ui.jsx";
 
 // Guia do jogador (PLAN-DOTA86-010 §1.1, SPEC-DOTA86-011 G2). O "Feita" vem do servidor (GT4);
 // a ordem é recomendada, não obrigatória: toda tarefa pode ser mostrada a qualquer momento.
@@ -12,8 +13,9 @@ const STATUS = {
   open: ["Disponível", "pos", ""],
 };
 
-// Mora na lateral direita (main.jsx): `onClose` fecha a lateral.
-export default function GuidePage({ ctx, onClose }) {
+// Mora na lateral direita (main.jsx): `onClose` fecha a lateral. Abas Tarefas e Manual (PLAN-DOTA86-016): `view`
+// ({tab, section, nonce}) vem do main.jsx para o link #/guia/manual/<seção> e o "?" das telas abrirem o Manual.
+export default function GuidePage({ ctx, onClose, view = { tab: "tarefas" }, onView }) {
   const { progress } = useGuideProgress();
   const head = (extra) => (
     <div className="row guide-drawer-head">
@@ -23,11 +25,19 @@ export default function GuidePage({ ctx, onClose }) {
       {onClose && <button type="button" className="ghost icon" aria-label="Fechar o Guia" onClick={onClose}><Glyph id="close" size={18} /></button>}
     </div>
   );
-  if (!progress) return <div className="grid">{head()}<Skeleton lines={8} /></div>;
+  const tabs = (
+    <Tabs label="Guia" value={view.tab} onChange={(tab) => onView?.({ tab })}
+      tabs={[{ id: "tarefas", label: "Tarefas" }, { id: "manual", label: "Manual" }]} />
+  );
+  if (view.tab === "manual") {
+    return <div className="grid guide-page">{head()}{tabs}<Manual ctx={ctx} section={view.section} nonce={view.nonce} onClose={onClose} /></div>;
+  }
+  if (!progress) return <div className="grid">{head()}{tabs}<Skeleton lines={8} /></div>;
   const { done, next, count } = progress;
   return (
     <div className="grid guide-page">
       {head(<span className="seal ghost" data-guide="guia.count">{count.done}/{count.total} feitas</span>)}
+      {tabs}
       <p className="muted" style={{ margin: 0 }}>
         Seu primeiro objetivo é montar o deck pelo caminho do colecionador. Depois vem a Missão 1, e a Arena PvP abre como
         conquista. A ordem é uma sugestão: qualquer tarefa pode ser vista de novo com "Mostrar como".

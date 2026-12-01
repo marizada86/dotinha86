@@ -1,0 +1,240 @@
+// Manual do jogo no Guia (PLAN-DOTA86-016, SPEC-DOTA86-014 MAN1).
+// Nenhum número escrito à mão: o texto cita chaves de `GET /api/manual` (engine/dota86/manual.py) com marcadores
+// `{chave}`, `{chave|pct}` (0,22 → 22%), `{chave|delta}` (1,15 → +15%; 0,8 → −20%) e `{chave|x}` (1,15 → ×1,15).
+// `npm run test:manual` falha se um marcador não existir no motor ou se aparecer algarismo fora da lista curta de
+// exceções (posições, "3 lanes", "5v5"…). Linguagem de jogador, frases curtas, um exemplo por seção.
+
+/** Cada seção: id (âncora #/guia/manual/<id>), título, palavras extras para a busca, tela para "Ver na tela" e
+ *  blocos: string = parágrafo; {list: [...]} = lista; {h: "..."} = subtítulo. */
+export const SECTIONS = [
+  {
+    id: "partida", title: "A partida", screen: "pve",
+    words: "fase early mid late lane barra push trono high ground loja ouro farm fim vitória derrota",
+    blocks: [
+      "Uma partida é automática: os dois decks se enfrentam em três fases (early, mid e late) e você assiste ao replay. O que decide é o deck que você montou antes.",
+      { h: "Duelos e barra" },
+      "Em cada fase acontecem duelos entre as posições dos dois lados. Quem tem mais poder no duelo vence e empurra a barra para o lado do adversário; quanto maior a diferença de poder, maior o empurrão.",
+      { list: [
+        "Early: {duels_per_phase.early} duelos de lane (Safe × Off, Mid × Mid, Off × Safe), cada um vale até {duel_push.early.safe} de barra.",
+        "Mid: as mesmas lanes (até {duel_push.mid.safe} cada) e uma luta 3v3 das posições 2, 4 e 5 (até {duel_push.mid.fight3}).",
+        "Late: um teamfight 5v5 que vale até {duel_push.late.fight5}.",
+      ] },
+      "A barra vai de −{push_limit} a +{push_limit}. Passar de {high_ground_threshold} é entrar no high ground do adversário: ali cada empurrão rende só {high_ground_push_mult|pct}. Chegar a {push_limit} derruba o trono e acaba a partida na hora.",
+      "Cada duelo tem uma variação de ±{duel_variance|pct} no poder dos dois lados: um deck um pouco mais fraco às vezes vence. A diferença grande de poder quase sempre decide.",
+      { h: "Como termina" },
+      { list: [
+        "Trono derrubado (barra em {push_limit}), em qualquer fase.",
+        "Barra no fim do late: vence quem estiver com a barra a seu favor.",
+        "Se a barra terminar exatamente no zero, vence quem somou mais poder na partida.",
+      ] },
+      { h: "Ouro e lojas da partida" },
+      "Cada herói começa com {starting_gold} de ouro. No early e no mid entra ouro de farm (mais para o carry, na posição 1, e menos para o suporte, na posição 5) e de cada duelo vencido. O lado que termina a fase atrás na barra recebe {comeback_gold_mult|delta} de farm.",
+      "O ouro compra os itens do seu deck, na ordem em que estão, em três lojas: a inicial (antes do early), a do fim do early (itens iniciais) e a do late (itens completos). Cada herói carrega até {max_items} itens.",
+    ],
+  },
+  {
+    id: "duelo", title: "O duelo, passo a passo", screen: "decks",
+    words: "poder conta fórmula sinergia assinatura tática time nível passivo atributo multiplicador",
+    blocks: [
+      "O poder de cada herói numa fase é uma conta simples:",
+      "poder = (base do herói × potencial + itens + bônus fixos) × passivos × nível do pro × sinergia × tática × time",
+      { list: [
+        "Base do herói: o valor da fase na carta (early, mid ou late).",
+        "Potencial: a raridade da sua cópia comparada com a pedida pela carta (veja Cartas).",
+        "Itens: o atributo que cada item dá ao herói, mais os passivos que valem naquela fase.",
+        "Nível do pro: {pro_level_bonus|pct} a mais por nível.",
+        "Sinergia: herói de assinatura do pro {syn_signature|delta}; herói apto para a posição, sem bônus; herói fora das posições dele {syn_inapt|delta}. Pro jogando fora da própria posição: outro {pro_off_position|delta}.",
+        "Tática e time: veja Montar o deck.",
+      ] },
+      "O poder do lado no duelo é a soma dos heróis daquela lane, com a variação de ±{duel_variance|pct}.",
+      { h: "Exemplo" },
+      "Herói com base {example.base} e potencial cheio, itens somando {example.items}: ({example.base} + {example.items}) = {example.raw}. Com sinergia de assinatura ({syn_signature|x}), pro no nível {example.level} ({example.level_mult|x}) e tática Equilibrada ({tactic.balanced.mult.early|x}), o poder fica em {example.pw}.",
+      "Quer ver a conta de verdade de uma partida? Abra o replay: cada duelo mostra o poder dos dois lados.",
+    ],
+  },
+  {
+    id: "cartas", title: "Cartas", screen: "colecao",
+    words: "pro herói item time raridade comum rara épica lendária potencial requisito nível xp durabilidade quebrada repetida",
+    blocks: [
+      "Há quatro tipos de carta: pro (o jogador), herói, item e time. Toda carta tem uma raridade: Comum, Rara, Épica ou Lendária.",
+      { h: "Raridade e potencial" },
+      "Cada carta pede uma raridade mínima (o requisito, escrito na carta). Na raridade pedida ou acima, ela rende tudo. Cada degrau abaixo tira {potential_step|pct}: uma carta que pede Épica, numa cópia Comum (dois degraus abaixo), rende {example.two_below|pct}.",
+      { h: "Pro: nível e XP" },
+      "O pro sobe de nível com XP: {pro_xp_win} por vitória e {pro_xp_loss} por derrota, para cada pro do deck. Subir do nível n para n+1 custa {xp_per_level_step} × n de XP; do nível inicial ao {max_level} são {xp_to_max} de XP. O nível máximo é {max_level}, menos {pro_level_cap_step} por degrau de raridade abaixo do requisito.",
+      { h: "Itens: durabilidade" },
+      "Item gasta {durability_per_match} de durabilidade por partida. A durabilidade cheia depende da raridade: Comum {rarity_durability.common}, Rara {rarity_durability.rare}, Épica {rarity_durability.epic}, Lendária {rarity_durability.legendary}. Item em zero está quebrado e não entra na partida até ser reparado (veja Oficina).",
+      "Cartas repetidas servem para fundir (subir a raridade) ou desmontar (virar Fragmentos).",
+    ],
+  },
+  {
+    id: "deck", title: "Montar o deck", screen: "decks",
+    words: "deck posição sinergia tática time carta de time preencher coleção itens iniciais completos build ordem",
+    blocks: [
+      "Um deck tem 5 posições. Em cada uma: um pro, um herói e os itens desse herói (iniciais e completos, na ordem em que serão comprados). Mais uma tática e, se quiser, uma carta de time.",
+      "\"Preencher com a coleção\" monta o melhor deck que suas cartas permitem; depois você pode trocar à mão.",
+      { h: "Táticas" },
+      { list: [
+        "Equilibrada: {tactic.balanced.mult.early|delta} de poder em todas as fases.",
+        "Push cedo: {tactic.early_push.mult.early|delta} no early, {tactic.early_push.mult.mid|delta} no mid e {tactic.early_push.mult.late|delta} no late; empurra {tactic.early_push.push_mult.early|delta} no early e no mid e dá {tactic.early_push.tower_gold} de ouro por duelo vencido a cada herói.",
+        "Farmar para o late: {tactic.farm_late.mult.early|delta} no early e {tactic.farm_late.mult.late|delta} no late; farm {tactic.farm_late.gold_mult.early|delta}.",
+        "Gank mid: {tactic.gank_mid.mult.mid|delta} no mid e {tactic.gank_mid.mult.late|delta} no late; o duelo do mid empurra {tactic.gank_mid.mid_lane_weight|x}.",
+      ] },
+      { h: "Carta de time" },
+      "Com a carta de um time, cada pro desse time no deck soma bônus de poder: com dois pros, {team_bonus.2|pct}; com três, {team_bonus.3|pct}; com quatro, {team_bonus.4|pct}; com cinco, {team_bonus.5|pct}. Se a tática for a de assinatura do time, mais {team_signature_tactic_bonus|pct} na fase favorecida (ou {team_signature_balanced_bonus|pct} em todas, se for a Equilibrada). A raridade da carta de time também tem potencial.",
+    ],
+  },
+  {
+    id: "moedas", title: "Moedas e lojas", screen: "loja",
+    words: "pontos fragmentos baú grátis temático avulsa limite diário recompensa cheia pacote inicial chance raridade",
+    blocks: [
+      "Pontos compram cartas (baús e avulsas). Fragmentos pagam a Oficina (fundir, reparar, treinar). Os dois vêm das partidas.",
+      { list: [
+        "Vitória: {points_win} Pontos e {fragments_win} Fragmentos ({fragments_throne_bonus} a mais se derrubar o trono antes do late). Derrota: {points_loss} Pontos.",
+        "Por dia, as primeiras {limits.free.full_reward_matches} partidas pagam a recompensa cheia; depois, {after_cap_mult|pct} dela.",
+      ] },
+      { h: "Loja" },
+      { list: [
+        "Baú: {chest_price} Pontos, {chest_cards} cartas.",
+        "Baú temático (pros, heróis, itens ou de uma posição): {themed_chest_price} Pontos, {themed_chest_cards} cartas do tipo escolhido.",
+        "Carta avulsa: {single_card_price} Pontos, uma cópia Comum da carta que você escolher.",
+        "Baú grátis: {limits.free.free_chests} por dia.",
+      ] },
+      "Chance de raridade de cada carta do baú: Comum {rarity_odds.common|pct}, Rara {rarity_odds.rare|pct}, Épica {rarity_odds.epic|pct}, Lendária {rarity_odds.legendary|pct}.",
+      { h: "Limites do dia (gratuito · DOTA86+)" },
+      { list: [
+        "Partidas com recompensa cheia: {limits.free.full_reward_matches} · {limits.vip.full_reward_matches}",
+        "Baús: {limits.free.chests} · {limits.vip.chests}; baús grátis: {limits.free.free_chests} · {limits.vip.free_chests}",
+        "Cartas avulsas: {limits.free.singles} · {limits.vip.singles}",
+        "Forja: {limits.free.forges} · {limits.vip.forges}; XP de treino: {limits.free.training_xp} · {limits.vip.training_xp}",
+      ] },
+      "Conta nova começa com o pacote inicial: {starter_chests} baús, {starter_kit_points} Pontos e {starter_kit_fragments} Fragmentos.",
+    ],
+  },
+  {
+    id: "oficina", title: "Oficina", screen: "combate",
+    words: "forja fusão fundir desmontar reparar queimar treino xp fragmentos",
+    blocks: [
+      { list: [
+        "Fundir: {fusion_copies} cópias iguais da mesma raridade viram uma da raridade seguinte. Custa {fusion_cost.rare} Fragmentos para Rara, {fusion_cost.epic} para Épica e {fusion_cost.legendary} para Lendária.",
+        "Desmontar: a carta vira Fragmentos. Comum {dismantle.common}, Rara {dismantle.rare}, Épica {dismantle.epic}, Lendária {dismantle.legendary}.",
+        "Reparar: devolve a durabilidade cheia do item por {repair_fragments_per_point} Fragmentos por ponto que falta.",
+        "Queimar: um item que você não quer doa a durabilidade que ainda tem a outro item (até o máximo dele). É o reparo mais barato.",
+        "Treinar: {training_xp_per_fragment} de XP para um pro por Fragmento, até o limite de XP de treino do dia.",
+        "Forjar: uma cópia Comum, de graça, de um item que você já descobriu. Itens que pedem Épica ou Lendária não se forjam. A cópia da Forja não funde nem desmonta, mas pode ser queimada.",
+      ] },
+    ],
+  },
+  {
+    id: "progressao", title: "Progressão", screen: "pve",
+    words: "circuito etapa amador pve primeira vitória conquista título trava missão",
+    blocks: [
+      "O circuito PvE tem {stage_count} etapas em {circuits} circuitos, do Amador ao último. Cada etapa é um bot mais forte que o anterior; vencer abre a próxima.",
+      { list: [
+        "1ª vitória em cada etapa (uma vez por conta): no Amador, {pve_first_clear.1.points} Pontos e {pve_first_clear.1.fragments} Fragmentos; no último circuito, {pve_first_clear.4.points} Pontos e {pve_first_clear.4.fragments} Fragmentos. Não conta no limite do dia.",
+        "Fechar um circuito (vencer a etapa final) abre baús na hora e dá Fragmentos: {pve_circuit_clear.1.chests} baú e {pve_circuit_clear.1.fragments} Fragmentos no Amador, {pve_circuit_clear.4.chests} baús e {pve_circuit_clear.4.fragments} Fragmentos no último.",
+        "O Circuito Amador não gasta durabilidade.",
+      ] },
+      { h: "Conquistas e títulos" },
+      "Conquistas saem do que você faz no jogo e nunca se perdem. Cada uma dá um título para mostrar junto do seu nome. Duas delas destravam páginas: Primeiro deck abre o PvE e Pronto para a Arena abre a Arena PvP.",
+    ],
+  },
+  {
+    id: "arena", title: "Arena PvP", screen: "pvp",
+    words: "pvp arena defesa ranking patente índice força oponente lista desafio",
+    blocks: [
+      "Na Arena você desafia a defesa de outros jogadores: um retrato congelado do deck deles. Sua defesa também fica congelada e não gasta durabilidade.",
+      { list: [
+        "A lista de oponentes traz gente com índice de força perto do seu e troca no máximo a cada {pvp_offer_hours} hora. Bots completam a lista quando falta gente.",
+        "Ranking só conta contra jogadores, até {pvp_ranked_per_defender} vezes por dia contra a mesma pessoa.",
+        "Defesa vencida numa partida que vale ranking rende {pvp_defense_win_points} Pontos, até {pvp_defense_daily} por dia.",
+        "Quem não joga há {pvp_idle_days} dias sai da busca.",
+        "A partida da Arena paga como a do PvE e divide o mesmo limite diário de recompensa cheia.",
+      ] },
+    ],
+  },
+  {
+    id: "dotaplus", title: "DOTA86+ e Marizetes", screen: "marizetes",
+    words: "vip assinatura marizetes carteira pacote cortesia",
+    blocks: [
+      "DOTA86+ é a assinatura do jogo, paga com Marizetes da sua conta Marizverso. Ela muda só a progressão; a conta do combate é a mesma para todos.",
+      { list: [
+        "Recompensa das partidas {vip_reward_mult|delta} (Pontos, Fragmentos e XP do pro) e 1ª vitória nas etapas {vip_first_clear_mult|delta}.",
+        "Limites do dia maiores (veja Moedas e lojas).",
+        "Fechar o Circuito Amador dá {vip_trial_days} dias de cortesia, uma vez por conta.",
+        "Preço: {vip.dota86_vip.price} Marizetes por {vip.dota86_vip.days} dias. Os dias somam ao que restar; não há renovação automática.",
+      ] },
+      "Marizetes nunca compram Pontos, Fragmentos, cartas ou vantagem de combate.",
+    ],
+  },
+];
+
+/** Glossário: [termo, seção, definição curta]. */
+export const GLOSSARY = [
+  ["Assinatura", "duelo", "Herói do pool do pro: rende {syn_signature|delta} de sinergia."],
+  ["Barra", "partida", "Mostra quem está empurrando; vai de −{push_limit} a +{push_limit}."],
+  ["Baú grátis", "moedas", "Um baú por dia sem custo ({limits.vip.free_chests} no DOTA86+)."],
+  ["Baú temático", "moedas", "Baú de um tipo só: pros, heróis, itens ou de uma posição."],
+  ["Carta avulsa", "moedas", "Cópia Comum de uma carta que você escolhe."],
+  ["Defesa", "arena", "O deck que outros jogadores desafiam na Arena, congelado."],
+  ["Desmontar", "oficina", "Transformar a carta em Fragmentos."],
+  ["Durabilidade", "cartas", "Quantas partidas o item ainda aguenta."],
+  ["Forja", "oficina", "Cópia Comum grátis de um item já descoberto."],
+  ["Fragmentos", "moedas", "Moeda da Oficina."],
+  ["Fusão", "oficina", "Duas cópias iguais viram uma da raridade seguinte."],
+  ["High ground", "partida", "Barra além de {high_ground_threshold}: empurrar ali rende menos."],
+  ["Índice de força", "arena", "Número que resume o deck para achar oponentes parecidos."],
+  ["Limite diário", "moedas", "Quanto cada coisa rende ou pode ser comprada por dia."],
+  ["Pontos", "moedas", "Moeda das cartas (baús e avulsas)."],
+  ["Potencial", "cartas", "Quanto a carta rende pela raridade da sua cópia."],
+  ["Queimar", "oficina", "Um item doa a durabilidade a outro."],
+  ["Recompensa cheia", "moedas", "As primeiras partidas do dia, que pagam tudo."],
+  ["Requisito", "cartas", "Raridade mínima para a carta render tudo."],
+  ["Sinergia", "duelo", "Encaixe entre pro, herói e posição."],
+  ["Tática", "deck", "Plano do deck: muda o poder e o push por fase."],
+  ["Trono", "partida", "Barra em {push_limit}: a partida acaba na hora."],
+];
+
+const norm = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+const nf = (v, max = 2) => v.toLocaleString("pt-BR", { maximumFractionDigits: max });
+
+/** Formata um número do motor conforme o filtro do marcador. */
+export function fmt(v, filter) {
+  if (filter === "pct") return `${nf(v * 100, 1)}%`;
+  if (filter === "delta") { const d = (v - 1) * 100; return `${d >= 0 ? "+" : "−"}${nf(Math.abs(d), 1)}%`; }
+  if (filter === "x") return `×${nf(v)}`;
+  return nf(v);
+}
+
+export const MARK = /\{([a-z0-9_.]+)(?:\|(pct|delta|x))?\}/g;
+
+/** Números derivados para o exemplo do duelo (contas feitas aqui a partir dos números do motor). */
+export function withExample(n) {
+  const base = 40, items = 12, level = 10;
+  const levelMult = 1 + level * n.pro_level_bonus;
+  const raw = base + items;
+  const pw = raw * n.syn_signature * levelMult * n["tactic.balanced.mult.early"];
+  return { ...n, "example.base": base, "example.items": items, "example.raw": raw, "example.level": level,
+    "example.level_mult": levelMult, "example.pw": Math.round(pw * 10) / 10,
+    "example.two_below": Math.max(0, 1 - 2 * n.potential_step) };
+}
+
+/** Troca os marcadores pelo texto. Marcador sem número vira "?" (o test:manual garante que não acontece). */
+export function fill(text, n) {
+  return text.replace(MARK, (_, key, filter) => (n[key] == null ? "?" : fmt(n[key], filter)));
+}
+
+/** Todo texto de uma seção (para a busca e para a checagem). */
+export function sectionText(s) {
+  return [s.title, s.words ?? "", ...s.blocks.flatMap((b) => (typeof b === "string" ? [b] : b.h ? [b.h] : b.list))];
+}
+
+/** Busca sem acento: seções cujo texto (já com números) contém todos os termos. */
+export function search(q, n) {
+  const terms = norm(q).split(/\s+/).filter(Boolean);
+  if (!terms.length) return SECTIONS.map((s) => s.id);
+  return SECTIONS.filter((s) => {
+    const hay = norm(sectionText(s).map((t) => fill(t, n)).join(" ")
+      + " " + GLOSSARY.filter((g) => g[1] === s.id).map((g) => g[0]).join(" "));
+    return terms.every((t) => hay.includes(t));
+  }).map((s) => s.id);
+}

@@ -1,0 +1,58 @@
+// Confere o Manual do jogo (web/src/guide/manual.js) contra os números do motor
+// (tests/fixtures/manual_numbers.json, gerado por `python -B tools/manual_fixture.py`). SPEC-DOTA86-014 MN2–MN4.
+// Uso: npm run test:manual
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { GLOSSARY, MARK, SECTIONS, fill, search, sectionText, withExample } from "../src/guide/manual.js";
+
+const path = fileURLToPath(new URL("../../tests/fixtures/manual_numbers.json", import.meta.url));
+const n = withExample(JSON.parse(readFileSync(path, "utf8")));
+const fails = [];
+const check = (where, cond, extra = "") => { if (!cond) fails.push(`${where} ${extra}`); };
+
+// Algarismos permitidos fora de marcador: posições, formatos de luta, "1ª", "n+1" e o nome DOTA86.
+const ALLOWED = [/posiç(?:ão|ões) [\d, e]+/g, /\b\dv\d\b/g, /\b5 posições\b/g, /1ª/g, /\bn\+1\b/g, /DOTA86/g];
+const texts = [
+  ...SECTIONS.flatMap((s) => sectionText(s).map((t) => [s.id, t])),
+  ...GLOSSARY.map(([term, sec, def]) => [`glossário:${term}`, `${term} ${def}`]),
+];
+
+// MN2: todo marcador tem número; nenhum algarismo solto
+let marks = 0;
+for (const [where, t] of texts) {
+  for (const m of t.matchAll(MARK)) {
+    marks++;
+    check(`${where}: marcador {${m[1]}}`, n[m[1]] != null, "sem número no motor");
+  }
+  let rest = t.replace(MARK, "");
+  for (const re of ALLOWED) rest = rest.replace(re, "");
+  const digits = rest.match(/\d+/g);
+  check(`${where}: algarismo escrito à mão`, !digits, JSON.stringify(digits) + " em: " + t.slice(0, 80));
+  check(`${where}: texto final sem "?"`, !fill(t, n).includes("{"), fill(t, n).slice(0, 80));
+}
+
+// MN3: as dez seções do plano (nove de conteúdo + glossário na tela) e glossário apontando para seção que existe
+const ids = SECTIONS.map((s) => s.id);
+for (const id of ["partida", "duelo", "cartas", "deck", "moedas", "oficina", "progressao", "arena", "dotaplus"]) {
+  check(`seção ${id}`, ids.includes(id));
+}
+check("ids únicos", new Set(ids).size === ids.length);
+for (const [term, sec] of GLOSSARY) check(`glossário ${term}`, ids.includes(sec), `→ ${sec}`);
+check("glossário em ordem alfabética", GLOSSARY.map((g) => g[0]).join("|") === [...GLOSSARY.map((g) => g[0])].sort((a, b) => a.localeCompare(b, "pt-BR")).join("|"));
+
+// MN4: busca com e sem acento
+for (const [q, want] of [["Forja", "oficina"], ["trono", "partida"], ["potencial", "cartas"], ["limite", "moedas"],
+  ["fusao", "oficina"], ["tática", "deck"], ["tatica", "deck"], ["patente", "arena"], ["marizetes", "dotaplus"], ["etapa", "progressao"]]) {
+  check(`busca "${q}"`, search(q, n).includes(want), JSON.stringify(search(q, n)));
+}
+check("busca vazia mostra tudo", search("", n).length === SECTIONS.length);
+check("busca sem resultado", search("zzzz", n).length === 0);
+
+// exemplo do duelo fecha a conta
+check("exemplo do duelo", Math.abs(n["example.pw"] - n["example.raw"] * n.syn_signature * n["example.level_mult"] * n["tactic.balanced.mult.early"]) < 0.06);
+
+if (fails.length) {
+  console.error(`FALHA (${fails.length}):\n` + fails.join("\n"));
+  process.exit(1);
+}
+console.log(`ok: manual (${SECTIONS.length} seções, ${GLOSSARY.length} termos, ${marks} números do motor, busca)`);
