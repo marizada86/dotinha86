@@ -35,6 +35,8 @@ class Duel:
     gold: float               # ouro de bônus do vencedor (total do duelo)
     bar_after: float
     line: str
+    pos_a: tuple = ()
+    pos_b: tuple = ()
 
 
 @dataclass
@@ -51,6 +53,7 @@ class MatchResult:
     bar_after_phase: dict = field(default_factory=dict)   # fase → barra ao fim dela
     shops_done: list = field(default_factory=list)        # nomes das lojas realizadas
     seed: int | None = None                               # None = sem variação (determinístico)
+    shops: list = field(default_factory=list)             # compras estruturadas (replay), na ordem das lojas
 
     @property
     def log(self) -> list[str]:
@@ -59,6 +62,24 @@ class MatchResult:
     @property
     def throne_before_late(self) -> bool:
         return self.reason == "throne" and self.ended_phase != "late"
+
+    def replay(self) -> dict:
+        """Resumo estruturado para a tela de replay (SPEC-DOTA86-009 fase 3). A é você; barra positiva = rumo
+        ao trono de B. Só dados do que já aconteceu: o front não recalcula nada."""
+        r1 = lambda x: round(float(x), 1)
+        phases = []
+        for ph in R.PHASES:
+            ds = [d for d in self.duels if d.phase == ph]
+            if not ds:
+                continue
+            phases.append({"phase": ph, "bar_end": r1(self.bar_after_phase.get(ph, ds[-1].bar_after)), "duels": [
+                {"id": d.duel_id, "label": d.label, "pos_a": list(d.pos_a), "pos_b": list(d.pos_b),
+                 "heroes_a": d.heroes_a, "heroes_b": d.heroes_b, "pw_a": r1(d.pw_a), "pw_b": r1(d.pw_b),
+                 "winner": d.winner, "push": r1(d.push), "gold": round(d.gold), "bar": r1(d.bar_after)}
+                for d in ds]})
+        return {"version": 1, "winner": self.winner, "reason": self.reason, "ended_phase": self.ended_phase,
+                "bar": r1(self.bar), "limits": {"push": R.PUSH_LIMIT, "high_ground": R.HIGH_GROUND_THRESHOLD},
+                "phases": phases, "shops": self.shops}
 
 
 class _SideState:
@@ -103,8 +124,9 @@ def _apply_high_ground(bar: float, delta: float) -> float:
     return sign * (before + (amount - before) * R.HIGH_GROUND_PUSH_MULT)
 
 
-def _shop(catalog, side: str, st: _SideState, shop_name: str, tier: str) -> list[str]:
-    """Compra em ordem estrita na lista do tipo vendido; guarda o ouro se não der; pula carta quebrada."""
+def _shop(catalog, side: str, st: _SideState, shop_name: str, tier: str, out: list | None = None) -> list[str]:
+    """Compra em ordem estrita na lista do tipo vendido; guarda o ouro se não der; pula carta quebrada.
+    Com `out`, acrescenta também a compra estruturada de cada posição (para o replay)."""
     lst = LISTS[tier]
     lines = []
     for slot in st.lineup.slots:
@@ -140,6 +162,12 @@ def _shop(catalog, side: str, st: _SideState, shop_name: str, tier: str) -> list
             tail = "lista vazia"
         lines.append(f"[LOJA {shop_name}] {side} pos{pos} {hero}: {fmt_gold(start)} de ouro → {what}"
                      f" | sobra {fmt_gold(st.gold[pos])} | {tail}")
+        if out is not None:
+            nxt_name = (catalog.items[queue[st.next_idx[pos][lst]].item_id].name
+                        if st.next_idx[pos][lst] < len(queue) else None)
+            out.append({"shop": shop_name, "tier": tier, "side": side, "pos": pos, "hero": hero,
+                        "gold": round(start), "bought": bought, "skipped": skipped,
+                        "left": round(st.gold[pos]), "next": nxt_name})
     return lines
 
 
@@ -159,6 +187,7 @@ def play_match(catalog: Catalog, a: Lineup, b: Lineup, seed: int | None = None) 
     events: list[str] = []
     bar_after_phase = {}
     shops_done = []
+    shop_log: list = []
     shops_after = {after: (name, tier) for name, after, tier in R.SHOPS}
 
     def run_shop(after):
@@ -166,13 +195,13 @@ def play_match(catalog: Catalog, a: Lineup, b: Lineup, seed: int | None = None) 
             return
         name, tier = shops_after[after]
         for side in SIDES:
-            events.extend(_shop(catalog, side, state[side], name, tier))
+            events.extend(_shop(catalog, side, state[side], name, tier, shop_log))
         shops_done.append(name)
 
     def result(winner, reason, phase):
         bought = {s: {p: {k: sorted(v) for k, v in o.items()} for p, o in state[s].owned.items()} for s in SIDES}
         return MatchResult(winner, reason, phase, bar, pw_total, duels, events, bought,
-                           {s: dict(state[s].earned) for s in SIDES}, bar_after_phase, shops_done, seed)
+                           {s: dict(state[s].earned) for s in SIDES}, bar_after_phase, shops_done, seed, shop_log)
 
     run_shop(None)
     for phase in R.PHASES:
@@ -218,7 +247,7 @@ def play_match(catalog: Catalog, a: Lineup, b: Lineup, seed: int | None = None) 
                 who = "empate"
             line = (f"[{PHASE_LABEL[phase]}] {label}: A ({' + '.join(ha)}) {pa:.1f} × "
                     f"{pb:.1f} B ({' + '.join(hb)}) → {who} | barra {bar:+.1f}{roll}")
-            duels.append(Duel(phase, duel_id, label, ha, hb, pa, pb, winner, delta, gold, bar, line))
+            duels.append(Duel(phase, duel_id, label, ha, hb, pa, pb, winner, delta, gold, bar, line, pos_a, pos_b))
             events.append(line)
             if abs(bar) >= R.PUSH_LIMIT:
                 w = "A" if bar > 0 else "B"

@@ -270,13 +270,13 @@ def pve(request, p):
 
 def match_json(m: Match) -> dict:
     return {"id": m.pk, "opponent": m.opponent, "stage": m.stage, "seed": m.seed, "won": m.won, "reason": m.reason,
-            "ended_phase": m.ended_phase, "log": m.log, "rewards": m.rewards, "created": m.created.isoformat()}
+            "ended_phase": m.ended_phase, "log": m.log, "replay": m.replay, "rewards": m.rewards, "created": m.created.isoformat()}
 
 
 @require_GET
 @api
 def matches(request, p):
-    return [{k: v for k, v in match_json(m).items() if k != "log"} for m in p.matches.order_by("-created")[:20]]
+    return [{k: v for k, v in match_json(m).items() if k not in ("log", "replay")} for m in p.matches.order_by("-created")[:20]]
 
 
 @require_GET

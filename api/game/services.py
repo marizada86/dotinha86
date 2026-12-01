@@ -505,7 +505,7 @@ def battle_pve(player_id: int, deck_id: int, stage: int) -> Match:
                 rewards["vip_trial_days"] = E.VIP_TRIAL_DAYS
     name = f"{bot.name} · {catalog().teams[bot.team_id].name}" if bot.team_id else bot.name
     return Match.objects.create(owner=p, deck=deck, mode="pve", stage=stage, opponent=name[:80], seed=seed,
-                                won=won, reason=res.reason, ended_phase=res.ended_phase, log=res.log,
+                                won=won, reason=res.reason, ended_phase=res.ended_phase, log=res.log, replay=res.replay(),
                                 rewards=rewards)
 
 

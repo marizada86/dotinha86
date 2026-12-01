@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import ReplayBoard from "./ReplayBoard.jsx";
 
 // Replay da partida a partir do log do motor: lojas, duelos por fase e a barra de push.
 // Positivo = rumo à base do adversário (você é o lado A).
@@ -13,7 +14,7 @@ function parse(log) {
   });
 }
 
-export default function Replay({ match }) {
+function TextReplay({ match }) {
   const events = useMemo(() => parse(match.log), [match]);
   const [step, setStep] = useState(0);
   const [showShops, setShowShops] = useState(false);
@@ -52,27 +53,7 @@ export default function Replay({ match }) {
           <span className="knob" style={{ left: pct(lastBar) }} />
         </div>
       </div>
-      {done && (
-        <div className={`panel ${match.won ? "ok" : "bad"}`}>
-          <h2>{match.won ? "Vitória" : "Derrota"} {match.reason === "throne" ? "por trono" : "pela barra"} ({match.ended_phase})</h2>
-          <span className="muted">
-            +{match.rewards.points} Pontos · +{match.rewards.fragments} Fragmentos · +{match.rewards.pro_xp ?? 0} XP por pro
-            {!match.rewards.full_reward && " · recompensa reduzida (limite diário)"} · {match.rewards.worn_cards.length} itens desgastados
-          </span>
-          {match.rewards.vip_would_get && (
-            <p className="small">Com DOTA86+ esta partida rendia <b>+{match.rewards.vip_would_get.points} Pontos</b> e <b>+{match.rewards.vip_would_get.fragments} Fragmentos</b>. <a href="#/marizetes">Seja DOTA86+</a></p>
-          )}
-          {match.rewards.vip_trial_days && (
-            <p><b>Presente: {match.rewards.vip_trial_days} dias de DOTA86+ de cortesia!</b> Recompensa +50% e limites maiores.</p>
-          )}
-          {match.rewards.first_clear && (
-            <p><b>1ª vitória na etapa!</b> +{match.rewards.first_clear.points} Pontos · +{match.rewards.first_clear.fragments} Fragmentos · próxima etapa liberada</p>
-          )}
-          {match.rewards.circuit_clear && (
-            <p><b>{match.rewards.circuit_clear.circuit} concluído!</b> {match.rewards.circuit_clear.chests} baú(s) abertos · +{match.rewards.circuit_clear.fragments} Fragmentos</p>
-          )}
-        </div>
-      )}
+      {done && <Result match={match} />}
       <div className="events">
         {visible.map((e, i) => (
           <div key={i} className={`event ${e.shop ? "shop" : "duel"} ${e.win}`}>
@@ -81,6 +62,57 @@ export default function Replay({ match }) {
           </div>
         ))}
       </div>
+    </div>
+  );
+}
+
+const REASON = { throne: "por trono", bar: "por pontos, no tempo", pw: "no poder acumulado", tie_default: "no desempate" };
+const PHASE_NAME = { early: "Early", mid: "Mid", late: "Late" };
+
+// Fim de partida: resultado e recompensas (igual nos dois modos de replay).
+function Result({ match }) {
+  return (
+    <div className={`panel ${match.won ? "ok" : "bad"}`}>
+      <h2>{match.won ? "Vitória" : "Derrota"} {REASON[match.reason] ?? ""} <span className="muted">({PHASE_NAME[match.ended_phase] ?? match.ended_phase})</span></h2>
+      <span className="muted">
+        +{match.rewards.points} Pontos · +{match.rewards.fragments} Fragmentos · +{match.rewards.pro_xp ?? 0} XP por pro
+        {!match.rewards.full_reward && " · recompensa reduzida (limite diário)"} · {match.rewards.worn_cards.length} itens desgastados
+      </span>
+      {match.rewards.vip_would_get && (
+        <p className="small">Com DOTA86+ esta partida rendia <b>+{match.rewards.vip_would_get.points} Pontos</b> e <b>+{match.rewards.vip_would_get.fragments} Fragmentos</b>. <a href="#/marizetes">Seja DOTA86+</a></p>
+      )}
+      {match.rewards.vip_trial_days && (
+        <p><b>Presente: {match.rewards.vip_trial_days} dias de DOTA86+ de cortesia!</b> Recompensa +50% e limites maiores.</p>
+      )}
+      {match.rewards.first_clear && (
+        <p><b>1ª vitória na etapa!</b> +{match.rewards.first_clear.points} Pontos · +{match.rewards.first_clear.fragments} Fragmentos · próxima etapa liberada</p>
+      )}
+      {match.rewards.circuit_clear && (
+        <p><b>{match.rewards.circuit_clear.circuit} concluído!</b> {match.rewards.circuit_clear.chests} baú(s) abertos · +{match.rewards.circuit_clear.fragments} Fragmentos</p>
+      )}
+    </div>
+  );
+}
+
+// Partidas novas trazem o resumo estruturado do motor (placar de trunfo); as antigas só o log de texto.
+export default function Replay({ match }) {
+  const [done, setDone] = useState(false);
+  useEffect(() => { setDone(false); }, [match]);
+  if (match.replay?.version !== 1) return <TextReplay match={match} />;
+  return (
+    <div className="grid">
+      <div className="row" style={{ justifyContent: "space-between" }}>
+        <span><b className="ok">Você</b> × <b className="bad">{match.opponent}</b></span>
+        <span className="small muted">seed {match.seed}</span>
+      </div>
+      <ReplayBoard replay={match.replay} onDone={() => setDone(true)} />
+      {done && <Result match={match} />}
+      <details className="small">
+        <summary className="muted">Detalhes da partida (log do motor)</summary>
+        <div className="events" style={{ marginTop: 8 }}>
+          {match.log.map((line, i) => <div key={i} className="event">{line}</div>)}
+        </div>
+      </details>
     </div>
   );
 }

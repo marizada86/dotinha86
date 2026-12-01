@@ -95,6 +95,7 @@ class Match(models.Model):
     reason = models.CharField(max_length=20)
     ended_phase = models.CharField(max_length=10)
     log = models.JSONField(default=list)
+    replay = models.JSONField(default=dict, blank=True)   # resumo estruturado (MatchResult.replay); {} em partidas antigas
     rewards = models.JSONField(default=dict)
     created = models.DateTimeField(auto_now_add=True)
 

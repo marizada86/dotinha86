@@ -1,0 +1,82 @@
+/* Placar de trunfo (SPEC-DOTA86-009 fase 3). Só tokens da bíblia (VISUAL-DOTA86-001); nada de hex solto. */
+.rb { display: grid; gap: var(--esp-4); max-width: 920px; }
+.rb-controls { gap: var(--esp-2); }
+.rb-speed { display: inline-flex; gap: 0; }
+.rb-speed button { border-radius: 0; }
+.rb-speed button:first-child { border-radius: var(--raio) 0 0 var(--raio); }
+.rb-speed button:last-child { border-radius: 0 var(--raio) var(--raio) 0; margin-left: -1px; }
+.rb-speed button.on { border-color: var(--ouro); color: var(--texto); box-shadow: inset 0 -2px var(--ouro); }
+
+/* Barra de push como mapa: sua base (verde) → trono do adversário (vermelho) */
+.rb-map { display: grid; gap: var(--esp-1); }
+.rb-map-ends { display: flex; justify-content: space-between; }
+.rb-map-ends .you { color: var(--luz); display: inline-flex; gap: var(--esp-1); align-items: center; }
+.rb-map-ends .them { color: var(--sombra); display: inline-flex; gap: var(--esp-1); align-items: center; }
+.rb-track {
+  position: relative; height: 18px; background: var(--pedra-950);
+  box-shadow: inset 0 0 0 1px var(--pedra-600); clip-path: var(--cut);
+}
+.rb-hg {
+  position: absolute; top: 0; bottom: 0; opacity: .5;
+  background: repeating-linear-gradient(135deg, var(--pedra-600) 0 2px, transparent 2px 7px);
+}
+.rb-center { position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: var(--pedra-500); }
+.rb-fill { position: absolute; top: 4px; bottom: 4px; transition: width var(--lento) var(--curva); }
+.rb-fill.you { background: var(--luz); }
+.rb-fill.them { background: var(--sombra); }
+.rb-knob {
+  position: absolute; top: 1px; width: 16px; height: 16px; margin-left: -8px; transform: rotate(45deg) scale(.72);
+  background: var(--ouro); box-shadow: 0 0 0 2px var(--pedra-950); transition: left var(--lento) var(--curva);
+}
+.rb-knob.throne { background: var(--texto); }
+.rb-map-ticks { position: relative; height: 16px; }
+.rb-map-ticks span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+
+/* Fases e duelos */
+.rb-phase { display: grid; gap: var(--esp-2); }
+.rb-phase-title { display: flex; align-items: center; gap: var(--esp-2); margin: 0; }
+.rb-duels { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--esp-2); }
+.rb-duel {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(120px, auto) minmax(0, 1fr); gap: var(--esp-3);
+  align-items: center; padding: var(--esp-2) var(--esp-3); background: var(--pedra-800); clip-path: var(--cut);
+  animation: rb-in var(--medio) var(--curva);
+}
+@keyframes rb-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.rb-duel.you { box-shadow: inset 3px 0 var(--luz); }
+.rb-duel.them { box-shadow: inset -3px 0 var(--sombra); }
+.rb-side { display: flex; align-items: center; gap: var(--esp-3); min-width: 0; }
+.rb-side.them { flex-direction: row-reverse; text-align: right; }
+.rb-heroes { display: flex; flex-direction: column; gap: 2px; min-width: 0; font-size: 13px; }
+.rb-hero { display: inline-flex; align-items: center; gap: var(--esp-1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rb-side.them .rb-hero { flex-direction: row-reverse; }
+.rb-pw {
+  margin-left: auto; font-family: var(--fonte-numero); font-variant-numeric: tabular-nums; font-size: 24px;
+  color: var(--texto-2); transition: transform var(--medio) var(--curva), color var(--medio);
+}
+.rb-side.them .rb-pw { margin-left: 0; margin-right: auto; }
+.rb-side.you.won .rb-pw { color: var(--luz); transform: scale(1.1); }
+.rb-side.them.won .rb-pw { color: var(--sombra); transform: scale(1.1); }
+.rb-mid { display: grid; justify-items: center; gap: 2px; text-align: center; }
+.rb-label { font-family: var(--fonte-numero); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--texto-2); }
+.rb-verdict { display: inline-flex; align-items: center; gap: var(--esp-1); font-weight: 600; }
+.rb-duel.you .rb-verdict { color: var(--luz); }
+.rb-duel.them .rb-verdict { color: var(--sombra); }
+
+/* Lojas entre fases (só as suas) */
+.rb-shop { background: var(--pedra-900); padding: var(--esp-2) var(--esp-3); clip-path: var(--cut); }
+.rb-shop summary { cursor: pointer; display: flex; align-items: center; gap: var(--esp-2); font-size: 13px; color: var(--texto-2); }
+.rb-shop ul { margin: var(--esp-2) 0 0; padding: 0; list-style: none; display: grid; gap: var(--esp-1); }
+.rb-shop li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--esp-1); }
+
+@media (max-width: 640px) {
+  .rb-duel { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .rb-mid { grid-column: 1 / -1; grid-row: 1; }
+  .rb-pw { font-size: 20px; margin: 0; }
+  .rb-side, .rb-side.them { flex-direction: column; align-items: flex-start; gap: var(--esp-1); }
+  .rb-side.them { align-items: flex-end; }
+  .rb-side.them .rb-pw { margin: 0; }
+  .rb-hero { white-space: normal; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rb-duel { animation: none; }
+}

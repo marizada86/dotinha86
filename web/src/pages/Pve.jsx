@@ -2,22 +2,65 @@ import { useEffect, useRef, useState } from "react";
 import Card from "../Card.jsx";
 import Replay from "../Replay.jsx";
 import { RARITY_LABEL, api } from "../api.js";
+import { Glyph } from "../Icons.jsx";
+import { Coin, Skeleton } from "../ui.jsx";
+import "../play.css";
 
 // Circuito PvE em escada (SPEC-DOTA86-005): 4 circuitos × 5 etapas, bot fixo por etapa, mostrado antes.
 const STATUS = { cleared: "vencida", next: "próxima", locked: "bloqueada" };
 
-function Stage({ s, tactics, myPower, selected, onSelect }) {
+const pw = (x) => Math.round(x).toLocaleString("pt-BR");
+
+function Stage({ s, tactics, myPower, selected, onSelect, firstClear }) {
   const cls = `stage ${s.status}${selected ? " sel" : ""}${s.final ? " final" : ""}`;
-  const diff = myPower ? myPower - s.power : null;
   return (
-    <button className={cls} disabled={s.status === "locked"} onClick={() => onSelect(s.stage)}>
-      <span className="small muted">{s.index}/{s.of}{s.final ? " · final" : ""} · {STATUS[s.status]}</span>
+    <button className={cls} disabled={s.status === "locked"} onClick={() => onSelect(s.stage)} aria-pressed={selected}>
+      <span className="small muted">
+        {s.status === "cleared" && <Glyph id="shield-ok" size={12} />} {s.index}/{s.of}{s.final ? " · final" : ""} · {STATUS[s.status]}
+      </span>
       <b>{s.team ?? "Sem time"}</b>
       <span className="small">{tactics[s.tactic] ?? s.tactic} · até {RARITY_LABEL[s.rarity]} · nível {s.level}</span>
-      <span className="small">Poder <b>{s.power}</b>
-        {diff !== null && <span className={diff >= 0 ? "ok" : "bad"}> ({diff >= 0 ? "+" : ""}{Math.round(diff)} seu)</span>}
-      </span>
+      <span className="small">Bot <b>{pw(s.power)}</b>{myPower ? <span className="muted"> · você {pw(myPower)}</span> : null}</span>
+      {s.status !== "cleared" && firstClear && (
+        <span className="small muted">1ª vitória: +{firstClear.points} Pontos · +{firstClear.fragments} Fragm.</span>
+      )}
     </button>
+  );
+}
+
+// Confronto (bíblia §1.1: você à esquerda em verde, adversário à direita em vermelho).
+function Matchup({ decks, deck, setDeck, powers, current, total, tactics, busy, onPlay }) {
+  const mine = powers[deck];
+  const share = mine ? (100 * mine) / (mine + current.power) : 50;
+  return (
+    <div className="panel pve-match">
+      <div className="pve-side you">
+        <span className="pve-who"><Glyph id="shield-ok" size={14} /> Você</span>
+        <select value={deck} onChange={(e) => setDeck(e.target.value)} aria-label="Deck">
+          {decks.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
+        </select>
+        <span className="pve-pw">{mine ? pw(mine) : "—"}</span>
+        <span className="small muted">poder do deck</span>
+      </div>
+      <div className="pve-center">
+        <span className="small muted">Etapa {current.stage}/{total} · {current.circuit_name} {current.index}/{current.of}</span>
+        <Glyph id="swords" size={28} />
+        <div className="pve-cmp" role="img" aria-label={`Poder: você ${mine ? pw(mine) : "sem deck"}, bot ${pw(current.power)}`}>
+          <span className="you" style={{ width: `${share}%` }} />
+          <span className="them" style={{ width: `${100 - share}%` }} />
+        </div>
+        <span className="small muted">O poder é um sinal; táticas e confrontos de herói decidem muita partida.</span>
+        <button className="primary" disabled={busy || !deck || current.status === "locked"} onClick={onPlay}>
+          <Glyph id="swords" size={16} /> {busy ? "Jogando…" : "Desafiar"}
+        </button>
+      </div>
+      <div className="pve-side them">
+        <span className="pve-who">{current.team ?? "Time sem carta"} <Glyph id="shield-broken" size={14} /></span>
+        <span className="small">{tactics[current.tactic] ?? current.tactic} · até {RARITY_LABEL[current.rarity]} · nível {current.level}</span>
+        <span className="pve-pw">{pw(current.power)}</span>
+        <span className="small muted pve-heroes">{current.heroes.join(" · ")}</span>
+      </div>
+    </div>
   );
 }
 
@@ -45,13 +88,11 @@ export default function Pve({ ctx }) {
       const ds = await api("decks");
       setDecks(ds);
       if (ds[0]) setDeck(String(ds[0].id));
-      const pw = {};
-      for (const d of ds) {
-        const pv = await api(`decks/${d.id}/preview`).catch(() => null);
-        if (pv) pw[d.id] = pv.potenciais.poder_efetivo;
-      }
-      setPowers(pw);
-      const c = await loadCircuits();
+      const [pvs, c] = await Promise.all([
+        Promise.all(ds.map((d) => api(`decks/${d.id}/preview`).catch(() => null))),
+        loadCircuits(),
+      ]);
+      setPowers(Object.fromEntries(ds.map((d, i) => [d.id, pvs[i]?.potenciais.poder_efetivo]).filter(([, v]) => v != null)));
       setStage(Math.min(c.cleared + 1, c.total));
     })().catch((e) => setError(e.message));
     return () => clearInterval(timer.current);
@@ -83,32 +124,22 @@ export default function Pve({ ctx }) {
     <div className="grid">
       <h1>Circuito PvE</h1>
       {error && <div className="error">{error}</div>}
-      {decks.length === 0 ? (
+      {!data && !error ? <Skeleton lines={6} /> : decks.length === 0 ? (
         <p>Monte um deck primeiro em <a href="#/decks">Decks</a> (o botão "Preencher com a coleção" faz isso em um clique).</p>
       ) : (
-        <div className="panel row">
-          <select value={deck} onChange={(e) => setDeck(e.target.value)}>
-            {decks.map((d) => <option key={d.id} value={d.id}>{d.name}{powers[d.id] ? ` · poder ${powers[d.id]}` : ""}</option>)}
-          </select>
-          {current && (
-            <span className="small">
-              Etapa {current.stage}/{data.total}: <b>{current.circuit_name} {current.index}/{current.of}</b> contra {current.team ?? "um time sem carta"}
-              {" "}({current.heroes.join(", ")})
-            </span>
-          )}
-          <span style={{ flex: 1 }} />
-          <button className="primary" disabled={busy || !deck || !current || current.status === "locked"} onClick={play}>
-            {busy ? "Jogando…" : "Desafiar"}
-          </button>
-        </div>
+        current && <Matchup decks={decks} deck={deck} setDeck={setDeck} powers={powers} current={current} total={data.total}
+          tactics={cat.tactics} busy={busy} onPlay={play} />
       )}
       {circuit && (
-        <p className="small muted">
-          1ª vitória em cada etapa do {circuit.name}: +{circuit.first_clear.points} Pontos e +{circuit.first_clear.fragments} Fragmentos
-          (uma vez). Fechar o circuito: {circuit.circuit_clear.chests} baú(s) e +{circuit.circuit_clear.fragments} Fragmentos.
-          {circuit.wear ? " As partidas gastam a durabilidade dos itens comprados." : " Este circuito não gasta durabilidade."}
-          {" "}Repetir etapas vencidas rende a recompensa normal, com o limite diário.
-        </p>
+        <ul className="pve-rules small">
+          <li><Glyph id="shield-ok" size={14} /> 1ª vitória em cada etapa do {circuit.name}:{" "}
+            <Coin kind="points" value={circuit.first_clear.points} compact /> <Coin kind="fragments" value={circuit.first_clear.fragments} compact /> (uma vez)</li>
+          <li><Glyph id="throne" size={14} /> Fechar o circuito: {circuit.circuit_clear.chests} baú(s) e{" "}
+            <Coin kind="fragments" value={circuit.circuit_clear.fragments} compact /></li>
+          <li><Glyph id={circuit.wear ? "gear-broken" : "shield-ok"} size={14} />{" "}
+            {circuit.wear ? "As partidas gastam a durabilidade dos itens comprados." : "Este circuito não gasta durabilidade."}</li>
+          <li className="muted">Repetir etapas vencidas rende a recompensa normal, com o limite diário.</li>
+        </ul>
       )}
       {match && (
         <div className="panel">
@@ -136,7 +167,8 @@ export default function Pve({ ctx }) {
           </div>
           <div className="ladder">
             {c.stages.map((s) => (
-              <Stage key={s.stage} s={s} tactics={cat.tactics} myPower={myPower} selected={s.stage === stage} onSelect={setStage} />
+              <Stage key={s.stage} s={s} tactics={cat.tactics} myPower={myPower} selected={s.stage === stage} onSelect={setStage}
+                firstClear={c.first_clear} />
             ))}
           </div>
         </div>
