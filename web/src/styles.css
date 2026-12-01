@@ -1,3 +1,10 @@
+/* Fontes OFL locais (bíblia visual §3; licenças em web/public/fonts) */
+@font-face { font-family: "Cinzel"; font-weight: 700; font-display: swap; src: url("/fonts/cinzel-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "Barlow"; font-weight: 400; font-display: swap; src: url("/fonts/barlow-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Barlow"; font-weight: 600; font-display: swap; src: url("/fonts/barlow-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Barlow Semi Condensed"; font-weight: 600; font-display: swap; src: url("/fonts/barlow-semi-condensed-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Barlow Semi Condensed"; font-weight: 700; font-display: swap; src: url("/fonts/barlow-semi-condensed-latin-700-normal.woff2") format("woff2"); }
+
 /* Dota86 — grafite e laranja (direção visual do CS86) */
 :root {
   --bg: #15171a;
@@ -15,11 +22,24 @@
   --epic: #a259ff;
   --legendary: #ff9f1a;
   --radius: 10px;
-  /* atributos (bíblia visual §2.3) */
-  --forca: #e0634a;
-  --agilidade: #4cb865;
-  --inteligencia: #4a9be8;
+  /* Tokens da bíblia visual (§11). Os nomes antigos acima saem na fase 1 da SPEC-DOTA86-009;
+     a carta (SPEC-DOTA86-010 C2) já usa só estes. */
+  --pedra-950: #0d0e10; --pedra-900: #14161a; --pedra-800: #1c1f24;
+  --pedra-700: #252930; --pedra-600: #343942; --pedra-500: #4a505a;
+  --texto: #ece4d4; --texto-2: #a69f93;
+  --luz: #4caf63; --luz-texto: #0a1a0e; --sombra: #e8654d;
+  --ouro: #e6b450; --fragmento: #5cc8d6; --brasa: #e8743b;
+  --forca: #e0634a; --agilidade: #4cb865; --inteligencia: #4a9be8;
+  --comum: #b4b8bf; --rara: #4f93f2; --epica: #a77cf5; --lendaria: #ff9a2e;
+  --chanfro: 6px; --raio: 4px;
+  --fonte-titulo: "Cinzel", Georgia, serif;
+  --fonte-texto: "Barlow", system-ui, "Segoe UI", sans-serif;
+  --fonte-numero: "Barlow Semi Condensed", "Barlow", system-ui, sans-serif;
+  --rapido: 120ms; --medio: 220ms; --lento: 420ms; --curva: cubic-bezier(.2,.7,.2,1);
   color-scheme: dark;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root { --rapido: 0ms; --medio: 0ms; --lento: 0ms; }
 }
 * { box-sizing: border-box; }
 html, body, #root { height: 100%; margin: 0; }
@@ -68,56 +88,118 @@ table { width: 100%; border-collapse: collapse; }
 td, th { padding: 6px 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
 th { color: var(--muted); font-weight: 600; font-size: 13px; }
 
-/* cartas */
-.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
-.card {
-  position: relative; border-radius: 10px; padding: 10px; min-height: 120px; background: var(--panel-2);
-  border: 2px solid var(--r, var(--common)); display: flex; flex-direction: column; gap: 4px;
-}
-.card.common { --r: var(--common); }
-.card.rare { --r: var(--rare); background: linear-gradient(160deg, #1d2a40, var(--panel-2) 60%); }
-.card.epic { --r: var(--epic); background: linear-gradient(160deg, #2c1d40, var(--panel-2) 60%); }
-.card.legendary {
-  --r: var(--legendary);
-  background: linear-gradient(160deg, #40290f, var(--panel-2) 55%);
-  box-shadow: 0 0 14px #ff9f1a55;
-}
-.card .kind { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
-.card .name { font-weight: 700; }
-.card .rar { font-size: 12px; color: var(--r); font-weight: 600; }
-.card .pot { font-size: 12px; }
-.card.sel { outline: 2px solid var(--accent); outline-offset: 2px; }
-.card .badge { position: absolute; top: 6px; right: 6px; font-size: 11px; background: var(--accent); color: #1a1205; border-radius: 6px; padding: 0 5px; font-weight: 700; }
-/* faixa central da carta (SPEC-DOTA86-010 C1) */
-.card .band { display: flex; flex-direction: column; gap: 2px; margin: 2px 0; }
-.card .band .line { font-size: 13px; }
-.card .trio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; }
-.card .trio > span {
-  display: flex; flex-direction: column; align-items: center; padding: 2px 0; border-radius: 6px;
-  background: #0d0f11; border: 1px solid var(--line);
-}
-.card .trio small { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
-.card .trio b { font-size: 16px; font-variant-numeric: tabular-nums; }
-.card .trio .strong { border-color: var(--r); }
-.card .trio .strong small { color: var(--text); }
-.attr.str { color: var(--forca); }
-.attr.agi { color: var(--agilidade); }
-.attr.int { color: var(--inteligencia); }
-.card.s { min-height: 0; flex-direction: row; align-items: center; gap: 8px; padding: 6px 10px; }
-.card.s .name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.card.s .head { font-variant-numeric: tabular-nums; font-weight: 700; }
-.card.s .head small { font-weight: 400; color: var(--muted); }
-.card .gem { width: 10px; height: 10px; background: var(--r); flex: none; }
-.card.common .gem { border-radius: 50%; }
-.card.rare .gem { transform: rotate(45deg); }
-.card.epic .gem { clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%); }
-.card.legendary .gem { clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); }
-.bar { height: 6px; background: #0d0f11; border-radius: 4px; overflow: hidden; }
+/* cartas — moldura da bíblia visual §6 (SPEC-DOTA86-010 C2) */
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 12px; }
+.bar { height: 6px; background: var(--pedra-950); border-radius: 4px; overflow: hidden; }
 .bar > i { display: block; height: 100%; background: var(--good); }
 .bar.low > i { background: var(--bad); }
 
+.card {
+  --frame: var(--r); --face: var(--pedra-700); --top: linear-gradient(transparent, transparent);
+  --cut: polygon(var(--chanfro) 0, calc(100% - var(--chanfro)) 0, 100% var(--chanfro), 100% calc(100% - var(--chanfro)),
+    calc(100% - var(--chanfro)) 100%, var(--chanfro) 100%, 0 calc(100% - var(--chanfro)), 0 var(--chanfro));
+  position: relative; isolation: isolate; display: flex; flex-direction: column; gap: 4px;
+  padding: 10px; min-height: 236px; color: var(--texto); font-family: var(--fonte-texto); font-size: 13px; line-height: 1.35;
+}
+.card::before, .card::after { content: ""; position: absolute; clip-path: var(--cut); pointer-events: none; }
+.card::before { inset: 0; z-index: -2; background: var(--frame); }
+.card::after { inset: 2px; z-index: -1; background: var(--top), var(--face); box-shadow: inset 0 1px 0 #ffffff12; }
+.card.common { --r: var(--comum); --frame: var(--pedra-500); }
+.card.rare { --r: var(--rara); --top: linear-gradient(180deg, #4f93f230, transparent 40%); }
+.card.epic {
+  --r: var(--epica); --top: linear-gradient(180deg, #a77cf538, transparent 45%);
+  filter: drop-shadow(0 0 5px #a77cf540);
+}
+.card.legendary {
+  --r: var(--lendaria); --top: linear-gradient(180deg, #ff9a2e30, transparent 45%);
+  filter: drop-shadow(0 0 6px #ff9a2e45);
+}
+.card.legendary::after { box-shadow: inset 0 0 0 2px var(--face), inset 0 0 0 3px var(--lendaria); }
+.card .orn { position: absolute; width: 7px; height: 7px; transform: rotate(45deg); background: var(--pedra-900); border: 1.5px solid var(--r); z-index: 1; }
+.card .orn.tl { left: -0.5px; top: -0.5px; }
+.card .orn.tr { right: -0.5px; top: -0.5px; }
+.card .orn.bl { left: -0.5px; bottom: -0.5px; }
+.card .orn.br { right: -0.5px; bottom: -0.5px; }
+.card .shine {
+  position: absolute; inset: 2px; clip-path: var(--cut); pointer-events: none; z-index: 1;
+  background: linear-gradient(105deg, transparent 40%, #ffe6b42e 50%, transparent 60%) no-repeat;
+  background-size: 250% 100%; background-position: 150% 0; animation: shine 6s var(--curva) infinite;
+}
+@keyframes shine { 0% { background-position: 150% 0; } 18%, 100% { background-position: -60% 0; } }
+@media (prefers-reduced-motion: reduce) { .card .shine { animation: none; display: none; } }
+.card.sel { outline: 2px solid var(--ouro); outline-offset: 2px; }
+.card[role="button"] { cursor: pointer; }
+
+.card .c-top { display: flex; align-items: center; gap: 5px; font: 600 12px/1 var(--fonte-numero); text-transform: uppercase; letter-spacing: .06em; color: var(--texto-2); }
+.card .spacer { flex: 1; }
+.card .rar { color: var(--r); }
+.card .gem { width: 10px; height: 10px; background: var(--r); flex: none; }
+.card.common .gem { border-radius: 50%; }
+.card.rare .gem { transform: rotate(45deg) scale(.85); }
+.card.epic .gem { clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%); }
+.card.legendary .gem { width: 12px; height: 12px; clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); }
+.ico { flex: none; vertical-align: -2px; color: inherit; }
+.attr.str { color: var(--forca); }
+.attr.agi { color: var(--agilidade); }
+.attr.int { color: var(--inteligencia); }
+.attr.uni { color: var(--texto); }
+
+.card .art-wrap { position: relative; margin: 2px -6px; }
+.card .art { position: relative; overflow: hidden; border-top: 1px solid var(--pedra-950); border-bottom: 1px solid var(--pedra-950); }
+.card .art svg { display: block; width: 100%; height: 100%; }
+.card .art .mono { font-family: var(--fonte-titulo); font-weight: 700; letter-spacing: .02em; fill: var(--texto); paint-order: stroke; stroke: var(--pedra-950); stroke-width: 2px; }
+.card.broken .art { filter: grayscale(1) brightness(.7); }
+.card .edition {
+  position: absolute; left: 0; right: 0; top: 0; padding: 2px 6px; font: 600 12px/1.3 var(--fonte-numero);
+  letter-spacing: .06em; text-transform: uppercase; background: linear-gradient(#0d0e10e0, #0d0e1000);
+}
+.card .badge { position: absolute; top: 4px; right: 6px; font: 700 12px/1.4 var(--fonte-numero); background: var(--pedra-900); color: var(--texto); border: 1px solid var(--pedra-500); border-radius: var(--raio); padding: 0 5px; }
+.card .name { font-weight: 600; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.card .sub { font: 600 12px/1.3 var(--fonte-numero); color: var(--texto-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.card .num { font-family: var(--fonte-numero); font-variant-numeric: tabular-nums; }
+.card .muted { color: var(--texto-2); }
+.card .bad { color: var(--sombra); }
+.card .small { font-size: 12px; }
+
+.card .band { display: flex; flex-direction: column; gap: 3px; margin: 2px 0; }
+.card .band .line { font-size: 13px; }
+.card .trio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; }
+.card .trio > span { display: flex; flex-direction: column; align-items: center; padding: 2px 0 1px; background: var(--pedra-900); border: 1px solid var(--pedra-600); }
+.card .trio small { display: inline-flex; align-items: center; gap: 2px; font: 600 12px/1.2 var(--fonte-numero); color: var(--texto-2); text-transform: uppercase; }
+.card .trio b { font: 700 18px/1.1 var(--fonte-numero); font-variant-numeric: tabular-nums; }
+.card .trio .strong { border-color: var(--texto-2); background: var(--pedra-800); }
+.card .trio .strong small { color: var(--texto); }
+.card .hl { color: var(--texto); font-weight: 600; }
+.card .bar.xp { height: 4px; }
+.card .bar.xp > i { background: var(--texto-2); }
+.card .sigs { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.card .sig { font: 700 12px/1.4 var(--fonte-numero); padding: 0 4px; background: var(--pedra-900); border: 1px solid var(--pedra-500); }
+.card .chips { display: flex; flex-wrap: wrap; gap: 3px; }
+.card .chip { display: inline-flex; align-items: center; gap: 3px; font: 600 12px/1.5 var(--fonte-numero); padding: 0 5px; background: var(--pedra-900); border: 1px solid var(--pedra-600); }
+.card .rules p { margin: 2px 0; }
+
+.card .c-foot { margin-top: auto; display: flex; flex-direction: column; gap: 3px; }
+.card .segs { display: flex; gap: 2px; }
+.card .segs i { flex: 1; height: 5px; background: var(--pedra-950); }
+.card .segs i.on { background: var(--luz); }
+.card .segs.low i.on { background: var(--sombra); }
+.card .seals { display: flex; flex-wrap: wrap; gap: 4px; }
+.card .tag { display: inline-flex; align-items: center; gap: 3px; font: 600 12px/1.4 var(--fonte-numero); background: var(--pedra-950); color: var(--texto-2); border-radius: var(--raio); padding: 0 6px; }
+
+/* tamanho L (detalhe) */
+.card.l { width: 320px; min-height: 450px; padding: 14px; gap: 6px; font-size: 14px; }
+.card.l .art-wrap { margin: 2px -10px; }
+.card.l .name { font-size: 20px; }
+.card.l .trio b { font-size: 26px; }
+/* tamanho S (lista) */
+.card.s { min-height: 48px; flex-direction: row; align-items: center; gap: 8px; padding: 6px 12px; }
+.card.s .name { flex: 1; font-size: 14px; }
+.card.s .head { font: 700 15px var(--fonte-numero); font-variant-numeric: tabular-nums; }
+.card.s .head small { font-weight: 600; color: var(--texto-2); }
+
+
 /* abertura de baú */
-.reveal { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; perspective: 800px; }
+.reveal { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 10px; perspective: 800px; }
 .flip { transition: transform .45s ease, opacity .45s ease; transform: rotateY(90deg); opacity: 0; }
 .flip.shown { transform: rotateY(0); opacity: 1; }
 
@@ -180,7 +262,6 @@ th { color: var(--muted); font-weight: 600; font-size: 13px; }
 
 /* Acessibilidade e aviso (SPEC-DOTA86-009, fase 0) */
 :focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px; }
-.card[role="button"] { cursor: pointer; }
 .disclaimer { font-size: 11px; line-height: 1.35; color: var(--muted); margin: 8px 4px; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0ms !important; animation-duration: 0ms !important; }

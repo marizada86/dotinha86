@@ -30,10 +30,14 @@ export function cardStats(cat, card) {
 
   if (card.kind === "hero") {
     const phases = Object.fromEntries(PHASES.map((ph) => [ph, def.base[ph] * pot]));
-    const strong = def.profile in phases ? def.profile : "late";
+    // Perfil "push" não tem fase forte: o destaque vai para o push.
+    const strong = def.profile in phases ? def.profile : null;
     return {
-      ...out, phases, strong, attr: def.attr, positions: def.positions, push: def.push, farm: def.farm,
-      headline: { label: PHASE_LABEL[strong], value: String(Math.round(phases[strong])) },
+      ...out, phases, strong, profile: def.profile, attr: def.attr, positions: def.positions, push: def.push,
+      farm: def.farm,
+      headline: strong
+        ? { label: PHASE_LABEL[strong], value: String(Math.round(phases[strong])) }
+        : { label: "push", value: num(def.push) },
     };
   }
 
@@ -46,7 +50,7 @@ export function cardStats(cat, card) {
     const main = attrs[0];
     return {
       ...out, attrs, push: def.push * pot, passive, passiveText: passive && passiveText(passive, passive.value),
-      cost: def.cost, tier: def.tier, category: def.category,
+      cost: def.cost, tier: def.tier, category: def.category === "universal" ? "uni" : def.category,
       headline: main
         ? { label: ATTR_SHORT[main.attr] ?? main.attr, value: `+${Math.round(main.value)}` }
         : { label: "ouro", value: String(def.cost) },

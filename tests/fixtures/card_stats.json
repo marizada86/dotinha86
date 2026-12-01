@@ -305,6 +305,12 @@
    "potential_step": 0.15,
    "pro_level_bonus": 0.01,
    "pro_level_cap_step": 5,
+   "rarity_durability": {
+    "common": 3,
+    "epic": 5,
+    "legendary": 6,
+    "rare": 4
+   },
    "syn_signature": 1.15,
    "tactic_favored": {
     "balanced": null,

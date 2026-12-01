@@ -11,6 +11,8 @@ import Decks from "./pages/Decks.jsx";
 import Pve from "./pages/Pve.jsx";
 import Matches from "./pages/Matches.jsx";
 import Marizetes from "./pages/Marizetes.jsx";
+import Bible from "./pages/Bible.jsx";
+import { IconSprite } from "./Icons.jsx";
 
 const PAGES = [
   ["inicio", "Início", Dashboard],
@@ -22,6 +24,8 @@ const PAGES = [
   ["partidas", "Partidas", Matches],
   ["marizetes", "VIP e Marizetes", Marizetes],
 ];
+// Rotas internas, fora do menu (guia vivo da bíblia visual, §12).
+const HIDDEN_PAGES = [["biblia", "Bíblia visual", Bible]];
 
 const DISCLAIMER = "Dota86 é um fan game sem afiliação com a Valve. Dota 2 é marca da Valve Corporation.";
 
@@ -112,11 +116,12 @@ function App() {
   if (state === "login") return <Login onDone={refresh} />;
   if (state === "error" || !me || !cat) return <p className="bad" style={{ padding: 20 }}>A API não respondeu. Ela está rodando?</p>;
 
-  const Page = (PAGES.find(([id]) => id === page) ?? PAGES[0])[2];
+  const Page = ([...PAGES, ...HIDDEN_PAGES].find(([id]) => id === page) ?? PAGES[0])[2];
   const ctx = { me, cat, refresh, notify, go: (id) => (window.location.hash = `/${id}`) };
   const t = me.today;
   return (
     <div className="shell">
+      <IconSprite />
       <nav className="side">
         <div className="brand">DOTA<span>86</span></div>
         {PAGES.map(([id, label]) => (

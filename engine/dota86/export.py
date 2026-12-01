@@ -21,6 +21,7 @@ def rules_json() -> dict:
         "team_signature_tactic_bonus": R.TEAM_SIGNATURE_TACTIC_BONUS,
         "team_signature_balanced_bonus": R.TEAM_SIGNATURE_BALANCED_BONUS,
         "tactic_favored": {k: v["favored"] for k, v in R.TACTICS.items()},
+        "rarity_durability": dict(R.RARITY_DURABILITY),
     }
 
 

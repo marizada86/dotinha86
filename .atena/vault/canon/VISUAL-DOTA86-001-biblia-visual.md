@@ -1,7 +1,7 @@
 ---
 id: VISUAL-DOTA86-001
 title: Bíblia visual do Dota86
-status: APROVADO r2 (2026-11-30; r2: ressalva da arte oficial com chave, PLAN-DOTA86-009)
+status: APROVADO r3 (2026-11-30; r2: ressalva da arte oficial com chave, PLAN-DOTA86-009; r3: universal, fundo do pro e barra de XP, CARD-r2)
 date: 2026-11-30
 used_by: PLAN-DOTA86-008 (plano de UI/UX) e toda tela nova (M2, M3, M4)
 ---
@@ -80,8 +80,10 @@ Regra: botão primário é sempre `--luz` com texto `#0a1a0e` (contraste 6,5:1).
 | Força | `--forca` | `#e0634a` | punho fechado |
 | Agilidade | `--agilidade` | `#4cb865` | ponta de flecha |
 | Inteligência | `--inteligencia` | `#4a9be8` | olho em losango |
+| Universal (r3) | `--texto` | `#ece4d4` | triângulo com centro cheio |
 
-Atributo aparece como glifo + cor (nunca só cor). Itens usam o atributo da sua categoria (`category` no catálogo).
+Atributo aparece como glifo + cor (nunca só cor). Itens usam o atributo da sua categoria (`category` no catálogo; `universal` no item = `uni` no herói).
+Universal usa a cor neutra do texto de propósito: não ganha cor de significado nova (r3).
 
 ### 2.4 Raridade
 
@@ -140,7 +142,7 @@ Conjunto **próprio em SVG** (traço de 1,75 px, cantos vivos, 20 × 20), num ú
 | Trono | vitória por trono, fim do circuito |
 | Espadas cruzadas | duelo, Desafiar |
 | Escudo com check / escudo partido | vitória / derrota |
-| Punho, flecha, olho em losango | Força, Agilidade, Inteligência |
+| Punho, flecha, olho em losango, triângulo | Força, Agilidade, Inteligência, Universal |
 | Mini mapa de lanes com 1 a 5 pontos | Pos 1 a Pos 5 |
 | Coroa com "+" | DOTA86+ |
 | Engrenagem quebrada | durabilidade baixa |
@@ -174,7 +176,7 @@ A carta é o objeto principal do jogo. Toda tela que mostra uma carta usa a mesm
 | Tipo | Faixa central | Rodapé |
 |---|---|---|
 | Herói | early · mid · late | potencial (se < 100%: "70% · requer Épica" em `--sombra`) |
-| Pro | posição, nível e teto ("nv 7 / 15"), barra de XP | assinaturas (3 mini glifos) |
+| Pro | posição, nível e teto ("nv 7 / 15"), barra de XP em `--texto-2` (r3: nenhuma cor de significado serve) | assinaturas (3 mini glifos) |
 | Item | atributos (+12 Força), custo em ouro, tier (inicial / completo) | durabilidade em barra segmentada |
 | Time | push, tática sugerida | edição (ex.: TI1) |
 
@@ -197,8 +199,8 @@ não poder (PLAN-003): nunca muda a cor da raridade.
 
 ### 6.6 Arte procedural (enquanto não houver arte própria)
 
-Gerada no front, em SVG, a partir do id da carta: fundo em gradiente da cor do atributo (herói/item) ou da
-posição (pro), padrão geométrico de pedra entalhada determinístico pelo id, e monograma de 2 letras em Cinzel.
+Gerada no front, em SVG, a partir do id da carta: fundo em gradiente da cor do atributo (herói/item) ou neutro
+(pro e time; r3: não há cor de posição), padrão geométrico de pedra entalhada determinístico pelo id, e monograma de 2 letras em Cinzel.
 Pro: silhueta genérica com a posição; nunca foto. Time: brasão geométrico gerado, nunca o logo real.
 
 **Arte oficial com chave (r2).** A carta pede a arte a um resolvedor único (`artFor`); com `DOTA86_ART=official` e
