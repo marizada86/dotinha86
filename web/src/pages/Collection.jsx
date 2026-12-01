@@ -1,6 +1,30 @@
 import { useEffect, useMemo, useState } from "react";
 import Card from "../Card.jsx";
-import { KIND_LABEL, RARITIES, api, cardInfo } from "../api.js";
+import { KIND_LABEL, RARITIES, RARITY_LABEL, api, cardInfo, levelCap, potential } from "../api.js";
+
+const KIND_ORDER = ["pro", "hero", "item", "team"];
+
+// Poder da carta para ordenar o álbum, dentro do mesmo tipo (escalas diferentes entre tipos).
+// Item: custo × potencial (o custo é o eixo de poder do item, PLAN-DOTA86-002). Herói: curva early+mid+late
+// × potencial. Pro: nível em uso (limitado pelo teto da raridade). Time: potencial.
+export function cardPower(cat, c) {
+  const { def, required } = cardInfo(cat, c);
+  const pot = potential(c.rarity, required);
+  if (c.kind === "item") return (def?.cost ?? 0) * pot;
+  if (c.kind === "hero") return Object.values(def?.base ?? {}).reduce((a, b) => a + b, 0) * pot;
+  if (c.kind === "pro") return Math.min(c.level ?? 1, levelCap(c.rarity, required));
+  return pot;
+}
+
+const SORTS = {
+  power: ["Raridade e poder", (cat) => (a, b) =>
+    RARITIES.indexOf(b.rarity) - RARITIES.indexOf(a.rarity) ||
+    KIND_ORDER.indexOf(a.kind) - KIND_ORDER.indexOf(b.kind) ||
+    cardPower(cat, b) - cardPower(cat, a) ||
+    cardInfo(cat, a).name.localeCompare(cardInfo(cat, b).name)],
+  name: ["Nome", (cat) => (a, b) => cardInfo(cat, a).name.localeCompare(cardInfo(cat, b).name)],
+  recent: ["Mais recentes", () => (a, b) => b.id - a.id],
+};
 
 // Álbum: todas as cartas, agrupadas, com filtros e seleção para desmontar.
 export default function Collection({ ctx }) {
@@ -9,6 +33,7 @@ export default function Collection({ ctx }) {
   const [kind, setKind] = useState("all");
   const [rarity, setRarity] = useState("all");
   const [q, setQ] = useState("");
+  const [sort, setSort] = useState("power");
   const [sel, setSel] = useState(new Set());
   const [error, setError] = useState("");
 
@@ -18,7 +43,7 @@ export default function Collection({ ctx }) {
   const shown = useMemo(() => cards.filter((c) =>
     (kind === "all" || c.kind === kind) &&
     (rarity === "all" || c.rarity === rarity) &&
-    cardInfo(cat, c).name.toLowerCase().includes(q.toLowerCase())), [cards, kind, rarity, q, cat]);
+    cardInfo(cat, c).name.toLowerCase().includes(q.toLowerCase())).sort(SORTS[sort][1](cat)), [cards, kind, rarity, q, sort, cat]);
 
   const toggle = (c) => {
     if (c.in_deck || c.forged) return;   // cópias da Forja não se desmontam
@@ -51,7 +76,10 @@ export default function Collection({ ctx }) {
         </select>
         <select value={rarity} onChange={(e) => setRarity(e.target.value)}>
           <option value="all">Todas as raridades</option>
-          {RARITIES.map((r) => <option key={r} value={r}>{r}</option>)}
+          {RARITIES.map((r) => <option key={r} value={r}>{RARITY_LABEL[r]}</option>)}
+        </select>
+        <select value={sort} onChange={(e) => setSort(e.target.value)} title="Ordem">
+          {Object.entries(SORTS).map(([k, [l]]) => <option key={k} value={k}>Ordem: {l}</option>)}
         </select>
         <input placeholder="buscar" value={q} onChange={(e) => setQ(e.target.value)} />
         <span className="spacer" style={{ flex: 1 }} />

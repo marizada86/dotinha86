@@ -182,6 +182,15 @@ class DeckTests(TestCase):
         with self.assertRaises(S.GameError):
             S.save_deck(p.pk, "x", "balanced", team, slots)
 
+    def test_missing_pro_says_what_is_missing(self):
+        # achado do playtest de 2026-11-30: pros vazios davam "a mesma carta duas vezes"
+        p = make_player()
+        team, slots = full_deck_cards(p)
+        slots[0]["pro"] = None
+        slots[2]["hero"] = None
+        with self.assertRaisesMessage(S.GameError, "faltam: Pos 1: pro, Pos 3: herói"):
+            S.save_deck(p.pk, "x", "balanced", team, slots)
+
     def test_rejects_card_in_wrong_place(self):
         p = make_player()
         team, slots = full_deck_cards(p)
@@ -547,3 +556,12 @@ class ApiSmokeTests(TestCase):
         self.assertIn("Pontos insuficientes", r.json()["error"])
         self.assertEqual(c.get("/api/catalog").json()["rarities"], list(R.RARITIES))
         self.assertEqual(c.get("/api/matches").json(), [])
+
+    def test_browser_origin_passes_csrf(self):
+        # achado do playtest de 2026-11-30: o navegador manda Origin do front (:5173) e o POST dava 403
+        c = Client(enforce_csrf_checks=True)
+        c.get("/api/auth/mode")
+        token = c.cookies["csrftoken"].value
+        r = c.post("/api/auth/dev-login", json.dumps({"username": "ana"}), content_type="application/json",
+                   HTTP_X_CSRFTOKEN=token, HTTP_ORIGIN="http://127.0.0.1:5173", HTTP_HOST="api:8000")
+        self.assertEqual(r.status_code, 200)

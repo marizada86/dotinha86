@@ -292,6 +292,10 @@ def forge(player_id: int, item_id: str) -> Card:
 def _lineup(p: Player, tactic: str, team_card_id: int | None, slots: list[dict]) -> tuple[Lineup, dict]:
     """Monta o Lineup do motor a partir das cartas. Retorna também o mapa (posição, lista, índice) → Card."""
     cat = catalog()
+    missing = [f"Pos {s.get('position')}: {'pro' if not s.get('pro') else 'herói'}"
+               for s in slots if not s.get("pro") or not s.get("hero")]
+    if missing or len(slots) != len(R.POSITIONS):
+        raise GameError("Escolha um pro e um herói em cada posição (faltam: " + ", ".join(missing or ["posições"]) + ")")
     ids = [team_card_id] if team_card_id else []
     for s in slots:
         ids += [s["pro"], s["hero"], *s.get("starting", []), *s.get("items", [])]

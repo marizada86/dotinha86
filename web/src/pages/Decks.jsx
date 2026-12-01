@@ -96,6 +96,8 @@ export default function Decks({ ctx }) {
   );
 
   const pv = preview?.potenciais;
+  const missing = deck.slots.flatMap((s) => [!s.pro && `pro da Pos ${s.position}`, !s.hero && `herói da Pos ${s.position}`].filter(Boolean));
+  const empty = deck.slots.every((s) => !s.pro && !s.hero);
   return (
     <div className="grid">
       <div className="row" style={{ justifyContent: "space-between" }}>
@@ -115,11 +117,18 @@ export default function Decks({ ctx }) {
           <option value="">sem carta de time</option>
           {free(pool("team"), deck.team_card).map((c) => <option key={c.id} value={c.id}>{label(cat, c)}</option>)}
         </select>
-        <button onClick={autofill}>Preencher com a coleção</button>
+        <button className={empty ? "primary" : ""} onClick={autofill}>Preencher com a coleção</button>
         <span style={{ flex: 1 }} />
         {pv && <span className="pill">Poder efetivo <b>{pv.poder_efetivo}</b></span>}
-        <button className="primary" onClick={save}>Salvar</button>
+        <button className={empty ? "" : "primary"} disabled={missing.length > 0} onClick={save}
+                title={missing.length ? `Falta: ${missing.join(", ")}` : ""}>Salvar</button>
       </div>
+      {missing.length > 0 && (
+        <p className="small muted">
+          {empty ? "Comece por “Preencher com a coleção”: o jogo monta o deck com as suas cartas, e você ajusta depois."
+                 : `Para salvar, falta: ${missing.join(", ")}.`}
+        </p>
+      )}
       <div className="panel">
         <p className="small muted">A ordem dos itens é a ordem de compra. Iniciais: loja inicial (600 de ouro) e fim do early. Completos: só na loja do late. Depois de salvar, cada item mostra em que loja deve chegar.</p>
         {deck.slots.map((s) => (

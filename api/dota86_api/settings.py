@@ -62,6 +62,9 @@ DOTA86_DEV_LOGIN = DEBUG
 LOCAL = DEBUG
 SESSION_ENGINE = "django.contrib.sessions.backends.db"     # a federação guarda o token cifrado no servidor
 PUBLIC_APP_URL = os.environ.get("DOTA86_PUBLIC_URL", "http://127.0.0.1:5173")
+# O front chega pelo proxy do Vite (Host = api), então o Django precisa confiar na origem pública do site
+# para aceitar POSTs do navegador (achado do playtest de 2026-11-30: dev-login dava 403).
+CSRF_TRUSTED_ORIGINS = [PUBLIC_APP_URL.rstrip("/")] + (["http://localhost:5173", "http://127.0.0.1:5173"] if DEBUG else [])
 FEDERATION_ENABLED = os.environ.get("DOTA86_FEDERATION_ENABLED") == "1"
 OIDC_ISSUER = os.environ.get("DOTA86_OIDC_ISSUER", "")
 OIDC_CLIENT_ID = os.environ.get("DOTA86_OIDC_CLIENT_ID", "")
