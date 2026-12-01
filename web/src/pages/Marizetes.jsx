@@ -109,6 +109,21 @@ export default function Marizetes({ ctx }) {
             </div>
           ))}
         </div>
+        {/* celular (TELAS-r1): uma tabela só, com as duas colunas lado a lado, no lugar dos dois cartões empilhados */}
+        <table className="plans-table">
+          <thead>
+            <tr>
+              <td />
+              <th scope="col">Gratuito{!me.vip && <span className="tag">seu plano</span>}</th>
+              <th scope="col" className="plus"><Glyph id="crown-plus" size={14} /> DOTA86+{me.vip && <span className="tag">seu plano</span>}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {ROWS.map((r) => (
+              <tr key={r[0]}><th scope="row">{r[0]}</th><td>{r[1]}</td><td className="plus"><b>{r[2]}</b></td></tr>
+            ))}
+          </tbody>
+        </table>
       </div>
       {error && <div className="error">{error}</div>}
       <div className="grid cols-2">
