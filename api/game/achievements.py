@@ -53,6 +53,7 @@ def facts(p: Player, skip: set[str] = frozenset()) -> dict:
     f = {
         "starter_opened": p.starter_chests_left == 0 and Ledger.objects.filter(player=p, action="chest_starter").exists(),
         "deck_complete": "deck-completo" in skip or _deck_complete(p),
+        "decks_saved": p.decks.count(),
         "album_pct": 100.0 * found / total if total else 0.0,
         "has_epic": bool(rar & {"epic", "legendary"}),
         "has_legendary": "legendary" in rar,
@@ -143,17 +144,64 @@ def set_title(p: Player, achievement_id: str | None) -> dict | None:
     return title_of(p)
 
 
-def has_arena(p: Player) -> bool:
-    """D7: a Arena abre com a conquista "Pronto para a Arena"; conta playtester entra sempre (partidas casuais)."""
+# Páginas trancadas por conquista: Jogar PvE ("Primeiro deck") e Arena PvP ("Pronto para a Arena", D7).
+GATES = {"pve": A.PVE, "pvp": A.ARENA}
+
+
+def has(p: Player, achievement_id: str) -> bool:
+    """Conta playtester entra sempre (as partidas dela são casuais)."""
     if p.playtester:
         return True
-    if p.achievements.filter(achievement_id=A.ARENA).exists():
+    if p.achievements.filter(achievement_id=achievement_id).exists():
         return True
-    return A.ARENA in evaluate(p)
+    return achievement_id in evaluate(p)
+
+
+def require(p: Player, achievement_id: str) -> None:
+    from .services import GameError
+    if not has(p, achievement_id):
+        a = A.BY_ID[achievement_id]
+        raise GameError(f"Conquista necessária: {a.name}. {a.condition}")
+
+
+def has_arena(p: Player) -> bool:
+    return has(p, A.ARENA)
 
 
 def require_arena(p: Player) -> None:
-    from .services import GameError
-    if not has_arena(p):
-        a = A.BY_ID[A.ARENA]
-        raise GameError(f"Conquista necessária: {a.name}. {a.condition}")
+    require(p, A.ARENA)
+
+
+def _steps(p: Player, achievement_id: str) -> list[dict]:
+    """O que falta para a conquista que tranca a página, passo a passo (value/target quando há contagem)."""
+    from dota86 import economy as E
+    from dota86 import pve
+
+    from .guide import deck_tips
+    opened = E.STARTER_CHESTS - p.starter_chests_left
+    if achievement_id == A.PVE:
+        return [{"label": "Abrir os baús do pacote inicial", "value": opened, "target": E.STARTER_CHESTS,
+                 "done": opened >= E.STARTER_CHESTS},
+                {"label": "Montar e salvar um deck (pro e herói nas 5 lanes)", "done": p.decks.exists()}]
+    amateur = len(pve.CIRCUITS[0].stages)
+    complete = p.achievements.filter(achievement_id="deck-completo").exists() or _deck_complete(p)
+    step = {"label": "Salvar um deck completo (pro da posição, herói apto e item nas 5 lanes)", "done": complete}
+    if not complete:
+        step["missing"] = len(deck_tips(p)["gaps"])
+    return [step, {"label": "Vencer o Circuito Amador", "value": min(p.pve_cleared, amateur), "target": amateur,
+                   "done": p.pve_cleared >= amateur}]
+
+
+def locks(p: Player) -> dict:
+    """GET /api/me: para cada página trancada, a conquista que abre e quanto falta (None = aberta)."""
+    out = {}
+    for page, aid in GATES.items():
+        if has(p, aid):
+            out[page] = None
+            continue
+        a = A.BY_ID[aid]
+        steps = _steps(p, aid)
+        out[page] = {"achievement": a.id, "name": a.name, "condition": a.condition, "title": a.title,
+                     "title_rarity": a.title_rarity, "steps": steps,
+                     "done": sum(s["done"] for s in steps), "total": len(steps)}
+    return out

@@ -5,6 +5,7 @@ import { AttrGlyph, Glyph, PosGlyph } from "../Icons.jsx";
 import { CardPicker, Coin, DayCounter, EmptyState, Skeleton, Tabs } from "../ui.jsx";
 import { BalloonSample } from "../guide/Guide.jsx";
 import { TitleTag } from "../Title.jsx";
+import { LockPanel } from "../Locked.jsx";
 
 const TOKENS = [
   ["pedra-950", "fundo"], ["pedra-900", "lateral, topo"], ["pedra-800", "painel"], ["pedra-700", "elevado, campo"],
@@ -167,6 +168,19 @@ function Foundation({ ctx }) {
             <div className="ach-foot"><span className="small muted">Título secreto · {RARITY_LABEL.legendary}</span></div>
           </article>
         </div>
+      </section>
+
+      <section className="panel grid">
+        <h3>Lateral do Guia e painel de trava (§7 r7)</h3>
+        <p className="small muted" style={{ margin: 0 }}>
+          A lateral do Guia abre pelo botão Guia do topo (teste aqui). O painel de trava aparece nas páginas trancadas por
+          conquista; o exemplo abaixo usa dados fictícios.
+        </p>
+        <div className="row"><button type="button" className="guide-toggle" onClick={() => ctx.openGuide?.()}>Abrir a lateral do Guia</button></div>
+        <LockPanel ctx={ctx} page="Jogar PvE" lock={{ name: "Primeiro deck", condition: "Salvar o seu primeiro deck. Destrava o Jogar PvE.",
+          title: "Estrategista", title_rarity: "common", done: 1, total: 2,
+          steps: [{ label: "Abrir os baús do pacote inicial", value: 5, target: 5, done: true },
+                  { label: "Montar e salvar um deck (pro e herói nas 5 lanes)", done: false }] }} />
       </section>
 
       <section className="panel grid cols-2">

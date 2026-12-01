@@ -152,6 +152,7 @@ def me(request, p):
                         else E.STARTER_CHESTS - p.starter_chests_left + 1},
             "title": AC.title_of(p),
             "arena": AC.has_arena(p),
+            "locks": AC.locks(p),
             "achievements_new": AC.unseen(p),
             "has_cards": p.cards.exists(),
             "vip_offer": {"reward_mult": E.VIP_REWARD_MULT, "limits": vip_lim, "free_limits": E.DAILY_LIMITS["free"],

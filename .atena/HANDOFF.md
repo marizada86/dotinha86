@@ -52,6 +52,7 @@ Atena, vamos continuar o Dota86. Leia este contexto antes de qualquer ação.
 - **Plano único das frentes** (`.atena/vault/canon/COORD-DOTA86-001-ordem-das-frentes.md`, APROVADO r2 em 2026-12-01): conta começa sem cartas com pacote inicial de 5 baús, baús temáticos, guia com o caminho do colecionável (Forja, Fusão…) antes da Missão 1 (primeiro combate), UI fase 7, ordem das migrações 0008–0012. Siga a §4 dele.
 
 ## Para o dono (não trava nada; anotado na noite de 2026-12-01)
+- **Guia na lateral direita; PvE e Arena trancadas por conquista** ([UI-guia-lateral-e-travas](evidence/UI-guia-lateral-e-travas.md)): commitado (2026-12-01), bíblia r7; conquista nova Primeiro deck destrava o PvE. Falta o dono ver com uma conta nova.
 - **PLAN-DOTA86-014** (pacotes do DOTA86+ de 3, 6 e 12 meses): S0–S2 feitas; falta o site cadastrar os três produtos
   (passagem SPEC-DOTA86-006 §7) e então ligar `DOTA86_WALLET_BUNDLES_ENABLED=1`.
 - **PLAN-DOTA86-013**: rever no navegador com uma conta nova (pacote → dicas → deck completo → Amador → Arena).

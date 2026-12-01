@@ -29,6 +29,7 @@ DEFENSE_WINS = 10
 FREE_CHEST_DAYS = 7
 
 ARENA = "pronto-arena"          # a conquista que destrava o PvP (D6)
+PVE = "primeiro-deck"           # a conquista que destrava o PvE (pedido do dono, 2026-12-01)
 
 
 def _circuit_end(n: int) -> int:
@@ -76,6 +77,8 @@ _amateur = _circuit_end(1)
 ACHIEVEMENTS: tuple[Achievement, ...] = (
     _a("primeiros-baus", "colecionador", "Primeiros baús", "Abrir os 5 baús do pacote inicial.",
        "Novato", "common", lambda x: bool(f(x, "starter_opened"))),
+    _a(PVE, "colecionador", "Primeiro deck", "Salvar o seu primeiro deck. Destrava o Jogar PvE.",
+       "Estrategista", "common", *_count("decks_saved", 1)),
     _a("deck-completo", "colecionador", "Deck completo",
        "Salvar um deck com pro da posição, herói apto e item em todas as 5 lanes.",
        "Colecionador", "common", lambda x: bool(f(x, "deck_complete"))),

@@ -91,7 +91,7 @@ export default function Dashboard({ ctx }) {
     <div className="grid">
       <div className="row" style={{ justifyContent: "space-between" }}>
         <h1 style={{ margin: 0 }}>Olá, {me.username}</h1>
-        <a className="small" href="#/guia">Guia</a>
+        <button type="button" className="ghost small" onClick={ctx.openGuide}>Abrir o Guia</button>
       </div>
       {error && <div className="error">{error}</div>}
       <GuideNext ctx={ctx} />

@@ -3,6 +3,7 @@ import Replay from "../Replay.jsx";
 import { api } from "../api.js";
 import { Glyph } from "../Icons.jsx";
 import { TitleTag } from "../Title.jsx";
+import { LockPanel } from "../Locked.jsx";
 import { EmptyState, Skeleton } from "../ui.jsx";
 import "../play.css";
 
@@ -117,36 +118,12 @@ function Ranking({ data }) {
 
 // Arena trancada (PLAN-DOTA86-013 D6–D7): mostra a conquista "Pronto para a Arena" com o progresso.
 function ArenaLock({ ctx }) {
-  const [arena, setArena] = useState(null);
   const [rank, setRank] = useState(null);
-  useEffect(() => {
-    api("achievements").then((st) => setArena(st.categories.flatMap((c) => c.items).find((a) => a.id === "pronto-arena")));
-    api("pvp/ranking").then(setRank, () => {});
-  }, []);
-  const pg = arena?.progress;
+  useEffect(() => { api("pvp/ranking").then(setRank, () => {}); }, []);
   return (
     <div className="grid">
       <h1>Arena PvP</h1>
-      <section className="panel arena-lock" data-guide="pvp.lock">
-        <h3 style={{ margin: 0 }}><Glyph id="alert" size={16} /> Arena trancada</h3>
-        <p style={{ margin: 0 }}>
-          A Arena abre com a conquista <b>Pronto para a Arena</b>: {arena ? arena.condition.replace(" Destrava a Arena PvP.", "") : "…"}
-        </p>
-        {pg && (
-          <>
-            <div className="ach-bar" role="progressbar" aria-valuemin={0} aria-valuemax={pg.target} aria-valuenow={pg.value}
-              aria-label="Progresso para abrir a Arena"><span style={{ width: `${(100 * pg.value) / pg.target}%` }} /></div>
-            <span className="small muted">
-              {ctx.me.pve.cleared >= 5 ? "Circuito Amador vencido" : `Circuito Amador: ${Math.min(ctx.me.pve.cleared, 5)}/5 etapas`}
-              {" · "}{pg.value > Math.min(ctx.me.pve.cleared, 5) ? "deck completo salvo" : "falta salvar um deck completo"}
-            </span>
-          </>
-        )}
-        <div className="row">
-          <button type="button" className="primary" onClick={() => ctx.go("guia")}>Ver o caminho no Guia</button>
-          <button type="button" onClick={() => ctx.go("conquistas")}>Conquistas</button>
-        </div>
-      </section>
+      {ctx.me.locks?.pvp && <LockPanel lock={ctx.me.locks.pvp} ctx={ctx} page="Arena PvP" guide="pvp.lock" />}
       <section className="panel grid" data-guide="pvp.ranking">
         <h3 style={{ margin: 0 }}>Ranking</h3>
         <Ranking data={rank} />

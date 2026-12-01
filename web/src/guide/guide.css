@@ -73,3 +73,29 @@
 /* Folha inferior no celular: folga no fim da página para um alvo perto do fim poder subir acima da folha
    (GUIDE-r4: o botão Fundir ficava coberto quando a conta já tinha Fragmentos para fundir). */
 body:has(.guide-balloon.sheet) .main { padding-bottom: 280px; }
+
+/* Guia na lateral direita (pedido do dono, 2026-12-01). Em tela larga (≥ 1600 px) empurra o conteúdo; abaixo
+   disso cobre por cima, com fundo escurecido que fecha ao clicar. Abaixo do holofote (z 60) e dos toasts (50). */
+.guide-toggle { display: inline-flex; align-items: center; gap: 6px; }
+.guide-toggle.on { box-shadow: inset 0 0 0 1px var(--ouro); color: var(--ouro); }
+.guide-drawer { background: var(--pedra-900); border-left: 1px solid var(--pedra-600); overflow-y: auto; padding: 16px; }
+.guide-drawer[hidden] { display: none; }
+.guide-drawer-head { gap: 10px; }
+.guide-drawer .guide-task { grid-template-columns: minmax(0, 1fr) auto; gap: 8px 12px; }
+.guide-drawer .guide-status { grid-column: 1 / -1; }
+.guide-backdrop { display: none; }
+@media (min-width: 1600px) {
+  .shell.guide-open { grid-template-columns: 232px minmax(0, 1fr) 400px; }
+  .shell.guide-open > .top, .shell.guide-open > .main { grid-column: 2; }
+  .shell.guide-open > .guide-drawer { grid-column: 3; grid-row: 1 / 3; }
+  .shell.guide-open .action-bar { right: 400px; }
+}
+@media (max-width: 1599px) {
+  .guide-drawer { position: fixed; inset: 0 0 0 auto; width: min(420px, 100vw); z-index: 42;
+    box-shadow: -8px 0 24px var(--pedra-950); }
+  .guide-open .guide-backdrop { display: block; position: fixed; inset: 0; z-index: 41; border: 0; border-radius: 0;
+    background: color-mix(in srgb, var(--pedra-950) 70%, transparent); }
+}
+@media (max-width: 640px) {
+  .guide-toggle { padding-inline: 10px; }
+}

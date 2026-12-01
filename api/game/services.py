@@ -465,6 +465,8 @@ def battle_pve(player_id: int, deck_id: int, stage: int) -> Match:
     gasta nem paga nada (PC2); guarda o trace do motor e o que uma conta normal teria ganho (PC3)."""
     p = _locked(player_id)
     casual = playtest.is_casual(p)
+    from . import achievements as AC
+    AC.require(p, AC.A.PVE)                 # Jogar PvE abre com a conquista "Primeiro deck"
     if not 1 <= stage <= pve.STAGE_COUNT:
         raise GameError("Etapa inexistente")
     if stage > p.pve_cleared + 1 and not casual:

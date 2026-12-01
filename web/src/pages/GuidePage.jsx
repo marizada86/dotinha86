@@ -12,16 +12,22 @@ const STATUS = {
   open: ["Disponível", "pos", ""],
 };
 
-export default function GuidePage({ ctx }) {
+// Mora na lateral direita (main.jsx): `onClose` fecha a lateral.
+export default function GuidePage({ ctx, onClose }) {
   const { progress } = useGuideProgress();
-  if (!progress) return <div className="grid"><h1>Guia</h1><Skeleton lines={8} /></div>;
+  const head = (extra) => (
+    <div className="row guide-drawer-head">
+      <h2 style={{ margin: 0 }}>Guia</h2>
+      {extra}
+      <span className="spacer" />
+      {onClose && <button type="button" className="ghost icon" aria-label="Fechar o Guia" onClick={onClose}><Glyph id="close" size={18} /></button>}
+    </div>
+  );
+  if (!progress) return <div className="grid">{head()}<Skeleton lines={8} /></div>;
   const { done, next, count } = progress;
   return (
     <div className="grid guide-page">
-      <div className="row" style={{ justifyContent: "space-between" }}>
-        <h1 style={{ margin: 0 }}>Guia</h1>
-        <span className="seal ghost" data-guide="guia.count">{count.done}/{count.total} feitas</span>
-      </div>
+      {head(<span className="seal ghost" data-guide="guia.count">{count.done}/{count.total} feitas</span>)}
       <p className="muted" style={{ margin: 0 }}>
         Seu primeiro objetivo é montar o deck pelo caminho do colecionador. Depois vem a Missão 1, e a Arena PvP abre como
         conquista. A ordem é uma sugestão: qualquer tarefa pode ser vista de novo com "Mostrar como".
@@ -31,7 +37,7 @@ export default function GuidePage({ ctx }) {
         return (
           <section key={ch.id} className="panel grid" data-guide={n === 0 ? "guia.chapter" : undefined}>
             <div className="row" style={{ justifyContent: "space-between" }}>
-              <h2 style={{ margin: 0, fontSize: 18 }}>Capítulo {n + 1} · {ch.title}</h2>
+              <h3 style={{ margin: 0, fontSize: 16 }}>Capítulo {n + 1} · {ch.title}</h3>
               <span className="small muted">{c?.done ?? 0}/{c?.total ?? ch.tasks.length}</span>
             </div>
             <ol className="guide-tasks">

@@ -9,7 +9,7 @@ import { taskById } from "./tasks.js";
 import "./guide.css";
 
 const GuideCtx = createContext(null);
-// Avisa as telas (Início, #/guia) que o progresso do guia mudou.
+// Avisa as telas (Início, lateral do Guia) que o progresso do guia mudou.
 export const GUIDE_CHANGED = "guide:changed";
 const changed = () => window.dispatchEvent(new Event(GUIDE_CHANGED));
 export const useGuide = () => useContext(GuideCtx);

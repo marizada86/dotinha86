@@ -1,7 +1,7 @@
 ---
 id: VISUAL-DOTA86-001
 title: Bíblia visual do Dota86
-status: APROVADO r6 (2026-12-01; r2: ressalva da arte oficial com chave, PLAN-DOTA86-009; r3: universal, fundo do pro e barra de XP, CARD-r2; r4: Holofote e Balão de guia, PLAN-DOTA86-010; r5: §2.5 em matriz cor × fundo, UI-r7, COORD-DOTA86-001 D11; r6: Título da conta e Cartão de conquista, PLAN-DOTA86-013)
+status: APROVADO r7 (2026-12-01; r2: ressalva da arte oficial com chave, PLAN-DOTA86-009; r3: universal, fundo do pro e barra de XP, CARD-r2; r4: Holofote e Balão de guia, PLAN-DOTA86-010; r5: §2.5 em matriz cor × fundo, UI-r7, COORD-DOTA86-001 D11; r6: Título da conta e Cartão de conquista, PLAN-DOTA86-013; r7: Lateral do Guia e Painel de trava, UI-guia-lateral-e-travas)
 date: 2026-12-01
 used_by: PLAN-DOTA86-008 (plano de UI/UX) e toda tela nova (M2, M3, M4)
 ---
@@ -263,6 +263,8 @@ procedural acima; a carta nunca quebra. Nunca copiar a moldura do cliente do Dot
 | **Balão de guia** (r4) | cartão pedra-800 com chanfro, fio `--ouro` no topo e seta para o alvo; título da tarefa em Barlow Semi Condensed 600 e passo "2/5" em `--ouro`; texto ≤ 160 caracteres; figura opcional feita com componentes reais; Voltar e Sair (fantasma) e Próximo (primário) ou "Clique no destaque". Folha inferior abaixo de 640 px. Nunca confirma ação pelo jogador |
 | **Título da conta** (r6) | etiqueta com o texto na cor da raridade da conquista, fundo pedra-900 com 12% da cor, borda com 55% da cor, chanfro 3 px, Barlow Semi Condensed 600 13 px (12 px na versão pequena). Raridade escrita na dica e para leitor de tela, nunca só pela cor. Aparece no topo, na lista de oponentes e no ranking |
 | **Cartão de conquista** (r6) | painel pedra-800 com borda pedra-600; desbloqueada: borda com 60% da cor da raridade e "Desbloqueada" em `--luz`; bloqueada: "Bloqueada" por extenso, sem esmaecer (a condição é texto ativo); barra de progresso 6 px em `--ouro` quando a meta passa de 1; rodapé com o título; secreta mostra "???" até desbloquear |
+| **Lateral do Guia** (r7) | painel pedra-900 à direita, borda esquerda pedra-600, 400 px (até 420 px ou a tela inteira quando cobre). Abre e fecha pelo botão "Guia" do topo (`aria-expanded`; contorno `--ouro` aberta); X e Esc fecham; foco no X ao abrir e de volta ao botão ao fechar. ≥ 1600 px empurra o conteúdo; abaixo cobre por cima com fundo pedra-950 a 70% que fecha ao clicar. Abaixo do holofote e dos toasts; começar um tutorial fecha a lateral |
+| **Painel de trava** (r7) | página trancada por conquista: Painel com borda `--ouro` a 40%, "⚠ Página trancada", a conquista que abre em negrito, barra 6 px em `--ouro` (passos feitos ÷ passos), lista de passos em pedra-800 (feito: escudo em `--luz` e texto `--texto-2`; o que falta: "0/5", "faltam N cartas" ou "falta"), o título que a conquista dá e as ações "Ver o caminho no Guia" (primário) e "Conquistas". O menu escreve "trancada" por extenso |
 
 ## 8. Movimento
 

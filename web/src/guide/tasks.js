@@ -109,8 +109,8 @@ export const CHAPTERS = [
         why: "Siga as dicas do colecionador: cada buraco do deck tem uma ferramenta que resolve.",
         done: doneBy("fill-deck"),
         steps: [
-          { target: "nav.guia", advance: { route: "guia" },
-            text: "As dicas ficam no Guia, no grupo Jogar do menu. Clique para abrir." },
+          { target: "nav.guia", advance: { click: true },
+            text: "As dicas ficam no Guia: o botão Guia, no topo da tela, abre e fecha a lateral. Clique para abrir." },
           { target: "guia.deck-tips", advance: "next",
             text: "Uma dica por buraco, com a ferramenta mais barata. Use Mostrar como em cada uma; a decisão é sua." },
         ],

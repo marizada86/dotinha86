@@ -21,10 +21,11 @@ import { Coin, ConfirmProvider, DayCounter, ToastZone, useConfirm, useToasts } f
 import { OFFICIAL_NOTICE, loadArtManifest } from "./art.js";
 import { GuideProvider, useGuide } from "./guide/Guide.jsx";
 import { TitleTag } from "./Title.jsx";
+import LockedPage from "./Locked.jsx";
 
 // Navegação agrupada (PLAN-DOTA86-008 G3): [grupo, [[id, rótulo, página, glifo da moeda?]]].
 const NAV = [
-  ["Jogar", [["inicio", "Início", Dashboard], ["pve", "Jogar PvE", Pve], ["pvp", "Arena PvP", PvpPage], ["partidas", "Partidas", Matches], ["guia", "Guia", GuidePage], ["conquistas", "Conquistas", Achievements]]],
+  ["Jogar", [["inicio", "Início", Dashboard], ["pve", "Jogar PvE", Pve], ["pvp", "Arena PvP", PvpPage], ["partidas", "Partidas", Matches], ["conquistas", "Conquistas", Achievements]]],
   ["Cartas", [["colecao", "Coleção", Collection], ["decks", "Decks", Decks]]],
   ["Gastar", [["loja", "Loja", Shop, "coin"], ["combate", "Oficina", CombatShop, "crystal"]]],
   ["Conta", [["marizetes", "DOTA86+ e Marizetes", Marizetes, "crown-plus"]]],
@@ -142,6 +143,32 @@ function Shell() {
     }
     if (wasOpen.current) { wasOpen.current = false; menuBtnRef.current?.focus(); }
   }, [navOpen]);
+  // Guia na lateral direita (pedido do dono, 2026-12-01): abre e fecha pelo botão do topo e lembra o estado.
+  // Em tela larga empurra o conteúdo; em tela estreita cobre por cima, com fundo para fechar. Começar um
+  // tutorial fecha a lateral (o holofote precisa da tela). O link antigo #/guia só abre a lateral.
+  const [guideOpen, setGuideOpenRaw] = useState(() => localStorage.getItem("dota86.guide-open") === "1");
+  const setGuideOpen = useCallback((v) => {
+    setGuideOpenRaw(v);
+    try { localStorage.setItem("dota86.guide-open", v ? "1" : "0"); } catch { /* sem armazenamento */ }
+  }, []);
+  const guideBtnRef = useRef(null);
+  const drawerRef = useRef(null);
+  const guideWasOpen = useRef(false);
+  useEffect(() => {
+    if (page !== "guia") return;
+    setGuideOpen(true);
+    window.location.hash = "/inicio";
+  }, [page, setGuideOpen]);
+  useEffect(() => {
+    if (guideOpen) {
+      if (guideWasOpen.current === "click") drawerRef.current?.querySelector("button, a")?.focus();
+      guideWasOpen.current = true;
+      const onKey = (e) => { if (e.key === "Escape" && !guide.active) setGuideOpen(false); };
+      document.addEventListener("keydown", onKey);
+      return () => document.removeEventListener("keydown", onKey);
+    }
+    if (guideWasOpen.current) { guideWasOpen.current = false; guideBtnRef.current?.focus(); }
+  }, [guideOpen, guide.active, setGuideOpen]);
   const [me, setMe] = useState(null);
   const [cat, setCat] = useState(null);
   const [state, setState] = useState("loading");
@@ -182,11 +209,14 @@ function Shell() {
   if (state === "error" || !me || !cat) return <p className="bad" style={{ padding: 20 }}>A API não respondeu. Ela está rodando?</p>;
 
   const Page = ([...PAGES, ...HIDDEN_PAGES].find(([id]) => id === page) ?? PAGES[0])[2];
-  const ctx = { me, cat, refresh, notify, confirm, guide, go: (id) => (window.location.hash = `/${id}`),
+  const tour = { ...guide, start: (id) => { setGuideOpen(false); guide.start(id); } };
+  const toggleGuide = () => { if (!guideOpen) guideWasOpen.current = "click"; setGuideOpen(!guideOpen); };
+  const ctx = { me, cat, refresh, notify, confirm, guide: tour, go: (id) => (window.location.hash = `/${id}`),
+    openGuide: () => { guideWasOpen.current = "click"; setGuideOpen(true); },
     setLeaveGuard: (fn) => { guardRef.current = fn; } };
   const t = me.today;
   return (
-    <div className={`shell ${navOpen ? "nav-open" : ""} ${me.playtester ? "pt" : ""}`}>
+    <div className={`shell ${navOpen ? "nav-open" : ""} ${guideOpen ? "guide-open" : ""} ${me.playtester ? "pt" : ""}`}>
       <IconSprite />
       {me.playtester && (
         <div className="pt-band" role="note" inert={navOpen || undefined}>
@@ -206,7 +236,7 @@ function Shell() {
             {items.map(([id, label, , icon]) => (
               <a key={id} data-guide={`nav.${id}`} className={`nav ${page === id ? "on" : ""}`} href={`#/${id}`} aria-current={page === id ? "page" : undefined}>
                 <span>{label}</span>{icon && <Glyph id={icon} size={16} className="nav-ico" />}
-                {id === "pvp" && !me.arena && <span className="nav-lock">trancada<span className="sr-only">: precisa da conquista Pronto para a Arena</span></span>}
+                {me.locks?.[id] && <span className="nav-lock">trancada<span className="sr-only">: precisa da conquista {me.locks[id].name}</span></span>}
               </a>
             ))}
           </div>
@@ -236,8 +266,20 @@ function Shell() {
                title={`DOTA86+: +50% de recompensa, ${me.vip_offer.limits.full_reward_matches} partidas cheias por dia e limites maiores`}>
               <Glyph id="crown-plus" size={16} /> DOTA86+
             </a>}
+        <button type="button" ref={guideBtnRef} data-guide="nav.guia" className={`guide-toggle ${guideOpen ? "on" : ""}`}
+          aria-controls="guia" aria-expanded={guideOpen} onClick={toggleGuide}>
+          <Glyph id={guideOpen ? "close" : "pos"} size={16} /> Guia
+        </button>
       </header>
-      <main className="main" inert={navOpen || undefined}><Page ctx={ctx} /></main>
+      <main className="main" inert={navOpen || undefined}>
+        {page === "pve" && me.locks?.pve
+          ? <LockedPage ctx={ctx} lock={me.locks.pve} page="Jogar PvE" guide="pve.lock" />
+          : <Page ctx={ctx} />}
+      </main>
+      <button type="button" className="guide-backdrop" aria-label="Fechar o Guia" tabIndex={-1} onClick={() => setGuideOpen(false)} />
+      <aside id="guia" className="guide-drawer" aria-label="Guia" ref={drawerRef} hidden={!guideOpen} inert={navOpen || undefined}>
+        {guideOpen && <GuidePage ctx={ctx} onClose={() => setGuideOpen(false)} />}
+      </aside>
       <ToastZone items={toasts.items} dismiss={toasts.dismiss} />
     </div>
   );
