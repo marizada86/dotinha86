@@ -168,3 +168,31 @@ Desenho da API (implementar quando a API estiver livre; migração depois da `00
 | `POST /api/pvp/battle {deck, opponent}` | só oponentes da lista vigente; seed do servidor; atacante gasta durabilidade (D13), defesa não; recompensa no **mesmo limite diário** do PvE; ranking só contra humanos da faixa, no máximo 3×/dia contra o mesmo defensor; vitória da defesa paga Pontos pequenos ao defensor (até 5/dia); ledger `pvp_reward` e `pvp_defense_reward` |
 | `GET /api/pvp/ranking` | top 50 por `rating`, patente (`rank_name`) e a posição do jogador |
 | Testes | defesa congelada; lista sem a própria defesa; bots quando falta gente; limite diário compartilhado; anti-abuso (3×/dia); Elo soma zero; defesa não gasta durabilidade; replay pela seed e retratos |
+
+## 13. Execução do M2.2 (2026-12-01)
+
+API do PvP em `api/game/pvp.py`, na ordem do COORD-DOTA86-001 (migração `0011_pvp`, depois da PT0 do playtester).
+
+| Peça | Implementação |
+|---|---|
+| `DefenseDeck` (1 por jogador) | retrato (`lineup_to_json`), `snapshot_hash`, `index`, `updated`, `last_challenged`; Ledger `pvp_defense_set` |
+| `Rating` (1 por jogador) | `rating` (1000), vitórias e derrotas, defesas vencidas e perdidas, `defense_paid_today`, e a lista vigente (`offer`, `offer_at`) |
+| `PUT/GET /api/pvp/defense` | congela um deck salvo e calcula o índice |
+| `GET /api/pvp/opponents?deck=&refresh=1` | `find_opponents` sobre as defesas, sem a própria, sem playtester (Q9 do PLAN-011) e sem quem está parado há 14 dias; bots do circuito completam pelo índice mais próximo; time, tática, heróis e índice visíveis; troca 1×/hora |
+| `POST /api/pvp/battle {deck, opponent:{kind,id}}` | só quem está na lista; seed do servidor; o atacante gasta (D13), a defesa não; recompensa de partida normal no **mesmo limite diário** do PvE (Ledger `pvp_reward`); Elo só contra humanos da faixa (±3) e no máximo 3×/dia contra o mesmo defensor; defesa vencida paga 5 Pontos ao defensor, até 5 por dia (`pvp_defense_reward`); `Match.mode = "pvp"` com os dois retratos, os índices e o defensor em `replay.pvp` |
+| `GET /api/pvp/ranking` | top 50 (sem playtesters), patente (`rank_name`) e a posição do jogador |
+| Playtester (PT5 antecipada) | desafio casual: não gasta, não paga, não mexe no ranking nem no defensor; guarda o trace e o "teria ganho" |
+
+Regras numéricas novas em `engine/dota86/economy.py` (`PVP_*`). O cálculo da recompensa de partida foi extraído do
+`battle_pve` (`_payout`, `_wear`, `_apply_payout`) e é o mesmo para PvE e PvP.
+
+Testes (11 novos; 103 da API): defesa congelada; lista sem a própria, sem playtester e sem parado, completada por
+bots; troca 1×/hora; só oponente da lista; defesa não gasta e atacante gasta; limite diário compartilhado; 3×/dia
+contra o mesmo defensor; Elo soma zero (±0,1 de arredondamento); bot nunca ranqueia; pagamento da defesa com teto
+diário; **MM2** (os retratos e a seed refazem o mesmo log); playtester casual; rotas da API.
+
+**MM6**: índice de um deck em 0,49 s no contêiner (alvo ≤ 1 s). Ponto de atenção: a primeira lista de oponentes
+depois que o servidor sobe calcula os índices dos 20 bots (6,3 s, em cache depois). Melhoria possível: gravar esses
+índices junto dos bots na calibração (`pve_bots.json`).
+
+Próximo: **M2.3** (front do PvP e do ranking, seguindo a bíblia visual).

@@ -1,7 +1,7 @@
 from django.conf import settings
 from django.contrib import admin
 
-from .models import Card, Deck, Ledger, Match, Player
+from .models import Card, Deck, DefenseDeck, Ledger, Match, Player, Rating
 
 
 @admin.register(Player)
@@ -39,3 +39,15 @@ class MatchAdmin(admin.ModelAdmin):
 class LedgerAdmin(admin.ModelAdmin):
     list_display = ("player", "action", "points_delta", "fragments_delta", "points_after", "fragments_after", "created")
     list_filter = ("action",)
+
+
+@admin.register(DefenseDeck)
+class DefenseDeckAdmin(admin.ModelAdmin):
+    list_display = ("player", "index", "snapshot_hash", "updated", "last_challenged")
+    readonly_fields = ("snapshot", "snapshot_hash", "index")
+
+
+@admin.register(Rating)
+class RatingAdmin(admin.ModelAdmin):
+    list_display = ("player", "rating", "wins", "losses", "defense_wins", "defense_losses")
+    readonly_fields = ("offer", "offer_at")

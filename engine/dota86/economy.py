@@ -125,6 +125,15 @@ def draw_rarity(rng) -> str:
     return rng.choices(rars, [RARITY_ODDS[r] for r in rars])[0]
 
 
+# --- PvP assíncrono (SPEC-DOTA86-008 §3 e §12, M2.2) ----------------------------------------------
+# A partida PvP paga como a do PvE e divide o MESMO limite diário de recompensa cheia (MM5: E2–E5 não mudam).
+PVP_DEFENSE_WIN_POINTS = 5          # Pontos ao defensor por defesa vencida (partida ranqueada)
+PVP_DEFENSE_DAILY = 5               # defesas pagas por dia
+PVP_RANKED_PER_DEFENDER = 3         # partidas ranqueadas por dia contra o mesmo defensor (anti-abuso)
+PVP_OFFER_HOURS = 1                 # a lista de oponentes troca no máximo 1× por hora
+PVP_IDLE_DAYS = 14                  # defesa de quem não joga há 14 dias sai da busca
+
+
 # --- Produtos com Marizetes (PLAN-DOTA86-004) ------------------------------
 # Marizetes nunca compram Pontos, Fragmentos, cartas, raridade ou vantagem de combate (PLAN-003 §4.4).
 # O preço que vale é o do central (carteira); este é o preço esperado, mostrado antes do orçamento.

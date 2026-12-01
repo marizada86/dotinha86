@@ -27,7 +27,7 @@ Atena, vamos continuar o Dota86. Leia este contexto antes de qualquer ação.
 - **Início e baús (PLAN-DOTA86-012, 2026-12-01)**: conta nova nasce **sem cartas** e abre na Loja o **pacote inicial de 5 baús** (35 cartas, 19 garantidas). **Baús temáticos** (Pros, Heróis, Itens, Posição): 5 cartas, **80 Pontos**, chances normais, mesmo limite diário. Bots do PvE recalibrados para o novo início (PVE-r5). Migração `0008`.
 - **Guia (G2–G3, 2026-12-01)**: `/api/guide` (migração `0009`), página `#/guia`, convite no 1º acesso e "Próximo passo do guia" no Início; 13 tarefas em 3 capítulos (colecionável → Missão 1: primeiro combate → manter e evoluir). Evidência GUIDE-r2.
 - **UI fase 7**: F1–F9 corrigidas; bíblia visual **r5** (contraste em matriz). Evidência UI-r7.
-- **Testes**: 99 do motor (`python -B -m unittest discover -s tests`) e 85 da API (`docker compose run --rm api python manage.py test game`); `npm run test:guide`.
+- **Testes**: 99 do motor (`python -B -m unittest discover -s tests`) e 103 da API (`docker compose run --rm api python manage.py test game`); `npm run test:guide`.
 
 ## Pendências
 - **Acesso (decisão de 2026-11-30)**: qualquer conta Marizverso pode testar, inclusive num `dota86-dev.marizverso.com`; sem aprovação de playtester, cargo ou Discord (o playtest do site, DEC-001, é fechado por aprovação: o cliente `dota86` não deve herdar isso). Já está na passagem para o site.
@@ -38,7 +38,7 @@ Atena, vamos continuar o Dota86. Leia este contexto antes de qualquer ação.
 - Pontos de observação: Push cedo aparece muito nos bots; "Farmar para o late" foi a tática mais fraca no pool antigo.
 - Roadmap depois do M1: M2 (PvP assíncrono e ranking; medir antes de confiar no poder efetivo para o matchmaking), M3 (mercado), M4 (temporadas, passe, cosméticos), beta (VPS e domínio, só com aprovação).
 
-- **M2 (PvP assíncrono e ranking)**: `.atena/specs/SPEC-DOTA86-008/spec.md` (APROVADA r1). **M2.0 feito** ([PVP-r1](evidence/PVP-r1.md), [PVP-r2](evidence/PVP-r2.md)). Decisão (§10): buscar oponente pelo **índice de força** (±1,5, abrindo até ±3, depois bots); teste de confronto fica de fora; MM1 revisto (mediana |vitória − 50%| ≤ 20 p.p.; índice dá 18). **M2.1 feito** (motor: `find_opponents`, `rating_update`, `rank_name` em `strength.py`). Retrato congelado do deck pronto (`snapshot.py`) e desenho da API no §12 da spec. Próximo: **M2.2** (API), na ordem do COORD-DOTA86-001 (migração `0011`, depois da PT0 do playtester).
+- **M2 (PvP assíncrono e ranking)**: `.atena/specs/SPEC-DOTA86-008/spec.md` (APROVADA r1). **M2.0 feito** ([PVP-r1](evidence/PVP-r1.md), [PVP-r2](evidence/PVP-r2.md)). Decisão (§10): buscar oponente pelo **índice de força** (±1,5, abrindo até ±3, depois bots); teste de confronto fica de fora; MM1 revisto (mediana |vitória − 50%| ≤ 20 p.p.; índice dá 18). **M2.1 feito** (motor: `find_opponents`, `rating_update`, `rank_name` em `strength.py`). Retrato congelado do deck pronto (`snapshot.py`) e desenho da API no §12 da spec. Próximo: **M2.2** (API), **M2.2 feito** (2026-12-01, `api/game/pvp.py`, migração `0011`; SPEC-008 §13). Próximo: M2.3 (front).
 
 - **Guia e modo tutorial** (`PLAN-DOTA86-010` r2; execução em `SPEC-DOTA86-011`): G0–G4 feitas ([GUIDE-r1](evidence/GUIDE-r1.md), [GUIDE-r2](evidence/GUIDE-r2.md), [GUIDE-r3](evidence/GUIDE-r3.md)). Próximo: G5 (playtest). Conta gasta para testes: `docker compose exec api python manage.py dev_worn_account <nome_novo>`. Checagem: `npm run test:guide`; percurso: `python tools/guide_shots.py --out .atena/generated/<pasta> --user <novo>`.
 
@@ -51,7 +51,7 @@ Atena, vamos continuar o Dota86. Leia este contexto antes de qualquer ação.
 - Recrutar 3 a 5 pessoas para o playtest M1.4.
 
 ## Próximo passo recomendado
-PT0 do playtester feita (SPEC-DOTA86-012, migração `0010`). Seguir a §4 do COORD-DOTA86-001: M2.2 do PvP (`0011`) → PT2 (`0012`). Quando o site entregar a carteira: integração ponta a ponta e playtest M1.4 junto com a G5.
+PT0 do playtester feita (SPEC-DOTA86-012, migração `0010`) e M2.2 do PvP feito (API, SPEC-DOTA86-008 §13, migração `0011`). Seguir a §4 do COORD-DOTA86-001: PT2 (`0012`) e M2.3 (front do PvP). Quando o site entregar a carteira: integração ponta a ponta e playtest M1.4 junto com a G5.
 
 ## Dicas de ambiente
 - Windows; `python` é o 3.14 local; Docker Desktop (`docker compose up -d`; front em http://127.0.0.1:5173, admin em :8000/admin).

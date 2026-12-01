@@ -475,14 +475,8 @@ def battle_pve(player_id: int, deck_id: int, stage: int) -> Match:
     name = f"{bot.name} · {catalog().teams[bot.team_id].name}" if bot.team_id else bot.name
 
     # o que esta partida paga numa conta normal (calculado antes de aplicar; na casual vira só informação)
-    vip = p.is_subscriber
-    full = p.full_reward_matches < E.limits(vip)["full_reward_matches"]
-    mult = (1.0 if full else E.AFTER_CAP_MULT) * E.reward_mult(vip)     # VIP: +50% (PLAN-DOTA86-007)
-    points = round((E.POINTS_WIN if won else E.POINTS_LOSS) * mult)
-    frags = 0
-    if won:   # Fragmentos de desempenho seguem o mesmo limite diário dos Pontos
-        frags = round((E.FRAGMENTS_WIN + (E.FRAGMENTS_THRONE_BONUS if res.throne_before_late else 0)) * mult)
-    xp = round((E.PRO_XP_WIN if won else E.PRO_XP_LOSS) * mult)
+    pay = _payout(p, won, res)
+    vip, full, points, frags, xp = pay["vip"], pay["full_reward"], pay["points"], pay["fragments"], pay["pro_xp"]
     first = won and stage == p.pve_cleared + 1
     fm = E.VIP_FIRST_CLEAR_MULT if vip else 1.0
     first_clear = dict(zip(("points", "fragments"), (round(x * fm) for x in E.PVE_FIRST_CLEAR[circuit.id]))) if first else None
@@ -504,25 +498,8 @@ def battle_pve(player_id: int, deck_id: int, stage: int) -> Match:
                                     replay=res.replay(), rewards=rewards, casual=True, trace=res.trace)
 
     # desgaste: só itens comprados (PLAN-002 Q5); o tutorial pode não gastar (R.PVE_NO_WEAR_CIRCUITS)
-    worn = []
-    if circuit.id not in R.PVE_NO_WEAR_CIRCUITS:
-        for pos, b in res.bought["A"].items():
-            for lst in ("starting", "items"):
-                for idx in b[lst]:
-                    c = mapping[(pos, lst, idx)]
-                    c.durability = max(0, c.durability - R.DURABILITY_PER_MATCH)
-                    c.save(update_fields=["durability"])
-                    worn.append(c.pk)
-
-    p.full_reward_matches += 1
-    for pos in R.POSITIONS:
-        pro = Card.objects.select_for_update().get(pk=next(s["pro"] for s in deck.slots if int(s["position"]) == pos))
-        _add_xp(pro, xp)
-    rewards = {"points": points, "fragments": frags, "full_reward": full, "worn_cards": worn, "pro_xp": xp, "vip": vip}
-    if not vip:     # o que o VIP teria ganhado nesta partida (mostrado no fim da partida)
-        rewards["vip_would_get"] = {"points": round(points * E.VIP_REWARD_MULT),
-                                    "fragments": round(frags * E.VIP_REWARD_MULT)}
-    _move(p, "match_reward", points=points, fragments=frags, seed=seed, won=won, stage=stage)
+    worn = _wear(res, mapping) if circuit.id not in R.PVE_NO_WEAR_CIRCUITS else []
+    rewards = _apply_payout(p, deck, pay, worn, "match_reward", seed=seed, won=won, stage=stage)
 
     # progressão: 1ª vitória na etapa (uma vez por conta, fora do limite diário) e fecho do circuito
     if first:
@@ -546,6 +523,47 @@ def battle_pve(player_id: int, deck_id: int, stage: int) -> Match:
     return Match.objects.create(owner=p, deck=deck, mode="pve", stage=stage, opponent=name[:80], seed=seed,
                                 won=won, reason=res.reason, ended_phase=res.ended_phase, log=res.log, replay=res.replay(),
                                 rewards=rewards)
+
+
+def _payout(p: Player, won: bool, res) -> dict:
+    """O que uma partida (PvE ou PvP) paga numa conta normal. PvE e PvP dividem o limite diário (SPEC-008 Q3)."""
+    vip = p.is_subscriber
+    full = p.full_reward_matches < E.limits(vip)["full_reward_matches"]
+    mult = (1.0 if full else E.AFTER_CAP_MULT) * E.reward_mult(vip)     # VIP: +50% (PLAN-DOTA86-007)
+    points = round((E.POINTS_WIN if won else E.POINTS_LOSS) * mult)
+    frags = 0
+    if won:   # Fragmentos de desempenho seguem o mesmo limite diário dos Pontos
+        frags = round((E.FRAGMENTS_WIN + (E.FRAGMENTS_THRONE_BONUS if res.throne_before_late else 0)) * mult)
+    xp = round((E.PRO_XP_WIN if won else E.PRO_XP_LOSS) * mult)
+    return {"vip": vip, "full_reward": full, "points": points, "fragments": frags, "pro_xp": xp}
+
+
+def _wear(res, mapping) -> list[int]:
+    """Desgaste do lado A: só itens comprados na partida (PLAN-002 Q5, D13)."""
+    worn = []
+    for pos, b in res.bought["A"].items():
+        for lst in ("starting", "items"):
+            for idx in b[lst]:
+                c = mapping[(pos, lst, idx)]
+                c.durability = max(0, c.durability - R.DURABILITY_PER_MATCH)
+                c.save(update_fields=["durability"])
+                worn.append(c.pk)
+    return worn
+
+
+def _apply_payout(p: Player, deck: Deck, pay: dict, worn: list[int], action: str, **detail) -> dict:
+    """Aplica o pagamento da partida: contador diário, XP dos pros do deck e Ledger. Devolve o `rewards`."""
+    p.full_reward_matches += 1
+    for pos in R.POSITIONS:
+        pro = Card.objects.select_for_update().get(pk=next(s["pro"] for s in deck.slots if int(s["position"]) == pos))
+        _add_xp(pro, pay["pro_xp"])
+    rewards = {"points": pay["points"], "fragments": pay["fragments"], "full_reward": pay["full_reward"],
+               "worn_cards": worn, "pro_xp": pay["pro_xp"], "vip": pay["vip"]}
+    if not pay["vip"]:     # o que o VIP teria ganhado nesta partida (mostrado no fim da partida)
+        rewards["vip_would_get"] = {"points": round(pay["points"] * E.VIP_REWARD_MULT),
+                                    "fragments": round(pay["fragments"] * E.VIP_REWARD_MULT)}
+    _move(p, action, points=pay["points"], fragments=pay["fragments"], **detail)
+    return rewards
 
 
 def _add_xp(card: Card, xp: int) -> None:

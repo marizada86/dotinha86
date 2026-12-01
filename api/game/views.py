@@ -17,6 +17,7 @@ from dota86.export import catalog_json
 
 from . import federation as F
 from . import guide as G
+from . import pvp as P
 from . import services as S
 from . import wallet as W
 from .models import Card, Deck, Match
@@ -343,3 +344,38 @@ def guide_view(request, p):
     elif request.method != "GET":
         raise S.GameError("Método não permitido")
     return G.progress(p)
+
+
+# --- PvP assíncrono (SPEC-DOTA86-008 §12, M2.2) -----------------------------------------------------------
+
+@api
+def pvp_defense(request, p):
+    """GET: defesa atual. PUT {deck}: congela o deck como defesa e calcula o índice de força."""
+    if request.method == "PUT":
+        return P.defense_json(P.set_defense(p.pk, int(_body(request)["deck"])))
+    if request.method != "GET":
+        raise S.GameError("Método não permitido")
+    return {"defense": P.defense_json(getattr(p, "defense", None))}
+
+
+@require_GET
+@api
+def pvp_opponents(request, p):
+    deck = request.GET.get("deck")
+    return P.opponents(p.pk, int(deck) if deck else None, refresh=request.GET.get("refresh") == "1")
+
+
+@require_POST
+@api
+def pvp_battle(request, p):
+    b = _body(request)
+    opp = b["opponent"]
+    if opp.get("kind") not in ("human", "bot"):
+        raise S.GameError("Oponente inválido")
+    return match_json(P.battle(p.pk, int(b["deck"]), opp["kind"], int(opp["id"])))
+
+
+@require_GET
+@api
+def pvp_ranking(request, p):
+    return P.ranking(p)

@@ -865,3 +865,180 @@ class PlaytesterCasualTests(TestCase):
             self.assertFalse(playtest.check(req, self.p))
         with override_settings(DEBUG=True):
             self.assertTrue(playtest.check(req, self.p))
+
+
+class PvpTests(TestCase):
+    """M2.2 (SPEC-DOTA86-008 §12): defesa congelada, lista, partida, limites, anti-abuso, Elo e replay."""
+
+    @classmethod
+    def setUpTestData(cls):
+        from . import pvp as P
+        P.bot_indexes()                                   # aquece o cache dos bots (uma vez por processo)
+
+    def player_with_deck(self, name, team="og_ti8", **kw):
+        p = make_player(name, **kw)
+        team_card, slots = full_deck_cards(p, team)
+        d = S.save_deck(p.pk, "pvp", "balanced", team_card, slots)
+        return Player.objects.get(pk=p.pk), d
+
+    def setUp(self):
+        from . import pvp as P
+        self.P = P
+        self.a, self.da = self.player_with_deck("atacante")
+        self.b, self.db = self.player_with_deck("defensor")
+        P.set_defense(self.b.pk, self.db.pk)
+
+    def offer(self, p, deck, refresh=False):
+        return self.P.opponents(p.pk, deck.pk, refresh=refresh)
+
+    def human(self, offer):
+        return next(o for o in offer["opponents"] if o["kind"] == "human")
+
+    def test_defense_is_frozen(self):
+        d = self.P.set_defense(self.a.pk, self.da.pk)
+        snap, idx = d.snapshot, d.index
+        self.assertGreater(idx, 0)
+        Card.objects.filter(owner=self.a, kind="item").update(durability=0, rarity="legendary")
+        d.refresh_from_db()
+        self.assertEqual((d.snapshot, d.index), (snap, idx))       # mudar a coleção não muda a defesa
+        self.assertTrue(Ledger.objects.filter(player=self.a, action="pvp_defense_set").exists())
+
+    def test_list_excludes_own_playtester_and_idle_and_fills_with_bots(self):
+        from datetime import timedelta
+        from django.utils import timezone
+        from .models import DefenseDeck
+        self.P.set_defense(self.a.pk, self.da.pk)
+        c, dc = self.player_with_deck("playtester_def", playtester=True)
+        self.P.set_defense(c.pk, dc.pk)
+        e, de = self.player_with_deck("parado")
+        self.P.set_defense(e.pk, de.pk)
+        DefenseDeck.objects.filter(player=e).update(updated=timezone.now() - timedelta(days=20))
+        o = self.offer(self.a, self.da)
+        ids = [(x["kind"], x["id"]) for x in o["opponents"]]
+        self.assertEqual(len(ids), 3)
+        self.assertIn(("human", self.b.pk), ids)
+        for pid in (self.a.pk, c.pk, e.pk):
+            self.assertNotIn(("human", pid), ids)
+        self.assertEqual(sum(k == "bot" for k, _ in ids), 2)          # bots completam a lista
+        self.assertTrue(all({"team", "tactic", "heroes", "index", "name"} <= set(x) for x in o["opponents"]))
+
+    def test_list_changes_at_most_once_per_hour(self):
+        from datetime import timedelta
+        from .models import Rating
+        first = self.offer(self.a, self.da)
+        self.assertEqual(self.offer(self.a, self.da)["opponents"], first["opponents"])
+        with self.assertRaises(S.GameError):
+            self.offer(self.a, self.da, refresh=True)
+        r = Rating.objects.get(player=self.a)
+        r.offer_at = r.offer_at - timedelta(hours=2)
+        r.save()
+        self.offer(self.a, self.da, refresh=True)                    # depois de 1 hora, pode trocar
+
+    def test_battle_only_against_listed_and_defense_does_not_wear(self):
+        o = self.offer(self.a, self.da)
+        with self.assertRaises(S.GameError):
+            self.P.battle(self.a.pk, self.da.pk, "human", 999999)
+        before_def = dict(Card.objects.filter(owner=self.b).values_list("pk", "durability"))
+        m = self.P.battle(self.a.pk, self.da.pk, "human", self.human(o)["id"])
+        self.assertEqual(m.mode, "pvp")
+        self.assertEqual(dict(Card.objects.filter(owner=self.b).values_list("pk", "durability")), before_def)
+        self.assertTrue(m.rewards["worn_cards"])                     # o atacante gasta (D13)
+        self.assertTrue(m.rewards["ranked"])
+        self.assertTrue(Ledger.objects.filter(player=self.a, action="pvp_reward").exists())
+
+    def test_shared_daily_limit_with_pve(self):
+        cap = E.limits(False)["full_reward_matches"]
+        from django.utils import timezone
+        Player.objects.filter(pk=self.a.pk).update(full_reward_matches=cap, day=timezone.localdate())
+        o = self.offer(self.a, self.da)
+        m = self.P.battle(self.a.pk, self.da.pk, "human", self.human(o)["id"])
+        self.assertFalse(m.rewards["full_reward"])                   # o limite é o mesmo do PvE
+        self.assertEqual(Player.objects.get(pk=self.a.pk).full_reward_matches, cap + 1)
+
+    def test_ranked_at_most_three_times_per_defender_and_elo_sums_zero(self):
+        from .models import Rating
+        o = self.offer(self.a, self.da)
+        opp = self.human(o)["id"]
+        for _ in range(E.PVP_RANKED_PER_DEFENDER):
+            ra = Rating.objects.get(player=self.a).rating
+            rb = Rating.objects.get_or_create(player=self.b)[0].rating
+            m = self.P.battle(self.a.pk, self.da.pk, "human", opp)
+            self.assertTrue(m.rewards["ranked"])
+            da = Rating.objects.get(player=self.a).rating - ra
+            db = Rating.objects.get(player=self.b).rating - rb
+            self.assertAlmostEqual(da + db, 0, delta=0.11)           # Elo soma zero (arredondamento de 0,1)
+        m = self.P.battle(self.a.pk, self.da.pk, "human", opp)
+        self.assertFalse(m.rewards["ranked"])                        # 4ª no dia contra o mesmo defensor
+
+    def test_bot_never_ranked(self):
+        o = self.offer(self.a, self.da)
+        bot = next(x for x in o["opponents"] if x["kind"] == "bot")
+        m = self.P.battle(self.a.pk, self.da.pk, "bot", bot["id"])
+        self.assertFalse(m.rewards["ranked"])
+        self.assertNotIn("rating", m.rewards)
+
+    def test_defense_win_pays_defender_with_daily_cap(self):
+        from unittest.mock import patch
+        from dota86.match import play_match as real
+        from .models import Rating
+
+        def lose(*args, **kw):
+            res = real(*args, **kw)
+            res.winner = "B"
+            return res
+        o = self.offer(self.a, self.da)
+        with patch("game.pvp.play_match", side_effect=lose):
+            self.P.battle(self.a.pk, self.da.pk, "human", self.human(o)["id"])
+        b = Player.objects.get(pk=self.b.pk)
+        self.assertEqual(b.points, E.PVP_DEFENSE_WIN_POINTS)
+        self.assertTrue(Ledger.objects.filter(player=b, action="pvp_defense_reward").exists())
+        r = Rating.objects.get(player=b)
+        r.defense_paid_today = E.PVP_DEFENSE_DAILY
+        r.save()
+        c, dc = self.player_with_deck("atacante2")
+        oc = self.offer(c, dc)
+        with patch("game.pvp.play_match", side_effect=lose):
+            self.P.battle(c.pk, dc.pk, "human", self.human(oc)["id"])
+        self.assertEqual(Player.objects.get(pk=self.b.pk).points, E.PVP_DEFENSE_WIN_POINTS)   # teto do dia
+
+    def test_replay_from_seed_and_snapshots(self):
+        """MM2: os dois retratos e a seed guardados na partida reproduzem o mesmo log."""
+        from dota86.match import play_match
+        from dota86.snapshot import lineup_from_json
+        o = self.offer(self.a, self.da)
+        m = self.P.battle(self.a.pk, self.da.pk, "human", self.human(o)["id"])
+        pvp = m.replay["pvp"]
+        again = play_match(S.catalog(), lineup_from_json(pvp["attacker"]), lineup_from_json(pvp["defender_snapshot"]),
+                           seed=m.seed)
+        self.assertEqual(again.log, m.log)
+
+    def test_playtester_challenge_is_casual_and_leaves_defender_alone(self):
+        from .models import Rating
+        Player.objects.filter(pk=self.a.pk).update(playtester=True)
+        o = self.offer(self.a, self.da)
+        b_before = (Player.objects.get(pk=self.b.pk).points, Rating.objects.get_or_create(player=self.b)[0].rating)
+        a_points = Player.objects.get(pk=self.a.pk).points
+        m = self.P.battle(self.a.pk, self.da.pk, "human", self.human(o)["id"])
+        self.assertTrue(m.casual)
+        self.assertFalse(m.rewards["ranked"])
+        self.assertIn("would_get", m.rewards)
+        self.assertEqual((Player.objects.get(pk=self.b.pk).points, Rating.objects.get(player=self.b).rating), b_before)
+        self.assertEqual(Player.objects.get(pk=self.a.pk).points, a_points)
+
+    def test_api_routes(self):
+        c = Client()
+        c.force_login(self.a.user)
+        r = c.put("/api/pvp/defense", json.dumps({"deck": self.da.pk}), content_type="application/json")
+        self.assertEqual(r.status_code, 200, r.content)
+        self.assertEqual(c.get("/api/pvp/defense").json()["defense"]["deck"], self.da.pk)
+        o = c.get(f"/api/pvp/opponents?deck={self.da.pk}").json()
+        self.assertEqual(len(o["opponents"]), 3)
+        h = self.human(o)
+        r = c.post("/api/pvp/battle", json.dumps({"deck": self.da.pk, "opponent": {"kind": "human", "id": h["id"]}}),
+                   content_type="application/json")
+        self.assertEqual(r.status_code, 200, r.content)
+        rk = c.get("/api/pvp/ranking").json()
+        self.assertTrue(any(x["me"] for x in rk["top"]))
+        self.assertEqual(rk["me"]["pos"], next(x["pos"] for x in rk["top"] if x["me"]))
+        bad = {"deck": self.da.pk, "opponent": {"kind": "x", "id": 1}}
+        self.assertEqual(c.post("/api/pvp/battle", json.dumps(bad), content_type="application/json").status_code, 400)

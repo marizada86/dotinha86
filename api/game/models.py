@@ -109,6 +109,31 @@ class Match(models.Model):
     created = models.DateTimeField(auto_now_add=True)
 
 
+class DefenseDeck(models.Model):
+    """Deck de defesa do PvP (SPEC-DOTA86-008 §3, §12): retrato congelado; mudar a coleção não muda a defesa."""
+    player = models.OneToOneField(Player, on_delete=models.CASCADE, related_name="defense")
+    deck = models.ForeignKey(Deck, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
+    snapshot = models.JSONField()                   # dota86.snapshot.lineup_to_json
+    snapshot_hash = models.CharField(max_length=64)
+    index = models.FloatField()                     # índice de força (dota86.strength.strength_index)
+    updated = models.DateTimeField(auto_now=True)
+    last_challenged = models.DateTimeField(null=True, blank=True)
+
+
+class Rating(models.Model):
+    """Ranking do PvP (Elo, SPEC-DOTA86-008 §10–§11). `offer` é a lista de oponentes vigente (troca 1×/hora)."""
+    player = models.OneToOneField(Player, on_delete=models.CASCADE, related_name="rating")
+    rating = models.FloatField(default=1000.0)
+    wins = models.PositiveIntegerField(default=0)
+    losses = models.PositiveIntegerField(default=0)
+    defense_wins = models.PositiveIntegerField(default=0)
+    defense_losses = models.PositiveIntegerField(default=0)
+    defense_paid_today = models.PositiveSmallIntegerField(default=0)
+    day = models.DateField(null=True, blank=True)
+    offer = models.JSONField(default=dict, blank=True)
+    offer_at = models.DateTimeField(null=True, blank=True)
+
+
 class Ledger(models.Model):
     """Registro de toda movimentação de moeda (B9)."""
     player = models.ForeignKey(Player, on_delete=models.CASCADE, related_name="ledger")
