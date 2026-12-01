@@ -55,9 +55,12 @@ class Catalog:
                         raise CatalogError(f"item desconhecido: {inst.item_id}")
                     if self.items[inst.item_id].tier != tier:
                         raise CatalogError(f"slot {s.position}: {inst.item_id} não é item {tier}")
-                    cap = R.RARITY_DURABILITY.get(inst.rarity)
-                    if cap is None:
+                    rng = R.RARITY_DURABILITY_RANGE.get(inst.rarity)
+                    if rng is None:
                         raise CatalogError(f"{inst.item_id}: raridade inválida {inst.rarity}")
+                    cap = inst.max_durability
+                    if not rng[0] <= cap <= rng[1]:
+                        raise CatalogError(f"{inst.item_id}: durabilidade máxima {cap} fora de {rng[0]}..{rng[1]}")
                     if not 0 <= inst.durability <= cap:
                         raise CatalogError(f"{inst.item_id}: durabilidade fora de 0..{cap}")
 

@@ -170,3 +170,5 @@ Perguntas originais:
 - O XP é **permanente**; o teto de nível por raridade só limita o nível usado no combate.
 - **Treino** na loja de combate: 1 Fragmento = 5 XP, até 500 XP por pro por dia.
 - `.atena/generated/` fica fora do git (artefatos derivados; regenerar a partir das specs).
+
+> **Revisto por PLAN-DOTA86-017 (2026-12-01):** a durabilidade máxima do item deixa de ser fixa por raridade e passa a ser sorteada por carta numa faixa (Comum 2–4, Rara 3–5, Épica 4–6, Lendária 5–7; média igual à de antes). Forja e tutorial ficam no meio da faixa; fusão tem piso.

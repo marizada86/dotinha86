@@ -320,6 +320,24 @@
     "legendary": 6,
     "rare": 4
    },
+   "rarity_durability_range": {
+    "common": [
+     2,
+     4
+    ],
+    "epic": [
+     4,
+     6
+    ],
+    "legendary": [
+     5,
+     7
+    ],
+    "rare": [
+     3,
+     5
+    ]
+   },
    "starting_gold": 600,
    "syn_apt": 1.0,
    "syn_inapt": 0.8,

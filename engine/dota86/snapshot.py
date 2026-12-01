@@ -1,6 +1,6 @@
 """Retrato congelado de um deck (SPEC-DOTA86-008, M2): deck de defesa do PvP e replay pela seed.
 
-O retrato guarda valores, não referências a cartas: raridade, nível, durabilidade e tática do momento em que foi salvo.
+O retrato guarda valores, não referências a cartas: raridade, nível, durabilidade (atual e máxima) e tática do momento em que foi salvo.
 Mudanças na coleção não alteram a defesa até o jogador salvar de novo. `play_match` com os dois retratos e a seed
 reproduz a partida (MM2).
 """
@@ -11,11 +11,12 @@ import json
 
 from .model import ItemInstance, Lineup, Slot
 
-SNAPSHOT_VERSION = 1
+SNAPSHOT_VERSION = 2      # v2 (PLAN-DOTA86-017): item = [id, raridade, atual, máximo]; v1 = [id, raridade, atual]
+READABLE_VERSIONS = (1, 2)
 
 
 def _items(lst: list[ItemInstance]) -> list[list]:
-    return [[i.item_id, i.rarity, i.durability] for i in lst]
+    return [[i.item_id, i.rarity, i.durability, i.max_durability] for i in lst]
 
 
 def lineup_to_json(lineup: Lineup) -> dict:
@@ -33,7 +34,7 @@ def lineup_to_json(lineup: Lineup) -> dict:
 
 
 def lineup_from_json(data: dict) -> Lineup:
-    if data.get("v") != SNAPSHOT_VERSION:
+    if data.get("v") not in READABLE_VERSIONS:
         raise ValueError(f"versão de retrato desconhecida: {data.get('v')}")
     slots = [Slot(s["pos"], s["pro"], s["hero"], [ItemInstance(*i) for i in s["items"]], s["level"],
                   [ItemInstance(*i) for i in s["starting"]], s["pro_rarity"], s["hero_rarity"])

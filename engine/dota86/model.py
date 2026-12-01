@@ -58,10 +58,16 @@ class Team:
 
 @dataclass
 class ItemInstance:
-    """Carta de item possuída. A raridade define a durabilidade máxima e o potencial."""
+    """Carta de item possuída. A raridade define o potencial e a faixa da durabilidade máxima (PLAN-DOTA86-017)."""
     item_id: str
-    rarity: str               # "common" | "rare" | "epic"
+    rarity: str               # "common" | "rare" | "epic" | "legendary"
     durability: int
+    max_durability: int | None = None   # sorteado na criação; None → meio da faixa da raridade
+
+    def __post_init__(self):
+        if self.max_durability is None:
+            from .rules import RARITY_DURABILITY
+            self.max_durability = RARITY_DURABILITY.get(self.rarity, self.durability)
 
 
 @dataclass

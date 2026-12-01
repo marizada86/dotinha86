@@ -22,7 +22,8 @@ def rules_json() -> dict:
         "team_signature_tactic_bonus": R.TEAM_SIGNATURE_TACTIC_BONUS,
         "team_signature_balanced_bonus": R.TEAM_SIGNATURE_BALANCED_BONUS,
         "tactic_favored": {k: v["favored"] for k, v in R.TACTICS.items()},
-        "rarity_durability": dict(R.RARITY_DURABILITY),
+        "rarity_durability": dict(R.RARITY_DURABILITY),                       # meio da faixa
+        "rarity_durability_range": {r: list(v) for r, v in R.RARITY_DURABILITY_RANGE.items()},
         # números de cada tática, para o front descrever o que ela faz sem copiar constante (SPEC-009 fase 2)
         "tactics": {k: {"mult": v["mult"], "push_mult": v["push_mult"], "gold_mult": v["gold_mult"],
                         "tower_gold": v["tower_gold"], "mid_lane_weight": v["mid_lane_weight"],

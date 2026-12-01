@@ -56,6 +56,7 @@ def tree() -> dict:
         "potential_step": R.POTENTIAL_STEP,
         "pro_level_cap_step": R.PRO_LEVEL_CAP_STEP,
         "rarity_durability": R.RARITY_DURABILITY,
+        "rarity_durability_range": {r: list(v) for r, v in R.RARITY_DURABILITY_RANGE.items()},
         "durability_per_match": R.DURABILITY_PER_MATCH,
         "xp_per_level_step": E.XP_PER_LEVEL_STEP,
         "xp_to_max": xp_to_max,

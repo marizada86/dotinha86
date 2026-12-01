@@ -38,7 +38,8 @@ def as_common(lineup: Lineup) -> Lineup:
         s.pro_rarity = s.hero_rarity = "common"
         for inst in s.items + s.starting:
             inst.rarity = "common"
-            inst.durability = min(inst.durability, R.RARITY_DURABILITY["common"])
+            inst.max_durability = min(inst.max_durability, R.RARITY_DURABILITY_RANGE["common"][1])
+            inst.durability = min(inst.durability, inst.max_durability)
     return lu
 
 

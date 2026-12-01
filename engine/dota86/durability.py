@@ -1,4 +1,4 @@
-"""Durabilidade e queima de cartas (SPEC-DOTA86-002 G8–G9)."""
+"""Durabilidade e queima de cartas (SPEC-DOTA86-002 G8–G9; máximo por carta: PLAN-DOTA86-017)."""
 from __future__ import annotations
 
 from . import rules as R
@@ -6,7 +6,27 @@ from .model import ItemInstance, Lineup
 
 
 def max_durability(inst: ItemInstance) -> int:
-    return R.RARITY_DURABILITY[inst.rarity]
+    return inst.max_durability
+
+
+def mid_max(rarity: str) -> int:
+    """Máximo fixo (meio da faixa): Forja, kit inicial, tutorial, bots."""
+    return R.RARITY_DURABILITY[rarity]
+
+
+def roll_max(rarity: str, rng, floor: int | None = None) -> int:
+    """Sorteia o máximo na faixa da raridade (baixo/meio/alto com DURABILITY_ROLL_WEIGHTS).
+
+    `floor` (fusão): o resultado nunca fica abaixo dele, limitado ao topo da faixa.
+    """
+    lo, hi = R.RARITY_DURABILITY_RANGE[rarity]
+    values = list(range(lo, hi + 1))
+    weights = list(R.DURABILITY_ROLL_WEIGHTS)
+    assert len(weights) == len(values), "pesos e faixa precisam ter o mesmo tamanho"
+    v = rng.choices(values, weights)[0]
+    if floor is not None:
+        v = max(v, min(floor, hi))
+    return v
 
 
 def consume_after_match(lineup: Lineup, bought: dict) -> None:

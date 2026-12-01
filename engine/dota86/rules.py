@@ -130,6 +130,10 @@ DURABILITY_PER_MATCH = 1
 PVE_NO_WEAR_CIRCUITS = (1,)
 # Raridade (PLAN-DOTA86-003): define a durabilidade do item e o potencial de qualquer carta.
 RARITIES = ("common", "rare", "epic", "legendary")
-RARITY_DURABILITY = {"common": 3, "rare": 4, "epic": 5, "legendary": 6}
+# Durabilidade máxima sorteada por carta numa faixa da raridade (PLAN-DOTA86-017): baixo/meio/alto = 25/50/25.
+RARITY_DURABILITY_RANGE = {"common": (2, 4), "rare": (3, 5), "epic": (4, 6), "legendary": (5, 7)}
+DURABILITY_ROLL_WEIGHTS = (1, 2, 1)
+# Meio da faixa: Forja, kit inicial, tutorial, bots e cartas anteriores ao PLAN-017.
+RARITY_DURABILITY = {r: (lo + hi) // 2 for r, (lo, hi) in RARITY_DURABILITY_RANGE.items()}
 POTENTIAL_STEP = 0.15          # cada degrau abaixo do requisito tira 15%
 PRO_LEVEL_CAP_STEP = 5         # teto de nível do pro: 20 − 5 por degrau abaixo do requisito
