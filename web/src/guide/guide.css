@@ -69,3 +69,7 @@
 }
 .guide-next { display: grid; gap: 8px; border-color: color-mix(in srgb, var(--ouro) 55%, var(--pedra-600)); }
 .guide-next .row { gap: 8px; }
+
+/* Folha inferior no celular: folga no fim da página para um alvo perto do fim poder subir acima da folha
+   (GUIDE-r4: o botão Fundir ficava coberto quando a conta já tinha Fragmentos para fundir). */
+body:has(.guide-balloon.sheet) .main { padding-bottom: 280px; }

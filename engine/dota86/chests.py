@@ -9,7 +9,6 @@ import random
 from . import economy as E
 from . import rules as R
 from .catalog import Catalog
-from .pve import _cheap_pools
 
 
 def pools(catalog: Catalog) -> dict[str, list[str]]:
@@ -30,37 +29,49 @@ def random_cards(catalog: Catalog, rng: random.Random, n: int) -> list[tuple[str
     return [(_kind(key), rng.choice(pl[key]), rar) for key, rar in E.draw_chest_slots(rng, n)]
 
 
-def starter_chest(catalog: Catalog, rng: random.Random, index: int) -> list[tuple[str, str, str]]:
-    """Baú inicial nº `index` (0–4). Garantias em Comum (PLAN-001 §8.1) e o resto com as chances normais.
+def starter_chest(catalog: Catalog, rng: random.Random, index: int, owned=(),
+                  floor: dict | None = None) -> list[tuple[str, str, str]]:
+    """Baú inicial nº `index` (0–4): CHEST_CARDS cartas aleatórias com as chances normais (PLAN-DOTA86-013 D1).
 
-    0 Pros: um pro por posição · 1 Heróis: um herói apto a cada posição, sem repetir ·
-    2 Itens iniciais: itens iniciais baratos · 3 Itens e time: itens completos de requisito Comum e 1 time ·
-    4 Surpresa: tudo aleatório.
+    Piso invisível no último baú: se a coleção (`owned`, cartas (tipo, id, ...) já do jogador) mais este baú não
+    tem pros de `floor["pro"]` posições diferentes e heróis aptos (sem repetir) a `floor["hero"]` posições,
+    cartas que não são pro nem herói viram pro/herói Comum de uma posição que falta.
     """
-    theme = E.STARTER_CHEST_THEMES[index]
-    out: list[tuple[str, str, str]] = []
-    if theme == "pros":
-        for pos in R.POSITIONS:
-            out.append(("pro", rng.choice(sorted(x.id for x in catalog.pros.values() if x.position == pos)), "common"))
-    elif theme == "heroes":
-        taken: set[str] = set()
-        for pos in R.POSITIONS:
-            h = rng.choice(sorted(h.id for h in catalog.heroes.values() if pos in h.positions and h.id not in taken))
-            taken.add(h)
-            out.append(("hero", h, "common"))
-    elif theme == "initial_items":
-        initial, _ = _cheap_pools(catalog)
-        out += [("item", i, "common") for i in rng.choices(initial, k=E.STARTER_INITIAL_ITEMS)]
-    elif theme == "items_team":
-        _, complete = _cheap_pools(catalog)
-        out += [("item", i, "common") for i in rng.sample(complete, E.STARTER_COMPLETE_ITEMS)]
-        out.append(("team", rng.choice(sorted(catalog.teams)), "common"))
-    return out + random_cards(catalog, rng, E.CHEST_CARDS - len(out))
+    from .collector import _hero_matching
+    out = random_cards(catalog, rng, E.CHEST_CARDS)
+    floor = E.STARTER_FLOOR if floor is None else floor
+    if index != E.STARTER_CHESTS - 1:
+        return out
+
+    def every():
+        return list(owned) + out
+
+    def spare():
+        return [n for n, c in enumerate(out) if c[0] not in ("pro", "hero")]
+
+    while spare():
+        covered = {catalog.pros[c[1]].position for c in every() if c[0] == "pro"}
+        if len(covered) >= floor.get("pro", 0):
+            break
+        pos = rng.choice([p for p in R.POSITIONS if p not in covered])
+        out[rng.choice(spare())] = ("pro", rng.choice(sorted(x.id for x in catalog.pros.values() if x.position == pos)), "common")
+    while spare():
+        held = {c[1] for c in every() if c[0] == "hero"}
+        matched = _hero_matching(catalog, held)
+        if len(matched) >= floor.get("hero", 0):
+            break
+        pos = rng.choice([p for p in R.POSITIONS if p not in matched])
+        out[rng.choice(spare())] = ("hero", rng.choice(sorted(h.id for h in catalog.heroes.values()
+                                                              if pos in h.positions and h.id not in held)), "common")
+    return out
 
 
-def starter_chests(catalog: Catalog, rng: random.Random) -> list[list[tuple[str, str, str]]]:
-    """Os 5 baús do pacote inicial, na ordem em que o jogador abre."""
-    return [starter_chest(catalog, rng, i) for i in range(E.STARTER_CHESTS)]
+def starter_chests(catalog: Catalog, rng: random.Random, floor: dict | None = None) -> list[list[tuple[str, str, str]]]:
+    """Os 5 baús do pacote inicial, na ordem em que o jogador abre (conta nova, sem outras cartas)."""
+    boxes: list[list[tuple[str, str, str]]] = []
+    for i in range(E.STARTER_CHESTS):
+        boxes.append(starter_chest(catalog, rng, i, [c for b in boxes for c in b], floor))
+    return boxes
 
 
 def themed_pool(catalog: Catalog, theme: str, position: int | None = None) -> list[tuple[str, str]]:

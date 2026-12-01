@@ -4,6 +4,8 @@ import { api } from "../api.js";
 import Lane from "../DeckLanes.jsx";
 import { candidates, emptySlots, tacticText } from "../deck.js";
 import { Glyph } from "../Icons.jsx";
+import { GUIDE_CHANGED, useGuideProgress } from "../guide/Guide.jsx";
+import DeckTips from "../guide/DeckTips.jsx";
 import { CardPicker, EmptyState, Skeleton, Tabs } from "../ui.jsx";
 
 // Montagem do deck (PLAN-DOTA86-008 §2.6, SPEC-DOTA86-009 fase 2): escalação em 5 lanes, seletor de carta em
@@ -20,11 +22,15 @@ export default function Decks({ ctx }) {
   const [preview, setPreview] = useState(null);
   const [error, setError] = useState("");
   const [picker, setPicker] = useState(null);       // { kind, position?, tier?, keep?, title }
+  const { progress } = useGuideProgress();         // dicas do colecionador (PLAN-DOTA86-013 D5)
   const dirty = snap(deck) !== saved;
+  // resultado intacto do "Preencher": refazer custa um clique, então sair não pergunta (PLAN-DOTA86-013 D4:
+  // o deck parcial do pacote não salva e o guia leva o jogador às ferramentas do colecionador)
+  const fillSnap = useRef(null);
 
   // guarda de saída: sair da página com alterações pede confirmação
   const dirtyRef = useRef(false);
-  dirtyRef.current = dirty;
+  dirtyRef.current = dirty && snap(deck) !== fillSnap.current;
   useEffect(() => { setLeaveGuard(() => dirtyRef.current); return () => setLeaveGuard(null); }, [setLeaveGuard]);
 
   const open = (d) => {
@@ -77,8 +83,11 @@ export default function Decks({ ctx }) {
     setError("");
     try {
       const fill = await api("decks/autofill", { tactic: deck.tactic });
-      setDeck((d) => ({ ...d, slots: fill.slots, team_card: fill.team_card }));
-      notify("Time montado com a sua coleção: confira e salve");
+      const next = { ...deck, slots: fill.slots, team_card: fill.team_card };
+      fillSnap.current = snap(next);
+      setDeck(next);
+      const holes = fill.slots.filter((s) => !s.pro || !s.hero).length;
+      notify(holes ? "Time montado com o que você tem: veja abaixo o que falta" : "Time montado com a sua coleção: confira e salve");
     } catch (e) { setError(e.message); }
   };
 
@@ -89,6 +98,8 @@ export default function Decks({ ctx }) {
       notify("Deck salvo");
       setSaved(snap({ ...deck, id: d.id }));
       await load(d.id);
+      window.dispatchEvent(new Event(GUIDE_CHANGED));
+      ctx.refresh();                                  // conquista Deck completo aparece no aviso do topo
     } catch (e) { setError(e.message); }
   };
 
@@ -171,6 +182,7 @@ export default function Decks({ ctx }) {
       ) : (
         <>
           {missing.length > 0 && <p className="small muted" style={{ margin: 0 }}>Para salvar, falta: {missing.join(", ")}.</p>}
+          {progress?.deck && !progress.deck.complete && <DeckTips deck={progress.deck} tour={ctx.guide} guide="decks.gaps" compact />}
           <div className="lanes" data-guide="decks.lanes">
             {deck.slots.map((s) => (
               <Lane key={s.position} cat={cat} slot={s} byId={byId} build={preview?.build?.[s.position]}

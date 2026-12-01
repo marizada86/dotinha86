@@ -1,0 +1,20 @@
+{
+  "floor": {
+    "pro": 3,
+    "hero": 3
+  },
+  "kit_points": 160,
+  "kit_fragments": 10,
+  "seeds": 1000,
+  "complete_rate": 1.0,
+  "gaps_after_pack": {
+    "median": 2.0,
+    "p90": 3,
+    "max": 4,
+    "zero": 0.056
+  },
+  "tools_per_player": {
+    "single": 1.57
+  },
+  "points_left_median": 80.0
+}

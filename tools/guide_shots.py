@@ -5,9 +5,10 @@ Uso (site rodando com `docker compose up -d`, login de desenvolvimento ligado):
     python tools/guide_shots.py --out .atena/generated/guide-r2 --user guia_$RANDOM
 
 Para cada tamanho de tela (1440 × 900 e 390 × 844), um jogador novo faz o caminho do guia na ordem
-(PLAN-DOTA86-010 r2: colecionável → Missão 1 → rotina). Cada tutorial é aberto pela página #/guia ("Mostrar
+(PLAN-DOTA86-013 r3: caminho do colecionador até o deck completo → Missão 1 até a Arena → rotina). Cada tutorial é aberto pela página #/guia ("Mostrar
 como"), como o jogador faria; o script fotografa cada passo e avança como o jogador (Próximo, ou clique no
-destaque). Entre as tarefas, faz o que o jogador faria sozinho (ex.: abrir o resto do pacote inicial).
+destaque). Entre as tarefas, faz o que o jogador faria sozinho (ex.: abrir o resto do pacote inicial e seguir
+as dicas do colecionador até o deck completo).
 Falha (código 1) se um passo não avançar em 10 s ou se o alvo não aparecer. No fim confere o progresso no
 servidor (GET /api/guide). Grava `index.json` com os passos, o progresso e os erros de console.
 Depende do Playwright (só desenvolvimento, aprovado na Q7 do PLAN-DOTA86-008).
@@ -21,8 +22,36 @@ from playwright.sync_api import sync_playwright
 
 VIEWPORTS = {"desktop": {"width": 1440, "height": 900}, "mobile": {"width": 390, "height": 844}}
 # ordem do caminho (ids iguais aos de web/src/guide/tasks.js e api/game/guide.py); "demo" é o guia vivo
-JOURNEY = ["open-starter", "know-cards", "forge", "fuse", "economy", "first-deck", "first-battle", "amateur",
-           "free-chest", "repair", "train", "fuse-real", "themed"]
+JOURNEY = ["open-starter", "know-cards", "draft-deck", "fill-deck", "save-deck", "first-battle", "amateur", "arena",
+           "free-chest", "forge", "fuse", "economy", "repair", "train", "themed"]
+
+# Segue as dicas do colecionador pela API, como o jogador faria com os botões (PLAN-DOTA86-013 D5).
+FOLLOW_TIPS = """async () => {
+  const csrf = document.cookie.split('; ').find((c) => c.startsWith('csrftoken='))?.split('=')[1] ?? '';
+  const post = (path, body) => fetch('/api/' + path, {method: 'POST', credentials: 'same-origin',
+    headers: {'Content-Type': 'application/json', 'X-CSRFToken': csrf}, body: JSON.stringify(body)});
+  const cat = await (await fetch('/api/catalog')).json();
+  const used = [];
+  for (let n = 0; n < 12; n++) {
+    const g = await (await fetch('/api/guide')).json();
+    if (g.deck.complete) break;
+    const t = g.deck.tips.find((x) => x.need !== 'rarity');
+    if (!t) break;
+    used.push(t.tool + (t.pos ? ':' + t.pos : ''));
+    const have = (await (await fetch('/api/collection')).json()).filter((c) => c.kind === 'hero').map((c) => c.card_id);
+    if (t.tool === 'forge') await post('combat/forge', {item_id: t.card});
+    else if (t.tool === 'themed_position') await post('shop/chest', {source: 'themed', theme: 'position', position: t.pos});
+    else if (t.tool === 'free_chest') await post('shop/chest', {source: 'free'});
+    else if (t.tool === 'single' && t.need === 'pro')
+      await post('shop/single', {kind: 'pro', card_id: cat.pros.find((x) => x.position === t.pos).id});
+    else if (t.tool === 'single' && t.need === 'hero')
+      await post('shop/single', {kind: 'hero', card_id: cat.heroes.find((h) => h.positions.includes(t.pos) && !have.includes(h.id)).id});
+    else if (t.tool === 'single')
+      await post('shop/single', {kind: 'item', card_id: cat.items.find((i) => i.tier === 'complete' && i.required_rarity === 'common').id});
+    else break;
+  }
+  return used;
+}"""
 TASKS = JOURNEY + ["demo"]
 LAYER = "[data-guide-run]"
 BALLOON = ".guide-layer .guide-balloon"
@@ -40,8 +69,13 @@ def visible_target(page, target):
     return None
 
 
-def after_task(page, base, task):
+def after_task(page, base, task, report=None):
     """O que o jogador faz sozinho entre os tutoriais."""
+    if task == "fill-deck":                         # segue as dicas até o deck completo
+        used = page.evaluate(FOLLOW_TIPS)
+        if report is not None:
+            report.setdefault("tips_followed", []).append(used)
+        return
     if task == "open-starter":                      # abre o resto do pacote inicial
         page.goto(f"{base}/#/loja")
         page.wait_for_load_state("networkidle")
@@ -73,6 +107,8 @@ def run_task(page, base, task, out, prefix, report):
         via = layer.get_attribute("data-guide-via")
         target = layer.get_attribute("data-guide-target")
         page.wait_for_timeout(1000)                     # balão assenta (espera do alvo + animação)
+        if "não está na tela agora" in (page.locator(BALLOON).inner_text() if page.locator(BALLOON).count() else ""):
+            page.wait_for_timeout(1500)                 # página lenta: o alvo pode chegar depois da espera do balão
         shots += 1
         name = f"{prefix}-{task}-{shots:02d}-passo{int(idx) + 1}{'-menu' if via else ''}.png"
         page.screenshot(path=out / name)
@@ -143,7 +179,7 @@ def main() -> int:
                     report["failures"].append({"viewport": vp_name, "task": task, "error": str(e)})
                     print(f"{vp_name} {task}: FALHA {e}")
                     page.keyboard.press("Escape")
-                after_task(page, a.base, task)
+                after_task(page, a.base, task, report)
             report["progress"][vp_name] = page.evaluate("() => fetch('/api/guide').then((r) => r.json())")
             page.goto(f"{a.base}/#/guia")
             page.wait_for_load_state("networkidle")

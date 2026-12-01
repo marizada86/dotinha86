@@ -15,6 +15,7 @@ from dota86 import economy as E
 from dota86 import rules as R
 from dota86.export import catalog_json
 
+from . import achievements as AC
 from . import federation as F
 from . import guide as G
 from . import pvp as P
@@ -148,7 +149,10 @@ def me(request, p):
             "playtester": p.playtester,
             "starter": {"left": p.starter_chests_left, "total": E.STARTER_CHESTS,
                         "next": None if p.starter_chests_left <= 0
-                        else E.STARTER_CHEST_THEMES[E.STARTER_CHESTS - p.starter_chests_left]},
+                        else E.STARTER_CHESTS - p.starter_chests_left + 1},
+            "title": AC.title_of(p),
+            "arena": AC.has_arena(p),
+            "achievements_new": AC.unseen(p),
             "has_cards": p.cards.exists(),
             "vip_offer": {"reward_mult": E.VIP_REWARD_MULT, "limits": vip_lim, "free_limits": E.DAILY_LIMITS["free"],
                           "first_clear_mult": E.VIP_FIRST_CLEAR_MULT, "price": E.MARIZETE_PRODUCTS["dota86_vip"]["price"]},
@@ -348,6 +352,27 @@ def guide_view(request, p):
     elif request.method != "GET":
         raise S.GameError("Método não permitido")
     return G.progress(p)
+
+
+# --- conquistas e títulos (PLAN-DOTA86-013 D8–D11) -------------------------------------------------------
+
+@api
+def achievements_view(request, p):
+    """GET: lista por categoria, com progresso. POST {seen: [ids] | "all"}: marca os avisos de desbloqueio como vistos."""
+    if request.method == "POST":
+        seen = _body(request).get("seen")
+        AC.mark_seen(p, None if seen == "all" else list(seen))
+        return {"ok": True}
+    if request.method != "GET":
+        raise S.GameError("Método não permitido")
+    return AC.state(p)
+
+
+@require_POST
+@api
+def title_view(request, p):
+    """POST {achievement: id | null}: escolhe o título (de uma conquista desbloqueada) ou tira."""
+    return {"title": AC.set_title(p, _body(request).get("achievement"))}
 
 
 # --- PvP assíncrono (SPEC-DOTA86-008 §12, M2.2) -----------------------------------------------------------

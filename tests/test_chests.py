@@ -1,9 +1,10 @@
-"""Pacote inicial e baús temáticos (PLAN-DOTA86-012; critérios E7 e conteúdo dos baús)."""
+"""Pacote inicial aleatório (PLAN-DOTA86-013, E7′) e baús temáticos (PLAN-DOTA86-012)."""
 import random
 import unittest
 from collections import Counter
 
 from dota86 import chests as C
+from dota86 import collector
 from dota86 import economy as E
 from dota86 import pve
 from dota86 import rules as R
@@ -24,35 +25,40 @@ class StarterChestTests(unittest.TestCase):
         for b in boxes:
             self.assertEqual(len(b), E.CHEST_CARDS)
 
-    def test_guarantees_per_chest(self):
-        for seed in range(40):
-            boxes = C.starter_chests(CAT, random.Random(seed))
-            pros = [CAT.pros[i].position for k, i, r in boxes[0][:5]]
-            self.assertEqual(sorted(pros), list(R.POSITIONS))
-            heroes = [i for k, i, r in boxes[1][:5]]
-            self.assertEqual(len(set(heroes)), 5)
-            for pos, h in zip(R.POSITIONS, heroes):
-                self.assertIn(pos, CAT.heroes[h].positions)
-            self.assertTrue(all(k == "item" and CAT.items[i].tier == "initial" for k, i, r in boxes[2][:E.STARTER_INITIAL_ITEMS]))
-            g = boxes[3][:E.STARTER_COMPLETE_ITEMS + 1]
-            self.assertTrue(all(k == "item" and CAT.items[i].tier == "complete" for k, i, r in g[:-1]))
-            self.assertEqual(g[-1][0], "team")
-            for b in boxes[:4]:                       # garantias em Comum
-                n = {0: 5, 1: 5, 2: E.STARTER_INITIAL_ITEMS, 3: E.STARTER_COMPLETE_ITEMS + 1}[boxes.index(b)]
-                self.assertTrue(all(r == "common" for *_, r in b[:n]))
+    def test_no_visible_theme_normal_odds(self):
+        """PLAN-DOTA86-013 D1: os baús iniciais são comuns e aleatórios (chances normais de raridade)."""
+        rars = Counter(r for seed in range(300) for b in C.starter_chests(CAT, random.Random(seed))[:4]
+                       for *_, r in b)
+        self.assertAlmostEqual(rars["common"] / sum(rars.values()), E.RARITY_ODDS["common"], delta=0.03)
 
-    def test_e7_starter_pack_always_builds_a_valid_deck(self):
-        """E7: em 100% das seeds os 5 baús iniciais montam um deck válido."""
-        for seed in range(200):
-            cards = [c for b in C.starter_chests(CAT, random.Random(seed)) for c in b]
-            lu, _ = pve.autofill(CAT, as_collection(cards))
+    def test_hidden_floor_covers_positions(self):
+        """Piso: pros de STARTER_FLOOR posições e heróis aptos (sem repetir) a STARTER_FLOOR posições."""
+        for seed in range(300):
+            cards = as_collection([c for b in C.starter_chests(CAT, random.Random(seed)) for c in b])
+            self.assertGreaterEqual(len({CAT.pros[i].position for k, i, *_ in cards if k == "pro"}),
+                                    E.STARTER_FLOOR["pro"])
+            heroes = {i for k, i, *_ in cards if k == "hero"}
+            self.assertGreaterEqual(len(collector._hero_matching(CAT, heroes)), E.STARTER_FLOOR["hero"])
+
+    def test_floor_only_touches_last_chest(self):
+        a = C.starter_chests(CAT, random.Random(11), floor={"pro": 5, "hero": 5})
+        b = C.starter_chests(CAT, random.Random(11), floor={"pro": 0, "hero": 0})
+        self.assertEqual(a[:4], b[:4])
+
+    def test_e7_prime_day_one_always_completes_the_deck(self):
+        """E7′: pacote aleatório + kit + ferramentas do dia 1 completam o deck em 100% das seeds."""
+        for seed in range(300):
+            cards, info = collector.new_player_day_one(CAT, random.Random(seed))
+            self.assertTrue(info["complete"], f"seed {seed}: {collector.deck_gaps(CAT, cards)}")
+            self.assertGreaterEqual(info["points_left"], 0)
+            lu, _ = pve.autofill(CAT, cards)
             CAT.validate_lineup(lu)
 
-    def test_starter_deck_beats_first_stage_mostly(self):
+    def test_day_one_deck_beats_first_stage_mostly(self):
         rng, wins = random.Random(7), 0
         for seed in range(40):
-            cards = [c for b in C.starter_chests(CAT, random.Random(500 + seed)) for c in b]
-            lu = pve.collection_deck(CAT, as_collection(cards))
+            cards, _ = collector.new_player_day_one(CAT, random.Random(500 + seed))
+            lu = pve.collection_deck(CAT, cards)
             wins += play_match(CAT, lu, pve.stage_bot(CAT, 1), seed=rng.randrange(1 << 31)).winner == "A"
         self.assertGreaterEqual(wins, 32)
 

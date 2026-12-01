@@ -1,0 +1,728 @@
+{
+ "date": "2026-12-01",
+ "rev": 6,
+ "players": 400,
+ "seed": 86,
+ "criteria": [
+  {
+   "id": "P1",
+   "metric": "menor degrau de poder dentro do circuito / medianas por circuito",
+   "value": [
+    0.022,
+    [
+     635,
+     1135,
+     1583,
+     1914
+    ]
+   ],
+   "target": ">= 0.02 / crescentes",
+   "pass": true
+  },
+  {
+   "id": "P2",
+   "metric": "jogador novo sem reparo: partidas p/ fechar o Amador (mediana / P90 / fecharam)",
+   "value": [
+    5.0,
+    6,
+    0.998
+   ],
+   "target": "<= 8 / <= 12 / >= 95%",
+   "pass": true
+  },
+  {
+   "id": "P3",
+   "metric": "maior desvio do alvo (referência do circuito) / novo no fim do Regional",
+   "value": [
+    0.093,
+    0.0
+   ],
+   "target": "<= 0.1 / <= 35%",
+   "pass": true
+  },
+  {
+   "id": "P4",
+   "metric": "recompensas únicas (Pontos + baús em Pontos) / Pontos de 90 dias",
+   "value": 0.065,
+   "target": "<= 10%",
+   "pass": true
+  }
+ ],
+ "ladder": [
+  {
+   "stage": 1,
+   "circuit": 1,
+   "circuit_name": "Circuito Amador",
+   "index": 1,
+   "of": 5,
+   "final": false,
+   "tactic": "early_push",
+   "team": null,
+   "target": 0.95,
+   "rarity": "common",
+   "level": 1,
+   "initial": 1,
+   "complete": 0,
+   "heroes": [
+    "Anti-Mage",
+    "Shadow Fiend",
+    "Earth Spirit",
+    "Shadow Shaman",
+    "Winter Wyvern"
+   ],
+   "power": 572.9
+  },
+  {
+   "stage": 2,
+   "circuit": 1,
+   "circuit_name": "Circuito Amador",
+   "index": 2,
+   "of": 5,
+   "final": false,
+   "tactic": "gank_mid",
+   "team": null,
+   "target": 0.93,
+   "rarity": "common",
+   "level": 1,
+   "initial": 1,
+   "complete": 1,
+   "heroes": [
+    "Spectre",
+    "Queen of Pain",
+    "Timbersaw",
+    "Lina",
+    "Snapfire"
+   ],
+   "power": 608.4
+  },
+  {
+   "stage": 3,
+   "circuit": 1,
+   "circuit_name": "Circuito Amador",
+   "index": 3,
+   "of": 5,
+   "final": false,
+   "tactic": "gank_mid",
+   "team": null,
+   "target": 0.9,
+   "rarity": "common",
+   "level": 1,
+   "initial": 2,
+   "complete": 1,
+   "heroes": [
+    "Terrorblade",
+    "Lina",
+    "Tidehunter",
+    "Dazzle",
+    "Crystal Maiden"
+   ],
+   "power": 635.0
+  },
+  {
+   "stage": 4,
+   "circuit": 1,
+   "circuit_name": "Circuito Amador",
+   "index": 4,
+   "of": 5,
+   "final": false,
+   "tactic": "gank_mid",
+   "team": null,
+   "target": 0.88,
+   "rarity": "common",
+   "level": 1,
+   "initial": 2,
+   "complete": 2,
+   "heroes": [
+    "Phantom Assassin",
+    "Pangolier",
+    "Dark Seer",
+    "Dazzle",
+    "Lich"
+   ],
+   "power": 666.5
+  },
+  {
+   "stage": 5,
+   "circuit": 1,
+   "circuit_name": "Circuito Amador",
+   "index": 5,
+   "of": 5,
+   "final": true,
+   "tactic": "balanced",
+   "team": null,
+   "target": 0.85,
+   "rarity": "common",
+   "level": 1,
+   "initial": 3,
+   "complete": 2,
+   "heroes": [
+    "Terrorblade",
+    "Medusa",
+    "Clockwerk",
+    "Snapfire",
+    "Witch Doctor"
+   ],
+   "power": 681.1
+  },
+  {
+   "stage": 6,
+   "circuit": 2,
+   "circuit_name": "Circuito Regional",
+   "index": 1,
+   "of": 5,
+   "final": false,
+   "tactic": "balanced",
+   "team": null,
+   "target": 0.65,
+   "rarity": "common",
+   "level": 1,
+   "initial": 3,
+   "complete": 3,
+   "heroes": [
+    "Kez",
+    "Invoker",
+    "Centaur Warrunner",
+    "Shadow Shaman",
+    "Warlock"
+   ],
+   "power": 883.2
+  },
+  {
+   "stage": 7,
+   "circuit": 2,
+   "circuit_name": "Circuito Regional",
+   "index": 2,
+   "of": 5,
+   "final": false,
+   "tactic": "early_push",
+   "team": "Team Spirit TI10 2021",
+   "target": 0.5,
+   "rarity": "common",
+   "level": 1,
+   "initial": 3,
+   "complete": 4,
+   "heroes": [
+    "Medusa",
+    "Storm Spirit",
+    "Tidehunter",
+    "Rubick",
+    "Ancient Apparition"
+   ],
+   "power": 978.2
+  },
+  {
+   "stage": 8,
+   "circuit": 2,
+   "circuit_name": "Circuito Regional",
+   "index": 3,
+   "of": 5,
+   "final": false,
+   "tactic": "early_push",
+   "team": "Alliance TI3 2013",
+   "target": 0.6,
+   "rarity": "common",
+   "level": 3,
+   "initial": 4,
+   "complete": 5,
+   "heroes": [
+    "Spectre",
+    "Timbersaw",
+    "Doom",
+    "Enchantress",
+    "Rubick"
+   ],
+   "power": 1135.4
+  },
+  {
+   "stage": 9,
+   "circuit": 2,
+   "circuit_name": "Circuito Regional",
+   "index": 4,
+   "of": 5,
+   "final": false,
+   "tactic": "gank_mid",
+   "team": "OG TI8 2018",
+   "target": 0.55,
+   "rarity": "common",
+   "level": 5,
+   "initial": 4,
+   "complete": 6,
+   "heroes": [
+    "Phantom Assassin",
+    "Invoker",
+    "Tidehunter",
+    "Earthshaker",
+    "Lion"
+   ],
+   "power": 1192.3
+  },
+  {
+   "stage": 10,
+   "circuit": 2,
+   "circuit_name": "Circuito Regional",
+   "index": 5,
+   "of": 5,
+   "final": true,
+   "tactic": "early_push",
+   "team": "Team Spirit TI10 2021",
+   "target": 0.5,
+   "rarity": "common",
+   "level": 8,
+   "initial": 4,
+   "complete": 6,
+   "heroes": [
+    "Faceless Void",
+    "Storm Spirit",
+    "Tidehunter",
+    "Rubick",
+    "Warlock"
+   ],
+   "power": 1223.1
+  },
+  {
+   "stage": 11,
+   "circuit": 3,
+   "circuit_name": "Circuito Profissional",
+   "index": 1,
+   "of": 5,
+   "final": false,
+   "tactic": "gank_mid",
+   "team": "Evil Geniuses TI5 2015",
+   "target": 0.8,
+   "rarity": "rare",
+   "level": 5,
+   "initial": 4,
+   "complete": 6,
+   "heroes": [
+    "Ember Spirit",
+    "Queen of Pain",
+    "Clockwerk",
+    "Winter Wyvern",
+    "Dazzle"
+   ],
+   "power": 1462.5
+  },
+  {
+   "stage": 12,
+   "circuit": 3,
+   "circuit_name": "Circuito Profissional",
+   "index": 2,
+   "of": 5,
+   "final": false,
+   "tactic": "gank_mid",
+   "team": "Aurora Gaming Atual 2026",
+   "target": 0.7,
+   "rarity": "rare",
+   "level": 7,
+   "initial": 4,
+   "complete": 6,
+   "heroes": [
+    "Kez",
+    "Ember Spirit",
+    "Mars",
+    "Dark Willow",
+    "Jakiro"
+   ],
+   "power": 1500.3
+  },
+  {
+   "stage": 13,
+   "circuit": 3,
+   "circuit_name": "Circuito Profissional",
+   "index": 3,
+   "of": 5,
+   "final": false,
+   "tactic": "balanced",
+   "team": "Invictus Gaming TI2 2012",
+   "target": 0.6,
+   "rarity": "rare",
+   "level": 9,
+   "initial": 4,
+   "complete": 6,
+   "heroes": [
+    "Luna",
+    "Tinker",
+    "Nature's Prophet",
+    "Shadow Shaman",
+    "Chen"
+   ],
+   "power": 1582.8
+  },
+  {
+   "stage": 14,
+   "circuit": 3,
+   "circuit_name": "Circuito Profissional",
+   "index": 4,
+   "of": 5,
+   "final": false,
+   "tactic": "balanced",
+   "team": "Team Liquid TI13 2024",
+   "target": 0.55,
+   "rarity": "rare",
+   "level": 10,
+   "initial": 4,
+   "complete": 6,
+   "heroes": [
+    "Faceless Void",
+    "Tinker",
+    "Underlord",
+    "Shadow Shaman",
+    "Ancient Apparition"
+   ],
+   "power": 1663.1
+  },
+  {
+   "stage": 15,
+   "circuit": 3,
+   "circuit_name": "Circuito Profissional",
+   "index": 5,
+   "of": 5,
+   "final": true,
+   "tactic": "farm_late",
+   "team": "Team Liquid TI7 2017",
+   "target": 0.5,
+   "rarity": "rare",
+   "level": 12,
+   "initial": 4,
+   "complete": 6,
+   "heroes": [
+    "Luna",
+    "Invoker",
+    "Nature's Prophet",
+    "Rubick",
+    "Crystal Maiden"
+   ],
+   "power": 1763.7
+  },
+  {
+   "stage": 16,
+   "circuit": 4,
+   "circuit_name": "Circuito Mundial",
+   "index": 1,
+   "of": 5,
+   "final": false,
+   "tactic": "early_push",
+   "team": "Team Spirit TI10 2021",
+   "target": 0.8,
+   "rarity": "legendary",
+   "level": 12,
+   "initial": 4,
+   "complete": 6,
+   "heroes": [
+    "Medusa",
+    "Shadow Fiend",
+    "Mars",
+    "Clockwerk",
+    "Warlock"
+   ],
+   "power": 1690.3
+  },
+  {
+   "stage": 17,
+   "circuit": 4,
+   "circuit_name": "Circuito Mundial",
+   "index": 2,
+   "of": 5,
+   "final": false,
+   "tactic": "early_push",
+   "team": "Tundra Esports TI11 2022",
+   "target": 0.7,
+   "rarity": "legendary",
+   "level": 15,
+   "initial": 4,
+   "complete": 6,
+   "heroes": [
+    "Medusa",
+    "Queen of Pain",
+    "Dark Seer",
+    "Clockwerk",
+    "Jakiro"
+   ],
+   "power": 1774.6
+  },
+  {
+   "stage": 18,
+   "circuit": 4,
+   "circuit_name": "Circuito Mundial",
+   "index": 3,
+   "of": 5,
+   "final": false,
+   "tactic": "gank_mid",
+   "team": "Evil Geniuses TI5 2015",
+   "target": 0.6,
+   "rarity": "legendary",
+   "level": 16,
+   "initial": 4,
+   "complete": 6,
+   "heroes": [
+    "Ember Spirit",
+    "Queen of Pain",
+    "Dark Seer",
+    "Lina",
+    "Dazzle"
+   ],
+   "power": 1913.8
+  },
+  {
+   "stage": 19,
+   "circuit": 4,
+   "circuit_name": "Circuito Mundial",
+   "index": 4,
+   "of": 5,
+   "final": false,
+   "tactic": "balanced",
+   "team": "Team Yandex Atual 2026",
+   "target": 0.55,
+   "rarity": "legendary",
+   "level": 18,
+   "initial": 4,
+   "complete": 6,
+   "heroes": [
+    "Kez",
+    "Puck",
+    "Doom",
+    "Windranger",
+    "Jakiro"
+   ],
+   "power": 1996.8
+  },
+  {
+   "stage": 20,
+   "circuit": 4,
+   "circuit_name": "Circuito Mundial",
+   "index": 5,
+   "of": 5,
+   "final": true,
+   "tactic": "balanced",
+   "team": "Team Liquid TI13 2024",
+   "target": 0.5,
+   "rarity": "legendary",
+   "level": 20,
+   "initial": 4,
+   "complete": 6,
+   "heroes": [
+    "Luna",
+    "Storm Spirit",
+    "Timbersaw",
+    "Mirana",
+    "Ancient Apparition"
+   ],
+   "power": 2071.7
+  }
+ ],
+ "win_rates": {
+  "novo": [
+   0.953,
+   0.953,
+   0.967,
+   0.95,
+   0.943,
+   0.17,
+   0.083,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "dia3": [
+   0.993,
+   0.993,
+   1.0,
+   1.0,
+   1.0,
+   0.63,
+   0.447,
+   0.013,
+   0.037,
+   0.017,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "comum_nv1": [
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   0.54,
+   0.567,
+   0.437,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "raro_nv10": [
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   0.81,
+   0.63,
+   0.573,
+   0.49,
+   0.493,
+   0.03,
+   0.003,
+   0.01,
+   0.003,
+   0.0
+  ],
+  "cheio_nv20": [
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   0.87,
+   0.757,
+   0.59,
+   0.51,
+   0.533
+  ]
+ },
+ "new_player": {
+  "regra atual, sem reparo": {
+   "mediana": 5.0,
+   "p90": 6,
+   "fecharam": 0.998,
+   "tries": {
+    "1": {
+     "partidas": 476,
+     "vitorias": 399,
+     "taxa": 0.838
+    },
+    "2": {
+     "partidas": 422,
+     "vitorias": 399,
+     "taxa": 0.945
+    },
+    "3": {
+     "partidas": 434,
+     "vitorias": 399,
+     "taxa": 0.919
+    },
+    "4": {
+     "partidas": 448,
+     "vitorias": 399,
+     "taxa": 0.891
+    },
+    "5": {
+     "partidas": 425,
+     "vitorias": 399,
+     "taxa": 0.939
+    }
+   }
+  },
+  "D13 puro, sem reparo": {
+   "mediana": 5.0,
+   "p90": 40,
+   "fecharam": 0.8,
+   "tries": {
+    "1": {
+     "partidas": 606,
+     "vitorias": 395,
+     "taxa": 0.652
+    },
+    "2": {
+     "partidas": 477,
+     "vitorias": 394,
+     "taxa": 0.826
+    },
+    "3": {
+     "partidas": 734,
+     "vitorias": 385,
+     "taxa": 0.525
+    },
+    "4": {
+     "partidas": 1818,
+     "vitorias": 350,
+     "taxa": 0.193
+    },
+    "5": {
+     "partidas": 1841,
+     "vitorias": 320,
+     "taxa": 0.174
+    }
+   }
+  },
+  "D13 puro, reparo com os Fragmentos ganhos": {
+   "mediana": 5.0,
+   "p90": 40,
+   "fecharam": 0.818,
+   "tries": {
+    "1": {
+     "partidas": 606,
+     "vitorias": 395,
+     "taxa": 0.652
+    },
+    "2": {
+     "partidas": 477,
+     "vitorias": 394,
+     "taxa": 0.826
+    },
+    "3": {
+     "partidas": 699,
+     "vitorias": 386,
+     "taxa": 0.552
+    },
+    "4": {
+     "partidas": 1382,
+     "vitorias": 361,
+     "taxa": 0.261
+    },
+    "5": {
+     "partidas": 1885,
+     "vitorias": 327,
+     "taxa": 0.173
+    }
+   }
+  }
+ },
+ "one_time": {
+  "points": 750,
+  "fragments": 430,
+  "chests": 7
+ }
+}

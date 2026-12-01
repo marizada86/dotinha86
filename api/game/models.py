@@ -30,6 +30,8 @@ class Player(models.Model):
     # Só leitura no admin, exceto contas de dev com DEBUG. Toda partida desta conta é casual.
     playtester = models.BooleanField(default=False)
     playtester_checked = models.DateTimeField(null=True, blank=True)
+    # Título escolhido (PLAN-DOTA86-013 D10): id de uma conquista desbloqueada; "" = sem título.
+    title = models.CharField(max_length=40, blank=True, default="")
     created = models.DateTimeField(auto_now_add=True)
 
     @property
@@ -107,6 +109,18 @@ class Match(models.Model):
     trace = models.JSONField(default=list, blank=True)     # eventos estruturados do motor; só em partidas casuais
     rewards = models.JSONField(default=dict)
     created = models.DateTimeField(auto_now_add=True)
+
+
+class Achievement(models.Model):
+    """Conquista desbloqueada (PLAN-DOTA86-013 D9): gravada uma vez e nunca perdida. Catálogo em dota86.achievements.
+    `seen` = o jogador já viu o aviso de desbloqueio."""
+    player = models.ForeignKey(Player, on_delete=models.CASCADE, related_name="achievements")
+    achievement_id = models.CharField(max_length=40)
+    unlocked_at = models.DateTimeField(auto_now_add=True)
+    seen = models.BooleanField(default=False)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["player", "achievement_id"], name="unique_achievement")]
 
 
 class DefenseDeck(models.Model):

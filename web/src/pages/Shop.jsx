@@ -8,8 +8,7 @@ import { CardPicker, Coin, DayCounter } from "../ui.jsx";
 // Abertura como momento (bíblia §8): baú treme → abre com a luz da maior raridade → cartas viradas → cada uma vira
 // em 420 ms, 250 ms entre elas; Épica e Lendária param 600 ms antes. Pular sempre; movimento reduzido = direto.
 const reduced = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-// Pacote inicial (PLAN-DOTA86-012, D1): a ordem dos 5 baús vem da API (me.starter.next).
-export const STARTER_LABEL = { pros: "Pros", heroes: "Heróis", initial_items: "Itens iniciais", items_team: "Itens e time", surprise: "Surpresa" };
+// Pacote inicial (PLAN-DOTA86-013, D1): 5 baús comuns aleatórios; me.starter.next é o número do próximo (1–5).
 const POSITIONS = [1, 2, 3, 4, 5];
 const best = (cards) => cards.reduce((r, c) => (RARITIES.indexOf(c.rarity) > RARITIES.indexOf(r) ? c.rarity : r), "common");
 
@@ -120,19 +119,19 @@ export default function Shop({ ctx }) {
         <section className="panel grid starter-pack" data-guide="loja.starter">
           <h3>Pacote inicial · {starter.total - starter.left}/{starter.total} abertos</h3>
           <p className="small muted" style={{ margin: 0 }}>
-            Seus primeiros {starter.total} baús são grátis. Juntos eles trazem tudo para montar o primeiro time:
-            pros das 5 posições, heróis, itens e um time.
+            Seus primeiros {starter.total} baús são grátis e aleatórios. Eles trazem a base do time; o que faltar, o
+            Guia mostra como completar com a Forja, a carta avulsa e os baús temáticos.
           </p>
           <ol className="starter-steps">
-            {Object.entries(STARTER_LABEL).map(([k, l], i) => (
-              <li key={k} className={i < starter.total - starter.left ? "done" : k === starter.next ? "next" : ""}>
-                {i < starter.total - starter.left ? <span aria-hidden="true">✓</span> : <Glyph id="chest" size={14} />} {l}{i < starter.total - starter.left && <span className="sr-only"> (aberto)</span>}
+            {Array.from({ length: starter.total }, (_, i) => (
+              <li key={i} className={i < starter.total - starter.left ? "done" : i + 1 === starter.next ? "next" : ""}>
+                {i < starter.total - starter.left ? <span aria-hidden="true">✓</span> : <Glyph id="chest" size={14} />} Baú {i + 1}{i < starter.total - starter.left && <span className="sr-only"> (aberto)</span>}
               </li>
             ))}
           </ol>
           <div className="row">
             <button className="primary" data-guide="loja.starter-open" disabled={busy} onClick={() => open("starter")}>
-              <Glyph id="chest" size={16} /> Abrir baú: {STARTER_LABEL[starter.next]}
+              <Glyph id="chest" size={16} /> Abrir o baú {starter.next}
             </button>
             {starter.left > 1 && <button disabled={busy} onClick={() => open("starter", starter.left)}>{starter.left === starter.total ? `Abrir os ${starter.left}` : `Abrir os ${starter.left} restantes`}</button>}
           </div>

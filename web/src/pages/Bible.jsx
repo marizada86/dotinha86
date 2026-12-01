@@ -4,6 +4,7 @@ import { KIND_LABEL, RARITIES, RARITY_LABEL } from "../api.js";
 import { AttrGlyph, Glyph, PosGlyph } from "../Icons.jsx";
 import { CardPicker, Coin, DayCounter, EmptyState, Skeleton, Tabs } from "../ui.jsx";
 import { BalloonSample } from "../guide/Guide.jsx";
+import { TitleTag } from "../Title.jsx";
 
 const TOKENS = [
   ["pedra-950", "fundo"], ["pedra-900", "lateral, topo"], ["pedra-800", "painel"], ["pedra-700", "elevado, campo"],
@@ -131,6 +132,40 @@ function Foundation({ ctx }) {
             <button type="button" data-guide="biblia.guide-b" onClick={() => notify("Clique recebido (exemplo)")}>Alvo de ação</button>
             <button type="button" className="primary" onClick={() => ctx.guide.start("demo")}>Testar o holofote</button>
           </div>
+        </div>
+      </section>
+
+      <section className="panel grid">
+        <h3>Título da conta e cartão de conquista (§7 r6, PLAN-DOTA86-013)</h3>
+        <div className="row" style={{ gap: 10, flexWrap: "wrap" }}>
+          {RARITIES.map((r) => <TitleTag key={r} title={{ text: `Título ${RARITY_LABEL[r]}`, rarity: r }} />)}
+          {RARITIES.map((r) => <TitleTag key={`s-${r}`} small title={{ text: RARITY_LABEL[r], rarity: r }} />)}
+        </div>
+        <div className="ach-grid">
+          <article className="ach r-common done">
+            <div className="ach-head">
+              <Glyph id="throne" size={18} /><b>Pronto para a Arena</b>
+              <span className="ach-state ok"><Glyph id="shield-ok" size={12} /> Desbloqueada</span>
+            </div>
+            <span className="small">Ter um deck completo e vencer o Circuito Amador. Destrava a Arena PvP.</span>
+            <div className="ach-foot"><span className="small muted">Título: <TitleTag small title={{ text: "Desafiante", rarity: "common" }} /></span></div>
+          </article>
+          <article className="ach r-epic locked">
+            <div className="ach-head">
+              <Glyph id="chest" size={18} /><b>Forja diária</b><span className="ach-state">Bloqueada</span>
+            </div>
+            <span className="small">Forjar em 30 dias diferentes.</span>
+            <div className="ach-bar" role="progressbar" aria-valuemin={0} aria-valuemax={30} aria-valuenow={12} aria-label="Progresso (exemplo)">
+              <span style={{ width: "40%" }} />
+            </div>
+            <span className="small muted">12/30</span>
+            <div className="ach-foot"><span className="small muted">Título: <TitleTag small title={{ text: "Mestre da Forja", rarity: "epic" }} /></span></div>
+          </article>
+          <article className="ach r-legendary locked">
+            <div className="ach-head"><Glyph id="chest" size={18} /><b>???</b><span className="ach-state">Bloqueada</span></div>
+            <span className="small">Conquista secreta.</span>
+            <div className="ach-foot"><span className="small muted">Título secreto · {RARITY_LABEL.legendary}</span></div>
+          </article>
         </div>
       </section>
 

@@ -1,0 +1,159 @@
+"""Conquistas e títulos (PLAN-DOTA86-013 §3, D8–D11). Só dados e condições; quem grava é a API.
+
+Cada conquista lê um dicionário de fatos do jogador (`facts`), montado pela API a partir do estado e do
+histórico. A conquista dá só um **título** (nunca moeda, D8) e, depois de gravada, nunca se perde (D9).
+Partidas casuais e de sandbox não entram nos fatos.
+
+Fatos usados (todos opcionais; ausente = 0/False):
+  starter_opened, deck_complete, album_pct (0–100), has_epic, has_legendary, teams_found, teams_total,
+  forges, forge_days, fusions, fused_legendary, max_pro_level, pve_wins, pve_cleared, arena_wins,
+  defense_wins, peak_rating, free_chest_days, comeback_wins
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Callable
+
+from . import pve
+from . import strength as ST
+
+CATEGORIES = ("colecionador", "oficina", "circuito", "arena", "rotina", "secreta")
+CATEGORY_LABEL = {"colecionador": "Colecionador", "oficina": "Oficina", "circuito": "Circuito",
+                  "arena": "Arena", "rotina": "Rotina", "secreta": "Secretas"}
+
+# números ajustáveis (§3: "ficam numa tabela de dados no motor")
+ALBUM_STEPS = (25, 50, 100)
+FORGE_DAYS = 30
+PRO_LEVEL = 10
+DEFENSE_WINS = 10
+FREE_CHEST_DAYS = 7
+
+ARENA = "pronto-arena"          # a conquista que destrava o PvP (D6)
+
+
+def _circuit_end(n: int) -> int:
+    """Etapas vencidas ao fechar o circuito n (1 = Amador)."""
+    return sum(len(c.stages) for c in pve.CIRCUITS[:n])
+
+
+def _rank_floor(name: str) -> float:
+    return next(floor for floor, label in ST.RANKS if label == name)
+
+
+@dataclass(frozen=True)
+class Achievement:
+    id: str
+    category: str
+    name: str
+    condition: str              # texto para o jogador
+    title: str
+    title_rarity: str           # common | rare | epic | legendary (cor do título, sempre com o nome escrito)
+    test: Callable[[dict], bool]
+    secret: bool = False        # nome "???" até desbloquear (D11)
+    progress: Callable[[dict], tuple[float, float]] | None = None   # (atual, alvo) para a barra
+
+
+def f(facts: dict, key: str):
+    return facts.get(key) or 0
+
+
+def _count(key: str, target: float):
+    return (lambda x: f(x, key) >= target), (lambda x: (min(f(x, key), target), target))
+
+
+def _a(id, category, name, condition, title, rarity, test, progress=None, secret=False):
+    return Achievement(id, category, name, condition, title, rarity, test, secret, progress)
+
+
+def _album(pct: int, title: str, rarity: str):
+    t, p = _count("album_pct", pct)
+    name = "Álbum completo" if pct == 100 else f"Álbum {pct}%"
+    return _a(f"album-{pct}", "colecionador", name, f"Descobrir {pct}% das cartas do álbum.", title, rarity, t, p)
+
+
+_amateur = _circuit_end(1)
+
+ACHIEVEMENTS: tuple[Achievement, ...] = (
+    _a("primeiros-baus", "colecionador", "Primeiros baús", "Abrir os 5 baús do pacote inicial.",
+       "Novato", "common", lambda x: bool(f(x, "starter_opened"))),
+    _a("deck-completo", "colecionador", "Deck completo",
+       "Salvar um deck com pro da posição, herói apto e item em todas as 5 lanes.",
+       "Colecionador", "common", lambda x: bool(f(x, "deck_complete"))),
+    _album(ALBUM_STEPS[0], "Curador", "common"),
+    _album(ALBUM_STEPS[1], "Arquivista", "rare"),
+    _album(ALBUM_STEPS[2], "Enciclopédia", "legendary"),
+    _a("primeira-epica", "colecionador", "Primeira Épica", "Ter uma carta Épica.",
+       "Afortunado", "rare", lambda x: bool(f(x, "has_epic"))),
+    _a("primeira-lendaria", "colecionador", "Primeira Lendária", "Ter uma carta Lendária.",
+       "Lendário", "epic", lambda x: bool(f(x, "has_legendary"))),
+    _a("todos-os-times", "colecionador", "Todos os times", "Descobrir todos os times.",
+       "Torcedor", "rare", lambda x: f(x, "teams_total") > 0 and f(x, "teams_found") >= f(x, "teams_total"),
+       lambda x: (f(x, "teams_found"), f(x, "teams_total"))),
+    _a("primeira-forja", "oficina", "Primeira forja", "Forjar um item.",
+       "Ferreiro", "common", *_count("forges", 1)),
+    _a("forja-diaria", "oficina", "Forja diária", f"Forjar em {FORGE_DAYS} dias diferentes.",
+       "Mestre da Forja", "epic", *_count("forge_days", FORGE_DAYS)),
+    _a("primeira-fusao", "oficina", "Primeira fusão", "Fundir duas cartas iguais.",
+       "Fundidor", "common", *_count("fusions", 1)),
+    _a("alquimia", "oficina", "Alquimia", "Fundir uma carta até Lendária.",
+       "Alquimista", "epic", lambda x: bool(f(x, "fused_legendary"))),
+    _a("treinador", "oficina", "Treinador", f"Ter um pro no nível {PRO_LEVEL}.",
+       "Treinador", "rare", *_count("max_pro_level", PRO_LEVEL)),
+    _a("primeira-vitoria", "circuito", "Primeira vitória", "Vencer uma etapa do circuito PvE.",
+       "Estreante", "common", *_count("pve_wins", 1)),
+    _a(ARENA, "circuito", "Pronto para a Arena",
+       "Ter um deck completo e vencer o Circuito Amador. Destrava a Arena PvP.",
+       "Desafiante", "common",
+       lambda x: bool(f(x, "deck_complete")) and f(x, "pve_cleared") >= _amateur,
+       lambda x: (min(f(x, "pve_cleared"), _amateur) + bool(f(x, "deck_complete")), _amateur + 1)),
+    _a("regional", "circuito", "Regional", "Vencer o Circuito Regional.",
+       "Semiprofissional", "rare", *_count("pve_cleared", _circuit_end(2))),
+    _a("profissional", "circuito", "Profissional", "Vencer o Circuito Profissional.",
+       "Profissional", "epic", *_count("pve_cleared", _circuit_end(3))),
+    _a("mundial", "circuito", "Mundial", "Vencer o Circuito Mundial.",
+       "Campeão Mundial", "legendary", *_count("pve_cleared", _circuit_end(4))),
+    _a("primeiro-duelo", "arena", "Primeiro duelo", "Vencer uma partida na Arena.",
+       "Gladiador", "common", *_count("arena_wins", 1)),
+    _a("muralha", "arena", "Muralha", f"A sua defesa vencer {DEFENSE_WINS} vezes.",
+       "Muralha", "rare", *_count("defense_wins", DEFENSE_WINS)),
+    _a("ancestral", "arena", "Ancestral", "Chegar ao rank Ancestral.",
+       "Ancestral", "epic", lambda x: f(x, "peak_rating") >= _rank_floor("Ancestral")),
+    _a("imortal", "arena", "Imortal", "Chegar ao rank Imortal.",
+       "Imortal", "legendary", lambda x: f(x, "peak_rating") >= _rank_floor("Imortal")),
+    _a("fiel", "rotina", "Fiel", f"Abrir o baú grátis em {FREE_CHEST_DAYS} dias diferentes.",
+       "Fiel", "common", *_count("free_chest_days", FREE_CHEST_DAYS)),
+    _a("virada-no-late", "secreta", "Virada no late", "Vencer uma partida perdendo o early e o mid.",
+       "Comeback", "epic", *_count("comeback_wins", 1), secret=True),
+)
+
+BY_ID = {a.id: a for a in ACHIEVEMENTS}
+TITLES = {a.id: a.title for a in ACHIEVEMENTS}
+
+
+def unlocked(facts: dict) -> list[str]:
+    """Ids das conquistas cujas condições os fatos satisfazem (a API grava as que ainda não tem)."""
+    return [a.id for a in ACHIEVEMENTS if a.test(facts)]
+
+
+def view(a: Achievement, facts: dict, at=None) -> dict:
+    """Como a página de conquistas mostra uma conquista. Secreta e bloqueada: nome e condição escondidos."""
+    hidden = a.secret and at is None
+    prog = a.progress(facts) if a.progress and at is None else None
+    return {
+        "id": a.id, "category": a.category,
+        "name": "???" if hidden else a.name,
+        "condition": "Conquista secreta." if hidden else a.condition,
+        "title": None if hidden else a.title, "title_rarity": a.title_rarity,
+        "secret": a.secret, "unlocked_at": at,
+        "progress": None if prog is None else {"value": prog[0], "target": prog[1]},
+    }
+
+
+def is_comeback(bar_after_phase: dict, winner: str, side: str = "A") -> bool:
+    """`side` venceu perdendo o early e o mid: a barra (positiva = lado A) andou contra ele nas duas fases.
+    bar_after_phase = MatchResult.bar_after_phase ({"early": x, "mid": y, ...})."""
+    if winner != side or "early" not in bar_after_phase or "mid" not in bar_after_phase:
+        return False
+    sign = 1 if side == "A" else -1
+    early, mid = bar_after_phase["early"] * sign, bar_after_phase["mid"] * sign
+    return early < 0 and mid - early < 0

@@ -11,6 +11,7 @@ import Decks from "./pages/Decks.jsx";
 import Pve from "./pages/Pve.jsx";
 import Matches from "./pages/Matches.jsx";
 import GuidePage from "./pages/GuidePage.jsx";
+import Achievements from "./pages/Achievements.jsx";
 import PvpPage from "./pages/PvpPage.jsx";
 import Marizetes from "./pages/Marizetes.jsx";
 import Bible from "./pages/Bible.jsx";
@@ -19,10 +20,11 @@ import { Glyph, IconSprite } from "./Icons.jsx";
 import { Coin, ConfirmProvider, DayCounter, ToastZone, useConfirm, useToasts } from "./ui.jsx";
 import { OFFICIAL_NOTICE, loadArtManifest } from "./art.js";
 import { GuideProvider, useGuide } from "./guide/Guide.jsx";
+import { TitleTag } from "./Title.jsx";
 
 // Navegação agrupada (PLAN-DOTA86-008 G3): [grupo, [[id, rótulo, página, glifo da moeda?]]].
 const NAV = [
-  ["Jogar", [["inicio", "Início", Dashboard], ["pve", "Jogar PvE", Pve], ["pvp", "Arena PvP", PvpPage], ["partidas", "Partidas", Matches], ["guia", "Guia", GuidePage]]],
+  ["Jogar", [["inicio", "Início", Dashboard], ["pve", "Jogar PvE", Pve], ["pvp", "Arena PvP", PvpPage], ["partidas", "Partidas", Matches], ["guia", "Guia", GuidePage], ["conquistas", "Conquistas", Achievements]]],
   ["Cartas", [["colecao", "Coleção", Collection], ["decks", "Decks", Decks]]],
   ["Gastar", [["loja", "Loja", Shop, "coin"], ["combate", "Oficina", CombatShop, "crystal"]]],
   ["Conta", [["marizetes", "DOTA86+ e Marizetes", Marizetes, "crown-plus"]]],
@@ -161,6 +163,20 @@ function Shell() {
 
   const notify = toasts.notify;
 
+  // Aviso de conquista desbloqueada (PLAN-DOTA86-013 K3): um toast por conquista nova, depois marca como vista.
+  const fresh = me?.achievements_new ?? [];
+  const freshKey = fresh.map((a) => a.id).join(",");
+  const told = useRef(new Set());
+  useEffect(() => {
+    if (!freshKey) return;
+    for (const a of fresh) {
+      if (told.current.has(a.id)) continue;
+      told.current.add(a.id);
+      notify(`Conquista desbloqueada: ${a.name}. Novo título: ${a.title}.`);
+    }
+    api("achievements", { seen: freshKey.split(",") }).catch(() => {});
+  }, [freshKey]); // eslint-disable-line react-hooks/exhaustive-deps
+
   if (state === "loading") return <p className="muted" style={{ padding: 20 }}>Carregando…</p>;
   if (state === "login") return <Login onDone={refresh} />;
   if (state === "error" || !me || !cat) return <p className="bad" style={{ padding: 20 }}>A API não respondeu. Ela está rodando?</p>;
@@ -190,6 +206,7 @@ function Shell() {
             {items.map(([id, label, , icon]) => (
               <a key={id} data-guide={`nav.${id}`} className={`nav ${page === id ? "on" : ""}`} href={`#/${id}`} aria-current={page === id ? "page" : undefined}>
                 <span>{label}</span>{icon && <Glyph id={icon} size={16} className="nav-ico" />}
+                {id === "pvp" && !me.arena && <span className="nav-lock">trancada<span className="sr-only">: precisa da conquista Pronto para a Arena</span></span>}
               </a>
             ))}
           </div>
@@ -210,6 +227,7 @@ function Shell() {
         <DayCounter label="Partidas cheias" value={t.full_reward_matches} cap={t.full_reward_cap} doneText="esgotadas"
           hint={`Partidas de hoje com recompensa cheia. Depois do limite, a recompensa cai para ${Math.round(me.prices.after_cap_mult * 100)}%.${me.vip ? "" : ` Com DOTA86+: ${me.vip_offer.limits.full_reward_matches} por dia.`}`} />
         <span className="spacer" />
+        {me.title && <a href="#/conquistas" className="top-title" aria-label={`Título: ${me.title.text}. Abrir conquistas`}><TitleTag title={me.title} small /></a>}
         {/* DOTA86+ e Marizetes ficam à direita (pedido do dono, 2026-11-30) */}
         <MarizeteBalance version={me} />
         {me.vip

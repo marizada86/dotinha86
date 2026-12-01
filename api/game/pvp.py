@@ -8,6 +8,7 @@
   limite diário. Ranking (Elo) só contra humanos da faixa, no máximo `PVP_RANKED_PER_DEFENDER` por dia contra o mesmo
   defensor. Defesa vencida em partida ranqueada paga Pontos pequenos ao defensor (até `PVP_DEFENSE_DAILY` por dia).
 - Conta playtester (PLAN-DOTA86-011): o desafio é casual e não mexe no defensor (PT5).
+- Trava (PLAN-DOTA86-013 D7): defesa, lista e partida exigem a conquista "Pronto para a Arena" (playtester entra).
 Regras numéricas só em `dota86.economy` e `dota86.strength`.
 """
 from __future__ import annotations
@@ -25,6 +26,7 @@ from dota86 import strength as ST
 from dota86.match import play_match
 from dota86.snapshot import lineup_from_json, lineup_to_json, snapshot_hash
 
+from . import achievements as AC
 from . import playtest
 from . import services as S
 from .models import DefenseDeck, Deck, Ledger, Match, Player, Rating
@@ -68,6 +70,7 @@ def _summary(lu) -> dict:
 @transaction.atomic
 def set_defense(player_id: int, deck_id: int) -> DefenseDeck:
     p = S._locked(player_id)
+    AC.require_arena(p)
     deck = Deck.objects.filter(pk=deck_id, owner=p).first()
     if deck is None:
         raise GameError("Deck inexistente")
@@ -105,6 +108,7 @@ def _candidates(p: Player) -> list[tuple[int, float]]:
 @transaction.atomic
 def opponents(player_id: int, deck_id: int | None, refresh: bool = False) -> dict:
     p = S._locked(player_id)
+    AC.require_arena(p)
     r = _rating(p, lock=True)
     now = timezone.now()
     fresh = r.offer_at is not None and now - r.offer_at < timedelta(hours=E.PVP_OFFER_HOURS)
@@ -127,7 +131,8 @@ def opponents(player_id: int, deck_id: int | None, refresh: bool = False) -> dic
                 .select_related("player__user")}
     for pid in found["opponents"]:
         d = defenses[pid]
-        entries.append({"kind": "human", "id": pid, "name": display_name(d.player), "index": d.index,
+        entries.append({"kind": "human", "id": pid, "name": display_name(d.player), "title": AC.title_of(d.player),
+                        "index": d.index,
                         "expected": round(ST.expected_win(my_index, d.index), 2), "ranked": True,
                         **_summary(lineup_from_json(d.snapshot))})
     bots = sorted(bot_indexes().items(), key=lambda kv: (abs(kv[1] - my_index), kv[0]))[:found["bots"]]
@@ -153,6 +158,7 @@ def _ranked_today(p: Player, defender_id: int) -> int:
 def battle(player_id: int, deck_id: int, kind: str, opp_id: int) -> Match:
     # trava os dois jogadores em ordem de id (evita impasse quando dois se desafiam ao mesmo tempo)
     human = kind == "human"
+    AC.require_arena(Player.objects.get(pk=player_id))
     # o oponente precisa estar na lista vigente (conferido antes de travar o defensor)
     current = Rating.objects.filter(player_id=player_id).values_list("offer", flat=True).first() or {}
     if not any(o["kind"] == kind and o["id"] == opp_id for o in current.get("opponents", [])):
@@ -232,7 +238,8 @@ def battle(player_id: int, deck_id: int, kind: str, opp_id: int) -> Match:
 
 def ranking(p: Player, top: int = 50) -> dict:
     qs = Rating.objects.filter(player__playtester=False).select_related("player__user").order_by("-rating", "pk")
-    rows = [{"pos": i + 1, "name": display_name(x.player), "rating": x.rating, "rank": ST.rank_name(x.rating),
+    rows = [{"pos": i + 1, "name": display_name(x.player), "title": AC.title_of(x.player),
+             "rating": x.rating, "rank": ST.rank_name(x.rating),
              "wins": x.wins, "losses": x.losses, "me": x.player_id == p.pk} for i, x in enumerate(qs[:top])]
     mine = Rating.objects.filter(player=p).first()
     me = None

@@ -1,6 +1,7 @@
 import { Glyph } from "../Icons.jsx";
 import { useGuideProgress } from "../guide/Guide.jsx";
-import { CHAPTERS } from "../guide/tasks.js";
+import { CHAPTERS, startIdFor } from "../guide/tasks.js";
+import DeckTips from "../guide/DeckTips.jsx";
 import { Skeleton } from "../ui.jsx";
 
 // Guia do jogador (PLAN-DOTA86-010 §1.1, SPEC-DOTA86-011 G2). O "Feita" vem do servidor (GT4);
@@ -22,8 +23,8 @@ export default function GuidePage({ ctx }) {
         <span className="seal ghost" data-guide="guia.count">{count.done}/{count.total} feitas</span>
       </div>
       <p className="muted" style={{ margin: 0 }}>
-        Comece pelo caminho do colecionável e siga para a Missão 1. A ordem é uma sugestão: qualquer tarefa pode ser vista
-        de novo com "Mostrar como".
+        Seu primeiro objetivo é montar o deck pelo caminho do colecionador. Depois vem a Missão 1, e a Arena PvP abre como
+        conquista. A ordem é uma sugestão: qualquer tarefa pode ser vista de novo com "Mostrar como".
       </p>
       {CHAPTERS.map((ch, n) => {
         const c = progress.chapters.find((x) => x.id === ch.id);
@@ -45,11 +46,14 @@ export default function GuidePage({ ctx }) {
                       <span className="small muted">{t.why}</span>
                     </div>
                     <button type="button" className={st === "now" ? "primary" : ""} data-guide={st === "now" ? "guia.show" : undefined}
-                      onClick={() => ctx.guide.start(t.id)}>Mostrar como</button>
+                      onClick={() => ctx.guide.start(startIdFor(t.id, progress))}>Mostrar como</button>
                   </li>
                 );
               })}
             </ol>
+            {ch.id === "colecionavel" && progress.facts.has_cards && (
+              <DeckTips deck={progress.deck} tour={ctx.guide} guide="guia.deck-tips" />
+            )}
           </section>
         );
       })}

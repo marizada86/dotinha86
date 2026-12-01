@@ -1,4 +1,4 @@
-"""Guia do jogador (PLAN-DOTA86-010 r2, SPEC-DOTA86-011 G2).
+"""Guia do jogador (PLAN-DOTA86-010 r2, SPEC-DOTA86-011 G2; capítulos r3 do PLAN-DOTA86-013 D4–D5).
 
 "Feita" é calculado do estado do jogador no servidor (GT4): pacote inicial, decks, partidas, circuito e o Ledger
 por tipo de ação. `Player.guide` guarda só o que não dá para derivar: tarefas de leitura vistas até o fim e
@@ -10,28 +10,44 @@ from __future__ import annotations
 
 from dota86 import pve
 
+from . import achievements as AC
 from .models import Ledger, Player
 
-# Ordem recomendada (D7 do COORD-DOTA86-001): o guia recomenda, não bloqueia.
+# Ordem recomendada (PLAN-DOTA86-013 D4): o 1º objetivo é montar o deck pelo caminho do colecionador; a Missão 1
+# é só combate e termina na Arena. O guia recomenda, não bloqueia.
 CHAPTERS = [
-    ("colecionavel", ["open-starter", "know-cards", "forge", "fuse", "economy"]),
-    ("missao-1", ["first-deck", "first-battle", "amateur"]),
-    ("rotina", ["free-chest", "repair", "train", "fuse-real", "themed"]),
+    ("colecionavel", ["open-starter", "know-cards", "draft-deck", "fill-deck", "save-deck"]),
+    ("missao-1", ["first-battle", "amateur", "arena"]),
+    ("rotina", ["free-chest", "forge", "fuse", "economy", "repair", "train", "themed"]),
 ]
 TASK_IDS = [t for _, ts in CHAPTERS for t in ts]
-SEEN_TASKS = {"know-cards", "fuse", "economy"}          # tarefas de leitura: feitas quando o roteiro chega ao fim
+SEEN_TASKS = {"know-cards", "draft-deck", "fuse", "economy"}   # tarefas de leitura: feitas quando o roteiro chega ao fim
 DISMISSABLE = {"invite", "next-card"}
+
+
+def deck_tips(p: Player) -> dict:
+    """D5: o que falta para o deck completo e a dica de cada buraco (dota86.collector)."""
+    from dota86 import collector
+    from dota86 import economy as E
+
+    from . import services as S
+    S._roll_day(p)
+    lim = E.limits(p.is_subscriber)
+    cards = list(p.cards.order_by("pk"))
+    rows = [(c.kind, c.card_id, c.rarity, c.durability) for c in cards]
+    cat = S.catalog()
+    gaps = collector.deck_gaps(cat, rows)
+    tips = collector.tips(
+        cat, rows, discovered=set(p.discoveries.values_list("item_id", flat=True)),
+        forges_left=max(0, lim["forges"] - p.forges_today), points=p.points, fragments=p.fragments,
+        singles_left=max(0, lim["singles"] - p.singles_bought), chests_left=max(0, lim["chests"] - p.chests_bought),
+        free_chest_left=p.free_chests_claimed < lim["free_chests"],
+        forged={n for n, c in enumerate(cards) if c.forged}) if cards else []
+    return {"gaps": gaps, "tips": tips, "complete": bool(cards) and not gaps}
 
 
 def _ledger_actions(p: Player) -> set[str]:
     return set(Ledger.objects.filter(player=p).values_list("action", flat=True).distinct())
-
-
-def _decks_complete(p: Player) -> bool:
-    for d in p.decks.all():
-        if len(d.slots) == 5 and all(s.get("pro") and s.get("hero") for s in d.slots):
-            return True
-    return False
 
 
 def progress(p: Player) -> dict:
@@ -40,19 +56,24 @@ def progress(p: Player) -> dict:
     amateur = len(pve.CIRCUITS[0].stages)
     has_cards = p.cards.exists()
     played_pve = p.matches.filter(mode="pve", casual=False).exists()   # casual não conclui tarefa (PC4)
+    deck = deck_tips(p) if has_cards else {"gaps": [], "tips": [], "complete": False}
+    AC.evaluate(p)
+    got = AC.unlocked_ids(p)            # conquistas não se perdem: item que quebra depois não desfaz a tarefa
     done = {
         "open-starter": p.starter_chests_left == 0 and has_cards,
         "know-cards": "know-cards" in seen,
+        "draft-deck": "draft-deck" in seen or p.decks.exists(),
+        "fill-deck": deck["complete"] or "deck-completo" in got,
+        "save-deck": "deck-completo" in got or AC._deck_complete(p),
+        "first-battle": played_pve,
+        "amateur": p.pve_cleared >= amateur,
+        "arena": AC.has_arena(p),       # playtester: aberta sem conquista
+        "free-chest": "chest_free" in acts,
         "forge": "forge" in acts,
         "fuse": "fuse" in seen or "fuse" in acts,
         "economy": "economy" in seen,
-        "first-deck": _decks_complete(p),
-        "first-battle": played_pve,
-        "amateur": p.pve_cleared >= amateur,
-        "free-chest": "chest_free" in acts,
         "repair": bool(acts & {"repair", "burn", "auto_repair"}),
         "train": "train" in acts,
-        "fuse-real": "fuse" in acts,
         "themed": "chest_themed" in acts,
     }
     nxt = next((t for t in TASK_IDS if not done[t]), None)
@@ -66,6 +87,7 @@ def progress(p: Player) -> dict:
         # convite no 1º acesso (Q2): só para quem ainda não fez nada e não dispensou
         "invite": not p.guide.get("dismissed") and not seen and not any(done.values()),
         "facts": {"fragments": p.fragments, "starter_left": p.starter_chests_left, "has_cards": has_cards},
+        "deck": deck,
     }
 
 

@@ -34,6 +34,20 @@ class Command(BaseCommand):
             p = S.ensure_player(User.objects.create(username=name))
             for _ in range(p.starter_chests_left):
                 S.open_chest(p.pk, "starter")
+            # pacote aleatório (PLAN-DOTA86-013): tapa os buracos como o jogador faria com as dicas do colecionador
+            from dota86 import collector
+            cat = S.catalog()
+            rows = [(c.kind, c.card_id, c.rarity, c.durability) for c in p.cards.all()]
+            for g in collector.deck_gaps(cat, rows):
+                pos, have = g["pos"], set(p.cards.filter(kind="hero").values_list("card_id", flat=True))
+                if g["need"] == "pro":
+                    S._new_card(p, "pro", sorted(x.id for x in cat.pros.values() if x.position == pos)[0], "common")
+                elif g["need"] == "hero":
+                    S._new_card(p, "hero", sorted(h.id for h in cat.heroes.values()
+                                                  if pos in h.positions and h.id not in have)[0], "common")
+                else:
+                    S._new_card(p, "item", sorted(i for i, it in cat.items.items() if it.tier == "complete"
+                                                  and it.required_rarity == "common")[0], "common")
             fill = S.autofill_deck(p)
             deck = S.save_deck(p.pk, "gasto", fill["tactic"], fill["team_card"], fill["slots"])
             worn = Card.objects.filter(owner=p, kind="item", pk__in=deck.card_ids())

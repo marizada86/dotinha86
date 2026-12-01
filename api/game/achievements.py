@@ -1,0 +1,159 @@
+"""Conquistas, títulos e a trava da Arena (PLAN-DOTA86-013 D6–D11, K1).
+
+Os fatos saem do estado e do histórico do jogador (casual e sandbox não contam). `evaluate` grava as conquistas
+novas; elas nunca se perdem (D9). A conquista dá só título (D8): nada aqui mexe em moeda nem no Ledger.
+"""
+from __future__ import annotations
+
+from django.db.models import Max
+from django.db.models.functions import TruncDate
+
+from dota86 import achievements as A
+from dota86 import collector
+
+from .models import Achievement, Card, Ledger, Match, Player
+
+
+def _days(p: Player, action: str) -> int:
+    return (Ledger.objects.filter(player=p, action=action).annotate(d=TruncDate("created"))
+            .values("d").distinct().count())
+
+
+def _deck_complete(p: Player) -> bool:
+    from . import services as S
+    for d in p.decks.all():
+        try:
+            lu, _ = S._lineup(p, d.tactic, d.team_card_id, d.slots)
+        except S.GameError:
+            continue
+        if collector.lineup_complete(S.catalog(), lu):
+            return True
+    return False
+
+
+def _comebacks(p: Player) -> int:
+    n = 0
+    for rep in Match.objects.filter(owner=p, won=True, casual=False).values_list("replay", flat=True):
+        bars = {ph.get("phase"): ph.get("bar_end", 0) for ph in (rep or {}).get("phases", [])}
+        n += A.is_comeback(bars, "A")         # o dono da partida é sempre o lado A (PvE e atacante do PvP)
+    return n
+
+
+def facts(p: Player, skip: set[str] = frozenset()) -> dict:
+    """Fatos para as condições de dota86.achievements. `skip`: conquistas já gravadas (pula os fatos caros)."""
+    from . import services as S
+    cat = S.catalog()
+    cards = Card.objects.filter(owner=p)
+    kinds = {k: set(cards.filter(kind=k).values_list("card_id", flat=True)) for k in ("hero", "pro", "team")}
+    items = set(p.discoveries.values_list("item_id", flat=True))
+    total = len(cat.heroes) + len(cat.pros) + len(cat.teams) + len(cat.items)
+    found = len(kinds["hero"]) + len(kinds["pro"]) + len(kinds["team"]) + len(items & set(cat.items))
+    rar = set(cards.values_list("rarity", flat=True))
+    rating = getattr(p, "rating", None)
+    f = {
+        "starter_opened": p.starter_chests_left == 0 and Ledger.objects.filter(player=p, action="chest_starter").exists(),
+        "deck_complete": "deck-completo" in skip or _deck_complete(p),
+        "album_pct": 100.0 * found / total if total else 0.0,
+        "has_epic": bool(rar & {"epic", "legendary"}),
+        "has_legendary": "legendary" in rar,
+        "teams_found": len(kinds["team"]), "teams_total": len(cat.teams),
+        "forges": Ledger.objects.filter(player=p, action="forge").count(),
+        "forge_days": _days(p, "forge"),
+        "fusions": Ledger.objects.filter(player=p, action="fuse").count(),
+        "fused_legendary": Ledger.objects.filter(player=p, action="fuse", detail__to="legendary").exists(),
+        "max_pro_level": cards.filter(kind="pro").aggregate(m=Max("level"))["m"] or 0,
+        "pve_wins": Match.objects.filter(owner=p, mode="pve", won=True, casual=False).count(),
+        "pve_cleared": p.pve_cleared,
+        "arena_wins": rating.wins if rating else 0,
+        "defense_wins": rating.defense_wins if rating else 0,
+        "peak_rating": rating.rating if rating and (rating.wins or rating.losses) else 0,
+        "free_chest_days": _days(p, "chest_free"),
+        "comeback_wins": 1 if "virada-no-late" in skip else _comebacks(p),
+    }
+    return f
+
+
+def unlocked_ids(p: Player) -> set[str]:
+    return set(p.achievements.values_list("achievement_id", flat=True))
+
+
+def evaluate(p: Player, mark_seen: bool = False) -> list[str]:
+    """Grava as conquistas que o jogador acabou de cumprir. Idempotente. Conta playtester não ganha conquistas:
+    todas as partidas dela são casuais (o resto da conta também é de teste)."""
+    if p.playtester:
+        return []
+    have = unlocked_ids(p)
+    new = [i for i in A.unlocked(facts(p, have)) if i not in have]
+    Achievement.objects.bulk_create([Achievement(player=p, achievement_id=i, seen=mark_seen) for i in new],
+                                    ignore_conflicts=True)
+    return new
+
+
+def _view(row_or_none, a: A.Achievement, fx: dict) -> dict:
+    return A.view(a, fx, at=row_or_none.unlocked_at.isoformat() if row_or_none else None)
+
+
+def state(p: Player) -> dict:
+    """GET /api/achievements: a lista por categoria, com progresso, e o título atual."""
+    evaluate(p)
+    rows = {a.achievement_id: a for a in p.achievements.all()}
+    fx = facts(p, set(rows))
+    items = [_view(rows.get(a.id), a, fx) for a in A.ACHIEVEMENTS]
+    return {
+        "categories": [{"id": c, "label": A.CATEGORY_LABEL[c],
+                        "items": [x for x in items if x["category"] == c]} for c in A.CATEGORIES],
+        "count": {"done": len(rows), "total": len(A.ACHIEVEMENTS)},
+        "title": title_of(p),
+        "arena": has_arena(p),
+    }
+
+
+def unseen(p: Player) -> list[dict]:
+    """Avisos de desbloqueio ainda não vistos (o topo mostra e manda POST seen)."""
+    evaluate(p)
+    out = []
+    for row in p.achievements.filter(seen=False).order_by("unlocked_at", "pk"):
+        a = A.BY_ID.get(row.achievement_id)
+        if a:
+            out.append({"id": a.id, "name": a.name, "title": a.title, "title_rarity": a.title_rarity})
+    return out
+
+
+def mark_seen(p: Player, ids: list[str] | None = None) -> None:
+    qs = p.achievements.filter(seen=False)
+    if ids is not None:
+        qs = qs.filter(achievement_id__in=ids)
+    qs.update(seen=True)
+
+
+def title_of(p: Player) -> dict | None:
+    a = A.BY_ID.get(p.title) if p.title else None
+    return {"id": a.id, "text": a.title, "rarity": a.title_rarity} if a else None
+
+
+def set_title(p: Player, achievement_id: str | None) -> dict | None:
+    from .services import GameError
+    if achievement_id:
+        if achievement_id not in A.BY_ID:
+            raise GameError("Título desconhecido")
+        if not p.achievements.filter(achievement_id=achievement_id).exists():
+            raise GameError("Desbloqueie a conquista para usar este título")
+    p.title = achievement_id or ""
+    p.save(update_fields=["title"])
+    return title_of(p)
+
+
+def has_arena(p: Player) -> bool:
+    """D7: a Arena abre com a conquista "Pronto para a Arena"; conta playtester entra sempre (partidas casuais)."""
+    if p.playtester:
+        return True
+    if p.achievements.filter(achievement_id=A.ARENA).exists():
+        return True
+    return A.ARENA in evaluate(p)
+
+
+def require_arena(p: Player) -> None:
+    from .services import GameError
+    if not has_arena(p):
+        a = A.BY_ID[A.ARENA]
+        raise GameError(f"Conquista necessária: {a.name}. {a.condition}")

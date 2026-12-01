@@ -19,6 +19,7 @@ from pathlib import Path
 from . import rules as R
 from .builders import best_items, best_starting, fresh
 from .catalog import Catalog
+from .collector import _hero_matching, usable_item
 from .model import ItemInstance, Lineup, Slot
 from .power import effective_power, item_attr_value
 
@@ -232,8 +233,12 @@ def collection_deck(catalog: Catalog, cards: list[tuple], tactic: str = "balance
     return autofill(catalog, cards, tactic)[0]
 
 
-def autofill(catalog: Catalog, cards: list[tuple], tactic: str = "balanced") -> tuple[Lineup, dict]:
+def autofill(catalog: Catalog, cards: list[tuple], tactic: str = "balanced",
+             partial: bool = False) -> tuple[Lineup | None, dict]:
     """"Preencher com a coleção": monta o melhor deck simples com as cartas que o jogador tem.
+
+    `partial` (PLAN-DOTA86-013 D4): com pros ou heróis de menos, preenche o que dá e deixa a lane com pro/herói
+    None (o Lineup volta None); o jogador vê os buracos e completa pelo caminho do colecionador.
 
     cards = [(tipo, id, raridade, durabilidade)]. Retorna o Lineup e, por posição, os índices em
     `cards` usados (para a API montar o deck com as cartas certas).
@@ -254,21 +259,34 @@ def autofill(catalog: Catalog, cards: list[tuple], tactic: str = "balanced") -> 
 
     chosen: dict[int, tuple[int, int]] = {}
     heroes_taken: set[str] = set()
+    pros = {pos: take(lambda c, pos=pos: c[0] == "pro" and catalog.pros[c[1]].position == pos) for pos in R.POSITIONS}
+    for pos in R.POSITIONS:            # pro deslocado só depois de cada posição pegar o seu
+        if pros[pos] is None:
+            pros[pos] = take(lambda c: c[0] == "pro")
     for pos in R.POSITIONS:
-        pro = take(lambda c: c[0] == "pro" and catalog.pros[c[1]].position == pos)
-        if pro is None:
-            pro = take(lambda c: c[0] == "pro")
+        pro = pros[pos]
         sig = catalog.pros[cards[pro][1]].signature_pool if pro is not None else ()
+        # herói apto que não tira a posição de outro (PLAN-DOTA86-013: o "Preencher" fecha o deck completo
+        # sempre que a coleção permite; ver collector.deck_gaps)
+        rest = [p for p in R.POSITIONS if p > pos]
+        avail = {c[1] for i, c in pool if i not in used and c[0] == "hero" and c[1] not in heroes_taken}
+        target = len(_hero_matching(catalog, avail, [pos] + rest))
+
+        def keeps(c):
+            return 1 + len(_hero_matching(catalog, avail - {c[1]}, rest)) >= target
+
         hero = None
-        for pred in (lambda c: c[1] in sig and pos in catalog.heroes[c[1]].positions,
+        for pred in (lambda c: c[1] in sig and pos in catalog.heroes[c[1]].positions and keeps(c),
+                     lambda c: pos in catalog.heroes[c[1]].positions and keeps(c),
                      lambda c: pos in catalog.heroes[c[1]].positions,
                      lambda c: True):
             hero = take(lambda c, pred=pred: c[0] == "hero" and c[1] not in heroes_taken and pred(c))
             if hero is not None:
                 break
-        if pro is None or hero is None:
+        if (pro is None or hero is None) and not partial:
             raise ValueError("coleção sem pros ou heróis suficientes para 5 posições")
-        heroes_taken.add(cards[hero][1])
+        if hero is not None:
+            heroes_taken.add(cards[hero][1])
         chosen[pos] = (pro, hero)
 
     def value(hero_id: str, item_id: str) -> float:
@@ -280,8 +298,17 @@ def autofill(catalog: Catalog, cards: list[tuple], tactic: str = "balanced") -> 
 
     bags: dict[tuple[int, str], list[int]] = {(pos, t): [] for pos in R.POSITIONS for t in ("initial", "complete")}
     items = [i for i, c in pool if i not in used and c[0] == "item" and (c[3] or 0) > 0]
+    # 1º um item utilizável por lane (deck completo), depois o resto por valor
+    staffed = [pos for pos in R.POSITIONS if chosen[pos][1] is not None]     # itens só vão para lane com herói
+    for pos in staffed:
+        hero_id = cards[chosen[pos][1]][1]
+        first = max((i for i in items if i not in used and usable_item(catalog, cards[i][1], cards[i][3])),
+                    key=lambda i: (value(hero_id, cards[i][1]), -order[cards[i][2]], -i), default=None)
+        if first is not None:
+            used.add(first)
+            bags[(pos, catalog.items[cards[first][1]].tier)].append(first)
     pairs = sorted(((value(cards[chosen[pos][1]][1], cards[i][1]), -order[cards[i][2]], i, pos)
-                    for i in items for pos in R.POSITIONS), reverse=True)
+                    for i in items for pos in staffed), reverse=True)
     for _, _, i, pos in pairs:
         tier = catalog.items[cards[i][1]].tier
         bag = bags[(pos, tier)]
@@ -297,12 +324,16 @@ def autofill(catalog: Catalog, cards: list[tuple], tactic: str = "balanced") -> 
         if st and catalog.items[cards[st[0]][1]].cost > R.STARTING_GOLD:
             st = []                     # nada cabe na loja inicial: melhor não travar a fila
         it = sorted(bags[(pos, "complete")], key=lambda i: (catalog.items[cards[i][1]].cost, i))
+        keys[pos] = {"pro": pro, "hero": hero, "starting": st, "items": it}
+        if pro is None or hero is None:
+            continue
         slots.append(Slot(pos, cards[pro][1], cards[hero][1],
                           [ItemInstance(cards[i][1], cards[i][2], cards[i][3]) for i in it], 1,
                           [ItemInstance(cards[i][1], cards[i][2], cards[i][3]) for i in st],
                           cards[pro][2], cards[hero][2]))
-        keys[pos] = {"pro": pro, "hero": hero, "starting": st, "items": it}
     team = take(lambda c: c[0] == "team")
+    if len(slots) < len(R.POSITIONS):
+        return None, {"slots": keys, "team": team}
     lu = Lineup(slots, cards[team][1] if team is not None else None, tactic, "jogador",
                 cards[team][2] if team is not None else "common")
     return lu, {"slots": keys, "team": team}

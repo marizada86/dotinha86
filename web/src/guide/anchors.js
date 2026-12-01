@@ -6,7 +6,7 @@ export const ANCHORS = {
   // menu
   "nav.menu": "botão do menu no celular",
   "nav.inicio": "menu: Início", "nav.pve": "menu: Jogar PvE", "nav.partidas": "menu: Partidas",
-  "nav.colecao": "menu: Coleção", "nav.decks": "menu: Decks", "nav.guia": "menu: Guia", "nav.pvp": "menu: Arena PvP",
+  "nav.colecao": "menu: Coleção", "nav.decks": "menu: Decks", "nav.guia": "menu: Guia", "nav.pvp": "menu: Arena PvP", "nav.conquistas": "menu: Conquistas",
   "nav.loja": "menu: Loja", "nav.combate": "menu: Oficina", "nav.marizetes": "menu: DOTA86+ e Marizetes",
   // Início
   "inicio.next": "cartão Próximo desafio",
@@ -25,6 +25,7 @@ export const ANCHORS = {
   "decks.lanes": "as 5 lanes",
   "decks.rail": "linha do tempo de build (uma por lane)",
   "decks.no-cards": "estado vazio sem cartas: Ir para a Loja",
+  "decks.gaps": "o que falta para o deck completo, com as dicas do colecionador (PLAN-DOTA86-013 D5)",
   // Jogar PvE
   "pve.matchup": "painel de confronto Você × Bot",
   "pve.challenge": "botão Desafiar do confronto",
@@ -48,7 +49,7 @@ export const ANCHORS = {
   "loja.chests": "painel de baús",
   "loja.free-chest": "botão Abrir baú grátis",
   "loja.opening": "abertura do baú (revelação)",
-  "loja.starter": "pacote inicial (5 baús grátis; PLAN-DOTA86-012)",
+  "loja.starter": "pacote inicial (5 baús grátis e aleatórios; PLAN-DOTA86-013)",
   "loja.starter-open": "botão Abrir o próximo baú do pacote inicial",
   "loja.themed": "baús temáticos (Pros, Heróis, Itens, Posição)",
   // Oficina
@@ -63,8 +64,12 @@ export const ANCHORS = {
   // Arena PvP (M2.3)
   "pvp.rating": "patente e posição", "pvp.defense": "deck de defesa", "pvp.opponents": "desafiar: lista de oponentes",
   "pvp.result": "fim de partida PvP", "pvp.ranking": "tabela do ranking",
+  "pvp.lock": "Arena trancada: conquista Pronto para a Arena e o progresso (PLAN-DOTA86-013 D7)",
+  // Conquistas (PLAN-DOTA86-013 K3)
+  "conquistas.list": "lista de conquistas por categoria", "conquistas.title": "título em uso",
   // Guia (página)
   "guia.count": "contagem de tarefas feitas",
+  "guia.deck-tips": "dicas do colecionador para completar o deck",
   // Guia vivo
   "biblia.guide-a": "guia vivo: alvo de leitura do exemplo",
   "biblia.guide-b": "guia vivo: alvo de clique do exemplo",

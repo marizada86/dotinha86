@@ -3,7 +3,7 @@ import { RARITY_LABEL, api } from "../api.js";
 import { Glyph } from "../Icons.jsx";
 import { DayCounter, EmptyState, Skeleton } from "../ui.jsx";
 import { useGuideProgress } from "../guide/Guide.jsx";
-import { chapterOf, taskById } from "../guide/tasks.js";
+import { chapterOf, startIdFor, taskById } from "../guide/tasks.js";
 import { MatchChip } from "./Matches.jsx";
 import "../home.css";
 
@@ -61,7 +61,7 @@ export default function Dashboard({ ctx }) {
   const load = async () => {
     const [ds, ms, cs] = await Promise.all([api("decks"), api("matches"), api("pve/circuits")]);
     setDecks(ds);
-    setMatches(ms);
+    setMatches(ms.filter((m) => !m.casual));    // partida de teste não entra no Início nem na contagem (PLAN-011 §1)
     setCircuits(cs);
     const pvs = await Promise.all(ds.map((d) => api(`decks/${d.id}/preview`).catch(() => null)));
     setPreviews(Object.fromEntries(ds.map((d, i) => [d.id, pvs[i]])));
@@ -171,12 +171,13 @@ function GuideNext({ ctx }) {
   const task = taskById(progress.next);
   const chapter = chapterOf(progress.next);
   if (!task || chapter?.id === "rotina") return null;
-  const show = () => { ctx.guide.start(task.id); if (progress.invite) post({ dismiss: "invite" }); };
+  const show = () => { ctx.guide.start(startIdFor(task.id, progress)); if (progress.invite) post({ dismiss: "invite" }); };
+  const tip = task.id === "fill-deck" ? progress.deck?.tips?.[0] : null;
   if (progress.invite) {
     return (
       <section className="panel guide-next" data-guide="inicio.invite" aria-labelledby="guide-invite-title">
         <h3 id="guide-invite-title" style={{ margin: 0 }}>Primeira vez no Dota86?</h3>
-        <p style={{ margin: 0 }}>O guia mostra o caminho: abrir o pacote inicial, conhecer as cartas e vencer o primeiro combate.</p>
+        <p style={{ margin: 0 }}>O guia mostra o caminho: abrir os 5 baús do pacote, montar seu deck com as dicas do colecionador e vencer o primeiro combate.</p>
         <div className="row">
           <button type="button" className="primary" onClick={show}>Mostrar</button>
           <button type="button" className="ghost" onClick={() => post({ dismiss: "invite" })}>Agora não</button>
@@ -190,7 +191,7 @@ function GuideNext({ ctx }) {
     <section className="panel guide-next" data-guide="inicio.guide-next">
       <span className="small muted">Próximo passo do guia · {chapter.title}</span>
       <h3 style={{ margin: 0 }}>{task.title}</h3>
-      <p className="small" style={{ margin: 0 }}>{task.why}</p>
+      <p className="small" style={{ margin: 0 }}>{tip ? `Faltam ${progress.deck.gaps.length}. Dica: ${tip.text}` : task.why}</p>
       <div className="row">
         <button type="button" className="primary" onClick={show}>Mostrar como</button>
         {route && <button type="button" onClick={() => ctx.go(route)}>Ir sozinho</button>}

@@ -36,7 +36,7 @@ sys.path.insert(0, str(ROOT / "engine"))
 
 from dota86 import economy as E  # noqa: E402
 from dota86 import load_catalog, play_match  # noqa: E402
-from dota86 import chests, pve  # noqa: E402
+from dota86 import chests, collector, pve  # noqa: E402
 from dota86 import rules as R  # noqa: E402
 from dota86.builders import smart_lineup  # noqa: E402
 from dota86.durability import consume_after_match  # noqa: E402
@@ -58,10 +58,11 @@ CLOSE = 0.04                 # calibração: folga de desvio do alvo
 # --- decks de referência ------------------------------------------------------
 
 def new_collection(cat, rng, extra_chests: int = 0) -> list[list]:
-    """Pacote inicial como na API (PLAN-DOTA86-012: 5 baús com garantias) + baús aleatórios.
-    [tipo, id, raridade, durabilidade]."""
-    boxes = chests.starter_chests(cat, rng) + [chests.random_cards(cat, rng, E.CHEST_CARDS) for _ in range(extra_chests)]
-    return [[k, i, r, R.RARITY_DURABILITY[r] if k == "item" else None] for box in boxes for k, i, r in box]
+    """Jogador novo como na API (PLAN-DOTA86-013: pacote inicial aleatório, baú grátis e as dicas do
+    colecionador com o kit do dia 1) + baús aleatórios. [tipo, id, raridade, durabilidade]."""
+    cards, _ = collector.new_player_day_one(cat, rng)
+    extra = [c for _ in range(extra_chests) for c in chests.random_cards(cat, rng, E.CHEST_CARDS)]
+    return [list(c) for c in cards] + [[k, i, r, R.RARITY_DURABILITY[r] if k == "item" else None] for k, i, r in extra]
 
 
 def capped(cat, lu, cap: str):

@@ -122,7 +122,8 @@ def simulate_player(cat, rng, subscriber: bool, matches_per_day: int, days: int,
     for key, req in entries:
         keys_needed[key].append(req)
     coll = defaultdict(list)
-    st = {"points": 0.0, "frags": 0.0, "broken": 0, "chests": 0, "fusions": 0,
+    st = {"points": float(E.STARTER_KIT_POINTS), "frags": float(E.STARTER_KIT_FRAGMENTS),   # kit do dia 1 (PLAN-013 D2)
+          "broken": 0, "chests": 0, "fusions": 0,
           "repair_burn": 0, "repair_frag": 0, "dismantled": 0, "points_spent": 0.0, "singles": 0}
     snapshots = {}
     usable = {}

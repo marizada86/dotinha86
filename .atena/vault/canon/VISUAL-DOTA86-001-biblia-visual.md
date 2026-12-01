@@ -1,7 +1,7 @@
 ---
 id: VISUAL-DOTA86-001
 title: Bíblia visual do Dota86
-status: APROVADO r5 (2026-12-01; r2: ressalva da arte oficial com chave, PLAN-DOTA86-009; r3: universal, fundo do pro e barra de XP, CARD-r2; r4: Holofote e Balão de guia, PLAN-DOTA86-010; r5: §2.5 em matriz cor × fundo, UI-r7, COORD-DOTA86-001 D11)
+status: APROVADO r6 (2026-12-01; r2: ressalva da arte oficial com chave, PLAN-DOTA86-009; r3: universal, fundo do pro e barra de XP, CARD-r2; r4: Holofote e Balão de guia, PLAN-DOTA86-010; r5: §2.5 em matriz cor × fundo, UI-r7, COORD-DOTA86-001 D11; r6: Título da conta e Cartão de conquista, PLAN-DOTA86-013)
 date: 2026-12-01
 used_by: PLAN-DOTA86-008 (plano de UI/UX) e toda tela nova (M2, M3, M4)
 ---
@@ -176,6 +176,7 @@ Conjunto **próprio em SVG** (traço de 1,75 px, cantos vivos, 20 × 20), num ú
 | Mini mapa de lanes com 1 a 5 pontos | Pos 1 a Pos 5 |
 | Coroa com "+" | DOTA86+ |
 | Engrenagem quebrada | durabilidade baixa |
+| Trono / Baú / Alerta (r6, provisório) | conquista desbloqueada / bloqueada / Arena trancada, até o sprite ganhar troféu e cadeado próprios |
 
 Ícone sempre com texto ao lado ou `aria-label`. Nada de bibliotecas de ícones genéricas.
 
@@ -260,6 +261,8 @@ procedural acima; a carta nunca quebra. Nunca copiar a moldura do cliente do Dot
 | **Etapas de compra** | Orçamento → Confirmar → Entregando → Ativo, com contagem regressiva no orçamento |
 | **Holofote** (r4) | modo tutorial: tela escurecida (`--pedra-950` a 72%), recorte com chanfro de 6 px em volta do alvo (+8 px de folga), contorno 2 px `--ouro` pulsando em 1,6 s (parado em movimento reduzido). Fora do recorte o clique é bloqueado; no passo de leitura o recorte também |
 | **Balão de guia** (r4) | cartão pedra-800 com chanfro, fio `--ouro` no topo e seta para o alvo; título da tarefa em Barlow Semi Condensed 600 e passo "2/5" em `--ouro`; texto ≤ 160 caracteres; figura opcional feita com componentes reais; Voltar e Sair (fantasma) e Próximo (primário) ou "Clique no destaque". Folha inferior abaixo de 640 px. Nunca confirma ação pelo jogador |
+| **Título da conta** (r6) | etiqueta com o texto na cor da raridade da conquista, fundo pedra-900 com 12% da cor, borda com 55% da cor, chanfro 3 px, Barlow Semi Condensed 600 13 px (12 px na versão pequena). Raridade escrita na dica e para leitor de tela, nunca só pela cor. Aparece no topo, na lista de oponentes e no ranking |
+| **Cartão de conquista** (r6) | painel pedra-800 com borda pedra-600; desbloqueada: borda com 60% da cor da raridade e "Desbloqueada" em `--luz`; bloqueada: "Bloqueada" por extenso, sem esmaecer (a condição é texto ativo); barra de progresso 6 px em `--ouro` quando a meta passa de 1; rodapé com o título; secreta mostra "???" até desbloquear |
 
 ## 8. Movimento
 

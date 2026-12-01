@@ -1,4 +1,4 @@
-// Roteiros do Guia (PLAN-DOTA86-010 r2, SPEC-DOTA86-011; capítulos da D7 do COORD-DOTA86-001). Só dados:
+// Roteiros do Guia (PLAN-DOTA86-010 r2, SPEC-DOTA86-011; capítulos r3 do PLAN-DOTA86-013 D4–D5). Só dados:
 // capítulos → tarefas → passos.
 //
 // Passo: { target, within?, title?, text, figure?, advance, placement? }
@@ -30,20 +30,36 @@ const FUSE_STEPS = [
     text: "Sem par ou sem Fragmentos, o botão fica desativado. Repetidas saem dos baús, e os Fragmentos vêm das vitórias." },
 ];
 
+const DECKS = { target: "nav.decks", advance: { route: "decks" },
+  text: "Os times ficam em Decks, no grupo Cartas do menu. Clique para abrir." };
+
+// Dica do colecionador (servidor, D5) → tarefa cujo roteiro ensina a ferramenta.
+export const TIP_TASK = {
+  forge: "forge", single: "economy", themed_position: "themed", free_chest: "free-chest", pve: "first-battle",
+  fuse: "fuse", dismantle: "economy",
+};
+export const TIP_TOOL_LABEL = {
+  forge: "Forja", single: "Carta avulsa", themed_position: "Baú de Posição", free_chest: "Baú grátis",
+  pve: "Circuito Amador", fuse: "Fusão", dismantle: "Desmontar",
+};
+// "Completar o deck" abre o roteiro da ferramenta da 1ª dica; as outras tarefas abrem o próprio roteiro.
+export const startIdFor = (id, progress) =>
+  (id === "fill-deck" && TIP_TASK[progress?.deck?.tips?.[0]?.tool]) || id;
+
 export const CHAPTERS = [
   {
     id: "colecionavel",
-    title: "Caminho do colecionável",
+    title: "Caminho do colecionador: monte seu deck",
     tasks: [
       {
         id: "open-starter",
         title: "Abrir o pacote inicial",
-        why: "Sua conta começa sem cartas. Os 5 baús do pacote são grátis e trazem tudo para o primeiro time.",
+        why: "Sua conta começa sem cartas. Os 5 baús do pacote são grátis e aleatórios: eles trazem a base do seu time.",
         done: doneBy("open-starter"),
         steps: [
           LOJA,
           { target: "loja.starter", advance: "next",
-            text: "Pacote inicial: 5 baús grátis. Pros, Heróis, Itens iniciais, Itens e time, e um de surpresa." },
+            text: "Pacote inicial: 5 baús grátis, cada um com cartas aleatórias de qualquer tipo." },
           { target: "loja.starter-open", advance: { click: true },
             text: "Clique para abrir o primeiro baú." },
           { target: "loja.opening", advance: "next",
@@ -71,42 +87,53 @@ export const CHAPTERS = [
         ],
       },
       {
-        id: "forge",
-        title: "Forjar um item",
-        why: "Item descoberto pode ser forjado: uma cópia Comum, grátis, uma vez por dia.",
-        done: doneBy("forge"),
+        id: "draft-deck",
+        title: "Ver o que falta no deck",
+        why: "O jogo monta o melhor time com as suas cartas e mostra o que ainda falta para o deck completo.",
+        done: doneBy("draft-deck"),
         steps: [
-          OFICINA,
-          { target: "combate.tabs.forja", advance: { click: true },
-            text: "Abra a aba Forja." },
-          { target: "combate.forge-action", advance: { click: true },
-            text: "Forjar é grátis e usa a Forja de hoje (1 por dia). A cópia forjada não funde nem desmonta. Clique para forjar." },
-          { advance: "next", title: "Forja",
-            text: "Pronto. A cópia forjada está na sua coleção e serve no deck como qualquer item." },
+          DECKS,
+          { target: "decks.autofill", advance: { click: true },
+            text: "O jogo escolhe pros, heróis e itens que combinam com as suas cartas. Clique para preencher." },
+          { target: "decks.lanes", within: ".lane", advance: "next", placement: "right",
+            text: "Cada coluna é uma lane, da Pos 1 à Pos 5: o pro em cima, o herói embaixo. Clique numa carta para trocar." },
+          { target: "decks.gaps", advance: "next",
+            text: "Deck completo: em cada lane, pro da posição, herói apto e um item. Aqui aparece o que falta e como achar." },
+          { advance: "next", title: "Caminho do colecionador",
+            text: "Cada buraco tem uma dica: Forja, carta avulsa ou Baú de Posição. O Guia mostra como usar cada uma." },
         ],
       },
       {
-        id: "fuse",
-        title: "Fundir cartas",
-        why: "Duas cópias iguais viram uma carta mais rara. É assim que um item chega ao potencial cheio.",
-        done: doneBy("fuse"),
-        steps: FUSE_STEPS,
+        id: "fill-deck",
+        title: "Completar o deck",
+        why: "Siga as dicas do colecionador: cada buraco do deck tem uma ferramenta que resolve.",
+        done: doneBy("fill-deck"),
+        steps: [
+          { target: "nav.guia", advance: { route: "guia" },
+            text: "As dicas ficam no Guia, no grupo Jogar do menu. Clique para abrir." },
+          { target: "guia.deck-tips", advance: "next",
+            text: "Uma dica por buraco, com a ferramenta mais barata. Use Mostrar como em cada uma; a decisão é sua." },
+        ],
       },
       {
-        id: "economy",
-        title: "Desmontar, carta avulsa e baús temáticos",
-        why: "Três caminhos para buscar a carta que falta. O guia mostra onde ficam e quanto custam; a decisão é sua.",
-        done: doneBy("economy"),
+        id: "save-deck",
+        title: "Salvar o deck completo",
+        why: "Com o deck completo salvo, você ganha a conquista Deck completo e está pronto para a Missão 1.",
+        done: doneBy("save-deck"),
         steps: [
-          LOJA,
-          { target: "loja.chests", advance: "next",
-            text: "Baú comum: cartas de qualquer tipo, com as chances de raridade listadas. Há um baú grátis por dia." },
-          { target: "loja.themed", advance: "next",
-            text: "Baú temático: só Pros, só Heróis, só Itens ou uma posição. Custa mais que o comum e conta no limite de baús." },
-          { advance: "next", title: "Carta avulsa",
-            text: "A carta avulsa, também na Loja, compra uma cópia Comum da carta que você escolher." },
-          { advance: "next", title: "Desmontar",
-            text: "Na Coleção, o modo Desmontar troca repetidas por Fragmentos. O jogo sempre pede confirmação antes." },
+          DECKS,
+          { target: "decks.autofill", advance: { click: true },
+            text: "Preencha de novo com a coleção: agora as cartas novas entram no time. Clique para preencher." },
+          { target: "decks.lanes", within: ".lane", advance: "next", placement: "right",
+            text: "Confira as lanes: pro da posição, herói apto e item em todas. Clique numa carta se quiser trocar." },
+          { target: "decks.rail", advance: "next",
+            text: "A linha do tempo mostra em que loja cada item chega: inicial, fim do early ou late. Em vermelho: não chega." },
+          { target: "decks.power", advance: "next", figure: "phases",
+            text: "Poder soma as 5 lanes nas três fases. É o número que você compara com o do bot antes de desafiar." },
+          { target: "decks.save", advance: { click: true },
+            text: "Salve o deck para usá-lo nas partidas. Você pode voltar e ajustar quando quiser." },
+          { advance: "next", title: "Deck completo",
+            text: "Deck salvo. Próximo passo: a Missão 1, desafiar a 1ª etapa do Circuito Amador." },
         ],
       },
     ],
@@ -115,28 +142,6 @@ export const CHAPTERS = [
     id: "missao-1",
     title: "Missão 1: primeiro combate",
     tasks: [
-      {
-        id: "first-deck",
-        title: "Montar o primeiro time",
-        why: "Sem deck não há partida. O jogo monta um time com as suas cartas e você confere.",
-        done: doneBy("first-deck"),
-        steps: [
-          { target: "nav.decks", advance: { route: "decks" },
-            text: "Os times ficam em Decks, no grupo Cartas do menu. Clique para abrir." },
-          { target: "decks.autofill", advance: { click: true },
-            text: "O jogo escolhe 5 pros, 5 heróis e os itens que combinam com as suas cartas. Clique para preencher." },
-          { target: "decks.lanes", within: ".lane", advance: "next", placement: "right",
-            text: "Cada coluna é uma lane, da Pos 1 à Pos 5: o pro em cima, o herói embaixo. Clique numa carta para trocar." },
-          { target: "decks.rail", advance: "next",
-            text: "A linha do tempo mostra em que loja cada item chega: inicial, fim do early ou late. Em vermelho: não chega." },
-          { target: "decks.power", advance: "next", figure: "phases",
-            text: "Poder soma as 5 lanes nas três fases. É o número que você compara com o do bot antes de desafiar." },
-          { target: "decks.save", advance: { click: true },
-            text: "Salve o deck para usá-lo nas partidas. Você pode voltar e ajustar quando quiser." },
-          { advance: "next", title: "Time pronto",
-            text: "Seu primeiro time está salvo. Próximo passo: desafiar a 1ª etapa do Circuito Amador." },
-        ],
-      },
       {
         id: "first-battle",
         title: "Desafiar a 1ª etapa",
@@ -168,7 +173,23 @@ export const CHAPTERS = [
           { target: "pve.rules", advance: "next",
             text: "Primeira vitória em cada etapa dá Pontos e Fragmentos. Fechar o circuito dá baús." },
           { advance: "next", title: "Circuito Amador",
-            text: "Depois do Amador vem o Regional, com bots mais fortes e desgaste de itens." },
+            text: "Fechar o Amador com o deck completo dá a conquista Pronto para a Arena, que abre o PvP." },
+        ],
+      },
+      {
+        id: "arena",
+        title: "Pronto para a Arena",
+        why: "A Arena PvP abre com a conquista Pronto para a Arena: deck completo e Circuito Amador vencido.",
+        done: doneBy("arena"),
+        steps: [
+          { target: "nav.conquistas", advance: { route: "conquistas" },
+            text: "As conquistas ficam no grupo Jogar do menu. Clique para abrir." },
+          { target: "conquistas.list", advance: "next",
+            text: "Cada conquista mostra a condição e o progresso. Conquistas dão títulos e nunca se perdem." },
+          { target: "nav.pvp", advance: { route: "pvp" },
+            text: "A Arena PvP também fica no grupo Jogar. Clique para abrir." },
+          { target: "pvp.lock", advance: "next",
+            text: "Enquanto a Arena estiver trancada, este painel mostra o que falta para a conquista." },
         ],
       },
     ],
@@ -188,6 +209,45 @@ export const CHAPTERS = [
             text: "O baú grátis volta todo dia. Clique para abrir." },
           { target: "loja.opening", advance: "next",
             text: "O resumo embaixo conta as cartas novas no álbum e os itens que você passou a poder forjar." },
+        ],
+      },
+      {
+        id: "forge",
+        title: "Forjar um item",
+        why: "Item descoberto pode ser forjado: uma cópia Comum, grátis, uma vez por dia.",
+        done: doneBy("forge"),
+        steps: [
+          OFICINA,
+          { target: "combate.tabs.forja", advance: { click: true },
+            text: "Abra a aba Forja." },
+          { target: "combate.forge-action", advance: { click: true },
+            text: "Forjar é grátis e usa a Forja de hoje (1 por dia). A cópia forjada não funde nem desmonta. Clique para forjar." },
+          { advance: "next", title: "Forja",
+            text: "Pronto. A cópia forjada está na sua coleção e serve no deck como qualquer item." },
+        ],
+      },
+      {
+        id: "fuse",
+        title: "Fundir cartas",
+        why: "Duas cópias iguais viram uma carta mais rara. É assim que uma carta chega ao potencial cheio.",
+        done: doneBy("fuse"),
+        steps: FUSE_STEPS,
+      },
+      {
+        id: "economy",
+        title: "Desmontar, carta avulsa e baús temáticos",
+        why: "Três caminhos para buscar a carta que falta. O guia mostra onde ficam e quanto custam; a decisão é sua.",
+        done: doneBy("economy"),
+        steps: [
+          LOJA,
+          { target: "loja.chests", advance: "next",
+            text: "Baú comum: cartas de qualquer tipo, com as chances de raridade listadas. Há um baú grátis por dia." },
+          { target: "loja.themed", advance: "next",
+            text: "Baú temático: só Pros, só Heróis, só Itens ou uma posição. Custa mais que o comum e conta no limite de baús." },
+          { advance: "next", title: "Carta avulsa",
+            text: "A carta avulsa, também na Loja, compra uma cópia Comum da carta que você escolher." },
+          { advance: "next", title: "Desmontar",
+            text: "Na Coleção, o modo Desmontar troca repetidas por Fragmentos. O jogo sempre pede confirmação antes." },
         ],
       },
       {
@@ -221,16 +281,9 @@ export const CHAPTERS = [
         ],
       },
       {
-        id: "fuse-real",
-        title: "Fundir na prática",
-        why: "Com Fragmentos das vitórias, funda as repetidas que o seu deck pede numa raridade maior.",
-        done: doneBy("fuse-real"),
-        steps: FUSE_STEPS,
-      },
-      {
         id: "themed",
         title: "Comprar um baú temático",
-        why: "Quando falta um tipo de carta, o baú temático traz só aquele tipo.",
+        why: "Quando falta um tipo de carta ou uma posição, o baú temático traz só aquilo.",
         done: doneBy("themed"),
         steps: [
           LOJA,

@@ -66,11 +66,13 @@ def _locked(player_id: int) -> Player:
 def ensure_player(user) -> Player:
     p, created = Player.objects.get_or_create(user=user)
     if created:
-        # A conta nasce sem cartas, com o pacote inicial para abrir na Loja (PLAN-DOTA86-012, D1)
+        # A conta nasce sem cartas, com o pacote inicial para abrir na Loja (PLAN-DOTA86-012) e o kit do
+        # colecionador para completar o deck no dia 1 (PLAN-DOTA86-013 D2)
         p.starter_chests_left = E.STARTER_CHESTS
         p.save(update_fields=["starter_chests_left"])
         Ledger.objects.create(player=p, action="starter_pack", points_after=0, fragments_after=0,
                               detail={"chests": E.STARTER_CHESTS})
+        _move(p, "starter_kit", points=E.STARTER_KIT_POINTS, fragments=E.STARTER_KIT_FRAGMENTS)
     return p
 
 
@@ -130,8 +132,9 @@ def open_chest(player_id: int, source: str, theme: str | None = None, position: 
             raise GameError("O pacote inicial já foi aberto")
         index = E.STARTER_CHESTS - p.starter_chests_left
         p.starter_chests_left -= 1
-        _move(p, "chest_starter", index=index + 1, theme=E.STARTER_CHEST_THEMES[index])
-        return _give(p, chests.starter_chest(catalog(), _rng, index))
+        _move(p, "chest_starter", index=index + 1)
+        owned = list(p.cards.values_list("kind", "card_id"))      # piso invisível no último baú (PLAN-013 D1)
+        return _give(p, chests.starter_chest(catalog(), _rng, index, owned))
     if source == "themed":
         try:
             chests.themed_pool(catalog(), theme, position)
@@ -421,11 +424,12 @@ def autofill_deck(p: Player, tactic: str = "balanced") -> dict:
         raise GameError("Tática inválida")
     cards = list(p.cards.order_by("pk"))
     rows = [(c.kind, c.card_id, c.rarity, c.durability) for c in cards]
-    try:
-        _, keys = pve.autofill(catalog(), rows, tactic)
-    except ValueError as e:
-        raise GameError(str(e)) from e
-    slots = [{"position": pos, "pro": cards[k["pro"]].pk, "hero": cards[k["hero"]].pk,
+    # parcial (PLAN-DOTA86-013 D4): lane sem pro ou herói fica vazia e o guia mostra o que falta
+    if not any(c.kind in ("pro", "hero") for c in cards):
+        raise GameError("Sua coleção ainda não tem pros nem heróis: abra o pacote inicial na Loja")
+    _, keys = pve.autofill(catalog(), rows, tactic, partial=True)
+    pk = lambda i: cards[i].pk if i is not None else None    # noqa: E731
+    slots = [{"position": pos, "pro": pk(k["pro"]), "hero": pk(k["hero"]),
               "starting": [cards[i].pk for i in k["starting"]], "items": [cards[i].pk for i in k["items"]]}
              for pos, k in keys["slots"].items()]
     team = cards[keys["team"]].pk if keys["team"] is not None else None

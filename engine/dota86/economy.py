@@ -38,11 +38,15 @@ AFTER_CAP_MULT = 0.25
 CHEST_PRICE = 60                    # Pontos
 CHEST_CARDS = 7                     # 5 → 7 com o catálogo beta de 208 cartas (diluição; ECON-r4)
 
-# Pacote inicial (PLAN-DOTA86-012, D1): a conta nasce sem cartas e abre 5 baús de CHEST_CARDS cartas,
-# um a um. As garantias (tudo Comum) são as do PLAN-001 §8.1, divididas por baú; o resto do baú sai
-# com as chances normais. Ordem e conteúdo em dota86.chests.starter_chests.
+# Pacote inicial (PLAN-DOTA86-013, D1–D2; substitui os baús com tema do PLAN-012): a conta nasce sem cartas
+# e abre 5 baús comuns aleatórios de CHEST_CARDS cartas, um a um, com as chances normais. Piso invisível só
+# contra o pior caso: ao abrir o último baú, a coleção chega a STARTER_FLOOR pros e heróis distintos.
+# O resto do deck sai do caminho do colecionador, pago pelo kit do dia 1 (critério E7′, tools/collector_sim.py).
 STARTER_CHESTS = 5
-STARTER_CHEST_THEMES = ("pros", "heroes", "initial_items", "items_team", "surprise")
+STARTER_FLOOR = {"pro": 3, "hero": 3}
+STARTER_KIT_POINTS = 160
+STARTER_KIT_FRAGMENTS = 10
+# Garantias antigas do PLAN-001 §8.1 (pve.starter_pack): só para os bots e testes de referência.
 STARTER_INITIAL_ITEMS = 5
 STARTER_COMPLETE_ITEMS = 3
 

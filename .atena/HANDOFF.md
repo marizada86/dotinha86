@@ -29,6 +29,13 @@ Atena, vamos continuar o Dota86. Leia este contexto antes de qualquer ação.
 - **UI fase 7**: F1–F9 corrigidas; bíblia visual **r5** (contraste em matriz). Evidência UI-r7.
 - **Testes**: 100 do motor (`python -B -m unittest discover -s tests`) e 109 da API (`docker compose run --rm api python manage.py test game`); `npm run test:guide`, `npm run test:cards`, `npm run test:sandbox` e `npm run test:trace` (em `web/`; o fixture do trace sai de `python tools/trace_fixture.py`).
 
+- **Deck pelo colecionador, Arena como conquista, conquistas e títulos (PLAN-DOTA86-013, APROVADO 2026-12-01)**:
+  K0–K3 feitas e commitadas (2026-12-01) ([K-DOTA86-013](evidence/K-DOTA86-013.md), ECON-r6, PVE-r6, GUIDE-r4 em
+  `.atena/generated/guide-r4`). Pacote de 5 baús **aleatórios** com piso por posição; kit de 160 Pontos e
+  10 Fragmentos; `dota86.collector` (buracos e dicas); `dota86.achievements` (24 conquistas); migração **0013**
+  (`Achievement`, `Player.title`); Arena trancada até "Pronto para a Arena"; páginas `#/conquistas` e dicas em
+  Decks e no Guia. Calibração do dia 1: `python -B tools/collector_sim.py [--grid]`.
+
 ## Pendências
 - **Acesso (decisão de 2026-11-30)**: qualquer conta Marizverso pode testar, inclusive num `dota86-dev.marizverso.com`; sem aprovação de playtester, cargo ou Discord (o playtest do site, DEC-001, é fechado por aprovação: o cliente `dota86` não deve herdar isso). Já está na passagem para o site.
 - **Conta e carteira no central** (conferido em 2026-11-30: o central ainda não tem nada do Dota86): a passagem `.atena/specs/SPEC-DOTA86-006/handoff-para-conversa-do-site.md` precisa ser levada pelo dono à conversa do site (cliente OIDC `dota86`, escopo `dota86:purchase`, carteira `/api/internal/dota86-wallet/v1`, produto `dota86_vip`). Depois: integração local ponta a ponta.
@@ -45,6 +52,8 @@ Atena, vamos continuar o Dota86. Leia este contexto antes de qualquer ação.
 - **Plano único das frentes** (`.atena/vault/canon/COORD-DOTA86-001-ordem-das-frentes.md`, APROVADO r2 em 2026-12-01): conta começa sem cartas com pacote inicial de 5 baús, baús temáticos, guia com o caminho do colecionável (Forja, Fusão…) antes da Missão 1 (primeiro combate), UI fase 7, ordem das migrações 0008–0012. Siga a §4 dele.
 
 ## Para o dono (não trava nada; anotado na noite de 2026-12-01)
+- **PLAN-DOTA86-013**: rever no navegador com uma conta nova (pacote → dicas → deck completo → Amador → Arena).
+  Já feitos (aprovados em 2026-12-01): commit da K0–K3, bíblia r6 (Título e Cartão de conquista), SPEC-007 r2 com PT1′.
 - Rever no navegador, com uma **conta nova** (login de dev com nome novo): convite → pacote inicial → Guia. É também o ok visual da G1.
 - Conferir o preço de **80 Pontos** dos baús temáticos (ECON-r5: neutro em relação ao baú comum; 100 Pontos virava armadilha).
 - Levar a passagem SPEC-DOTA86-006 (com o §6, `marizverso_playtester`) à conversa do site.
