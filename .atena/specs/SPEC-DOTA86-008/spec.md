@@ -195,6 +195,11 @@ diário; **MM2** (os retratos e a seed refazem o mesmo log); playtester casual; 
 depois que o servidor sobe calcula os índices dos 20 bots (6,3 s, em cache depois). Melhoria possível: gravar esses
 índices junto dos bots na calibração (`pve_bots.json`).
 
+**Feito em 2026-12-01 (evidência PVP-r4)**: o índice dos bots fica num arquivo no diretório temporário, com nome pela
+impressão digital do motor e do catálogo (`dota86.fingerprint`), e é aquecido em segundo plano quando o servidor sobe
+(`api/game/apps.py`). Processo novo: 0,22 s (antes 6,9 s). Preferido a gravar no `pve_bots.json` porque se invalida
+sozinho quando o motor ou os bots mudam e não mexe em `data/seed`.
+
 Próximo: **M2.3** (front do PvP e do ranking, seguindo a bíblia visual).
 
 ## 14. Execução do M2.3 (2026-12-01)

@@ -9,20 +9,16 @@ Exportar e importar usam o mesmo JSON do retrato.
 """
 from __future__ import annotations
 
-import hashlib
 import statistics
 from collections import Counter
-from functools import lru_cache
-from pathlib import Path
 
 from django.db import transaction
 from django.utils import timezone
 
-import dota86
 from dota86 import economy as E
+from dota86 import fingerprint
 from dota86 import pve
 from dota86 import rules as R
-from dota86.catalog import DEFAULT_SEED as CAT_DIR
 from dota86.catalog import CatalogError
 from dota86.forecast import card_potentials, forecast_build
 from dota86.match import play_match
@@ -187,17 +183,10 @@ def _stage_of(spec: dict) -> int | None:
     return int(spec["bot"]) if isinstance(spec, dict) and "bot" in spec else None
 
 
-@lru_cache(maxsize=1)
 def versions() -> dict:
-    """Versão do motor e do catálogo para o pacote de reprodução (PT4): hash curto do código do motor e dos JSON do
-    catálogo. Duas partidas com o mesmo par de hashes, os mesmos decks e a mesma seed dão o mesmo log."""
-    def digest(files) -> str:
-        h = hashlib.sha256()
-        for f in sorted(files):
-            h.update(f.name.encode()); h.update(f.read_bytes())
-        return h.hexdigest()[:12]
-    eng = Path(dota86.__file__).resolve().parent
-    return {"engine": digest(eng.glob("*.py")), "catalog": digest(CAT_DIR.glob("*.json"))}
+    """Versão do motor e do catálogo para o pacote de reprodução (PT4). Duas partidas com o mesmo par de hashes, os
+    mesmos decks e a mesma seed dão o mesmo log. A conta mora no motor (`dota86.fingerprint`)."""
+    return fingerprint.versions()
 
 
 def _would_get(p: Player, stage: int, won: bool, res) -> dict:

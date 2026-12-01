@@ -13,14 +13,19 @@ Regras numéricas só em `dota86.economy` e `dota86.strength`.
 """
 from __future__ import annotations
 
+import json
+import os
+import tempfile
 from datetime import timedelta
 from functools import lru_cache
+from pathlib import Path
 
 from django.db import transaction
 from django.db.models import Max
 from django.utils import timezone
 
 from dota86 import economy as E
+from dota86 import fingerprint
 from dota86 import pve
 from dota86 import strength as ST
 from dota86.match import play_match
@@ -53,11 +58,37 @@ def display_name(p: Player) -> str:
     return f"Jogador {p.pk}" if name.startswith("mz_") else name
 
 
+# Índice dos bots: ~7 s de conta (20 bots × o circuito inteiro). Fica na memória do processo e num arquivo no diretório
+# temporário, com nome pela impressão digital do motor e do catálogo (que inclui os bots): reiniciar a API lê o arquivo
+# na hora, e qualquer mudança no motor ou nos bots gera um nome novo (e uma conta nova). Ver também `apps.py` (aquece
+# o cache em segundo plano quando o servidor sobe).
+BOT_INDEX_DIR = Path(tempfile.gettempdir())
+
+
+def _bot_index_file() -> Path:
+    v = fingerprint.versions()
+    return BOT_INDEX_DIR / f"dota86-bot-index-{v['engine']}-{v['catalog']}.json"
+
+
 @lru_cache(maxsize=1)
 def bot_indexes() -> dict[int, float]:
-    """Índice de força dos 20 bots do circuito (fixos; calculado uma vez por processo)."""
+    """Índice de força dos bots do circuito, por etapa (fixos para um mesmo motor e catálogo)."""
+    f = _bot_index_file()
+    try:
+        data = {int(k): float(v) for k, v in json.loads(f.read_text(encoding="utf-8")).items()}
+        if set(data) == set(range(1, pve.STAGE_COUNT + 1)):
+            return data
+    except (OSError, ValueError, AttributeError):
+        pass                                        # sem arquivo ou arquivo estragado: refaz a conta
     cat = S.catalog()
-    return {n: ST.strength_index(cat, pve.stage_bot(cat, n)) for n in range(1, pve.STAGE_COUNT + 1)}
+    data = {n: ST.strength_index(cat, pve.stage_bot(cat, n)) for n in range(1, pve.STAGE_COUNT + 1)}
+    try:                                            # grava inteiro ou nada (outro processo pode estar lendo)
+        tmp = f.with_suffix(f".{os.getpid()}.tmp")
+        tmp.write_text(json.dumps(data), encoding="utf-8")
+        os.replace(tmp, f)
+    except OSError:
+        pass                                        # sem disco: fica só na memória
+    return data
 
 
 def _summary(lu) -> dict:

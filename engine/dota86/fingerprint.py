@@ -1,0 +1,26 @@
+"""Impressão digital do motor e do catálogo (hash curto do código e dos JSON de data/seed).
+
+Mesmo par de hashes + mesmos decks + mesma seed → mesmo log. Serve ao pacote de reprodução do playtester
+(SPEC-DOTA86-012 PT4) e aos caches que dependem do motor, como o índice de força dos bots (pvp.bot_indexes).
+"""
+from __future__ import annotations
+
+import hashlib
+from functools import lru_cache
+from pathlib import Path
+
+from .catalog import DEFAULT_SEED as CAT_DIR
+
+
+def _digest(files) -> str:
+    h = hashlib.sha256()
+    for f in sorted(files):
+        h.update(f.name.encode())
+        h.update(f.read_bytes())
+    return h.hexdigest()[:12]
+
+
+@lru_cache(maxsize=1)
+def versions() -> dict:
+    """{"engine": hash do código do motor, "catalog": hash dos JSON do catálogo (inclui os bots do circuito)}."""
+    return {"engine": _digest(Path(__file__).resolve().parent.glob("*.py")), "catalog": _digest(CAT_DIR.glob("*.json"))}
