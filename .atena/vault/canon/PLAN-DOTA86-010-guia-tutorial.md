@@ -1,8 +1,8 @@
 ---
 id: PLAN-DOTA86-010
 title: Guia do jogador e modo tutorial por tarefa
-status: APROVADO r1 (2026-11-30, dono: "recomendações aprovadas"; Q1–Q8 = (a))
-date: 2026-11-30
+status: APROVADO r2 (2026-12-01: capítulos refeitos pela D7 do COORD-DOTA86-001 e pelo início sem cartas do PLAN-DOTA86-012; r1 em 2026-11-30, Q1–Q8 = (a))
+date: 2026-12-01
 depends: PLAN-DOTA86-008 (UI/UX, fases 0–6 feitas), VISUAL-DOTA86-001 (bíblia visual)
 related: SPEC-DOTA86-007 (playtest M1.4, meta PT1 < 15 min), SPEC-DOTA86-005 (Amador = tutorial do motor), PLAN-DOTA86-007 (tom do DOTA86+)
 ---
@@ -90,7 +90,55 @@ mudança de UI; o tutorial aponta para os mesmos componentes que o jogador usa.
 | Guarda de "alterações não salvas" dos Decks | O tutorial respeita a guarda existente (`setLeaveGuard`) |
 | Partida / replay longo | Passo `state` espera o fim; o balão oferece "Pular replay" quando o passo não é sobre o replay |
 
-## 2. Conteúdo: capítulos e tarefas (r1)
+## 2. Conteúdo: capítulos e tarefas (r2)
+
+**r2 (2026-12-01).** A conta começa sem cartas, com um pacote inicial de 5 baús (PLAN-DOTA86-012). O guia segue o
+**caminho do colecionável** antes do combate e ensina Forja, Fusão e o resto da economia ali (pedido do dono). A
+**Missão 1 é o primeiro combate**. A ordem é recomendada, não obrigatória. O "Feita" é calculado no servidor
+(`api/game/guide.py`); os ids são os mesmos de `web/src/guide/tasks.js` (conferido pelo `npm run test:guide`).
+
+### Capítulo 1 — Caminho do colecionável
+
+| # | Tarefa (id) | Feita quando | Passos (resumo) |
+|---|---|---|---|
+| 1.1 | Abrir o pacote inicial (`open-starter`) | pacote zerado e há cartas | Loja → painel do pacote → abrir o 1º baú (clique) → revelação → "abra os outros" |
+| 1.2 | Conhecer suas cartas (`know-cards`) | roteiro visto até o fim | Coleção → álbum → abas → carta (figura: fases) → raridade, potencial e repetidas |
+| 1.3 | Forjar um item (`forge`) | já forjou | Oficina → Forja (clique) → Forjar (clique; avisa: grátis, 1 por dia) |
+| 1.4 | Fundir cartas (`fuse`) | roteiro visto até o fim ou já fundiu | Oficina → Fusão (clique) → Fundir (clique se houver par e Fragmentos; avisa o custo) → de onde vêm repetidas e Fragmentos |
+| 1.5 | Desmontar, carta avulsa e baús temáticos (`economy`) | roteiro visto até o fim | Loja → baú comum → baús temáticos → carta avulsa → Desmontar (só informativo; nada é comprado) |
+
+### Capítulo 2 — Missão 1: primeiro combate
+
+| # | Tarefa (id) | Feita quando | Passos (resumo) |
+|---|---|---|---|
+| 2.1 | Montar o primeiro time (`first-deck`) | existe um deck salvo com as 5 lanes | Decks → Preencher (clique) → lanes → trilho de build → poder → Salvar (clique) |
+| 2.2 | Desafiar a 1ª etapa e ler o placar (`first-battle`) | jogou uma partida PvE | Jogar PvE → confronto → Desafiar (clique) → fases → barra de push → onde a partida virou |
+| 2.3 | Vencer o Circuito Amador (`amateur`) | `pve_cleared ≥ 5` | trilha → recompensas da 1ª vitória → o que vem no Regional |
+
+### Capítulo 3 — Manter e evoluir
+
+| # | Tarefa (id) | Feita quando | Passos (resumo) |
+|---|---|---|---|
+| 3.1 | Abrir o baú grátis do dia (`free-chest`) | já abriu um baú grátis | Loja → baú grátis (clique) → resumo da abertura |
+| 3.2 | Reparar um item (`repair`) | já reparou ou queimou | Oficina → Reparo (clique) → durabilidade → Reparar (avisa o custo, não clica) → Queimar (para no modal) |
+| 3.3 | Treinar um pro (`train`) | já treinou | Oficina → Treino (clique) → opções com custo (não clica) |
+| 3.4 | Fundir na prática (`fuse-real`) | já fundiu | mesmo roteiro da 1.4 |
+| 3.5 | Comprar um baú temático (`themed`) | já comprou um | Loja → baús temáticos (a compra pede confirmação; o guia não compra) |
+
+### Capítulo 4 — Subir de circuito (o antigo Capítulo 3; fica para depois do playtest)
+
+| # | Tarefa | Feita quando |
+|---|---|---|
+| 4.1 | Entender uma derrota | perdeu e abriu o replay (aba Detalhes) |
+| 4.2 | Escolher a tática e a carta de time | salvou deck com carta de time |
+| 4.3 | Comprar uma carta avulsa | comprou 1 avulsa |
+| 4.4 | Vencer o Regional | `pve.cleared ≥ 10` |
+| 4.5 | Conhecer o DOTA86+ | visitou a página (informativa, **sem** passo de compra; tom do PLAN-007) |
+
+O convite do 1º acesso ("Primeira vez no Dota86?" · Mostrar · Agora não) abre a próxima tarefa do Capítulo 1.
+O cartão "Próximo passo do guia" fica no Início enquanto os Capítulos 1 e 2 não acabam, e pode ser escondido.
+
+## 2-r1. Conteúdo da r1 (substituído pela r2, mantido como histórico)
 
 Alinhado com o roteiro do playtest (SPEC-007 T2–T8) e com a meta PT1 (vencer o Amador em < 15 min).
 

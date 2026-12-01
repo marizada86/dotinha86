@@ -17,14 +17,17 @@ Atena, vamos continuar o Dota86. Leia este contexto antes de qualquer ação.
 3. Specs: `SPEC-DOTA86-004` (M1), `-005` (circuito PvE), `-006` (conta e carteira + `handoff-para-conversa-do-site.md`), `-007` (roteiro do playtest M1.4, DRAFT)
 4. Evidências mais recentes: `M0-balance-r7`, `ECON-r4`, `PVE-r4`
 
-## Estado (2026-11-30, último commit `9dc3021`)
+## Estado (2026-12-01; veja `git log` para o último commit)
 - **Motor** (`engine/dota86`, Python puro): fases early/mid/late, barra de push com high ground, farm, três lojas (inicial, fim do early, late), ordem de build estrita, **sem receitas** (compra o item final com o ouro), raridade com potencial, variação ±10% por duelo com seed. Regras só em `rules.py`; economia só em `economy.py` (inclui a tabela `DAILY_LIMITS` gratuito × VIP e o produto `dota86_vip`).
 - **Catálogo beta** (`data/seed/`, fonte de verdade): 60 heróis, 60 itens completos + 16 iniciais, 60 pros, 12 times (9 campeões históricos do TI + Team Spirit, Team Yandex e Aurora atuais). Gerado por `tools/catalog_beta.py` a partir de `tools/opendota_import.py` (dados brutos em `data/raw/`, fora do git).
 - **Circuito PvE** (`engine/dota86/pve.py`): 4 circuitos × 5 etapas, bot fixo por etapa calibrado por taxa de vitória (`tools/pve_sim.py --calibrate --apply` → `data/seed/pve_bots.json`); Amador sem desgaste; 1ª vitória e fecho de circuito dão recompensa; ponte Amador → Regional calibrada contra o deck do 3º dia.
 - **Economia**: baú com **7 cartas**; Forja grátis 1/dia (VIP 2); VIP com recompensa ×1,5 e limites maiores; 3 dias de VIP de cortesia ao fechar o Amador.
 - **Site local** (Docker Compose: PostgreSQL 17 + Django `api/` + React/Vite `web/`): coleção, lojas, Forja, decks com "Preencher com a coleção" (pelo motor), circuito PvE com replay, página "VIP e Marizetes". Login com a conta Marizverso (OIDC) e compra do VIP com Marizetes implementados do lado do Dota86, **desligados por padrão** (`.env.central`, ver `.env.central.example`); login de desenvolvimento só com DEBUG.
 - **Critérios**: A1–A8, F1–F6, E1 (combate); E2–E5 (economia; E3 = VIP 1,50–1,56×; E5 revisto); P1–P4 (circuito). Todos passam.
-- **Testes**: 68 do motor (`python -B -m unittest discover -s tests`) e 66 da API (`docker compose run --rm api python manage.py test game`).
+- **Início e baús (PLAN-DOTA86-012, 2026-12-01)**: conta nova nasce **sem cartas** e abre na Loja o **pacote inicial de 5 baús** (35 cartas, 19 garantidas). **Baús temáticos** (Pros, Heróis, Itens, Posição): 5 cartas, **80 Pontos**, chances normais, mesmo limite diário. Bots do PvE recalibrados para o novo início (PVE-r5). Migração `0008`.
+- **Guia (G2–G3, 2026-12-01)**: `/api/guide` (migração `0009`), página `#/guia`, convite no 1º acesso e "Próximo passo do guia" no Início; 13 tarefas em 3 capítulos (colecionável → Missão 1: primeiro combate → manter e evoluir). Evidência GUIDE-r2.
+- **UI fase 7**: F1–F9 corrigidas; bíblia visual **r5** (contraste em matriz). Evidência UI-r7.
+- **Testes**: 99 do motor (`python -B -m unittest discover -s tests`) e 85 da API (`docker compose run --rm api python manage.py test game`); `npm run test:guide`.
 
 ## Pendências
 - **Acesso (decisão de 2026-11-30)**: qualquer conta Marizverso pode testar, inclusive num `dota86-dev.marizverso.com`; sem aprovação de playtester, cargo ou Discord (o playtest do site, DEC-001, é fechado por aprovação: o cliente `dota86` não deve herdar isso). Já está na passagem para o site.
@@ -35,14 +38,20 @@ Atena, vamos continuar o Dota86. Leia este contexto antes de qualquer ação.
 - Pontos de observação: Push cedo aparece muito nos bots; "Farmar para o late" foi a tática mais fraca no pool antigo.
 - Roadmap depois do M1: M2 (PvP assíncrono e ranking; medir antes de confiar no poder efetivo para o matchmaking), M3 (mercado), M4 (temporadas, passe, cosméticos), beta (VPS e domínio, só com aprovação).
 
-- **M2 (PvP assíncrono e ranking)**: `.atena/specs/SPEC-DOTA86-008/spec.md` (APROVADA r1). **M2.0 feito** ([PVP-r1](evidence/PVP-r1.md), [PVP-r2](evidence/PVP-r2.md)). Decisão (§10): buscar oponente pelo **índice de força** (±1,5, abrindo até ±3, depois bots); teste de confronto fica de fora; MM1 revisto (mediana |vitória − 50%| ≤ 20 p.p.; índice dá 18). **M2.1 feito** (motor: `find_opponents`, `rating_update`, `rank_name` em `strength.py`). Retrato congelado do deck pronto (`snapshot.py`) e desenho da API no §12 da spec. Próximo: **M2.2** (API), **só quando a API estiver livre** (a frente de UI/replay está mexendo em `api/game/` e na migração 0007).
+- **M2 (PvP assíncrono e ranking)**: `.atena/specs/SPEC-DOTA86-008/spec.md` (APROVADA r1). **M2.0 feito** ([PVP-r1](evidence/PVP-r1.md), [PVP-r2](evidence/PVP-r2.md)). Decisão (§10): buscar oponente pelo **índice de força** (±1,5, abrindo até ±3, depois bots); teste de confronto fica de fora; MM1 revisto (mediana |vitória − 50%| ≤ 20 p.p.; índice dá 18). **M2.1 feito** (motor: `find_opponents`, `rating_update`, `rank_name` em `strength.py`). Retrato congelado do deck pronto (`snapshot.py`) e desenho da API no §12 da spec. Próximo: **M2.2** (API), na ordem do COORD-DOTA86-001 (migração `0011`, depois da PT0 do playtester).
 
-- **Guia e modo tutorial** (`PLAN-DOTA86-010`, APROVADO; execução em `SPEC-DOTA86-011`): G1 feita ([GUIDE-r1](evidence/GUIDE-r1.md)): holofote + balão + tarefa "Montar o primeiro time" (botão provisório no Início). G0 feita (54 marcas `data-guide`, inclusive Coleção, Loja e Oficina depois do `faf7c0c`). Próximo: ok do dono no visual → G2 (API `/api/guide`, migração 0008, página `#/guia`), **antes do M2.2** (Q8). Checagem: `npm run test:guide`; percurso: `python tools/guide_shots.py`.
+- **Guia e modo tutorial** (`PLAN-DOTA86-010` r2; execução em `SPEC-DOTA86-011`): G0–G3 feitas ([GUIDE-r1](evidence/GUIDE-r1.md), [GUIDE-r2](evidence/GUIDE-r2.md)). Próximo: G4 (Capítulo 3 com conta que tenha desgaste, Fragmentos e repetidas) e G5 (playtest). Checagem: `npm run test:guide`; percurso: `python tools/guide_shots.py --out .atena/generated/<pasta> --user <novo>`.
 
 - **Plano único das frentes** (`.atena/vault/canon/COORD-DOTA86-001-ordem-das-frentes.md`, APROVADO r2 em 2026-12-01): conta começa sem cartas com pacote inicial de 5 baús, baús temáticos, guia com o caminho do colecionável (Forja, Fusão…) antes da Missão 1 (primeiro combate), UI fase 7, ordem das migrações 0008–0012. Siga a §4 dele.
 
+## Para o dono (não trava nada; anotado na noite de 2026-12-01)
+- Rever no navegador, com uma **conta nova** (login de dev com nome novo): convite → pacote inicial → Guia. É também o ok visual da G1.
+- Conferir o preço de **80 Pontos** dos baús temáticos (ECON-r5: neutro em relação ao baú comum; 100 Pontos virava armadilha).
+- Levar a passagem SPEC-DOTA86-006 (com o §6, `marizverso_playtester`) à conversa do site.
+- Recrutar 3 a 5 pessoas para o playtest M1.4.
+
 ## Próximo passo recomendado
-Se o site já entregou a carteira: integração local ponta a ponta e depois o playtest M1.4. Se não: preparar o M2 (spec de PvP assíncrono) ou revisar a tabela de posições comigo.
+Seguir a §4 do COORD-DOTA86-001: G4 (Capítulo 3 com conta "gasta", GUIDE-r3) → SPEC-012 e PT0 do playtester (migração `0010`) → M2.2 do PvP (`0011`) → PT2 (`0012`). Quando o site entregar a carteira: integração ponta a ponta e playtest M1.4 junto com a G5.
 
 ## Dicas de ambiente
 - Windows; `python` é o 3.14 local; Docker Desktop (`docker compose up -d`; front em http://127.0.0.1:5173, admin em :8000/admin).

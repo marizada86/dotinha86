@@ -3,11 +3,15 @@
 // Avança quando o jogador faz a ação (clique no alvo), chega à página certa ou aperta Próximo.
 // Esc, Sair ou trocar de página fecham a qualquer momento (GT3). Nunca confirma nada pelo jogador (GT5).
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { api } from "../api.js";
 import { Glyph } from "../Icons.jsx";
 import { taskById } from "./tasks.js";
 import "./guide.css";
 
 const GuideCtx = createContext(null);
+// Avisa as telas (Início, #/guia) que o progresso do guia mudou.
+export const GUIDE_CHANGED = "guide:changed";
+const changed = () => window.dispatchEvent(new Event(GUIDE_CHANGED));
 export const useGuide = () => useContext(GuideCtx);
 
 const PAD = 8;           // folga do recorte em volta do alvo
@@ -51,7 +55,12 @@ export function GuideProvider({ children }) {
   // vai para o passo j, pulando passos de rota já satisfeitos na direção do movimento
   const goTo = useCallback((task, j, dir) => {
     while (j >= 0 && j < task.steps.length && routeDone(task.steps[j])) j += dir;
-    if (j >= task.steps.length) { setRun(null); return; }
+    if (j >= task.steps.length) {
+      setRun(null);
+      // roteiro concluído: tarefas de leitura passam a contar como feitas no servidor (G2)
+      if (task.id !== "demo") api("guide", { seen: task.id }).then(changed, () => {});
+      return;
+    }
     if (j < 0) return;                                         // nada antes: fica onde está
     setRun({ task, i: j, page: pageOf() });
   }, []);
@@ -151,17 +160,28 @@ function Coachmark({ task, i, move, stop }) {
     else if (el && isClick(step)) el.focus?.({ preventScroll: true });
   }, [el, needsNext, step]);
 
-  // teclado: Esc sai; → avança (só quando não é passo de ação); ← volta
+  // teclado: Esc sai; → avança (só quando não é passo de ação); ← volta.
+  // Tab fica preso no balão; no passo de ação alterna entre o alvo e o balão (F9 da UI-r7, U1).
   useEffect(() => {
     const on = (e) => {
       if (document.querySelector("dialog[open]")) return;      // modal do jogo aberto: o teclado é dele
+      if (e.key === "Tab") {
+        const list = [...(balloon.current?.querySelectorAll("button:not([disabled])") ?? [])];
+        if (el && (isClick(step) || via)) list.unshift(el);
+        if (!list.length) return;
+        e.preventDefault();
+        const k = list.indexOf(document.activeElement);
+        const n = e.shiftKey ? (k <= 0 ? list.length - 1 : k - 1) : (k + 1) % list.length;
+        list[n].focus({ preventScroll: true });
+        return;
+      }
       if (e.key === "Escape") { e.preventDefault(); stop(); }
       else if (e.key === "ArrowRight" && needsNext) { e.preventDefault(); move(1); }
       else if (e.key === "ArrowLeft" && i > 0) { e.preventDefault(); move(-1); }
     };
     window.addEventListener("keydown", on);
     return () => window.removeEventListener("keydown", on);
-  }, [needsNext, i, move, stop]);
+  }, [needsNext, i, move, stop, el, via, step]);
 
   useLayoutEffect(() => {
     const b = balloon.current;
@@ -183,7 +203,7 @@ function Coachmark({ task, i, move, stop }) {
       <Blockers hole={hole} passThrough={(isClick(step) && !disabled) || Boolean(step.advance?.route) || via === "menu"} />
       {showBalloon && (
         <section ref={balloon} className={`guide-balloon ${sheet ? "sheet" : ""} ${pos.side ?? "center"}`}
-          style={sheet ? undefined : { left: pos.left, top: pos.top }} role="dialog" aria-modal="false"
+          style={sheet ? undefined : { left: pos.left, top: pos.top }} role="dialog" aria-modal={isClick(step) ? "false" : "true"}
           aria-labelledby="guide-title" aria-describedby="guide-text">
           {!sheet && pos.side && <span className="guide-arrow" style={pos.arrow} aria-hidden="true" />}
           <div className="guide-card">
@@ -305,4 +325,18 @@ export function BalloonSample({ title, count, text, figure }) {
       </div>
     </section>
   );
+}
+
+// Progresso do guia calculado no servidor (GET /api/guide). Recarrega quando um roteiro termina e quando o
+// jogador volta para a página (o estado do jogo pode ter mudado).
+export function useGuideProgress() {
+  const [progress, setProgress] = useState(null);
+  const load = useCallback(() => api("guide").then(setProgress, () => {}), []);
+  useEffect(() => {
+    load();
+    window.addEventListener(GUIDE_CHANGED, load);
+    return () => window.removeEventListener(GUIDE_CHANGED, load);
+  }, [load]);
+  const post = useCallback((body) => api("guide", body).then(setProgress, () => {}), []);
+  return { progress, reload: load, post };
 }

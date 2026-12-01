@@ -164,7 +164,12 @@ export default function Decks({ ctx }) {
         </div>
       </section>
 
-      {empty ? (
+      {empty && !ctx.me.has_cards ? (
+        <div className="panel">
+          <EmptyState icon="chest" text="Você ainda não tem cartas. Abra o pacote inicial na Loja: ele traz tudo para o primeiro time."
+            action={{ label: "Ir para a Loja", onClick: () => ctx.go("loja"), guide: "decks.no-cards" }} />
+        </div>
+      ) : empty ? (
         <div className="panel">
           <EmptyState icon="swords" text="Este deck ainda está vazio. O jogo pode montar um time com as suas cartas, e você ajusta depois."
             action={{ label: "Montar meu time em 1 clique", onClick: autofill, guide: "decks.autofill" }} />

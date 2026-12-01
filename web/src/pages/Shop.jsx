@@ -8,6 +8,9 @@ import { CardPicker, Coin, DayCounter } from "../ui.jsx";
 // Abertura como momento (bíblia §8): baú treme → abre com a luz da maior raridade → cartas viradas → cada uma vira
 // em 420 ms, 250 ms entre elas; Épica e Lendária param 600 ms antes. Pular sempre; movimento reduzido = direto.
 const reduced = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+// Pacote inicial (PLAN-DOTA86-012, D1): a ordem dos 5 baús vem da API (me.starter.next).
+export const STARTER_LABEL = { pros: "Pros", heroes: "Heróis", initial_items: "Itens iniciais", items_team: "Itens e time", surprise: "Surpresa" };
+const POSITIONS = [1, 2, 3, 4, 5];
 const best = (cards) => cards.reduce((r, c) => (RARITIES.indexOf(c.rarity) > RARITIES.indexOf(r) ? c.rarity : r), "common");
 
 export default function Shop({ ctx }) {
@@ -19,6 +22,7 @@ export default function Shop({ ctx }) {
   const [opening, setOpening] = useState(null);   // { cards, phase: "shake" | "deal" | "done", shown, isNew: Set }
   const [picker, setPicker] = useState(null);     // kind
   const [error, setError] = useState("");
+  const [themePos, setThemePos] = useState(1);
   const timers = useRef([]);
 
   const loadOwned = async () => {
@@ -51,14 +55,24 @@ export default function Shop({ ctx }) {
     });
   };
 
-  const open = async (source, n = 1) => {
+  const open = async (source, n = 1, extra = {}) => {
     setError("");
     const all = [];
     try {
-      for (let k = 0; k < n; k++) all.push(...(await api("shop/chest", { source })));
+      for (let k = 0; k < n; k++) all.push(...(await api("shop/chest", { source, ...extra })));
     } catch (e) { setError(e.message); }
     if (all.length) stage(all);
     await refresh();
+  };
+
+  const buyThemed = async (theme) => {
+    const th = me.prices.themed;
+    const label = th.chests[theme] + (theme === "position" ? ` (posição ${themePos})` : "");
+    const ok = await confirm({ title: "Comprar baú temático", confirmLabel: `Comprar por ${th.price} Pontos`,
+      body: <p><b>{label}</b>: {th.cards} cartas do tema, com as chances normais de raridade, por <b>{th.price} Pontos</b>.
+        Conta no limite diário de baús.</p> });
+    if (!ok) return;
+    await open("themed", 1, theme === "position" ? { theme, position: themePos } : { theme });
   };
 
   const buySingle = async (card) => {
@@ -87,6 +101,9 @@ export default function Shop({ ctx }) {
 
   const freeLeft = t.free_chests_cap - t.free_chests_claimed;
   const paidLeft = Math.min(t.chests_cap - t.chests_bought, Math.floor(me.points / me.prices.chest));
+  const starter = me.starter ?? { left: 0, total: 0 };
+  const th = me.prices.themed;
+  const themedOk = th && me.points >= th.price && t.chests_bought < t.chests_cap;
   const singleOk = me.points >= me.prices.single && t.singles_bought < t.singles_cap;
   const pool = picker ? Object.values(cat[picker]).map((d) => ({ id: `cat:${picker}:${d.id}`, kind: picker, card_id: d.id, rarity: "common" })) : [];
   const busy = opening && opening.phase !== "done";
@@ -98,6 +115,29 @@ export default function Shop({ ctx }) {
         <span className="small muted">Gasta Pontos · você tem <Coin kind="points" value={me.points} /></span>
       </div>
       {error && <div className="error" role="alert"><Glyph id="alert" size={16} /> {error}</div>}
+
+      {starter.left > 0 && (
+        <section className="panel grid starter-pack" data-guide="loja.starter">
+          <h3>Pacote inicial · {starter.total - starter.left}/{starter.total} abertos</h3>
+          <p className="small muted" style={{ margin: 0 }}>
+            Seus primeiros {starter.total} baús são grátis. Juntos eles trazem tudo para montar o primeiro time:
+            pros das 5 posições, heróis, itens e um time.
+          </p>
+          <ol className="starter-steps">
+            {Object.entries(STARTER_LABEL).map(([k, l], i) => (
+              <li key={k} className={i < starter.total - starter.left ? "done" : k === starter.next ? "next" : ""}>
+                {i < starter.total - starter.left ? <span aria-hidden="true">✓</span> : <Glyph id="chest" size={14} />} {l}{i < starter.total - starter.left && <span className="sr-only"> (aberto)</span>}
+              </li>
+            ))}
+          </ol>
+          <div className="row">
+            <button className="primary" data-guide="loja.starter-open" disabled={busy} onClick={() => open("starter")}>
+              <Glyph id="chest" size={16} /> Abrir baú: {STARTER_LABEL[starter.next]}
+            </button>
+            {starter.left > 1 && <button disabled={busy} onClick={() => open("starter", starter.left)}>{starter.left === starter.total ? `Abrir os ${starter.left}` : `Abrir os ${starter.left} restantes`}</button>}
+          </div>
+        </section>
+      )}
 
       <div className="grid cols-2">
         <section className="panel grid" data-guide="loja.chests">
@@ -118,6 +158,27 @@ export default function Shop({ ctx }) {
             {paidLeft > 1 && <button disabled={busy} onClick={() => open("paid", paidLeft)}>Comprar {paidLeft} · {paidLeft * me.prices.chest} Pontos</button>}
           </div>
         </section>
+
+        {th && (
+          <section className="panel grid" data-guide="loja.themed">
+            <h3>Baús temáticos</h3>
+            <p className="small muted" style={{ margin: 0 }}>
+              {th.cards} cartas de um tipo só, por {th.price} Pontos. Raridade com as chances normais. Contam no limite de baús do dia.
+            </p>
+            <div className="row">
+              {Object.entries(th.chests).filter(([k]) => k !== "position").map(([k, l]) => (
+                <button key={k} disabled={!themedOk || busy} onClick={() => buyThemed(k)}>{l}</button>
+              ))}
+            </div>
+            <div className="row">
+              <label className="small" htmlFor="theme-pos">Posição</label>
+              <select id="theme-pos" value={themePos} onChange={(e) => setThemePos(Number(e.target.value))}>
+                {POSITIONS.map((p) => <option key={p} value={p}>{p}</option>)}
+              </select>
+              <button disabled={!themedOk || busy} onClick={() => buyThemed("position")}>{th.chests.position}</button>
+            </div>
+          </section>
+        )}
 
         <section className="panel grid">
           <h3>Carta avulsa</h3>

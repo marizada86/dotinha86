@@ -2,11 +2,14 @@
 
 Uso (site rodando com `docker compose up -d`, login de desenvolvimento ligado):
 
-    python tools/guide_shots.py --out .atena/generated/guide-r1 --user guia_$RANDOM
+    python tools/guide_shots.py --out .atena/generated/guide-r2 --user guia_$RANDOM
 
-Para cada tarefa e cada tamanho de tela (1440 × 900 e 390 × 844): entra com um jogador novo, abre o tutorial,
-fotografa cada passo e avança como o jogador faria (Próximo, ou clique no destaque). Falha (código 1) se um
-passo não avançar em 10 s ou se o alvo não aparecer. Grava `index.json` com os passos e os erros de console.
+Para cada tamanho de tela (1440 × 900 e 390 × 844), um jogador novo faz o caminho do guia na ordem
+(PLAN-DOTA86-010 r2: colecionável → Missão 1 → rotina). Cada tutorial é aberto pela página #/guia ("Mostrar
+como"), como o jogador faria; o script fotografa cada passo e avança como o jogador (Próximo, ou clique no
+destaque). Entre as tarefas, faz o que o jogador faria sozinho (ex.: abrir o resto do pacote inicial).
+Falha (código 1) se um passo não avançar em 10 s ou se o alvo não aparecer. No fim confere o progresso no
+servidor (GET /api/guide). Grava `index.json` com os passos, o progresso e os erros de console.
 Depende do Playwright (só desenvolvimento, aprovado na Q7 do PLAN-DOTA86-008).
 """
 import argparse
@@ -17,11 +20,10 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 VIEWPORTS = {"desktop": {"width": 1440, "height": 900}, "mobile": {"width": 390, "height": 844}}
-# tarefa → (página de partida, rótulo do botão que abre o tutorial)
-TASKS = {
-    "first-deck": ("inicio", "Guia: montar o primeiro time"),
-    "demo": ("biblia", "Testar o holofote"),
-}
+# ordem do caminho (ids iguais aos de web/src/guide/tasks.js e api/game/guide.py); "demo" é o guia vivo
+JOURNEY = ["open-starter", "know-cards", "forge", "fuse", "economy", "first-deck", "first-battle", "amateur",
+           "free-chest", "repair", "train", "fuse-real", "themed"]
+TASKS = JOURNEY + ["demo"]
 LAYER = "[data-guide-run]"
 BALLOON = ".guide-layer .guide-balloon"
 
@@ -38,11 +40,29 @@ def visible_target(page, target):
     return None
 
 
+def after_task(page, base, task):
+    """O que o jogador faz sozinho entre os tutoriais."""
+    if task == "open-starter":                      # abre o resto do pacote inicial
+        page.goto(f"{base}/#/loja")
+        page.wait_for_load_state("networkidle")
+        rest = page.get_by_role("button", name="restantes")
+        if rest.count():
+            rest.first.click()
+            page.wait_for_timeout(2500)
+            skip = page.get_by_role("button", name="Pular")
+            if skip.count():
+                skip.first.click()
+
+
 def run_task(page, base, task, out, prefix, report):
-    start, label = TASKS[task]
-    page.goto(f"{base}/#/{start}")
-    page.wait_for_load_state("networkidle")
-    page.get_by_role("button", name=label).click()
+    if task == "demo":
+        page.goto(f"{base}/#/biblia")
+        page.wait_for_load_state("networkidle")
+        page.get_by_role("button", name="Testar o holofote").click()
+    else:
+        page.goto(f"{base}/#/guia")
+        page.wait_for_load_state("networkidle")
+        page.locator(f'[data-guide-task="{task}"] button').click()
     page.wait_for_selector(LAYER, timeout=5000)
     shots = 0
     for _ in range(30):
@@ -97,17 +117,20 @@ def main() -> int:
 
     with sync_playwright() as pw:
         browser = pw.chromium.launch(channel=None if a.browser == "chromium" else a.browser)
+        report["progress"] = {}
         for vp_name, vp in VIEWPORTS.items():
+            ctx = browser.new_context(viewport=vp, device_scale_factor=1, locale="pt-BR")
+            page = ctx.new_page()
+            page.on("console", lambda m, v=vp_name: m.type == "error" and report["console_errors"].append(
+                {"viewport": v, "url": page.url, "text": m.text}))
+            page.goto(a.base + "/")
+            page.wait_for_load_state("networkidle")
+            page.get_by_placeholder("usuário").fill(f"{a.user}_{vp_name}")
+            page.get_by_role("button", name="Entrar").click()
+            page.wait_for_selector("nav.side", state="attached", timeout=15000)
+            page.wait_for_timeout(800)
+            page.screenshot(path=out / f"{vp_name}-00-inicio-convite.png")
             for task in a.tasks.split(","):
-                ctx = browser.new_context(viewport=vp, device_scale_factor=1, locale="pt-BR")
-                page = ctx.new_page()
-                page.on("console", lambda m, v=vp_name: m.type == "error" and report["console_errors"].append(
-                    {"viewport": v, "url": page.url, "text": m.text}))
-                page.goto(a.base + "/")
-                page.wait_for_load_state("networkidle")
-                page.get_by_placeholder("usuário").fill(f"{a.user}_{vp_name}_{task}".replace("-", "_"))
-                page.get_by_role("button", name="Entrar").click()
-                page.wait_for_selector("nav.side", timeout=15000)
                 try:
                     n = run_task(page, a.base, task, out, vp_name, report)
                     print(f"{vp_name} {task}: {n} passos")
@@ -115,11 +138,20 @@ def main() -> int:
                     page.screenshot(path=out / f"{vp_name}-{task}-FALHA.png")
                     report["failures"].append({"viewport": vp_name, "task": task, "error": str(e)})
                     print(f"{vp_name} {task}: FALHA {e}")
-                ctx.close()
+                    page.keyboard.press("Escape")
+                after_task(page, a.base, task)
+            report["progress"][vp_name] = page.evaluate("() => fetch('/api/guide').then((r) => r.json())")
+            page.goto(f"{a.base}/#/guia")
+            page.wait_for_load_state("networkidle")
+            page.wait_for_timeout(600)
+            page.screenshot(path=out / f"{vp_name}-99-guia.png", full_page=True)
+            ctx.close()
         browser.close()
 
     (out / "index.json").write_text(json.dumps(report, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"{len(report['steps'])} passos · {len(report['failures'])} falhas · {len(report['console_errors'])} erros de console")
+    for vp, g in report.get("progress", {}).items():
+        print(vp, "progresso no servidor:", g.get("count"), "feitas:", [k for k, v in g.get("done", {}).items() if v])
     return 1 if report["failures"] else 0
 
 

@@ -1,7 +1,7 @@
 ---
 id: SPEC-DOTA86-011
 title: Guia do jogador e modo tutorial por tarefa (PLAN-DOTA86-010)
-status: EM EXECUÇÃO (G0 e G1 feitas em 2026-11-30)
+status: EM EXECUÇÃO (G0–G1 em 2026-11-30; G2 e roteiros r2 em 2026-12-01)
 date: 2026-11-30
 ---
 
@@ -16,9 +16,9 @@ Cada fase fecha com evidência `.atena/evidence/GUIDE-rN.md` e os critérios GT1
 |---|---|---|
 | G0. Marcas `data-guide` + checagem | **feita** (2026-11-30): 54 marcas em menu, Início, Coleção, Decks, Jogar PvE, Replay, Loja, Oficina e guia vivo. As da Coleção, Loja e Oficina entraram depois do commit `faf7c0c` (fase 5 da UI), para não colidir com aquela frente | `npm run test:guide` |
 | G1. Fatia vertical (Holofote, Balão, provedor + tarefa "Montar o primeiro time") | **feita** (2026-11-30), aguardando o ok do dono sobre visual e ritmo | [GUIDE-r1](../../evidence/GUIDE-r1.md) |
-| G2. Guia: `GET/POST /api/guide`, `Player.guide` (migração 0008), página `#/guia`, cartão no Início, convite no 1º acesso | a fazer | — |
-| G3. Capítulo 1 (1.1–1.5) + teste Playwright do capítulo | a fazer | — |
-| G4. Capítulo 2 (2.1–2.5) | a fazer | — |
+| G2. Guia: `GET/POST /api/guide`, `Player.guide` (migração **0009**; a 0008 ficou com o pacote inicial, D12 do COORD-001), página `#/guia`, cartão no Início, convite no 1º acesso | **feita** (2026-12-01): progresso calculado em `api/game/guide.py` (4 testes da API); roteiro concluído vira "visto" no servidor; F9 da UI-r7 (Tab preso no balão) | testes da API, `npm run test:guide` |
+| G3. Capítulos 1 e 2 da r2 (colecionável + Missão 1) + percurso Playwright | **feita** (2026-12-01): roteiros escritos, percurso em `tools/guide_shots.py` (uma conta faz o caminho inteiro, abrindo pelo `#/guia`) | [GUIDE-r2](../../evidence/GUIDE-r2.md) |
+| G4. Capítulo 3 da r2 (Manter e evoluir) | roteiros escritos e no mesmo percurso; falta conferir com conta que já tenha desgaste, Fragmentos e repetidas | GUIDE-r2 (parcial) → GUIDE-r3 |
 | G5. Playtest (SPEC-007 atualizada: guia ligado, registra quem aceitou e onde saiu) | a fazer | — |
 
 ## Peças (G0–G1)
@@ -45,3 +45,18 @@ Cada fase fecha com evidência `.atena/evidence/GUIDE-rN.md` e os critérios GT1
 - Teclado: Esc sai, → avança (só em passo de leitura), ← volta; foco vai para Próximo ou para o alvo do clique.
   Com um `<dialog>` do jogo aberto, o teclado fica com ele.
 - O overlay expõe `data-guide-step`, `data-guide-target` e `data-guide-via` para os testes.
+
+## Peças da G2 e dos roteiros r2 (2026-12-01)
+
+| Peça | Arquivo |
+|---|---|
+| Progresso e estado mínimo (`TASK_IDS`, `progress`, `mark`) | `api/game/guide.py`, `views.guide_view`, `urls.py` (`/api/guide`), migração `0009_player_guide` |
+| Testes (convite, dispensa, "Feita" seguindo o jogo, conta antiga) | `api/game/tests.py` (`GuideTests`) |
+| Página do Guia (Feita · Agora · Disponível, com ícone e texto) | `web/src/pages/GuidePage.jsx`, item "Guia" no grupo Jogar |
+| Convite e "Próximo passo do guia" no Início (no lugar do botão provisório) | `web/src/pages/Dashboard.jsx` (`GuideNext`) |
+| Hook de progresso e aviso de mudança (`guide:changed`) | `web/src/guide/Guide.jsx` (`useGuideProgress`) |
+| Capítulos r2 (13 tarefas) | `web/src/guide/tasks.js`; ids conferidos contra o servidor em `check_guide.mjs` |
+
+Regras novas: concluir um roteiro manda `{seen: id}` ao servidor (as tarefas de leitura contam como feitas); o Tab
+fica preso no balão e, no passo de ação, alterna entre o alvo e o balão; `aria-modal` só nos passos de leitura.
+Partidas casuais do modo playtester (PT0, PLAN-011) não poderão concluir tarefas: o ponto está marcado em `guide.py`.

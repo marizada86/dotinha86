@@ -1,7 +1,7 @@
 ---
 id: SPEC-DOTA86-009
 title: Execução do plano de UI/UX (PLAN-DOTA86-008) com a bíblia visual (VISUAL-DOTA86-001)
-status: EM EXECUÇÃO (fases 0–6 feitas; falta a 7, celular e acessibilidade)
+status: FEITA (fases 0–7; a 7 em 2026-12-01, UI-r7). Pendente fora do escopo: leitor de tela real (NVDA)
 date: 2026-11-30
 ---
 
@@ -21,7 +21,7 @@ Executa o PLAN-DOTA86-008 (aprovado) seguindo a VISUAL-DOTA86-001 (aprovada). Ca
 | 4. Coleção (álbum empilhado, descobertas, detalhe, modo desmontar) | **feita** (2026-11-30; fecha a C4 da SPEC-010) | [UI-r4](../../evidence/UI-r4.md) |
 | 5. Lojas (abertura de baú, Oficina em abas) | **feita** (2026-11-30) | [UI-r5](../../evidence/UI-r5.md) |
 | 6. Início, Partidas, DOTA86+ | **feita** (2026-11-30) | [UI-r6](../../evidence/UI-r6.md) |
-| 7. Celular e acessibilidade (fecha o PT5 da SPEC-007) | a fazer | UI-r7 |
+| 7. Celular e acessibilidade (fecha o PT5 da SPEC-007) | **feita** (2026-12-01): F1–F9 corrigidas, F7 adotada (D10 do COORD-001), bíblia r5 | [UI-r7](../../evidence/UI-r7.md) |
 
 ## Fase 0: escopo
 

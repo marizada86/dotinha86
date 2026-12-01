@@ -120,6 +120,12 @@ export default function Collection({ ctx }) {
         </div>
       </div>
       {error && <div className="error" role="alert"><Glyph id="alert" size={16} /> {error}</div>}
+      {ctx.me.starter?.left > 0 && (
+        <div className="panel row" data-guide="colecao.starter" style={{ justifyContent: "space-between" }}>
+          <span><Glyph id="chest" size={16} /> Você tem <b>{ctx.me.starter.left}</b> {ctx.me.starter.left === 1 ? "baú" : "baús"} do pacote inicial para abrir.</span>
+          <button type="button" className="primary" onClick={() => ctx.go("loja")}>Abrir na Loja</button>
+        </div>
+      )}
 
       <Tabs label="Tipo de carta" guide="colecao.tabs" value={tab} onChange={(v) => { setTab(v); setFilter({ attr: null, pos: null }); }}
         tabs={["all", ...KINDS].map((k) => ({ id: k, label: TAB_LABEL[k], count: `${prog[k].found}/${prog[k].total}` }))} />

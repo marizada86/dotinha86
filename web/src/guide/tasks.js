@@ -1,25 +1,125 @@
-// Roteiros do Guia (PLAN-DOTA86-010 §2, SPEC-DOTA86-011). Só dados: capítulos → tarefas → passos.
+// Roteiros do Guia (PLAN-DOTA86-010 r2, SPEC-DOTA86-011; capítulos da D7 do COORD-DOTA86-001). Só dados:
+// capítulos → tarefas → passos.
 //
 // Passo: { target, within?, title?, text, figure?, advance, placement? }
 //   target   marca `data-guide` do alvo (convenção pagina.elemento; catálogo em anchors.js). Sem target: balão no centro.
 //   within   seletor CSS: usa o 1º elemento visível dentro do alvo (ex.: a 1ª lane).
 //   advance  "next" (só leitura) · { click: true } (o jogador clica no alvo; a ação acontece de verdade)
 //            · { route: "decks" } (chegou à página). Passos de rota já satisfeitos são pulados.
-//   figure   ilustração no balão feita com componentes reais (ver FIGURES em Coachmark.jsx).
+//   figure   ilustração no balão feita com componentes reais (ver FIGURES em Guide.jsx).
 // Texto do balão: no máximo 160 caracteres (voz da bíblia §9); conferido por scripts/check_guide.mjs.
 //
-// `done(progress)` recebe o progresso do servidor (GET /api/guide, fase G2 da spec); até lá devolve false.
+// `done(progress)` lê o progresso calculado no servidor (GET /api/guide; ids iguais aos de api/game/guide.py).
+// Ação com custo avisa o custo antes; ação destrutiva para no modal: o tutorial nunca confirma pelo jogador (GT5).
+
+const doneBy = (id) => (p) => Boolean(p?.done?.[id]);
+
+const OFICINA = { target: "nav.combate", advance: { route: "combate" },
+  text: "Forja, Fusão, Reparo e Treino ficam na Oficina, no grupo Gastar do menu. Clique para abrir." };
+const LOJA = { target: "nav.loja", advance: { route: "loja" },
+  text: "A Loja fica no grupo Gastar do menu. Clique para abrir." };
+const PVE = { target: "nav.pve", advance: { route: "pve" },
+  text: "As partidas contra os bots ficam em Jogar PvE, no grupo Jogar do menu. Clique para abrir." };
+const FUSE_STEPS = [
+  OFICINA,
+  { target: "combate.tabs.fusao", advance: { click: true },
+    text: "Abra a aba Fusão." },
+  { target: "combate.fuse-action", advance: { click: true },
+    text: "Duas cópias iguais e Fragmentos viram uma carta da raridade acima. O custo está no botão. Clique para fundir." },
+  { advance: "next", title: "Fusão",
+    text: "Sem par ou sem Fragmentos, o botão fica desativado. Repetidas saem dos baús, e os Fragmentos vêm das vitórias." },
+];
 
 export const CHAPTERS = [
   {
-    id: "primeiros-passos",
-    title: "Primeiros passos",
+    id: "colecionavel",
+    title: "Caminho do colecionável",
+    tasks: [
+      {
+        id: "open-starter",
+        title: "Abrir o pacote inicial",
+        why: "Sua conta começa sem cartas. Os 5 baús do pacote são grátis e trazem tudo para o primeiro time.",
+        done: doneBy("open-starter"),
+        steps: [
+          LOJA,
+          { target: "loja.starter", advance: "next",
+            text: "Pacote inicial: 5 baús grátis. Pros, Heróis, Itens iniciais, Itens e time, e um de surpresa." },
+          { target: "loja.starter-open", advance: { click: true },
+            text: "Clique para abrir o primeiro baú." },
+          { target: "loja.opening", advance: "next",
+            text: "As cartas viram uma a uma. A cor da moldura é a raridade, e o selo NOVA marca o que entrou no álbum." },
+          { advance: "next", title: "Pacote inicial",
+            text: "Abra os outros baús do mesmo jeito. Depois, conheça suas cartas na Coleção." },
+        ],
+      },
+      {
+        id: "know-cards",
+        title: "Conhecer suas cartas",
+        why: "Cada carta tem raridade, números por fase e um potencial. Entender isso ajuda a montar o time.",
+        done: doneBy("know-cards"),
+        steps: [
+          { target: "nav.colecao", advance: { route: "colecao" },
+            text: "A Coleção fica no grupo Cartas do menu. Clique para abrir." },
+          { target: "colecao.progress", advance: "next",
+            text: "O álbum conta as cartas que você já descobriu. Baús, carta avulsa e recompensas completam o álbum." },
+          { target: "colecao.tabs", advance: "next",
+            text: "As abas separam Heróis, Pros, Itens e Times." },
+          { target: "colecao.cards", within: ".card", advance: "next", placement: "right", figure: "phases",
+            text: "A carta mostra a raridade e os números de early, mid e late. Clique numa carta para ver o detalhe." },
+          { advance: "next", title: "Raridade e repetidas",
+            text: "Carta abaixo da raridade pedida rende menos (potencial). Repetidas servem para fundir ou desmontar." },
+        ],
+      },
+      {
+        id: "forge",
+        title: "Forjar um item",
+        why: "Item descoberto pode ser forjado: uma cópia Comum, grátis, uma vez por dia.",
+        done: doneBy("forge"),
+        steps: [
+          OFICINA,
+          { target: "combate.tabs.forja", advance: { click: true },
+            text: "Abra a aba Forja." },
+          { target: "combate.forge-action", advance: { click: true },
+            text: "Forjar é grátis e usa a Forja de hoje (1 por dia). A cópia forjada não funde nem desmonta. Clique para forjar." },
+          { advance: "next", title: "Forja",
+            text: "Pronto. A cópia forjada está na sua coleção e serve no deck como qualquer item." },
+        ],
+      },
+      {
+        id: "fuse",
+        title: "Fundir cartas",
+        why: "Duas cópias iguais viram uma carta mais rara. É assim que um item chega ao potencial cheio.",
+        done: doneBy("fuse"),
+        steps: FUSE_STEPS,
+      },
+      {
+        id: "economy",
+        title: "Desmontar, carta avulsa e baús temáticos",
+        why: "Três caminhos para buscar a carta que falta. O guia mostra onde ficam e quanto custam; a decisão é sua.",
+        done: doneBy("economy"),
+        steps: [
+          LOJA,
+          { target: "loja.chests", advance: "next",
+            text: "Baú comum: cartas de qualquer tipo, com as chances de raridade listadas. Há um baú grátis por dia." },
+          { target: "loja.themed", advance: "next",
+            text: "Baú temático: só Pros, só Heróis, só Itens ou uma posição. Custa mais que o comum e conta no limite de baús." },
+          { advance: "next", title: "Carta avulsa",
+            text: "A carta avulsa, também na Loja, compra uma cópia Comum da carta que você escolher." },
+          { advance: "next", title: "Desmontar",
+            text: "Na Coleção, o modo Desmontar troca repetidas por Fragmentos. O jogo sempre pede confirmação antes." },
+        ],
+      },
+    ],
+  },
+  {
+    id: "missao-1",
+    title: "Missão 1: primeiro combate",
     tasks: [
       {
         id: "first-deck",
         title: "Montar o primeiro time",
         why: "Sem deck não há partida. O jogo monta um time com as suas cartas e você confere.",
-        done: (p) => Boolean(p?.decks_complete),
+        done: doneBy("first-deck"),
         steps: [
           { target: "nav.decks", advance: { route: "decks" },
             text: "Os times ficam em Decks, no grupo Cartas do menu. Clique para abrir." },
@@ -35,6 +135,107 @@ export const CHAPTERS = [
             text: "Salve o deck para usá-lo nas partidas. Você pode voltar e ajustar quando quiser." },
           { advance: "next", title: "Time pronto",
             text: "Seu primeiro time está salvo. Próximo passo: desafiar a 1ª etapa do Circuito Amador." },
+        ],
+      },
+      {
+        id: "first-battle",
+        title: "Desafiar a 1ª etapa",
+        why: "A partida tem três fases. Em cada uma, as lanes se comparam como num super trunfo.",
+        done: doneBy("first-battle"),
+        steps: [
+          PVE,
+          { target: "pve.matchup", advance: "next",
+            text: "Você contra o bot da etapa. Compare o poder dos dois antes de desafiar." },
+          { target: "pve.challenge", advance: { click: true },
+            text: "No Circuito Amador seus itens não se desgastam. Clique para desafiar." },
+          { target: "replay.phase", advance: "next",
+            text: "Early, Mid e Late. Em cada fase as 5 lanes se enfrentam: o número maior vence o duelo." },
+          { target: "replay.map", advance: "next",
+            text: "Cada duelo empurra a barra. Quem chega ao trono adversário vence; se ninguém chegar, vence quem empurrou mais." },
+          { advance: "next", title: "Placar de trunfo",
+            text: "Na derrota, o replay mostra a fase e a lane onde a partida virou. Ajuste o deck e tente de novo." },
+        ],
+      },
+      {
+        id: "amateur",
+        title: "Vencer o Circuito Amador",
+        why: "Cinco etapas. A 1ª vitória em cada uma dá prêmio, e fechar o circuito abre baús.",
+        done: doneBy("amateur"),
+        steps: [
+          PVE,
+          { target: "pve.trail", advance: "next",
+            text: "A trilha mostra as etapas vencidas, a próxima e as bloqueadas. Vença uma para abrir a seguinte." },
+          { target: "pve.rules", advance: "next",
+            text: "Primeira vitória em cada etapa dá Pontos e Fragmentos. Fechar o circuito dá baús." },
+          { advance: "next", title: "Circuito Amador",
+            text: "Depois do Amador vem o Regional, com bots mais fortes e desgaste de itens." },
+        ],
+      },
+    ],
+  },
+  {
+    id: "rotina",
+    title: "Manter e evoluir",
+    tasks: [
+      {
+        id: "free-chest",
+        title: "Abrir o baú grátis do dia",
+        why: "Um baú grátis por dia (dois com DOTA86+). É a fonte mais barata de cartas.",
+        done: doneBy("free-chest"),
+        steps: [
+          LOJA,
+          { target: "loja.free-chest", advance: { click: true },
+            text: "O baú grátis volta todo dia. Clique para abrir." },
+          { target: "loja.opening", advance: "next",
+            text: "O resumo embaixo conta as cartas novas no álbum e os itens que você passou a poder forjar." },
+        ],
+      },
+      {
+        id: "repair",
+        title: "Reparar um item",
+        why: "Fora do Amador, itens perdem durabilidade a cada partida. Item quebrado não entra na partida.",
+        done: doneBy("repair"),
+        steps: [
+          OFICINA,
+          { target: "combate.tabs.reparo", advance: { click: true },
+            text: "Abra a aba Reparo." },
+          { target: "combate.repair-bar", advance: "next",
+            text: "Cada segmento é um ponto de durabilidade. Com a engrenagem quebrada, o item está perto de quebrar." },
+          { target: "combate.repair-action", advance: "next",
+            text: "Reparar custa Fragmentos por ponto; o preço está no botão. Clique quando quiser: a decisão é sua." },
+          { target: "combate.burn-action", advance: "next",
+            text: "Queimar outra carta é o reparo barato: ela doa a durabilidade e some. O jogo pede confirmação antes." },
+        ],
+      },
+      {
+        id: "train",
+        title: "Treinar um pro",
+        why: "Pro com mais nível rende mais. O treino troca Fragmentos por XP, com limite por dia.",
+        done: doneBy("train"),
+        steps: [
+          OFICINA,
+          { target: "combate.tabs.treino", advance: { click: true },
+            text: "Abra a aba Treino." },
+          { target: "combate.train-options", advance: "next",
+            text: "Cada opção mostra quantos Fragmentos gasta e o XP que dá. Escolha quando quiser: a decisão é sua." },
+        ],
+      },
+      {
+        id: "fuse-real",
+        title: "Fundir na prática",
+        why: "Com Fragmentos das vitórias, funda as repetidas que o seu deck pede numa raridade maior.",
+        done: doneBy("fuse-real"),
+        steps: FUSE_STEPS,
+      },
+      {
+        id: "themed",
+        title: "Comprar um baú temático",
+        why: "Quando falta um tipo de carta, o baú temático traz só aquele tipo.",
+        done: doneBy("themed"),
+        steps: [
+          LOJA,
+          { target: "loja.themed", advance: "next",
+            text: "Escolha o tema ou a posição. O jogo mostra o preço e pede confirmação; o guia não compra por você." },
         ],
       },
     ],
@@ -56,3 +257,4 @@ export const DEMO_TASK = {
 
 export const TASKS = CHAPTERS.flatMap((c) => c.tasks);
 export const taskById = (id) => (id === DEMO_TASK.id ? DEMO_TASK : TASKS.find((t) => t.id === id));
+export const chapterOf = (id) => CHAPTERS.find((c) => c.tasks.some((t) => t.id === id));

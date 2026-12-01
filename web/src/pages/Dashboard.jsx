@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { RARITY_LABEL, api } from "../api.js";
 import { Glyph } from "../Icons.jsx";
 import { DayCounter, EmptyState, Skeleton } from "../ui.jsx";
+import { useGuideProgress } from "../guide/Guide.jsx";
+import { chapterOf, taskById } from "../guide/tasks.js";
 import { MatchChip } from "./Matches.jsx";
 import "../home.css";
 
@@ -89,14 +91,15 @@ export default function Dashboard({ ctx }) {
     <div className="grid">
       <div className="row" style={{ justifyContent: "space-between" }}>
         <h1 style={{ margin: 0 }}>Olá, {me.username}</h1>
-        {/* provisório (SPEC-DOTA86-011 G1): dá lugar ao cartão "Próximo passo do guia" na G2 */}
-        <button type="button" className="ghost small" onClick={() => ctx.guide.start("first-deck")}>
-          Guia: montar o primeiro time
-        </button>
+        <a className="small" href="#/guia">Guia</a>
       </div>
       {error && <div className="error">{error}</div>}
+      <GuideNext ctx={ctx} />
 
-      {decks && decks.length === 0 ? (
+      {me.starter?.left > 0 ? (
+        <EmptyState icon="chest" text={`Missão 1: primeiro combate. Comece pelo seu pacote inicial: ${me.starter.left} ${me.starter.left === 1 ? "baú grátis" : "baús grátis"} com as cartas do seu primeiro time.`}
+          action={{ label: "Abrir o pacote inicial", onClick: () => go("loja"), guide: "inicio.starter" }} />
+      ) : decks && decks.length === 0 ? (
         <EmptyState icon="swords" text="Você ainda não tem deck. Monte o primeiro time com as cartas dos baús iniciais."
           action={{ label: "Montar meu primeiro time", onClick: () => go("decks"), guide: "inicio.first-deck" }} />
       ) : (
@@ -157,5 +160,43 @@ export default function Dashboard({ ctx }) {
         </div>
       )}
     </div>
+  );
+}
+
+// Convite no 1º acesso e "Próximo passo do guia" (PLAN-DOTA86-010 §1.1, Q1–Q2; SPEC-DOTA86-011 G2).
+// Fica enquanto os capítulos 1 e 2 (colecionável e Missão 1) não acabam; nada é forçado.
+function GuideNext({ ctx }) {
+  const { progress, post } = useGuideProgress();
+  if (!progress || !progress.next) return null;
+  const task = taskById(progress.next);
+  const chapter = chapterOf(progress.next);
+  if (!task || chapter?.id === "rotina") return null;
+  const show = () => { ctx.guide.start(task.id); if (progress.invite) post({ dismiss: "invite" }); };
+  if (progress.invite) {
+    return (
+      <section className="panel guide-next" data-guide="inicio.invite" aria-labelledby="guide-invite-title">
+        <h3 id="guide-invite-title" style={{ margin: 0 }}>Primeira vez no Dota86?</h3>
+        <p style={{ margin: 0 }}>O guia mostra o caminho: abrir o pacote inicial, conhecer as cartas e vencer o primeiro combate.</p>
+        <div className="row">
+          <button type="button" className="primary" onClick={show}>Mostrar</button>
+          <button type="button" className="ghost" onClick={() => post({ dismiss: "invite" })}>Agora não</button>
+        </div>
+      </section>
+    );
+  }
+  if (progress.dismissed.includes("next-card")) return null;
+  const route = task.steps.find((s) => s.advance?.route)?.advance.route;
+  return (
+    <section className="panel guide-next" data-guide="inicio.guide-next">
+      <span className="small muted">Próximo passo do guia · {chapter.title}</span>
+      <h3 style={{ margin: 0 }}>{task.title}</h3>
+      <p className="small" style={{ margin: 0 }}>{task.why}</p>
+      <div className="row">
+        <button type="button" className="primary" onClick={show}>Mostrar como</button>
+        {route && <button type="button" onClick={() => ctx.go(route)}>Ir sozinho</button>}
+        <span className="spacer" />
+        <button type="button" className="ghost small" onClick={() => post({ dismiss: "next-card" })}>Esconder</button>
+      </div>
+    </section>
   );
 }

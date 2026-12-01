@@ -10,6 +10,7 @@ import CombatShop from "./pages/CombatShop.jsx";
 import Decks from "./pages/Decks.jsx";
 import Pve from "./pages/Pve.jsx";
 import Matches from "./pages/Matches.jsx";
+import GuidePage from "./pages/GuidePage.jsx";
 import Marizetes from "./pages/Marizetes.jsx";
 import Bible from "./pages/Bible.jsx";
 import { Glyph, IconSprite } from "./Icons.jsx";
@@ -19,7 +20,7 @@ import { GuideProvider, useGuide } from "./guide/Guide.jsx";
 
 // Navegação agrupada (PLAN-DOTA86-008 G3): [grupo, [[id, rótulo, página, glifo da moeda?]]].
 const NAV = [
-  ["Jogar", [["inicio", "Início", Dashboard], ["pve", "Jogar PvE", Pve], ["partidas", "Partidas", Matches]]],
+  ["Jogar", [["inicio", "Início", Dashboard], ["pve", "Jogar PvE", Pve], ["partidas", "Partidas", Matches], ["guia", "Guia", GuidePage]]],
   ["Cartas", [["colecao", "Coleção", Collection], ["decks", "Decks", Decks]]],
   ["Gastar", [["loja", "Loja", Shop, "coin"], ["combate", "Oficina", CombatShop, "crystal"]]],
   ["Conta", [["marizetes", "DOTA86+ e Marizetes", Marizetes, "crown-plus"]]],
@@ -120,6 +121,21 @@ function Shell() {
   const toasts = useToasts();
   const [navOpen, setNavOpen] = useState(false);
   useEffect(() => { setNavOpen(false); }, [page]);
+  // F2 (UI-r7, U1): gaveta do celular abre com foco no 1º link, fecha com Esc, deixa o resto inerte
+  // e devolve o foco ao botão do menu.
+  const menuBtnRef = useRef(null);
+  const sideRef = useRef(null);
+  const wasOpen = useRef(false);
+  useEffect(() => {
+    if (navOpen) {
+      wasOpen.current = true;
+      sideRef.current?.querySelector("a.nav")?.focus();
+      const onKey = (e) => { if (e.key === "Escape") { e.preventDefault(); setNavOpen(false); } };
+      document.addEventListener("keydown", onKey);
+      return () => document.removeEventListener("keydown", onKey);
+    }
+    if (wasOpen.current) { wasOpen.current = false; menuBtnRef.current?.focus(); }
+  }, [navOpen]);
   const [me, setMe] = useState(null);
   const [cat, setCat] = useState(null);
   const [state, setState] = useState("loading");
@@ -152,8 +168,13 @@ function Shell() {
   return (
     <div className={`shell ${navOpen ? "nav-open" : ""}`}>
       <IconSprite />
-      <nav className="side" id="menu" aria-label="Menu principal">
+      <nav className="side" id="menu" aria-label="Menu principal" ref={sideRef}>
         <div className="brand">DOTA<span>86</span></div>
+        <div className="nav-days">
+          <DayCounter label="Baú grátis" value={t.free_chests_claimed} cap={t.free_chests_cap}
+            onClick={() => ctx.go("loja")} hint="Baú grátis do dia: abra na Loja." />
+          <DayCounter label="Partidas cheias" value={t.full_reward_matches} cap={t.full_reward_cap} doneText="esgotadas" />
+        </div>
         {NAV.map(([group, items]) => (
           <div key={group} className="nav-group">
             <span className="nav-title">{group}</span>
@@ -169,8 +190,8 @@ function Shell() {
         <button className="ghost small" onClick={async () => { await api("auth/logout", {}); setState("login"); }}>Sair ({me.username})</button>
       </nav>
       <button type="button" className="nav-backdrop" aria-label="Fechar menu" tabIndex={-1} onClick={() => setNavOpen(false)} />
-      <header className="top">
-        <button type="button" data-guide="nav.menu" className="ghost icon menu-btn" aria-label="Abrir menu" aria-controls="menu"
+      <header className="top" inert={navOpen || undefined}>
+        <button type="button" data-guide="nav.menu" ref={menuBtnRef} className="ghost icon menu-btn" aria-label="Abrir menu" aria-controls="menu"
           aria-expanded={navOpen} onClick={() => setNavOpen(true)}><Glyph id="menu" size={20} /></button>
         <span className="brand top-brand">DOTA<span>86</span></span>
         <Coin kind="points" value={me.points} />
@@ -189,7 +210,7 @@ function Shell() {
               <Glyph id="crown-plus" size={16} /> DOTA86+
             </a>}
       </header>
-      <main className="main"><Page ctx={ctx} /></main>
+      <main className="main" inert={navOpen || undefined}><Page ctx={ctx} /></main>
       <ToastZone items={toasts.items} dismiss={toasts.dismiss} />
     </div>
   );

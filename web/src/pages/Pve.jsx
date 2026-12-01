@@ -138,7 +138,9 @@ export default function Pve({ ctx }) {
       {error && <div className="error">{error}</div>}
       <div ref={matchupRef} />
       {!data && !error ? <Skeleton lines={6} /> : decks.length === 0 ? (
-        <p>Monte um deck primeiro em <a href="#/decks">Decks</a> (o botão "Preencher com a coleção" faz isso em um clique).</p>
+        ctx.me.starter?.left > 0
+          ? <p>Primeiro abra o seu pacote inicial na <a href="#/loja">Loja</a>. Depois monte o time em <a href="#/decks">Decks</a>.</p>
+          : <p>Monte um deck primeiro em <a href="#/decks">Decks</a> (o botão "Preencher com a coleção" faz isso em um clique).</p>
       ) : (
         current && <Matchup decks={decks} deck={deck} setDeck={setDeck} powers={powers} current={current} total={data.total}
           tactics={cat.tactics} busy={busy} onPlay={play} />

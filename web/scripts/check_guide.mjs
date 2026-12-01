@@ -56,6 +56,16 @@ for (const ch of CHAPTERS) {
     if (!t.title || !t.why) fails.push(`${t.id}: falta título ou porquê`);
   }
 }
+// os ids e a ordem das tarefas são os mesmos do servidor (api/game/guide.py, que calcula o "Feita")
+const server = readFileSync(fileURLToPath(new URL("../../api/game/guide.py", import.meta.url)), "utf8");
+const block = server.slice(server.indexOf("CHAPTERS = ["), server.indexOf("TASK_IDS ="));
+const serverChapters = [...block.matchAll(/\("([a-z0-9-]+)", \[([^\]]*)\]\)/g)]
+  .map((m) => [m[1], [...m[2].matchAll(/"([a-z0-9-]+)"/g)].map((x) => x[1])]);
+const clientChapters = CHAPTERS.map((c) => [c.id, c.tasks.map((t) => t.id)]);
+if (JSON.stringify(serverChapters) !== JSON.stringify(clientChapters)) {
+  fails.push(`capítulos e tarefas diferentes do servidor: ${JSON.stringify(serverChapters)} × ${JSON.stringify(clientChapters)}`);
+}
+
 for (const t of [...CHAPTERS.flatMap((c) => c.tasks), DEMO_TASK]) {
   if (!t.steps?.length) fails.push(`${t.id}: sem passos`);
   t.steps.forEach((s, i) => {

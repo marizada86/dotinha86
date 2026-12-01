@@ -6,13 +6,16 @@ export const ANCHORS = {
   // menu
   "nav.menu": "botão do menu no celular",
   "nav.inicio": "menu: Início", "nav.pve": "menu: Jogar PvE", "nav.partidas": "menu: Partidas",
-  "nav.colecao": "menu: Coleção", "nav.decks": "menu: Decks",
+  "nav.colecao": "menu: Coleção", "nav.decks": "menu: Decks", "nav.guia": "menu: Guia",
   "nav.loja": "menu: Loja", "nav.combate": "menu: Oficina", "nav.marizetes": "menu: DOTA86+ e Marizetes",
   // Início
   "inicio.next": "cartão Próximo desafio",
   "inicio.challenge": "botão Desafiar do Próximo desafio",
   "inicio.first-deck": "estado vazio: Montar meu primeiro time",
   "inicio.tasks": "Tarefas do dia",
+  "inicio.invite": "convite do guia no 1º acesso (Mostrar · Agora não)",
+  "inicio.guide-next": "cartão Próximo passo do guia",
+  "inicio.starter": "estado vazio: Abrir o pacote inicial (PLAN-DOTA86-012)",
   // Decks
   "decks.head": "cabeçalho do deck (nome, tática, carta de time)",
   "decks.tactic": "campo Tática",
@@ -21,6 +24,7 @@ export const ANCHORS = {
   "decks.save": "botão Salvar",
   "decks.lanes": "as 5 lanes",
   "decks.rail": "linha do tempo de build (uma por lane)",
+  "decks.no-cards": "estado vazio sem cartas: Ir para a Loja",
   // Jogar PvE
   "pve.matchup": "painel de confronto Você × Bot",
   "pve.challenge": "botão Desafiar do confronto",
@@ -38,11 +42,15 @@ export const ANCHORS = {
   "colecao.tabs": "abas por tipo de carta",
   "colecao.tabs.hero": "aba Heróis", "colecao.tabs.pro": "aba Pros", "colecao.tabs.item": "aba Itens", "colecao.tabs.team": "aba Times",
   "colecao.cards": "grade do álbum",
+  "colecao.starter": "aviso do pacote inicial ainda fechado",
   "colecao.detail": "detalhe da carta (gaveta)",
   // Loja
   "loja.chests": "painel de baús",
   "loja.free-chest": "botão Abrir baú grátis",
   "loja.opening": "abertura do baú (revelação)",
+  "loja.starter": "pacote inicial (5 baús grátis; PLAN-DOTA86-012)",
+  "loja.starter-open": "botão Abrir o próximo baú do pacote inicial",
+  "loja.themed": "baús temáticos (Pros, Heróis, Itens, Posição)",
   // Oficina
   "combate.tabs": "abas da Oficina",
   "combate.tabs.forja": "aba Forja", "combate.tabs.fusao": "aba Fusão", "combate.tabs.reparo": "aba Reparo", "combate.tabs.treino": "aba Treino",
@@ -52,6 +60,8 @@ export const ANCHORS = {
   "combate.repair-action": "botão Reparar (1º item desgastado)",
   "combate.burn-action": "botão Queimar outra carta (abre o seletor; não queima sozinho)",
   "combate.train-options": "opções Gastar 10 / 50 / 100 do 1º pro",
+  // Guia (página)
+  "guia.count": "contagem de tarefas feitas",
   // Guia vivo
   "biblia.guide-a": "guia vivo: alvo de leitura do exemplo",
   "biblia.guide-b": "guia vivo: alvo de clique do exemplo",
