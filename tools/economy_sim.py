@@ -337,6 +337,23 @@ def simulate_player(cat, rng, subscriber: bool, matches_per_day: int, days: int,
     return done_day, snapshots, st, len(entries), usable
 
 
+E5_SEEDS = 3
+
+
+def e5_usable7(cat, seed: int, players: int, forge: bool) -> float:
+    """Itens do deck-alvo utilizáveis no dia 7 (gratuito ativo), com ou sem Forja, com a seed e o sorteio de
+    durabilidade do perfil. Simula só 14 dias: como os jogadores dividem o mesmo gerador, o valor não é igual ao da
+    rodada de 180 dias (outra amostra, do mesmo tamanho); por isso os dois lados do E5 usam sempre esta função."""
+    was = E.FORGE_ENABLED
+    E.FORGE_ENABLED = forge
+    try:
+        rng = random.Random(seed)
+        DUR_RNG.seed(seed * 7919 + 17)
+        return round(statistics.mean(simulate_player(cat, rng, False, 10, 14)[4][7] for _ in range(players)), 3)
+    finally:
+        E.FORGE_ENABLED = was
+
+
 def run(players: int, days: int, seed: int) -> dict:
     cat = load_catalog()
     profiles = {
@@ -367,13 +384,15 @@ def run(players: int, days: int, seed: int) -> dict:
             "frags_early": {d: round(statistics.mean(r[4][f"frags_{d}"] for r in res), 1) for d in (3, 7, 14)},
         }
     free = out["gratuito ativo (10 partidas/dia)"]
-    # E5 compara com o mesmo perfil sem Forja (mesma seed)
-    was = E.FORGE_ENABLED
-    E.FORGE_ENABLED = False
-    rng = random.Random(seed)
-    DUR_RNG.seed(seed * 7919 + 17)      # mesmo sorteio de durabilidade do perfil com Forja (comparação pareada)
-    base7 = round(statistics.mean(simulate_player(cat, rng, False, 10, days)[4][7] for _ in range(players)), 3)
-    E.FORGE_ENABLED = was
+    # E5: ganho da Forja no dia 7 (gratuito ativo) contra o mesmo perfil sem Forja, pareado por seed, na MÉDIA de
+    # E5_SEEDS seeds (seed, seed+1, …). Decisão do dono em 2026-12-01 (DUR-r3): numa seed só, o ganho oscila ±0,01.
+    e5 = []
+    for k in range(E5_SEEDS):
+        s_ = seed + k
+        with_forge = e5_usable7(cat, s_, players, forge=True)
+        e5.append([s_, e5_usable7(cat, s_, players, forge=False), with_forge])
+    base7 = round(statistics.mean(v[1] for v in e5), 3)
+    forge7 = round(statistics.mean(v[2] for v in e5), 3)
     # E6 (PLAN-DOTA86-012): só baús temáticos x só baús comuns, mesma seed e mesma renda
     e6 = {}
     for name, sub_flag in (("gratuito", False), ("VIP", True)):
@@ -395,10 +414,12 @@ def run(players: int, days: int, seed: int) -> dict:
                "value": e3, "target": "1.4–1.6", "pass": e3 is not None and 1.4 <= e3 <= 1.6},
         "E4": {"metric": "Pontos parados (gratuito ativo) nos dias 30/60/90", "value": pts,
                "target": "estável", "pass": pts[2] <= max(pts[1] * 1.10, pts[1] + 50)},
-        "E5": {"metric": "itens do deck-alvo utilizáveis no dia 7, gratuito ativo: sem Forja → com Forja (ganho)",
-               "value": [base7, free["usable_items"][7], round(free["usable_items"][7] - base7, 3)],
-               "target": "com Forja >= 0.65 e ganho >= +0.05 (alvo revisto em 2026-11-30)",
-               "pass": free["usable_items"][7] >= 0.65 and free["usable_items"][7] - base7 >= 0.05},
+        "E5": {"metric": f"itens do deck-alvo utilizáveis no dia 7, gratuito ativo: sem Forja → com Forja (ganho); "
+                         f"média de {E5_SEEDS} seeds",
+               "value": [base7, forge7, round(forge7 - base7, 3)],
+               "per_seed": [[s_, b, f, round(f - b, 3)] for s_, b, f in e5],
+               "target": "com Forja >= 0.65 e ganho >= +0.05 (alvo revisto em 2026-11-30; média de 3 seeds desde 2026-12-01)",
+               "pass": forge7 >= 0.65 and forge7 - base7 >= 0.05},
         "E6": {"metric": "dias até o 1º deck: só baús comuns → só temáticos (encurtamento), gratuito e VIP",
                "value": e6, "target": "encurtamento <= 20% (PLAN-DOTA86-012)",
                "pass": all(v[2] is not None and v[2] <= 0.20 for v in e6.values())},

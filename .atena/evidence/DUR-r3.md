@@ -53,5 +53,9 @@ Uma primeira rodada sorteada sem o pareamento do gerador no E5 deu 0,046 na seed
 Isso mostra o tamanho do ruído do E5: ±0,01 vem só da ordem dos sorteios.
 
 ## Conclusão
-DR9 atendido: a economia segue igual em média. Pendência registrada para o dono (fora deste plano): o E5 é sensível à
-seed. Ou ele passa a ser avaliado pela média de 3 seeds, ou o alvo do ganho é revisto.
+DR9 atendido: a economia segue igual em média.
+
+**E5, decisão do dono (2026-12-01):** avaliar pela média de 3 seeds pareadas, mantendo o alvo. Implementado em
+`economy_sim.py` (`E5_SEEDS = 3`, `e5_usable7`: os dois lados do E5 rodam 14 dias com a mesma seed e o mesmo sorteio).
+Média: sorteado +0,055 (0,052 / 0,060 / 0,052), fixo +0,051 (0,055 / 0,044 / 0,054). Com isso o ECON-r7 foi
+regenerado: E2–E6 PASS.
