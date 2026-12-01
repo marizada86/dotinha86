@@ -1,0 +1,418 @@
+{
+ "date": "2026-12-01",
+ "players": 100,
+ "days": 180,
+ "seed": 86,
+ "economy": {
+  "AFTER_CAP_MULT": 0.25,
+  "CARD_TYPE_WEIGHTS": {
+   "item_complete": 0.35,
+   "item_initial": 0.25,
+   "hero": 0.18,
+   "pro": 0.17,
+   "team": 0.05
+  },
+  "CHEST_CARDS": 7,
+  "CHEST_PRICE": 60,
+  "DAILY_CHESTS": {
+   "free": 5,
+   "vip": 8
+  },
+  "DAILY_FORGES": 1,
+  "DAILY_FREE_CHESTS": {
+   "free": 1,
+   "vip": 2
+  },
+  "DAILY_FULL_REWARD_MATCHES": 10,
+  "DAILY_LIMITS": {
+   "free": {
+    "full_reward_matches": 10,
+    "chests": 5,
+    "free_chests": 1,
+    "forges": 1,
+    "singles": 4,
+    "training_xp": 500
+   },
+   "vip": {
+    "full_reward_matches": 15,
+    "chests": 8,
+    "free_chests": 2,
+    "forges": 2,
+    "singles": 5,
+    "training_xp": 750
+   }
+  },
+  "DAILY_SINGLE_CARDS": 4,
+  "DAILY_TRAINING_XP": 500,
+  "DISMANTLE": {
+   "common": 10,
+   "rare": 30,
+   "epic": 90,
+   "legendary": 270
+  },
+  "FORGE_CURRENCY": "fragments",
+  "FORGE_ENABLED": true,
+  "FORGE_PRICE": {
+   "initial": 0,
+   "common": 0,
+   "rare": 0,
+   "epic": null,
+   "legendary": null
+  },
+  "FRAGMENTS_THRONE_BONUS": 2,
+  "FRAGMENTS_WIN": 4,
+  "FUSION_COPIES": 2,
+  "FUSION_COST": {
+   "rare": 10,
+   "epic": 30,
+   "legendary": 90
+  },
+  "MARIZETE_PRODUCTS": {
+   "dota86_vip": {
+    "label": "DOTA86+ (1 mês)",
+    "price": 10,
+    "days": 30,
+    "months": 1,
+    "bundle": false
+   },
+   "dota86_vip_3m": {
+    "label": "DOTA86+ (3 meses)",
+    "price": 27,
+    "days": 90,
+    "months": 3,
+    "bundle": true
+   },
+   "dota86_vip_6m": {
+    "label": "DOTA86+ (6 meses)",
+    "price": 51,
+    "days": 180,
+    "months": 6,
+    "bundle": true
+   },
+   "dota86_vip_12m": {
+    "label": "DOTA86+ (1 ano)",
+    "price": 96,
+    "days": 360,
+    "months": 12,
+    "bundle": true
+   }
+  },
+  "POINTS_LOSS": 10,
+  "POINTS_WIN": 30,
+  "PRO_XP_LOSS": 10,
+  "PRO_XP_WIN": 30,
+  "PVE_CIRCUIT_CLEAR": {
+   "1": [
+    1,
+    20
+   ],
+   "2": [
+    1,
+    30
+   ],
+   "3": [
+    2,
+    50
+   ],
+   "4": [
+    3,
+    80
+   ]
+  },
+  "PVE_FIRST_CLEAR": {
+   "1": [
+    20,
+    5
+   ],
+   "2": [
+    30,
+    10
+   ],
+   "3": [
+    40,
+    15
+   ],
+   "4": [
+    60,
+    20
+   ]
+  },
+  "PVP_DEFENSE_DAILY": 5,
+  "PVP_DEFENSE_WIN_POINTS": 5,
+  "PVP_IDLE_DAYS": 14,
+  "PVP_OFFER_HOURS": 1,
+  "PVP_RANKED_PER_DEFENDER": 3,
+  "RARITY_ODDS": {
+   "common": 0.7,
+   "rare": 0.22,
+   "epic": 0.07,
+   "legendary": 0.01
+  },
+  "REPAIR_FRAGMENTS_PER_POINT": 5,
+  "SINGLE_CARD_PRICE": 40,
+  "STARTER_CHESTS": 5,
+  "STARTER_COMPLETE_ITEMS": 3,
+  "STARTER_FLOOR": {
+   "pro": 3,
+   "hero": 3
+  },
+  "STARTER_INITIAL_ITEMS": 5,
+  "STARTER_KIT_FRAGMENTS": 10,
+  "STARTER_KIT_POINTS": 160,
+  "THEMED_CHESTS": {
+   "pros": {
+    "label": "Baú de Pros",
+    "types": [
+     "pro"
+    ]
+   },
+   "heroes": {
+    "label": "Baú de Heróis",
+    "types": [
+     "hero"
+    ]
+   },
+   "items": {
+    "label": "Baú de Itens",
+    "types": [
+     "item_complete"
+    ]
+   },
+   "position": {
+    "label": "Baú de Posição",
+    "types": [
+     "pro",
+     "hero"
+    ]
+   }
+  },
+  "THEMED_CHEST_CARDS": 5,
+  "THEMED_CHEST_PRICE": 80,
+  "TRAINING_XP_PER_FRAGMENT": 5,
+  "VIP_BUNDLE_DISCOUNT": {
+   "1": 0.0,
+   "3": 0.1,
+   "6": 0.15,
+   "12": 0.2
+  },
+  "VIP_FIRST_CLEAR_MULT": 1.5,
+  "VIP_MONTH_DAYS": 30,
+  "VIP_MONTH_PRICE": 10,
+  "VIP_REWARD_MULT": 1.5,
+  "VIP_TRIAL_DAYS": 3,
+  "XP_PER_LEVEL_STEP": 50
+ },
+ "criteria": {
+  "E2": {
+   "metric": "mediana de dias até o 1º deck a 100% (gratuito ativo)",
+   "value": 51.0,
+   "target": "30–60",
+   "pass": true
+  },
+  "E3": {
+   "metric": "VIP progride X vezes o gratuito (dias do gratuito ÷ dias do VIP; PLAN-DOTA86-007)",
+   "value": 1.545,
+   "target": "1.4–1.6",
+   "pass": true
+  },
+  "E4": {
+   "metric": "Pontos parados (gratuito ativo) nos dias 30/60/90",
+   "value": [
+    18.2,
+    18.6,
+    21.2
+   ],
+   "target": "estável",
+   "pass": true
+  },
+  "E5": {
+   "metric": "itens do deck-alvo utilizáveis no dia 7, gratuito ativo: sem Forja → com Forja (ganho)",
+   "value": [
+    0.652,
+    0.716,
+    0.064
+   ],
+   "target": "com Forja >= 0.65 e ganho >= +0.05 (alvo revisto em 2026-11-30)",
+   "pass": true
+  },
+  "E6": {
+   "metric": "dias até o 1º deck: só baús comuns → só temáticos (encurtamento), gratuito e VIP",
+   "value": {
+    "gratuito": [
+     51.0,
+     59.0,
+     -0.157
+    ],
+    "VIP": [
+     33.0,
+     33.0,
+     0.0
+    ]
+   },
+   "target": "encurtamento <= 20% (PLAN-DOTA86-012)",
+   "pass": true
+  }
+ },
+ "profiles": {
+  "gratuito ativo (10 partidas/dia)": {
+   "median_days": 51.0,
+   "completed_share": 1.0,
+   "p25_p75": [
+    49,
+    56
+   ],
+   "snapshots": {
+    "30": {
+     "points": 18.2,
+     "frags": 450.98,
+     "progress": 0.688
+    },
+    "60": {
+     "points": 18.6,
+     "frags": 506.32,
+     "progress": 0.997
+    },
+    "90": {
+     "points": 21.2,
+     "frags": 579,
+     "progress": 1.0
+    }
+   },
+   "per_player_avg": {
+    "chests": 711.4,
+    "singles": 114.2,
+    "fusions": 225.5,
+    "repair_burn": 2305,
+    "repair_frag": 2682.4,
+    "dismantled": 2516.3,
+    "broken": 5748.9,
+    "forged": 85.5,
+    "repair_frag_spent": 59110.6,
+    "matches": 1800
+   },
+   "deck_entries": 61,
+   "usable_items": {
+    "3": 0.518,
+    "7": 0.716,
+    "14": 0.824
+   },
+   "undiscovered_items": {
+    "3": 0.306,
+    "7": 0.125,
+    "14": 0.038
+   },
+   "frags_early": {
+    "3": 1655.3,
+    "7": 2252.0,
+    "14": 2340.3
+   }
+  },
+  "VIP ativo (10 partidas/dia)": {
+   "median_days": 33.0,
+   "completed_share": 1.0,
+   "p25_p75": [
+    31,
+    36
+   ],
+   "snapshots": {
+    "30": {
+     "points": 23.9,
+     "frags": 4044.04,
+     "progress": 0.931
+    },
+    "60": {
+     "points": 24,
+     "frags": 14590.81,
+     "progress": 1.0
+    },
+    "90": {
+     "points": 25.5,
+     "frags": 26839.88,
+     "progress": 1.0
+    }
+   },
+   "per_player_avg": {
+    "chests": 1208.0,
+    "singles": 89.2,
+    "fusions": 313.7,
+    "repair_burn": 3898.5,
+    "repair_frag": 1969.8,
+    "dismantled": 4262.9,
+    "broken": 6953.7,
+    "forged": 5.3,
+    "repair_frag_spent": 40559.7,
+    "matches": 1800
+   },
+   "deck_entries": 61,
+   "usable_items": {
+    "3": 0.649,
+    "7": 0.801,
+    "14": 0.896
+   },
+   "undiscovered_items": {
+    "3": 0.202,
+    "7": 0.057,
+    "14": 0.006
+   },
+   "frags_early": {
+    "3": 2505.8,
+    "7": 4285.9,
+    "14": 6322.2
+   }
+  },
+  "gratuito casual (5 partidas/dia)": {
+   "median_days": 97.0,
+   "completed_share": 1.0,
+   "p25_p75": [
+    91,
+    104
+   ],
+   "snapshots": {
+    "30": {
+     "points": 19.4,
+     "frags": 559.04,
+     "progress": 0.543
+    },
+    "60": {
+     "points": 10.8,
+     "frags": 82.76,
+     "progress": 0.724
+    },
+    "90": {
+     "points": 13.8,
+     "frags": 137.57,
+     "progress": 0.922
+    }
+   },
+   "per_player_avg": {
+    "chests": 386.9,
+    "singles": 149.8,
+    "fusions": 178.7,
+    "repair_burn": 1320.7,
+    "repair_frag": 1439.3,
+    "dismantled": 1340.0,
+    "broken": 3210.6,
+    "forged": 123.6,
+    "repair_frag_spent": 29083.6,
+    "matches": 900
+   },
+   "deck_entries": 61,
+   "usable_items": {
+    "3": 0.443,
+    "7": 0.632,
+    "14": 0.747
+   },
+   "undiscovered_items": {
+    "3": 0.385,
+    "7": 0.214,
+    "14": 0.094
+   },
+   "frags_early": {
+    "3": 1233.0,
+    "7": 1407.9,
+    "14": 1267.0
+   }
+  }
+ },
+ "durability_mode": "roll"
+}

@@ -25,6 +25,7 @@ from dota86 import economy as E  # noqa: E402
 from dota86 import load_catalog  # noqa: E402
 from dota86 import rules as R  # noqa: E402
 from dota86.builders import smart_lineup  # noqa: E402
+from dota86.durability import mid_max, roll_max  # noqa: E402
 
 RAR = R.RARITIES
 USE_P = {"item_initial": 0.75, "item_complete": 0.34}   # chance de o item ser comprado numa partida (F1)
@@ -33,12 +34,20 @@ FODDER_KEEP = 6                                         # itens guardados para q
 SINGLES_WHEN_UNMET = 25                                 # política: compra avulsa quando faltam poucas
 
 
-class Copy:
-    __slots__ = ("r", "dur", "forged")
+# Durabilidade máxima por cópia (PLAN-DOTA86-017): "roll" sorteia na faixa da raridade como o jogo; "fixed" usa o
+# meio (comportamento até o ECON-r6, para comparação). O sorteio usa um gerador próprio, então a sequência principal
+# (baús, vitórias, uso) é a mesma nos dois modos e a diferença medida é só a da durabilidade.
+DUR_MODE = "roll"
+DUR_RNG = random.Random(0)
 
-    def __init__(self, r: int, dur: int | None, forged: bool = False):
+
+class Copy:
+    __slots__ = ("r", "dur", "mx", "forged")
+
+    def __init__(self, r: int, dur: int | None, forged: bool = False, mx: int | None = None):
         self.r = r          # índice em RARITIES
         self.dur = dur      # durabilidade (None para pro/herói/time)
+        self.mx = mx if mx is not None else dur   # durabilidade máxima da cópia
         self.forged = forged  # cópia da Forja: Comum, não funde nem desmonta, pode ser queimada
 
 
@@ -76,8 +85,14 @@ def target_entries(cat, rng):
     return ent
 
 
-def new_copy(kind, r):
-    return Copy(r, R.RARITY_DURABILITY[RAR[r]] if kind.startswith("item") else None)
+def new_copy(kind, r, floor: int | None = None):
+    """Cópia nova: item com máximo sorteado (baú, avulsa) ou no meio da faixa (DUR_MODE="fixed").
+    `floor`: piso da fusão (maior máximo das cópias fundidas)."""
+    if not kind.startswith("item"):
+        return Copy(r, None)
+    rar = RAR[r]
+    mx = roll_max(rar, DUR_RNG, floor=floor) if DUR_MODE == "roll" else max(mid_max(rar), floor or 0)
+    return Copy(r, mx, mx=mx)
 
 
 def assign(entries, coll):
@@ -124,7 +139,8 @@ def simulate_player(cat, rng, subscriber: bool, matches_per_day: int, days: int,
     coll = defaultdict(list)
     st = {"points": float(E.STARTER_KIT_POINTS), "frags": float(E.STARTER_KIT_FRAGMENTS),   # kit do dia 1 (PLAN-013 D2)
           "broken": 0, "chests": 0, "fusions": 0,
-          "repair_burn": 0, "repair_frag": 0, "dismantled": 0, "points_spent": 0.0, "singles": 0}
+          "repair_burn": 0, "repair_frag": 0, "dismantled": 0, "points_spent": 0.0, "singles": 0,
+          "repair_frag_spent": 0, "matches": 0}
     snapshots = {}
     usable = {}
     done_day = None
@@ -176,7 +192,8 @@ def simulate_player(cat, rng, subscriber: bool, matches_per_day: int, days: int,
                             break
                         for c in same[:E.FUSION_COPIES]:
                             coll[key].remove(c)
-                        coll[key].append(new_copy(key[0], r + 1))
+                        floor = max((c.mx or 0) for c in same[:E.FUSION_COPIES]) if key[0].startswith("item") else None
+                        coll[key].append(new_copy(key[0], r + 1, floor=floor))
                         st["frags"] -= cost
                         st["fusions"] += 1
                         changed = True
@@ -189,7 +206,7 @@ def simulate_player(cat, rng, subscriber: bool, matches_per_day: int, days: int,
         for (key, req), c in assigned[0]:
             if c is None or c.dur is None or c.dur > 0:
                 continue
-            cap = R.RARITY_DURABILITY[RAR[c.r]]
+            cap = c.mx
             if fodder:
                 f = fodder.pop(0)
                 for k, cs in coll.items():
@@ -202,6 +219,7 @@ def simulate_player(cat, rng, subscriber: bool, matches_per_day: int, days: int,
                 cost = (cap - c.dur) * E.REPAIR_FRAGMENTS_PER_POINT
                 if st["frags"] >= cost:
                     st["frags"] -= cost
+                    st["repair_frag_spent"] += cost
                     c.dur = cap
                     st["repair_frag"] += 1
 
@@ -243,7 +261,7 @@ def simulate_player(cat, rng, subscriber: bool, matches_per_day: int, days: int,
             while short > 0 and st[wallet] >= price and forges < lim["forges"]:
                 forges += 1
                 st[wallet] -= price
-                coll[key].append(Copy(0, R.RARITY_DURABILITY["common"], forged=True))
+                coll[key].append(Copy(0, mid_max("common"), forged=True))      # Forja: meio da faixa (Q4)
                 st["forged"] += 1
                 short -= 1
 
@@ -255,6 +273,7 @@ def simulate_player(cat, rng, subscriber: bool, matches_per_day: int, days: int,
         assigned = assign(entries, coll)
         for m in range(matches_per_day):
             win = rng.random() < 0.5
+            st["matches"] += 1
             mult = (1.0 if m < lim["full_reward_matches"] else E.AFTER_CAP_MULT) * rmult
             st["points"] += (E.POINTS_WIN if win else E.POINTS_LOSS) * mult
             if win:
@@ -328,6 +347,7 @@ def run(players: int, days: int, seed: int) -> dict:
     out = {}
     for name, (sub, mpd) in profiles.items():
         rng = random.Random(seed)       # mesma seed → mesmos decks-alvo entre perfis
+        DUR_RNG.seed(seed * 7919 + 17)
         res = [simulate_player(cat, rng, sub, mpd, days) for _ in range(players)]
         done = [r[0] for r in res]
         finished = sorted(d for d in done if d is not None)
@@ -340,7 +360,7 @@ def run(players: int, days: int, seed: int) -> dict:
             "snapshots": snap,
             "per_player_avg": {k: round(statistics.mean(r[2][k] for r in res), 1)
                                for k in ("chests", "singles", "fusions", "repair_burn", "repair_frag",
-                                         "dismantled", "broken", "forged")},
+                                         "dismantled", "broken", "forged", "repair_frag_spent", "matches")},
             "deck_entries": res[0][3],
             "usable_items": {d: round(statistics.mean(r[4][d] for r in res), 3) for d in (3, 7, 14)},
             "undiscovered_items": {d: round(statistics.mean(r[4][f"undiscovered_{d}"] for r in res), 3) for d in (3, 7, 14)},
@@ -351,12 +371,14 @@ def run(players: int, days: int, seed: int) -> dict:
     was = E.FORGE_ENABLED
     E.FORGE_ENABLED = False
     rng = random.Random(seed)
+    DUR_RNG.seed(seed * 7919 + 17)      # mesmo sorteio de durabilidade do perfil com Forja (comparação pareada)
     base7 = round(statistics.mean(simulate_player(cat, rng, False, 10, days)[4][7] for _ in range(players)), 3)
     E.FORGE_ENABLED = was
     # E6 (PLAN-DOTA86-012): só baús temáticos x só baús comuns, mesma seed e mesma renda
     e6 = {}
     for name, sub_flag in (("gratuito", False), ("VIP", True)):
         rng = random.Random(seed)
+        DUR_RNG.seed(seed * 7919 + 17)
         th = [simulate_player(cat, rng, sub_flag, 10, days, themed=True)[0] for _ in range(players)]
         base = out[f"{'VIP' if sub_flag else 'gratuito'} ativo (10 partidas/dia)"]["median_days"]
         med = statistics.median(th) if all(d is not None for d in th) else None
@@ -425,7 +447,13 @@ def main():
     ap.add_argument("--no-forge", action="store_true", help="desliga a Forja (comparação)")
     ap.add_argument("--forge", help="preços da Forja: inicial,comum,rara,épica,lendária; '-' = não forjável (ex.: 0,0,0,-,-)")
     ap.add_argument("--themed-price", type=int, help="preço do baú temático em Pontos (E6; PLAN-DOTA86-012)")
+    ap.add_argument("--fixed-durability", action="store_true",
+                    help="máximo fixo no meio da faixa (como até o ECON-r6), para comparar com o sorteio (PLAN-DOTA86-017)")
+    ap.add_argument("--json", help="grava o relatório completo neste arquivo (sem gravar evidência)")
     args = ap.parse_args()
+    global DUR_MODE
+    if args.fixed_durability:
+        DUR_MODE = "fixed"
     if args.no_forge:
         E.FORGE_ENABLED = False
     if args.forge_currency:
@@ -437,6 +465,9 @@ def main():
     if args.themed_price:
         E.THEMED_CHEST_PRICE = args.themed_price
     rep = run(args.players, args.days, args.seed)
+    rep["durability_mode"] = DUR_MODE
+    if args.json:
+        Path(args.json).write_text(json.dumps(rep, ensure_ascii=False, indent=1), encoding="utf-8")
     for k, c in rep["criteria"].items():
         print(f"{k} {'PASS ' if c['pass'] else 'FALHA'} {c['metric']}: {c['value']} (alvo {c['target']})")
     for name, p in rep["profiles"].items():

@@ -76,7 +76,7 @@ def degrade(cat, lu, p: float, rng):
         s.pro_level = max(1, min(R.MAX_LEVEL, round(1 + 19 * p + rng.gauss(0, 1.5))))
         for inst in s.items + s.starting:
             inst.rarity = low(cat.items[inst.item_id].required_rarity)
-            inst.durability = R.RARITY_DURABILITY[inst.rarity]
+            inst.max_durability = inst.durability = R.RARITY_DURABILITY[inst.rarity]   # meio da faixa (PLAN-017)
     return lu
 
 

@@ -39,6 +39,7 @@ from dota86 import load_catalog, play_match  # noqa: E402
 from dota86 import chests, collector, pve  # noqa: E402
 from dota86 import rules as R  # noqa: E402
 from dota86.builders import smart_lineup  # noqa: E402
+from dota86 import durability as D  # noqa: E402
 from dota86.durability import consume_after_match  # noqa: E402
 from dota86.power import effective_power  # noqa: E402
 
@@ -57,12 +58,17 @@ CLOSE = 0.04                 # calibração: folga de desvio do alvo
 
 # --- decks de referência ------------------------------------------------------
 
+_DUR_RNG = random.Random(8617)   # sorteio do máximo à parte: não mexe na sequência principal (PLAN-DOTA86-017)
+
+
 def new_collection(cat, rng, extra_chests: int = 0) -> list[list]:
     """Jogador novo como na API (PLAN-DOTA86-013: pacote inicial aleatório, baú grátis e as dicas do
-    colecionador com o kit do dia 1) + baús aleatórios. [tipo, id, raridade, durabilidade]."""
+    colecionador com o kit do dia 1) + baús aleatórios. [tipo, id, raridade, durabilidade, máxima]; o máximo dos
+    baús extras é sorteado (PLAN-DOTA86-017)."""
     cards, _ = collector.new_player_day_one(cat, rng)
     extra = [c for _ in range(extra_chests) for c in chests.random_cards(cat, rng, E.CHEST_CARDS)]
-    return [list(c) for c in cards] + [[k, i, r, R.RARITY_DURABILITY[r] if k == "item" else None] for k, i, r in extra]
+    return [list(c) for c in cards] + [[k, i, r, *([D.roll_max(r, _DUR_RNG)] * 2 if k == "item" else [None, None])]
+                                         for k, i, r in extra]
 
 
 def capped(cat, lu, cap: str):
@@ -79,7 +85,7 @@ def capped(cat, lu, cap: str):
         s.hero_rarity = low(cat.heroes[s.hero_id].required_rarity)
         for inst in s.items + s.starting:
             inst.rarity = low(cat.items[inst.item_id].required_rarity)
-            inst.durability = R.RARITY_DURABILITY[inst.rarity]
+            inst.max_durability = inst.durability = R.RARITY_DURABILITY[inst.rarity]   # meio da faixa (PLAN-017)
     return lu
 
 
@@ -204,7 +210,7 @@ def run_new_player(cat, seed: int, last_stage: int, repair: bool, no_wear: tuple
         if repair:
             worn = sorted((i for s in lu.slots for i in s.items + s.starting), key=lambda i: i.durability)
             for i in worn:
-                while i.durability < R.RARITY_DURABILITY[i.rarity] and frags >= E.REPAIR_FRAGMENTS_PER_POINT:
+                while i.durability < i.max_durability and frags >= E.REPAIR_FRAGMENTS_PER_POINT:
                     frags -= E.REPAIR_FRAGMENTS_PER_POINT
                     i.durability += 1
     return {"matches": matches, "cleared": stage > last_stage, "tries": tries}
