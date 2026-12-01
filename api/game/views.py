@@ -317,7 +317,7 @@ def match_detail(request, p, match_id):
 @require_GET
 @api
 def wallet_view(request, p):
-    out = {"enabled": W.enabled(), "products": E.MARIZETE_PRODUCTS, "subscriber": p.is_subscriber,
+    out = {"enabled": W.enabled(), "products": W.products(), "subscriber": p.is_subscriber,
            "subscriber_until": p.subscriber_until.isoformat() if p.subscriber_until else None,
            "intents": [W.envelope(i) for i in p.wallet_intents.order_by("-created")[:10]], "snapshot": None}
     if W.enabled():

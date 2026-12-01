@@ -32,6 +32,8 @@ function Countdown({ until }) {
 }
 
 const date = (iso) => new Date(iso).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric" });
+const addDays = (iso, days) => new Date(new Date(iso).getTime() + days * 86400000).toISOString();
+const fmtMonth = (n) => n.toLocaleString("pt-BR", { maximumFractionDigits: 1 });
 
 export default function Marizetes({ ctx }) {
   const { me, refresh, notify } = ctx;
@@ -72,6 +74,9 @@ export default function Marizetes({ ctx }) {
 
   if (!data) return <div className="grid"><h1>DOTA86+ e Marizetes</h1>{error && <div className="error">{error}</div>}</div>;
   const plus = data.products.dota86_vip;
+  // pacotes (PLAN-DOTA86-014): preços do servidor (economy.MARIZETE_PRODUCTS); o central confirma no orçamento
+  const offers = Object.entries(data.products).sort((x, y) => x[1].months - y[1].months);
+  const best = offers.length > 1 ? offers[offers.length - 1][0] : null;
   const free = me.vip_offer.free_limits;        // números do motor (economy.DAILY_LIMITS), nunca copiados aqui
   const vip = me.vip_offer.limits;
   const ROWS = [
@@ -130,16 +135,40 @@ export default function Marizetes({ ctx }) {
         </div>
       </div>
 
-      <div className="panel">
-        <h3>{plus.label}</h3>
-        <p>{plus.price} Marizetes · soma {plus.days} dias ao que restar da assinatura.</p>
-        {!quote || quote.state !== "registered" ? (
-          <button className="primary" disabled={busy || !data.enabled || !central} onClick={() => ask("dota86_vip")}>
-            {data.subscriber ? "Estender assinatura" : "Assinar"}
-          </button>
-        ) : (
+      <div className="panel grid">
+        <h3 style={{ margin: 0 }}>{data.subscriber ? "Estender o DOTA86+" : "Assinar o DOTA86+"}</h3>
+        <p className="small muted" style={{ margin: 0 }}>
+          Cada compra soma os dias ao que restar da assinatura (mês de {plus.days} dias). Sem renovação automática e sem
+          reembolso. Você compra dias de DOTA86+: se as regras do DOTA86+ mudarem, valem as novas.
+        </p>
+        <div className="vip-offers">
+          {offers.map(([id, o]) => {
+            const save = o.full_price - o.price;
+            const chosen = quote?.product === id && quote.state === "registered";
+            return (
+              <div key={id} className={`panel vip-offer${id === best ? " best" : ""}${chosen ? " chosen" : ""}`}>
+                <div className="row" style={{ justifyContent: "space-between" }}>
+                  <h4 style={{ margin: 0 }}>{o.months === 12 ? "1 ano" : o.months === 1 ? "1 mês" : `${o.months} meses`}</h4>
+                  {id === best && <span className="tag warn">melhor preço</span>}
+                </div>
+                <div className="stat"><MarizeteIcon size={22} /> {o.price} <span className="small muted">Marizetes</span></div>
+                <span className="small">
+                  {save > 0
+                    ? <>{fmtMonth(o.price / o.months)} por mês · economiza <b>{save}</b> ({Math.round((100 * save) / o.full_price)}%)</>
+                    : <>{fmtMonth(o.price)} por mês</>}
+                </span>
+                <span className="small muted">+{o.days} dias{data.subscriber_until && data.subscriber ? `, até ${date(addDays(data.subscriber_until, o.days))}` : ""}</span>
+                <button className={id === best ? "primary" : ""} disabled={busy || !data.enabled || !central || (quote?.state === "registered")}
+                  onClick={() => ask(id)}>
+                  {o.months === 1 ? (data.subscriber ? "Estender 1 mês" : "Assinar 1 mês") : `Comprar ${o.months === 12 ? "1 ano" : `${o.months} meses`}`}
+                </button>
+              </div>
+            );
+          })}
+        </div>
+        {quote && quote.state === "registered" && (
           <div className="row">
-            <span>Orçamento: <b>{quote.price} {quote.currency}</b> · <Countdown until={quote.expires_at} /></span>
+            <span>Orçamento ({quote.label}): <b>{quote.price} {quote.currency}</b> · <Countdown until={quote.expires_at} /></span>
             <button className="primary" disabled={busy} onClick={confirm}>Confirmar compra</button>
             <button disabled={busy} onClick={() => setQuote(null)}>Cancelar</button>
           </div>

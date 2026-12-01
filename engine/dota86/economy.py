@@ -141,9 +141,21 @@ PVP_IDLE_DAYS = 14                  # defesa de quem não joga há 14 dias sai d
 # --- Produtos com Marizetes (PLAN-DOTA86-004) ------------------------------
 # Marizetes nunca compram Pontos, Fragmentos, cartas, raridade ou vantagem de combate (PLAN-003 §4.4).
 # O preço que vale é o do central (carteira); este é o preço esperado, mostrado antes do orçamento.
-MARIZETE_PRODUCTS = {
-    "dota86_vip": {"label": "DOTA86+ (30 dias)", "price": 10, "days": 30},
-}
+# Pacotes (PLAN-DOTA86-014, aprovado em 2026-12-01): mês de 30 dias, desconto crescente, soma ao que restar, sem
+# reembolso nem renovação automática. O central precisa ter os mesmos produtos e preços (passagem S2); até lá os
+# pacotes ficam escondidos (settings.WALLET_BUNDLES_ENABLED).
+VIP_MONTH_PRICE = 10
+VIP_MONTH_DAYS = 30
+VIP_BUNDLE_DISCOUNT = {1: 0.0, 3: 0.10, 6: 0.15, 12: 0.20}
+
+
+def _vip_product(months: int) -> dict:
+    label = "1 mês" if months == 1 else "1 ano" if months == 12 else f"{months} meses"
+    return {"label": f"DOTA86+ ({label})", "price": round(VIP_MONTH_PRICE * months * (1 - VIP_BUNDLE_DISCOUNT[months])),
+            "days": VIP_MONTH_DAYS * months, "months": months, "bundle": months > 1}
+
+
+MARIZETE_PRODUCTS = {("dota86_vip" if m == 1 else f"dota86_vip_{m}m"): _vip_product(m) for m in VIP_BUNDLE_DISCOUNT}
 
 
 # Nomes antigos = valores do gratuito (ferramentas e testes que não distinguem o nível)

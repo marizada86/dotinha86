@@ -297,6 +297,57 @@ class WalletTests(TestCase):
         self.assertTrue(c.get("/api/me").json()["subscriber"])
 
 
+class BundleTests(TestCase):
+    """PLAN-DOTA86-014: pacotes de 3, 6 e 12 meses com desconto, escondidos até o central ter os produtos."""
+
+    def setUp(self):
+        self.p = make_player()
+        self.central = FakeCentral()
+        self.patches = [patch.object(W, "delegated", return_value=("conta-1", "token")),
+                        patch.object(W, "configured_wallet", return_value=self.central)]
+        for x in self.patches:
+            x.start()
+        self.req = RequestFactory().post("/api/wallet/intents")
+
+    def tearDown(self):
+        for x in self.patches:
+            x.stop()
+
+    def buy(self, product, price):
+        self.central.price = price
+        intent = W.prepare(self.req, self.p, product)["intent"]
+        return W.confirm(self.req, self.p, intent["id"], str(uuid.uuid4()))
+
+    def test_prices_and_days(self):
+        got = {k: (v["price"], v["days"]) for k, v in E.MARIZETE_PRODUCTS.items()}
+        self.assertEqual(got, {"dota86_vip": (10, 30), "dota86_vip_3m": (27, 90), "dota86_vip_6m": (51, 180),
+                               "dota86_vip_12m": (96, 360)})
+        per_month = [v["price"] / v["months"] for v in E.MARIZETE_PRODUCTS.values()]
+        self.assertEqual(per_month, sorted(per_month, reverse=True))      # quanto maior, mais barato o mês
+
+    def test_bundles_hidden_until_central_has_them(self):
+        self.assertEqual(list(W.products()), ["dota86_vip"])
+        with self.assertRaises(W.WalletError):
+            W.prepare(self.req, self.p, "dota86_vip_3m")
+
+    @override_settings(WALLET_BUNDLES_ENABLED=True)
+    def test_bundle_delivers_and_stacks(self):
+        self.assertEqual(W.products()["dota86_vip_12m"]["full_price"], 120)
+        body, status = self.buy("dota86_vip_3m", 27)
+        self.assertEqual((status, body["intent"]["state"], body["intent"]["price"]), (200, "delivered", 27))
+        self.buy("dota86_vip", 10)
+        self.p.refresh_from_db()
+        self.assertAlmostEqual((self.p.subscriber_until - timezone.now()).days, 119, delta=1)
+        self.assertEqual(self.central.balance, 100 - 27 - 10)
+
+    @override_settings(WALLET_BUNDLES_ENABLED=True)
+    def test_wallet_api_lists_bundles_in_order(self):
+        c = Client()
+        c.force_login(self.p.user)
+        data = c.get("/api/wallet").json()
+        self.assertEqual(list(data["products"]), ["dota86_vip", "dota86_vip_3m", "dota86_vip_6m", "dota86_vip_12m"])
+
+
 class CentralWalletConfigTests(TestCase):
     @override_settings(**CENTRAL)
     def test_resource_must_be_fixed_https_same_origin(self):

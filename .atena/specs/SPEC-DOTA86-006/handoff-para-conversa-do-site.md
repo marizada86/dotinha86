@@ -80,3 +80,22 @@ O **acesso** continua aberto a qualquer conta Marizverso (§1). Separado disso, 
 | Escopo | sem escopo novo (vai junto com `profile`), salvo se o site preferir um escopo próprio (ex.: `marizverso:roles`) |
 | Revogação | tirar a aprovação deve refletir no claim da próxima introspecção (e, se o site usar, mudar o `identity_revision`) |
 | Ausente | o Dota86 trata claim ausente como `false` (falha fechada) |
+
+## 7. Pacotes do DOTA86+ (PLAN-DOTA86-014, aprovado pelo dono em 2026-12-01)
+
+Pedido ao site: cadastrar **três produtos novos** na carteira do Dota86, com o mesmo fluxo do `dota86_vip`
+(intenção → confirmação → fila → entrega; `quantity` = 1; podem ser comprados várias vezes).
+
+| Produto | Preço | Entrega (o Dota86 soma ao período restante) |
+|---|---|---|
+| `dota86_vip` (já pedido) | 10 Marizetes | 30 dias |
+| `dota86_vip_3m` | **27 Marizetes** | 90 dias |
+| `dota86_vip_6m` | **51 Marizetes** | 180 dias |
+| `dota86_vip_12m` | **96 Marizetes** | 360 dias |
+
+- Ledger premium: as origens novas (ou a mesma `dota86_vip` com o produto no detalhe, como o site preferir).
+- Sem renovação automática e sem reembolso: o `void` continua só para falha técnica antes da entrega.
+- O Dota86 já aceita entregar os quatro produtos. Ele só **oferece** os pacotes com `DOTA86_WALLET_BUNDLES_ENABLED=1`,
+  que a frente Dota86 liga quando o site confirmar que os produtos existem no central (local e produção).
+- O preço que vale é o do central (resposta da intenção). Se o site mudar algum preço, avisar a frente Dota86 para
+  alinhar o `economy.MARIZETE_PRODUCTS`, que é o preço mostrado antes do orçamento.

@@ -73,6 +73,8 @@ OIDC_CALLBACK = os.environ.get("DOTA86_OIDC_CALLBACK", PUBLIC_APP_URL.rstrip("/"
 OIDC_WALLET_RESOURCE = os.environ.get("DOTA86_OIDC_WALLET_RESOURCE", "")
 FEDERATION_TOKEN_KEY = os.environ.get("DOTA86_FEDERATION_TOKEN_KEY", "")     # chave Fernet
 WALLET_ENABLED = os.environ.get("DOTA86_WALLET_ENABLED") == "1"
+# pacotes de 3, 6 e 12 meses (PLAN-DOTA86-014): só depois que o central cadastrar os mesmos produtos
+WALLET_BUNDLES_ENABLED = os.environ.get("DOTA86_WALLET_BUNDLES_ENABLED") == "1"
 # Arte das cartas (PLAN-DOTA86-009 C3): "official" mostra imagens de herói/item (© Valve) baixadas por
 # tools/art_fetch.py. Padrão "procedural": ligar só em desenvolvimento e no playtest fechado, nunca no beta aberto
 # antes da revisão de IP.

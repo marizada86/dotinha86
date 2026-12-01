@@ -87,10 +87,15 @@ function Forge({ ctx, cards, forge, left, run }) {
   const list = found.filter((x) => x.forgeable)
     .filter((x) => !filter || cat.item[x.item_id]?.name.toLowerCase().includes(filter.toLowerCase()))
     .sort((a, b) => cat.item[a.item_id].name.localeCompare(cat.item[b.item_id].name));
+  // preço vem da API (economy.FORGE_PRICE), nunca copiado aqui; 0 = grátis
+  const COIN = { fragments: "Fragmentos", points: "Pontos" };
+  const priceText = (n) => (n ? `${n} ${COIN[forge.currency] ?? forge.currency}` : "Grátis");
+  const prices = [...new Set(forge.items.filter((x) => x.forgeable).map((x) => x.price))];
+  const priceLine = prices.length === 1 ? `Preço: ${priceText(prices[0])}` : "Preço no botão de cada item";
   return (
     <section className="panel grid">
       <p className="small muted" style={{ margin: 0 }}>
-        Fabrica uma cópia Comum de um item que você já descobriu ({found.length}/{forge.items.length} no álbum). Grátis, {forge.cap} por dia.
+        Fabrica uma cópia Comum de um item que você já descobriu ({found.length}/{forge.items.length} no álbum). {priceLine}; {forge.cap} por dia.
         Cópias forjadas não se fundem nem se desmontam, mas podem ser queimadas. Itens de requisito Épico ou Lendário só vêm de baú e fusão.
       </p>
       <input type="search" placeholder="filtrar item" value={filter} onChange={(e) => setFilter(e.target.value)} aria-label="Filtrar item" style={{ maxWidth: 320 }} />
@@ -101,7 +106,7 @@ function Forge({ ctx, cards, forge, left, run }) {
               <Card size="s" cat={cat} card={{ id: `forge-${x.item_id}`, kind: "item", card_id: x.item_id, rarity: "common" }} />
               <span className="small muted">{owned(x.item_id)}</span>
               <button data-guide="combate.forge-action" disabled={left <= 0} onClick={() => run(() => api("combat/forge", { item_id: x.item_id }), `Forjado: ${cat.item[x.item_id].name}`)}>
-                <Glyph id="anvil" size={14} /> Forjar
+                <Glyph id="anvil" size={14} /> Forjar · {priceText(x.price)}
               </button>
             </div>
           ))}

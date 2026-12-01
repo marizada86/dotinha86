@@ -133,8 +133,16 @@ def envelope(intent: WalletIntent) -> dict:
             "receipt": intent.receipt}
 
 
+def products() -> dict:
+    """Produtos à venda agora: os pacotes só quando o central já os tem (PLAN-DOTA86-014). A entrega aceita
+    qualquer produto do catálogo, para nunca perder uma compra que o central confirmou."""
+    on = settings.WALLET_BUNDLES_ENABLED
+    return {k: {**v, "full_price": E.VIP_MONTH_PRICE * v["months"]}
+            for k, v in E.MARIZETE_PRODUCTS.items() if on or not v["bundle"]}
+
+
 def prepare(request, player: Player, product: str) -> dict:
-    if product not in E.MARIZETE_PRODUCTS:
+    if product not in products():
         raise WalletError("invalid_product")
     subject, _ = delegated(request)
     with transaction.atomic():
