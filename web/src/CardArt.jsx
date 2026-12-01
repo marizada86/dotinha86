@@ -3,8 +3,9 @@ import { artFor, rng } from "./art.js";
 import "./card-art.css";
 
 // Arte procedural da carta em SVG (bíblia §6.6): gradiente na cor do atributo, pedra entalhada determinística
-// pelo id e monograma em Cinzel. Pro (PLAN-DOTA86-015): jogador genérico na camisa do time (nunca foto nem
-// retrato), número da posição, logo do time no peito e o herói de assinatura ao fundo. Time: logo original com a
+// pelo id e monograma em Cinzel. Pro: foto original com a chave (só em testes, decisão do dono 2026-12-01); sem
+// ela, jogador genérico na camisa do time (PLAN-DOTA86-015), número da posição, logo do time no peito e o herói
+// de assinatura ao fundo. Se a foto falhar, volta o jogador genérico. Time: logo original com a
 // chave; sem ela, brasão gerado nas cores originais do time.
 // O viewBox segue a proporção real de cada tamanho (M ≈ 160 × 72, L ≈ 320 × 150), para o monograma e o brasão
 // não crescerem junto com a largura.
@@ -62,9 +63,10 @@ export default function CardArt({ cat, card, height = 72, width = 160 }) {
         <img className="backdrop" src={backdrop.src} alt="" aria-hidden="true" loading="lazy" decoding="async"
           draggable="false" onError={() => setFailed(backdrop.src)} />
       )}
-      {art.motif === "player" && <Player W={W} H={H} art={art} uid={uid} />}
+      {art.motif === "player" && !img && <Player W={W} H={H} art={art} uid={uid} />}
       {img && (
         <img src={img.src} alt="" aria-hidden="true" loading="lazy" decoding="async" draggable="false"
+          style={img.focus != null ? { objectPosition: `center ${Math.round(img.focus * 100)}%` } : undefined}
           onError={() => setFailed(img.src)} />
       )}
       {img && <i className="vignette" aria-hidden="true" />}

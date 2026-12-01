@@ -53,6 +53,7 @@ Atena, vamos continuar o Dota86. Leia este contexto antes de qualquer ação.
 
 ## Para o dono (não trava nada; anotado na noite de 2026-12-01)
 - **Arte de pros e times (PLAN-DOTA86-015, [CARD-r4](evidence/CARD-r4.md))**: commitada (2026-12-01). Pro = jogador genérico na camisa do time + herói de assinatura; time = logo original (com a chave) ou brasão nas cores originais; Aurora sem logo (patrocinador de apostas). Logos: `python -B tools/art_fetch.py`.
+- **Foto original dos pros (PLAN-DOTA86-015 §8, [CARD-r5](evidence/CARD-r5.md))**: só em testes (decisão do dono 2026-12-01). 56 fotos da Liquipedia via `art_fetch`, fora do git, atrás de `DOTA86_ART=official`; `photo_focus` no seed enquadra o rosto. **Tirar antes de lançamento aberto.** Não commitado.
 - **Guia na lateral direita; PvE e Arena trancadas por conquista** ([UI-guia-lateral-e-travas](evidence/UI-guia-lateral-e-travas.md)): commitado (2026-12-01), bíblia r7; conquista nova Primeiro deck destrava o PvE. Falta o dono ver com uma conta nova.
 - **PLAN-DOTA86-014** (pacotes do DOTA86+ de 3, 6 e 12 meses): S0–S2 feitas; falta o site cadastrar os três produtos
   (passagem SPEC-DOTA86-006 §7) e então ligar `DOTA86_WALLET_BUNDLES_ENABLED=1`.

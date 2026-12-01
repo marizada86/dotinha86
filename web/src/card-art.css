@@ -5,6 +5,8 @@
   opacity: .5; filter: saturate(.55) brightness(.75);
 }
 .card .art > svg.player { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* Foto do pro (só em testes): retrato ou foto de palco; o rosto costuma estar no terço de cima. */
+.card .art.photo > img { inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .card .art .jersey-num { font-family: var(--fonte-numero); font-weight: 700; paint-order: stroke; stroke: var(--pedra-950); stroke-width: 1.5px; }
 .card .art.logo > img {
   left: 50%; top: 52%; height: 84%; width: 70%; object-fit: contain; transform: translate(-50%, -50%);

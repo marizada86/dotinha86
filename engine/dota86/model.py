@@ -42,6 +42,7 @@ class Pro:
     signature_pool: tuple[str, ...]
     edition: str = "historic"         # "current" | "historic" | "commemorative"
     required_rarity: str = "epic"
+    art_key: str | None = None        # chave da foto do pro (só em testes, atrás da chave; decisão do dono 2026-12-01)
 
 
 @dataclass(frozen=True)

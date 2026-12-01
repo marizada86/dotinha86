@@ -119,3 +119,18 @@ Edições históricas usam o logo atual da organização.
 - **Achado nos logos**: o do OpenDota para **Aurora** traz o patrocinador **1XBET** (casa de apostas) num banner, e o
   da **OG** traz a Red Bull; o da **EG** vem num banner escuro. Decisão do dono (2026-12-01): Aurora fica com o brasão gerado (sem `art_key`) até haver um logo limpo; OG e EG ficam.
 - Evidência: `.atena/evidence/CARD-r4.md`.
+
+## 8. Foto original dos pros (decisão do dono, 2026-12-01)
+
+Depois da entrega, o dono notou que nenhum pro tinha a imagem do jogador (era o jogador genérico, por K4) e decidiu:
+**"vamos usar a foto original enquanto estivermos em testes"**. K4 deixa de valer para pros **só durante os testes**.
+
+- **Fonte**: a foto do infobox da página do jogador na Liquipedia (miniatura de 480 px de `liquipedia.net/commons`),
+  baixada por `tools/art_fetch.py` (API com gzip e uma chamada a cada 2 s, só esse host, só PNG/JPEG/WebP até 2 MB)
+  para `web/public/art/official/pros/` (fora do git), atrás da chave `DOTA86_ART=official`.
+- **Seed**: `pros.json` ganhou `art_key` (pros com o mesmo jogador dividem a foto: 60 cartas, 56 fotos), `photo`
+  (título da página na Liquipedia, conferido pelo nome real) e `photo_focus` (altura do rosto, para o corte da carta).
+- **Front**: com a foto, ela substitui o jogador genérico e o herói de fundo; sem a chave ou se a foto falhar, volta o
+  jogador genérico. Aviso de direitos: "Fotos dos jogadores: Liquipedia, © dos fotógrafos."
+- **Antes de lançamento aberto**: tirar as fotos (apagar a pasta ou desligar a chave) e rever esta seção.
+- Evidência: `.atena/evidence/CARD-r5.md`.

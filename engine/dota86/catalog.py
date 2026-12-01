@@ -138,6 +138,6 @@ def load_catalog(path: str | Path = DEFAULT_SEED) -> Catalog:
         if p.get("edition", "historic") not in ("current", "historic", "commemorative"):
             raise CatalogError(f"pro {p['id']}: edição inválida")
         pros[p["id"]] = Pro(p["id"], p["name"], p["team"], p["position"], tuple(p["signature_pool"]),
-                            p.get("edition", "historic"), _required(p, "pro"))
+                            p.get("edition", "historic"), _required(p, "pro"), p.get("art_key"))
 
     return Catalog(heroes, items, pros, teams)

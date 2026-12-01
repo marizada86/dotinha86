@@ -756,7 +756,8 @@ class CardArtTests(TestCase):
         cat = self._catalog()
         self.assertTrue(all(h["art_key"] for h in cat["heroes"]))
         self.assertTrue(all(i["art_key"] for i in cat["items"]))
-        self.assertTrue(all("art_key" not in x for x in cat["pros"]))          # K4: pro nunca tem foto
+        # decisão do dono (2026-12-01): foto original do pro enquanto o jogo estiver em testes (atrás da chave)
+        self.assertTrue(all(x["art_key"] for x in cat["pros"]))
         # PLAN-DOTA86-015 (decisão do dono): time com logo original (atrás da chave) e as duas cores originais
         self.assertTrue(all(len(t["colors"]) == 2 for t in cat["teams"]))
         logos = {t["id"] for t in cat["teams"] if t["art_key"]}

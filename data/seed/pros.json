@@ -10,7 +10,10 @@
    "luna"
   ],
   "edition": "historic",
-  "required_rarity": "epic"
+  "required_rarity": "epic",
+  "art_key": "xboct",
+  "photo": "XBOCT",
+  "photo_focus": 0.48
  },
  {
   "id": "dendi_navi_ti1",
@@ -23,7 +26,10 @@
    "pudge"
   ],
   "edition": "historic",
-  "required_rarity": "epic"
+  "required_rarity": "epic",
+  "art_key": "dendi",
+  "photo": "Dendi",
+  "photo_focus": 0.35
  },
  {
   "id": "ars_art_navi_ti1",
@@ -36,7 +42,10 @@
    "tidehunter"
   ],
   "edition": "historic",
-  "required_rarity": "epic"
+  "required_rarity": "epic",
+  "art_key": "ars_art",
+  "photo": "ARS-ART",
+  "photo_focus": 0.35
  },
  {
   "id": "puppey_navi_ti1",
@@ -49,7 +58,10 @@
    "mirana"
   ],
   "edition": "historic",
-  "required_rarity": "epic"
+  "required_rarity": "epic",
+  "art_key": "puppey",
+  "photo": "Puppey",
+  "photo_focus": 0.12
  },
  {
   "id": "lightofheaven_navi_ti1",
@@ -62,7 +74,10 @@
    "warlock"
   ],
   "edition": "historic",
-  "required_rarity": "epic"
+  "required_rarity": "epic",
+  "art_key": "lightofheaven",
+  "photo": "LighTofHeaveN",
+  "photo_focus": 0.4
  },
  {
   "id": "matumbaman_liquid_ti7",
@@ -75,7 +90,10 @@
    "luna"
   ],
   "edition": "historic",
-  "required_rarity": "epic"
+  "required_rarity": "epic",
+  "art_key": "matumbaman",
+  "photo": "MATUMBAMAN",
+  "photo_focus": 0.4
  },
  {
   "id": "miracle_liquid_ti7",
@@ -88,7 +106,10 @@
    "storm_spirit"
   ],
   "edition": "historic",
-  "required_rarity": "epic"
+  "required_rarity": "epic",
+  "art_key": "miracle",
+  "photo": "Miracle-",
+  "photo_focus": 0.35
  },
  {
   "id": "mind_control_liquid_ti7",
@@ -101,7 +122,10 @@
    "axe"
   ],
   "edition": "historic",
-  "required_rarity": "epic"
+  "required_rarity": "epic",
+  "art_key": "mind_control",
+  "photo": "MinD ContRoL",
+  "photo_focus": 0.35
  },
  {
   "id": "gh_liquid_ti7",
@@ -114,7 +138,10 @@
    "rubick"
   ],
   "edition": "historic",
-  "required_rarity": "epic"
+  "required_rarity": "epic",
+  "art_key": "gh",
+  "photo": "GH",
+  "photo_focus": 0.35
  },
  {
   "id": "kuroky_liquid_ti7",
@@ -127,7 +154,10 @@
    "lich"
   ],
   "edition": "historic",
-  "required_rarity": "epic"
+  "required_rarity": "epic",
+  "art_key": "kuroky",
+  "photo": "KuroKy",
+  "photo_focus": 0.2
  },
  {
   "id": "ana_og_ti8",
@@ -140,7 +170,10 @@
    "phantom_assassin"
   ],
   "edition": "historic",
-  "required_rarity": "epic"
+  "required_rarity": "epic",
+  "art_key": "ana",
+  "photo": "ana",
+  "photo_focus": 0.35
  },
  {
   "id": "topson_og_ti8",
@@ -153,7 +186,10 @@
    "storm_spirit"
   ],
   "edition": "historic",
-  "required_rarity": "epic"
+  "required_rarity": "epic",
+  "art_key": "topson",
+  "photo": "Topson",
+  "photo_focus": 0.3
  },
  {
   "id": "ceb_og_ti8",
@@ -166,7 +202,10 @@
    "tidehunter"
   ],
   "edition": "historic",
-  "required_rarity": "epic"
+  "required_rarity": "epic",
+  "art_key": "ceb",
+  "photo": "Ceb",
+  "photo_focus": 0.2
  },
  {
   "id": "jerax_og_ti8",
@@ -179,7 +218,10 @@
    "earthshaker"
   ],
   "edition": "historic",
-  "required_rarity": "epic"
+  "required_rarity": "epic",
+  "art_key": "jerax",
+  "photo": "JerAx",
+  "photo_focus": 0.3
  },
  {
   "id": "n0tail_og_ti8",
@@ -192,7 +234,10 @@
    "lion"
   ],
   "edition": "historic",
-  "required_rarity": "epic"
+  "required_rarity": "epic",
+  "art_key": "n0tail",
+  "photo": "N0tail",
+  "photo_focus": 0.3
  },
  {
   "id": "yatoro_spirit_ti10",
@@ -205,7 +250,10 @@
    "phantom_assassin"
   ],
   "edition": "historic",
-  "required_rarity": "epic"
+  "required_rarity": "epic",
+  "art_key": "yatoro",
+  "photo": "Yatoro",
+  "photo_focus": 0.18
  },
  {
   "id": "torontotokyo_spirit_ti10",
@@ -218,7 +266,10 @@
    "shadow_fiend"
   ],
   "edition": "historic",
-  "required_rarity": "epic"
+  "required_rarity": "epic",
+  "art_key": "torontotokyo",
+  "photo": "TORONTOTOKYO",
+  "photo_focus": 0.15
  },
  {
   "id": "collapse_spirit_ti10",
@@ -231,7 +282,10 @@
    "underlord"
   ],
   "edition": "historic",
-  "required_rarity": "epic"
+  "required_rarity": "epic",
+  "art_key": "collapse",
+  "photo": "Collapse",
+  "photo_focus": 0.12
  },
  {
   "id": "mira_spirit_ti10",
@@ -244,7 +298,10 @@
    "earth_spirit"
   ],
   "edition": "historic",
-  "required_rarity": "epic"
+  "required_rarity": "epic",
+  "art_key": "mira",
+  "photo": "Mira",
+  "photo_focus": 0.15
  },
  {
   "id": "miposhka_spirit_ti10",
@@ -257,7 +314,10 @@
    "ancient_apparition"
   ],
   "edition": "historic",
-  "required_rarity": "epic"
+  "required_rarity": "epic",
+  "art_key": "miposhka",
+  "photo": "Miposhka",
+  "photo_focus": 0.12
  },
  {
   "id": "skiter_tundra_ti11",
@@ -270,7 +330,10 @@
    "drow_ranger"
   ],
   "edition": "historic",
-  "required_rarity": "epic"
+  "required_rarity": "epic",
+  "art_key": "skiter",
+  "photo": "skiter",
+  "photo_focus": 0.3
  },
  {
   "id": "nine_tundra_ti11",
@@ -283,7 +346,10 @@
    "ember_spirit"
   ],
   "edition": "historic",
-  "required_rarity": "epic"
+  "required_rarity": "epic",
+  "art_key": "nine",
+  "photo": "Nine",
+  "photo_focus": 0.3
  },
  {
   "id": "33_tundra_ti11",
@@ -296,7 +362,10 @@
    "centaur_warrunner"
   ],
   "edition": "historic",
-  "required_rarity": "epic"
+  "required_rarity": "epic",
+  "art_key": "33",
+  "photo": "33",
+  "photo_focus": 0.17
  },
  {
   "id": "saksa_tundra_ti11",
@@ -309,7 +378,10 @@
    "pudge"
   ],
   "edition": "historic",
-  "required_rarity": "epic"
+  "required_rarity": "epic",
+  "art_key": "saksa",
+  "photo": "Saksa",
+  "photo_focus": 0.3
  },
  {
   "id": "sneyking_tundra_ti11",
@@ -322,7 +394,10 @@
    "crystal_maiden"
   ],
   "edition": "historic",
-  "required_rarity": "epic"
+  "required_rarity": "epic",
+  "art_key": "sneyking",
+  "photo": "Sneyking",
+  "photo_focus": 0.12
  },
  {
   "id": "micke_liquid_ti13",
@@ -335,7 +410,10 @@
    "drow_ranger"
   ],
   "edition": "historic",
-  "required_rarity": "epic"
+  "required_rarity": "epic",
+  "art_key": "micke",
+  "photo": "miCKe",
+  "photo_focus": 0.35
  },
  {
   "id": "nisha_liquid_ti13",
@@ -348,7 +426,10 @@
    "storm_spirit"
   ],
   "edition": "historic",
-  "required_rarity": "epic"
+  "required_rarity": "epic",
+  "art_key": "nisha",
+  "photo": "Nisha",
+  "photo_focus": 0.3
  },
  {
   "id": "zai_liquid_ti13",
@@ -361,7 +442,10 @@
    "underlord"
   ],
   "edition": "historic",
-  "required_rarity": "epic"
+  "required_rarity": "epic",
+  "art_key": "zai",
+  "photo": "Zai",
+  "photo_focus": 0.3
  },
  {
   "id": "boxi_liquid_ti13",
@@ -374,7 +458,10 @@
    "earthshaker"
   ],
   "edition": "historic",
-  "required_rarity": "epic"
+  "required_rarity": "epic",
+  "art_key": "boxi",
+  "photo": "Boxi",
+  "photo_focus": 0.25
  },
  {
   "id": "insania_liquid_ti13",
@@ -387,7 +474,10 @@
    "dazzle"
   ],
   "edition": "historic",
-  "required_rarity": "epic"
+  "required_rarity": "epic",
+  "art_key": "insania",
+  "photo": "Insania",
+  "photo_focus": 0.35
  },
  {
   "id": "zhou_ig_ti2",
@@ -400,7 +490,10 @@
    "anti_mage"
   ],
   "edition": "historic",
-  "required_rarity": "epic"
+  "required_rarity": "epic",
+  "art_key": "zhou",
+  "photo": "Zhou",
+  "photo_focus": 0.45
  },
  {
   "id": "ferrari_430_ig_ti2",
@@ -413,7 +506,10 @@
    "queen_of_pain"
   ],
   "edition": "historic",
-  "required_rarity": "epic"
+  "required_rarity": "epic",
+  "art_key": "ferrari_430",
+  "photo": "Ferrari 430",
+  "photo_focus": 0.3
  },
  {
   "id": "yyf_ig_ti2",
@@ -426,7 +522,10 @@
    "tidehunter"
   ],
   "edition": "historic",
-  "required_rarity": "epic"
+  "required_rarity": "epic",
+  "art_key": "yyf",
+  "photo": "YYF",
+  "photo_focus": 0.35
  },
  {
   "id": "chuan_ig_ti2",
@@ -439,7 +538,10 @@
    "lina"
   ],
   "edition": "historic",
-  "required_rarity": "epic"
+  "required_rarity": "epic",
+  "art_key": "chuan",
+  "photo": "ChuaN",
+  "photo_focus": 0.35
  },
  {
   "id": "faith_ig_ti2",
@@ -452,7 +554,10 @@
    "chen"
   ],
   "edition": "historic",
-  "required_rarity": "epic"
+  "required_rarity": "epic",
+  "art_key": "faith",
+  "photo": "Faith",
+  "photo_focus": 0.15
  },
  {
   "id": "loda_alliance_ti3",
@@ -465,7 +570,10 @@
    "juggernaut"
   ],
   "edition": "historic",
-  "required_rarity": "epic"
+  "required_rarity": "epic",
+  "art_key": "loda",
+  "photo": "Loda",
+  "photo_focus": 0.35
  },
  {
   "id": "s4_alliance_ti3",
@@ -478,7 +586,10 @@
    "templar_assassin"
   ],
   "edition": "historic",
-  "required_rarity": "epic"
+  "required_rarity": "epic",
+  "art_key": "s4",
+  "photo": "s4",
+  "photo_focus": 0.3
  },
  {
   "id": "admiralbulldog_alliance_ti3",
@@ -491,7 +602,10 @@
    "doom"
   ],
   "edition": "historic",
-  "required_rarity": "epic"
+  "required_rarity": "epic",
+  "art_key": "admiralbulldog",
+  "photo": "AdmiralBulldog",
+  "photo_focus": 0.3
  },
  {
   "id": "akke_alliance_ti3",
@@ -504,7 +618,10 @@
    "enchantress"
   ],
   "edition": "historic",
-  "required_rarity": "epic"
+  "required_rarity": "epic",
+  "art_key": "akke",
+  "photo": "Akke",
+  "photo_focus": 0.25
  },
  {
   "id": "egm_alliance_ti3",
@@ -517,7 +634,10 @@
    "lina"
   ],
   "edition": "historic",
-  "required_rarity": "epic"
+  "required_rarity": "epic",
+  "art_key": "egm",
+  "photo": "EGM",
+  "photo_focus": 0.4
  },
  {
   "id": "fear_eg_ti5",
@@ -530,7 +650,10 @@
    "ember_spirit"
   ],
   "edition": "historic",
-  "required_rarity": "epic"
+  "required_rarity": "epic",
+  "art_key": "fear",
+  "photo": "Fear (Clinton Loomis)",
+  "photo_focus": 0.3
  },
  {
   "id": "sumail_eg_ti5",
@@ -543,7 +666,10 @@
    "queen_of_pain"
   ],
   "edition": "historic",
-  "required_rarity": "epic"
+  "required_rarity": "epic",
+  "art_key": "sumail",
+  "photo": "SumaiL",
+  "photo_focus": 0.35
  },
  {
   "id": "universe_eg_ti5",
@@ -556,7 +682,10 @@
    "dark_seer"
   ],
   "edition": "historic",
-  "required_rarity": "epic"
+  "required_rarity": "epic",
+  "art_key": "universe",
+  "photo": "Universe",
+  "photo_focus": 0.25
  },
  {
   "id": "aui_2000_eg_ti5",
@@ -569,7 +698,10 @@
    "winter_wyvern"
   ],
   "edition": "historic",
-  "required_rarity": "epic"
+  "required_rarity": "epic",
+  "art_key": "aui_2000",
+  "photo": "Aui 2000",
+  "photo_focus": 0.3
  },
  {
   "id": "ppd_eg_ti5",
@@ -582,7 +714,10 @@
    "winter_wyvern"
   ],
   "edition": "historic",
-  "required_rarity": "epic"
+  "required_rarity": "epic",
+  "art_key": "ppd",
+  "photo": "ppd",
+  "photo_focus": 0.3
  },
  {
   "id": "yatoro_spirit_2026",
@@ -595,7 +730,10 @@
    "terrorblade"
   ],
   "edition": "current",
-  "required_rarity": "rare"
+  "required_rarity": "rare",
+  "art_key": "yatoro",
+  "photo": "Yatoro",
+  "photo_focus": 0.18
  },
  {
   "id": "larl_spirit_2026",
@@ -608,7 +746,10 @@
    "pangolier"
   ],
   "edition": "current",
-  "required_rarity": "rare"
+  "required_rarity": "rare",
+  "art_key": "larl",
+  "photo": "Larl",
+  "photo_focus": 0.12
  },
  {
   "id": "batyuk_spirit_2026",
@@ -621,7 +762,10 @@
    "doom"
   ],
   "edition": "current",
-  "required_rarity": "rare"
+  "required_rarity": "rare",
+  "art_key": "batyuk",
+  "photo": "Batyuk",
+  "photo_focus": 0.3
  },
  {
   "id": "rue_spirit_2026",
@@ -634,7 +778,10 @@
    "tusk"
   ],
   "edition": "current",
-  "required_rarity": "rare"
+  "required_rarity": "rare",
+  "art_key": "rue",
+  "photo": "rue",
+  "photo_focus": 0.18
  },
  {
   "id": "not_me_spirit_2026",
@@ -647,7 +794,10 @@
    "rubick"
   ],
   "edition": "current",
-  "required_rarity": "rare"
+  "required_rarity": "rare",
+  "art_key": "not_me",
+  "photo": "not me",
+  "photo_focus": 0.35
  },
  {
   "id": "watson_yandex_2026",
@@ -660,7 +810,10 @@
    "shadow_fiend"
   ],
   "edition": "current",
-  "required_rarity": "rare"
+  "required_rarity": "rare",
+  "art_key": "watson",
+  "photo": "watson",
+  "photo_focus": 0.35
  },
  {
   "id": "chira_junior_yandex_2026",
@@ -673,7 +826,10 @@
    "puck"
   ],
   "edition": "current",
-  "required_rarity": "rare"
+  "required_rarity": "rare",
+  "art_key": "chira_junior",
+  "photo": "CHIRA JUNIOR",
+  "photo_focus": 0.25
  },
  {
   "id": "dm_yandex_2026",
@@ -686,7 +842,10 @@
    "dark_seer"
   ],
   "edition": "current",
-  "required_rarity": "rare"
+  "required_rarity": "rare",
+  "art_key": "dm",
+  "photo": "DM",
+  "photo_focus": 0.3
  },
  {
   "id": "saksa_yandex_2026",
@@ -699,7 +858,10 @@
    "shadow_shaman"
   ],
   "edition": "current",
-  "required_rarity": "rare"
+  "required_rarity": "rare",
+  "art_key": "saksa",
+  "photo": "Saksa",
+  "photo_focus": 0.3
  },
  {
   "id": "maladych_yandex_2026",
@@ -712,7 +874,10 @@
    "warlock"
   ],
   "edition": "current",
-  "required_rarity": "rare"
+  "required_rarity": "rare",
+  "art_key": "maladych",
+  "photo": "Malady",
+  "photo_focus": 0.35
  },
  {
   "id": "skiter_aurora_2026",
@@ -725,7 +890,10 @@
    "shadow_fiend"
   ],
   "edition": "current",
-  "required_rarity": "rare"
+  "required_rarity": "rare",
+  "art_key": "skiter",
+  "photo": "skiter",
+  "photo_focus": 0.3
  },
  {
   "id": "mikoto_aurora_2026",
@@ -738,7 +906,10 @@
    "storm_spirit"
   ],
   "edition": "current",
-  "required_rarity": "rare"
+  "required_rarity": "rare",
+  "art_key": "mikoto",
+  "photo": "Mikoto",
+  "photo_focus": 0.15
  },
  {
   "id": "ws_aurora_2026",
@@ -751,7 +922,10 @@
    "largo"
   ],
   "edition": "current",
-  "required_rarity": "rare"
+  "required_rarity": "rare",
+  "art_key": "ws",
+  "photo": "Ws",
+  "photo_focus": 0.4
  },
  {
   "id": "mira_aurora_2026",
@@ -764,7 +938,10 @@
    "dark_willow"
   ],
   "edition": "current",
-  "required_rarity": "rare"
+  "required_rarity": "rare",
+  "art_key": "mira",
+  "photo": "Mira",
+  "photo_focus": 0.15
  },
  {
   "id": "kaori_aurora_2026",
@@ -777,6 +954,9 @@
    "winter_wyvern"
   ],
   "edition": "current",
-  "required_rarity": "rare"
+  "required_rarity": "rare",
+  "art_key": "kaori",
+  "photo": "kaori",
+  "photo_focus": 0.3
  }
 ]
