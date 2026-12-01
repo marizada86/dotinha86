@@ -23,9 +23,10 @@ import { GuideProvider, useGuide } from "./guide/Guide.jsx";
 import { TitleTag } from "./Title.jsx";
 import LockedPage from "./Locked.jsx";
 
-// Navegação agrupada (PLAN-DOTA86-008 G3): [grupo, [[id, rótulo, página, glifo da moeda?]]].
+// Navegação agrupada (PLAN-DOTA86-008 G3): [grupo, [[id, rótulo, página, glifo da moeda?]]]. Grupo null = sem título
+// (o primeiro grupo, de jogar, ficou sem o "JOGAR" a pedido do dono em 2026-12-01).
 const NAV = [
-  ["Jogar", [["inicio", "Início", Dashboard], ["pve", "Jogar PvE", Pve], ["pvp", "Arena PvP", PvpPage], ["partidas", "Partidas", Matches], ["conquistas", "Conquistas", Achievements]]],
+  [null, [["inicio", "Início", Dashboard], ["pve", "Jogar PvE", Pve], ["pvp", "Arena PvP", PvpPage], ["partidas", "Partidas", Matches], ["conquistas", "Conquistas", Achievements]]],
   ["Cartas", [["colecao", "Coleção", Collection], ["decks", "Decks", Decks]]],
   ["Gastar", [["loja", "Loja", Shop, "coin"], ["combate", "Oficina", CombatShop, "crystal"]]],
   ["Conta", [["marizetes", "DOTA86+ e Marizetes", Marizetes, "crown-plus"]]],
@@ -245,8 +246,8 @@ function Shell() {
           <MarizeteBalance version={me} />
         </div>
         {(me.playtester ? [...NAV, PLAYTEST_NAV] : NAV).map(([group, items]) => (
-          <div key={group} className="nav-group">
-            <span className="nav-title">{group}</span>
+          <div key={group ?? "inicio"} className="nav-group">
+            {group && <span className="nav-title">{group}</span>}
             {items.map(([id, label, , icon]) => (
               <a key={id} data-guide={`nav.${id}`} className={`nav ${page === id ? "on" : ""}`} href={`#/${id}`} aria-current={page === id ? "page" : undefined}>
                 <span>{label}</span>{icon && <Glyph id={icon} size={16} className="nav-ico" />}
