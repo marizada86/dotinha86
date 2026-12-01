@@ -312,18 +312,100 @@
    "potential_step": 0.15,
    "pro_level_bonus": 0.01,
    "pro_level_cap_step": 5,
+   "pro_off_position": 0.9,
    "rarity_durability": {
     "common": 3,
     "epic": 5,
     "legendary": 6,
     "rare": 4
    },
+   "starting_gold": 600,
+   "syn_apt": 1.0,
+   "syn_inapt": 0.8,
    "syn_signature": 1.15,
    "tactic_favored": {
     "balanced": null,
     "early_push": "early",
     "farm_late": "late",
     "gank_mid": "mid"
+   },
+   "tactics": {
+    "balanced": {
+     "favored": null,
+     "gold_mult": {
+      "early": 1.0,
+      "mid": 1.0
+     },
+     "mid_lane_weight": 1.0,
+     "mult": {
+      "early": 1.04,
+      "late": 1.04,
+      "mid": 1.04
+     },
+     "push_mult": {
+      "early": 1.0,
+      "late": 1.0,
+      "mid": 1.0
+     },
+     "tower_gold": 0
+    },
+    "early_push": {
+     "favored": "early",
+     "gold_mult": {
+      "early": 1.0,
+      "mid": 1.0
+     },
+     "mid_lane_weight": 1.0,
+     "mult": {
+      "early": 1.12,
+      "late": 0.85,
+      "mid": 1.05
+     },
+     "push_mult": {
+      "early": 1.2,
+      "late": 1.0,
+      "mid": 1.2
+     },
+     "tower_gold": 150
+    },
+    "farm_late": {
+     "favored": "late",
+     "gold_mult": {
+      "early": 1.5,
+      "mid": 1.5
+     },
+     "mid_lane_weight": 1.0,
+     "mult": {
+      "early": 0.9,
+      "late": 1.2,
+      "mid": 1.0
+     },
+     "push_mult": {
+      "early": 1.0,
+      "late": 1.0,
+      "mid": 1.0
+     },
+     "tower_gold": 0
+    },
+    "gank_mid": {
+     "favored": "mid",
+     "gold_mult": {
+      "early": 1.0,
+      "mid": 1.0
+     },
+     "mid_lane_weight": 1.5,
+     "mult": {
+      "early": 1.0,
+      "late": 0.9,
+      "mid": 1.12
+     },
+     "push_mult": {
+      "early": 1.0,
+      "late": 1.0,
+      "mid": 1.0
+     },
+     "tower_gold": 0
+    }
    },
    "team_bonus": {
     "0": 0.0,

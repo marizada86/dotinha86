@@ -16,7 +16,7 @@ from dota86.catalog import CatalogError, load_catalog
 from dota86.forecast import card_potentials, forecast_build
 from dota86.match import play_match
 from dota86.model import ItemInstance, Lineup, Slot
-from dota86.power import effective_power
+from dota86.power import effective_power, slot_power, synergy
 
 from .models import Card, Deck, ItemDiscovery, Ledger, Match, Player
 
@@ -289,16 +289,16 @@ def forge(player_id: int, item_id: str) -> Card:
 
 # --- deck --------------------------------------------------------------------
 
-def _lineup(p: Player, tactic: str, team_card_id: int | None, slots: list[dict]) -> tuple[Lineup, dict]:
-    """Monta o Lineup do motor a partir das cartas. Retorna também o mapa (posição, lista, índice) → Card."""
+def _draft(p: Player, team_card_id: int | None, slots: list[dict], partial: bool):
+    """Confere as cartas do rascunho (dono, tipo, tier, sem repetir) e monta os Slots do motor.
+
+    partial=True (prévia ao vivo): aceita posições sem pro/herói e devolve só os slots que já têm herói, com o
+    pro opcional (a previsão de build não usa o pro). Retorna (carta de time, slots do motor, mapa → Card).
+    """
     cat = catalog()
-    missing = [f"Pos {s.get('position')}: {'pro' if not s.get('pro') else 'herói'}"
-               for s in slots if not s.get("pro") or not s.get("hero")]
-    if missing or len(slots) != len(R.POSITIONS):
-        raise GameError("Escolha um pro e um herói em cada posição (faltam: " + ", ".join(missing or ["posições"]) + ")")
     ids = [team_card_id] if team_card_id else []
     for s in slots:
-        ids += [s["pro"], s["hero"], *s.get("starting", []), *s.get("items", [])]
+        ids += [x for x in (s.get("pro"), s.get("hero")) if x] + [*s.get("starting", []), *s.get("items", [])]
     cards = {c.pk: c for c in Card.objects.filter(owner=p, pk__in=ids)}
     if len(ids) != len(set(ids)):
         raise GameError("A mesma carta não pode estar duas vezes no deck")
@@ -314,23 +314,68 @@ def _lineup(p: Player, tactic: str, team_card_id: int | None, slots: list[dict])
     team = need(team_card_id, "team") if team_card_id else None
     eng_slots, mapping = [], {}
     for s in slots:
-        pro, hero = need(s["pro"], "pro"), need(s["hero"], "hero")
+        pro = need(s["pro"], "pro") if s.get("pro") else None
+        hero = need(s["hero"], "hero") if s.get("hero") else None
         st = [need(i, "item", "initial") for i in s.get("starting", [])]
         it = [need(i, "item", "complete") for i in s.get("items", [])]
+        if len(st) > R.MAX_ITEMS or len(it) > R.MAX_ITEMS:
+            raise GameError(f"No máximo {R.MAX_ITEMS} itens de cada tipo por posição")
+        if hero is None or (pro is None and not partial):
+            continue
         pos = int(s["position"])
         for lst, group in (("starting", st), ("items", it)):
             for idx, c in enumerate(group):
                 mapping[(pos, lst, idx)] = c
-        eng_slots.append(Slot(pos, pro.card_id, hero.card_id,
-                              [ItemInstance(c.card_id, c.rarity, c.durability) for c in it], pro.level,
+        eng_slots.append(Slot(pos, pro.card_id if pro else "", hero.card_id,
+                              [ItemInstance(c.card_id, c.rarity, c.durability) for c in it], pro.level if pro else 1,
                               [ItemInstance(c.card_id, c.rarity, c.durability) for c in st],
-                              pro.rarity, hero.rarity))
+                              pro.rarity if pro else "common", hero.rarity))
+    return team, eng_slots, mapping
+
+
+def _missing(slots: list[dict]) -> list[str]:
+    return [f"Pos {s.get('position')}: {'pro' if not s.get('pro') else 'herói'}"
+            for s in slots if not s.get("pro") or not s.get("hero")]
+
+
+def _lineup(p: Player, tactic: str, team_card_id: int | None, slots: list[dict]) -> tuple[Lineup, dict]:
+    """Monta o Lineup do motor a partir das cartas. Retorna também o mapa (posição, lista, índice) → Card."""
+    missing = _missing(slots)
+    if missing or len(slots) != len(R.POSITIONS):
+        raise GameError("Escolha um pro e um herói em cada posição (faltam: " + ", ".join(missing or ["posições"]) + ")")
+    team, eng_slots, mapping = _draft(p, team_card_id, slots, partial=False)
     lu = Lineup(eng_slots, team.card_id if team else None, tactic, "jogador", team.rarity if team else "common")
     try:
-        cat.validate_lineup(lu)
+        catalog().validate_lineup(lu)
     except CatalogError as e:
         raise GameError(str(e)) from e
     return lu, mapping
+
+
+def deck_draft_preview(p: Player, tactic: str, team_card: int | None, slots: list[dict]) -> dict:
+    """Prévia ao vivo do rascunho, sem salvar (PLAN-DOTA86-008 §2.6, SPEC-DOTA86-009 fase 2).
+
+    Completo: potenciais, build, poder por lane e fase e sinergia de cada lane. Incompleto: build das lanes que
+    já têm herói e o que falta. Valida as cartas como o salvar (dono, tipo, tier, sem repetir).
+    """
+    if tactic not in R.TACTICS:
+        raise GameError("Tática inválida")
+    if len(slots) != len(R.POSITIONS) or sorted(int(s.get("position", 0)) for s in slots) != list(R.POSITIONS):
+        raise GameError("O rascunho precisa das posições 1 a 5")
+    cat = catalog()
+    missing = _missing(slots)
+    if missing:
+        team, eng_slots, _ = _draft(p, team_card, slots, partial=True)
+        lu = Lineup(eng_slots, None, tactic, "jogador")
+        return {"completo": False, "faltam": missing, "build": forecast_build(cat, lu)}
+    lu, _ = _lineup(p, tactic, team_card, slots)
+    lanes = {}
+    for sl in lu.slots:
+        _, label = synergy(cat, sl)
+        lanes[sl.position] = {"sinergia": label,
+                              "poder": {ph: round(slot_power(cat, lu, sl, ph).pw, 1) for ph in R.PHASES}}
+    return {"completo": True, "faltam": [], "potenciais": card_potentials(cat, lu), "build": forecast_build(cat, lu),
+            "lanes": lanes}
 
 
 @transaction.atomic

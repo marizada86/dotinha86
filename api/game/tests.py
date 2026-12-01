@@ -206,6 +206,56 @@ class DeckTests(TestCase):
             S.save_deck(p.pk, "x", "balanced", team, slots)
 
 
+
+class DeckDraftPreviewTests(TestCase):
+    """SPEC-DOTA86-009 fase 2: POST /api/decks/preview (prévia ao vivo sem salvar)."""
+
+    def test_rascunho_completo_igual_ao_deck_salvo(self):
+        p = make_player()
+        team, slots = full_deck_cards(p)
+        d = S.save_deck(p.pk, "principal", "gank_mid", team, slots)
+        saved = S.deck_preview(p, d)
+        draft = S.deck_draft_preview(p, "gank_mid", team, slots)
+        self.assertTrue(draft["completo"])
+        self.assertEqual(draft["potenciais"], saved["potenciais"])
+        self.assertEqual(draft["build"], saved["build"])
+        self.assertEqual(draft["lanes"][1]["sinergia"], "assinatura")        # full_deck_cards usa heróis assinatura
+        self.assertEqual(set(draft["lanes"][1]["poder"]), set(R.PHASES))
+
+    def test_rascunho_incompleto_mostra_build_das_lanes_com_heroi(self):
+        p = make_player()
+        team, slots = full_deck_cards(p)
+        slots[0]["pro"] = None            # lane 1 sem pro: build continua (não depende do pro)
+        slots[2]["hero"] = None           # lane 3 sem herói: sem build
+        pv = S.deck_draft_preview(p, "balanced", team, slots)
+        self.assertFalse(pv["completo"])
+        self.assertEqual(pv["faltam"], ["Pos 1: pro", "Pos 3: herói"])
+        self.assertIn(1, pv["build"])
+        self.assertNotIn(3, pv["build"])
+        self.assertEqual(pv["build"][1]["starting"][0]["loja"], "inicial")
+
+    def test_rascunho_valida_cartas_e_nao_salva(self):
+        p, q = make_player(), make_player("bia")
+        team, slots = full_deck_cards(q)
+        with self.assertRaises(S.GameError):
+            S.deck_draft_preview(p, "balanced", team, slots)
+        team, slots = full_deck_cards(p)
+        slots[0]["items"].append(slots[0]["starting"][0])                # inicial na lista de completos
+        with self.assertRaises(S.GameError):
+            S.deck_draft_preview(p, "balanced", team, slots)
+        self.assertEqual(p.decks.count(), 0)
+
+    def test_endpoint(self):
+        p = make_player()
+        team, slots = full_deck_cards(p)
+        c = Client()
+        c.force_login(p.user)
+        r = c.post("/api/decks/preview", json.dumps({"tactic": "farm_late", "team_card": team, "slots": slots}),
+                   content_type="application/json")
+        self.assertEqual(r.status_code, 200)
+        self.assertTrue(r.json()["completo"])
+        self.assertIn("1", r.json()["lanes"])
+
 class PveTests(TestCase):
     def test_battle_rewards_and_wear(self):
         p = make_player(pve_cleared=6)                        # Regional já aberto: gasta durabilidade

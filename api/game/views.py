@@ -225,6 +225,13 @@ def decks(request, p):
     return [deck_json(d) for d in p.decks.order_by("-updated")]
 
 
+@require_POST
+@api
+def deck_draft_preview(request, p):
+    b = _body(request)
+    return S.deck_draft_preview(p, b.get("tactic", "balanced"), b.get("team_card"), b.get("slots", []))
+
+
 @require_GET
 @api
 def deck_preview(request, p, deck_id):

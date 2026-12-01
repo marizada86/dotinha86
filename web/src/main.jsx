@@ -1,5 +1,5 @@
 import { MarizeteBalance } from "./Marizete.jsx";
-import { StrictMode, useCallback, useEffect, useState } from "react";
+import { StrictMode, useCallback, useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import "./styles.css";
 import { ERROR_TEXT, api, indexCatalog } from "./api.js";
@@ -29,14 +29,32 @@ const HIDDEN_PAGES = [["biblia", "Bíblia visual", Bible]];
 
 const DISCLAIMER = "Dota86 é um fan game sem afiliação com a Valve. Dota 2 é marca da Valve Corporation.";
 
-function useHash() {
+// Rota pelo hash. Se a página registrou uma guarda (alterações não salvas), pergunta antes de sair
+// (PLAN-DOTA86-008 §2.6): volta o hash, abre o modal e só segue se o jogador confirmar.
+function useHash(guardRef, confirm) {
   const read = () => window.location.hash.replace(/^#\/?/, "") || "inicio";
   const [hash, setHash] = useState(read);
+  const cur = useRef(hash);
   useEffect(() => {
-    const on = () => setHash(read());
+    const on = async () => {
+      const next = read();
+      if (next === cur.current) return;
+      if (guardRef.current?.()) {
+        window.history.replaceState(null, "", `#/${cur.current}`);
+        const ok = await confirm({ title: "Sair sem salvar?", confirmLabel: "Sair sem salvar", danger: true,
+          body: <p>As alterações desta página ainda não foram salvas e vão se perder.</p> });
+        if (!ok) return;
+        guardRef.current = null;
+        window.history.replaceState(null, "", `#/${next}`);
+      }
+      cur.current = next;
+      setHash(next);
+    };
+    const unload = (e) => { if (guardRef.current?.()) { e.preventDefault(); e.returnValue = ""; } };
     window.addEventListener("hashchange", on);
-    return () => window.removeEventListener("hashchange", on);
-  }, []);
+    window.addEventListener("beforeunload", unload);
+    return () => { window.removeEventListener("hashchange", on); window.removeEventListener("beforeunload", unload); };
+  }, [confirm, guardRef]);
   return hash;
 }
 
@@ -94,8 +112,9 @@ function App() {
 }
 
 function Shell() {
-  const page = useHash().split("?")[0];
   const confirm = useConfirm();
+  const guardRef = useRef(null);
+  const page = useHash(guardRef, confirm).split("?")[0];
   const toasts = useToasts();
   const [navOpen, setNavOpen] = useState(false);
   useEffect(() => { setNavOpen(false); }, [page]);
@@ -125,7 +144,8 @@ function Shell() {
   if (state === "error" || !me || !cat) return <p className="bad" style={{ padding: 20 }}>A API não respondeu. Ela está rodando?</p>;
 
   const Page = ([...PAGES, ...HIDDEN_PAGES].find(([id]) => id === page) ?? PAGES[0])[2];
-  const ctx = { me, cat, refresh, notify, confirm, go: (id) => (window.location.hash = `/${id}`) };
+  const ctx = { me, cat, refresh, notify, confirm, go: (id) => (window.location.hash = `/${id}`),
+    setLeaveGuard: (fn) => { guardRef.current = fn; } };
   const t = me.today;
   return (
     <div className={`shell ${navOpen ? "nav-open" : ""}`}>
