@@ -66,13 +66,25 @@ export default function CardArt({ cat, card, height = 72, width = 160 }) {
       {art.motif === "player" && !img && <Player W={W} H={H} art={art} uid={uid} />}
       {img && (
         <img src={img.src} alt="" aria-hidden="true" loading="lazy" decoding="async" draggable="false"
-          style={img.focus != null ? { objectPosition: `center ${Math.round(img.focus * 100)}%` } : undefined}
+          onLoad={img.focus != null ? (e) => frameFace(e.currentTarget, img.focus) : undefined}
           onError={() => setFailed(img.src)} />
       )}
       {img && <i className="vignette" aria-hidden="true" />}
       {art.edition && <span className="edition">{art.edition}</span>}
     </div>
   );
+}
+
+// Foto do pro: corte (object-fit: cover) que põe o rosto (focus = altura do rosto na foto, 0 a 1) a 42% da faixa,
+// sem sair da foto. Conta com o tamanho real da foto e da faixa, que mudam por foto e por tamanho de carta.
+function frameFace(el, focus) {
+  const { naturalWidth: nw, naturalHeight: nh, clientWidth: bw, clientHeight: bh } = el;
+  if (!nw || !nh || !bw || !bh) return;
+  const rh = nh * Math.max(bw / nw, bh / nh);              // altura da foto já escalada
+  const spare = rh - bh;
+  if (spare <= 0.5) return;
+  const top = Math.min(spare, Math.max(0, focus * rh - bh * 0.42));
+  el.style.objectPosition = `center ${((top / spare) * 100).toFixed(1)}%`;
 }
 
 const lum = (hex) => {

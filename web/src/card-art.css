@@ -13,3 +13,4 @@
   filter: drop-shadow(0 2px 6px var(--pedra-950));
 }
 .card .art.logo .vignette { background: radial-gradient(ellipse at 50% 50%, transparent 50%, color-mix(in srgb, var(--pedra-950) 55%, transparent) 100%); }
+.card .art.photo .edition { text-shadow: 0 1px 2px var(--pedra-950), 0 0 4px var(--pedra-950); }
