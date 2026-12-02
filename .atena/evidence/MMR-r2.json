@@ -1,0 +1,130 @@
+{
+ "date": "2026-12-02",
+ "rule": "mmr",
+ "seed": 86,
+ "pool": 500,
+ "rounds": 300,
+ "indice_x_habilidade": 0.990384091203174,
+ "results": [
+  {
+   "S1": 0.965,
+   "S2": 2260.55,
+   "S3": -4.49,
+   "S4": 62.25,
+   "sem_humano": 0.0,
+   "vitoria_p10": 0.046,
+   "vitoria_p90": 0.957,
+   "mmr_min": 627.5,
+   "mmr_mediana": 2001.0,
+   "mmr_max": 3407.1,
+   "jogadores": 10,
+   "escolha": "sorteio",
+   "passa": {
+    "S1": true,
+    "S2": true,
+    "S3": true,
+    "S4": true
+   }
+  },
+  {
+   "S1": 0.958,
+   "S2": 2216.0,
+   "S3": 762.23,
+   "S4": 1066.9,
+   "sem_humano": 0.0,
+   "vitoria_p10": 0.143,
+   "vitoria_p90": 0.999,
+   "mmr_min": 1019.5,
+   "mmr_mediana": 2911.95,
+   "mmr_max": 3684.1,
+   "jogadores": 10,
+   "escolha": "mais_fraco",
+   "passa": {
+    "S1": true,
+    "S2": true,
+    "S3": false,
+    "S4": false
+   }
+  },
+  {
+   "S1": 0.988,
+   "S2": 1537.25,
+   "S3": -13.52,
+   "S4": 16.583,
+   "sem_humano": 0.0,
+   "vitoria_p10": 0.376,
+   "vitoria_p90": 0.636,
+   "mmr_min": 378,
+   "mmr_mediana": 1992.25,
+   "mmr_max": 3382,
+   "jogadores": 50,
+   "escolha": "sorteio",
+   "passa": {
+    "S1": true,
+    "S2": true,
+    "S3": true,
+    "S4": true
+   }
+  },
+  {
+   "S1": 0.987,
+   "S2": 1495.167,
+   "S3": 1032.917,
+   "S4": 1402.5,
+   "sem_humano": 0.0,
+   "vitoria_p10": 0.569,
+   "vitoria_p90": 0.835,
+   "mmr_min": 889.667,
+   "mmr_mediana": 3111.0,
+   "mmr_max": 4078.833,
+   "jogadores": 50,
+   "escolha": "mais_fraco",
+   "passa": {
+    "S1": true,
+    "S2": true,
+    "S3": false,
+    "S4": false
+   }
+  },
+  {
+   "S1": 0.986,
+   "S2": 708.0,
+   "S3": -1.4,
+   "S4": -50.0,
+   "sem_humano": 0.0,
+   "vitoria_p10": 0.463,
+   "vitoria_p90": 0.53,
+   "mmr_min": 604,
+   "mmr_mediana": 2004.0,
+   "mmr_max": 2891,
+   "jogadores": 500,
+   "escolha": "sorteio",
+   "passa": {
+    "S1": true,
+    "S2": true,
+    "S3": true,
+    "S4": true
+   }
+  },
+  {
+   "S1": 0.988,
+   "S2": 946.0,
+   "S3": 853.31,
+   "S4": 999.5,
+   "sem_humano": 0.0,
+   "vitoria_p10": 0.56,
+   "vitoria_p90": 0.66,
+   "mmr_min": 923,
+   "mmr_mediana": 2945.5,
+   "mmr_max": 3623,
+   "jogadores": 500,
+   "escolha": "mais_fraco",
+   "passa": {
+    "S1": true,
+    "S2": true,
+    "S3": false,
+    "S4": false
+   }
+  }
+ ]
+}

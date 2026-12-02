@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import math
 
+from . import economy as E
 from . import pve
 from .catalog import Catalog
 from .match import play_match
@@ -84,3 +85,40 @@ def rank_name(rating: float) -> str:
         if rating >= floor:
             name = label
     return name
+
+# --- MMR (SPEC-DOTA86-019, M5.1): ainda não usado pela API ----------------------------------------------
+
+def mmr_update(mmr: int, opp_mmr: int, won: bool, calibrating: bool = False) -> int:
+    """Novo MMR de quem desafiou (a defesa não muda). Passo limitado, dobrado na calibração, e nunca abaixo de zero."""
+    expected = 1.0 / (1.0 + 10 ** ((opp_mmr - mmr) / E.MMR_SCALE))
+    step = round(E.MMR_BASE * abs((1.0 if won else 0.0) - expected))
+    step = max(E.MMR_MIN_STEP, min(E.MMR_MAX_STEP, step))
+    if calibrating:
+        step *= E.MMR_CALIBRATION_MULT
+    return max(0, mmr + (step if won else -step))
+
+
+def medal(mmr: int) -> tuple[str, int]:
+    """(medalha, estrelas 1–5); Imortal não tem estrelas (0)."""
+    floor, name, star = next(m for m in reversed(E.MMR_MEDALS) if mmr >= m[0])
+    return name, min(E.MMR_STARS, 1 + (mmr - floor) // star) if star else 0
+
+
+def draw_opponent(my_index: float, my_mmr: int, candidates: list[tuple[object, float, int]], rng,
+                  mmr_range: int | None = None):
+    """Oponente sorteado da Ranked (SPEC-DOTA86-019, dono, 2026-12-02). `candidates`: (id, índice, mmr).
+
+    "Mesmo nível" = deck a até MMR_INDEX_BAND de índice **e** MMR a até MMR_MATCH_RANGE. Entre os que servem, sorteia um
+    dos MMR_NEAREST_POOL de MMR mais próximo. Ninguém serve: None (quem chama usa um bot: ver `mmr_vs_bot`).
+    """
+    limit = E.MMR_MATCH_RANGE if mmr_range is None else mmr_range
+    inside = [(abs(mmr - my_mmr), rng.random(), cid) for cid, idx, mmr in candidates
+              if abs(idx - my_index) <= E.MMR_INDEX_BAND and abs(mmr - my_mmr) <= limit]
+    if not inside:
+        return None
+    return rng.choice(sorted(inside, key=lambda x: x[:2])[:E.MMR_NEAREST_POOL])[2]
+
+
+def mmr_vs_bot(mmr: int, won: bool) -> int:
+    """Partida contra bot: passo fixo e pequeno, sem olhar a força nem a calibração; nunca abaixo de zero."""
+    return max(0, mmr + (E.MMR_BOT_WIN if won else -E.MMR_BOT_LOSS))

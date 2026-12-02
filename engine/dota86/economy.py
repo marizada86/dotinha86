@@ -230,6 +230,23 @@ PVP_RANKED_PER_DEFENDER = 3         # partidas ranqueadas por dia contra o mesmo
 PVP_OFFER_HOURS = 1                 # a lista de oponentes troca no máximo 1× por hora
 PVP_IDLE_DAYS = 14                  # defesa de quem não joga há 14 dias sai da busca
 
+# --- MMR da Ranked (SPEC-DOTA86-019, M5). AINDA NÃO LIGADO no jogo: a API segue com o Elo de `strength` até a M5.2.
+MMR_START = 2000
+MMR_INDEX_BAND = 8.0                # lista: só decks com índice de força (0–20) a até esta distância…
+MMR_MATCH_RANGE = 500               # "mesmo nível": diferença máxima de MMR; sem ninguém, bot (±10)
+MMR_BOT_WIN = 10                    # vitória contra bot (dono, 2026-12-02); sem dobro e sem contar na calibração
+MMR_BOT_LOSS = 10                   # derrota contra bot (dono, 2026-12-02)
+MMR_NEAREST_POOL = 6                # …e, dentro disso, os N de MMR mais próximo (sorteia a lista entre eles)
+MMR_BASE = 50                       # variação = BASE × (resultado − esperado): ±25 entre MMR iguais
+MMR_SCALE = 1000                    # diferença de MMR que dá 10:1 no esperado
+MMR_MIN_STEP, MMR_MAX_STEP = 10, 40
+MMR_CALIBRATION = 10                # primeiras partidas ranqueadas, valendo MMR_CALIBRATION_MULT
+MMR_CALIBRATION_MULT = 2
+MMR_STARS = 5
+# (piso, nome, pontos por estrela); a última não tem estrelas. Tabela inspirada na comunidade do Dota 2 (R5a: não oficial)
+MMR_MEDALS = ((0, "Arauto", 154), (770, "Guardião", 154), (1540, "Cruzado", 154), (2310, "Arconte", 154),
+              (3080, "Lenda", 154), (3850, "Ancestral", 154), (4620, "Divino", 200), (5620, "Imortal", 0))
+
 
 # --- Produtos com Marizetes (PLAN-DOTA86-004) ------------------------------
 # Marizetes nunca compram Pontos, Fragmentos, cartas, raridade ou vantagem de combate (PLAN-003 §4.4).

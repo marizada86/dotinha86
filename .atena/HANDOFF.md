@@ -17,6 +17,13 @@ Atena, vamos continuar o Dota86. Leia este contexto antes de qualquer ação.
 3. Specs: `SPEC-DOTA86-004` (M1), `-005` (circuito PvE), `-006` (conta e carteira + `handoff-para-conversa-do-site.md`), `-007` (roteiro do playtest M1.4, DRAFT)
 4. Evidências mais recentes: `M0-balance-r7`, `ECON-r4`, `PVE-r4`
 
+## Estado mais recente (2026-12-02, depois da publicação). Onde divergir dos blocos abaixo, vale este
+- **No ar no dota86-dev:** `bce42e6b7dc0` (patch 2026-12-02.2), migrações até `0024` ([DEV-r5](evidence/DEV-r5.md)); o dono conferiu e disse "tudo certo". Voltar = trocar só as imagens, sem restaurar o banco.
+- **Pacote avulso:** pro-player da Carreira só depois da etapa vencida; limite por janela de 8 h (00h, 08h, 16h de Brasília): 2 gratuito, 3 DOTA86+ ([ECON-r16](evidence/ECON-r16.md)). Medir com dados reais: janelas usadas por dia e etapas vencidas por dia.
+- **Testes:** motor `PYTHONPATH=engine python -m pytest tests -q`; API `docker compose run --rm api python manage.py test`; web `npm run test:*` (8).
+- **M5 (MMR), [SPEC-DOTA86-019](specs/SPEC-DOTA86-019/spec.md):** M5.1 no motor, **ainda desligada no jogo** (commitada). A lista por força reprovou ([MMR-r1](evidence/MMR-r1.md)); o dono adotou oponente sorteado (força até 8,0 e MMR até 500); sem ninguém, bot (+10/−10) ([MMR-r2](evidence/MMR-r2.md), [MMR-r3](evidence/MMR-r3.md)). Faltam M5.2 (API e migração), M5.3 (telas) e M5.4 (métricas e pacote); pedido ao site em `vault/drafts/PEDIDO-para-conversa-do-site-faixas-de-mmr-dota86.md`.
+- **Fila:** R3c (times regionais e abertos), F1b-2 (escada de 25 etapas), foto/cores/logo/tática dos times novos.
+
 ## PLAN-DOTA86-025 (R3b + R4, 2026-12-02)
 - Catálogo: 25 times e 125 pro-players (16 times do TI 2026; Lendas marcadas `circulation: "lenda"`). Dados de `data/research/circuitos/ti2026.json` via `tools/build_catalog_real.py` (idempotente, só acrescenta). Os blocos abaixo ainda citam o catálogo antigo (60 pros, 12 times).
 - PvE recalibrado (`PVE-r7`, P1–P4 passam; semente 89, 240 candidatos). **Etapa 7 é um muro de ~20%** (a carta de time do bot), aceito pelo dono; alvo registrado 0,20.
