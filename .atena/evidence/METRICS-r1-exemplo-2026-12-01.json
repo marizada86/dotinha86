@@ -1,0 +1,210 @@
+{
+ "build_id": "cde908a",
+ "data_epoch": "2026-11-30T18:17:33Z",
+ "env": "dev",
+ "game_id": "dota86",
+ "generated_at": "2026-12-02T15:41:02Z",
+ "metrics": {
+  "achievements_unlocked": 166,
+  "cards_by_rarity": {
+   "common": 2918,
+   "epic": 157,
+   "legendary": 32,
+   "rare": 517
+  },
+  "char_request_decision_hours_p50": null,
+  "char_request_votes": 0,
+  "char_requests_decided": 0,
+  "char_requests_new": 0,
+  "chests_opened": {
+   "paid": 0,
+   "starter": 261
+  },
+  "dau": 57,
+  "decks_by_tactic": {
+   "balanced": 70,
+   "early_push": 0,
+   "farm_late": 0,
+   "gank_mid": 0,
+   "other": 0
+  },
+  "defense_decks": 4,
+  "durability_ratio_avg": 0.8951,
+  "economy_by_action_fragments": {
+   "fuse": -170,
+   "match_reward": 116,
+   "pve_first_clear": 130,
+   "starter_kit": 690
+  },
+  "economy_by_action_points": {
+   "match_reward": 820,
+   "pve_first_clear": 520,
+   "pvp_defense_reward": 10,
+   "pvp_reward": 20,
+   "single_card": -1920,
+   "starter_kit": 11040
+  },
+  "errors": null,
+  "forges": 27,
+  "fragments_created": 936,
+  "fragments_spent": 170,
+  "funnel": {
+   "amateur_closed": 0,
+   "arena_first_match": 1,
+   "cohort": 100,
+   "deck_saved": 45,
+   "first_battle": 31,
+   "first_pve_win": 26,
+   "starter_opened": 53
+  },
+  "fusions": 15,
+  "guide_done": {
+   "_suppressed": [
+    "sets",
+    "repair",
+    "requests"
+   ],
+   "amateur": 25,
+   "arena": 9,
+   "draft-deck": 75,
+   "economy": 26,
+   "fill-deck": 90,
+   "first-battle": 47,
+   "forge": 29,
+   "free-chest": 50,
+   "fuse": 32,
+   "know-cards": 30,
+   "open-starter": 101,
+   "repair": null,
+   "requests": null,
+   "save-deck": 36,
+   "sets": null,
+   "themed": 0,
+   "train": 0
+  },
+  "ledger_actions": {
+   "_suppressed": [
+    "pvp_defense_reward",
+    "pvp_defense_set",
+    "pvp_reward",
+    "starter_chests"
+   ],
+   "chest_free": 35,
+   "chest_starter": 261,
+   "forge": 27,
+   "fuse": 15,
+   "match_reward": 30,
+   "pve_first_clear": 26,
+   "pvp_defense_reward": null,
+   "pvp_defense_set": null,
+   "pvp_reward": null,
+   "single_card": 48,
+   "starter_chests": null,
+   "starter_kit": 69,
+   "starter_pack": 97
+  },
+  "matches": {
+   "pve": 30,
+   "pvp": 2
+  },
+  "matches_ended_phase": {
+   "early": 0,
+   "late": 22,
+   "mid": 10
+  },
+  "matches_reason": {
+   "bar": 17,
+   "other": 0,
+   "pw": 0,
+   "throne": 15,
+   "tie_default": 0
+  },
+  "mau": 95,
+  "new_accounts": 100,
+  "players_with_deck": 70,
+  "playtest_batches": 17,
+  "playtest_matches": 104,
+  "playtester_players": 69,
+  "points_created": 12410,
+  "points_spent": 1920,
+  "pve_stage_matches": {
+   "1": 30,
+   "10": 0,
+   "11": 0,
+   "12": 0,
+   "13": 0,
+   "14": 0,
+   "15": 0,
+   "16": 0,
+   "17": 0,
+   "18": 0,
+   "19": 0,
+   "2": 0,
+   "20": 0,
+   "3": 0,
+   "4": 0,
+   "5": 0,
+   "6": 0,
+   "7": 0,
+   "8": 0,
+   "9": 0
+  },
+  "pve_stage_wins": {
+   "1": 26,
+   "10": 0,
+   "11": 0,
+   "12": 0,
+   "13": 0,
+   "14": 0,
+   "15": 0,
+   "16": 0,
+   "17": 0,
+   "18": 0,
+   "19": 0,
+   "2": 0,
+   "20": 0,
+   "3": 0,
+   "4": 0,
+   "5": 0,
+   "6": 0,
+   "7": 0,
+   "8": 0,
+   "9": 0
+  },
+  "pve_win_rate": 0.8667,
+  "pvp_defense_losses": 0,
+  "pvp_defense_wins": 2,
+  "rating_buckets": {
+   "1000_1099": null,
+   "1100_1199": 0,
+   "900_999": null,
+   "_suppressed": [
+    "900_999",
+    "1000_1099"
+   ],
+   "gte1200": 0,
+   "lt900": 0
+  },
+  "repairs": 0,
+  "session_minutes_p50": null,
+  "sessions": null,
+  "time_to_first_pve_win_active_p50": null,
+  "time_to_first_pve_win_p50": 0.9,
+  "vip_active": {
+   "admin": 0,
+   "paid": 0,
+   "trial": 1
+  },
+  "wallet": {
+   "delivered": null,
+   "intents": null,
+   "void": null
+  },
+  "wau": 95
+ },
+ "period": {
+  "day": "2026-12-01",
+  "tz": "America/Sao_Paulo"
+ },
+ "schema_version": 1
+}

@@ -8,10 +8,15 @@ Os ids das tarefas são os mesmos de web/src/guide/tasks.js (conferido nos teste
 """
 from __future__ import annotations
 
+import logging
+
+from dota86 import achievements as DA
 from dota86 import pve
 
 from . import achievements as AC
 from .models import Ledger, Player
+
+log = logging.getLogger(__name__)
 
 # Ordem recomendada (PLAN-DOTA86-013 D4): o 1º objetivo é montar o deck pelo caminho do colecionador; a Missão 1
 # é só combate e termina na Arena. O guia recomenda, não bloqueia.
@@ -50,14 +55,17 @@ def _ledger_actions(p: Player) -> set[str]:
     return set(Ledger.objects.filter(player=p).values_list("action", flat=True).distinct())
 
 
-def progress(p: Player) -> dict:
+def _done_map(p: Player, evaluate: bool) -> tuple[dict, dict]:
+    """(tarefas feitas, dicas do deck). `evaluate=False` não grava nada (leitura das métricas, `done_batch`): usa só as
+    conquistas já gravadas, então pode estar uma visita atrás de `progress`, que avalia antes."""
     acts = _ledger_actions(p)
     seen = set(p.guide.get("seen", []))
     amateur = len(pve.CIRCUITS[0].stages)
     has_cards = p.cards.exists()
     played_pve = p.matches.filter(mode="pve", casual=False).exists()   # casual não conclui tarefa (PC4)
     deck = deck_tips(p) if has_cards else {"gaps": [], "tips": [], "complete": False}
-    AC.evaluate(p)
+    if evaluate:
+        AC.evaluate(p)
     got = AC.unlocked_ids(p)            # conquistas não se perdem: item que quebra depois não desfaz a tarefa
     done = {
         "open-starter": p.starter_chests_left == 0 and has_cards,
@@ -67,7 +75,7 @@ def progress(p: Player) -> dict:
         "save-deck": "deck-completo" in got or AC._deck_complete(p),
         "first-battle": played_pve,
         "amateur": p.pve_cleared >= amateur,
-        "arena": AC.has_arena(p),       # playtester: aberta sem conquista
+        "arena": AC.has_arena(p) if evaluate else (p.playtester or DA.ARENA in got),   # playtester: aberta sem conquista
         "free-chest": "chest_free" in acts,
         "forge": "forge" in acts,
         "fuse": "fuse" in seen or "fuse" in acts,
@@ -78,6 +86,28 @@ def progress(p: Player) -> dict:
         "train": "train" in acts,
         "themed": "chest_themed" in acts,
     }
+    return done, deck
+
+
+def done_batch(players) -> dict[str, int]:
+    """Métricas (`guide_done`): quantas contas já concluíram cada tarefa agora. Só leitura; uma consulta por jogador,
+    pensada para o lote por dia (a escala do dev é pequena)."""
+    count = dict.fromkeys(TASK_IDS, 0)
+    for p in players:
+        try:
+            done, _ = _done_map(p, evaluate=False)
+        except KeyError:        # carta de um catálogo antigo: uma conta estranha não derruba a métrica do dia inteiro
+            log.warning("guia: conta com carta fora do catálogo ficou de fora de guide_done")
+            continue
+        for t in TASK_IDS:
+            count[t] += bool(done[t])
+    return count
+
+
+def progress(p: Player) -> dict:
+    done, deck = _done_map(p, evaluate=True)
+    has_cards = p.cards.exists()
+    seen = set(p.guide.get("seen", []))
     nxt = next((t for t in TASK_IDS if not done[t]), None)
     chapters = [{"id": cid, "done": sum(done[t] for t in ts), "total": len(ts)} for cid, ts in CHAPTERS]
     return {

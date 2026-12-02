@@ -4,6 +4,7 @@ import uuid
 from django.conf import settings
 from django.db import models
 from django.db.models import Q
+from django.utils import timezone
 
 RARITY_CHOICES = [(r, r) for r in ("common", "rare", "epic", "legendary")]
 KIND_CHOICES = [(k, k) for k in ("pro", "hero", "team", "item")]
@@ -160,6 +161,8 @@ class Deck(models.Model):
     tactic = models.CharField(max_length=20, default="balanced")
     team_card = models.ForeignKey(Card, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
     slots = models.JSONField(default=list)
+    # Criação (PLAN métricas D3): decks de antes da migração 0022 têm `created` = `updated` (o mais cedo que se sabe).
+    created = models.DateTimeField(null=True, blank=True, default=timezone.now)
     updated = models.DateTimeField(auto_now=True)
 
     def card_ids(self) -> set[int]:
@@ -259,6 +262,32 @@ class Ledger(models.Model):
     fragments_after = models.PositiveIntegerField()
     detail = models.JSONField(default=dict)
     created = models.DateTimeField(auto_now_add=True)
+
+
+class DailyActivity(models.Model):
+    """Atividade de um jogador num dia civil (America/Sao_Paulo), para as métricas agregadas (D1, `game/activity.py`).
+    Nunca sai do servidor por jogador: o endpoint de métricas só devolve contagens e medianas.
+    `sessions`: uma sessão nova quando o intervalo entre duas requisições passa de `activity.SESSION_GAP`;
+    `active_seconds`: soma dos intervalos, cada um limitado a `activity.ACTIVE_CAP`."""
+    player = models.ForeignKey(Player, on_delete=models.CASCADE, related_name="activity")
+    day = models.DateField()
+    first_at = models.DateTimeField()
+    last_at = models.DateTimeField()
+    actions = models.PositiveIntegerField(default=0)           # requisições que mudam o jogo (POST/DELETE com sucesso)
+    sessions = models.PositiveSmallIntegerField(default=1)
+    active_seconds = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["player", "day"], name="unique_daily_activity")]
+        indexes = [models.Index(fields=["day"])]
+
+
+class StateSnapshot(models.Model):
+    """Métricas de estado (coleção, ranking, guia, VIP…) congeladas por dia (D5): o estado de um dia já fechado não se
+    reconstrói depois, então a 1ª consulta feita após a meia-noite grava a foto e as seguintes devolvem a mesma."""
+    day = models.DateField(unique=True)
+    data = models.JSONField()
+    taken_at = models.DateTimeField(default=timezone.now)
 
 
 # --- Conta Marizverso (PLAN-DOTA86-004; mesmo padrão da Ruth) -------------------------

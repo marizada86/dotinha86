@@ -25,7 +25,7 @@ Atena, vamos continuar o Dota86. Leia este contexto antes de qualquer ação.
 - **Site local** (Docker Compose: PostgreSQL 17 + Django `api/` + React/Vite `web/`): coleção, lojas, Forja, decks com "Preencher com a coleção" (pelo motor), circuito PvE com replay, página "VIP e Marizetes". Login com a conta Marizverso (OIDC) e compra do VIP com Marizetes implementados do lado do Dota86, **desligados por padrão** (`.env.central`, ver `.env.central.example`); login de desenvolvimento só com DEBUG.
 - **Critérios**: A1–A8, F1–F6, E1 (combate); E2–E5 (economia; E3 = VIP 1,50–1,56×; E5 revisto); P1–P4 (circuito). Todos passam.
 - **Início e baús (PLAN-DOTA86-012, 2026-12-01)**: conta nova nasce **sem cartas** e abre na Loja o **pacote inicial de 5 baús** (35 cartas, 19 garantidas). **Baús temáticos** (Pros, Heróis, Itens, Posição): 5 cartas, **80 Pontos**, chances normais, mesmo limite diário. Bots do PvE recalibrados para o novo início (PVE-r5). Migração `0008`.
-- **Guia (G2–G3, 2026-12-01)**: `/api/guide` (migração `0009`), página `#/guia`, convite no 1º acesso e "Próximo passo do guia" no Início; 13 tarefas em 3 capítulos (colecionável → Missão 1: primeiro combate → manter e evoluir). Evidência GUIDE-r2.
+- **Guia (G2–G3, 2026-12-01)**: `/api/guide` (migração `0009`), página `#/guia`, convite no 1º acesso e "Próximo passo do guia" no Início; 13 tarefas em 3 capítulos (colecionável → Missão 1: primeiro combate → manter e evoluir). Evidência GUIDE-r2. **(Hoje são 17 tarefas: `CHAPTERS` em `guide.py`, desde o PLAN-020; `sets` e `requests` entraram depois.)**
 - **UI fase 7**: F1–F9 corrigidas; bíblia visual **r5** (contraste em matriz). Evidência UI-r7.
 - **Testes**: 123 do motor (`python -B -m unittest discover -s tests`) e 137 da API (`docker compose run --rm api python manage.py test game`); `npm run test:guide`, `npm run test:cards`, `npm run test:sandbox`, `npm run test:trace`, `npm run test:report` e `npm run test:manual` (em `web/`; o fixture do trace sai de `python tools/trace_fixture.py`).
 
@@ -143,6 +143,17 @@ Atena, vamos continuar o Dota86. Leia este contexto antes de qualquer ação.
   - Testes: API 270+, motor 159, `test:guide`, `test:manual`, `test:account`; `tools/ui_checks.py` sem contraste abaixo da meta.
   - **Falta (resumo)**: A4/A5 de arte, U0 (auditar Partidas, Playtest, Bíblia, replay, Fusão/Treino em uso e o celular), restos da U3 (Forja ordenada por "falta no deck", Treinar os 5, Preencher só os itens), tarefas do Guia para as novidades (nick, excluir deck, Reparar tudo),
     **pacote do dota86-dev (`DEV-r4`)** com arte, migração 0020 e o reparo a 4 (janela do dono). Conta de teste local: `atena_u3` e outras `atena_*` (apagáveis).
+
+- **Métricas agregadas para o painel do site (2026-12-02; pedido da conversa do site, sem commit)**: `GET /api/internal/metrics/v1`
+  (contrato `metrics/v1` em `D:/dev/marizverso.com/.atena/specs/SPEC-DASHBOARD-ESTATISTICAS-20261202/`), **desligado por padrão**
+  (`DOTA86_METRICS_TOKEN` vazio → 503). Só agregados, nenhum id/nick/e-mail; contas `playtester`, partidas `casual` e `playtest_*`/`marizetes_*` ficam fora.
+  Decisões do dono: D1 `DailyActivity` (+ `sessions` e `active_seconds`), D2 `data_epoch` = menor `django_migrations.applied`, D3 `Deck.created`,
+  D4 consulta manual pelo site, **D5 estado congelado por dia** (`StateSnapshot`, 36 h). Migrações **0022** e **0023** (aditivas, reversíveis).
+  Código: `api/game/{activity,metrics,metrics_views}.py` (+ `guide.done_batch`, só leitura); 349 testes da API OK; as fixtures do site
+  estão em `api/game/testdata/metrics-v1/`. O coletor real do site aceitou os 8 dias (D-7…hoje) contra o servidor local.
+  Evidência [METRICS-r1](evidence/METRICS-r1.md); pedido ao site em `vault/drafts/PEDIDO-para-conversa-do-site-metricas-dota86-dev.md`.
+  **Falta**: o dono commitar; pacote e janela do dota86-dev (migrações 0022–0023 + `DOTA86_METRICS_TOKEN` no `env_file`); o site cadastrar
+  URL e token e decidir a supressão dos totais (ver o pedido); pedir ao site as chaves novas no catálogo.
 
 ## Para o dono (não trava nada; anotado na noite de 2026-12-01)
 - **PLAN-DOTA86-019 B-001**: ver no navegador, com uma conta que tenha pares: Coleção (chips novos e travar no detalhe) e

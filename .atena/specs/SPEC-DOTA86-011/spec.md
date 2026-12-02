@@ -55,7 +55,7 @@ Cada fase fecha com evidência `.atena/evidence/GUIDE-rN.md` e os critérios GT1
 | Página do Guia (Feita · Agora · Disponível, com ícone e texto) | `web/src/pages/GuidePage.jsx`, item "Guia" no grupo Jogar |
 | Convite e "Próximo passo do guia" no Início (no lugar do botão provisório) | `web/src/pages/Dashboard.jsx` (`GuideNext`) |
 | Hook de progresso e aviso de mudança (`guide:changed`) | `web/src/guide/Guide.jsx` (`useGuideProgress`) |
-| Capítulos r2 (13 tarefas) | `web/src/guide/tasks.js`; ids conferidos contra o servidor em `check_guide.mjs` |
+| Capítulos r2 (13 tarefas; hoje 17, PLAN-020) | `web/src/guide/tasks.js`; ids conferidos contra o servidor em `check_guide.mjs` |
 
 Regras novas: concluir um roteiro manda `{seen: id}` ao servidor (as tarefas de leitura contam como feitas); o Tab
 fica preso no balão e, no passo de ação, alterna entre o alvo e o balão; `aria-modal` só nos passos de leitura.

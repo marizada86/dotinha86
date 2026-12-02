@@ -70,6 +70,34 @@ ele for um valor de desenvolvimento ou se `DOTA86_PUBLIC_URL` não for `https://
 | `DOTA86_WALLET_PROJECTOR_SECRET` | **sim** | — | gerada (rc6b) | ≥ 32 caracteres; obrigatória com a carteira ligada |
 | `DOTA86_ART` | | `procedural` | `official` | `official` liga imagens oficiais e fotos dos pros (vêm do pacote de arte); no beta aberto volta a `procedural` |
 | `DOTA86_WARM_CACHES` | | `0` | `1` | aquece o índice dos bots ao subir (grava em `/tmp`) |
+| `DOTA86_METRICS_TOKEN` | **sim** | vazio = **desligado** | gerado (ver "Métricas agregadas") | liga `GET /api/internal/metrics/v1`; ≥ 32 bytes, só por variável de ambiente |
+| `DOTA86_METRICS_ENV` | | `dev` | `dev` | ambiente que esta instância é (`dev`, `staging` ou `prod`); a consulta com outro `env` leva 400 `bad_env` |
+| `DOTA86_BUILD_ID` | | vazio | commit curto do pacote | opcional; sai como `build_id` no envelope (só `A-Z a-z 0-9 . _ -`, até 40 caracteres) |
+
+## Métricas agregadas (painel do site)
+
+`GET /api/internal/metrics/v1?day=AAAA-MM-DD&env=dev` devolve um envelope JSON diário (contrato `metrics/v1` do site) só
+com agregados: nada de nick, e-mail ou id de jogador ou conta. O site consulta por comando manual
+(`npm run metrics:pull -- --database <db> --game dota86 --env dev`); não há agendamento na VPS.
+
+- **Desligado por padrão:** sem `DOTA86_METRICS_TOKEN` a rota responde `503 {"ok":false,"code":"disabled"}`.
+- **Gerar o token** (guardar no `env_file` do servidor, nunca no git; o mesmo valor vai para `METRICS_TOKEN_DOTA86` no site):
+
+  ```powershell
+  python -c "import secrets; print(secrets.token_urlsafe(48))"
+  ```
+
+- **Autenticação:** só `Authorization: Bearer <token>` (nunca na URL, nunca por sessão de jogador). Erros: `401 unauthorized`,
+  `400 bad_day` (formato estrito, não aceita dia futuro), `400 bad_env`, `503 disabled`; só GET.
+- **URL base do dota86-dev:** `https://dota86-dev.marizverso.com` (o nginx da imagem web já repassa `/api/` inteiro; nada a mudar nele).
+- **Dados:** o dia é o civil de `America/Sao_Paulo`; o dia corrente sai com `partial: true`. `data_epoch` é o menor
+  `django_migrations.applied` (muda quando o banco é recriado). Os **estados** (coleção, ranking, guia, VIP…) de um dia fechado
+  são congelados na 1ª consulta feita até 36 h depois da meia-noite (tabela `game_statesnapshot`); sem foto e fora do prazo
+  saem `null`. Por isso a **1ª consulta de cada dia** deve ser feita logo depois da meia-noite (o site reenvia D-1…D-7).
+- **Migrações `0022` e `0023`:** só aditivas e reversíveis (`Deck.created`, `DailyActivity`, `StateSnapshot`). A `DailyActivity` só
+  começa a registrar depois do deploy; antes disso `sessions` e `session_minutes_p50` saem `null` e o DAU usa partidas e Ledger.
+- **Reverter:** apague `DOTA86_METRICS_TOKEN` e suba de novo (a rota volta a `503`). A atividade diária continua sendo registrada
+  (é barata e só fica no servidor); não há dado pessoal no envelope.
 
 ## Rede
 

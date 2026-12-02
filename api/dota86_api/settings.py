@@ -35,6 +35,7 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    "game.activity.ActivityMiddleware",       # DailyActivity para as métricas (só /api/ autenticado)
 ]
 
 ROOT_URLCONF = "dota86_api.urls"
@@ -94,6 +95,17 @@ if DOTA86_ART not in ("procedural", "official"):
 WALLET_PROJECTOR_SECRET = os.environ.get("DOTA86_WALLET_PROJECTOR_SECRET", "")
 if WALLET_ENABLED and not FEDERATION_ENABLED:
     raise RuntimeError("A carteira exige a conta Marizverso (DOTA86_FEDERATION_ENABLED=1)")
+
+# --- Métricas agregadas para o painel do site (GET /api/internal/metrics/v1) --------------------------------
+# Desligado por padrão: sem DOTA86_METRICS_TOKEN a rota responde 503 `disabled`. O token (≥ 32 bytes) só vem de
+# variável de ambiente (gerar: python -c "import secrets; print(secrets.token_urlsafe(48))"); nada versionado.
+METRICS_TOKEN = os.environ.get("DOTA86_METRICS_TOKEN", "")
+METRICS_ENV = os.environ.get("DOTA86_METRICS_ENV", "dev")           # dev | staging | prod: o ambiente que esta instância é
+METRICS_BUILD_ID = os.environ.get("DOTA86_BUILD_ID", "")           # opcional (ex.: commit curto do pacote)
+if METRICS_TOKEN and len(METRICS_TOKEN.encode()) < 32:
+    raise RuntimeError("DOTA86_METRICS_TOKEN precisa ter ao menos 32 bytes")
+if METRICS_ENV not in ("dev", "staging", "prod"):
+    raise RuntimeError("DOTA86_METRICS_ENV precisa ser dev, staging ou prod")
 
 # --- Perfil de produção (DJANGO_DEBUG=0; dota86-dev, passagem B-D0 §3 e §8) ------------------------------
 # TLS termina no Traefik; o nginx da imagem web repassa /api/ para cá com X-Forwarded-Proto.
