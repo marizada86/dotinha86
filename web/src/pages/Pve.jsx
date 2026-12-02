@@ -6,6 +6,7 @@ import { Glyph } from "../Icons.jsx";
 import { Coin, Skeleton } from "../ui.jsx";
 import "../play.css";
 import HelpLink from "../guide/HelpLink.jsx";
+import { saveDeck, savedDeck } from "../deckPower.jsx";
 
 // Circuito PvE em escada (SPEC-DOTA86-005): 4 circuitos × 5 etapas, bot fixo por etapa, mostrado antes.
 const STATUS = { cleared: "vencida", next: "próxima", locked: "bloqueada" };
@@ -98,7 +99,8 @@ export default function Pve({ ctx }) {
     (async () => {
       const ds = await api("decks");
       setDecks(ds);
-      if (ds[0]) setDeck(String(ds[0].id));
+      const chosen = ds.find((d) => String(d.id) === savedDeck()) ?? ds[0];     // lembra o deck escolhido
+      if (chosen) setDeck(String(chosen.id));
       const [pvs, c] = await Promise.all([
         Promise.all(ds.map((d) => api(`decks/${d.id}/preview`).catch(() => null))),
         loadCircuits(),
@@ -150,7 +152,7 @@ export default function Pve({ ctx }) {
           ? <p>Primeiro abra o seu pacote inicial na <a href="#/loja">Loja</a>. Depois monte o time em <a href="#/decks">Decks</a>.</p>
           : <p>Monte um deck primeiro em <a href="#/decks">Decks</a> (o botão "Preencher com a coleção" faz isso em um clique).</p>
       ) : (
-        current && <Matchup decks={decks} deck={deck} setDeck={setDeck} powers={powers} current={current} total={data.total}
+        current && <Matchup decks={decks} deck={deck} setDeck={(id) => { setDeck(id); saveDeck(id); }} powers={powers} current={current} total={data.total}
           tactics={cat.tactics} busy={busy} onPlay={play} today={ctx.me.today} afterCap={ctx.me.prices.after_cap_mult} />
       )}
       {circuit && (

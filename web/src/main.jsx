@@ -27,6 +27,7 @@ import { GuideProvider, useGuide } from "./guide/Guide.jsx";
 import { TitleTag } from "./Title.jsx";
 import LockedPage from "./Locked.jsx";
 import NickDialog from "./NickDialog.jsx";
+import { NavDeckPower } from "./deckPower.jsx";
 import AccountCard from "./AccountCard.jsx";
 
 // Modos com a aba "Histórico" (PLAN-DOTA86-025 M2).
@@ -270,6 +271,7 @@ function Shell() {
             {items.map(([id, label, , icon]) => (
               <a key={id} data-guide={`nav.${id}`} className={`nav ${page === id ? "on" : ""}`} href={`#/${id}`} aria-current={page === id ? "page" : undefined}>
                 <span>{id === "marizetes" && me.vip ? "DOTA86+" : label}</span>{icon && <Glyph id={icon} size={16} className={`nav-ico ${id === "marizetes" && me.vip ? "gold" : ""}`} />}
+                {id === "pve" && !me.locks?.pve && <NavDeckPower version={me} />}
                 {me.locks?.[id] && <span className="nav-lock">trancada<span className="sr-only">: precisa da conquista {me.locks[id].name}</span></span>}
               </a>
             ))}
