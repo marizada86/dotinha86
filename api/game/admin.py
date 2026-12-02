@@ -1,7 +1,14 @@
 from django.conf import settings
 from django.contrib import admin
 
-from .models import Card, Deck, DefenseDeck, Ledger, Match, Player, Rating
+from django import forms
+from django.contrib import messages
+from django.contrib.admin.helpers import ActionForm
+from django.utils import timezone
+
+from dota86 import charrequests as CR
+
+from .models import Card, CharacterRequest, Deck, DefenseDeck, Ledger, Match, Player, Rating
 
 
 @admin.register(Player)
@@ -51,3 +58,76 @@ class DefenseDeckAdmin(admin.ModelAdmin):
 class RatingAdmin(admin.ModelAdmin):
     list_display = ("player", "rating", "wins", "losses", "defense_wins", "defense_losses")
     readonly_fields = ("offer", "offer_at")
+
+
+# --- Pedir personagem (PLAN-DOTA86-019 B-007, SPEC-DOTA86-017 §6): só o dono decide, aqui -----------------------------
+class RequestForm(forms.ModelForm):
+    class Meta:
+        model = CharacterRequest
+        fields = ("kind", "name", "ref", "note", "status", "reason", "season")
+
+    def clean(self):
+        d = super().clean()
+        st = d.get("status")
+        if st == "approved" and not d.get("season"):
+            self.add_error("season", "Informe a temporada de catálogo em que a carta entra.")
+        if st in ("rejected", "exists") and not d.get("reason"):
+            self.add_error("reason", "Escreva o motivo (o autor vê; a lista pública não).")
+        return d
+
+
+class SeasonActionForm(ActionForm):
+    season = forms.CharField(required=False, max_length=CR.SEASON_MAX, label="Temporada",
+                             widget=forms.TextInput(attrs={"placeholder": "temporada (para Aprovar)"}))
+
+
+@admin.register(CharacterRequest)
+class CharacterRequestAdmin(admin.ModelAdmin):
+    form = RequestForm
+    action_form = SeasonActionForm
+    list_display = ("name", "kind", "votes", "status", "season", "requester", "created")
+    list_filter = ("status", "kind")
+    search_fields = ("name", "norm_key")
+    ordering = ("-votes", "created")
+    readonly_fields = ("norm_key", "votes", "requester", "created", "updated", "decided_at")
+    actions = ["mark_reviewing", "approve_for_season", "mark_added"]
+
+    def save_model(self, request, obj, form, change):
+        if change and "status" in form.changed_data:
+            obj.requester_seen = False                       # o autor é avisado no Início
+            obj.decided_at = timezone.now() if obj.status in CR.FINAL else None
+        super().save_model(request, obj, form, change)
+
+    def _set(self, request, queryset, status, **extra):
+        n = 0
+        for r in queryset:
+            r.status = status
+            r.requester_seen = False
+            r.decided_at = timezone.now() if status in CR.FINAL else r.decided_at
+            for k, v in extra.items():
+                setattr(r, k, v)
+            r.save()
+            n += 1
+        return n
+
+    @admin.action(description="Marcar em análise")
+    def mark_reviewing(self, request, queryset):
+        n = queryset.filter(status="pending").count()
+        for r in queryset.filter(status="pending"):
+            r.status = "reviewing"
+            r.save(update_fields=["status", "updated"])
+        self.message_user(request, f"{n} pedido(s) em análise.")
+
+    @admin.action(description="Aprovar para a próxima temporada (preencha a temporada ao lado)")
+    def approve_for_season(self, request, queryset):
+        season = CR.clean_text(request.POST.get("season", ""), CR.SEASON_MAX)
+        if not season:
+            self.message_user(request, "Preencha a temporada no campo ao lado das ações.", level=messages.ERROR)
+            return
+        n = self._set(request, queryset.filter(status__in=("pending", "reviewing")), "approved", season=season)
+        self.message_user(request, f"{n} pedido(s) aprovado(s) para {season}.")
+
+    @admin.action(description="Marcar como adicionado ao catálogo")
+    def mark_added(self, request, queryset):
+        n = self._set(request, queryset.filter(status="approved"), "added")
+        self.message_user(request, f"{n} pedido(s) marcado(s) como adicionado(s).")

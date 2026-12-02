@@ -85,19 +85,32 @@ export function combos(cat, entry, ownedIds) {
   return [];
 }
 
-/** Repetidas para desmontar: em cada pilha, todas menos a melhor, fora de deck e não forjadas. */
+/** Repetidas para desmontar: em cada pilha, todas menos a melhor, fora de deck, não forjadas e não travadas. */
 export function duplicates(album) {
   const ids = [];
   for (const e of album) {
     for (const s of e.stacks) {
-      for (const c of s.copies) if (c.id !== s.rep.id && !c.in_deck && !c.forged) ids.push(c.id);
+      for (const c of s.copies) if (c.id !== s.rep.id && !c.in_deck && !c.forged && !c.locked) ids.push(c.id);
     }
   }
   return ids;
 }
 
 /** Motivo de uma cópia não poder ser desmontada (ou null). */
-export const lockReason = (c) => (c.in_deck ? "está num deck" : c.forged ? "cópia da Forja não se desmonta" : null);
+export const lockReason = (c) => (c.in_deck ? "está num deck" : c.forged ? "cópia da Forja não se desmonta" : c.locked ? "carta travada" : null);
+
+/** Cópias que podem entrar numa fusão: fora de deck, não forjadas, não travadas e não Lendárias. */
+export const fusible = (c) => !c.in_deck && !c.forged && !c.locked && c.rarity !== "legendary";
+
+/** Grupos fundíveis (mesma carta e raridade, 2 cópias ou mais); cada grupo rende `floor(n / 2)` pares. */
+export function fusionGroups(cards) {
+  const g = {};
+  for (const c of cards ?? []) if (fusible(c)) (g[`${c.kind}:${c.card_id}:${c.rarity}`] ??= []).push(c);
+  return Object.values(g).filter((l) => l.length >= 2);
+}
+
+/** Quantos pares uma pilha do álbum permite fundir agora. */
+export const fusePairsOfStack = (s) => (s ? Math.floor(s.copies.filter(fusible).length / 2) : 0);
 
 // Selo NOVA (bíblia §6.4): cópias que o jogador ainda não viu no detalhe. Guardado no navegador, por conta.
 const seenKey = (user) => `dota86:vistas:${user}`;
@@ -134,6 +147,9 @@ export function matches(cat, entry, f) {
   if (f.state === "missing" && entry.discovered) return false;
   if (f.state === "deck" && !entry.stacks.some((s) => s.copies.some((c) => c.in_deck))) return false;
   if (f.state === "worn" && !entry.stacks.some((s) => s.copies.some((c) => c.durability_max && c.durability < c.durability_max))) return false;
+  if (f.state === "fuse" && !entry.stacks.some((s) => fusePairsOfStack(s) > 0)) return false;           // PLAN-019 S-001
+  if (f.state === "dups" && entry.stacks.reduce((n, s) => n + s.copies.length, 0) < 2) return false;     // 2 cópias ou mais da mesma carta
+  if (f.state === "locked" && !entry.stacks.some((s) => s.copies.some((c) => c.locked))) return false;
   if (f.q && !entry.def.name.toLowerCase().includes(f.q.toLowerCase())) return false;
   return true;
 }

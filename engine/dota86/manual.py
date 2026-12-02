@@ -6,6 +6,7 @@ Ficam de fora os números de bots e da calibração do circuito (só o que o jog
 """
 from __future__ import annotations
 
+from . import charrequests as CR
 from . import economy as E
 from . import pve
 from . import rules as R
@@ -74,6 +75,12 @@ def tree() -> dict:
         "themed_chest_cards": E.THEMED_CHEST_CARDS,
         "single_card_price": E.SINGLE_CARD_PRICE,
         "rarity_odds": E.RARITY_ODDS,
+        "pity": E.PITY,
+        "request_limits": {"new_per_day": CR.NEW_PER_DAY, "open_max": CR.OPEN_MAX, "votes_per_day": CR.VOTES_PER_DAY},
+        "set_reward": {"small": dict(zip(("points", "fragments"), E.set_reward(3))),
+                       "team": dict(zip(("points", "fragments"), E.set_reward(6))),
+                       "mid": dict(zip(("points", "fragments"), E.set_reward(12))),
+                       "big": dict(zip(("points", "fragments"), E.set_reward(20)))},
         "card_type_weights": E.CARD_TYPE_WEIGHTS,
         "starter_chests": E.STARTER_CHESTS,
         "starter_kit_points": E.STARTER_KIT_POINTS,
@@ -83,6 +90,7 @@ def tree() -> dict:
         "dismantle": E.DISMANTLE,
         "fusion_copies": E.FUSION_COPIES,
         "fusion_cost": E.FUSION_COST,
+        "fuse_batch_max": E.FUSE_BATCH_MAX,
         "repair_fragments_per_point": E.REPAIR_FRAGMENTS_PER_POINT,
         "training_xp_per_fragment": E.TRAINING_XP_PER_FRAGMENT,
         "forge_price": {k: v for k, v in E.FORGE_PRICE.items() if v is not None},

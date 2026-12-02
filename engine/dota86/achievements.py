@@ -7,7 +7,10 @@ Partidas casuais e de sandbox não entram nos fatos.
 Fatos usados (todos opcionais; ausente = 0/False):
   starter_opened, deck_complete, album_pct (0–100), has_epic, has_legendary, teams_found, teams_total,
   forges, forge_days, fusions, fused_legendary, max_pro_level, pve_wins, pve_cleared, arena_wins,
-  defense_wins, peak_rating, free_chest_days, comeback_wins
+  defense_wins, peak_rating, free_chest_days, comeback_wins,
+  sets_team, sets_team_total, sets_ti, sets_position, sets_position_total, sets_attr, sets_attr_total, sets_shop,
+  sets_shop_total, sets_done, sets_total   (coleções completas; `dota86.sets`),
+  requests_approved   (pedidos de personagem aprovados ou adicionados; `dota86.charrequests`)
 """
 from __future__ import annotations
 
@@ -62,6 +65,11 @@ def _count(key: str, target: float):
     return (lambda x: f(x, key) >= target), (lambda x: (min(f(x, key), target), target))
 
 
+def _all_of(done: str, total: str):
+    """Chegar ao total (fato `total` > 0): a barra mostra `done`/`total`."""
+    return (lambda x: f(x, total) > 0 and f(x, done) >= f(x, total)), (lambda x: (f(x, done), f(x, total)))
+
+
 def _a(id, category, name, condition, title, rarity, test, progress=None, secret=False):
     return Achievement(id, category, name, condition, title, rarity, test, secret, progress)
 
@@ -92,6 +100,29 @@ ACHIEVEMENTS: tuple[Achievement, ...] = (
     _a("todos-os-times", "colecionador", "Todos os times", "Descobrir todos os times.",
        "Torcedor", "rare", lambda x: f(x, "teams_total") > 0 and f(x, "teams_found") >= f(x, "teams_total"),
        lambda x: (f(x, "teams_found"), f(x, "teams_total"))),
+    # Coleções completas (PLAN-DOTA86-019 B-003): só dão título; o prêmio em moeda é o resgate do conjunto (API).
+    _a("time-completo", "colecionador", "Time completo", "Completar um time: a carta do time e os 5 pros dele.",
+       "Gerente", "common", *_count("sets_team", 1)),
+    _a("dinastia", "colecionador", "Dinastia", "Completar todos os times.",
+       "Dinastia", "legendary", *_all_of("sets_team", "sets_team_total")),
+    _a("campeoes-do-ti", "colecionador", "Campeões do TI", "Ter a carta de time de todos os campeões do TI.",
+       "Historiador", "rare", lambda x: bool(f(x, "sets_ti"))),
+    _a("posicao-completa", "colecionador", "Posição completa", "Ter todos os pros de uma posição.",
+       "Especialista", "rare", *_count("sets_position", 1)),
+    _a("todas-as-posicoes", "colecionador", "Todas as posições", "Ter todos os pros das 5 posições.",
+       "Capitão", "epic", *_all_of("sets_position", "sets_position_total")),
+    _a("atributo-completo", "colecionador", "Atributo completo", "Ter todos os heróis de um atributo.",
+       "Estudioso", "rare", *_count("sets_attr", 1)),
+    _a("todos-os-atributos", "colecionador", "Todos os atributos", "Ter todos os heróis dos 4 atributos.",
+       "Sábio", "epic", *_all_of("sets_attr", "sets_attr_total")),
+    _a("loja-completa", "colecionador", "Loja completa", "Descobrir todos os itens de uma loja.",
+       "Comprador", "rare", *_count("sets_shop", 1)),
+    _a("arsenal", "colecionador", "Arsenal", "Descobrir todos os itens de todas as lojas.",
+       "Armeiro", "epic", *_all_of("sets_shop", "sets_shop_total")),
+    _a("completista", "colecionador", "Completista", "Completar todas as coleções do álbum.",
+       "Completista", "legendary", *_all_of("sets_done", "sets_total")),
+    _a("olheiro", "colecionador", "Olheiro", "Ter um pedido de personagem aprovado pelo dono.",
+       "Olheiro", "rare", *_count("requests_approved", 1)),
     _a("primeira-forja", "oficina", "Primeira forja", "Forjar um item.",
        "Ferreiro", "common", *_count("forges", 1)),
     _a("forja-diaria", "oficina", "Forja diária", f"Forjar em {FORGE_DAYS} dias diferentes.",

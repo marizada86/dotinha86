@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Card from "../Card.jsx";
 import { RARITIES, RARITY_LABEL, api, cardInfo, levelCap } from "../api.js";
+import { fusionGroups } from "../album.js";
 import { Glyph } from "../Icons.jsx";
 import { CardPicker, Coin, EmptyState, Skeleton, Tabs } from "../ui.jsx";
 import HelpLink from "../guide/HelpLink.jsx";
@@ -36,15 +37,8 @@ export default function CombatShop({ ctx }) {
     try { await fn(); notify(msg); await load(); await refresh(); } catch (e) { setError(e.message); }
   };
 
-  // pares fundíveis: mesma carta e raridade, fora de deck, não forjada, não Lendária
-  const pairs = useMemo(() => {
-    const g = {};
-    for (const c of cards ?? []) {
-      if (c.in_deck || c.forged || c.rarity === "legendary") continue;
-      (g[`${c.kind}:${c.card_id}:${c.rarity}`] ??= []).push(c);
-    }
-    return Object.values(g).filter((l) => l.length >= 2);
-  }, [cards]);
+  // grupos fundíveis: mesma carta e raridade, fora de deck, não forjada, não travada, não Lendária (album.fusionGroups)
+  const pairs = useMemo(() => fusionGroups(cards), [cards]);
   const worn = (cards ?? []).filter((c) => c.kind === "item" && c.durability < c.durability_max);
   const pros = (cards ?? []).filter((c) => c.kind === "pro");
 
@@ -119,11 +113,50 @@ function Forge({ ctx, cards, forge, left, run }) {
 
 // Fusão: "2 × Comum → 1 Rara", lado a lado.
 function Fusion({ ctx, pairs, run }) {
-  const { me, cat } = ctx;
+  const { me, cat, confirm } = ctx;
   if (!pairs.length) return <section className="panel"><EmptyState icon="crystal" text="Nenhum par de cartas iguais fora dos decks. Duas cópias da mesma carta e raridade sobem um degrau." /></section>;
+
+  // Fusão em lote (PLAN-019 S-002): todos os pares possíveis (4 cópias rendem 2 pares), do mais barato ao mais caro,
+  // até o teto por pedido e até onde os Fragmentos chegam. O servidor valida tudo antes de cobrar.
+  const cost = (a) => me.prices.fusion[next(a.rarity)];
+  const all = pairs.flatMap((l) => Array.from({ length: Math.floor(l.length / 2) }, (_, i) => [l[2 * i], l[2 * i + 1]]))
+    .sort((x, y) => cost(x[0]) - cost(y[0]));
+  const batch = [];
+  let spent = 0;
+  for (const pair of all) {
+    if (batch.length >= me.prices.fuse_batch_max || spent + cost(pair[0]) > me.fragments) break;
+    batch.push(pair);
+    spent += cost(pair[0]);
+  }
+  const fuseAll = async () => {
+    const lines = Object.entries(batch.reduce((m, [a]) => {
+      const k = `${RARITY_LABEL[a.rarity]} → ${RARITY_LABEL[next(a.rarity)]}`;
+      m[k] = (m[k] ?? 0) + 1;
+      return m;
+    }, {}));
+    const ok = await confirm({
+      title: "Fundir em lote", confirmLabel: `Fundir ${batch.length} ${batch.length === 1 ? "par" : "pares"}`, danger: false, irreversible: true,
+      body: (
+        <>
+          <ul className="small" style={{ margin: 0, paddingLeft: 18 }}>{lines.map(([k, n]) => <li key={k}>{n} × {k}</li>)}</ul>
+          <p style={{ margin: "8px 0 0" }}>Custa <b>{spent} Fragmentos</b>. Se um par falhar, nada é cobrado.</p>
+        </>
+      ),
+    });
+    if (ok) await run(() => api("combat/fuse-batch", { pairs: batch.map(([a, b]) => [a.id, b.id]) }), `${batch.length} ${batch.length === 1 ? "fusão feita" : "fusões feitas"}`);
+  };
+
   return (
     <section className="panel grid">
-      <p className="small muted" style={{ margin: 0 }}>Duas cópias iguais (mesma carta e raridade, fora de deck) viram uma cópia da raridade seguinte.</p>
+      <p className="small muted" style={{ margin: 0 }}>Duas cópias iguais (mesma carta e raridade, fora de deck e sem trava) viram uma cópia da raridade seguinte.</p>
+      {all.length > 1 && (
+        <div className="row" style={{ justifyContent: "space-between" }}>
+          <span className="small">Dá para fundir <b>{all.length}</b> pares{all.length > me.prices.fuse_batch_max ? ` (até ${me.prices.fuse_batch_max} por vez)` : ""}.</span>
+          <button type="button" className="primary" disabled={batch.length < 2} onClick={fuseAll}>
+            Fundir em lote · {batch.length} {batch.length === 1 ? "par" : "pares"} · {spent} Fragmentos
+          </button>
+        </div>
+      )}
       {pairs.map((l) => {
         const [a, b] = l;
         const to = next(a.rarity);

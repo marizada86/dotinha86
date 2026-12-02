@@ -24,6 +24,9 @@ class Player(models.Model):
     forges_today = models.PositiveIntegerField(default=0)       # Forja (PLAN-DOTA86-005)
     pve_cleared = models.PositiveSmallIntegerField(default=0)   # etapas do circuito PvE já vencidas (1..n)
     starter_chests_left = models.PositiveSmallIntegerField(default=0)   # pacote inicial ainda fechado (PLAN-012)
+    # Sorte acumulada (PLAN-DOTA86-019 B-002): cartas de baú desde a última Épica+ e desde a última Lendária
+    pity_epic = models.PositiveIntegerField(default=0)
+    pity_legendary = models.PositiveIntegerField(default=0)
     # Guia (PLAN-DOTA86-010 Q3): só o que não dá para derivar do estado. {"seen": [ids], "dismissed": [...]}
     guide = models.JSONField(default=dict, blank=True)
     # Modo playtester (PLAN-DOTA86-011, SPEC-DOTA86-012 PT0): espelho do claim `marizverso_playtester` do central.
@@ -56,6 +59,7 @@ class Card(models.Model):
     trained_today = models.PositiveIntegerField(default=0)      # XP comprado em treino no dia
     trained_day = models.DateField(null=True, blank=True)
     forged = models.BooleanField(default=False)                 # cópia da Forja: não funde nem desmonta
+    locked = models.BooleanField(default=False)                 # trava de segurança: não desmonta, funde nem queima (PLAN-019 S-003)
     created = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -73,6 +77,59 @@ class ItemDiscovery(models.Model):
 
     def __str__(self):
         return f"{self.kind}:{self.card_id} ({self.rarity})"
+
+
+class SetClaim(models.Model):
+    """Prêmio único de uma coleção completa já resgatado (PLAN-DOTA86-019 B-003). Nunca se perde: se o catálogo crescer e a
+    coleção reabrir, o prêmio já pago fica pago."""
+    player = models.ForeignKey(Player, on_delete=models.CASCADE, related_name="set_claims")
+    set_id = models.CharField(max_length=40)
+    size = models.PositiveSmallIntegerField()                    # cartas do conjunto no resgate
+    points = models.PositiveIntegerField(default=0)
+    fragments = models.PositiveIntegerField(default=0)
+    claimed = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["player", "set_id"], name="unique_set_claim")]
+
+
+class CharacterRequest(models.Model):
+    """Pedido de carta que falta no catálogo (PLAN-DOTA86-019 B-007, SPEC-DOTA86-017). Só o dono decide, no admin; o
+    aprovado entra na próxima temporada de catálogo, nunca na hora."""
+    STATUS_CHOICES = [("pending", "Pendente"), ("reviewing", "Em análise"), ("approved", "Aprovado"),
+                      ("rejected", "Recusado"), ("exists", "Já existe"), ("added", "Adicionado ao catálogo")]
+    KIND_CHOICES = [("pro", "Pro"), ("hero", "Herói"), ("item", "Item"), ("team", "Time")]
+    kind = models.CharField(max_length=8, choices=KIND_CHOICES)
+    name = models.CharField(max_length=60)
+    ref = models.CharField(max_length=200, blank=True, default="")      # Liquipedia ou OpenDota, só texto
+    note = models.CharField(max_length=200, blank=True, default="")
+    norm_key = models.CharField(max_length=80)
+    status = models.CharField(max_length=10, choices=STATUS_CHOICES, default="pending")
+    reason = models.CharField(max_length=200, blank=True, default="")   # do dono; só o autor vê
+    season = models.CharField(max_length=40, blank=True, default="")
+    votes = models.PositiveIntegerField(default=1)
+    requester = models.ForeignKey(Player, on_delete=models.CASCADE, related_name="char_requests")
+    requester_seen = models.BooleanField(default=True)      # False quando o estado mudou e o autor ainda não viu
+    created = models.DateTimeField(auto_now_add=True)
+    updated = models.DateTimeField(auto_now=True)
+    decided_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["norm_key"], condition=~models.Q(status="rejected"),
+                                               name="unique_live_request_key")]
+
+    def __str__(self):
+        return f"{self.kind}:{self.name} ({self.status}, +{self.votes})"
+
+
+class RequestVote(models.Model):
+    """+1 num pedido. O pedido do autor conta como o primeiro."""
+    request = models.ForeignKey(CharacterRequest, on_delete=models.CASCADE, related_name="vote_rows")
+    player = models.ForeignKey(Player, on_delete=models.CASCADE, related_name="request_votes")
+    created = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["request", "player"], name="unique_request_vote")]
 
 
 class Deck(models.Model):

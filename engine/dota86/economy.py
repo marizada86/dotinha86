@@ -74,12 +74,63 @@ CARD_TYPE_WEIGHTS = {               # o que sai em cada carta do baú
 }
 RARITY_ODDS = {"common": 0.70, "rare": 0.22, "epic": 0.07, "legendary": 0.01}
 
+# --- Coleções completas (PLAN-DOTA86-019 B-003, D4–D5) ---------------------------------------------
+# Prêmio ÚNICO por conjunto do álbum (time, edição, posição, atributo, loja), resgatado à mão; cresce com o tamanho do
+# conjunto. É a exceção à regra "conquista não paga moeda" (PLAN-013 D8): quem paga é o resgate, não a conquista.
+# Faixas: (tamanho máximo do conjunto, (Pontos, Fragmentos)). Calibradas no ECON-r9: a tabela inicial (20/5 a 160/40) pagava
+# ~11% dos Pontos de partidas até o dia 90 e reprovava o E5; esta (escala 0,33) paga ~3,5% (gratuito ativo) e ~5,5% (casual).
+SET_REWARDS_ENABLED = True
+SET_REWARD_BANDS = ((4, (7, 2)), (9, (13, 3)), (14, (26, 7)), (19, (40, 10)), (10 ** 6, (53, 13)))
+
+
+def set_reward(size: int) -> tuple[int, int]:
+    """(Pontos, Fragmentos) do prêmio único de um conjunto com `size` cartas."""
+    return next(r for top, r in SET_REWARD_BANDS if size <= top)
+
+
+def card_value(rarity: str) -> int:
+    """Valor de uma carta na coleção (D4): o mesmo do desmontar, igual para pro, herói, item e time."""
+    return DISMANTLE[rarity]
+
+
+# --- Sorte acumulada (PLAN-DOTA86-019 B-002) -------------------------------------------------------
+# Dois contadores por conta: cartas de baú desde a última Épica ou melhor, e desde a última Lendária. Passou do
+# limite, a garantia vale para a PRIMEIRA carta do próximo baú aberto (nunca no meio de um baú). Conta só cartas de
+# baú (comum, grátis e temático); o pacote inicial, a carta avulsa e a Forja ficam de fora. Gratuito e VIP iguais.
+# Valores iniciais: calibrados no ECON-r8 (E8).
+PITY_ENABLED = True
+PITY = {"epic": 40, "legendary": 150}
+_RARITY_RANK = {"common": 0, "rare": 1, "epic": 2, "legendary": 3}
+
+
+def pity_apply(rarities, counters, pity=None):
+    """Aplica a sorte acumulada a um baú. `rarities`: raridades sorteadas, na ordem das cartas; `counters`:
+    {"epic": n, "legendary": n}. Devolve (raridades finais, contadores novos, raridade garantida ou None).
+
+    A garantia só mexe na 1ª carta e nunca a rebaixa: se ela já saiu à altura, o sorteio normal cumpriu a garantia.
+    Lendária vencida tem prioridade e também zera o contador da Épica; uma Épica garantida não zera o da Lendária."""
+    pity = PITY if pity is None else pity
+    rs, c, forced = list(rarities), dict(counters), None
+    if PITY_ENABLED and rs:
+        due = "legendary" if c["legendary"] >= pity["legendary"] else "epic" if c["epic"] >= pity["epic"] else None
+        if due and _RARITY_RANK[rs[0]] < _RARITY_RANK[due]:
+            rs[0] = forced = due
+    for r in rs:
+        c["epic"] += 1
+        c["legendary"] += 1
+        if _RARITY_RANK[r] >= 2:
+            c["epic"] = 0
+        if r == "legendary":
+            c["legendary"] = 0
+    return rs, c, forced
+
 # --- Fragmentos (loja de combate) ---------------------------------------
 FRAGMENTS_WIN = 4                   # desempenho: vitória
 FRAGMENTS_THRONE_BONUS = 2          # desempenho: vitória por trono antes do late
 DISMANTLE = {"common": 10, "rare": 30, "epic": 90, "legendary": 270}
 FUSION_COPIES = 2                   # cópias iguais da mesma raridade para subir um degrau
 FUSION_COST = {"rare": 10, "epic": 30, "legendary": 90}   # Fragmentos para fundir NESTA raridade
+FUSE_BATCH_MAX = 20                 # pares por pedido de fusão em lote (PLAN-DOTA86-019 S-002); mesmo custo por par
 # --- XP do pro (proposta aprovada em 2026-11-30) -------------------------
 PRO_XP_WIN = 30                     # por pro do deck, por partida (mesma redução após o limite diário)
 PRO_XP_LOSS = 10

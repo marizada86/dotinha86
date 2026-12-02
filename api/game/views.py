@@ -16,6 +16,7 @@ from dota86 import rules as R
 from dota86.export import catalog_json
 
 from . import achievements as AC
+from . import char_requests as CRQ
 from . import federation as F
 from . import guide as G
 from . import pvp as P
@@ -23,7 +24,7 @@ from . import playtest as PT
 from . import sandbox as SB
 from . import services as S
 from . import wallet as W
-from .models import Card, Deck, Match
+from .models import Card, CharacterRequest, Deck, Match
 
 
 def _body(request) -> dict:
@@ -48,7 +49,7 @@ def api(view):
             return JsonResponse({"error": str(e)}, status=400)
         except W.WalletError as e:
             return JsonResponse({"error": e.code}, status=e.status)
-        except (Deck.DoesNotExist, Card.DoesNotExist, Match.DoesNotExist):
+        except (Deck.DoesNotExist, Card.DoesNotExist, Match.DoesNotExist, CharacterRequest.DoesNotExist):
             return JsonResponse({"error": "não encontrado"}, status=404)
         except (KeyError, TypeError, ValueError) as e:
             return JsonResponse({"error": f"requisição inválida: {e}"}, status=400)
@@ -56,7 +57,7 @@ def api(view):
 
 
 def card_json(c: Card) -> dict:
-    d = {"id": c.pk, "kind": c.kind, "card_id": c.card_id, "rarity": c.rarity}
+    d = {"id": c.pk, "kind": c.kind, "card_id": c.card_id, "rarity": c.rarity, "locked": c.locked}
     if c.kind == "item":
         d["forged"] = c.forged
         d["durability"] = c.durability
@@ -156,6 +157,10 @@ def me(request, p):
             "starter": {"left": p.starter_chests_left, "total": E.STARTER_CHESTS,
                         "next": None if p.starter_chests_left <= 0
                         else E.STARTER_CHESTS - p.starter_chests_left + 1},
+            "pity": {"enabled": E.PITY_ENABLED,
+                     **{k: {"have": min(getattr(p, f"pity_{k}"), E.PITY[k]), "need": E.PITY[k],
+                            "due": getattr(p, f"pity_{k}") >= E.PITY[k]} for k in ("epic", "legendary")}},
+            "requests": CRQ.summary(p),
             "title": AC.title_of(p),
             "arena": AC.has_arena(p),
             "locks": AC.locks(p),
@@ -169,7 +174,7 @@ def me(request, p):
                       "free_chests_claimed": p.free_chests_claimed, "free_chests_cap": lim["free_chests"],
                       "forges": p.forges_today, "forges_cap": lim["forges"]},
             "prices": {"chest": E.CHEST_PRICE, "chest_cards": E.CHEST_CARDS, "chest_odds": E.RARITY_ODDS, "after_cap_mult": E.AFTER_CAP_MULT,
-                       "single": E.SINGLE_CARD_PRICE, "fusion": E.FUSION_COST,
+                       "single": E.SINGLE_CARD_PRICE, "fusion": E.FUSION_COST, "fuse_batch_max": E.FUSE_BATCH_MAX,
                        "themed": {"price": E.THEMED_CHEST_PRICE, "cards": E.THEMED_CHEST_CARDS,
                                   "chests": {k: v["label"] for k, v in E.THEMED_CHESTS.items()}},
                        "dismantle": E.DISMANTLE, "repair_per_point": E.REPAIR_FRAGMENTS_PER_POINT,
@@ -218,6 +223,20 @@ def fuse(request, p):
 
 @require_POST
 @api
+def fuse_batch(request, p):
+    pairs = [[int(i) for i in pair] for pair in _body(request)["pairs"]]
+    return [card_json(c) for c in S.fuse_batch(p.pk, pairs)]
+
+
+@require_POST
+@api
+def lock_cards(request, p):
+    b = _body(request)
+    return {"locked": bool(b["locked"]), "count": S.set_lock(p.pk, [int(i) for i in b["cards"]], bool(b["locked"]))}
+
+
+@require_POST
+@api
 def dismantle(request, p):
     return {"fragments": S.dismantle(p.pk, [int(i) for i in _body(request)["cards"]])}
 
@@ -227,6 +246,43 @@ def dismantle(request, p):
 def burn(request, p):
     b = _body(request)
     return {"repaired": S.burn(p.pk, int(b["target"]), int(b["burned"]))}
+
+
+@require_GET
+@api
+def char_requests_list(request, p):
+    return CRQ.list_mine(p) if request.GET.get("view") == "mine" else CRQ.list_top(p)
+
+
+@require_GET
+@api
+def char_requests_search(request, p):
+    return CRQ.search(p, request.GET.get("kind", ""), request.GET.get("q", ""))
+
+
+@require_POST
+@api
+def char_requests_create(request, p):
+    b = _body(request)
+    return CRQ.create_or_vote(p.pk, str(b.get("kind", "")), str(b.get("name", "")), str(b.get("ref", "")), str(b.get("note", "")))
+
+
+@require_POST
+@api
+def char_requests_vote(request, p, rid):
+    return CRQ.vote(p.pk, int(rid))
+
+
+@require_GET
+@api
+def collections_view(request, p):
+    return S.sets_state(p)
+
+
+@require_POST
+@api
+def collections_claim(request, p):
+    return S.claim_set(p.pk, str(_body(request)["set"]))
 
 
 @require_POST

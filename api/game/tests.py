@@ -256,6 +256,107 @@ class CombatShopTests(TestCase):
         ids = [give(p, "hero", "lion", "rare").pk, give(p, "item", "yasha", "epic").pk]
         self.assertEqual(S.dismantle(p.pk, ids), E.DISMANTLE["rare"] + E.DISMANTLE["epic"])
 
+    # --- PLAN-DOTA86-019 S-002: fusão em lote ---------------------------------------------------------
+    def test_fuse_batch_charges_once_and_fuses_every_pair(self):
+        p = make_player(fragments=100)
+        a1, a2 = give(p, "item", "butterfly"), give(p, "item", "butterfly")
+        b1, b2 = give(p, "hero", "lion", "rare"), give(p, "hero", "lion", "rare")
+        out = S.fuse_batch(p.pk, [[a1.pk, a2.pk], [b1.pk, b2.pk]])
+        self.assertEqual([(c.card_id, c.rarity) for c in out], [("butterfly", "rare"), ("lion", "epic")])
+        p.refresh_from_db()
+        self.assertEqual(p.fragments, 100 - E.FUSION_COST["rare"] - E.FUSION_COST["epic"])
+        self.assertFalse(Card.objects.filter(pk__in=[a1.pk, a2.pk, b1.pk, b2.pk]).exists())
+        entries = Ledger.objects.filter(player=p, action__in=["fuse", "fuse_batch"])
+        self.assertEqual(entries.count(), 1)                          # um só lançamento
+        self.assertEqual(entries[0].fragments_delta, -(E.FUSION_COST["rare"] + E.FUSION_COST["epic"]))
+        self.assertTrue(3 <= out[0].durability_max <= 5)               # o item sorteia a durabilidade como na fusão simples
+
+    def test_fuse_batch_is_all_or_nothing(self):
+        p = make_player(fragments=100)
+        a1, a2 = give(p, "item", "butterfly"), give(p, "item", "butterfly")
+        bad1, bad2 = give(p, "hero", "lion"), give(p, "hero", "axe")            # par diferente
+        with self.assertRaises(S.GameError):
+            S.fuse_batch(p.pk, [[a1.pk, a2.pk], [bad1.pk, bad2.pk]])
+        p.refresh_from_db()
+        self.assertEqual(p.fragments, 100)
+        self.assertEqual(Card.objects.filter(pk__in=[a1.pk, a2.pk, bad1.pk, bad2.pk]).count(), 4)
+        self.assertFalse(Ledger.objects.filter(player=p, action="fuse_batch").exists())
+
+    def test_fuse_batch_needs_all_the_fragments(self):
+        p = make_player(fragments=E.FUSION_COST["rare"])              # dá para um par, não para dois
+        a1, a2 = give(p, "hero", "lion"), give(p, "hero", "lion")
+        b1, b2 = give(p, "hero", "axe"), give(p, "hero", "axe")
+        with self.assertRaises(S.GameError):
+            S.fuse_batch(p.pk, [[a1.pk, a2.pk], [b1.pk, b2.pk]])
+        self.assertEqual(Card.objects.filter(owner=p).count(), 4)
+
+    def test_fuse_batch_rejects_bad_requests(self):
+        p = make_player(fragments=1000)
+        a1, a2 = give(p, "hero", "lion"), give(p, "hero", "lion")
+        for bad in ([], [[a1.pk]], [[a1.pk, a1.pk]], [[a1.pk, a2.pk], [a2.pk, a1.pk]],
+                    [[a1.pk, 10 ** 9]], [[a1.pk, a2.pk]] * (E.FUSE_BATCH_MAX + 1)):
+            with self.assertRaises(S.GameError):
+                S.fuse_batch(p.pk, bad)
+        leg1, leg2 = give(p, "hero", "lion", "legendary"), give(p, "hero", "lion", "legendary")
+        with self.assertRaises(S.GameError):
+            S.fuse_batch(p.pk, [[leg1.pk, leg2.pk]])
+        self.assertEqual(Card.objects.filter(owner=p).count(), 4)
+
+    # --- PLAN-DOTA86-019 S-003: trava de segurança ------------------------------------------------------
+    def test_locked_card_blocks_dismantle_fuse_and_burn(self):
+        p = make_player(fragments=100)
+        a, b = give(p, "item", "butterfly"), give(p, "item", "butterfly")
+        spare = give(p, "item", "yasha", "common", durability=2)
+        self.assertEqual(S.set_lock(p.pk, [a.pk, spare.pk], True), 2)
+        with self.assertRaises(S.GameError):
+            S.fuse(p.pk, a.pk, b.pk)
+        with self.assertRaises(S.GameError):
+            S.fuse_batch(p.pk, [[a.pk, b.pk]])
+        with self.assertRaises(S.GameError):
+            S.dismantle(p.pk, [a.pk, b.pk])
+        target = give(p, "item", "butterfly", "epic", durability=1)
+        with self.assertRaises(S.GameError):
+            S.burn(p.pk, target.pk, spare.pk)                               # a carta queimada está travada
+        p.refresh_from_db()
+        self.assertEqual(p.fragments, 100)
+        self.assertEqual(Card.objects.filter(owner=p).count(), 4)
+
+    def test_unlock_releases_the_card_and_lock_does_not_touch_decks_or_the_target_of_a_burn(self):
+        p = make_player(fragments=100)
+        a, b = give(p, "item", "butterfly"), give(p, "item", "butterfly")
+        S.set_lock(p.pk, [a.pk, b.pk], True)
+        S.set_lock(p.pk, [a.pk, b.pk], False)
+        self.assertEqual(S.fuse(p.pk, a.pk, b.pk).rarity, "rare")
+        target = give(p, "item", "butterfly", "epic", durability=1)
+        spare = give(p, "item", "yasha", "common", durability=2)
+        S.set_lock(p.pk, [target.pk], True)                                  # o alvo travado ainda pode ser reparado
+        self.assertEqual(S.burn(p.pk, target.pk, spare.pk), 2)
+
+    def test_lock_rejects_other_players_cards_and_empty_requests(self):
+        p, q = make_player(), make_player("bia")
+        mine, theirs = give(p, "hero", "lion"), give(q, "hero", "lion")
+        for ids in ([], [theirs.pk], [mine.pk, theirs.pk], [mine.pk, mine.pk]):
+            with self.assertRaises(S.GameError):
+                S.set_lock(p.pk, ids, True)
+        theirs.refresh_from_db()
+        self.assertFalse(theirs.locked)
+
+    def test_lock_and_batch_endpoints(self):
+        p = make_player(fragments=100)
+        a1, a2 = give(p, "hero", "lion"), give(p, "hero", "lion")
+        c = Client()
+        c.force_login(p.user)
+        post = lambda url, body: c.post(url, json.dumps(body), content_type="application/json")
+        r = post("/api/cards/lock", {"cards": [a1.pk], "locked": True})
+        self.assertEqual((r.status_code, r.json()), (200, {"locked": True, "count": 1}))
+        self.assertTrue(next(x for x in c.get("/api/collection").json() if x["id"] == a1.pk)["locked"])
+        r = post("/api/combat/fuse-batch", {"pairs": [[a1.pk, a2.pk]]})
+        self.assertEqual(r.status_code, 400)                                  # travada
+        post("/api/cards/lock", {"cards": [a1.pk], "locked": False})
+        r = post("/api/combat/fuse-batch", {"pairs": [[a1.pk, a2.pk]]})
+        self.assertEqual((r.status_code, r.json()[0]["rarity"]), (200, "rare"))
+        self.assertEqual(c.get("/api/me").json()["prices"]["fuse_batch_max"], E.FUSE_BATCH_MAX)
+
     def test_burn_donates_remaining_durability(self):
         p = make_player()
         target = give(p, "item", "butterfly", "epic", durability=1)
@@ -603,6 +704,78 @@ class ForgeTests(TestCase):
         self.assertEqual(r.status_code, 200)
         self.assertTrue(r.json()["forged"])
         self.assertEqual(c.get("/api/me").json()["today"]["forges"], 1)
+
+
+class PityTests(TestCase):
+    """PLAN-DOTA86-019 B-002: sorte acumulada. O sorteio é fixado com `mock` para o teste não depender de sorte."""
+
+    def _plain(self):
+        from unittest import mock
+        return mock.patch.object(E, "draw_chest_slots", lambda rng, n=E.CHEST_CARDS: [("hero", "common")] * n)
+
+    def test_guarantee_becomes_the_first_card_of_the_next_chest_only(self):
+        p = make_player(points=1000, pity_epic=E.PITY["epic"])
+        with self._plain():
+            cards = S.open_chest(p.pk, "paid")
+        self.assertEqual([c.rarity for c in cards], ["epic"] + ["common"] * (E.CHEST_CARDS - 1))
+        p.refresh_from_db()
+        self.assertEqual((p.pity_epic, p.pity_legendary), (E.CHEST_CARDS - 1, E.CHEST_CARDS))
+        entry = Ledger.objects.filter(player=p, action="chest_paid").latest("pk")
+        self.assertEqual(entry.detail.get("pity"), "epic")
+
+    def test_legendary_guarantee_has_priority_and_resets_both_counters(self):
+        p = make_player(points=1000, pity_epic=E.PITY["epic"] + 5, pity_legendary=E.PITY["legendary"])
+        with self._plain():
+            cards = S.open_chest(p.pk, "paid")
+        self.assertEqual(cards[0].rarity, "legendary")
+        p.refresh_from_db()
+        self.assertEqual((p.pity_epic, p.pity_legendary), (E.CHEST_CARDS - 1, E.CHEST_CARDS - 1))
+
+    def test_counters_grow_with_chest_cards_and_reset_on_a_natural_hit(self):
+        from unittest import mock
+        p = make_player(points=1000)
+        with self._plain():
+            S.open_chest(p.pk, "paid")
+            S.open_chest(p.pk, "free")
+        p.refresh_from_db()
+        self.assertEqual((p.pity_epic, p.pity_legendary), (2 * E.CHEST_CARDS, 2 * E.CHEST_CARDS))
+        with mock.patch.object(E, "draw_chest_slots", lambda rng, n=E.CHEST_CARDS: [("hero", "epic")] + [("hero", "common")] * (n - 1)):
+            S.open_chest(p.pk, "paid")
+        p.refresh_from_db()
+        self.assertEqual((p.pity_epic, p.pity_legendary), (E.CHEST_CARDS - 1, 3 * E.CHEST_CARDS))
+
+    def test_themed_chest_counts_and_carries_the_guarantee(self):
+        from unittest import mock
+        p = make_player(points=1000, pity_epic=E.PITY["epic"])
+        with mock.patch.object(E, "draw_rarity", lambda rng: "common"):
+            cards = S.open_chest(p.pk, "themed", theme="heroes")
+        self.assertEqual([c.rarity for c in cards], ["epic"] + ["common"] * (E.THEMED_CHEST_CARDS - 1))
+
+    def test_starter_pack_single_card_and_forge_do_not_count(self):
+        p = open_pack(make_player(points=1000), complete=False)
+        self.assertEqual((p.pity_epic, p.pity_legendary), (0, 0))               # pacote inicial fora da conta
+        S.buy_single(p.pk, "hero", "lion")
+        p.refresh_from_db()
+        self.assertEqual((p.pity_epic, p.pity_legendary), (0, 0))
+
+    def test_switch_off_makes_a_plain_chest(self):
+        p = make_player(points=1000, pity_epic=10 ** 6)
+        E.PITY_ENABLED = False
+        try:
+            with self._plain():
+                cards = S.open_chest(p.pk, "paid")
+        finally:
+            E.PITY_ENABLED = True
+        self.assertEqual({c.rarity for c in cards}, {"common"})
+
+    def test_me_reports_the_counters(self):
+        p = make_player(pity_epic=12, pity_legendary=E.PITY["legendary"] + 30)
+        c = Client()
+        c.force_login(p.user)
+        me = c.get("/api/me").json()["pity"]
+        self.assertEqual(me["epic"], {"have": 12, "need": E.PITY["epic"], "due": False})
+        self.assertEqual(me["legendary"], {"have": E.PITY["legendary"], "need": E.PITY["legendary"], "due": True})
+        self.assertTrue(me["enabled"])
 
 
 class VipTests(TestCase):

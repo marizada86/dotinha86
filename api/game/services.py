@@ -14,6 +14,7 @@ from dota86 import durability as D
 from dota86 import economy as E
 from dota86 import pve
 from dota86 import rules as R
+from dota86 import sets as SE
 from dota86.catalog import CatalogError, load_catalog
 from dota86.forecast import card_potentials, forecast_build
 from dota86.match import play_match
@@ -21,7 +22,7 @@ from dota86.model import ItemInstance, Lineup, Slot
 from dota86.power import effective_power, slot_power, synergy
 
 from . import playtest
-from .models import Card, Deck, ItemDiscovery, Ledger, Match, Player
+from .models import Card, Deck, ItemDiscovery, Ledger, Match, Player, SetClaim
 
 _rng = random.SystemRandom()
 NEXT_RARITY = dict(zip(R.RARITIES, R.RARITIES[1:]))
@@ -109,12 +110,24 @@ def _pool(kind_key: str) -> list[str]:
     }[kind_key]
 
 
+def _pity(p: Player, cards: list[tuple]) -> list[tuple]:
+    """Sorte acumulada (PLAN-DOTA86-019 B-002): a garantia vira a 1ª carta do baú; os contadores contam as cartas
+    do baú. Anota no lançamento do baú (o último do jogador) quando a garantia foi usada."""
+    rarities, counters, forced = E.pity_apply([c[2] for c in cards], {"epic": p.pity_epic, "legendary": p.pity_legendary})
+    p.pity_epic, p.pity_legendary = counters["epic"], counters["legendary"]
+    p.save(update_fields=["pity_epic", "pity_legendary"])
+    if forced:
+        last = Ledger.objects.filter(player=p).order_by("-pk").first()
+        if last and last.action.startswith("chest_"):       # baús do PvE pagam depois do sorteio: sem anotação
+            last.detail = {**last.detail, "pity": forced}
+            last.save(update_fields=["detail"])
+    return [(k, cid, r) for (k, cid, _), r in zip(cards, rarities)]
+
+
 def _draw_chest(p: Player) -> list[Card]:
-    out = []
-    for key, rarity in E.draw_chest_slots(_rng):
-        kind = "item" if key.startswith("item") else key
-        out.append(_new_card(p, kind, _rng.choice(_pool(key)), rarity))
-    return out
+    slots = E.draw_chest_slots(_rng)
+    cards = [("item" if key.startswith("item") else key, _rng.choice(_pool(key)), rarity) for key, rarity in slots]
+    return _give(p, _pity(p, cards))
 
 
 def _in_decks(p: Player) -> set[int]:
@@ -131,6 +144,8 @@ def _owned(p: Player, ids, *, free: bool = False) -> list[Card]:
         raise GameError("Carta inexistente, repetida ou de outro jogador")
     if free and _in_decks(p) & set(ids):
         raise GameError("Carta em uso num deck; tire do deck antes")
+    if free and any(c.locked for c in cards):         # trava de segurança (PLAN-019 S-003): vale para desmontar, fundir e queimar
+        raise GameError("Carta travada; destrave antes")
     by = {c.pk: c for c in cards}
     return [by[i] for i in ids]
 
@@ -155,7 +170,7 @@ def open_chest(player_id: int, source: str, theme: str | None = None, position: 
             raise GameError("Limite diário de baús atingido")
         p.chests_bought += 1
         _move(p, "chest_themed", points=-E.THEMED_CHEST_PRICE, theme=theme, position=position)
-        return _give(p, chests.themed_chest(catalog(), _rng, theme, position))
+        return _give(p, _pity(p, chests.themed_chest(catalog(), _rng, theme, position)))
     if source == "free":
         limit = E.limits(p.is_subscriber)["free_chests"]
         if p.free_chests_claimed >= limit:
@@ -206,6 +221,55 @@ def fuse(player_id: int, a: int, b: int) -> Card:
     ca.delete()
     cb.delete()
     return _new_card(p, ca.kind, ca.card_id, nxt, durability_max=dmax)
+
+
+@transaction.atomic
+def fuse_batch(player_id: int, pairs: list) -> list[Card]:
+    """Funde vários pares num só pedido (PLAN-019 S-002): valida tudo antes de cobrar e de mexer em carta; se um par
+    falhar, nada é cobrado nem fundido. Um só lançamento no Ledger com o custo total (o mesmo por par de `fuse`)."""
+    p = _locked(player_id)
+    if not pairs:
+        raise GameError("Nenhum par para fundir")
+    if len(pairs) > E.FUSE_BATCH_MAX:
+        raise GameError(f"No máximo {E.FUSE_BATCH_MAX} pares por vez")
+    if any(len(pair) != 2 for pair in pairs):
+        raise GameError("Cada par tem duas cartas")
+    ids = [i for pair in pairs for i in pair]
+    by = {c.pk: c for c in _owned(p, ids, free=True)}      # existência, repetição entre pares, decks e travas
+    plan, total = [], 0
+    for a, b in pairs:
+        ca, cb = by[a], by[b]
+        if (ca.kind, ca.card_id, ca.rarity) != (cb.kind, cb.card_id, cb.rarity):
+            raise GameError("A fusão exige duas cartas iguais da mesma raridade")
+        if ca.forged or cb.forged:
+            raise GameError("Cópias da Forja não se fundem")
+        nxt = NEXT_RARITY.get(ca.rarity)
+        if nxt is None:
+            raise GameError("Carta já é Lendária")
+        floor = max(ca.durability_max, cb.durability_max) if ca.kind == "item" else None
+        plan.append((ca, cb, nxt, floor))
+        total += E.FUSION_COST[nxt]
+    _move(p, "fuse_batch", fragments=-total,
+          pairs=[f"{ca.card_id}:{ca.rarity}>{nxt}" for ca, _cb, nxt, _f in plan])
+    out = []
+    for ca, cb, nxt, floor in plan:
+        dmax = D.roll_max(nxt, _rng, floor=floor) if floor is not None else None
+        ca.delete()
+        cb.delete()
+        out.append(_new_card(p, ca.kind, ca.card_id, nxt, durability_max=dmax))
+    return out
+
+
+@transaction.atomic
+def set_lock(player_id: int, ids: list[int], locked: bool) -> int:
+    """Trava ou destrava cartas (PLAN-019 S-003). Não mexe em moeda nem sai do deck: a trava só barra desmontar,
+    fundir e queimar."""
+    p = _locked(player_id)
+    if not ids or len(ids) > 200:
+        raise GameError("Escolha de 1 a 200 cartas")
+    cards = _owned(p, ids)
+    Card.objects.filter(pk__in=[c.pk for c in cards]).update(locked=bool(locked))
+    return len(cards)
 
 
 @transaction.atomic
@@ -278,6 +342,53 @@ def auto_repair(player_id: int, deck_id: int, expected_cost: int) -> int:
             c.durability = c.durability_max
             c.save()
     return q["cost"]
+
+
+# --- Coleções completas (PLAN-DOTA86-019 B-003) ----------------------------------------------------
+
+@lru_cache(maxsize=1)
+def card_sets() -> list:
+    return SE.build_sets(catalog())
+
+
+def album_keys(p: Player) -> set:
+    """(tipo, id) que o jogador tem no álbum: cópias de herói/pro/time e itens descobertos (como o álbum do front)."""
+    return SE.have_keys(p.cards.values_list("kind", "card_id"), p.discoveries.values_list("item_id", flat=True))
+
+
+def sets_state(p: Player) -> dict:
+    have = album_keys(p)
+    claimed = set(p.set_claims.values_list("set_id", flat=True))
+    out = []
+    for cs in card_sets():
+        n = SE.have_count(cs, have)
+        pts, fr = cs.reward
+        out.append({"id": cs.id, "group": cs.group, "label": cs.label, "size": cs.size, "have": n,
+                    "complete": n == cs.size, "claimed": cs.id in claimed, "reward": {"points": pts, "fragments": fr},
+                    "members": [{"kind": k, "id": i, "have": (k, i) in have} for k, i in cs.members]})
+    return {"sets": out,
+            "groups": [{"id": g, "label": SE.GROUP_LABEL[g]} for g in SE.GROUPS],
+            "value": SE.collection_value(p.cards.values_list("rarity", flat=True)),
+            "enabled": E.SET_REWARDS_ENABLED and not p.playtester}
+
+
+@transaction.atomic
+def claim_set(player_id: int, set_id: str) -> dict:
+    """Resgata o prêmio único de uma coleção completa. Pontos e Fragmentos num só lançamento (`set_reward`)."""
+    p = _locked(player_id)
+    cs = next((s for s in card_sets() if s.id == set_id), None)
+    if cs is None:
+        raise GameError("Coleção desconhecida")
+    if not E.SET_REWARDS_ENABLED or p.playtester:
+        raise GameError("Esta conta não resgata prêmios de coleção")
+    if SetClaim.objects.filter(player=p, set_id=set_id).exists():
+        raise GameError("Prêmio já resgatado")
+    if SE.have_count(cs, album_keys(p)) != cs.size:
+        raise GameError("A coleção ainda não está completa")
+    pts, fr = cs.reward
+    SetClaim.objects.create(player=p, set_id=set_id, size=cs.size, points=pts, fragments=fr)
+    _move(p, "set_reward", points=pts, fragments=fr, set=set_id, size=cs.size)
+    return {"set": set_id, "points": pts, "fragments": fr}
 
 
 # --- Forja (PLAN-DOTA86-005) ---------------------------------------------------

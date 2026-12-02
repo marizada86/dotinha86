@@ -9,8 +9,16 @@
 export const SECTIONS = [
   {
     id: "partida", title: "A partida", screen: "pve",
-    words: "fase early mid late lane barra push trono high ground loja ouro farm fim vitória derrota",
+    words: "fase early mid late lane barra push trono high ground loja ouro farm fim vitória derrota passos começar início jogo",
     blocks: [
+      { h: "O jogo em quatro passos" },
+      { list: [
+        "Abra o pacote inicial: são {starter_chests} baús na Loja, com {starter_kit_points} Pontos e {starter_kit_fragments} Fragmentos para começar.",
+        "Monte o deck: um pro, um herói e itens para cada uma das cinco posições (veja Montar o deck).",
+        "Jogue: primeiro o Circuito Amador do PvE e, depois, a Arena. Cada uma abre por uma conquista.",
+        "Evolua: desmonte as repetidas, funda cópias iguais, forje, repare e treine na Oficina. Os Pontos e os Fragmentos vêm das partidas.",
+      ] },
+      { h: "A partida" },
       "Uma partida é automática: os dois decks se enfrentam em três fases (early, mid e late) e você assiste ao replay. O que decide é o deck que você montou antes.",
       { h: "Duelos e barra" },
       "Em cada fase acontecem duelos entre as posições dos dois lados. Quem tem mais poder no duelo vence e empurra a barra para o lado do adversário; quanto maior a diferença de poder, maior o empurrão.",
@@ -54,7 +62,7 @@ export const SECTIONS = [
   },
   {
     id: "cartas", title: "Cartas", screen: "colecao",
-    words: "pro herói item time raridade comum rara épica lendária potencial requisito nível xp durabilidade quebrada repetida",
+    words: "pro herói item time raridade comum rara épica lendária potencial requisito nível xp durabilidade quebrada repetida coleção completa conjunto álbum prêmio filtro",
     blocks: [
       "Há quatro tipos de carta: pro (o jogador), herói, item e time. Toda carta tem uma raridade: Comum, Rara, Épica ou Lendária.",
       { h: "Raridade e potencial" },
@@ -64,6 +72,16 @@ export const SECTIONS = [
       { h: "Itens: durabilidade" },
       "Item gasta {durability_per_match} de durabilidade por partida. Cada carta de item tem a sua durabilidade máxima, sorteada quando ela sai do baú ou da carta avulsa, numa faixa que depende da raridade: Comum {rarity_durability_range.common.0} a {rarity_durability_range.common.1}, Rara {rarity_durability_range.rare.0} a {rarity_durability_range.rare.1}, Épica {rarity_durability_range.epic.0} a {rarity_durability_range.epic.1}, Lendária {rarity_durability_range.legendary.0} a {rarity_durability_range.legendary.1}. O meio da faixa é o mais comum; a carta no topo ganha o selo “resistente”. A Forja dá sempre o meio da faixa ({rarity_durability.common} na Comum), e a fusão nunca dá menos que o maior máximo das duas cartas fundidas. Item em zero está quebrado e não entra na partida até ser reparado (veja Oficina).",
       "Cartas repetidas servem para fundir (subir a raridade) ou desmontar (virar Fragmentos).",
+      { h: "Coleções completas" },
+      "A aba Coleções, na Coleção, mostra os conjuntos do álbum: cada time (a carta do time e os cinco pros dele), os campeões do TI, os pros de uma posição, os heróis de um atributo e os itens de cada loja. Complete um conjunto com uma carta de cada membro, de qualquer raridade, e resgate o prêmio, que vale uma vez só: um time paga {set_reward.team.points} Pontos e {set_reward.team.fragments} Fragmentos, uma posição paga {set_reward.mid.points} e {set_reward.mid.fragments}, e os maiores pagam {set_reward.big.points} e {set_reward.big.fragments}. Se o conjunto reabrir, o prêmio já pago continua pago. As conquistas de coleção só dão título.",
+      { h: "Filtros da Coleção" },
+      { list: [
+        "Dá para fundir: só as cartas que já têm um par para a fusão (fora de deck, sem trava e que não sejam Lendárias).",
+        "Repetidos: cartas de que você tem duas cópias ou mais.",
+        "Travadas: as cartas com trava de segurança.",
+        "Ordem: por raridade e poder, por nome, mais recentes ou com as que dão para fundir primeiro.",
+        "Tocar num filtro ligado desliga ele. Limpar desliga todos.",
+      ] },
     ],
   },
   {
@@ -85,7 +103,7 @@ export const SECTIONS = [
   },
   {
     id: "moedas", title: "Moedas e lojas", screen: "loja",
-    words: "pontos fragmentos baú grátis temático avulsa limite diário recompensa cheia pacote inicial chance raridade",
+    words: "pontos fragmentos baú grátis temático avulsa limite diário recompensa cheia pacote inicial chance raridade sorte acumulada garantia pity",
     blocks: [
       "Pontos compram cartas (baús e avulsas). Fragmentos pagam a Oficina (fundir, reparar, treinar). Os dois vêm das partidas.",
       { list: [
@@ -100,6 +118,8 @@ export const SECTIONS = [
         "Baú grátis: {limits.free.free_chests} por dia.",
       ] },
       "Chance de raridade de cada carta do baú: Comum {rarity_odds.common|pct}, Rara {rarity_odds.rare|pct}, Épica {rarity_odds.epic|pct}, Lendária {rarity_odds.legendary|pct}.",
+      { h: "Sorte acumulada" },
+      "Se passarem {pity.epic} cartas de baú seguidas sem uma Épica (ou melhor), a próxima Épica vem garantida. Para a Lendária, o limite é {pity.legendary} cartas. A garantia nunca cai no meio de um baú: ela vira a primeira carta do próximo baú que você abrir. Contam as cartas dos baús (comum, grátis, temático e de recompensa do circuito); o pacote inicial, a carta avulsa e a Forja não contam. É igual para o gratuito e para o DOTA86+, e a Loja mostra quantas cartas faltam.",
       { h: "Limites do dia (gratuito · DOTA86+)" },
       { list: [
         "Partidas com recompensa cheia: {limits.free.full_reward_matches} · {limits.vip.full_reward_matches}",
@@ -112,10 +132,12 @@ export const SECTIONS = [
   },
   {
     id: "oficina", title: "Oficina", screen: "combate",
-    words: "forja fusão fundir desmontar reparar queimar treino xp fragmentos",
+    words: "forja fusão fundir lote desmontar reparar queimar treino xp fragmentos trava travar travada",
     blocks: [
       { list: [
         "Fundir: {fusion_copies} cópias iguais da mesma raridade viram uma da raridade seguinte. Custa {fusion_cost.rare} Fragmentos para Rara, {fusion_cost.epic} para Épica e {fusion_cost.legendary} para Lendária.",
+        "Fundir em lote: até {fuse_batch_max} pares de uma vez, pelo mesmo custo de cada fusão. Se um par falhar, nada é cobrado.",
+        "Travar: uma carta travada não desmonta, não funde e não é queimada, e continua valendo no deck. Você trava e destrava no detalhe da carta, na Coleção.",
         "Desmontar: a carta vira Fragmentos. Comum {dismantle.common}, Rara {dismantle.rare}, Épica {dismantle.epic}, Lendária {dismantle.legendary}.",
         "Reparar: devolve a durabilidade cheia do item (até o máximo daquela carta) por {repair_fragments_per_point} Fragmentos por ponto que falta.",
         "Queimar: um item que você não quer doa a durabilidade que ainda tem a outro item (até o máximo dele). É o reparo mais barato.",
@@ -126,7 +148,7 @@ export const SECTIONS = [
   },
   {
     id: "progressao", title: "Progressão", screen: "pve",
-    words: "circuito etapa amador pve primeira vitória conquista título trava missão",
+    words: "circuito etapa amador pve primeira vitória conquista título trava missão pedir pedido personagem catálogo olheiro",
     blocks: [
       "O circuito PvE tem {stage_count} etapas em {circuits} circuitos, do Amador ao último. Cada etapa é um bot mais forte que o anterior; vencer abre a próxima.",
       { list: [
@@ -134,6 +156,8 @@ export const SECTIONS = [
         "Fechar um circuito (vencer a etapa final) abre baús na hora e dá Fragmentos: {pve_circuit_clear.1.chests} baú e {pve_circuit_clear.1.fragments} Fragmentos no Amador, {pve_circuit_clear.4.chests} baús e {pve_circuit_clear.4.fragments} Fragmentos no último.",
         "O Circuito Amador não gasta durabilidade.",
       ] },
+      { h: "Pedir personagem" },
+      "Falta um pro, herói, item ou time no catálogo? Em Pedir personagem (menu Cartas) você faz o pedido, e os outros jogadores dão o apoio deles. Só o dono decide: o pedido aprovado entra na próxima temporada do catálogo, não na hora. Vale {request_limits.new_per_day} pedidos novos por dia, {request_limits.open_max} abertos ao mesmo tempo e {request_limits.votes_per_day} apoios por dia, iguais para o gratuito e para o DOTA86+. A busca avisa antes se a carta já existe ou se alguém já pediu. Pedir não custa nada e não paga nada; ter um pedido aprovado dá só o título Olheiro.",
       { h: "Conquistas e títulos" },
       "Conquistas saem do que você faz no jogo e nunca se perdem. Cada uma dá um título para mostrar junto do seu nome. Duas delas destravam páginas: Primeiro deck abre o PvE e Pronto para a Arena abre a Arena PvP.",
     ],
@@ -175,15 +199,18 @@ export const GLOSSARY = [
   ["Baú grátis", "moedas", "Um baú por dia sem custo ({limits.vip.free_chests} no DOTA86+)."],
   ["Baú temático", "moedas", "Baú de um tipo só: pros, heróis, itens ou de uma posição."],
   ["Carta avulsa", "moedas", "Cópia Comum de uma carta que você escolhe."],
+  ["Coleção completa", "cartas", "Conjunto do álbum com uma carta de cada membro; o prêmio, em Pontos e Fragmentos, vale uma vez."],
   ["Defesa", "arena", "O deck que outros jogadores desafiam na Arena, congelado."],
   ["Desmontar", "oficina", "Transformar a carta em Fragmentos."],
   ["Durabilidade", "cartas", "Quantas partidas o item ainda aguenta. O máximo de cada carta é sorteado numa faixa da raridade."],
   ["Forja", "oficina", "Cópia Comum grátis de um item já descoberto."],
   ["Fragmentos", "moedas", "Moeda da Oficina."],
   ["Fusão", "oficina", "Duas cópias iguais viram uma da raridade seguinte."],
+  ["Fusão em lote", "oficina", "Vários pares de uma vez, até {fuse_batch_max}, com uma só cobrança."],
   ["High ground", "partida", "Barra além de {high_ground_threshold}: empurrar ali rende menos."],
   ["Índice de força", "arena", "Número que resume o deck para achar oponentes parecidos."],
   ["Limite diário", "moedas", "Quanto cada coisa rende ou pode ser comprada por dia."],
+  ["Pedido", "progressao", "Pedido de uma carta que falta no catálogo: os jogadores apoiam e só o dono decide."],
   ["Pontos", "moedas", "Moeda das cartas (baús e avulsas)."],
   ["Potencial", "cartas", "Quanto a carta rende pela raridade da sua cópia."],
   ["Queimar", "oficina", "Um item doa a durabilidade a outro."],
@@ -191,7 +218,9 @@ export const GLOSSARY = [
   ["Requisito", "cartas", "Raridade mínima para a carta render tudo."],
   ["Resistente", "cartas", "Item com a durabilidade máxima no topo da faixa da raridade."],
   ["Sinergia", "duelo", "Encaixe entre pro, herói e posição."],
+  ["Sorte acumulada", "moedas", "Garantia de Épica e de Lendária: vem na 1ª carta do próximo baú depois de {pity.epic} e {pity.legendary} cartas de baú sem elas."],
   ["Tática", "deck", "Plano do deck: muda o poder e o push por fase."],
+  ["Trava", "oficina", "Carta travada não desmonta, não funde e não é queimada; continua valendo no deck."],
   ["Trono", "partida", "Barra em {push_limit}: a partida acaba na hora."],
 ];
 
@@ -244,7 +273,7 @@ export function search(q, n) {
 /** Onde fica o "?" em cada tela → seção do Manual que ele abre. */
 export const HELP_PLACES = {
   replay: "partida", partidas: "partida", decks: "deck", colecao: "cartas", loja: "moedas", combate: "oficina",
-  pve: "progressao", pvp: "arena", marizetes: "dotaplus",
+  pve: "progressao", pvp: "arena", marizetes: "dotaplus", pedidos: "progressao",
 };
 
 /** Tarefa do Guia → seção do "Saiba mais". Tarefa fora daqui não mostra o link. */

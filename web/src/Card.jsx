@@ -93,10 +93,11 @@ export default function Card({ cat, card, selected, onClick, count, children, si
           <span className="small muted">teto {st.cap} · {RARITY_LABEL[st.required]} libera {st.maxLevel}</span>
         )}
         {card.durability_max ? <Durability card={card} /> : null}
-        {(card.in_deck || card.forged) && (
+        {(card.in_deck || card.forged || card.locked) && (
           <span className="seals">
             {card.in_deck && <span className="tag">no deck</span>}
             {card.forged && <span className="tag"><Glyph id="anvil" size={12} /> forjada</span>}
+            {card.locked && <span className="tag"><Glyph id="shield-ok" size={12} /> travada</span>}
           </span>
         )}
       </div>

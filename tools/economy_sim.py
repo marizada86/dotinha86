@@ -24,6 +24,7 @@ sys.path.insert(0, str(ROOT / "engine"))
 from dota86 import economy as E  # noqa: E402
 from dota86 import load_catalog  # noqa: E402
 from dota86 import rules as R  # noqa: E402
+from dota86 import sets as SE  # noqa: E402
 from dota86.builders import smart_lineup  # noqa: E402
 from dota86.durability import mid_max, roll_max  # noqa: E402
 
@@ -39,6 +40,27 @@ SINGLES_WHEN_UNMET = 25                                 # política: compra avul
 # (baús, vitórias, uso) é a mesma nos dois modos e a diferença medida é só a da durabilidade.
 DUR_MODE = "roll"
 DUR_RNG = random.Random(0)
+
+# --- Cenários candidatos do PLAN-DOTA86-019 B-004: SÓ SIMULAÇÃO, nada disto está no jogo --------------------------
+# Todos desligados por padrão; cada um liga por uma opção da linha de comando e usa geradores próprios, para a sequência
+# principal (baús, vitórias, uso) ser a mesma com o cenário ligado ou desligado.
+SCEN = {"patro": 0.0, "joker": 0.0, "spin": 0.0}      # escala do Patrocínio, multiplicador do Coringa e do custo do Girar
+PATRO_FIXED = 2.0                                      # Pontos por patrocínio, mesmo sem coleção
+PATRO_TIERS = ((400, 0.025), (1200, 0.0125), (3000, 0.005), (10 ** 9, 0.0015))   # (teto do valor da coleção, % da faixa)
+JOKER_P = {0: 0.009, 1: 0.003}                         # por carta de baú: Coringa Comum e Coringa Rara (o cartinha usa 0,9% e 0,3%)
+JOKER_RNG = random.Random(5)
+SPIN_RNG = random.Random(6)
+
+
+def patro_window(value: float, scale: float) -> float:
+    """Pontos de UM patrocínio: parte fixa mais uma porcentagem por faixa do valor da coleção (faixas fixas, sem mediana)."""
+    pts, lo = PATRO_FIXED, 0
+    for top, rate in PATRO_TIERS:
+        pts += max(0, min(value, top) - lo) * rate
+        lo = top
+        if value <= top:
+            break
+    return pts * scale
 
 
 class Copy:
@@ -146,15 +168,67 @@ def simulate_player(cat, rng, subscriber: bool, matches_per_day: int, days: int,
     done_day = None
     discovered = set()
     st["forged"] = 0
+    # Sorte acumulada (PLAN-DOTA86-019 B-002): contadores, garantias usadas e a maior sequência sem Épica+/Lendária
+    pity = {"epic": 0, "legendary": 0}
+    run_len = {"epic": 0, "legendary": 0}
+    st.update(pity_forced=0, max_run_epic=0, max_run_legendary=0)
+    # Coleções completas (PLAN-DOTA86-019 B-003): prêmio único resgatado assim que o conjunto fecha (jogador atento)
+    card_sets = SE.build_sets(cat)
+    claimed_sets: set[str] = set()
+    st.update(sets_done=0, set_points=0.0, set_frags=0.0, set_points_90=0.0, match_points_90=0.0)
+    # Cenários B-004
+    jokers = {0: 0, 1: 0}
+    st.update(patro_points=0.0, patro_90=0.0, jokers_drawn=0, jokers_used=0, spins=0, frags_dismantle=0.0)
 
-    def open_chest():
+    def collection_value():
+        return sum(E.DISMANTLE[RAR[c.r]] for cs in coll.values() for c in cs if not c.forged)
+
+    def claim_sets(day):
+        if not E.SET_REWARDS_ENABLED:
+            return
+        have = {("item" if k.startswith("item") else k, cid) for k, cid in discovered}
+        for cs in card_sets:
+            if cs.id not in claimed_sets and SE.have_count(cs, have) == cs.size:
+                claimed_sets.add(cs.id)
+                pts, fr = cs.reward
+                st["points"] += pts
+                st["frags"] += fr
+                st["sets_done"] += 1
+                st["set_points"] += pts
+                st["set_frags"] += fr
+                if day <= 90:
+                    st["set_points_90"] += pts
+
+    def give_chest(draws, starter=False):
+        """draws: [(tipo, id, índice de raridade)] sorteados. Fora do pacote inicial, aplica a sorte acumulada (só troca a
+        raridade da 1ª carta, depois do sorteio: a sequência do gerador é a mesma com a garantia ligada ou desligada)."""
+        rars = [RAR[r] for *_, r in draws]
+        if not starter:
+            rars, new, forced = E.pity_apply(rars, pity)
+            pity.update(new)
+            st["pity_forced"] += bool(forced)
+        for (kind, cid, _), rn in zip(draws, rars):
+            coll[(kind, cid)].append(new_copy(kind, RAR.index(rn)))
+            discovered.add((kind, cid))
+            if SCEN["joker"] and not starter:         # Coringa: vem junto da carta, sem tirar o lugar de nenhuma
+                for jr, jp in JOKER_P.items():
+                    if JOKER_RNG.random() < jp * SCEN["joker"]:
+                        jokers[jr] += 1
+                        st["jokers_drawn"] += 1
+            if not starter:
+                for key, rank in (("epic", 2), ("legendary", 3)):
+                    run_len[key] = 0 if RAR.index(rn) >= rank else run_len[key] + 1
+                    st[f"max_run_{key}"] = max(st[f"max_run_{key}"], run_len[key])
+
+    def open_chest(starter=False):
         types = list(E.CARD_TYPE_WEIGHTS)
+        draws = []
         for _ in range(E.CHEST_CARDS):
             kind = rng.choices(types, [E.CARD_TYPE_WEIGHTS[t] for t in types])[0]
             cid = rng.choice(pool[kind])
             r = RAR.index(rng.choices(list(E.RARITY_ODDS), list(E.RARITY_ODDS.values()))[0])
-            coll[(kind, cid)].append(new_copy(kind, r))
-            discovered.add((kind, cid))
+            draws.append((kind, cid, r))
+        give_chest(draws, starter)
         st["chests"] += 1
 
     def open_themed():
@@ -164,11 +238,12 @@ def simulate_player(cat, rng, subscriber: bool, matches_per_day: int, days: int,
             if (c is None or c.r < req) and key[0] in ("pro", "hero", "item_complete"):
                 unmet[key[0]] += 1
         kind = unmet.most_common(1)[0][0] if unmet else "item_complete"
+        draws = []
         for _ in range(E.THEMED_CHEST_CARDS):
             cid = rng.choice(pool[kind])
             r = RAR.index(rng.choices(list(E.RARITY_ODDS), list(E.RARITY_ODDS.values()))[0])
-            coll[(kind, cid)].append(new_copy(kind, r))
-            discovered.add((kind, cid))
+            draws.append((kind, cid, r))
+        give_chest(draws)
         st["chests"] += 1
 
     def fuse():
@@ -196,6 +271,19 @@ def simulate_player(cat, rng, subscriber: bool, matches_per_day: int, days: int,
                         coll[key].append(new_copy(key[0], r + 1, floor=floor))
                         st["frags"] -= cost
                         st["fusions"] += 1
+                        changed = True
+                        break
+                    if SCEN["joker"] and len(same) == 1 and jokers.get(r, 0) > 0:
+                        cost = E.FUSION_COST[RAR[r + 1]]            # Coringa vale uma das duas cópias da fusão
+                        if st["frags"] < cost:
+                            break
+                        coll[key].remove(same[0])
+                        jokers[r] -= 1
+                        floor = (same[0].mx or 0) if key[0].startswith("item") else None
+                        coll[key].append(new_copy(key[0], r + 1, floor=floor))
+                        st["frags"] -= cost
+                        st["fusions"] += 1
+                        st["jokers_used"] += 1
                         changed = True
                         break
 
@@ -226,6 +314,7 @@ def simulate_player(cat, rng, subscriber: bool, matches_per_day: int, days: int,
     def dismantle(assigned):
         used = assigned[2]
         fodder_kept = 0
+        spare_cards = []                                       # sobras que seriam desmontadas (candidatas ao Girar)
         for key in list(coll):
             reqs = keys_needed.get(key)
             keep = []
@@ -243,9 +332,34 @@ def simulate_player(cat, rng, subscriber: bool, matches_per_day: int, days: int,
                     keep.append(c)              # reserva para queima
                     fodder_kept += 1
                     continue
+                if SCEN["spin"] and c.r < 2:
+                    spare_cards.append((key, c))
+                    continue
                 st["frags"] += E.DISMANTLE[RAR[c.r]]
+                st["frags_dismantle"] += E.DISMANTLE[RAR[c.r]]
                 st["dismantled"] += 1
             coll[key] = keep
+        if SCEN["spin"]:
+            # Girar: 3 sobras da mesma raridade e do mesmo tipo viram 1 carta sorteada do mesmo tipo, 1 raridade acima, por
+            # um custo igual ao da fusão para essa raridade; o que não der para girar é desmontado como sempre.
+            groups = defaultdict(list)
+            for key, c in spare_cards:
+                groups[("item" if key[0].startswith("item") else key[0], c.r)].append((key, c))
+            for (kind, r), cards in groups.items():
+                cost = E.FUSION_COST[RAR[r + 1]] * SCEN["spin"]
+                while len(cards) >= 3 and st["frags"] >= cost:
+                    del cards[:3]                                  # as 3 sobras já saíram da coleção (não entraram em `keep`)
+                    keys = [k for k in E.CARD_TYPE_WEIGHTS if ("item" if k.startswith("item") else k) == kind]
+                    pk = SPIN_RNG.choices(keys, [E.CARD_TYPE_WEIGHTS[k] for k in keys])[0]
+                    cid = SPIN_RNG.choice(pool[pk])
+                    coll[(pk, cid)].append(new_copy(pk, r + 1))
+                    discovered.add((pk, cid))
+                    st["frags"] -= cost
+                    st["spins"] += 1
+                for key, c in cards:                           # sobrou: desmonta
+                    st["frags"] += E.DISMANTLE[RAR[c.r]]
+                    st["frags_dismantle"] += E.DISMANTLE[RAR[c.r]]
+                    st["dismantled"] += 1
 
     def forge_day(wallet):
         """Forja: para cada item do deck-alvo já descoberto, completa as cópias utilizáveis que faltam."""
@@ -266,16 +380,27 @@ def simulate_player(cat, rng, subscriber: bool, matches_per_day: int, days: int,
                 short -= 1
 
     for _ in range(E.STARTER_CHESTS):
-        open_chest()
+        open_chest(starter=True)                     # o pacote inicial não conta para a sorte acumulada
     lim, rmult = E.limits(subscriber), E.reward_mult(subscriber)      # VIP (PLAN-DOTA86-007)
     daily, free_daily = lim["chests"], lim["free_chests"]
     for day in range(1, days + 1):
+        if SCEN["patro"]:
+            # Patrocínio: 4 por dia (00, 08, 14 e 20 h) e 1 atrasado guardado. Quem joga muito resgata 3 vezes ao dia e leva as
+            # 4; o casual resgata 1 vez e leva 2 (o atual e o guardado).
+            windows = 4 if matches_per_day >= 10 else 2
+            pts = windows * patro_window(collection_value(), SCEN["patro"])
+            st["points"] += pts
+            st["patro_points"] += pts
+            if day <= 90:
+                st["patro_90"] += pts
         assigned = assign(entries, coll)
         for m in range(matches_per_day):
             win = rng.random() < 0.5
             st["matches"] += 1
             mult = (1.0 if m < lim["full_reward_matches"] else E.AFTER_CAP_MULT) * rmult
             st["points"] += (E.POINTS_WIN if win else E.POINTS_LOSS) * mult
+            if day <= 90:
+                st["match_points_90"] += (E.POINTS_WIN if win else E.POINTS_LOSS) * mult
             if win:
                 st["frags"] += (E.FRAGMENTS_WIN + (E.FRAGMENTS_THRONE_BONUS if rng.random() < THRONE_SHARE_OF_WINS else 0)) * mult
             for (key, _), c in assigned[0]:
@@ -309,6 +434,7 @@ def simulate_player(cat, rng, subscriber: bool, matches_per_day: int, days: int,
             st["points_spent"] += price
             open_themed() if themed else open_chest()
             opened += 1
+        claim_sets(day)
         fuse()
         assigned = assign(entries, coll)
         repair(assigned)
@@ -333,7 +459,7 @@ def simulate_player(cat, rng, subscriber: bool, matches_per_day: int, days: int,
             usable[f"frags_{day}"] = st["frags"]
         if day in (30, 60, 90):
             snapshots[day] = {"points": round(st["points"]), "frags": round(st["frags"]),
-                              "progress": round(ok / len(entries), 3)}
+                              "progress": round(ok / len(entries), 3), "value": collection_value()}
     return done_day, snapshots, st, len(entries), usable
 
 
@@ -382,6 +508,22 @@ def run(players: int, days: int, seed: int) -> dict:
             "usable_items": {d: round(statistics.mean(r[4][d] for r in res), 3) for d in (3, 7, 14)},
             "undiscovered_items": {d: round(statistics.mean(r[4][f"undiscovered_{d}"] for r in res), 3) for d in (3, 7, 14)},
             "frags_early": {d: round(statistics.mean(r[4][f"frags_{d}"] for r in res), 1) for d in (3, 7, 14)},
+            "sets": {"done_per_player": round(statistics.mean(r[2]["sets_done"] for r in res), 2),
+                     "points_per_player": round(statistics.mean(r[2]["set_points"] for r in res), 1),
+                     "fragments_per_player": round(statistics.mean(r[2]["set_frags"] for r in res), 1),
+                     "points_by_day90": round(statistics.mean(r[2]["set_points_90"] for r in res), 1),
+                     "match_points_by_day90": round(statistics.mean(r[2]["match_points_90"] for r in res), 1)},
+            "scenarios": {"patro_points_per_player": round(statistics.mean(r[2]["patro_points"] for r in res), 1),
+                          "patro_points_by_day90": round(statistics.mean(r[2]["patro_90"] for r in res), 1),
+                          "jokers_drawn": round(statistics.mean(r[2]["jokers_drawn"] for r in res), 2),
+                          "jokers_used": round(statistics.mean(r[2]["jokers_used"] for r in res), 2),
+                          "spins": round(statistics.mean(r[2]["spins"] for r in res), 2),
+                          "fragments_from_dismantle": round(statistics.mean(r[2]["frags_dismantle"] for r in res), 1),
+                          "dismantled": round(statistics.mean(r[2]["dismantled"] for r in res), 1),
+                          "collection_value": {d: round(statistics.mean(r[1][d]["value"] for r in res)) for d in (30, 60, 90)}},
+            "pity": {"forced_per_player": round(statistics.mean(r[2]["pity_forced"] for r in res), 2),
+                     "max_run_epic": max(r[2]["max_run_epic"] for r in res),
+                     "max_run_legendary": max(r[2]["max_run_legendary"] for r in res)},
         }
     free = out["gratuito ativo (10 partidas/dia)"]
     # E5: ganho da Forja no dia 7 (gratuito ativo) contra o mesmo perfil sem Forja, pareado por seed, na MÉDIA de
@@ -424,9 +566,64 @@ def run(players: int, days: int, seed: int) -> dict:
                "value": e6, "target": "encurtamento <= 20% (PLAN-DOTA86-012)",
                "pass": all(v[2] is not None and v[2] <= 0.20 for v in e6.values())},
     }
-    return {"date": date.today().isoformat(), "players": players, "days": days, "seed": seed,
+    # E8 (PLAN-DOTA86-019 B-002): sorte acumulada. E8a teto da sequência sem Épica+/Lendária (o limite mais o resto do
+    # baú em que ele estoura); E8b (a garantia só na 1ª carta) é teste do motor (`tests/test_pity.py`); E8c: E2–E6
+    # continuam passando com a garantia ligada.
+    cap_e, cap_l = E.PITY["epic"] + E.CHEST_CARDS - 1, E.PITY["legendary"] + E.CHEST_CARDS - 1
+    worst_e = max(p["pity"]["max_run_epic"] for p in out.values())
+    worst_l = max(p["pity"]["max_run_legendary"] for p in out.values())
+    criteria["E8a"] = {"metric": "maior sequência de cartas de baú sem Épica+ / sem Lendária (todos os perfis)",
+                       "value": [worst_e, worst_l], "target": f"<= {cap_e} / <= {cap_l}",
+                       "pass": (not E.PITY_ENABLED) or (worst_e <= cap_e and worst_l <= cap_l)}
+    criteria["E8c"] = {"metric": "E2–E6 continuam passando com a garantia ligada",
+                       "value": {k: criteria[k]["pass"] for k in ("E2", "E3", "E4", "E5", "E6")},
+                       "target": "todos PASS", "pass": all(criteria[k]["pass"] for k in ("E2", "E3", "E4", "E5", "E6"))}
+    # E9 (PLAN-DOTA86-019 B-003): prêmio único das coleções completas. E9a: peso nos Pontos dos primeiros 90 dias
+    # (cada perfil); E9b: E2–E6 continuam passando com os prêmios ligados (a comparação com a rodada sem prêmios é o ECON-r8).
+    share = {n: round(p["sets"]["points_by_day90"] / p["sets"]["match_points_by_day90"], 3)
+             for n, p in out.items() if p["sets"]["match_points_by_day90"]}
+    criteria["E9a"] = {"metric": "Pontos de prêmios de coleção até o dia 90 ÷ Pontos de partidas até o dia 90 (por perfil)",
+                       "value": share, "target": "<= 0.05",
+                       "pass": (not E.SET_REWARDS_ENABLED) or all(v <= 0.05 for v in share.values())}
+    criteria["E9b"] = {"metric": "E2–E6 continuam passando com os prêmios de coleção ligados",
+                       "value": {k: criteria[k]["pass"] for k in ("E2", "E3", "E4", "E5", "E6")},
+                       "target": "todos PASS", "pass": all(criteria[k]["pass"] for k in ("E2", "E3", "E4", "E5", "E6"))}
+    # E10 (PLAN-DOTA86-019 B-004, só simulação): cenário candidato ligado. E10a: Patrocínio ≤ 20% dos Pontos de partidas até o
+    # dia 90 (D6); E10b: E2–E6 continuam passando com o cenário ligado.
+    if any(SCEN.values()):
+        crit_ok = all(criteria[k]["pass"] for k in ("E2", "E3", "E4", "E5", "E6"))
+        if SCEN["patro"]:
+            pshare = {n: round(p["scenarios"]["patro_points_by_day90"] / p["sets"]["match_points_by_day90"], 3)
+                      for n, p in out.items() if p["sets"]["match_points_by_day90"]}
+            criteria["E10a"] = {"metric": "Pontos de Patrocínio ÷ Pontos de partidas até o dia 90 (por perfil)", "value": pshare,
+                                "target": "<= 0.20", "pass": all(v <= 0.20 for v in pshare.values())}
+        criteria["E10b"] = {"metric": f"E2–E6 com o cenário ligado {SCEN}", "value": {k: criteria[k]["pass"] for k in ("E2", "E3", "E4", "E5", "E6")},
+                            "target": "todos PASS", "pass": crit_ok}
+    return {"date": date.today().isoformat(), "players": players, "days": days, "seed": seed, "scenario": dict(SCEN),
+            "pity_cards_per_hit": pity_cards_per_hit(seed),
             "economy": {k: getattr(E, k) for k in dir(E) if k.isupper()},
             "criteria": criteria, "profiles": out}
+
+
+def pity_cards_per_hit(seed: int, chests: int = 200_000) -> dict:
+    """Cartas de baú por Épica+ e por Lendária, em média, sem e com a sorte acumulada (baús de 7 cartas)."""
+    out = {}
+    for label, on in (("sem garantia", False), ("com garantia", True)):
+        rng = random.Random(seed)
+        rars, odds = list(E.RARITY_ODDS), list(E.RARITY_ODDS.values())
+        c = {"epic": 0, "legendary": 0}
+        cards = epic = leg = 0
+        for _ in range(chests):
+            nat = rng.choices(rars, odds, k=E.CHEST_CARDS)
+            if on:
+                rs, c, _f = E.pity_apply(nat, c)
+            else:
+                rs = nat
+            cards += len(rs)
+            epic += sum(r in ("epic", "legendary") for r in rs)
+            leg += sum(r == "legendary" for r in rs)
+        out[label] = {"cartas_por_epica_ou_melhor": round(cards / epic, 1), "cartas_por_lendaria": round(cards / leg, 1)}
+    return out
 
 
 def to_md(rep, rev):
@@ -447,6 +644,23 @@ def to_md(rep, rev):
     for name, p in rep["profiles"].items():
         u = p["usable_items"]
         L.append(f"- {name}: {u[3]:.0%} / {u[7]:.0%} / {u[14]:.0%}")
+    L += ["", "Sorte acumulada (PLAN-DOTA86-019): cartas de baú por Épica+ e por Lendária, em média (200 000 baús de 7 cartas):", ""]
+    for label, v in rep["pity_cards_per_hit"].items():
+        L.append(f"- {label}: {v['cartas_por_epica_ou_melhor']} por Épica+, {v['cartas_por_lendaria']} por Lendária")
+    L.append(f"- limites usados: {rep['economy']['PITY']} (garantia {'ligada' if rep['economy']['PITY_ENABLED'] else 'desligada'})")
+    for name, p in rep["profiles"].items():
+        L.append(f"- {name}: garantias usadas por jogador {p['pity']['forced_per_player']}; maior sequência sem Épica+ "
+                 f"{p['pity']['max_run_epic']}, sem Lendária {p['pity']['max_run_legendary']}")
+    if any(rep["scenario"].values()):
+        L += ["", f"Cenário candidato do B-004 (só simulação): {rep['scenario']}", ""]
+        for name, p in rep["profiles"].items():
+            L.append(f"- {name}: {p['scenarios']}")
+    L += ["", "Coleções completas (PLAN-DOTA86-019 B-003): prêmio único, resgatado assim que o conjunto fecha:", ""]
+    for name, p in rep["profiles"].items():
+        s = p["sets"]
+        L.append(f"- {name}: {s['done_per_player']} coleções por jogador em {rep['days']} dias; {s['points_per_player']} Pontos e "
+                 f"{s['fragments_per_player']} Fragmentos de prêmio; até o dia 90, {s['points_by_day90']} Pontos "
+                 f"(de {s['match_points_by_day90']} vindos de partidas)")
     f = rep["economy"]
     L += ["", f"Forja: {'ligada, preços ' + str(f['FORGE_PRICE']) + ', até ' + str(f['DAILY_FORGES']) + ' por dia' if f['FORGE_ENABLED'] else 'desligada'}."]
     L += ["", "Médias por jogador no período:", ""]
@@ -470,8 +684,29 @@ def main():
     ap.add_argument("--themed-price", type=int, help="preço do baú temático em Pontos (E6; PLAN-DOTA86-012)")
     ap.add_argument("--fixed-durability", action="store_true",
                     help="máximo fixo no meio da faixa (como até o ECON-r6), para comparar com o sorteio (PLAN-DOTA86-017)")
+    ap.add_argument("--patro", type=float, help="cenário B-004: liga o Patrocínio na escala dada (1 = tabela-base do simulador)")
+    ap.add_argument("--joker", type=float, help="cenário B-004: liga o Coringa (1 = 0,9%% Comum e 0,3%% Rara por carta de baú)")
+    ap.add_argument("--spin", type=float, help="cenário B-004: liga o Girar (multiplicador do custo da fusão; 1 = igual)")
+    ap.add_argument("--e5-study", type=int, help="mede o ganho do E5 em N seeds seguidas (ruído do critério) e sai")
+    ap.add_argument("--set-scale", type=float, help="multiplica a tabela de prêmios das coleções (calibração; PLAN-DOTA86-019 B-003)")
+    ap.add_argument("--no-sets", action="store_true", help="desliga o prêmio das coleções completas (comparação; PLAN-DOTA86-019 B-003)")
+    ap.add_argument("--pity", help="sorte acumulada: limite da Épica+ e da Lendária (ex.: 40,150); 'off' desliga (PLAN-DOTA86-019)")
     ap.add_argument("--json", help="grava o relatório completo neste arquivo (sem gravar evidência)")
     args = ap.parse_args()
+    for k in ("patro", "joker", "spin"):
+        if getattr(args, k):
+            SCEN[k] = getattr(args, k)
+    if args.no_sets:
+        E.SET_REWARDS_ENABLED = False
+    if args.set_scale:
+        E.SET_REWARD_BANDS = tuple((top, (max(1, round(p * args.set_scale)), max(1, round(f * args.set_scale))))
+                                   for top, (p, f) in E.SET_REWARD_BANDS)
+    if args.pity:
+        if args.pity == "off":
+            E.PITY_ENABLED = False
+        else:
+            e_, l_ = (int(x) for x in args.pity.split(","))
+            E.PITY = {"epic": e_, "legendary": l_}
     global DUR_MODE
     if args.fixed_durability:
         DUR_MODE = "fixed"
@@ -485,6 +720,20 @@ def main():
         E.FORGE_PRICE = dict(zip(("initial", *RAR), (None if x == "-" else int(x) for x in args.forge.split(","))))
     if args.themed_price:
         E.THEMED_CHEST_PRICE = args.themed_price
+    if args.e5_study:
+        cat = load_catalog()
+        gains = []
+        for k in range(args.e5_study):
+            s_ = args.seed + k
+            with_forge = e5_usable7(cat, s_, args.players, forge=True)
+            gains.append((s_, e5_usable7(cat, s_, args.players, forge=False), with_forge))
+        g = [round(w - b, 3) for _, b, w in gains]
+        mean, sd = statistics.mean(g), statistics.pstdev(g)
+        print(f"E5 em {len(g)} seeds ({args.players} jogadores, 14 dias): ganho médio {mean:.3f}, desvio {sd:.3f}, "
+              f"mínimo {min(g):.3f}, máximo {max(g):.3f}; seeds com ganho >= 0,05: {sum(x >= 0.05 for x in g)}/{len(g)}")
+        print("por seed:", [(s_, round(w - b, 3)) for s_, b, w in gains])
+        print("médias móveis de 3 seeds:", [round(statistics.mean(g[i:i + 3]), 3) for i in range(len(g) - 2)])
+        return
     rep = run(args.players, args.days, args.seed)
     rep["durability_mode"] = DUR_MODE
     if args.json:

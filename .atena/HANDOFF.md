@@ -64,7 +64,40 @@ Atena, vamos continuar o Dota86. Leia este contexto antes de qualquer ação.
 - **`ui_checks` (UI-r8)**: agora espera chamadas `/api/` e esqueleto antes de medir (antes media telas carregando).
   Medições automáticas anteriores a 2026-12-01 14h podem estar subestimadas.
 
+- **Regras do cartinha adaptadas (PLAN-DOTA86-019, APROVADO r2 em 2026-12-01; execução na SPEC-DOTA86-016, nível por lote)**:
+  **B-001 feito, sem commit** ([B001-019-colecao](evidence/B001-019-colecao.md)): filtros "Dá para fundir", "Repetidos" e
+  "Travadas", **fundir em lote** (`POST /api/combat/fuse-batch`, até `FUSE_BATCH_MAX` = 20 pares, um só lançamento) e
+  **trava de segurança** por carta (`Card.locked`, migração **0016**, `POST /api/cards/lock`), mais Manual. Motor 136 e API 159 OK.
+  **B-002 feito, sem commit** ([B002-019](evidence/B002-019-sorte-acumulada.md), [ECON-r8](evidence/ECON-r8.md)): **sorte
+  acumulada** (garantia de Épica+ após 40 cartas de baú e de Lendária após 150, sempre na 1ª carta do próximo baú; migração
+  **0017**; `python -B tools/economy_sim.py --pity off` reproduz o ECON-r7). Motor 144 e API 166 OK; E5 ficou em +0,054
+  (piso +0,05).
+  **B-003 feito, sem commit** ([B003-019](evidence/B003-019-colecoes-completas.md), [ECON-r9](evidence/ECON-r9.md)): **28
+  coleções completas** (12 times, 2 edições, 5 posições, 4 atributos, 5 lojas), aba **Coleções** na Coleção, prêmio único por
+  resgate (7/2 a 53/13 Pontos/Fragmentos; o catálogo todo paga 638 e 159), 10 conquistas novas (só título), migração **0018**
+  (`SetClaim`), `GET /api/collections` e `POST /api/collections/claim`. Motor 153 e API 178 OK. **Pendências**: E9a falha só no
+  casual (5,5% contra 5%) e o **E5 é ruído** perto do piso (+0,045 a +0,056 nas cinco tabelas): vale o dono decidir uma regra
+  mais robusta para o E5. Dev: depois de rota nova, `docker compose restart api`.
+  **B-004 feito (só simulação, sem commit)** ([ECON-r10](evidence/ECON-r10.md)): **Patrocínio** (a renda da coleção em horários
+  fixos) passa em E2–E6 na escala ×0,13 (~9% dos Pontos de partidas, ≈ 18 Pontos/dia, E2 −2,5 dias); **Coringa** ×1 (0,9% e
+  0,3%) passa e encurta o E2 em ~2 dias; **Girar não é recomendado agora**. **O E5 mede ruído**: efeito real de **+0,048** em 24
+  seeds, antes e depois do plano (3 seeds passam ou falham ao acaso); **o dono decide a regra** (recomendado: média de 12 seeds,
+  piso +0,04). Patrocínio e Coringa ficam para planos próprios depois do M1.4. Só `tools/economy_sim.py` mudou.
+  **B-007 feito, sem commit** ([B007-019](evidence/B007-019-pedir-personagem.md), [SPEC-DOTA86-017](specs/SPEC-DOTA86-017/spec.md)):
+  **Pedir personagem** (`#/pedidos`, menu Cartas): pedido de pro, herói, item ou time que falta, +1 de outros jogadores, só o dono
+  decide no Django admin (ações Em análise, Aprovar para a temporada, Adicionado); o aprovado entra na próxima temporada de
+  catálogo, não na hora. Limites 3 novos/dia, 10 abertos, 20 apoios/dia (igual para VIP); sem foto, sem moeda; conquista Olheiro
+  (só título). Migração **0019**; `python manage.py catalog_requests` lista os aprovados. Motor 159 e API 204 OK.
+  **PLAN-DOTA86-019: plano de voo concluído** (B-001 a B-004 e B-007, todos sem commit). Ficam para o dono: **commitar** (um commit
+  só, ver as evidências), **B-005/B-006** depois do M1.4, **Patrocínio e Coringa** (planos próprios) e a **regra do E5**. (simula o **Patrocínio**, a renda da
+  coleção em horários fixos, e Coringa e Girar, sem código) e B-007 (**Pedir personagem**, começa por uma spec). B-005 e B-006
+  só depois do M1.4. Estado da execução em `.atena/state/conversations/local-3f224626-…/plan.yaml`.
+- **Atena 0.5.0 instalada (2026-12-01)**: `AGENTS.md`, `CLAUDE.md`, `.atena/methodology/0.5.0/`, `installation.json`;
+  ainda sem commit. O `add.yaml` não mudou.
+
 ## Para o dono (não trava nada; anotado na noite de 2026-12-01)
+- **PLAN-DOTA86-019 B-001**: ver no navegador, com uma conta que tenha pares: Coleção (chips novos e travar no detalhe) e
+  Oficina > Fusão (botão "Fundir em lote"); falta o celular. Não há cadeado próprio na bíblia visual (usa o escudo).
 - **Arte de pros e times (PLAN-DOTA86-015, [CARD-r4](evidence/CARD-r4.md))**: commitada (2026-12-01). Pro = jogador genérico na camisa do time + herói de assinatura; time = logo original (com a chave) ou brasão nas cores originais; Aurora sem logo (patrocinador de apostas). Logos: `python -B tools/art_fetch.py`.
 - **Foto original dos pros (PLAN-DOTA86-015 §8, [CARD-r5](evidence/CARD-r5.md))**: só em testes (decisão do dono 2026-12-01). 56 fotos da Liquipedia via `art_fetch`, fora do git, atrás de `DOTA86_ART=official`; `photo_focus` no seed enquadra o rosto. **Tirar antes de lançamento aberto.** Não commitado.
 - **Guia na lateral direita; PvE e Arena trancadas por conquista** ([UI-guia-lateral-e-travas](evidence/UI-guia-lateral-e-travas.md)): commitado (2026-12-01), bíblia r7; conquista nova Primeiro deck destrava o PvE. Falta o dono ver com uma conta nova.

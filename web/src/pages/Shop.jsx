@@ -13,6 +13,9 @@ const reduced = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").ma
 const POSITIONS = [1, 2, 3, 4, 5];
 const best = (cards) => cards.reduce((r, c) => (RARITIES.indexOf(c.rarity) > RARITIES.indexOf(r) ? c.rarity : r), "common");
 
+// Sorte acumulada (PLAN-DOTA86-019 B-002): quantas cartas de baú faltam para a garantia, que vira a 1ª carta do próximo baú.
+const pityText = (x) => (x.due ? "garantida na 1ª carta do próximo baú" : `faltam ${x.need - x.have} cartas para a garantia`);
+
 export default function Shop({ ctx }) {
   const { me, cat, refresh, notify, confirm } = ctx;
   const t = me.today;
@@ -146,6 +149,11 @@ export default function Shop({ ctx }) {
             {me.prices.chest_cards} cartas por baú. Chances por carta:{" "}
             {Object.entries(me.prices.chest_odds).map(([r, p]) => `${RARITY_LABEL[r]} ${Math.round(p * 100)}%`).join(" · ")}.
           </p>
+          {me.pity?.enabled && (
+            <p className="small" style={{ margin: 0 }} title="Conta as cartas dos baús (o pacote inicial não conta). A garantia nunca cai no meio de um baú.">
+              <b>Sorte acumulada</b> · Épica ou melhor: {pityText(me.pity.epic)} · Lendária: {pityText(me.pity.legendary)}.
+            </p>
+          )}
           <div className="row">
             <DayCounter label="Grátis hoje" value={t.free_chests_claimed} cap={t.free_chests_cap} />
             <DayCounter label="Comprados" value={t.chests_bought} cap={t.chests_cap} hint={`Baús comprados hoje${vipCap(me, "chests")}`} />

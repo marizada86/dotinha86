@@ -167,7 +167,8 @@ class TipsTests(unittest.TestCase):
 class AchievementTests(unittest.TestCase):
     def test_ids_unique_and_fields(self):
         self.assertEqual(len(A.BY_ID), len(A.ACHIEVEMENTS))
-        self.assertEqual(len(A.ACHIEVEMENTS), 25)
+        self.assertEqual(len(A.ACHIEVEMENTS), 36)                      # 25 + 10 de coleção completa (B-003) + Olheiro (B-007)
+        self.assertEqual(len({a.title for a in A.ACHIEVEMENTS}), 36)    # cada título é de uma conquista só
         for a in A.ACHIEVEMENTS:
             self.assertIn(a.category, A.CATEGORIES)
             self.assertIn(a.title_rarity, R.RARITIES)

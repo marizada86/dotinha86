@@ -95,6 +95,12 @@ export default function Dashboard({ ctx }) {
       </div>
       {error && <div className="error">{error}</div>}
       <GuideNext ctx={ctx} />
+      {me.requests?.unseen > 0 && (
+        <div className="panel row" role="status" style={{ justifyContent: "space-between" }}>
+          <span><Glyph id="alert" size={16} /> O dono respondeu {me.requests.unseen === 1 ? "um pedido seu" : `${me.requests.unseen} pedidos seus`} de personagem.</span>
+          <button type="button" className="primary" onClick={() => go("pedidos")}>Ver respostas</button>
+        </div>
+      )}
 
       {me.starter?.left > 0 ? (
         <EmptyState icon="chest" text={`Missão 1: primeiro combate. Comece pelo seu pacote inicial: ${me.starter.left} ${me.starter.left === 1 ? "baú grátis" : "baús grátis"} com as cartas do seu primeiro time.`}

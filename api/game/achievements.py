@@ -10,6 +10,7 @@ from django.db.models.functions import TruncDate
 
 from dota86 import achievements as A
 from dota86 import collector
+from dota86 import sets as SE
 
 from .models import Achievement, Card, Ledger, Match, Player
 
@@ -50,6 +51,11 @@ def facts(p: Player, skip: set[str] = frozenset()) -> dict:
     found = len(kinds["hero"]) + len(kinds["pro"]) + len(kinds["team"]) + len(items & set(cat.items))
     rar = set(cards.values_list("rarity", flat=True))
     rating = getattr(p, "rating", None)
+    # coleções completas (PLAN-019 B-003): conta as completas por grupo; o álbum é o mesmo de `album_pct`
+    sets = S.card_sets()
+    done = SE.complete_ids(sets, {(k, i) for k, ids in kinds.items() for i in ids} | {("item", i) for i in items})
+    by = lambda g: [s for s in sets if s.group == g]            # noqa: E731
+    count = lambda g: sum(s.id in done for s in by(g))          # noqa: E731
     f = {
         "starter_opened": p.starter_chests_left == 0 and Ledger.objects.filter(player=p, action="chest_starter").exists(),
         "deck_complete": "deck-completo" in skip or _deck_complete(p),
@@ -58,6 +64,12 @@ def facts(p: Player, skip: set[str] = frozenset()) -> dict:
         "has_epic": bool(rar & {"epic", "legendary"}),
         "has_legendary": "legendary" in rar,
         "teams_found": len(kinds["team"]), "teams_total": len(cat.teams),
+        "sets_team": count("team"), "sets_team_total": len(by("team")), "sets_ti": "edition:ti" in done,
+        "sets_position": count("position"), "sets_position_total": len(by("position")),
+        "sets_attr": count("attr"), "sets_attr_total": len(by("attr")),
+        "sets_shop": count("shop"), "sets_shop_total": len(by("shop")),
+        "sets_done": len(done), "sets_total": len(sets),
+        "requests_approved": p.char_requests.filter(status__in=("approved", "added")).count(),
         "forges": Ledger.objects.filter(player=p, action="forge").count(),
         "forge_days": _days(p, "forge"),
         "fusions": Ledger.objects.filter(player=p, action="fuse").count(),

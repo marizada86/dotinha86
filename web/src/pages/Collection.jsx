@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Card from "../Card.jsx";
-import { RARITIES, RARITY_LABEL, api } from "../api.js";
-import { KINDS, buildAlbum, cardPower, combos, duplicates, loadSeen, lockReason, markSeen, matches, progress } from "../album.js";
+import { RARITIES, RARITY_LABEL, api, cardInfo } from "../api.js";
+import { KINDS, buildAlbum, cardPower, combos, duplicates, fusePairsOfStack, loadSeen, lockReason, markSeen, matches, progress } from "../album.js";
 import { ATTR_LABEL } from "../cardStats.js";
 import { Glyph } from "../Icons.jsx";
 import { Skeleton, Tabs } from "../ui.jsx";
@@ -16,8 +16,10 @@ const SORTS = {
     cardPower(cat, b) - cardPower(cat, a)],
   name: ["Nome", () => () => 0],
   recent: ["Mais recentes", () => (a, b) => b.id - a.id],
+  fuse: ["Dá para fundir primeiro", (cat) => SORTS.power[1](cat)],   // PLAN-019 S-001: a ordem extra vem de `pairsOf` em `tiles`
 };
-const STATES = [["owned", "Tenho"], ["missing", "Faltam"], ["deck", "No deck"], ["worn", "Desgastadas"]];
+const STATES = [["owned", "Tenho"], ["missing", "Faltam"], ["deck", "No deck"], ["worn", "Desgastadas"],
+  ["fuse", "Dá para fundir"], ["dups", "Repetidos"], ["locked", "Travadas"]];
 
 function Chips({ label, options, value, onChange }) {
   return (
@@ -43,10 +45,12 @@ export default function Collection({ ctx }) {
   const [detail, setDetail] = useState(null);     // `${kind}:${card_id}`
   const [seen, setSeen] = useState(null);
   const [error, setError] = useState("");
+  const [sets, setSets] = useState(null);         // coleções completas (PLAN-DOTA86-019 B-003); GET /api/collections
 
   const load = async () => {
-    const [cs, forge] = await Promise.all([api("collection"), api("combat/forge")]);
+    const [cs, forge, st] = await Promise.all([api("collection"), api("combat/forge"), api("collections")]);
     setCards(cs);
+    setSets(st);
     setFound(new Set(forge.items.filter((i) => i.discovered).map((i) => i.item_id)));
     setSeen((s) => s ?? loadSeen(me.username, cs));
   };
@@ -60,7 +64,8 @@ export default function Collection({ ctx }) {
     const entries = album.filter((e) => (tab === "all" || e.kind === tab) && matches(cat, e, f));
     const owned = entries.flatMap((e) => e.stacks.map((s) => ({ e, s, card: s.rep })));
     const cmp = SORTS[sort][1](cat);
-    owned.sort((a, b) => cmp(a.card, b.card) || a.e.def.name.localeCompare(b.e.def.name));
+    const pairsOf = (t) => (sort === "fuse" ? fusePairsOfStack(t.s) : 0);
+    owned.sort((a, b) => pairsOf(b) - pairsOf(a) || cmp(a.card, b.card) || a.e.def.name.localeCompare(b.e.def.name));
     const rest = entries.filter((e) => !e.stacks.length).sort((a, b) => a.def.name.localeCompare(b.def.name)).map((e) => ({ e, s: null }));
     return [...owned, ...rest];
   }, [album, tab, f, sort, cat]);
@@ -105,6 +110,15 @@ export default function Collection({ ctx }) {
   };
   const detailEntry = detail && album.find((e) => `${e.kind}:${e.card_id}` === detail);
 
+  // Trava de segurança (PLAN-019 S-003): barra desmontar, fundir e queimar; não tira a carta do deck.
+  const lock = async (ids, locked) => {
+    try {
+      await api("cards/lock", { cards: ids, locked });
+      notify(locked ? (ids.length === 1 ? "Carta travada" : `${ids.length} cartas travadas`) : (ids.length === 1 ? "Carta destravada" : `${ids.length} cartas destravadas`));
+      await load();
+    } catch (e) { setError(e.message); }
+  };
+
   if (!cards) return <div className="grid"><h1>Coleção</h1>{error ? <div className="error">{error}</div> : <Skeleton cards={12} />}</div>;
 
   const isNew = (s) => seen && s.copies.some((c) => !seen.has(c.id));
@@ -131,8 +145,12 @@ export default function Collection({ ctx }) {
       )}
 
       <Tabs label="Tipo de carta" guide="colecao.tabs" value={tab} onChange={(v) => { setTab(v); setFilter({ attr: null, pos: null }); }}
-        tabs={["all", ...KINDS].map((k) => ({ id: k, label: TAB_LABEL[k], count: `${prog[k].found}/${prog[k].total}` }))} />
+        tabs={[...["all", ...KINDS].map((k) => ({ id: k, label: TAB_LABEL[k], count: `${prog[k].found}/${prog[k].total}` })),
+          { id: "sets", label: "Coleções", count: `${sets.sets.filter((s) => s.complete).length}/${sets.sets.length}` }]} />
 
+      {tab === "sets" && <SetsPanel ctx={ctx} data={sets} reload={async () => { await load(); await refresh(); }} setError={setError} />}
+
+      {tab !== "sets" && (<>
       <section className="panel filters" aria-label="Filtros">
         <div className="row filters-bar">
           <input type="search" placeholder="buscar pelo nome" value={f.q} onChange={(e) => setFilter({ q: e.target.value })} aria-label="Buscar carta" />
@@ -185,14 +203,78 @@ export default function Collection({ ctx }) {
           <button type="button" className="danger" disabled={!sel.size} onClick={dismantle}>Desmontar {sel.size || ""}</button>
         </div>
       )}
+      </>)}
 
-      <Detail cat={cat} entry={detailEntry} cards={cards} onClose={() => setDetail(null)} go={ctx.go} />
+      <Detail cat={cat} entry={detailEntry} cards={cards} onClose={() => setDetail(null)} go={ctx.go} onLock={lock} />
     </div>
   );
 }
 
+// Coleções completas (PLAN-DOTA86-019 B-003): conjuntos do álbum (time, edição, posição, atributo, loja) com progresso,
+// faltantes e o prêmio único, que se resgata à mão. A conquista de cada grupo só dá título (Conquistas).
+function SetsPanel({ ctx, data, reload, setError }) {
+  const { cat, notify } = ctx;
+  const [group, setGroup] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const list = data.sets.filter((s) => !group || s.group === group);
+  const done = data.sets.filter((s) => s.complete).length;
+  const claim = async (s) => {
+    setBusy(true);
+    setError("");
+    try {
+      const r = await api("collections/claim", { set: s.id });
+      notify(`${s.label}: +${r.points} Pontos e +${r.fragments} Fragmentos`);
+      await reload();
+    } catch (e) { setError(e.message); } finally { setBusy(false); }
+  };
+  return (
+    <section className="grid" aria-label="Coleções completas">
+      <p className="small muted" style={{ margin: 0 }}>
+        Complete um conjunto com <b>uma carta de cada membro</b> (qualquer raridade; itens contam depois de descobertos) e resgate o
+        prêmio, que vale <b>uma vez</b>. <b>{done}</b> de {data.sets.length} completas · valor da coleção <b>{data.value}</b> pontos.
+      </p>
+      <Chips label="Grupo" value={group} onChange={setGroup} options={data.groups.map((g) => [g.id, g.label])} />
+      {list.map((s) => {
+        const pct = Math.round((100 * s.have) / s.size);
+        const missing = s.members.filter((m) => !m.have);
+        return (
+          <article className="panel grid" key={s.id}>
+            <div className="row" style={{ justifyContent: "space-between" }}>
+              <h3 style={{ margin: 0 }}>{s.label}</h3>
+              <span className="small">
+                {s.claimed ? <span className="tag ok">resgatado</span> : s.complete ? <span className="tag warn">completa</span> : null}
+              </span>
+            </div>
+            <div className="row">
+              <div className="bar" role="progressbar" aria-valuemin={0} aria-valuemax={s.size} aria-valuenow={s.have} aria-label={`${s.label}: ${s.have} de ${s.size}`}
+                style={{ flex: 1 }}><i style={{ width: `${pct}%` }} /></div>
+              <b className="small">{s.have}/{s.size}</b>
+            </div>
+            <div className="row" style={{ justifyContent: "space-between" }}>
+              <span className="small muted">
+                Prêmio único: {s.reward.points} Pontos e {s.reward.fragments} Fragmentos
+              </span>
+              {s.complete && !s.claimed && data.enabled && (
+                <button type="button" className="primary" disabled={busy} onClick={() => claim(s)}>Resgatar</button>
+              )}
+            </div>
+            {missing.length > 0 && (
+              <details>
+                <summary className="small">Faltam {missing.length}</summary>
+                <ul className="combos">
+                  {missing.map((m) => <li key={`${m.kind}:${m.id}`}><span className="muted" aria-hidden="true">○</span> {cardInfo(cat, { kind: m.kind, card_id: m.id }).name}</li>)}
+                </ul>
+              </details>
+            )}
+          </article>
+        );
+      })}
+    </section>
+  );
+}
+
 // Detalhe da carta (bíblia §6.3 tamanho L; PLAN-009 C4): todas as cópias, combinações e atalhos.
-function Detail({ cat, entry, cards, onClose, go }) {
+function Detail({ cat, entry, cards, onClose, go, onLock }) {
   const ref = useRef(null);
   const [rarity, setRarity] = useState(null);
   useEffect(() => {
@@ -240,9 +322,19 @@ function Detail({ cat, entry, cards, onClose, go }) {
                       {c.durability_max ? <span className={c.durability === 0 ? "bad" : "muted"}>durabilidade {c.durability}/{c.durability_max}</span> : null}
                       {c.in_deck && <span className="tag">no deck</span>}
                       {c.forged && <span className="tag"><Glyph id="anvil" size={12} /> forjada</span>}
+                      {c.locked && <span className="tag"><Glyph id="shield-ok" size={12} /> travada</span>}
+                      <button type="button" className="ghost small" onClick={() => onLock([c.id], !c.locked)}>
+                        {c.locked ? "Destravar" : "Travar"}
+                      </button>
                     </li>
                   ))}
                 </ul>
+                {stack.copies.length > 1 && (
+                  <button type="button" className="ghost small" onClick={() => onLock(stack.copies.map((c) => c.id), !stack.copies.every((c) => c.locked))}>
+                    {stack.copies.every((c) => c.locked) ? "Destravar a pilha" : "Travar a pilha"}
+                  </button>
+                )}
+                <p className="small muted" style={{ margin: 0 }}>Carta travada não desmonta, não funde e não é queimada. Ela continua valendo no deck.</p>
               </section>
             )}
 

@@ -12,6 +12,7 @@ import Pve from "./pages/Pve.jsx";
 import Matches from "./pages/Matches.jsx";
 import GuidePage from "./pages/GuidePage.jsx";
 import Achievements from "./pages/Achievements.jsx";
+import Requests from "./pages/Requests.jsx";
 import PvpPage from "./pages/PvpPage.jsx";
 import Marizetes from "./pages/Marizetes.jsx";
 import Bible from "./pages/Bible.jsx";
@@ -27,7 +28,7 @@ import LockedPage from "./Locked.jsx";
 // (o primeiro grupo, de jogar, ficou sem o "JOGAR" a pedido do dono em 2026-12-01).
 const NAV = [
   [null, [["inicio", "Início", Dashboard], ["pve", "Jogar PvE", Pve], ["pvp", "Arena PvP", PvpPage], ["partidas", "Partidas", Matches], ["conquistas", "Conquistas", Achievements]]],
-  ["Cartas", [["colecao", "Coleção", Collection], ["decks", "Decks", Decks]]],
+  ["Cartas", [["colecao", "Coleção", Collection], ["decks", "Decks", Decks], ["pedidos", "Pedir personagem", Requests]]],
   ["Gastar", [["loja", "Loja", Shop, "coin"], ["combate", "Oficina", CombatShop, "crystal"]]],
   ["Conta", [["marizetes", "DOTA86+ e Marizetes", Marizetes, "crown-plus"]]],
 ];
