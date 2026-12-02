@@ -426,7 +426,7 @@ class WalletTests(TestCase):
 
 
 class BundleTests(TestCase):
-    """PLAN-DOTA86-014: pacotes de 3, 6 e 12 meses com desconto, escondidos até o central ter os produtos."""
+    """PLAN-DOTA86-014/023: pacotes de 1, 3 e 6 meses (sem desconto), escondidos até o central ter os produtos."""
 
     def setUp(self):
         self.p = make_player()
@@ -448,10 +448,10 @@ class BundleTests(TestCase):
 
     def test_prices_and_days(self):
         got = {k: (v["price"], v["days"]) for k, v in E.MARIZETE_PRODUCTS.items()}
-        self.assertEqual(got, {"dota86_vip": (10, 30), "dota86_vip_3m": (27, 90), "dota86_vip_6m": (51, 180),
-                               "dota86_vip_12m": (96, 360)})
-        per_month = [v["price"] / v["months"] for v in E.MARIZETE_PRODUCTS.values()]
-        self.assertEqual(per_month, sorted(per_month, reverse=True))      # quanto maior, mais barato o mês
+        self.assertEqual(got, {"dota86_vip": (5, 30), "dota86_vip_3m": (15, 90), "dota86_vip_6m": (30, 180)})
+        self.assertNotIn("dota86_vip_12m", E.MARIZETE_PRODUCTS)            # o pacote de 12 meses deixou de existir
+        per_month = {v["price"] / v["months"] for v in E.MARIZETE_PRODUCTS.values()}
+        self.assertEqual(per_month, {5})                                   # sem desconto: o mês custa o mesmo em todos
 
     def test_bundles_hidden_until_central_has_them(self):
         self.assertEqual(list(W.products()), ["dota86_vip"])
@@ -460,20 +460,20 @@ class BundleTests(TestCase):
 
     @override_settings(WALLET_BUNDLES_ENABLED=True)
     def test_bundle_delivers_and_stacks(self):
-        self.assertEqual(W.products()["dota86_vip_12m"]["full_price"], 120)
-        body, status = self.buy("dota86_vip_3m", 27)
-        self.assertEqual((status, body["intent"]["state"], body["intent"]["price"]), (200, "delivered", 27))
-        self.buy("dota86_vip", 10)
+        self.assertEqual(W.products()["dota86_vip_6m"]["full_price"], 30)
+        body, status = self.buy("dota86_vip_3m", 15)
+        self.assertEqual((status, body["intent"]["state"], body["intent"]["price"]), (200, "delivered", 15))
+        self.buy("dota86_vip", 5)
         self.p.refresh_from_db()
         self.assertAlmostEqual((self.p.subscriber_until - timezone.now()).days, 119, delta=1)
-        self.assertEqual(self.central.balance, 100 - 27 - 10)
+        self.assertEqual(self.central.balance, 100 - 15 - 5)
 
     @override_settings(WALLET_BUNDLES_ENABLED=True)
     def test_wallet_api_lists_bundles_in_order(self):
         c = Client()
         c.force_login(self.p.user)
         data = c.get("/api/wallet").json()
-        self.assertEqual(list(data["products"]), ["dota86_vip", "dota86_vip_3m", "dota86_vip_6m", "dota86_vip_12m"])
+        self.assertEqual(list(data["products"]), ["dota86_vip", "dota86_vip_3m", "dota86_vip_6m"])
 
 
 class CentralWalletConfigTests(TestCase):

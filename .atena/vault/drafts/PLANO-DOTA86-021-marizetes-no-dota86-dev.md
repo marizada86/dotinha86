@@ -22,7 +22,7 @@ Dota86 ainda não mostra o aviso da renovação semanal. Recomendo ligar **um pr
 
 | Fato | Fonte |
 |---|---|
-| Central rc6b em produção desde 2026-12-01; carteira do Dota86 **desligada** (`MZ_DOTA86_WALLET_ENABLED=0`); produtos 10/27/51/96 já existem | EVID-MZ2-RC6B-PROD-20261201; prompt de continuação |
+| Central rc6b em produção desde 2026-12-01; carteira do Dota86 **desligada** (`MZ_DOTA86_WALLET_ENABLED=0`); produtos 10/27/51/96 existiam (**preços mudaram em 2026-12-02 para 5/15/30, sem o de 12 meses: PLAN-DOTA86-023**) | EVID-MZ2-RC6B-PROD-20261201; prompt de continuação |
 | `GET /api/internal/dota86-wallet/v1/snapshot` → 503 `wallet_unavailable`; Ruth → 401; `weekly-reset` → 401 | sondas GET de 2026-12-02 (sem credencial) |
 | Renovação semanal ligada, 1ª em **quinta 2026-12-03 00:00 BRT**, aplicada no primeiro acesso da conta | EVID-MZ2-RC6B-PROD |
 | dota86-dev: carteira `0`, federação `1`, pacote `8c27f2dcb285`; **login ainda sem aceite do dono** (PC + celular) | `DEPLOY.md`, HANDOFF, prompt de continuação |
@@ -41,7 +41,7 @@ errado: a rota existe e está desligada.
 |---|---|---|
 | D1 | Aviso semanal: pacote próprio ou junto com a carteira? | **Junto**, num pacote só, com a Fase 2b. A Central valida o token do Dota86 assim que a carteira é **provisionada** (não precisa da flag ligada), então o aviso *poderia* ir antes; mas a 1ª renovação (quinta 12/03) é amanhã e não dá tempo de ensaiar, então um pacote só evita duas janelas. A 1ª renovação passa sem aviso, e o saldo mostrado já vem renovado |
 | D5 | Token de 15 min (Fase 2b): corrigir no Dota86 ou pedir ao site token mais longo/`refresh_token`? | **No Dota86** (separar expiração de revogação): não depende da Central e mantém a falha fechada nas compras |
-| D2 | Pacotes de 3, 6 e 12 meses | **Etapa separada**, depois de um dia de observação com `dota86_vip` só |
+| D2 | Pacotes de 3 e 6 meses (o de 12 deixou de existir) | **Etapa separada**, depois de um dia de observação com `dota86_vip` só |
 | D3 | Rodar o B-D2 local antes da VPS | **Sim, é obrigatório na minha recomendação.** É o único teste do cliente real contra a Central real |
 | D4 | Ordem dentro da janela | pacote novo (carteira off) → provisionar → ligar Dota86 e Central → fumaça. Ver §4, fase 5 |
 

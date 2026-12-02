@@ -23,7 +23,7 @@ class ManualNumbersTest(unittest.TestCase):
         self.assertEqual(n["limits.free.full_reward_matches"], E.DAILY_LIMITS["free"]["full_reward_matches"])
         self.assertEqual(n["syn_signature"], R.SYN_SIGNATURE)
         self.assertEqual(n["tactic.farm_late.mult.late"], R.TACTICS["farm_late"]["mult"]["late"])
-        self.assertEqual(n["vip.dota86_vip_12m.price"], E.MARIZETE_PRODUCTS["dota86_vip_12m"]["price"])
+        self.assertEqual(n["vip.dota86_vip_6m.price"], E.MARIZETE_PRODUCTS["dota86_vip_6m"]["price"])
         self.assertEqual(n["xp_to_max"], sum(E.XP_PER_LEVEL_STEP * k for k in range(1, R.MAX_LEVEL)))
 
     def test_only_numbers_and_no_bot_data(self):

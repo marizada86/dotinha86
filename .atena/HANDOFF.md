@@ -114,6 +114,7 @@ Atena, vamos continuar o Dota86. Leia este contexto antes de qualquer ação.
   **SPEC-DOTA86-018 aprovada, implementada e commitada localmente (sem push)** ([SESSAO-TOKEN-r1](evidence/SESSAO-TOKEN-r1.md)): token vencido não derruba mais a sessão (botão "Renovar conta Marizverso")
   e aviso da renovação semanal. API 232 OK (dev e `DEBUG=0`), motor 159, `test:*` OK. **Não ensaiado contra a Central real (B-D2)** nem visto no navegador.
   Faltam: aceite do login no dota86-dev (dono, PC e celular), kit B-D4 do site (worker e flags), B-D2, pacote e janela (o tree tem mudanças da frente 022 fora deste commit).
+  **Preços mudaram (PLAN-DOTA86-023, canon, 2026-12-02):** DOTA86+ a 5 Marizetes/mês; pacotes de 1, 3 e 6 meses (5, 15 e 30) sem desconto; sem pacote de 12 meses. Feito no Dota86; a Central (rc6b) ainda vende 10/27/51/96 e precisa de versão nova antes de ligar a carteira (§4 do pedido ao site).
 
 ## Para o dono (não trava nada; anotado na noite de 2026-12-01)
 - **PLAN-DOTA86-019 B-001**: ver no navegador, com uma conta que tenha pares: Coleção (chips novos e travar no detalhe) e

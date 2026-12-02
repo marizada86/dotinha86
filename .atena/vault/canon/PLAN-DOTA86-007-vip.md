@@ -1,6 +1,7 @@
 # PLAN-DOTA86-007 — VIP: o jogo voltado para o assinante
 
 Status: **APROVADO r1** (2026-11-30: Q1–Q6 aprovadas pelo dono conforme as recomendações: 1,5×, só progressão, alavancas calibradas pelo simulador, nome VIP, 3 dias de cortesia, calibração junto com o catálogo).
+Emenda: PLAN-DOTA86-023 (2026-12-02): DOTA86+ a 5 Marizetes por mês; pacotes de 1, 3 e 6 meses sem desconto; sem pacote de 12 meses. Preços e descontos citados abaixo (10, 27, 51, 96; 10/15/20%) estão SUPERADOS.
 Pedido: "quero refazer a lógica para que o usuário vip tenha 0,5 de vantagem sobre o não vip. O vip será barato e a única
 forma de 'pay to win', então vou influenciar isso. o VIP será 10 Marizetes por mes. Elabore um plano com suas
 recomendações para voltar o jogo para o VIP, não para o free."

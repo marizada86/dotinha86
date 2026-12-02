@@ -847,7 +847,7 @@ class VipTests(TestCase):
         me = c.get("/api/me").json()
         self.assertFalse(me["vip"])
         self.assertEqual(me["vip_offer"]["reward_mult"], E.VIP_REWARD_MULT)
-        self.assertEqual(me["vip_offer"]["price"], 10)
+        self.assertEqual(me["vip_offer"]["price"], 5)
 
 
 class XpTests(TestCase):

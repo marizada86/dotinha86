@@ -3,6 +3,7 @@ id: PLAN-DOTA86-014
 title: DOTA86+ em pacotes de 3, 6 e 12 meses com desconto
 status: APROVADO r1 (2026-12-01, "recomendações aprovadas": Q1 10/15/20%, Q2 mês de 30 dias, Q3 soma sem reembolso nem renovação, Q4 S0–S1 já, pacotes escondidos até o central)
 base: PLAN-DOTA86-004 (Marizetes, preço no central), PLAN-DOTA86-007 (VIP 10 Marizetes/mês, 1,5×)
+emenda: PLAN-DOTA86-023 (2026-12-02): DOTA86+ a 5 Marizetes por mês; pacotes de 1, 3 e 6 meses sem desconto; sem pacote de 12 meses. Preços e descontos citados abaixo (10, 27, 51, 96; 10/15/20%) estão SUPERADOS.
 ---
 
 # PLAN-DOTA86-014: assinatura em pacotes

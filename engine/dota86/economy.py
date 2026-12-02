@@ -7,7 +7,7 @@ Valores calibrados pelo simulador de economia (ECON-r1, 2026-11-30).
 
 # --- Pontos (loja de colecionáveis) --------------------------------------
 # --- VIP (PLAN-DOTA86-007, aprovado em 2026-11-30) ------------------------
-# O VIP (10 Marizetes por mês) é a única forma de pay-to-win: progride ~1,5× o gratuito. Só progressão:
+# O VIP (5 Marizetes por mês) é a única forma de pay-to-win: progride ~1,5× o gratuito. Só progressão:
 # a fórmula de combate é a mesma para todos. Valores calibrados no simulador de economia (ECON-r4).
 DAILY_LIMITS = {
     "free": {"full_reward_matches": 10, "chests": 5, "free_chests": 1, "forges": 1, "singles": 4, "training_xp": 500},
@@ -192,16 +192,17 @@ PVP_IDLE_DAYS = 14                  # defesa de quem não joga há 14 dias sai d
 # --- Produtos com Marizetes (PLAN-DOTA86-004) ------------------------------
 # Marizetes nunca compram Pontos, Fragmentos, cartas, raridade ou vantagem de combate (PLAN-003 §4.4).
 # O preço que vale é o do central (carteira); este é o preço esperado, mostrado antes do orçamento.
-# Pacotes (PLAN-DOTA86-014, aprovado em 2026-12-01): mês de 30 dias, desconto crescente, soma ao que restar, sem
-# reembolso nem renovação automática. O central precisa ter os mesmos produtos e preços (passagem S2); até lá os
-# pacotes ficam escondidos (settings.WALLET_BUNDLES_ENABLED).
-VIP_MONTH_PRICE = 10
+# Pacotes (PLAN-DOTA86-014 e emenda PLAN-DOTA86-023, decisão do dono em 2026-12-02): mês de 30 dias a 5 Marizetes;
+# pacotes de 1, 3 e 6 meses SEM desconto (15 e 30), só para pagar de uma vez; soma ao que restar, sem reembolso nem
+# renovação automática. O central precisa ter os mesmos produtos e preços (passagem S2); até lá os pacotes ficam
+# escondidos (settings.WALLET_BUNDLES_ENABLED). O pacote de 12 meses deixou de existir.
+VIP_MONTH_PRICE = 5
 VIP_MONTH_DAYS = 30
-VIP_BUNDLE_DISCOUNT = {1: 0.0, 3: 0.10, 6: 0.15, 12: 0.20}
+VIP_BUNDLE_DISCOUNT = {1: 0.0, 3: 0.0, 6: 0.0}
 
 
 def _vip_product(months: int) -> dict:
-    label = "1 mês" if months == 1 else "1 ano" if months == 12 else f"{months} meses"
+    label = "1 mês" if months == 1 else f"{months} meses"
     return {"label": f"DOTA86+ ({label})", "price": round(VIP_MONTH_PRICE * months * (1 - VIP_BUNDLE_DISCOUNT[months])),
             "days": VIP_MONTH_DAYS * months, "months": months, "bundle": months > 1}
 
