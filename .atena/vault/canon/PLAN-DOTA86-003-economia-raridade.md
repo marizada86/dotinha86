@@ -115,6 +115,7 @@ Recomendo deixar o **reparo por Fragmentos** como alternativa à queima, a um cu
 - **Mercado só em Pontos.** Fragmentos não são negociáveis (evita farm de conta).
 - **Patrocínios** (CS86) pagam em Pontos.
 - **Assinatura:** mais aberturas diárias de baú (aprovado no plano 001), sem desconto em fusão nem Fragmentos.
+- **Exceção aprovada em 2026-12-02 (PLAN-DOTA86-024, Q20): Melhorias de conveniência.** Marizetes **continuam sem comprar** Pontos, Fragmentos, cartas, raridade ou poder de combate; passam a poder **antecipar Melhorias** (atalhos, ações de 1 clique, ações em lote, painel, capacidade), sempre **sem ganho de moeda, XP, raridade ou poder**, **conquistáveis jogando**, presas à conta e **não negociáveis**.
 
 ## 5. Impacto no que já existe
 

@@ -37,7 +37,7 @@ FORBIDDEN = [
     (re.compile(r"^\.atena/"), ".atena/"),
 ]
 REQUIRED = ["Dockerfile.api", "Dockerfile.web", "DEPLOY.md", "docker-compose.prod.yml", "deploy/nginx.conf",
-            "api/manage.py", "api/requirements.txt", "data/seed/pve_bots.json", "web/package-lock.json"]
+            "api/manage.py", "api/requirements.txt", "data/seed/pve_bots.json", "data/patch_notes.json", "web/package-lock.json"]
 
 
 def git(*args: str) -> str:

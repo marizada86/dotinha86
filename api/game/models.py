@@ -42,6 +42,8 @@ class Player(models.Model):
     nick_key = models.CharField(max_length=16, blank=True, default="")
     nick_changed = models.DateTimeField(null=True, blank=True)
     nick_history = models.JSONField(default=list, blank=True)       # últimas trocas ({nick, at}), para o admin
+    # Último patch que o jogador marcou como visto no Início ("O que mudou", PLAN-DOTA86-024 F0): versão de data/seed/patch_notes.json.
+    patch_seen = models.CharField(max_length=32, blank=True, default="")
     created = models.DateTimeField(auto_now_add=True)
 
     class Meta:

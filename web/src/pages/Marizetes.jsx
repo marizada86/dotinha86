@@ -80,8 +80,10 @@ export default function Marizetes({ ctx }) {
 
   if (!data) return <div className="grid"><h1>DOTA86+ e Marizetes</h1>{error && <div className="error">{error}</div>}</div>;
   const plus = data.products.dota86_vip;
+  // os três planos aparecem sempre (PLAN-DOTA86-024 F0); o botão só compra o que a Central já vende (`available`)
+  const plans = data.plans ?? Object.fromEntries(Object.entries(data.products).map(([k, v]) => [k, { ...v, available: true }]));
   // pacotes (PLAN-DOTA86-014): preços do servidor (economy.MARIZETE_PRODUCTS); o central confirma no orçamento
-  const offers = Object.entries(data.products).sort((x, y) => x[1].months - y[1].months);
+  const offers = Object.entries(plans).sort((x, y) => x[1].months - y[1].months);
   // "melhor preço" só se o maior pacote tiver desconto de verdade (hoje os pacotes não têm: PLAN-DOTA86-023)
   const top = offers[offers.length - 1]?.[1];
   const best = offers.length > 1 && top.full_price > top.price ? offers[offers.length - 1][0] : null;
@@ -159,8 +161,8 @@ export default function Marizetes({ ctx }) {
         </div>}
       </div>
 
-      {data.enabled && <div className="panel grid">
-        <h3 style={{ margin: 0 }}>{data.subscriber ? "Estender o DOTA86+" : "Assinar o DOTA86+"}</h3>
+      <div className="panel grid">
+        <h3 style={{ margin: 0 }}>{!data.enabled ? "Planos do DOTA86+" : data.subscriber ? "Estender o DOTA86+" : "Assinar o DOTA86+"}</h3>
         <p className="small muted" style={{ margin: 0 }}>
           Cada compra soma os dias ao que restar da assinatura (mês de {plus.days} dias). Sem renovação automática e sem
           reembolso. Você compra dias de DOTA86+: se as regras do DOTA86+ mudarem, valem as novas.
@@ -169,6 +171,7 @@ export default function Marizetes({ ctx }) {
           {offers.map(([id, o]) => {
             const save = o.full_price - o.price;
             const chosen = quote?.product === id && quote.state === "registered";
+            const soon = !data.enabled || !o.available;      // ainda não dá para comprar este plano
             return (
               <div key={id} className={`panel vip-offer${id === best ? " best" : ""}${chosen ? " chosen" : ""}`}>
                 <div className="row" style={{ justifyContent: "space-between" }}>
@@ -182,9 +185,9 @@ export default function Marizetes({ ctx }) {
                     : <>{fmtMonth(o.price / o.months)} por mês</>}
                 </span>
                 <span className="small muted">+{o.days} dias{data.subscriber_until && data.subscriber ? `, até ${date(addDays(data.subscriber_until, o.days))}` : ""}</span>
-                <button className={id === best ? "primary" : ""} disabled={busy || !data.enabled || !central || expired || (quote?.state === "registered")}
+                <button className={id === best ? "primary" : ""} disabled={busy || soon || !central || expired || (quote?.state === "registered")}
                   onClick={() => ask(id)}>
-                  {o.months === 1 ? (data.subscriber ? "Estender 1 mês" : "Assinar 1 mês") : `Comprar ${o.months} meses`}
+                  {soon ? "Em breve" : o.months === 1 ? (data.subscriber ? "Estender 1 mês" : "Assinar 1 mês") : `Comprar ${o.months} meses`}
                 </button>
               </div>
             );
@@ -202,7 +205,7 @@ export default function Marizetes({ ctx }) {
         )}
         {quote && <Steps state={quote.state} />}
         {quote && !STEPS.some(([k]) => k === quote.state) && <p className="small">Compra: <b>{STATE[quote.state] ?? quote.state}</b></p>}
-      </div>}
+      </div>
 
       {data.intents.length > 0 && (
         <div className="panel">

@@ -5,6 +5,7 @@ import { DayCounter, EmptyState, Skeleton } from "../ui.jsx";
 import { useGuideProgress } from "../guide/Guide.jsx";
 import { chapterOf, startIdFor, taskById } from "../guide/tasks.js";
 import { MatchChip } from "./Matches.jsx";
+import PatchNotes from "../PatchNotes.jsx";
 import "../home.css";
 
 // Início (PLAN-DOTA86-008 §2.2): o que fazer agora. Próximo desafio, tarefas do dia, últimas partidas e decks.
@@ -114,6 +115,7 @@ export default function Dashboard({ ctx }) {
         <button type="button" className="ghost small" data-keeps-panel onClick={ctx.openGuide}>Abrir o Guia</button>
       </div>
       {error && <div className="error">{error}</div>}
+      <PatchNotes />
       {me.requests?.unseen > 0 && (
         <div className="panel row" role="status" style={{ justifyContent: "space-between" }}>
           <span><Glyph id="alert" size={16} /> O dono respondeu {me.requests.unseen === 1 ? "um pedido seu" : `${me.requests.unseen} pedidos seus`} de personagem.</span>

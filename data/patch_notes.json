@@ -1,0 +1,25 @@
+{
+  "patches": [
+    {
+      "version": "2026-12-02",
+      "date": "2026-12-02",
+      "title": "Nick, abertura de baú nova e rotina mais fácil",
+      "items": [
+        {"kind": "novidade", "text": "Nick: agora você escolhe o nome que os outros jogadores veem. O seu e-mail não aparece em lugar nenhum."},
+        {"kind": "novidade", "text": "Abertura de baú em tela cheia, com baú, luz e fila: abra vários baús um de cada vez e pule quando quiser."},
+        {"kind": "novidade", "text": "Excluir deck: dá para apagar um deck salvo. As cartas voltam para a coleção e as partidas antigas ficam no histórico."},
+        {"kind": "novidade", "text": "Oficina, aba Reparo: Reparar tudo, Reparar o que couber, Forja grátis no reparo e Queimar sugeridas."},
+        {"kind": "novidade", "text": "Aviso de desgaste no Início e em Decks, com o botão de reparar."},
+        {"kind": "novidade", "text": "Menu: cartão da conta com o seu nick e o plano DOTA86+ (validade e aviso de vencimento)."},
+        {"kind": "novidade", "text": "Coleção com \"Só as que tenho\" e \"Selecionar cartas\"; Conquistas com \"Mais perto de desbloquear\"; Loja com a barra da sorte acumulada e o preço nos botões."},
+        {"kind": "novidade", "text": "O Guia, as janelas e os seletores de carta fecham ao clicar fora."},
+        {"kind": "ajuste", "text": "Reparo mais barato: 4 Fragmentos por ponto de durabilidade (antes eram 5)."},
+        {"kind": "ajuste", "text": "Forja: agora é preciso ter o item na coleção para forjá-lo. Vender ou queimar a última cópia tira o direito; a cópia forjada não conta como posse."},
+        {"kind": "ajuste", "text": "Jogar PvE mostra a recompensa cheia do dia, e os circuitos já concluídos ficam recolhidos."},
+        {"kind": "correcao", "text": "O Início não mostra mais o e-mail da conta."},
+        {"kind": "em_breve", "text": "DOTA86+ em 3 e 6 meses (15 e 30 Marizetes, sem desconto), assim que a compra com Marizetes abrir."},
+        {"kind": "em_breve", "text": "Itens fortes mais raros nas caixas, times de entrada no PvE e as Melhorias da Oficina (atalhos e ações de 1 clique)."}
+      ]
+    }
+  ]
+}

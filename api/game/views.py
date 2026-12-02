@@ -20,6 +20,7 @@ from . import char_requests as CRQ
 from . import federation as F
 from . import guide as G
 from . import nick as N
+from . import patch_notes as PN
 from . import pvp as P
 from . import playtest as PT
 from . import sandbox as SB
@@ -196,6 +197,14 @@ def me(request, p):
                        "dismantle": E.DISMANTLE, "repair_per_point": E.REPAIR_FRAGMENTS_PER_POINT,
                        "training_xp_per_fragment": E.TRAINING_XP_PER_FRAGMENT,
                        "daily_training_xp": lim["training_xp"]}}
+
+
+@api
+def patch_notes_view(request, p):
+    """GET: patches e se há um novo; POST {seen: versão}: marca como visto (PLAN-DOTA86-024 F0)."""
+    if request.method == "POST":
+        return PN.mark_seen(p, _body(request).get("seen"))
+    return PN.state(p)
 
 
 @require_POST
@@ -437,7 +446,11 @@ def match_detail(request, p, match_id):
 @require_GET
 @api
 def wallet_view(request, p):
-    out = {"enabled": W.enabled(), "products": W.products(), "subscriber": p.is_subscriber,
+    # `plans`: o catálogo inteiro (1, 3 e 6 meses) para a tela MOSTRAR os planos mesmo antes de a Central vendê-los;
+    # `available` diz o que dá para comprar agora (PLAN-DOTA86-024 F0). `products` é só o que está à venda.
+    on = W.products()
+    plans = {k: {**v, "full_price": E.VIP_MONTH_PRICE * v["months"], "available": k in on} for k, v in E.MARIZETE_PRODUCTS.items()}
+    out = {"enabled": W.enabled(), "products": on, "plans": plans, "subscriber": p.is_subscriber,
            "subscriber_until": p.subscriber_until.isoformat() if p.subscriber_until else None,
            "intents": [W.envelope(i) for i in p.wallet_intents.order_by("-created")[:10]], "snapshot": None}
     if W.enabled():

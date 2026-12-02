@@ -18,6 +18,7 @@ RUN pip install -r /tmp/requirements.txt && rm /tmp/requirements.txt \
 # Só o que a API usa: motor, dados do catálogo e o projeto Django. Nada de web/, tools/, tests/ ou .atena/.
 COPY --chown=root:root engine /app/engine
 COPY --chown=root:root data/seed /app/data/seed
+COPY --chown=root:root data/patch_notes.json /app/data/patch_notes.json
 COPY --chown=root:root api /app/api
 
 WORKDIR /app/api
