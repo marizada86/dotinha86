@@ -17,7 +17,7 @@ Atena, vamos continuar o Dota86. Leia este contexto antes de qualquer ação.
 3. Specs: `SPEC-DOTA86-004` (M1), `-005` (circuito PvE), `-006` (conta e carteira + `handoff-para-conversa-do-site.md`), `-007` (roteiro do playtest M1.4, DRAFT)
 4. Evidências mais recentes: `M0-balance-r7`, `ECON-r4`, `PVE-r4`
 
-## Estado (2026-12-01; veja `git log` para o último commit)
+## Estado (2026-12-02; veja `git log` para o último commit)
 - **Motor** (`engine/dota86`, Python puro): fases early/mid/late, barra de push com high ground, farm, três lojas (inicial, fim do early, late), ordem de build estrita, **sem receitas** (compra o item final com o ouro), raridade com potencial, variação ±10% por duelo com seed. Regras só em `rules.py`; economia só em `economy.py` (inclui a tabela `DAILY_LIMITS` gratuito × VIP e o produto `dota86_vip`).
 - **Catálogo beta** (`data/seed/`, fonte de verdade): 60 heróis, 60 itens completos + 16 iniciais, 60 pros, 12 times (9 campeões históricos do TI + Team Spirit, Team Yandex e Aurora atuais). Gerado por `tools/catalog_beta.py` a partir de `tools/opendota_import.py` (dados brutos em `data/raw/`, fora do git).
 - **Circuito PvE** (`engine/dota86/pve.py`): 4 circuitos × 5 etapas, bot fixo por etapa calibrado por taxa de vitória (`tools/pve_sim.py --calibrate --apply` → `data/seed/pve_bots.json`); Amador sem desgaste; 1ª vitória e fecho de circuito dão recompensa; ponte Amador → Regional calibrada contra o deck do 3º dia.
@@ -122,6 +122,25 @@ Atena, vamos continuar o Dota86. Leia este contexto antes de qualquer ação.
   Faltam: aceite do login no dota86-dev (dono, PC e celular), kit B-D4 do site (worker e flags), B-D2, pacote e janela (o tree tem mudanças da frente 022 fora deste commit).
   **Preços mudaram (PLAN-DOTA86-023, canon, 2026-12-02):** DOTA86+ a 5 Marizetes/mês; pacotes de 1, 3 e 6 meses (5, 15 e 30) sem desconto; sem pacote de 12 meses. Feito no Dota86; a Central (rc6b) ainda vende 10/27/51/96 e precisa de versão nova antes de ligar a carteira (§4 do pedido ao site).
 
+- **PLANO-DOTA86-022: arte própria, auditoria de UX, nick, excluir deck, reparo e Forja (2026-12-02; commitado local, sem push)**
+  Plano `vault/drafts/PLANO-DOTA86-022-arte-completa-e-auditoria-ux.md` (aprovado, Q1–Q10). Commits `4de29f3`, `60ada88`, `99ac23f`, `31bd86c` e o do U4.
+  - **Arte** ([ART-r1](evidence/ART-r1.md), [ART-r2](evidence/ART-r2.md)): `Dota86-arte-completa.zip` importado (36 WebP em `web/public/art/own/`, fichas em `art/prompts/`,
+    brutos em `art/raw/` fora do git); `tools/art_own_manifest.py` (sha256, dimensões, orçamento; `--check`). Abertura de baú em **sobreposição** sobre o Altar
+    (`OpeningOverlay.jsx`, `ChestOpening.jsx`, `ownArt.js`) com **fila baú a baú**, Pular, movimento reduzido; baú na Loja, cristal na Oficina, cenário de Entrada no login.
+    Variantes de pacote/moeda/cristal/vinheta lado a lado em `#/biblia`. **Falta**: verso da carta e FX-RUNAS (o dono gera), pacote rasgando (Q3), moeda e vinhetas nas telas, bíblia r10, medir ≤ 3 clarões/s, termos de uso do gerador (Q7).
+  - **Fechar ao clicar fora** (U1): Guia, seletor de carta, confirmação e detalhe (`closeOnBackdrop`, `useDismissOutside` em `ui.jsx`). O modal de importar do playtester **não** fecha (tem texto digitado).
+  - **Nick** ([N1-nick](evidence/N1-nick.md)): `Player.nick` (migração **0020**), `POST /api/nick`, `GET /api/nick/check`; `/api/me` **não devolve mais o e-mail**; ranking, Arena e "Olá" usam o nick; modal no 1º acesso da conta Marizverso (`NickDialog.jsx`).
+    A lista de bloqueio de palavras (`api/game/nick.py`, `BLOCKED_SUBSTRINGS`) está **vazia, para o dono preencher**.
+  - **Excluir deck** ([N2](evidence/N2-excluir-deck.md)): `DELETE /api/decks/<id>`; conquistas, tarefa do Guia, histórico e defesa do PvP ficam. **Cartão da conta** no menu com plano DOTA86+ e aviso a 3 dias do vencimento ([N3](evidence/N3-dota86plus-no-menu.md)).
+  - **Reparo e Forja** ([U3](evidence/U3-reparo-e-forja.md)): Oficina > Reparo com Reparar tudo / o que couber, **Forja grátis no reparo** (forja e queima em um passo), Queimar sugeridas; API `repair-batch`, `forge-repair`, `burn-batch`; aviso de desgaste no Início e em Decks; PvE com recompensa do dia e circuitos concluídos recolhidos.
+  - **Economia** ([ECON-r11](evidence/ECON-r11.md), [ECON-r12](evidence/ECON-r12.md)): o reparo era 87–93% dos Fragmentos gastos; **`REPAIR_FRAGMENTS_PER_POINT` 5 → 4 (aplicado)**. Forja sem banco de cargas nem 2 por dia (ganho ≤ 5% do reparo). `tools/wear_probe.py` (desgaste real do motor: 26,5 pontos por partida em deck cheio) e novas opções do `economy_sim.py`
+    (`--forge-repair`, `--forge-bank`, `--forge-limits`, `--skip-days`, `--repair-price`, `--train`, `--forge-discovery`). **Pendente de decisão**: regra do E5 (recomendado: média de 12 seeds, piso +0,04) e um sumidouro de Fragmentos (o VIP junta ~30 mil parados no dia 90, em qualquer preço).
+  - **Forja exige a posse** ([FORJA-posse](evidence/FORJA-posse.md)): para forjar é preciso ter uma cópia **que não seja da Forja** na coleção; vender ou queimar a última tira o direito (a descoberta do álbum fica). `real_item_ids` em `services.py`; sem migração.
+  - **U4** ([U4-ajustes-das-telas](evidence/U4-ajustes-das-telas.md)): barra da Sorte acumulada e preço nos baús temáticos (Loja), "Só as que tenho" e "Selecionar cartas" (Coleção), Arena com a defesa primeiro e ranking recolhido, filtro e "Mais perto de desbloquear" (Conquistas), DOTA86+ sem a carteira enquanto desligada, exemplos em Pedir personagem.
+  - Testes: API 270+, motor 159, `test:guide`, `test:manual`, `test:account`; `tools/ui_checks.py` sem contraste abaixo da meta.
+  - **Falta (resumo)**: A4/A5 de arte, U0 (auditar Partidas, Playtest, Bíblia, replay, Fusão/Treino em uso e o celular), restos da U3 (Forja ordenada por "falta no deck", Treinar os 5, Preencher só os itens), tarefas do Guia para as novidades (nick, excluir deck, Reparar tudo),
+    **pacote do dota86-dev (`DEV-r4`)** com arte, migração 0020 e o reparo a 4 (janela do dono). Conta de teste local: `atena_u3` e outras `atena_*` (apagáveis).
+
 ## Para o dono (não trava nada; anotado na noite de 2026-12-01)
 - **PLAN-DOTA86-019 B-001**: ver no navegador, com uma conta que tenha pares: Coleção (chips novos e travar no detalhe) e
   Oficina > Fusão (botão "Fundir em lote"); falta o celular. Não há cadeado próprio na bíblia visual (usa o escudo).
@@ -142,6 +161,8 @@ PT0 do playtester feita (SPEC-DOTA86-012, migração `0010`) e M2.2 do PvP feito
 
 ## Dicas de ambiente
 - Windows; `python` é o 3.14 local; Docker Desktop (`docker compose up -d`; front em http://127.0.0.1:5173, admin em :8000/admin).
+- Docker Desktop fora do ar: `Start-Process "$env:LOCALAPPDATA\Programs\DockerDesktop\Docker Desktop.exe"` e depois `docker compose up -d`. Depois de rota nova na API, `docker compose restart api`.
+- Python do projeto: sem `-I` quando precisar de pacotes do usuário (ex.: `python -B tools/ui_checks.py`, que usa Playwright); com `-I` nos scripts de arquivos baixados.
 - **`docker compose build` falha com "failed to execute bake"**: gere a imagem com `docker build -t dota86-api api`.
 - No Bash, heredocs com aspas simples ou crases dentro quebram: grave scripts no scratchpad com a ferramenta Write e rode com `python -I`.
 - O console do Windows é cp1252: em scripts que imprimem nomes de pros, use `sys.stdout.reconfigure(encoding="utf-8", errors="replace")`.

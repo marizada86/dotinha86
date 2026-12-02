@@ -486,7 +486,7 @@ def run_actions(browser, base, user, width, rep):
 
     def dismantle():
         goto(page, base, "colecao")
-        page.get_by_role("button", name="Desmontar cartas").click()
+        page.get_by_role("button", name="Selecionar cartas").click()
         page.wait_for_timeout(500)
         page.evaluate(JS_COMMON)
         allc = page.evaluate(JS_CONTRAST)
@@ -494,7 +494,7 @@ def run_actions(browser, base, user, width, rep):
         res = {"bloqueadas_medidas": len(blocked), "abaixo": [c for c in allc if c["ratio"] < c["need"] and not c["disabled"]][:30],
                "dica": page.evaluate("() => [...document.querySelectorAll('.card.blocked')].slice(0, 3).map((e) => "
                                      "e.getAttribute('title') || e.getAttribute('aria-label') || e.getAttribute('aria-disabled'))")}
-        page.get_by_role("button", name="Sair do modo desmontar").click()
+        page.get_by_role("button", name="Sair da seleção").click()
         return res
     step("modo desmontar", dismantle)
 

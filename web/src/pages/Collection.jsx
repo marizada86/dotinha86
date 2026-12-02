@@ -40,6 +40,7 @@ export default function Collection({ ctx }) {
   const [f, setF] = useState({ rarity: null, attr: null, pos: null, state: null, q: "" });
   const [sort, setSort] = useState("power");
   const [showFilters, setShowFilters] = useState(false);   // chips escondidos atrás do botão Filtros (pedido do dono)
+  const [onlyMine, setOnlyMine] = useState(true);   // U4: por padrão só as cartas que o jogador tem (as que faltam ficam no filtro "Faltam")
   const [mode, setMode] = useState("album");      // "album" | "dismantle"
   const [sel, setSel] = useState(new Set());
   const [detail, setDetail] = useState(null);     // `${kind}:${card_id}`
@@ -61,14 +62,15 @@ export default function Collection({ ctx }) {
   const setFilter = (patch) => setF((x) => ({ ...x, ...patch }));
 
   const tiles = useMemo(() => {
-    const entries = album.filter((e) => (tab === "all" || e.kind === tab) && matches(cat, e, f));
+    const entries = album.filter((e) => (tab === "all" || e.kind === tab) && matches(cat, e, f)
+      && (!onlyMine || f.state === "missing" || e.stacks.length > 0));
     const owned = entries.flatMap((e) => e.stacks.map((s) => ({ e, s, card: s.rep })));
     const cmp = SORTS[sort][1](cat);
     const pairsOf = (t) => (sort === "fuse" ? fusePairsOfStack(t.s) : 0);
     owned.sort((a, b) => pairsOf(b) - pairsOf(a) || cmp(a.card, b.card) || a.e.def.name.localeCompare(b.e.def.name));
     const rest = entries.filter((e) => !e.stacks.length).sort((a, b) => a.def.name.localeCompare(b.def.name)).map((e) => ({ e, s: null }));
     return [...owned, ...rest];
-  }, [album, tab, f, sort, cat]);
+  }, [album, tab, f, sort, cat, onlyMine]);
 
   // ---- modo desmontar
   const copies = useMemo(() => tiles.flatMap((t) => (t.s ? t.s.copies.map((c) => ({ t, c })) : [])), [tiles]);
@@ -154,6 +156,8 @@ export default function Collection({ ctx }) {
       <section className="panel filters" aria-label="Filtros">
         <div className="row filters-bar">
           <input type="search" placeholder="buscar pelo nome" value={f.q} onChange={(e) => setFilter({ q: e.target.value })} aria-label="Buscar carta" />
+          <button type="button" className={`chip ${onlyMine ? "on" : ""}`} aria-pressed={onlyMine} data-guide="colecao.only-mine"
+            title="Esconde as cartas que você ainda não tem; o filtro Faltam mostra só elas" onClick={() => setOnlyMine((v) => !v)}>Só as que tenho</button>
           <button type="button" data-guide="colecao.filters" className={`filters-toggle ${active ? "on" : ""}`} aria-expanded={showFilters} aria-controls="colecao-filtros"
             onClick={() => setShowFilters((v) => !v)}>
             <Glyph id={showFilters ? "close" : "menu"} size={14} /> Filtros{active ? <span className="tag warn">{active}</span> : null}
@@ -164,8 +168,8 @@ export default function Collection({ ctx }) {
             {Object.entries(SORTS).map(([k, [l]]) => <option key={k} value={k}>Ordem: {l}</option>)}
           </select>
           {mode === "album"
-            ? <button type="button" className="danger" onClick={() => setMode("dismantle")}>Desmontar cartas</button>
-            : <button type="button" onClick={() => { setMode("album"); setSel(new Set()); }}>Sair do modo desmontar</button>}
+            ? <button type="button" className="ghost" onClick={() => setMode("dismantle")} title="Selecionar cartas para desmontar em Fragmentos">Selecionar cartas</button>
+            : <button type="button" onClick={() => { setMode("album"); setSel(new Set()); }}>Sair da seleção</button>}
         </div>
         {showFilters && (
           <div id="colecao-filtros" className="filters-body">
@@ -179,7 +183,7 @@ export default function Collection({ ctx }) {
 
       {mode === "dismantle" && (
         <p className="small muted" style={{ margin: 0 }}>
-          Modo desmontar: clique nas cópias para selecionar. Cartas em deck e cópias da Forja não se desmontam.{" "}
+          Modo seleção: clique nas cópias para selecionar e desmonte na barra de baixo. Cartas em deck e cópias da Forja não se desmontam.{" "}
           <button type="button" className="ghost small" onClick={() => setSel(new Set(duplicates([...new Set(tiles.map((t) => t.e))])))}>Selecionar as repetidas visíveis</button>
         </p>
       )}
@@ -193,7 +197,12 @@ export default function Collection({ ctx }) {
           <Card key={c.id} cat={cat} card={c} selected={sel.has(c.id)} blocked={lockReason(c)} onClick={() => toggle(c)} />
         ))}
       </div>
-      {!tiles.length && <p className="muted">Nenhuma carta com esse filtro.</p>}
+      {!tiles.length && (
+        <p className="muted">
+          {onlyMine ? "Nenhuma carta sua com esse filtro. " : "Nenhuma carta com esse filtro. "}
+          {onlyMine && <button type="button" className="ghost small" onClick={() => setOnlyMine(false)}>Mostrar também as que faltam</button>}
+        </p>
+      )}
 
       {mode === "dismantle" && (
         <div className="action-bar" role="region" aria-label="Desmontar">

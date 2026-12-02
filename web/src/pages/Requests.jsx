@@ -100,7 +100,7 @@ export default function Requests({ ctx }) {
           <select value={form.kind} onChange={(e) => set({ kind: e.target.value })} aria-label="Tipo de carta" disabled={!info.enabled}>
             {KINDS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
           </select>
-          <input type="text" value={form.name} maxLength={60} placeholder="nome da carta" aria-label="Nome da carta"
+          <input type="text" value={form.name} maxLength={60} placeholder="nome da carta (ex.: Anti-Mage, N0tail, Blink Dagger)" aria-label="Nome da carta"
             onChange={(e) => set({ name: e.target.value })} disabled={!info.enabled} style={{ flex: 1, minWidth: 180 }} />
         </div>
         {exact && (
@@ -124,7 +124,7 @@ export default function Requests({ ctx }) {
         <input type="text" value={form.ref} maxLength={200} aria-label="Link de referência (opcional)" disabled={!info.enabled}
           placeholder="link da Liquipedia (dota2), do OpenDota (jogador) ou opendota:número (opcional)" onChange={(e) => set({ ref: e.target.value })} />
         <textarea value={form.note} maxLength={200} rows={2} aria-label="Nota (opcional)" disabled={!info.enabled}
-          placeholder="por que esta carta? (opcional, sem links)" onChange={(e) => set({ note: e.target.value })} />
+          placeholder="por que esta carta? (opcional, sem links; ex.: foi campeão do TI e ainda não está no catálogo)" onChange={(e) => set({ note: e.target.value })} />
         <div className="row">
           <button type="submit" className="primary" disabled={!canSend}>Pedir</button>
           {info.enabled && info.left_today <= 0 && <span className="small muted">Você já fez os pedidos de hoje.</span>}

@@ -36,3 +36,11 @@
 /* Excluir deck: ação destrutiva fora do caminho do "Salvar" (token --sombra, bíblia §2) */
 .deck-delete { color: var(--sombra); margin-left: auto; }
 .deck-delete:hover:not(:disabled) { border-color: var(--sombra); }
+
+/* Sorte acumulada: barra de progresso por garantia (U4, PLAN-DOTA86-022) */
+.pity-row { display: grid; grid-template-columns: 112px minmax(60px, 1fr) auto; align-items: center; gap: 8px; }
+.pity-label { font-size: 13px; color: var(--texto-2); }
+.pity-bar { height: 8px; background: var(--pedra-700); border: 1px solid var(--pedra-600); overflow: hidden; }
+.pity-bar i { display: block; height: 100%; }
+.pity-row.due .pity-text { color: var(--ouro); font-weight: 600; }
+@media (max-width: 520px) { .pity-row { grid-template-columns: 1fr; gap: 2px; } }

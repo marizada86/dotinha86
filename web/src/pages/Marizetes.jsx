@@ -134,7 +134,7 @@ export default function Marizetes({ ctx }) {
         </table>
       </div>
       {error && <div className="error">{error}</div>}
-      <div className="grid cols-2">
+      <div className={`grid ${data.enabled ? "cols-2" : ""}`}>
         <div className="panel">
           <h3>Sua assinatura</h3>
           {data.subscriber
@@ -143,12 +143,11 @@ export default function Marizetes({ ctx }) {
           <p className="small muted">
             Marizetes vêm de doações ao Marizverso e nunca compram Pontos, Fragmentos ou cartas avulsas: o DOTA86+ compra ritmo.
           </p>
+          {!data.enabled && <p className="small muted">A compra do DOTA86+ com Marizetes ainda não está disponível neste ambiente.</p>}
         </div>
-        <div className="panel">
+        {data.enabled && <div className="panel">
           <h3>Carteira Marizverso</h3>
-          {!data.enabled ? (
-            <p className="muted">A compra com Marizetes ainda não está ligada neste ambiente.</p>
-          ) : !central ? (
+          {!central ? (
             <p className="muted">Entre com a conta Marizverso para usar Marizetes.</p>
           ) : (
             <>
@@ -157,10 +156,10 @@ export default function Marizetes({ ctx }) {
               {expired && <button type="button" className="primary" onClick={renew}>Renovar conta Marizverso</button>}
             </>
           )}
-        </div>
+        </div>}
       </div>
 
-      <div className="panel grid">
+      {data.enabled && <div className="panel grid">
         <h3 style={{ margin: 0 }}>{data.subscriber ? "Estender o DOTA86+" : "Assinar o DOTA86+"}</h3>
         <p className="small muted" style={{ margin: 0 }}>
           Cada compra soma os dias ao que restar da assinatura (mês de {plus.days} dias). Sem renovação automática e sem
@@ -203,7 +202,7 @@ export default function Marizetes({ ctx }) {
         )}
         {quote && <Steps state={quote.state} />}
         {quote && !STEPS.some(([k]) => k === quote.state) && <p className="small">Compra: <b>{STATE[quote.state] ?? quote.state}</b></p>}
-      </div>
+      </div>}
 
       {data.intents.length > 0 && (
         <div className="panel">

@@ -203,9 +203,11 @@ function Arena({ ctx }) {
           action={{ label: "Montar meu time", onClick: () => ctx.go("decks") }} />
       ) : (
         <>
-          <div className="grid cols-2 pvp-top">
-            <RatingCard me={rank?.me} test={test} />
+          {/* U4: sem defesa, a defesa vem primeiro e ocupa a largura toda (é o passo que falta); com defesa, patente e defesa lado a lado */}
+          <div className={`grid pvp-top ${defense || test ? "cols-2" : ""}`}>
+            {(defense || test) && <RatingCard me={rank?.me} test={test} />}
             <Defense cat={cat} decks={decks} defense={defense} busy={busy === "defense"} onSet={setDef} test={test} />
+            {!defense && !test && <RatingCard me={rank?.me} test={test} />}
           </div>
 
           <section className="panel grid" data-guide="pvp.opponents">
@@ -252,11 +254,12 @@ function Arena({ ctx }) {
             </div>
           )}
 
-          <section className="panel grid pvp-ranking" data-guide="pvp.ranking">
-            <h3 style={{ margin: 0 }}>Ranking</h3>
-            <p className="small muted" style={{ margin: 0 }}>Patentes provisórias, sem temporada por enquanto: o ranking atual é a pré-temporada.</p>
+          {/* U4: o ranking começa recolhido até a 1ª partida contra outro jogador */}
+          <details className="panel grid pvp-ranking" data-guide="pvp.ranking" key={rank?.me ? "on" : "off"} open={!!rank?.me}>
+            <summary><h3 style={{ margin: 0, display: "inline" }}>Ranking</h3> <span className="small muted">{rank?.me ? "" : "· abre depois da sua 1ª partida contra outro jogador (clique para ver)"}</span></summary>
+            <p className="small muted" style={{ margin: "8px 0" }}>Patentes provisórias, sem temporada por enquanto: o ranking atual é a pré-temporada.</p>
             <Ranking data={rank} />
-          </section>
+          </details>
         </>
       )}
     </div>

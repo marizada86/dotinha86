@@ -13,7 +13,20 @@ import { OWN, ownSet, preloadOpening } from "../ownArt.js";
 const POSITIONS = [1, 2, 3, 4, 5];
 
 // Sorte acumulada (PLAN-DOTA86-019 B-002): quantas cartas de baú faltam para a garantia, que vira a 1ª carta do próximo baú.
-const pityText = (x) => (x.due ? "garantida na 1ª carta do próximo baú" : `faltam ${x.need - x.have} cartas para a garantia`);
+// U4 (PLAN-DOTA86-022): barra de progresso por garantia, com o texto ao lado (a barra sozinha não diz o número).
+const pityText = (x) => (x.due ? "garantida na 1ª carta do próximo baú" : `faltam ${x.need - x.have} cartas`);
+function PityBar({ label, x, tone }) {
+  const pct = Math.min(100, Math.round((100 * x.have) / x.need));
+  return (
+    <div className={`pity-row ${x.due ? "due" : ""}`}>
+      <span className="pity-label">{label}</span>
+      <span className="pity-bar" role="progressbar" aria-label={`${label}: ${x.have} de ${x.need} cartas`} aria-valuemin={0} aria-valuemax={x.need} aria-valuenow={Math.min(x.have, x.need)}>
+        <i style={{ width: `${pct}%`, background: `var(--${tone})` }} />
+      </span>
+      <span className="small pity-text">{x.have}/{x.need} · {pityText(x)}</span>
+    </div>
+  );
+}
 
 // Ilustração no canto do cartão (arte própria, PLAN-DOTA86-022 A3); decorativa, o texto continua sendo a informação.
 const PanelArt = ({ name }) => <img className="own-img panel-art" style={{ "--own-size": "88px" }} {...ownSet(name)} alt="" aria-hidden="true" draggable={false} />;
@@ -131,9 +144,11 @@ export default function Shop({ ctx }) {
             {Object.entries(me.prices.chest_odds).map(([r, p]) => `${RARITY_LABEL[r]} ${Math.round(p * 100)}%`).join(" · ")}.
           </p>
           {me.pity?.enabled && (
-            <p className="small" style={{ margin: 0 }} title="Conta as cartas dos baús (o pacote inicial não conta). A garantia nunca cai no meio de um baú.">
-              <b>Sorte acumulada</b> · Épica ou melhor: {pityText(me.pity.epic)} · Lendária: {pityText(me.pity.legendary)}.
-            </p>
+            <div className="pity grid" style={{ gap: 4 }} title="Conta as cartas dos baús (o pacote inicial não conta). A garantia nunca cai no meio de um baú.">
+              <b className="small">Sorte acumulada</b>
+              <PityBar label="Épica ou melhor" x={me.pity.epic} tone="epica" />
+              <PityBar label="Lendária" x={me.pity.legendary} tone="lendaria" />
+            </div>
           )}
           <div className="row">
             <DayCounter label="Grátis hoje" value={t.free_chests_claimed} cap={t.free_chests_cap} />
@@ -156,7 +171,7 @@ export default function Shop({ ctx }) {
             </p>
             <div className="row">
               {Object.entries(th.chests).filter(([k]) => k !== "position").map(([k, l]) => (
-                <button key={k} disabled={!themedOk || busy} onClick={() => buyThemed(k)}>{l}</button>
+                <button key={k} disabled={!themedOk || busy} onClick={() => buyThemed(k)}>{l} · {th.price} Pontos</button>
               ))}
             </div>
             <div className="row">
@@ -164,7 +179,7 @@ export default function Shop({ ctx }) {
               <select id="theme-pos" value={themePos} onChange={(e) => setThemePos(Number(e.target.value))}>
                 {POSITIONS.map((p) => <option key={p} value={p}>{p}</option>)}
               </select>
-              <button disabled={!themedOk || busy} onClick={() => buyThemed("position")}>{th.chests.position}</button>
+              <button disabled={!themedOk || busy} onClick={() => buyThemed("position")}>{th.chests.position} · {th.price} Pontos</button>
             </div>
           </section>
         )}
