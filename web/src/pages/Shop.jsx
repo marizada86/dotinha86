@@ -204,7 +204,8 @@ export default function Shop({ ctx }) {
 
       {opening && (
         <OpeningOverlay cat={cat} batches={opening.batches} isNew={opening.isNew} forgeCount={opening.forge}
-          onSettled={() => loadOwned().catch(() => {})} onClose={() => setOpening(null)} />
+          onSettled={() => loadOwned().catch(() => {})}
+          onClose={(pending) => { setOpening(null); if (pending === true) notify("As cartas já estão na sua Coleção"); }} />
       )}
 
       <CardPicker open={!!picker} onClose={() => setPicker(null)} cat={cat} title={`Pacote avulso: ${KIND_LABEL[picker] ?? ""}`}

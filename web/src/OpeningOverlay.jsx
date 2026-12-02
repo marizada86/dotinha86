@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import Card from "./Card.jsx";
 import ChestOpening from "./ChestOpening.jsx";
 import PackOpening from "./PackOpening.jsx";
@@ -11,21 +11,28 @@ import "./opening.css";
 // a uma (420 ms, 250 ms entre elas; Épica e Lendária param 600 ms antes). Vários baús viram uma FILA: um por vez, com
 // "Próximo baú", "Ver resumo" e Pular. Tudo pulável; movimento reduzido mostra o resultado direto. Os baús já foram
 // abertos no servidor: fechar a sobreposição nunca perde carta, só a revelação.
+// Três faixas (PLAN-DOTA86-028 B-001): título e ✕ em cima, cartas no meio (só o meio rola) e a barra de ação embaixo,
+// com UM botão principal sempre no mesmo lugar: Pular → Próximo baú → Continuar.
 //   batches: [{ cards, chest }]  (chest falso = pacote avulso: envelope de figurinhas, PackOpening.jsx)
 const bestOf = (cards) => cards.reduce((r, c) => (RARITIES.indexOf(c.rarity) > RARITIES.indexOf(r) ? c.rarity : r), "common");
 const slow = (c) => c.rarity === "epic" || c.rarity === "legendary";
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+const GUARD_MS = 400;     // depois que o botão principal muda de rótulo, cliques são ignorados (clique duplo)
 
 export default function OpeningOverlay({ cat, batches, isNew, forgeCount = 0, onClose, onSettled }) {
   const N = batches.length;
   const [i, setI] = useState(0);
-  const [phase, setPhase] = useState("chest");        // chest (baú ou pacote fechado) | deal | done | summary
-  const [shown, setShown] = useState(0);
+  // movimento reduzido já nasce com o 1º resultado: sem troca de rótulo na montagem (a guarda não trava o 1º clique)
+  const [phase, setPhase] = useState(() => (reducedMotion() ? "done" : "chest"));   // chest (baú ou pacote fechado) | deal | done | summary
+  const [shown, setShown] = useState(() => (reducedMotion() ? batches[0].cards.length : 0));
   const [skipped, setSkipped] = useState(false);
   const timers = useRef([]);
   const root = useRef(null);
   const primary = useRef(null);
   const back = useRef(null);
+  const body = useRef(null);
+  const lockedAt = useRef(0);
+  const lastLabel = useRef(null);
   const batch = batches[i];
   const isLast = i === N - 1;
   const all = useMemo(() => batches.flatMap((b) => b.cards), [batches]);
@@ -55,14 +62,28 @@ export default function OpeningOverlay({ cat, batches, isNew, forgeCount = 0, on
   const toSummary = () => { clear(); setSkipped(true); setPhase("summary"); };
   const next = () => start(i + 1);
   const settled = phase === "summary" || (phase === "done" && isLast);
-  const leave = () => { if (settled) onClose(); else if (phase === "done") toSummary(); else skip(); };
+  const mode = settled ? "close" : phase === "done" ? "next" : "skip";
+  const label = mode === "close" ? "Continuar" : mode === "next" ? `Próximo baú · ${i + 2} de ${N}` : "Pular";
+  useLayoutEffect(() => {
+    if (lastLabel.current !== null && lastLabel.current !== label) lockedAt.current = Date.now();
+    lastLabel.current = label;
+  }, [label]);
+  const locked = () => Date.now() - lockedAt.current < GUARD_MS;   // sem `disabled`: o botão não perde o foco
+  const act = () => { if (locked()) return; if (mode === "close") onClose(); else if (mode === "next") next(); else skip(); };
+  // Esc e clique fora: pulam só o baú atual; entre um baú e outro não fazem nada; no fim, fecham
+  const leave = () => { if (mode !== "next") act(); };
+  // ✕: fecha a qualquer momento; o argumento avisa que havia carta sem revelar
+  const closeNow = () => { clear(); if (!settled) onSettled?.(); onClose(!settled); };
 
   // foco: entra no botão de pular, vai ao botão principal ao terminar e volta a quem abriu
   useEffect(() => { back.current = document.activeElement; document.body.classList.add("opening-lock"); return () => { document.body.classList.remove("opening-lock"); back.current?.focus?.(); }; }, []);
   useEffect(() => { (primary.current ?? root.current)?.focus({ preventScroll: true }); }, [phase, i]);
+  const summaryNow = phase === "summary";
+  useEffect(() => { if (body.current) body.current.scrollTop = 0; }, [i, summaryNow]);
   useEffect(() => { if (settled) onSettled?.(); }, [settled]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const onKey = (e) => {
+    if (e.repeat && ["Enter", " ", "Escape"].includes(e.key)) { e.preventDefault(); return; }   // tecla segurada não avança
     if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); leave(); return; }
     if (e.key !== "Tab") return;
     const f = [...root.current.querySelectorAll("button:not([disabled]), [href], input, select, [tabindex]:not([tabindex='-1'])")];
@@ -87,58 +108,53 @@ export default function OpeningOverlay({ cat, batches, isNew, forgeCount = 0, on
     <div ref={root} className={`opening-ov ${phase}`} role="dialog" aria-modal="true" aria-label={batch.chest ? "Abertura de baú" : "Abertura de pacote"} tabIndex={-1}
       style={{ "--scene": `url(${ownUrl(OWN.scene.altar)})` }} onKeyDown={onKey}
       onClick={(e) => { if (e.target === e.currentTarget) leave(); }}>
-      <section className={`opening-panel panel grid opening ${batch.chest ? "" : "pack"}`} aria-live="polite" data-guide="loja.opening">
-        <div className="row" style={{ justifyContent: "space-between" }}>
-          <h3 style={{ margin: 0 }}>{heading}</h3>
-          {!settled && !showAll && phase !== "done" && (
-            <div className="row">
-              <button ref={primary} type="button" onClick={skip}>Pular</button>
-              {N > 1 && !isLast && <button type="button" className="ghost" onClick={toSummary}>Pular tudo</button>}
+      <section className={`opening-panel panel opening ${batch.chest ? "" : "pack"}`} aria-live="polite" data-guide="loja.opening">
+        <header className="opening-head">
+          <h3>{heading}</h3>
+          <button type="button" className="ghost opening-x" onClick={closeNow} aria-label="Fechar"><Glyph id="close" size={18} /></button>
+        </header>
+
+        <div ref={body} className="opening-body">
+          {live && <ChestOpening rarity={rarityNow} size={phase === "chest" ? 200 : 112} replayKey={i} still={skipped}
+            onOpen={() => { if (phase === "chest") deal(i); }} />}
+          {!batch.chest && phase === "chest" && <PackOpening key={i} onOpen={() => deal(i)} />}
+          {N > 1 && !showAll && (
+            <ol className="starter-steps open-queue" aria-label="Fila de baús">
+              {batches.map((_, k) => (
+                <li key={k} className={k < i || (k === i && phase === "done") ? "done" : k === i ? "next" : ""}>
+                  {k < i || (k === i && phase === "done") ? <span aria-hidden="true">✓</span> : <Glyph id="chest" size={14} />} Baú {k + 1}
+                </li>
+              ))}
+            </ol>
+          )}
+
+          {(phase !== "chest" || showAll) && (
+            <div className="reveal">
+              {cards.map((c, k) => (k < (showAll ? cards.length : shown)
+                ? <div key={c.id} className={`flip shown burst ${c.rarity} ${showAll || skipped ? "still" : ""}`}><Card cat={cat} card={c} isNew={isNew.has(c.id)} /></div>
+                : <div key={c.id} className="card-back" aria-label="carta virada"><span>86</span></div>))}
             </div>
+          )}
+
+          {(settled || showAll) && (
+            <p className="summary">
+              <b>{all.length}</b> {all.length === 1 ? "carta" : "cartas"}{N > 1 ? ` em ${N} baús` : ""}
+              {fresh > 0 && <> · <span className="ok"><b>{fresh}</b> {fresh === 1 ? "nova" : "novas"} no álbum</span></>}
+              {" · "}{byR.map(([r, n]) => `${n} ${RARITY_LABEL[r]}`).join(", ")}
+              {forgeCount > 0 && <> · <Glyph id="anvil" size={14} /> +{forgeCount} {forgeCount === 1 ? "item forjável" : "itens forjáveis"} na Oficina</>}
+            </p>
           )}
         </div>
 
-        {live && <ChestOpening rarity={rarityNow} size={phase === "chest" ? 200 : 112} replayKey={i} still={skipped}
-          onOpen={() => { if (phase === "chest") deal(i); }} />}
-        {!batch.chest && phase === "chest" && <PackOpening key={i} onOpen={() => deal(i)} />}
-        {N > 1 && !showAll && (
-          <ol className="starter-steps open-queue" aria-label="Fila de baús">
-            {batches.map((_, k) => (
-              <li key={k} className={k < i || (k === i && phase === "done") ? "done" : k === i ? "next" : ""}>
-                {k < i || (k === i && phase === "done") ? <span aria-hidden="true">✓</span> : <Glyph id="chest" size={14} />} Baú {k + 1}
-              </li>
-            ))}
-          </ol>
-        )}
-
-        {(phase !== "chest" || showAll) && (
-          <div className="reveal">
-            {cards.map((c, k) => (k < (showAll ? cards.length : shown)
-              ? <div key={c.id} className={`flip shown burst ${c.rarity} ${showAll || skipped ? "still" : ""}`}><Card cat={cat} card={c} isNew={isNew.has(c.id)} /></div>
-              : <div key={c.id} className="card-back" aria-label="carta virada"><span>86</span></div>))}
-          </div>
-        )}
-
-        {(settled || showAll) && (
-          <p className="summary">
-            <b>{all.length}</b> {all.length === 1 ? "carta" : "cartas"}{N > 1 ? ` em ${N} baús` : ""}
-            {fresh > 0 && <> · <span className="ok"><b>{fresh}</b> {fresh === 1 ? "nova" : "novas"} no álbum</span></>}
-            {" · "}{byR.map(([r, n]) => `${n} ${RARITY_LABEL[r]}`).join(", ")}
-            {forgeCount > 0 && <> · <Glyph id="anvil" size={14} /> +{forgeCount} {forgeCount === 1 ? "item forjável" : "itens forjáveis"} na Oficina</>}
-          </p>
-        )}
-
-        {phase === "done" && !isLast && (
-          <div className="row opening-actions">
-            <button ref={primary} type="button" className="primary" onClick={next}><Glyph id="chest" size={16} /> Próximo baú · {i + 2} de {N}</button>
-            <button type="button" className="ghost" onClick={toSummary}>Ver resumo</button>
-          </div>
-        )}
-        {settled && (
-          <div className="row opening-actions">
-            <button ref={primary} type="button" className="primary opening-close" data-guide="loja.opening-close" onClick={onClose}>Continuar</button>
-          </div>
-        )}
+        <footer className="opening-bar">
+          {/* um só elemento: muda o rótulo, nunca o lugar */}
+          <button ref={primary} type="button" className={`primary opening-main ${mode === "close" ? "opening-close" : ""}`}
+            data-guide={mode === "close" ? "loja.opening-close" : undefined} onClick={act}>
+            {mode === "next" && <Glyph id="chest" size={16} />} {label}
+          </button>
+          {mode === "skip" && N > 1 && !isLast && <button type="button" className="ghost opening-side" onClick={toSummary}>Pular tudo</button>}
+          {mode === "next" && <button type="button" className="ghost opening-side" onClick={toSummary}>Ver resumo</button>}
+        </footer>
       </section>
     </div>
   );

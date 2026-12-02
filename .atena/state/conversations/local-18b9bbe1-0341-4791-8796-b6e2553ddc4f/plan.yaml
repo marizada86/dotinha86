@@ -1,0 +1,19 @@
+version: 2
+conversation:
+  key: "local-18b9bbe1-0341-4791-8796-b6e2553ddc4f"
+  kind: "local"
+  evidence: "Plano da loja pedido e aprovado neste chat (2026-12-02, resposta 'Aprovo por lote'); chave local derivada do id da sessão do scratchpad, não é id de plataforma."
+active_plan:
+  id: "PLAN-DOTA86-028"
+  path: ".atena/vault/canon/PLAN-DOTA86-028-loja-vitrines-e-abertura.md"
+  revision: "r1"
+  status: "APPROVED"
+  approval_mode: "per-batch"
+  batches: ["B-001", "B-002", "B-003"]
+plan_cursor:
+  batch: "B-001"
+  spec: ".atena/specs/SPEC-DOTA86-021/spec.md"
+  checkpoint: "aguarda a liberacao do B-001; nada implementado"
+suspension: null
+plan_change_request: null
+deferred_requests: []
