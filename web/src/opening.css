@@ -16,6 +16,10 @@ body.opening-lock { overflow: hidden; }
 .opening-actions { position: sticky; bottom: 0; padding: 8px 0 2px; background: linear-gradient(transparent, var(--pedra-900) 30%); }
 
 /* Pacote avulso (PLAN-DOTA86-025 M4): envelope de figurinhas que rasga no topo */
+/* uma carta só: ela, o resumo e o botão ficam no centro */
+.opening-panel.pack .reveal { grid-template-columns: minmax(0, 200px); justify-content: center; }
+.opening-panel.pack .summary { text-align: center; }
+.opening-panel.pack .opening-actions { justify-content: center; }
 button.pack-env { justify-self: center; display: grid; grid-template-rows: 34px 190px; grid-template-columns: 160px; justify-content: center; justify-items: stretch; align-items: stretch; gap: 0; width: 160px; height: 224px; padding: 0; box-shadow: none; background: none; border: 0; cursor: pointer; animation: pack-in 260ms ease-out; }
 .pack-env .pack-top, .pack-env .pack-body { display: block; width: 100%; height: 100%; box-sizing: border-box; background: linear-gradient(135deg, color-mix(in srgb, var(--ouro) 55%, var(--pedra-900)), var(--pedra-700) 55%, color-mix(in srgb, var(--ouro) 35%, var(--pedra-900))); border: 1px solid var(--ouro); }
 .pack-env .pack-top { border-radius: 8px 8px 0 0; border-bottom: 2px dashed var(--texto-2); transform-origin: left bottom; }

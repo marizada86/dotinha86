@@ -11,8 +11,8 @@ Valores calibrados pelo simulador de economia (ECON-r1, 2026-11-30).
 # a fórmula de combate é a mesma para todos. Valores calibrados no simulador de economia (ECON-r4).
 SINGLES_RESET_HOURS = 8      # o limite de pacotes avulsos vale por janela: 00h, 08h e 16h no fuso do jogo
 DAILY_LIMITS = {
-    "free": {"full_reward_matches": 10, "chests": 5, "free_chests": 1, "forges": 1, "singles": 4, "training_xp": 500},
-    "vip": {"full_reward_matches": 15, "chests": 8, "free_chests": 2, "forges": 2, "singles": 5, "training_xp": 750},
+    "free": {"full_reward_matches": 10, "chests": 5, "free_chests": 1, "forges": 1, "singles": 2, "training_xp": 500},
+    "vip": {"full_reward_matches": 15, "chests": 8, "free_chests": 2, "forges": 2, "singles": 3, "training_xp": 750},
 }
 VIP_REWARD_MULT = 1.5               # Pontos, Fragmentos e XP do pro por partida
 VIP_FIRST_CLEAR_MULT = 1.5          # 1ª vitória nas etapas do circuito PvE

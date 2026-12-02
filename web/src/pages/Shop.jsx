@@ -92,8 +92,7 @@ export default function Shop({ ctx }) {
     if (!ok) return;
     try {
       const c = await api("shop/single", { kind: card.kind, card_id: card.card_id });
-      notify(`Comprada: ${def.name}`);
-      stage([[c]], false);
+      stage([[c]], false);          // sem aviso: ele entregaria a carta antes de o pacote rasgar
       await refresh();
     } catch (e) { setError(e.message); }
   };

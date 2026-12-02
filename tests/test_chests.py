@@ -1,6 +1,7 @@
 """Pacote inicial aleatório (PLAN-DOTA86-013, E7′) e baús temáticos (PLAN-DOTA86-012)."""
 import random
 import unittest
+from unittest import mock
 from collections import Counter
 
 from dota86 import chests as C
@@ -45,14 +46,21 @@ class StarterChestTests(unittest.TestCase):
         b = C.starter_chests(CAT, random.Random(11), floor={"pro": 0, "hero": 0})
         self.assertEqual(a[:4], b[:4])
 
-    def test_e7_prime_day_one_always_completes_the_deck(self):
-        """E7′: pacote aleatório + kit + ferramentas do dia 1 completam o deck em 100% das seeds."""
-        for seed in range(300):
-            cards, info = collector.new_player_day_one(CAT, random.Random(seed))
-            self.assertTrue(info["complete"], f"seed {seed}: {collector.deck_gaps(CAT, cards)}")
-            self.assertGreaterEqual(info["points_left"], 0)
-            lu, _ = pve.autofill(CAT, cards)
-            CAT.validate_lineup(lu)
+    def test_e7_prime_day_one_completes_the_deck(self):
+        """E7′ revisto em 2026-12-02 (2 pacotes avulsos por janela, piso mantido em 3 e 3; ECON-r16): na primeira janela
+        quase toda conta nova completa o deck (medido 269/300); com os pacotes da janela seguinte, todas."""
+        def completed(windows):
+            with mock.patch.dict(E.DAILY_LIMITS["free"], singles=E.DAILY_LIMITS["free"]["singles"] * windows):
+                done = 0
+                for seed in range(300):
+                    cards, info = collector.new_player_day_one(CAT, random.Random(seed))
+                    self.assertGreaterEqual(info["points_left"], 0)
+                    if info["complete"]:
+                        done += 1
+                        CAT.validate_lineup(pve.autofill(CAT, cards)[0])
+                return done
+        self.assertGreaterEqual(completed(1), 260)
+        self.assertEqual(completed(2), 300)
 
     def test_day_one_deck_beats_first_stage_mostly(self):
         rng, wins = random.Random(7), 0

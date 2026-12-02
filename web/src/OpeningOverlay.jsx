@@ -87,7 +87,7 @@ export default function OpeningOverlay({ cat, batches, isNew, forgeCount = 0, on
     <div ref={root} className={`opening-ov ${phase}`} role="dialog" aria-modal="true" aria-label={batch.chest ? "Abertura de baú" : "Abertura de pacote"} tabIndex={-1}
       style={{ "--scene": `url(${ownUrl(OWN.scene.altar)})` }} onKeyDown={onKey}
       onClick={(e) => { if (e.target === e.currentTarget) leave(); }}>
-      <section className="opening-panel panel grid opening" aria-live="polite" data-guide="loja.opening">
+      <section className={`opening-panel panel grid opening ${batch.chest ? "" : "pack"}`} aria-live="polite" data-guide="loja.opening">
         <div className="row" style={{ justifyContent: "space-between" }}>
           <h3 style={{ margin: 0 }}>{heading}</h3>
           {!settled && !showAll && phase !== "done" && (
