@@ -17,6 +17,13 @@ Atena, vamos continuar o Dota86. Leia este contexto antes de qualquer ação.
 3. Specs: `SPEC-DOTA86-004` (M1), `-005` (circuito PvE), `-006` (conta e carteira + `handoff-para-conversa-do-site.md`), `-007` (roteiro do playtest M1.4, DRAFT)
 4. Evidências mais recentes: `M0-balance-r7`, `ECON-r4`, `PVE-r4`
 
+## PLAN-DOTA86-025 (R3b + R4, 2026-12-02)
+- Catálogo: 25 times e 125 pro-players (16 times do TI 2026; Lendas marcadas `circulation: "lenda"`). Dados de `data/research/circuitos/ti2026.json` via `tools/build_catalog_real.py` (idempotente, só acrescenta). Os blocos abaixo ainda citam o catálogo antigo (60 pros, 12 times).
+- PvE recalibrado (`PVE-r7`, P1–P4 passam; semente 89, 240 candidatos). **Etapa 7 é um muro de ~20%** (a carta de time do bot), aceito pelo dono; alvo registrado 0,20.
+- Economia `ECON-r14`: E2–E9 passam.
+- Pendências: Spirit/Aurora/Yandex do seed diferem do elenco do TI; times novos sem foto, cores, logo e tática própria; falta nota de patch; R3c (regionais/abertas) e F1b-2.
+- Plano §13 (menu e MMR) aprovado; M1 (Log) e a pesquisa R5a já commitados por outra conversa.
+
 ## Estado (2026-12-02; veja `git log` para o último commit)
 - **Motor** (`engine/dota86`, Python puro): fases early/mid/late, barra de push com high ground, farm, três lojas (inicial, fim do early, late), ordem de build estrita, **sem receitas** (compra o item final com o ouro), raridade com potencial, variação ±10% por duelo com seed. Regras só em `rules.py`; economia só em `economy.py` (inclui a tabela `DAILY_LIMITS` gratuito × VIP e o produto `dota86_vip`).
 - **Catálogo beta** (`data/seed/`, fonte de verdade): 60 heróis, 60 itens completos + 16 iniciais, 60 pros, 12 times (9 campeões históricos do TI + Team Spirit, Team Yandex e Aurora atuais). Gerado por `tools/catalog_beta.py` a partir de `tools/opendota_import.py` (dados brutos em `data/raw/`, fora do git).

@@ -46,7 +46,7 @@ def copy_seed():
 
 class CatalogTests(unittest.TestCase):
     def test_seed_counts(self):
-        self.assertEqual((len(CAT.heroes), len(CAT.items), len(CAT.pros), len(CAT.teams)), (60, 76, 60, 12))
+        self.assertEqual((len(CAT.heroes), len(CAT.items), len(CAT.pros), len(CAT.teams)), (60, 76, 125, 25))
         tiers = [it.tier for it in CAT.items.values()]
         self.assertEqual((tiers.count("complete"), tiers.count("initial")), (60, 16))
 

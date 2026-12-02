@@ -59,7 +59,7 @@ CIRCUITS: tuple[Circuit, ...] = (
     )),
     Circuit(2, "Circuito Regional", "comum_nv1", (        # line-ups de verdade, tudo Comum
         BotSpec(T, "common", 1, 3, 3, False, 0.65, "dia3"),   # ponte: deck do 3º dia de jogo
-        BotSpec(T, "common", 1, 3, 4, True, 0.50, "dia3"),    # (muro medido em tools/pve_wall.py)
+        BotSpec(T, "common", 1, 3, 4, True, 0.20, "dia3"),    # muro duro, aceito pelo dono (R4): a carta de time deixa a vitória em ~20% (PVE-r7)
         BotSpec(T, "common", 3, 4, 5, True, 0.60),
         BotSpec(T, "common", 5, 4, 6, True, 0.55),
         BotSpec(T, "common", 8, 4, 6, True, 0.50),

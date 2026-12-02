@@ -177,5 +177,135 @@
   "circulation": "beta",
   "level": "ti",
   "region": "WORLD"
+ },
+ {
+  "id": "parivision_2026",
+  "name": "PARIVISION",
+  "edition": "Atual 2026",
+  "signature_tactic": "balanced",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "level": "ti",
+  "region": "EU"
+ },
+ {
+  "id": "nigma_2026",
+  "name": "Nigma Galaxy",
+  "edition": "Atual 2026",
+  "signature_tactic": "balanced",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "level": "ti",
+  "region": "EU"
+ },
+ {
+  "id": "betboom_2026",
+  "name": "BetBoom Team",
+  "edition": "Atual 2026",
+  "signature_tactic": "balanced",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "level": "ti",
+  "region": "EU"
+ },
+ {
+  "id": "liquid_2026",
+  "name": "Team Liquid",
+  "edition": "Atual 2026",
+  "signature_tactic": "balanced",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "level": "ti",
+  "region": "EU"
+ },
+ {
+  "id": "falcons_2026",
+  "name": "Team Falcons",
+  "edition": "Atual 2026",
+  "signature_tactic": "balanced",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "level": "ti",
+  "region": "EU"
+ },
+ {
+  "id": "1win_2026",
+  "name": "1win",
+  "edition": "Atual 2026",
+  "signature_tactic": "balanced",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "level": "ti",
+  "region": "EU"
+ },
+ {
+  "id": "resilience_2026",
+  "name": "Team Resilience",
+  "edition": "Atual 2026",
+  "signature_tactic": "balanced",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "level": "ti",
+  "region": "CN"
+ },
+ {
+  "id": "lgd_2026",
+  "name": "LGD Gaming",
+  "edition": "Atual 2026",
+  "signature_tactic": "balanced",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "level": "ti",
+  "region": "SA"
+ },
+ {
+  "id": "og_2026",
+  "name": "OG",
+  "edition": "Atual 2026",
+  "signature_tactic": "balanced",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "level": "ti",
+  "region": "EU"
+ },
+ {
+  "id": "vici_2026",
+  "name": "Vici Gaming",
+  "edition": "Atual 2026",
+  "signature_tactic": "balanced",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "level": "ti",
+  "region": "CN"
+ },
+ {
+  "id": "gamerlegion_2026",
+  "name": "GamerLegion",
+  "edition": "Atual 2026",
+  "signature_tactic": "balanced",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "level": "ti",
+  "region": "EU"
+ },
+ {
+  "id": "xtreme_2026",
+  "name": "Xtreme Gaming",
+  "edition": "Atual 2026",
+  "signature_tactic": "balanced",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "level": "ti",
+  "region": "CN"
+ },
+ {
+  "id": "l1_2026",
+  "name": "L1.",
+  "edition": "Atual 2026",
+  "signature_tactic": "balanced",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "level": "ti",
+  "region": "EU"
  }
 ]

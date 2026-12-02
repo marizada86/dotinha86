@@ -943,11 +943,13 @@ class CardArtTests(TestCase):
         self.assertTrue(all(h["art_key"] for h in cat["heroes"]))
         self.assertTrue(all(i["art_key"] for i in cat["items"]))
         # decisão do dono (2026-12-01): foto original do pro enquanto o jogo estiver em testes (atrás da chave)
-        self.assertTrue(all(x["art_key"] for x in cat["pros"]))
+        # PLAN-DOTA86-025 (regra de cobertura): quem não tem foto entra assim mesmo e usa o monograma; os 60 originais têm foto
+        self.assertGreaterEqual(sum(1 for x in cat["pros"] if x["art_key"]), 60)
         # PLAN-DOTA86-015 (decisão do dono): time com logo original (atrás da chave) e as duas cores originais
-        self.assertTrue(all(len(t["colors"]) == 2 for t in cat["teams"]))
+        self.assertTrue(all(len(t["colors"]) in (0, 2) for t in cat["teams"]))
+        self.assertGreaterEqual(sum(1 for t in cat["teams"] if len(t["colors"]) == 2), 12)
         logos = {t["id"] for t in cat["teams"] if t["art_key"]}
-        self.assertEqual(len(logos), len(cat["teams"]) - 1)
+        self.assertGreaterEqual(len(logos), 11)
         self.assertNotIn("aurora_2026", logos)      # logo com patrocinador de apostas: fica com o brasão gerado
 
 

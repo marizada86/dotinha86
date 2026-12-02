@@ -1,7 +1,7 @@
 {
  "generated_by": "tools/pve_sim.py --calibrate --apply",
- "date": "2026-12-01",
- "seed": 86,
+ "date": "2026-12-02",
+ "seed": 89,
  "stages": [
   {
    "stage": 1,
@@ -15,8 +15,8 @@
     0.95,
     null
    ],
-   "seed": 86102,
-   "power": 572.9,
+   "seed": 86209,
+   "power": 569.8,
    "target": 0.95,
    "win_rate": 0.95
   },
@@ -32,10 +32,10 @@
     0.93,
     null
    ],
-   "seed": 86204,
-   "power": 608.4,
+   "seed": 86230,
+   "power": 644.2,
    "target": 0.93,
-   "win_rate": 0.933
+   "win_rate": 0.93
   },
   {
    "stage": 3,
@@ -49,10 +49,10 @@
     0.9,
     null
    ],
-   "seed": 86312,
-   "power": 635.0,
+   "seed": 86522,
+   "power": 680.6,
    "target": 0.9,
-   "win_rate": 0.91
+   "win_rate": 0.9
   },
   {
    "stage": 4,
@@ -66,8 +66,8 @@
     0.88,
     null
    ],
-   "seed": 86406,
-   "power": 666.5,
+   "seed": 86400,
+   "power": 701.9,
    "target": 0.88,
    "win_rate": 0.877
   },
@@ -83,10 +83,10 @@
     0.85,
     null
    ],
-   "seed": 86543,
-   "power": 681.1,
+   "seed": 86629,
+   "power": 722.4,
    "target": 0.85,
-   "win_rate": 0.843
+   "win_rate": 0.857
   },
   {
    "stage": 6,
@@ -100,10 +100,10 @@
     0.65,
     "dia3"
    ],
-   "seed": 86633,
-   "power": 883.2,
+   "seed": 86724,
+   "power": 899.0,
    "target": 0.65,
-   "win_rate": 0.64
+   "win_rate": 0.643
   },
   {
    "stage": 7,
@@ -114,13 +114,13 @@
     3,
     4,
     true,
-    0.5,
+    0.2,
     "dia3"
    ],
-   "seed": 86730,
-   "power": 978.2,
-   "target": 0.5,
-   "win_rate": 0.437
+   "seed": 86917,
+   "power": 1132.1,
+   "target": 0.2,
+   "win_rate": 0.2
   },
   {
    "stage": 8,
@@ -134,10 +134,10 @@
     0.6,
     null
    ],
-   "seed": 86818,
-   "power": 1135.4,
+   "seed": 86914,
+   "power": 1225.7,
    "target": 0.6,
-   "win_rate": 0.587
+   "win_rate": 0.6
   },
   {
    "stage": 9,
@@ -151,10 +151,10 @@
     0.55,
     null
    ],
-   "seed": 86966,
-   "power": 1192.3,
+   "seed": 87066,
+   "power": 1318.9,
    "target": 0.55,
-   "win_rate": 0.557
+   "win_rate": 0.577
   },
   {
    "stage": 10,
@@ -168,10 +168,10 @@
     0.5,
     null
    ],
-   "seed": 87075,
-   "power": 1223.1,
+   "seed": 87072,
+   "power": 1345.9,
    "target": 0.5,
-   "win_rate": 0.497
+   "win_rate": 0.507
   },
   {
    "stage": 11,
@@ -185,10 +185,10 @@
     0.8,
     null
    ],
-   "seed": 87115,
-   "power": 1462.5,
+   "seed": 87259,
+   "power": 1556.0,
    "target": 0.8,
-   "win_rate": 0.79
+   "win_rate": 0.8
   },
   {
    "stage": 12,
@@ -202,10 +202,10 @@
     0.7,
     null
    ],
-   "seed": 87228,
-   "power": 1500.3,
+   "seed": 87278,
+   "power": 1595.9,
    "target": 0.7,
-   "win_rate": 0.707
+   "win_rate": 0.697
   },
   {
    "stage": 13,
@@ -219,10 +219,10 @@
     0.6,
     null
    ],
-   "seed": 87304,
-   "power": 1582.8,
+   "seed": 87429,
+   "power": 1647.8,
    "target": 0.6,
-   "win_rate": 0.6
+   "win_rate": 0.597
   },
   {
    "stage": 14,
@@ -236,10 +236,10 @@
     0.55,
     null
    ],
-   "seed": 87436,
-   "power": 1663.1,
+   "seed": 87597,
+   "power": 1685.0,
    "target": 0.55,
-   "win_rate": 0.52
+   "win_rate": 0.58
   },
   {
    "stage": 15,
@@ -253,10 +253,10 @@
     0.5,
     null
    ],
-   "seed": 87517,
-   "power": 1763.7,
+   "seed": 87663,
+   "power": 1724.2,
    "target": 0.5,
-   "win_rate": 0.51
+   "win_rate": 0.5
   },
   {
    "stage": 16,
@@ -270,10 +270,10 @@
     0.8,
     null
    ],
-   "seed": 87611,
-   "power": 1690.3,
+   "seed": 87600,
+   "power": 1644.6,
    "target": 0.8,
-   "win_rate": 0.803
+   "win_rate": 0.783
   },
   {
    "stage": 17,
@@ -287,10 +287,10 @@
     0.7,
     null
    ],
-   "seed": 87740,
-   "power": 1774.6,
+   "seed": 87803,
+   "power": 1897.3,
    "target": 0.7,
-   "win_rate": 0.697
+   "win_rate": 0.7
   },
   {
    "stage": 18,
@@ -304,10 +304,10 @@
     0.6,
     null
    ],
-   "seed": 87803,
-   "power": 1913.8,
+   "seed": 87840,
+   "power": 2006.4,
    "target": 0.6,
-   "win_rate": 0.6
+   "win_rate": 0.597
   },
   {
    "stage": 19,
@@ -321,10 +321,10 @@
     0.55,
     null
    ],
-   "seed": 87930,
-   "power": 1996.8,
+   "seed": 87967,
+   "power": 2047.4,
    "target": 0.55,
-   "win_rate": 0.547
+   "win_rate": 0.55
   },
   {
    "stage": 20,
@@ -338,10 +338,10 @@
     0.5,
     null
    ],
-   "seed": 88074,
-   "power": 2071.7,
+   "seed": 88088,
+   "power": 2123.9,
    "target": 0.5,
-   "win_rate": 0.493
+   "win_rate": 0.503
   }
  ]
 }

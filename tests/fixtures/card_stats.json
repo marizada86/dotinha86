@@ -134,9 +134,9 @@
   },
   {
    "card": {
-    "card_id": "ig_ti2",
+    "card_id": "1win_2026",
     "kind": "team",
-    "rarity": "epic"
+    "rarity": "rare"
    },
    "expected": {
     "bonusByCount": {
@@ -458,18 +458,6 @@
     "signature_tactic": "early_push"
    },
    {
-    "art_key": "5",
-    "colors": [
-     "#E8E8E8",
-     "#141414"
-    ],
-    "edition": "TI2 2012",
-    "id": "ig_ti2",
-    "name": "Invictus Gaming",
-    "required_rarity": "epic",
-    "signature_tactic": "balanced"
-   },
-   {
     "art_key": "111474",
     "colors": [
      "#2F8F3E",
@@ -480,6 +468,15 @@
     "name": "Alliance",
     "required_rarity": "epic",
     "signature_tactic": "early_push"
+   },
+   {
+    "art_key": null,
+    "colors": [],
+    "edition": "Atual 2026",
+    "id": "1win_2026",
+    "name": "1win",
+    "required_rarity": "rare",
+    "signature_tactic": "balanced"
    }
   ]
  },

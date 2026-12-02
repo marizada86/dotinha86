@@ -121,3 +121,60 @@ Reservas para bosses/eventos: Nigma Galaxy, Team Falcons, 1win, Xtreme Gaming, T
 - **Posição:** quando a fonte não traz a posição, usa a mais jogada nas partidas (rdy.gg); sem dado, **Pos a definir** (o dono ou o catálogo decide).
 - **Próxima pesquisa (R0d):** listar **todos os jogadores que jogaram** a Aberta (30 times), a Fechada (10) e o TI (16), com time, posição, país e (se existir) foto; nada baixado sem OK.
 - **Impacto no balanço:** o catálogo passa de 60 para algumas centenas de cartas de pro-player (≈ 56 times × 4–5); **ECON-r14 é obrigatório** antes de liberar a coleção, porque o tamanho do catálogo muda o tempo até o primeiro deck e os prêmios de coleção.
+
+## 13. Menu, nomes e MMR (pedido do dono, 2026-12-02) — DRAFT, com recomendações da Atena
+Status: **aprovado pelo dono em 2026-12-02** (Q9 a Q13 conforme recomendado; os valores do MMR ainda precisam da conferência do Odin). Nada implementado. Estado atual lido do código: menu em `web/src/main.jsx` (Início, Jogar PvE, Arena PvP, Partidas…), `Rating` Elo 1000 em `api/game/models.py`, `Match.mode` já separa `pve`/`pvp`, "Carta avulsa" em `web/src/pages/Shop.jsx` (escolhe o tipo e compra 1 carta por `SINGLE_CARD_PRICE` = 30), notas de patch em `data/patch_notes.json` (card "O que mudou" no Início).
+
+### 13.1 Modo Carreira (era "Jogar PvE")
+- Muda o **rótulo** do menu, o título da página, o texto de trava ("Modo Carreira trancada"), Guia, Manual, conquistas e tarefas. **Recomendo manter a rota `#/pve` e o `kind`/`mode` internos `pve`** (só texto muda), com `#/carreira` como apelido; links e replays antigos não quebram.
+- A escada de 25 etapas do §10 passa a ser "a Carreira"; os degraus (Amador → Qualificatória Aberta → Regional → Tier 1 → The International) seguem.
+- **Histórico da Carreira** vira uma aba dentro da página (ver 13.4).
+
+### 13.2 Ranked (era "Arena PvP")
+- Muda rótulo, título, textos e conquistas ("Pronto para a Arena" vira "Pronto para a Ranked"; título que aparece ao lado do nome na Ranked). Rota `#/pvp` mantida, apelido `#/ranked`.
+- **Menu:** onde hoje aparece a etiqueta "trancada", com a página liberada aparece o **MMR do jogador** (ex.: `2 431`; durante a calibração, `Calibrando 4/10`). **Recomendo manter "trancada" enquanto a página estiver bloqueada** (ainda não existe MMR; o jogador precisa ver o que destrava) e trocar pela etiqueta de MMR assim que abrir.
+
+### 13.3 Sistema de MMR (adaptando o matchmaking oficial do Dota 2)
+Base (do conhecimento geral do Dota 2; **os números exatos precisam ser conferidos pelo Odin** em fonte oficial antes da SPEC): partidas ranqueadas dão/tiram MMR conforme vitória ou derrota; **10 partidas de calibração** antes de mostrar a medalha; ganho/perda em torno de **±25 por partida** (maior na calibração, menor quando se vence um adversário bem acima/abaixo); medalhas **Herald, Guardian, Crusader, Archon, Legend, Ancient, Divine, Immortal**, cada uma com 5 estrelas (faixas de ~770 MMR por medalha, 154 por estrela); Immortal por posição no ranking.
+Proposta de adaptação (a validar na SPEC):
+- Só **vitórias e derrotas ranqueadas** mexem no MMR (Carreira e partidas casuais/playtest não). Ganho/perda base **±25** e escala pela diferença de MMR entre os dois lados (adversário mais forte rende mais; mais fraco, menos), limitada a ±40.
+- **Calibração:** 10 partidas ranqueadas com variação dobrada; só depois aparece medalha/estrela. Quem já jogou ranqueada antes entra calibrado com o resultado de hoje (decisão em aberto, 13.6).
+- **PvP continua assíncrono** (decks de defesa): a lista de oponentes segue pelo índice de força do deck; o **MMR é o placar**, não o sorteio. Adaptação do "matchmaking oficial" = ganho/perda por diferença de MMR e a regra anti-abuso que já existe (`PVP_RANKED_PER_DEFENDER`). Parear por MMR em vez de força fica como opção futura (a fila é pequena).
+- **Dados:** `Rating.rating` (Elo float, 1000) vira `mmr` inteiro com `calibration_played`; `wins`/`losses` ficam; tela mostra medalha, estrelas, MMR, V/D e histórico. Regras numéricas só em `dota86.economy`/`strength`, com testes e um simulador de distribuição (jogadores fortes/fracos, 200 partidas) para checar que o MMR converge.
+- Premiação (Pontos por vitória ranqueada, defesa vencida) **não muda** agora.
+
+### 13.4 "Partidas" some; histórico dentro de cada modo
+- Remove o item "Partidas" do menu. A lista de fichas e o **replay** passam a ser a aba **"Histórico"** dentro da Carreira (partidas `mode=pve`) e dentro da Ranked (`mode=pvp`). Partidas casuais/playtest ficam onde o playtester as abre (Sandbox/Playtest), não nas duas abas.
+- **Recomendo reaproveitar `Matches.jsx`** como componente com filtro por modo (a API já devolve `mode`), manter a rota antiga `#/partidas?id=…` redirecionando para o modo certo (replays compartilhados não quebram) e trocar o `HelpLink place="partidas"`.
+- O contador "Partidas cheias" (limite diário de recompensa cheia) é outra coisa e **fica**; só vale revisar o texto.
+
+### 13.5 "Carta avulsa" vira "Pacote avulso" (pacote de figurinhas)
+- Rótulo, título da compra e textos ("Comprar pacote avulso", Álbum, Guia, Manual, conquistas, "aparece em baús, no pacote avulso e nas recompensas"). A tela de abertura (`OpeningOverlay`) já abre cartas fora de baú; o pacote ganha **arte de pacote de figurinhas** (envelope fechado, rasgar, cartas saindo) em vez do baú.
+- **Decisão pendente: quantas cartas vêm no pacote.** Hoje é 1 carta de um tipo escolhido por 30 Pontos. **Recomendo manter 1 carta e o preço de 30 nesta fase** (só muda o rótulo e a abertura em estilo figurinha), pois mudar para vários por pacote refaz a economia (ECON). Se você quiser "pacote de 3 ou 5", o preço e o limite diário passam por uma rodada ECON-r15 antes.
+- **Recomendo manter a escolha do tipo** (Pro-player, herói, item, time), como hoje.
+
+### 13.6 Página "Log" no menu (notas de patch)
+- Novo item **"Log"** no menu, com **todas** as notas de patch, mais nova primeiro: versão/data, título e itens por tipo (novidade, ajuste, correção), lidos do `data/patch_notes.json` que o card "O que mudou no último patch" do Início já usa. O card do Início ganha o link "Ver o Log completo".
+- Sem mudar o formato do arquivo; rota `#/log`. Opcional (não recomendo agora): marcador de "não lido".
+- Quem escreve: cada mudança visível ao jogador continua exigindo nota no patch (regra do projeto).
+
+### 13.7 Fases propostas e impacto
+| Fase | Conteúdo | Risco |
+|---|---|---|
+| **M1** | Página **Log** | baixo (só web, dado existe) |
+| **M2** | **Partidas some**: abas "Histórico" na Carreira e na Ranked; redirecionamento da rota antiga | baixo/médio (web + links, sem mudar API) |
+| **M3** | **Rótulos**: Modo Carreira, Ranked, Pacote avulso (texto) + guia/manual/conquistas/tarefas/anchors e fixtures do Manual | médio (~20 arquivos de texto; sem lógica) |
+| **M4** | **Pacote avulso** com abertura de figurinhas (decidir nº de cartas antes) | médio (web + arte; economia só se mudar o nº) |
+| **M5** | **MMR**: pesquisa Odin das regras oficiais, SPEC, motor, migração do `Rating`, tela da Ranked, etiqueta no menu, simulador e testes | **alto** (regra nova + dados + migração) |
+Ordem recomendada: **M1 → M2 → M3 → M4 → M5** (M3 antes do M5 para a Ranked já ter o nome certo quando o MMR chegar). Podem entrar no mesmo patch que a escada real (F1b-2) ou antes dela; nenhuma depende dos dados dos times.
+
+### 13.8 Decisões para o dono
+- **Q9** Etiqueta no menu da Ranked: **"trancada" enquanto bloqueada e MMR quando liberada (recomendado)**; ou só MMR sempre (precisa de um valor inicial).
+- **Q10** Quem já jogou ranqueada hoje: **entra calibrando de novo, mantendo V/D (recomendado)**; ou converte o Elo atual para MMR (`2000 + (Elo-1000)×2`).
+- **Q11** Pacote avulso: **1 carta por 30 Pontos, abertura de figurinha (recomendado)**; ou N cartas com preço novo (ECON-r15).
+- **Q12** Parear a Ranked por MMR: **fica para depois, a lista continua por força (recomendado)**; ou já pelo MMR.
+- **Q13** Mantemos rotas internas (`#/pve`, `#/pvp`) com apelidos novos: **sim (recomendado)**.
+
+### 13.9 Decisões aprovadas (2026-12-02)
+- Q9: "trancada" enquanto bloqueada, MMR quando liberada. Q10: quem já jogou ranqueada entra calibrando de novo, mantendo V/D. Q11: pacote avulso com 1 carta por 30 Pontos e abertura de figurinha. Q12: lista da Ranked continua por força. Q13: rotas internas mantidas com apelidos novos.
+- Ordem M1 → M2 → M3 → M4 → M5; cada fase pede aprovação própria para começar.

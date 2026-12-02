@@ -35,6 +35,8 @@ def build() -> dict:
         res = play_match(cat, a, b, seed=seed, trace=True)
         if len(matches) == 2 and want_throne and res.reason != "throne":
             continue
+        if len(matches) < 2 and res.reason == "throne":      # as 2 comuns não terminam no trono (só a 3ª)
+            continue
         matches.append({"seed": seed, "winner": res.winner, "reason": res.reason, "trace": res.trace})
     heroes = {h.id: h.name for h in cat.heroes.values()}
     return {"heroes": heroes, "matches": matches}

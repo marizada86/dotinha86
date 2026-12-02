@@ -1,0 +1,39 @@
+{
+ "source": "rdy.gg, tabelas por jogo de 57 das 58 partidas do The International 2026 (consulta de 2026-12-02); nick, jogos, posições jogadas (S=Safe, M=Mid, O=Off, So=Soft, H=Hard) e heróis mais jogados",
+ "teams_meta": {
+  "PARIVISION": {"id": "parivision", "name": "PARIVISION", "region": "EU"},
+  "Team Spirit": {"id": "spirit", "name": "Team Spirit", "region": "EU", "existing": "spirit_2026"},
+  "Team Yandex": {"id": "yandex", "name": "Team Yandex", "region": "EU", "existing": "yandex_2026"},
+  "Nigma Galaxy": {"id": "nigma", "name": "Nigma Galaxy", "region": "EU"},
+  "BetBoom Team": {"id": "betboom", "name": "BetBoom Team", "region": "EU"},
+  "Team Liquid": {"id": "liquid", "name": "Team Liquid", "region": "EU"},
+  "Team Falcons": {"id": "falcons", "name": "Team Falcons", "region": "EU"},
+  "1win": {"id": "1win", "name": "1win", "region": "EU"},
+  "Team Resilience": {"id": "resilience", "name": "Team Resilience", "region": "CN"},
+  "LGD Gaming": {"id": "lgd", "name": "LGD Gaming", "region": "SA"},
+  "Team OG": {"id": "og", "name": "OG", "region": "EU"},
+  "Vici Gaming": {"id": "vici", "name": "Vici Gaming", "region": "CN"},
+  "Aurora Gaming": {"id": "aurora", "name": "Aurora Gaming", "region": "EU", "existing": "aurora_2026"},
+  "GamerLegion": {"id": "gamerlegion", "name": "GamerLegion", "region": "EU"},
+  "Xtreme Gaming": {"id": "xtreme", "name": "Xtreme Gaming", "region": "CN"},
+  "L1.": {"id": "l1", "name": "L1.", "region": "EU"}
+ },
+ "players": {
+  "PARIVISION": [["Satanic", 24, "S23O1", "Nature's Prophet6,Shadow Fiend4,Lone Druid4,Lifestealer3"], ["Dukalis", 24, "H22So2", "Enchantress5,Mirana4,Techies3,Undying3"], ["Noone", 24, "M24", "Earth Spirit6,Ember Spirit4,Puck3,Pangolier2"], ["Noticed", 24, "O23S1", "Slardar6,Doom5,Timbersaw3,Centaur Warrunner3"], ["9Class", 24, "So22H2", "Dark Willow9,Rubick4,Bounty Hunter4,Keeper of the Light2"]],
+  "Team Spirit": [["Larl", 28, "M28", "Pangolier5,Slardar3,Lina3,Ember Spirit3"], ["not me", 28, "H16So12", "Dark Willow6,Clockwerk4,Windranger4,Hoodwink3"], ["Yatoro", 28, "S28", "Terrorblade5,Drow Ranger5,Shadow Fiend4,Nature's Prophet4"], ["rue", 28, "So16H12", "Winter Wyvern6,Clockwerk4,Tusk3,Hoodwink3"], ["Collapse", 28, "O28", "Underlord6,Centaur Warrunner5,Undying3,Dark Seer3"]],
+  "Team Yandex": [["Saksa", 26, "H19So7", "Hoodwink5,Bounty Hunter5,Mirana4,Nature's Prophet3"], ["CHIRA JUNIOR", 26, "M26", "Snapfire5,Invoker5,Earth Spirit5,Ember Spirit2"], ["Watson", 26, "S25O1", "Kez4,Shadow Fiend3,Nature's Prophet3,Terrorblade3"], ["Malady", 26, "So19H7", "Undying7,Winter Wyvern6,Mirana2,Jakiro2"], ["DM", 26, "O25S1", "Doom7,Centaur Warrunner4,Tidehunter3,Underlord3"]],
+  "Nigma Galaxy": [["GH", 19, "So18H1", "Mirana8,Dazzle4,Winter Wyvern3,Io2"], ["OmaR", 19, "H18So1", "Clockwerk8,Shadow Shaman4,Hoodwink3,Bounty Hunter2"], ["Davai", 19, "O17S2", "Largo5,Dark Seer3,Slardar2,Enigma2"], ["Lorenof", 19, "M18S1", "Ember Spirit5,Nature's Prophet3,Huskar2,Storm Spirit2"], ["SumaiL", 19, "S16O2M1", "Windranger3,Necrophos3,Clinkz3,Shadow Fiend2"]],
+  "BetBoom Team": [["Kataomi", 23, "H23", "Winter Wyvern7,Undying7,Bane5,Elder Titan2"], ["Save-", 23, "So23", "Keeper of the Light5,Mirana5,Dark Willow3,Rubick3"], ["MieRo", 23, "O22S1", "Largo5,Underlord4,Centaur Warrunner4,Axe2"], ["Kiritych", 23, "S22O1", "Kez5,Lone Druid3,Necrophos3,Lifestealer2"], ["gpk", 23, "M23", "Puck5,Lina4,Slark2,Dragon Knight2"]],
+  "Team Liquid": [["m1CKe", 21, "S17O4", "Tiny4,Shadow Fiend3,Windranger3,Kez2"], ["Nisha", 21, "M21", "Earth Spirit6,Lina4,Invoker3,Ember Spirit2"], ["tOfu", 21, "H16So5", "Hoodwink7,Mirana4,Winter Wyvern3,Shadow Demon3"], ["Boxi", 21, "So16H5", "Windranger5,Tusk4,Clockwerk3,Keeper of the Light3"], ["Ace", 21, "O17S4", "Underlord5,Tidehunter3,Centaur Warrunner3,Dawnbreaker3"]],
+  "Team Falcons": [["Cr1t-", 21, "So16H5", "Clockwerk6,Shadow Demon5,Lion4,Enchantress2"], ["ATF", 21, "O14S7", "Necrophos6,Centaur Warrunner3,Doom3,Razor2"], ["Sneyking", 21, "H16So5", "Mirana5,Crystal Maiden5,Undying4,Enchantress3"], ["skiter", 21, "S14O7", "Sven6,Alchemist4,Tiny3,Clinkz3"], ["Malr1ne", 21, "M21", "Lina5,Centaur Warrunner4,Pangolier3,Earth Spirit3"]],
+  "1win": [["33", 20, "O17S3", "Centaur Warrunner4,Doom4,Dark Seer3,Tidehunter2"], ["bzm", 20, "M19S1", "Lina4,Earth Spirit4,Ember Spirit4,Earthshaker2"], ["Ari", 20, "So20", "Hoodwink10,Lion3,Keeper of the Light2,Dark Willow2"], ["Whitemon", 20, "H20", "Ring Master8,Undying5,Tusk2,Bane2"], ["Pure", 20, "S16O3M1", "Kez6,Io4,Lifestealer2,Chaos Knight1"]],
+  "Team Resilience": [["zzq", 15, "H14So1", "Winter Wyvern6,Undying5,Mirana2,Phoenix1"], ["Echo", 15, "M15", "Earth Spirit3,Invoker3,Sand King2,Earthshaker2"], ["niu", 15, "O14S1", "Axe3,Centaur Warrunner3,Timbersaw2,Pangolier2"], ["planet", 15, "So14H1", "Rubick4,Mirana4,Hoodwink3,Keeper of the Light2"], ["YSR-04E", 15, "S14O1", "Drow Ranger3,Shadow Fiend3,Spectre2,Kez2"]],
+  "LGD Gaming": [["KJ", 16, "H15So1", "Hoodwink3,Clockwerk2,Mirana2,Winter Wyvern2"], ["Topson", 16, "M16", "Dragon Knight4,Lina2,Windranger1,Gyrocopter1"], ["Thiolicor", 16, "So15H1", "Dark Willow5,Tusk2,Keeper of the Light2,Mirana2"], ["Yuma", 16, "S12O4", "Necrophos3,Sven2,Lone Druid2,Vengeful Spirit2"], ["Wisper", 16, "O12S4", "Timbersaw2,Enigma2,Magnus2,Beastmaster2"]],
+  "Team OG": [["Tims", 11, "So10H1", "Hoodwink5,Dark Willow1,Rubick1,Tusk1"], ["Yopaj", 11, "M11", "Lina2,Tiny1,Earthshaker1,Dragon Knight1"], ["skem", 11, "H10So1", "Mirana3,Windranger2,Witch Doctor2,Undying2"], ["Raven", 11, "O11", "Enigma2,Undying2,Axe1,Beastmaster1"], ["Natsumi", 11, "S11", "Kez3,Templar Assassin1,Muerta1,Gyrocopter1"]],
+  "Vici Gaming": [["Xm", 13, "M13", "Pangolier4,Puck2,Earth Spirit1,Storm Spirit1"], ["y`", 13, "H12So1", "Tusk4,Mirana2,Bane2,Jakiro2"], ["shiro", 13, "S13", "Shadow Fiend4,Tiny2,Lina2,Windranger1"], ["Bach", 13, "O13", "Doom2,Dark Seer2,Beastmaster2,Viper1"], ["XinQ", 13, "So12H1", "Dark Willow3,Io2,Rubick2,Windranger1"]],
+  "Aurora Gaming": [["Mikoto", 14, "M14", "Lina4,Earth Spirit4,Ember Spirit3,Invoker2"], ["kaori", 14, "H14", "Jakiro6,Winter Wyvern3,Bane1,Phoenix1"], ["Mira", 14, "So14", "Hoodwink4,Mirana4,Dark Willow2,Tusk1"], ["Nightfall", 14, "S11O3", "Tiny4,Shadow Fiend3,Windranger2,Sven1"], ["Ws", 14, "O11S3", "Timbersaw2,Axe2,Centaur Warrunner2,Underlord2"]],
+  "GamerLegion": [["RCY", 14, "M14", "Earth Spirit3,Invoker3,Centaur Warrunner3,Ember Spirit3"], ["Fayde", 14, "O13S1", "Centaur Warrunner4,Enigma2,Dawnbreaker2,Beastmaster2"], ["Bignum", 14, "H11So3", "Dark Willow6,Hoodwink4,Mirana1,Shadow Demon1"], ["Speeed", 14, "So11H3", "Mirana7,Winter Wyvern4,Bounty Hunter1,Jakiro1"], ["Ghost", 14, "S13O1", "Necrophos2,Kez2,Tiny2,Windranger1"]],
+  "Xtreme Gaming": [["xNova", 11, "H11", "Winter Wyvern3,Mirana3,Elder Titan2,Ring Master1"], ["fy", 11, "So11", "Spirit Breaker3,Dark Willow2,Mirana2,Rubick2"], ["Xxs", 11, "O9S2", "Timbersaw3,Dawnbreaker2,Underlord2,Dark Seer1"], ["NothingToSay", 11, "M11", "Puck3,Ember Spirit2,Pangolier2,Tinker1"], ["Ame", 11, "S9O2", "Phantom Lancer2,Drow Ranger2,Tiny2,Spectre1"]],
+  "L1.": [["sayuw", 10, "So10", "Tusk4,Dark Willow2,Hoodwink1,Clockwerk1"], ["RESPECT", 10, "H10", "Hoodwink4,Winter Wyvern2,Undying2,Ring Master1"], ["Mirage", 10, "M10", "Invoker2,Queen of Pain2,Ember Spirit1,Pangolier1"], ["Vazya", 10, "O10", "Centaur Warrunner5,Dark Seer3,Underlord1,Dawnbreaker1"], ["ssnovv1", 10, "S10", "Terrorblade2,Sven2,Drow Ranger2,Alchemist1"]]
+ }
+}

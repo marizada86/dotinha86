@@ -125,6 +125,9 @@ def win_rate(cat, refs, bot, seed: int) -> float:
 
 # --- calibração ---------------------------------------------------------------
 
+CANDIDATES_N = CANDIDATES      # `--candidates` troca (R4: etapa difícil de achar com 80)
+
+
 def calibrate(cat, seed: int) -> list[dict]:
     """Por circuito: avalia todos os candidatos e escolhe a sequência de bots (programação dinâmica)
     que minimiza o desvio dos alvos, com poder ≥ +2% a cada etapa e time diferente da etapa anterior."""
@@ -139,7 +142,7 @@ def calibrate(cat, seed: int) -> list[dict]:
                 pools[name] = ref_pool(cat, name, seed + (c.id if name == c.reference else 50))
             refs = pools[name]
             row = []
-            for k in range(CANDIDATES):
+            for k in range(CANDIDATES_N):
                 s = SEED_BASE + 100 * n + k
                 bot = pve.build_bot(cat, n, s)
                 team = cat.pros[bot.slots[0].pro_id].team if spec.style == "team" else None
@@ -330,8 +333,12 @@ def main():
     ap.add_argument("--rev", type=int)
     ap.add_argument("--calibrate", action="store_true")
     ap.add_argument("--apply", action="store_true")
+    ap.add_argument("--candidates", type=int, help="candidatos por etapa na calibração (padrão 80)")
     a = ap.parse_args()
     cat = load_catalog()
+    if a.candidates:
+        global CANDIDATES_N
+        CANDIDATES_N = a.candidates
     if a.calibrate:
         rows = calibrate(cat, a.seed)
         doc = {"generated_by": "tools/pve_sim.py --calibrate --apply", "date": date.today().isoformat(),
