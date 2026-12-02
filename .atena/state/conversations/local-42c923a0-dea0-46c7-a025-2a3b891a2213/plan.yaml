@@ -1,0 +1,17 @@
+version: 2
+conversation:
+  key: "local-42c923a0-dea0-46c7-a025-2a3b891a2213"
+  kind: "local"
+  evidence: "Plano das medalhas pedido neste chat (2026-12-02); chave local derivada do id da sessão do scratchpad, não é id de plataforma."
+active_plan:
+  id: "PLAN-DOTA86-029"
+  path: ".atena/vault/canon/PLAN-DOTA86-029-medalhas-oficiais-das-patentes.md"
+  revision: "r1"
+  status: "APPROVED"
+  approval_mode: "per-plan"
+plan_cursor:
+  step: "S-003"
+  checkpoint: "S-001 a S-003 concluidas (evidencia RANK-r1); commit local autorizado pelo dono; publicacao a parte"
+suspension: null
+plan_change_request: null
+deferred_requests: []

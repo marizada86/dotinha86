@@ -1,7 +1,7 @@
 ---
 id: VISUAL-DOTA86-001
 title: Bíblia visual do Dota86
-status: APROVADO r9 (2026-12-01; r9: foto original dos pros só em testes, decisão do dono, CARD-r5; r2: ressalva da arte oficial com chave, PLAN-DOTA86-009; r3: universal, fundo do pro e barra de XP, CARD-r2; r4: Holofote e Balão de guia, PLAN-DOTA86-010; r5: §2.5 em matriz cor × fundo, UI-r7, COORD-DOTA86-001 D11; r6: Título da conta e Cartão de conquista, PLAN-DOTA86-013; r7: Lateral do Guia e Painel de trava, UI-guia-lateral-e-travas; r8: arte de pro e logo/cores originais de time, PLAN-DOTA86-015)
+status: APROVADO r10 (2026-12-02; r10: medalhas oficiais das patentes com chave, PLAN-DOTA86-029; r9: foto original dos pros só em testes, decisão do dono, CARD-r5; r2: ressalva da arte oficial com chave, PLAN-DOTA86-009; r3: universal, fundo do pro e barra de XP, CARD-r2; r4: Holofote e Balão de guia, PLAN-DOTA86-010; r5: §2.5 em matriz cor × fundo, UI-r7, COORD-DOTA86-001 D11; r6: Título da conta e Cartão de conquista, PLAN-DOTA86-013; r7: Lateral do Guia e Painel de trava, UI-guia-lateral-e-travas; r8: arte de pro e logo/cores originais de time, PLAN-DOTA86-015)
 date: 2026-12-01
 used_by: PLAN-DOTA86-008 (plano de UI/UX) e toda tela nova (M2, M3, M4)
 ---
@@ -53,8 +53,13 @@ por `tools/art_fetch.py` para a pasta fora do git. Vale **só enquanto o jogo es
 playtest fechado); antes de qualquer lançamento aberto, a foto sai e volta o jogador genérico. Sem a chave ou sem a
 foto, a carta mostra o jogador genérico (§6.6). Enquadramento: `photo_focus` no seed (altura do rosto, conferida à mão).
 
+**Patentes (r10, PLAN-DOTA86-029, aprovado pelo dono em 2026-12-02):** a Ranked mostra a **medalha oficial** do Dota 2
+(e, a partir da M5.3, as estrelas) atrás da mesma chave, extraída da instalação local do jogo por `tools/rank_art.py`
+para a pasta fora do git. Sem recolorir nem redesenhar; o nome da patente vai sempre em texto ao lado (96 px no cartão,
+32 px na tabela). Sem a chave ou sem o arquivo: ícone de coroa e nome. Só enquanto o jogo estiver em testes.
+
 Aviso fixo (rodapé e tela de entrada): *"Dota86 é um fan game sem afiliação com a Valve. Dota 2 é marca da Valve
-Corporation."* Com a chave ligada, acrescentar: *"Imagens de heróis e itens © Valve Corporation. Logos de times © das respectivas organizações."*
+Corporation."* Com a chave ligada, acrescentar: *"Imagens de heróis, itens e medalhas de patente © Valve Corporation. Logos de times © das respectivas organizações."*
 
 ## 2. Cor
 

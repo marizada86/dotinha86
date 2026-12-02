@@ -10,7 +10,8 @@ para times, /teams/<id> dá o `logo_url` (CDN da Steam ou conteúdo da comunidad
 da página do jogador na Liquipedia (`photo` no seed), miniatura de 480 px de liquipedia.net/commons; no máximo uma
 chamada à API a cada 2 s (regra da Liquipedia).
 Destino: web/public/art/official/{heroes,items,teams}/<art_key>.png, pros/<art_key>.{jpg,png,webp} +
-art_manifest.json. A pasta fica FORA do git (imagens © Valve, das organizações e dos fotógrafos): as imagens só
+art_manifest.json (que também lista ranks/, extraído por tools/rank_art.py).
+A pasta fica FORA do git (imagens © Valve, das organizações e dos fotógrafos): as imagens só
 aparecem com DOTA86_ART=official, ligado em desenvolvimento e no playtest fechado, desligado no beta aberto. As
 fotos dos pros valem só enquanto o jogo estiver em testes.
 
@@ -39,6 +40,7 @@ UA = "dota86-art-tool/1.0"
 PNG = b"\x89PNG\r\n\x1a\n"
 MAX_BYTES = 2 * 1024 * 1024
 KEY_RE = re.compile(r"^[a-z0-9_]+$")
+RANK_RE = re.compile(r"^(rank[0-8]|pip[1-5])$")
 IMG_RE = re.compile(r"^/apps/dota2/images/dota_react/(heroes|items)/[a-z0-9_]+\.png$")
 # logo de time: só estes hosts e caminhos (o arquivo continua tendo de ser PNG)
 LOGO_RE = re.compile(r"^https://(steamcdn-a\.akamaihd\.net/apps/dota2/images/team_logos/[0-9]+\.png"
@@ -123,14 +125,18 @@ def manifest(keys: dict[str, list[str]], photos: dict[str, str]) -> dict:
     missing = [f"{k}:{x}" for k in keys for x in keys[k] if x not in present[k]]
     have = photos_present()
     missing += [f"pros:{k}" for k in photos if k not in have]
+    # medalhas das patentes: não são baixadas aqui, vêm de tools/rank_art.py (PLAN-DOTA86-029); aqui só são listadas
+    ranks = sorted(p.stem for p in (OUT / "ranks").glob("*.png") if RANK_RE.match(p.stem))
     return {
         "source": "OpenDota /constants e /teams + CDN público da Steam (imagens © Valve Corporation; logos © das organizações); "
-                  "fotos dos pros: Liquipedia (© dos fotógrafos; só em testes)",
+                  "fotos dos pros: Liquipedia (© dos fotógrafos; só em testes); "
+                  "medalhas de patente: instalação local do Dota 2 (© Valve Corporation; só em testes)",
         "fetched": date.today().isoformat(),
         "heroes": [x for x in present["heroes"] if x in keys["heroes"]],
         "items": [x for x in present["items"] if x in keys["items"]],
         "teams": [x for x in present["teams"] if x in keys["teams"]],
         "pros": {k: {"file": v, "focus": pro_focus().get(k, 0.3)} for k, v in have.items() if k in photos},
+        "ranks": ranks,
         "missing": missing,
     }
 

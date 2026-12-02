@@ -44,7 +44,7 @@ export function attrOf(cat, card) {
   return a === "universal" ? "uni" : a;
 }
 
-export const OFFICIAL_NOTICE = "Imagens de heróis e itens © Valve Corporation. Logos de times © das respectivas organizações. Fotos dos jogadores: Liquipedia, © dos fotógrafos.";
+export const OFFICIAL_NOTICE = "Imagens de heróis, itens e medalhas de patente © Valve Corporation. Logos de times © das respectivas organizações. Fotos dos jogadores: Liquipedia, © dos fotógrafos.";
 const ART_DIR = { hero: "heroes", item: "items", team: "teams" };
 const FIT = { hero: "cover", item: "icon", team: "logo" };
 
@@ -57,10 +57,25 @@ export async function loadArtManifest() {
     return {
       hero: new Set(m.heroes ?? []), item: new Set(m.items ?? []), team: new Set(m.teams ?? []),
       pro: new Map(Object.entries(m.pros ?? {})),           // art_key → { file (jpg, png ou webp), focus }
+      rank: new Set(m.ranks ?? []),                         // rank0..rank8 e pip1..pip5 (PLAN-DOTA86-029)
     };
   } catch {
     return null;
   }
+}
+
+// Patentes na ordem do motor (strength.RANKS e economy.MMR_MEDALS): rank1..rank8; rank0 é "sem patente".
+const RANK_NAMES = ["Arauto", "Guardião", "Cruzado", "Arconte", "Lenda", "Ancestral", "Divino", "Imortal"];
+
+/** Camadas da medalha oficial (medalha e, se houver, estrelas), de baixo para cima; null sem a chave ou sem arquivo.
+ *  `rank` vazio = sem patente. */
+export function rankLayers(cat, rank, stars = 0) {
+  if (cat.art !== "official") return null;
+  const n = rank ? RANK_NAMES.indexOf(rank) + 1 : 0;
+  if (rank && !n) return null;
+  const keys = [`rank${n}`, ...(stars > 0 ? [`pip${Math.min(5, stars)}`] : [])];
+  if (!keys.every((k) => cat.artManifest?.rank?.has(k))) return null;
+  return keys.map((k) => `/art/official/ranks/${k}.png`);
 }
 
 function officialImage(cat, card, def) {

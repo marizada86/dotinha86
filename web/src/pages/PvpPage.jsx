@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import Replay from "../Replay.jsx";
 import { api } from "../api.js";
 import { Glyph } from "../Icons.jsx";
+import RankMedal from "../RankMedal.jsx";
+import { rankLayers } from "../art.js";
 import { TitleTag } from "../Title.jsx";
 import { LockPanel } from "../Locked.jsx";
 import { EmptyState, Skeleton } from "../ui.jsx";
@@ -24,7 +26,7 @@ function Lineup({ cat, o }) {
   );
 }
 
-function RatingCard({ me, test }) {
+function RatingCard({ cat, me, test }) {
   if (test) {
     return (
       <section className="panel pvp-rating" data-guide="pvp.rating">
@@ -36,6 +38,7 @@ function RatingCard({ me, test }) {
   if (!me) {
     return (
       <section className="panel pvp-rating" data-guide="pvp.rating">
+        <RankMedal cat={cat} size={96} />
         <h3 style={{ margin: 0 }}>Sem patente ainda</h3>
         <p className="small muted" style={{ margin: 0 }}>Sua patente aparece depois da primeira partida contra outro jogador. Todo mundo começa com 1.000.</p>
       </section>
@@ -44,7 +47,8 @@ function RatingCard({ me, test }) {
   return (
     <section className="panel pvp-rating" data-guide="pvp.rating">
       <span className="small muted">Sua patente</span>
-      <b className="pvp-rank"><Glyph id="crown-plus" size={18} /> {me.rank}</b>
+      <RankMedal cat={cat} rank={me.rank} size={96} />
+      <b className="pvp-rank">{!rankLayers(cat, me.rank) && <Glyph id="crown-plus" size={18} />} {me.rank}</b>
       <span className="pvp-num">{fmt(me.rating, 0)}</span>
       <span className="small">{me.pos}º no ranking · {plural(me.wins, "vitória", "vitórias")} e {plural(me.losses, "derrota", "derrotas")} no ataque</span>
       <span className="small muted">Defesa: {plural(me.defense_wins, "vencida", "vencidas")} · {plural(me.defense_losses, "perdida", "perdidas")}</span>
@@ -108,7 +112,7 @@ function Opponent({ cat, o, myIndex, busy, onPlay, test }) {
   );
 }
 
-function Ranking({ data }) {
+function Ranking({ cat, data }) {
   if (!data) return <Skeleton lines={5} />;
   if (!data.top.length) return <p className="small muted">Ninguém no ranking ainda. A primeira vitória contra outro jogador abre a tabela.</p>;
   return (
@@ -118,7 +122,7 @@ function Ranking({ data }) {
       <tbody>
         {data.top.map((r) => (
           <tr key={r.pos} className={r.me ? "me" : ""} aria-current={r.me ? "true" : undefined}>
-            <td>{r.pos}</td><td>{r.name} <TitleTag title={r.title} small />{r.me && <span className="tag">você</span>}</td><td>{r.rank}</td>
+            <td>{r.pos}</td><td>{r.name} <TitleTag title={r.title} small />{r.me && <span className="tag">você</span>}</td><td><span className="pvp-medal"><RankMedal cat={cat} rank={r.rank} size={32} />{r.rank}</span></td>
             <td className="num">{fmt(r.rating, 0)}</td><td className="num">{r.wins}–{r.losses}</td>
           </tr>
         ))}
@@ -137,7 +141,7 @@ function ArenaLock({ ctx }) {
       {ctx.me.locks?.pvp && <LockPanel lock={ctx.me.locks.pvp} ctx={ctx} page="Ranked" guide="pvp.lock" />}
       <section className="panel grid" data-guide="pvp.ranking">
         <h3 style={{ margin: 0 }}>Ranking</h3>
-        <Ranking data={rank} />
+        <Ranking cat={ctx.cat} data={rank} />
       </section>
     </div>
   );
@@ -205,9 +209,9 @@ function Arena({ ctx }) {
         <>
           {/* U4: sem defesa, a defesa vem primeiro e ocupa a largura toda (é o passo que falta); com defesa, patente e defesa lado a lado */}
           <div className={`grid pvp-top ${defense || test ? "cols-2" : ""}`}>
-            {(defense || test) && <RatingCard me={rank?.me} test={test} />}
+            {(defense || test) && <RatingCard cat={cat} me={rank?.me} test={test} />}
             <Defense cat={cat} decks={decks} defense={defense} busy={busy === "defense"} onSet={setDef} test={test} />
-            {!defense && !test && <RatingCard me={rank?.me} test={test} />}
+            {!defense && !test && <RatingCard cat={cat} me={rank?.me} test={test} />}
           </div>
 
           <section className="panel grid" data-guide="pvp.opponents">
@@ -258,7 +262,7 @@ function Arena({ ctx }) {
           <details className="panel grid pvp-ranking" data-guide="pvp.ranking" key={rank?.me ? "on" : "off"} open={!!rank?.me}>
             <summary><h3 style={{ margin: 0, display: "inline" }}>Ranking</h3> <span className="small muted">{rank?.me ? "" : "· abre depois da sua 1ª partida contra outro jogador (clique para ver)"}</span></summary>
             <p className="small muted" style={{ margin: "8px 0" }}>Patentes provisórias, sem temporada por enquanto: o ranking atual é a pré-temporada.</p>
-            <Ranking data={rank} />
+            <Ranking cat={cat} data={rank} />
           </details>
         </>
       )}

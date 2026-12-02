@@ -43,10 +43,15 @@
 .pvp-opp-name { display: inline-flex; align-items: center; gap: var(--esp-1); color: var(--sombra); font-family: var(--fonte-titulo); }
 .pvp-idx { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--esp-2); align-items: center; font-family: var(--fonte-numero); }
 .pvp-opp button.primary { justify-self: start; display: inline-flex; align-items: center; gap: var(--esp-2); }
-.pvp-table td.num { font-family: var(--fonte-numero); font-variant-numeric: tabular-nums; }
+.pvp-table td.num { font-family: var(--fonte-numero); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .pvp-table tr.me td { background: color-mix(in srgb, var(--ouro) 10%, transparent); font-weight: 600; }
 .pvp-table .tag { margin-left: var(--esp-1); }
+/* medalha oficial da patente (PLAN-DOTA86-029): camadas no mesmo quadro; o nome segue em texto ao lado */
+.rank-medal { display: inline-grid; flex: none; }
+.rank-medal img { grid-area: 1 / 1; }
+.pvp-medal { display: inline-flex; align-items: center; gap: var(--esp-1); }
 @media (max-width: 640px) { .pvp-def { flex-direction: column; align-items: flex-start; } }
+@media (max-width: 640px) { .pvp-table th, .pvp-table td { padding-inline: 4px; } .pvp-table td:nth-child(2) { overflow-wrap: anywhere; } }
 
 /* Arena no celular (TELAS-r1): Desafiar logo depois da patente; a defesa desce para antes do ranking */
 @media (max-width: 768px) {
