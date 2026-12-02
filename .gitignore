@@ -17,3 +17,9 @@ web/public/art/official/
 
 # brutos da geração de imagem (PLAN-DOTA86-018 §7): só a escolhida, tratada, vai para web/public/art/own/
 art/raw/
+
+# fotos de pesquisa dos jogadores (imagens de terceiros): nunca no git
+.atena/vault/drafts/research/circuitos/fotos/
+
+# copias de seguranca locais da instalacao da Atena
+.atena/install-backups/
