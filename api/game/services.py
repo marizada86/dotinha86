@@ -114,6 +114,10 @@ def _pity(p: Player, cards: list[tuple]) -> list[tuple]:
     """Sorte acumulada (PLAN-DOTA86-019 B-002): a garantia vira a 1ª carta do baú; os contadores contam as cartas
     do baú. Anota no lançamento do baú (o último do jogador) quando a garantia foi usada."""
     rarities, counters, forced = E.pity_apply([c[2] for c in cards], {"epic": p.pity_epic, "legendary": p.pity_legendary})
+    if forced and E.PITY_NO_ITEM and cards and cards[0][0] == "item":
+        # a carta garantida não pode ser item (PLAN-024 F1): vira pro, herói ou time, com a raridade garantida
+        kind = E.draw_non_item_kind(_rng)
+        cards = [(kind, _rng.choice(_pool(kind)), cards[0][2]), *cards[1:]]
     p.pity_epic, p.pity_legendary = counters["epic"], counters["legendary"]
     p.save(update_fields=["pity_epic", "pity_legendary"])
     if forced:

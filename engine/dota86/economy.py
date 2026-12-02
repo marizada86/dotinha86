@@ -74,6 +74,40 @@ CARD_TYPE_WEIGHTS = {               # o que sai em cada carta do baú
 }
 RARITY_ODDS = {"common": 0.70, "rare": 0.22, "epic": 0.07, "legendary": 0.01}
 
+# --- Raridade dos itens (PLAN-DOTA86-024 F1): item forte tem de ser raro nas caixas; o resto vem de avulsa + fusão ------------
+# Os três botões abaixo nascem DESLIGADOS (comportamento de sempre) para a simulação (ECON-r13) comparar tabelas; o valor
+# escolhido vira o padrão no passo de implementação da F1.
+#   ITEM_RARITY_ODDS: chances de raridade só para itens (iniciais e completos); None = as mesmas dos outros tipos.
+#   STARTER_ITEM_MAX_RARITY: teto de raridade dos itens dos baús do pacote inicial (ex.: "rare" = nenhum item Épico+); None = sem teto.
+#   PITY_NO_ITEM: a carta garantida da sorte acumulada nunca é item (senão a garantia desfaria o item raro).
+ITEM_RARITY_ODDS: dict | None = None
+STARTER_ITEM_MAX_RARITY: str | None = None
+PITY_NO_ITEM = False
+
+
+def is_item(kind: str) -> bool:
+    return kind.startswith("item")
+
+
+def rarity_odds(kind: str) -> dict:
+    """Chances de raridade para uma carta deste tipo ("item", "item_complete", "item_initial", "pro", "hero", "team")."""
+    return ITEM_RARITY_ODDS if ITEM_RARITY_ODDS is not None and is_item(kind) else RARITY_ODDS
+
+
+def clamp_starter_item(kind: str, rarity: str) -> str:
+    """Pacote inicial: item acima do teto vira o teto (PLAN-024 F1); outros tipos não mudam."""
+    cap = STARTER_ITEM_MAX_RARITY
+    if cap is None or not is_item(kind):
+        return rarity
+    order = list(RARITY_ODDS)
+    return cap if order.index(rarity) > order.index(cap) else rarity
+
+
+def draw_non_item_kind(rng) -> str:
+    """Tipo de uma carta garantida quando a sorte acumulada não pode ser item: sorteado entre os tipos que não são item."""
+    kinds = [t for t in CARD_TYPE_WEIGHTS if not is_item(t)]
+    return rng.choices(kinds, [CARD_TYPE_WEIGHTS[t] for t in kinds])[0]
+
 # --- Coleções completas (PLAN-DOTA86-019 B-003, D4–D5) ---------------------------------------------
 # Prêmio ÚNICO por conjunto do álbum (time, edição, posição, atributo, loja), resgatado à mão; cresce com o tamanho do
 # conjunto. É a exceção à regra "conquista não paga moeda" (PLAN-013 D8): quem paga é o resgate, não a conquista.
@@ -173,14 +207,18 @@ PVE_CIRCUIT_CLEAR = {1: (1, 20), 2: (1, 30), 3: (2, 50), 4: (3, 80)}       # (ba
 def draw_chest_slots(rng, n: int = CHEST_CARDS) -> list[tuple[str, str]]:
     """O que sai em cada carta de um baú: [(tipo, raridade)] com as chances acima."""
     types = list(CARD_TYPE_WEIGHTS)
-    rars = list(RARITY_ODDS)
-    return [(rng.choices(types, [CARD_TYPE_WEIGHTS[t] for t in types])[0],
-             rng.choices(rars, [RARITY_ODDS[r] for r in rars])[0]) for _ in range(n)]
+    out = []
+    for _ in range(n):
+        t = rng.choices(types, [CARD_TYPE_WEIGHTS[x] for x in types])[0]
+        odds = rarity_odds(t)
+        out.append((t, rng.choices(list(odds), list(odds.values()))[0]))
+    return out
 
 
-def draw_rarity(rng) -> str:
-    rars = list(RARITY_ODDS)
-    return rng.choices(rars, [RARITY_ODDS[r] for r in rars])[0]
+def draw_rarity(rng, kind: str | None = None) -> str:
+    """Raridade de uma carta; com `kind` usa a tabela do tipo (itens podem ter a sua)."""
+    odds = rarity_odds(kind) if kind else RARITY_ODDS
+    return rng.choices(list(odds), list(odds.values()))[0]
 
 
 # --- PvP assíncrono (SPEC-DOTA86-008 §3 e §12, M2.2) ----------------------------------------------

@@ -66,6 +66,15 @@ TRAIN = {"on": False, "reserve": 200}
 # ter descoberto o item. `--forge-discovery` volta à regra antiga, para comparar.
 FORGE_POSSESSION = True
 
+# Raridade dos itens (PLAN-DOTA86-024 F1, ECON-r13): as tabelas candidatas. Ligam por `--item-odds`; o teto do pacote inicial por
+# `--starter-item-cap rare` e a garantia sem item por `--pity-no-item` (os três vivem em engine/dota86/economy.py, desligados).
+ITEM_ODDS_PRESETS = {
+    "I1": {"common": 0.82, "rare": 0.15, "epic": 0.025, "legendary": 0.005},
+    "I2": {"common": 0.90, "rare": 0.085, "epic": 0.013, "legendary": 0.002},
+    "I3": {"common": 0.94, "rare": 0.055, "epic": 0.0045, "legendary": 0.0005},
+}
+ITEM_RNG = random.Random(13)         # gerador próprio: a garantia sem item não muda a sequência principal
+
 
 def patro_window(value: float, scale: float) -> float:
     """Pontos de UM patrocínio: parte fixa mais uma porcentagem por faixa do valor da coleção (faixas fixas, sem mediana)."""
@@ -220,10 +229,15 @@ def simulate_player(cat, rng, subscriber: bool, matches_per_day: int, days: int,
         """draws: [(tipo, id, índice de raridade)] sorteados. Fora do pacote inicial, aplica a sorte acumulada (só troca a
         raridade da 1ª carta, depois do sorteio: a sequência do gerador é a mesma com a garantia ligada ou desligada)."""
         rars = [RAR[r] for *_, r in draws]
+        if starter:
+            rars = [E.clamp_starter_item(k, rn) for (k, _c, _r), rn in zip(draws, rars)]     # teto dos itens do pacote inicial
         if not starter:
             rars, new, forced = E.pity_apply(rars, pity)
             pity.update(new)
             st["pity_forced"] += bool(forced)
+            if forced and E.PITY_NO_ITEM and E.is_item(draws[0][0]):
+                k = E.draw_non_item_kind(ITEM_RNG)           # a carta garantida não é item
+                draws = [(k, ITEM_RNG.choice(pool[k]), draws[0][2]), *draws[1:]]
         for (kind, cid, _), rn in zip(draws, rars):
             coll[(kind, cid)].append(new_copy(kind, RAR.index(rn)))
             discovered.add((kind, cid))
@@ -243,7 +257,8 @@ def simulate_player(cat, rng, subscriber: bool, matches_per_day: int, days: int,
         for _ in range(E.CHEST_CARDS):
             kind = rng.choices(types, [E.CARD_TYPE_WEIGHTS[t] for t in types])[0]
             cid = rng.choice(pool[kind])
-            r = RAR.index(rng.choices(list(E.RARITY_ODDS), list(E.RARITY_ODDS.values()))[0])
+            odds = E.rarity_odds(kind)
+            r = RAR.index(rng.choices(list(odds), list(odds.values()))[0])
             draws.append((kind, cid, r))
         give_chest(draws, starter)
         st["chests"] += 1
@@ -258,7 +273,8 @@ def simulate_player(cat, rng, subscriber: bool, matches_per_day: int, days: int,
         draws = []
         for _ in range(E.THEMED_CHEST_CARDS):
             cid = rng.choice(pool[kind])
-            r = RAR.index(rng.choices(list(E.RARITY_ODDS), list(E.RARITY_ODDS.values()))[0])
+            odds = E.rarity_odds(kind)
+            r = RAR.index(rng.choices(list(odds), list(odds.values()))[0])
             draws.append((kind, cid, r))
         give_chest(draws)
         st["chests"] += 1
@@ -765,6 +781,12 @@ def main():
     ap.add_argument("--no-forge", action="store_true", help="desliga a Forja (comparação)")
     ap.add_argument("--forge-limits", help="limite diário da Forja gratuito,VIP (ex.: 2,3); muda DAILY_LIMITS só na simulação")
     ap.add_argument("--forge-discovery", action="store_true", help="regra antiga da Forja: basta ter descoberto o item (comparação)")
+    ap.add_argument("--item-odds", help="ECON-r13: tabela de raridade só dos itens: I1, I2, I3 ou comum,rara,épica,lendária em %% (ex.: 90,8.5,1.3,0.2)")
+    ap.add_argument("--starter-item-cap", choices=("common", "rare", "epic"), help="ECON-r13: teto de raridade dos itens do pacote inicial")
+    ap.add_argument("--pity-no-item", action="store_true", help="ECON-r13: a carta garantida da sorte acumulada nunca é item")
+    ap.add_argument("--singles-limit", type=int, help="ECON-r13 (alavanca): cartas avulsas por dia, gratuito (VIP +1)")
+    ap.add_argument("--single-price", type=int, help="ECON-r13 (alavanca): preço da carta avulsa em Pontos")
+    ap.add_argument("--fusion-scale", type=float, help="ECON-r13 (alavanca): multiplica o custo de fusão em Fragmentos")
     ap.add_argument("--train", action="store_true", help="E1c: os Fragmentos que sobram vão para o Treino dos pros do deck")
     ap.add_argument("--train-reserve", type=int, default=200, help="E1c: Fragmentos guardados para o reparo do dia seguinte")
     ap.add_argument("--repair-price", type=int, help="E1b: Fragmentos por ponto de durabilidade no reparo (hoje 5); só na simulação")
@@ -813,6 +835,24 @@ def main():
         E.DAILY_LIMITS["free"]["forges"], E.DAILY_LIMITS["vip"]["forges"] = free_f, vip_f
     global FORGE_POSSESSION
     FORGE_POSSESSION = not args.forge_discovery
+    if args.item_odds:
+        if args.item_odds in ITEM_ODDS_PRESETS:
+            E.ITEM_RARITY_ODDS = dict(ITEM_ODDS_PRESETS[args.item_odds])
+        else:
+            vals = [float(x) / 100 for x in args.item_odds.split(",")]
+            assert len(vals) == 4 and abs(sum(vals) - 1) < 1e-6, "--item-odds: quatro valores em %, somando 100"
+            E.ITEM_RARITY_ODDS = dict(zip(RAR, vals))
+    if args.starter_item_cap:
+        E.STARTER_ITEM_MAX_RARITY = args.starter_item_cap
+    if args.pity_no_item:
+        E.PITY_NO_ITEM = True
+    if args.singles_limit is not None:
+        E.DAILY_LIMITS["free"]["singles"] = args.singles_limit
+        E.DAILY_LIMITS["vip"]["singles"] = args.singles_limit + 1
+    if args.single_price:
+        E.SINGLE_CARD_PRICE = args.single_price
+    if args.fusion_scale:
+        E.FUSION_COST = {k: max(1, round(v * args.fusion_scale)) for k, v in E.FUSION_COST.items()}
     TRAIN["on"], TRAIN["reserve"] = bool(args.train), args.train_reserve
     if args.repair_price:
         E.REPAIR_FRAGMENTS_PER_POINT = args.repair_price

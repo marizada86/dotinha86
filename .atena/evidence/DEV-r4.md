@@ -63,3 +63,20 @@ O `sha256sum` tem de mostrar exatamente os dois valores da tabela. O script faz 
 3. **DOTA86+ e Marizetes** mostra 1, 3 e 6 meses (5, 15 e 30) com "Em breve".
 4. **Loja**: o baú aparece desenhado e a abertura sai em tela cheia; **login**: o cenário de Entrada.
 5. Se algo falhar, **não corrigir na VPS**: voltar com as imagens `8c27f2dcb285` (as migrações novas só acrescentam colunas) e avisar.
+
+## Janela no dota86-dev (2026-12-02 12:52–12:54 UTC) — publicado pelo dono
+- Antes: `no ar agora: commit b6ce051c32c9` (o pacote do PLAN-023, não o `8c27f2dcb285` que o DEV-r3 registrava: alguém subiu o `b6ce051` entre as duas janelas). Depois: **`3b43ce13bcee`**. `carteira no .env: 1`.
+- Passo 0: sha256 dos dois tar iguais aos desta evidência (`3719f9f6…2f53` e `a5f22a36…d604`) e arquivos do kit conferidos. Passo 1: imagens novas, "api sem root".
+- Passo 2: backup do banco **PASS** (`dota86_dev-20261202T125254Z.dump`, 232.206 bytes, restaurado: auth_user=7, django_migrations=37; offsite ok, 6 no Drive).
+- Passo 3: o **worker foi parado** para a migração; migrações aplicadas na imagem nova: **`0020_player_nick` e `0021_player_patch_seen` OK**; `DEBUG=False`; system check sem problemas.
+- Passo 4: troca api + web + worker; `dota86-api:3b43ce13bcee` e `dota86-web:3b43ce13bcee` healthy; "API alcança a Central"; `DOTA86_ART=official`.
+- Passo 5 (sondas públicas): home 200, noindex (cabeçalho e meta), `/api/health` 200, login de desenvolvimento recusado (403), Central e Ruth no ar, arte oficial (manifesto 200 e herói, item, time e pro com imagem).
+- Resultado: `PASS dota86-dev atualizado: b6ce051c32c9 -> 3b43ce13bcee`; imagens anteriores mantidas. Log: `~/atena-ops/dota86-dev-atualizar-20261202T125225Z.log`.
+- Voltar, se precisar: `sed -i 's/^DOTA86_COMMIT=.*/DOTA86_COMMIT=b6ce051c32c9/' /opt/dota86-dev/.env` e `docker compose --project-directory /opt/dota86-dev -f /opt/dota86-dev/compose.yaml --env-file /opt/dota86-dev/.env up -d --wait api web`; se for preciso desfazer a migração, restaurar o dump `/root/marizverso-backups/dota86-dev-daily/dota86_dev-20261202T125254Z.dump`.
+
+### Observações
+- **A carteira está ligada no dev** (`carteira no .env: 1`, worker rodando), diferente do que o PLANO-021 supunha. Com `DOTA86_WALLET_BUNDLES_ENABLED` desligado, a tela mostra o plano de **1 mês** compráveis e os de **3 e 6 meses com "Em breve"**; a compra de 1 mês passa pela Central. Vale conferir esse caminho na tela.
+- O dev tem 7 contas (`auth_user=7`): as que já existiam aparecem como "Jogador N" no ranking até entrarem e escolherem o nick.
+
+### Pendente (do dono, no navegador, com uma conta Marizverso)
+Os 4 itens da seção "Depois da janela" acima: nenhum e-mail na tela e o modal do nick; patch aberto com NOVO; os três planos na tela DOTA86+; baú desenhado, abertura em tela cheia e o cenário de Entrada no login.

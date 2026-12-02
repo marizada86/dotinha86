@@ -39,6 +39,7 @@ def starter_chest(catalog: Catalog, rng: random.Random, index: int, owned=(),
     """
     from .collector import _hero_matching
     out = random_cards(catalog, rng, E.CHEST_CARDS)
+    out = [(k, cid, E.clamp_starter_item(k, rar)) for k, cid, rar in out]      # teto de raridade dos itens do pacote inicial
     floor = E.STARTER_FLOOR if floor is None else floor
     if index != E.STARTER_CHESTS - 1:
         return out
@@ -93,4 +94,8 @@ def themed_chest(catalog: Catalog, rng: random.Random, theme: str,
                  position: int | None = None) -> list[tuple[str, str, str]]:
     """Baú temático: THEMED_CHEST_CARDS cartas do tema, raridade com as chances normais."""
     pool = themed_pool(catalog, theme, position)
-    return [(*rng.choice(pool), E.draw_rarity(rng)) for _ in range(E.THEMED_CHEST_CARDS)]
+    cards = []
+    for _ in range(E.THEMED_CHEST_CARDS):
+        kind, cid = rng.choice(pool)
+        cards.append((kind, cid, E.draw_rarity(rng, kind)))                    # itens usam a tabela de itens
+    return cards
