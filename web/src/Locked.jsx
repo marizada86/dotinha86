@@ -30,7 +30,7 @@ export function LockPanel({ lock, ctx, page, guide }) {
       </ol>
       <span className="small muted">Falta{lock.total - lock.done === 1 ? "" : "m"} {lock.total - lock.done} de {lock.total} · título ao desbloquear: <TitleTag small title={{ text: lock.title, rarity: lock.title_rarity }} /></span>
       <div className="row">
-        <button type="button" className="primary" onClick={ctx.openGuide}>Ver o caminho no Guia</button>
+        <button type="button" className="primary" data-keeps-panel onClick={ctx.openGuide}>Ver o caminho no Guia</button>
         <button type="button" onClick={() => ctx.go("conquistas")}>Conquistas</button>
       </div>
     </section>

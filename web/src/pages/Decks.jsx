@@ -105,6 +105,34 @@ export default function Decks({ ctx }) {
     } catch (e) { setError(e.message); }
   };
 
+  // Excluir deck (PLAN-DOTA86-022 N2): confirma dizendo o que acontece; as cartas voltam à coleção e o histórico fica.
+  const remove = async () => {
+    if (!deck.id) return;
+    setError("");
+    const def = await api("pvp/defense").catch(() => null);
+    const isDefense = def?.defense?.deck === deck.id;
+    const ok = await confirm({ title: "Excluir o deck?", confirmLabel: `Excluir ${deck.name || "deck"}`, danger: true, irreversible: true,
+      body: (
+        <>
+          <p><b>{deck.name || "Sem nome"}</b> será excluído. As cartas dele continuam na sua coleção e as partidas antigas ficam no histórico.</p>
+          {isDefense && <p className="small">Este deck é a sua <b>defesa na Arena</b>: ela continua como está até você definir outra.</p>}
+          {decks.length === 1 && <p className="small">É o seu único deck. Para jogar PvE ou na Arena você vai precisar montar outro.</p>}
+        </>
+      ) });
+    if (!ok) return;
+    try {
+      const gone = await api(`decks/${deck.id}`, {}, "DELETE");
+      notify(`Deck excluído: ${gone.name}`);
+      const ds = await api("decks");
+      setDecks(ds);
+      fillSnap.current = null;
+      if (ds.length) open(ds[0]);
+      else { const b = blankDeck("Meu deck"); setDeck(b); setSaved(snap(b)); setPreview(null); }
+      window.dispatchEvent(new Event(GUIDE_CHANGED));
+      ctx.refresh();
+    } catch (e) { setError(e.message); }
+  };
+
   const pick = (card) => {
     const p = picker;
     if (p.kind === "team") setDeck((d) => ({ ...d, team_card: card.id }));
@@ -173,6 +201,12 @@ export default function Decks({ ctx }) {
           <button type="button" data-guide="decks.autofill" onClick={autofill}>Preencher com a coleção</button>
           <button type="button" className="primary" data-guide="decks.save" disabled={missing.length > 0 || !dirty} onClick={save}
             title={missing.length ? `Falta: ${missing.join(", ")}` : dirty ? "" : "Nada para salvar"}>Salvar</button>
+          {deck.id && (
+            <button type="button" className="ghost small deck-delete" data-guide="decks.delete" onClick={remove}
+              title="Excluir este deck (as cartas voltam para a coleção)">
+              <Glyph id="close" size={14} /> Excluir deck
+            </button>
+          )}
         </div>
       </section>
 

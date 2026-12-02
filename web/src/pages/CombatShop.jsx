@@ -5,6 +5,7 @@ import { fusionGroups } from "../album.js";
 import { Glyph } from "../Icons.jsx";
 import { CardPicker, Coin, EmptyState, Skeleton, Tabs } from "../ui.jsx";
 import HelpLink from "../guide/HelpLink.jsx";
+import { OWN, ownSet } from "../ownArt.js";
 
 // Oficina (Fragmentos), antiga Loja de combate (PLAN-DOTA86-008 §2.5, SPEC-DOTA86-009 fase 5): abas Forja · Fusão ·
 // Reparo · Treino, cada uma com o contador no rótulo e a prévia do resultado antes de gastar.
@@ -55,7 +56,7 @@ export default function CombatShop({ ctx }) {
   return (
     <div className="grid">
       <div className="row" style={{ justifyContent: "space-between" }}>
-        <div className="row page-head"><h1 style={{ margin: 0 }}>Oficina</h1><HelpLink ctx={ctx} place="combate" /></div>
+        <div className="row page-head"><img className="own-img head-art" {...ownSet(OWN.crystal.prism)} alt="" aria-hidden="true" draggable={false} /><h1 style={{ margin: 0 }}>Oficina</h1><HelpLink ctx={ctx} place="combate" /></div>
         <span className="small muted">Gasta Fragmentos (vêm de desmontar cartas e de vitórias) · você tem <Coin kind="fragments" value={me.fragments} /></span>
       </div>
       {error && <div className="error" role="alert"><Glyph id="alert" size={16} /> {error}</div>}

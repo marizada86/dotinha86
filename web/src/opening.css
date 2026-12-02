@@ -1,0 +1,16 @@
+/* Abertura de baú em sobreposição (PLAN-DOTA86-022 A3/U2). Por baixo do Guia (z-index 60) e dos avisos. */
+body.opening-lock { overflow: hidden; }
+.opening-ov {
+  position: fixed; inset: 0; z-index: 50; overflow-y: auto; display: flex; padding: 16px;
+  background:
+    linear-gradient(color-mix(in srgb, var(--pedra-950) 50%, transparent), color-mix(in srgb, var(--pedra-950) 78%, transparent)),
+    var(--scene) center / cover no-repeat, var(--pedra-950);
+}
+.opening-ov:focus { outline: none; }
+.opening-panel { margin: auto; width: min(980px, 100%); background: color-mix(in srgb, var(--pedra-900) 92%, transparent); }
+.opening-ov .reveal { max-height: none; }
+.open-queue { justify-content: center; }
+.flip.shown.still { animation: none; }
+@media (max-width: 640px) { .opening-ov { padding: 8px; } }
+/* ações sempre à vista, mesmo com a fila de cartas mais alta que a tela */
+.opening-actions { position: sticky; bottom: 0; padding: 8px 0 2px; background: linear-gradient(transparent, var(--pedra-900) 30%); }

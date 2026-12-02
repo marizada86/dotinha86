@@ -3,6 +3,7 @@ import WeeklyNotice from "./WeeklyNotice.jsx";
 import { StrictMode, useCallback, useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import "./styles.css";
+import "./own-art.css";
 import { ERROR_TEXT, api, indexCatalog } from "./api.js";
 import Dashboard from "./pages/Dashboard.jsx";
 import Collection from "./pages/Collection.jsx";
@@ -19,11 +20,13 @@ import Marizetes from "./pages/Marizetes.jsx";
 import Bible from "./pages/Bible.jsx";
 import Playtest from "./pages/Playtest.jsx";
 import { Glyph, IconSprite } from "./Icons.jsx";
-import { Coin, ConfirmProvider, DayCounter, ToastZone, useConfirm, useToasts } from "./ui.jsx";
+import { Coin, ConfirmProvider, DayCounter, ToastZone, useConfirm, useDismissOutside, useToasts } from "./ui.jsx";
 import { OFFICIAL_NOTICE, loadArtManifest } from "./art.js";
 import { GuideProvider, useGuide } from "./guide/Guide.jsx";
 import { TitleTag } from "./Title.jsx";
 import LockedPage from "./Locked.jsx";
+import NickDialog from "./NickDialog.jsx";
+import AccountCard from "./AccountCard.jsx";
 
 // Navegação agrupada (PLAN-DOTA86-008 G3): [grupo, [[id, rótulo, página, glifo da moeda?]]]. Grupo null = sem título
 // (o primeiro grupo, de jogar, ficou sem o "JOGAR" a pedido do dono em 2026-12-01).
@@ -94,7 +97,7 @@ function Login({ onDone }) {
     } catch (err) { setError(err.message); }
   };
   return (
-    <div style={{ display: "grid", placeItems: "center", height: "100%" }}>
+    <div className="login-scene" style={{ display: "grid", placeItems: "center", height: "100%" }}>
       <div className="panel grid" style={{ width: 360 }}>
         <div className="brand" style={{ margin: 0 }}>DOTA<span>86</span></div>
         {error && <div className="error">{error}</div>}
@@ -183,7 +186,11 @@ function Shell() {
       (back?.isConnected ? back : guideBtnRef.current)?.focus();
     }
   }, [guideOpen, guide.active, setGuideOpen]);
+  // Clicar fora da lateral fecha (PLAN-DOTA86-022 U1), em qualquer largura. Não fecha durante um tutorial (o holofote e o
+  // balão ficam por cima), nem ao clicar no botão Guia, no "?" que abre o Manual ou em diálogos/avisos.
+  useDismissOutside(guideOpen && !guide.active, () => setGuideOpen(false), drawerRef, ".guide-toggle, .help-q, .guide-balloon, .guide-spot, .toast-zone");
   const [me, setMe] = useState(null);
+  const [nickOpen, setNickOpen] = useState(false);
   const [cat, setCat] = useState(null);
   const [state, setState] = useState("loading");
 
@@ -225,7 +232,7 @@ function Shell() {
   const Page = ([...PAGES, ...HIDDEN_PAGES].find(([id]) => id === page) ?? PAGES[0])[2];
   const tour = { ...guide, start: (id) => { setGuideOpen(false); guide.start(id); } };
   const toggleGuide = () => { if (!guideOpen) guideWasOpen.current = "click"; setGuideOpen(!guideOpen); };
-  const ctx = { me, cat, refresh, notify, confirm, guide: tour, go: (id) => (window.location.hash = `/${id}`),
+  const ctx = { me, cat, refresh, notify, confirm, guide: tour, openNick: () => setNickOpen(true), go: (id) => (window.location.hash = `/${id}`),
     openGuide: () => { guideWasOpen.current = "click"; setGuideOpen(true); },
     openManual: (section) => { guideReturn.current = document.activeElement; guideWasOpen.current = "click"; setGuideView({ tab: "manual", section: section ?? null, nonce: Date.now() }); setGuideOpen(true); },
     setLeaveGuard: (fn) => { guardRef.current = fn; } };
@@ -240,6 +247,7 @@ function Shell() {
       )}
       <nav className="side" id="menu" aria-label="Menu principal" ref={sideRef}>
         <div className="brand">DOTA<span>86</span></div>
+        <AccountCard me={me} onNick={() => setNickOpen(true)} />
         <div className="nav-days">
           <DayCounter label="Baú grátis" value={t.free_chests_claimed} cap={t.free_chests_cap}
             onClick={() => ctx.go("loja")} hint="Baú grátis do dia: abra na Loja." />
@@ -252,7 +260,7 @@ function Shell() {
             {group && <span className="nav-title">{group}</span>}
             {items.map(([id, label, , icon]) => (
               <a key={id} data-guide={`nav.${id}`} className={`nav ${page === id ? "on" : ""}`} href={`#/${id}`} aria-current={page === id ? "page" : undefined}>
-                <span>{label}</span>{icon && <Glyph id={icon} size={16} className="nav-ico" />}
+                <span>{id === "marizetes" && me.vip ? "DOTA86+" : label}</span>{icon && <Glyph id={icon} size={16} className={`nav-ico ${id === "marizetes" && me.vip ? "gold" : ""}`} />}
                 {me.locks?.[id] && <span className="nav-lock">trancada<span className="sr-only">: precisa da conquista {me.locks[id].name}</span></span>}
               </a>
             ))}
@@ -260,7 +268,7 @@ function Shell() {
         ))}
         <div style={{ flex: 1 }} />
         <p className="disclaimer">{DISCLAIMER}{cat.art === "official" ? ` ${OFFICIAL_NOTICE}` : ""}</p>
-        <button className="ghost small" onClick={async () => { await api("auth/logout", {}); setState("login"); }}>Sair ({me.username})</button>
+        <button className="ghost small" onClick={async () => { await api("auth/logout", {}); setState("login"); }}>Sair</button>
       </nav>
       <button type="button" className="nav-backdrop" aria-label="Fechar menu" tabIndex={-1} onClick={() => setNavOpen(false)} />
       <header className="top" inert={navOpen || undefined}>
@@ -299,6 +307,7 @@ function Shell() {
       <aside id="guia" className="guide-drawer" aria-label="Guia" ref={drawerRef} hidden={!guideOpen} inert={navOpen || undefined}>
         {guideOpen && <GuidePage ctx={ctx} onClose={() => setGuideOpen(false)} view={guideView} onView={setGuideView} />}
       </aside>
+      {me.needs_nick ? <NickDialog required ctx={ctx} /> : nickOpen && <NickDialog ctx={ctx} onClose={() => setNickOpen(false)} />}
       <ToastZone items={toasts.items} dismiss={toasts.dismiss} />
       {/* aviso da renovação semanal de Marizetes (SPEC-DOTA86-018): só conta Marizverso, e nunca por cima do Guia/tour */}
       <WeeklyNotice active={me.account === "marizverso" && !guideOpen && !guide.active} onSeen={refresh} />

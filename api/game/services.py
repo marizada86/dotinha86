@@ -536,6 +536,27 @@ def save_deck(player_id: int, name: str, tactic: str, team_card: int | None, slo
     return deck
 
 
+@transaction.atomic
+def delete_deck(player_id: int, deck_id: int) -> dict:
+    """Exclui um deck do jogador (PLAN-DOTA86-022 N2). As cartas voltam a "fora de deck" (o estado vem dos decks que
+    sobram). Partidas antigas e a defesa do PvP não mudam: a defesa é um retrato congelado e as chaves para o deck usam
+    SET_NULL. Antes de apagar, o que o deck rendeu é guardado: conquistas são avaliadas e a tarefa "montar deck" do guia
+    fica marcada como vista, para a exclusão não desfazer progresso."""
+    from . import achievements as AC
+    from . import guide as G
+    p = _locked(player_id)
+    deck = Deck.objects.filter(pk=deck_id, owner=p).first()
+    if deck is None:
+        raise GameError("Deck não encontrado")
+    AC.evaluate(p)
+    G.mark(p, seen="draft-deck")
+    from .models import DefenseDeck
+    was_defense = DefenseDeck.objects.filter(player=p, deck=deck).exists()
+    name = deck.name
+    deck.delete()
+    return {"ok": True, "name": name, "was_defense": was_defense, "left": p.decks.count()}
+
+
 def deck_preview(p: Player, deck: Deck) -> dict:
     lu, _ = _lineup(p, deck.tactic, deck.team_card_id, deck.slots)
     cat = catalog()

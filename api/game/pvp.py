@@ -54,6 +54,8 @@ def _rating(p: Player, lock: bool = False) -> Rating:
 
 def display_name(p: Player) -> str:
     """Nome público: o login de dev, ou "Jogador N" nas contas Marizverso (o e-mail nunca aparece)."""
+    if p.nick:                       # PLAN-DOTA86-022 N1: o nick escolhido; sem ele, o comportamento de antes
+        return p.nick
     name = p.user.username
     return f"Jogador {p.pk}" if name.startswith("mz_") else name
 

@@ -19,6 +19,7 @@ from . import achievements as AC
 from . import char_requests as CRQ
 from . import federation as F
 from . import guide as G
+from . import nick as N
 from . import pvp as P
 from . import playtest as PT
 from . import sandbox as SB
@@ -154,7 +155,10 @@ def me(request, p):
     S._roll_day(p)
     lim, vip_lim = E.limits(p.is_subscriber), E.DAILY_LIMITS["vip"]
     federated = hasattr(request.user, "federated")
-    return {"username": request.user.email if federated else request.user.username,
+    # Nunca o e-mail (PLAN-DOTA86-022 N1): conta Marizverso sem nick ainda fica sem nome e a tela pede a escolha.
+    return {"username": p.nick or ("" if federated else request.user.username),
+            "player": p.pk, "nick": p.nick, "needs_nick": federated and not p.nick,
+            "nick_next_change": (lambda w: w.isoformat() if w else None)(N.next_change(p)),
             "account": "marizverso" if federated else "dev", "points": p.points, "fragments": p.fragments,
             "subscriber": p.is_subscriber, "vip": p.is_subscriber,
             "subscriber_until": p.subscriber_until.isoformat() if p.subscriber_until else None,
@@ -188,6 +192,20 @@ def me(request, p):
                        "daily_training_xp": lim["training_xp"]}}
 
 
+@require_POST
+@api
+def nick_set(request, p):
+    """Escolhe ou troca o nick público (game/nick.py)."""
+    return N.set_nick(p, _body(request).get("nick"))
+
+
+@require_GET
+@api
+def nick_check(request, p):
+    """Confere formato e disponibilidade do nick sem gravar."""
+    return N.check(p, request.GET.get("nick", ""))
+
+
 @require_GET
 @api
 def catalog_view(request, p):
@@ -199,6 +217,14 @@ def catalog_view(request, p):
 def collection(request, p):
     in_decks = S._in_decks(p)
     return [{**card_json(c), "in_deck": c.pk in in_decks} for c in p.cards.order_by("kind", "card_id", "-rarity")]
+
+
+@api
+def deck_delete(request, p, deck_id):
+    """DELETE: exclui um deck do jogador (PLAN-DOTA86-022 N2)."""
+    if request.method != "DELETE":
+        raise S.GameError("Método não permitido")
+    return S.delete_deck(p.pk, deck_id)
 
 
 @require_POST

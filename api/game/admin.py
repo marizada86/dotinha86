@@ -13,12 +13,13 @@ from .models import Card, CharacterRequest, Deck, DefenseDeck, Ledger, Match, Pl
 
 @admin.register(Player)
 class PlayerAdmin(admin.ModelAdmin):
-    list_display = ("user", "points", "fragments", "subscriber", "playtester", "day")
+    list_display = ("user", "nick", "points", "fragments", "subscriber", "playtester", "day")
     list_filter = ("playtester",)
+    search_fields = ("nick", "user__username")
 
     def get_readonly_fields(self, request, obj=None):
         # a permissão de playtester vem do central (PLAN-DOTA86-011); só contas de dev com DEBUG são marcadas aqui
-        ro = ["playtester_checked"]
+        ro = ["playtester_checked", "nick_key"]
         if not settings.DEBUG or (obj is not None and hasattr(obj.user, "federated")):
             ro.append("playtester")
         return ro

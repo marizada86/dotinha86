@@ -1,20 +1,22 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import Card from "../Card.jsx";
-import { KIND_LABEL, RARITIES, RARITY_LABEL, api, vipCap } from "../api.js";
+import { useEffect, useState } from "react";
+import { KIND_LABEL, RARITY_LABEL, api, vipCap } from "../api.js";
 import { Glyph } from "../Icons.jsx";
 import { CardPicker, Coin, DayCounter } from "../ui.jsx";
 import HelpLink from "../guide/HelpLink.jsx";
+import OpeningOverlay from "../OpeningOverlay.jsx";
+import { OWN, ownSet, preloadOpening } from "../ownArt.js";
 
 // Loja (Pontos): baús e carta avulsa (PLAN-DOTA86-008 §2.4, SPEC-DOTA86-009 fase 5).
-// Abertura como momento (bíblia §8): baú treme → abre com a luz da maior raridade → cartas viradas → cada uma vira
-// em 420 ms, 250 ms entre elas; Épica e Lendária param 600 ms antes. Pular sempre; movimento reduzido = direto.
-const reduced = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+// A abertura é uma sobreposição sobre o Altar (OpeningOverlay, PLAN-DOTA86-022 U2; bíblia §8): o baú abre, as cartas viram
+// uma a uma; vários baús viram uma fila ("Próximo baú"). Pular sempre; movimento reduzido = direto.
 // Pacote inicial (PLAN-DOTA86-013, D1): 5 baús comuns aleatórios; me.starter.next é o número do próximo (1–5).
 const POSITIONS = [1, 2, 3, 4, 5];
-const best = (cards) => cards.reduce((r, c) => (RARITIES.indexOf(c.rarity) > RARITIES.indexOf(r) ? c.rarity : r), "common");
 
 // Sorte acumulada (PLAN-DOTA86-019 B-002): quantas cartas de baú faltam para a garantia, que vira a 1ª carta do próximo baú.
 const pityText = (x) => (x.due ? "garantida na 1ª carta do próximo baú" : `faltam ${x.need - x.have} cartas para a garantia`);
+
+// Ilustração no canto do cartão (arte própria, PLAN-DOTA86-022 A3); decorativa, o texto continua sendo a informação.
+const PanelArt = ({ name }) => <img className="own-img panel-art" style={{ "--own-size": "88px" }} {...ownSet(name)} alt="" aria-hidden="true" draggable={false} />;
 
 export default function Shop({ ctx }) {
   const { me, cat, refresh, notify, confirm } = ctx;
@@ -22,11 +24,10 @@ export default function Shop({ ctx }) {
   const [owned, setOwned] = useState(null);       // Set "kind:card_id" antes da abertura (selo NOVA)
   const [found, setFound] = useState(new Set());  // itens já descobertos
   const [forgeable, setForgeable] = useState(new Set());
-  const [opening, setOpening] = useState(null);   // { cards, phase: "shake" | "deal" | "done", shown, isNew: Set }
+  const [opening, setOpening] = useState(null);   // { batches: [{ cards, chest }], isNew: Set, forge: n }
   const [picker, setPicker] = useState(null);     // kind
   const [error, setError] = useState("");
   const [themePos, setThemePos] = useState(1);
-  const timers = useRef([]);
 
   const loadOwned = async () => {
     const [cs, forge] = await Promise.all([api("collection"), api("combat/forge")]);
@@ -34,37 +35,28 @@ export default function Shop({ ctx }) {
     setFound(new Set(forge.items.filter((i) => i.discovered).map((i) => i.item_id)));
     setForgeable(new Set(forge.items.filter((i) => i.forgeable).map((i) => i.item_id)));
   };
-  useEffect(() => { loadOwned().catch((e) => setError(e.message)); return () => timers.current.forEach(clearTimeout); }, []);
+  useEffect(() => { loadOwned().catch((e) => setError(e.message)); preloadOpening(); }, []);
 
-  const later = (fn, ms) => timers.current.push(setTimeout(fn, ms));
-  const skip = () => { timers.current.forEach(clearTimeout); setOpening((o) => o && { ...o, phase: "done", shown: o.cards.length }); };
-
-  const stage = (cards) => {
-    timers.current.forEach(clearTimeout);
-    timers.current = [];
+  // `lists`: uma lista de cartas por baú, na ordem em que saíram. O que é NOVO e o que dá para forjar é calculado AGORA, com
+  // o que o jogador tinha antes (depois da abertura a coleção já inclui as cartas).
+  const stage = (lists, chest = true) => {
     const seen = new Set(owned ?? []);
     const isNew = new Set();
-    for (const c of cards) {
+    for (const c of lists.flat()) {
       const k = `${c.kind}:${c.card_id}`;
       if (!seen.has(k)) { isNew.add(c.id); seen.add(k); }
     }
-    if (reduced()) { setOpening({ cards, phase: "done", shown: cards.length, isNew }); return; }
-    setOpening({ cards, phase: "shake", shown: 0, isNew });
-    let at = 300;
-    later(() => setOpening((o) => ({ ...o, phase: "deal" })), at);
-    cards.forEach((c, i) => {
-      at += 250 + (c.rarity === "epic" || c.rarity === "legendary" ? 600 : 0);
-      later(() => setOpening((o) => ({ ...o, shown: i + 1, phase: i + 1 === cards.length ? "done" : o.phase })), at);
-    });
+    const newItems = lists.flat().filter((c) => c.kind === "item" && !found.has(c.card_id) && forgeable.has(c.card_id));
+    setOpening({ batches: lists.map((cards) => ({ cards, chest })), isNew, forge: new Set(newItems.map((c) => c.card_id)).size });
   };
 
   const open = async (source, n = 1, extra = {}) => {
     setError("");
-    const all = [];
+    const lists = [];
     try {
-      for (let k = 0; k < n; k++) all.push(...(await api("shop/chest", { source, ...extra })));
+      for (let k = 0; k < n; k++) lists.push(await api("shop/chest", { source, ...extra }));
     } catch (e) { setError(e.message); }
-    if (all.length) stage(all);
+    if (lists.length) stage(lists);
     await refresh();
   };
 
@@ -86,21 +78,10 @@ export default function Shop({ ctx }) {
     try {
       const c = await api("shop/single", { kind: card.kind, card_id: card.card_id });
       notify(`Comprada: ${def.name}`);
-      stage([c]);
+      stage([[c]], false);
       await refresh();
     } catch (e) { setError(e.message); }
   };
-
-  // ao terminar, atualiza o que o jogador tem (o próximo baú compara com isto)
-  useEffect(() => { if (opening?.phase === "done") loadOwned().catch(() => {}); }, [opening?.phase]);
-
-  const summary = useMemo(() => {
-    if (!opening) return null;
-    const cs = opening.cards;
-    const byR = RARITIES.slice().reverse().map((r) => [r, cs.filter((c) => c.rarity === r).length]).filter(([, n]) => n);
-    const newItems = cs.filter((c) => c.kind === "item" && !found.has(c.card_id) && forgeable.has(c.card_id));
-    return { n: cs.length, fresh: opening.isNew.size, byR, forge: new Set(newItems.map((c) => c.card_id)).size };
-  }, [opening, found, forgeable]);
 
   const freeLeft = t.free_chests_cap - t.free_chests_claimed;
   const paidLeft = Math.min(t.chests_cap - t.chests_bought, Math.floor(me.points / me.prices.chest));
@@ -109,7 +90,7 @@ export default function Shop({ ctx }) {
   const themedOk = th && me.points >= th.price && t.chests_bought < t.chests_cap;
   const singleOk = me.points >= me.prices.single && t.singles_bought < t.singles_cap;
   const pool = picker ? Object.values(cat[picker]).map((d) => ({ id: `cat:${picker}:${d.id}`, kind: picker, card_id: d.id, rarity: "common" })) : [];
-  const busy = opening && opening.phase !== "done";
+  const busy = !!opening;
 
   return (
     <div className="grid">
@@ -121,7 +102,7 @@ export default function Shop({ ctx }) {
 
       {starter.left > 0 && (
         <section className="panel grid starter-pack" data-guide="loja.starter">
-          <h3>Pacote inicial · {starter.total - starter.left}/{starter.total} abertos</h3>
+          <div className="row panel-head"><h3>Pacote inicial · {starter.total - starter.left}/{starter.total} abertos</h3><PanelArt name={OWN.chest.closed} /></div>
           <p className="small muted" style={{ margin: 0 }}>
             Seus primeiros {starter.total} baús são grátis e aleatórios. Eles trazem a base do time; o que faltar, o
             Guia mostra como completar com a Forja, a carta avulsa e os baús temáticos.
@@ -144,7 +125,7 @@ export default function Shop({ ctx }) {
 
       <div className="grid cols-2">
         <section className="panel grid" data-guide="loja.chests">
-          <h3>Baús</h3>
+          <div className="row panel-head"><h3>Baús</h3><PanelArt name={OWN.chest.closed} /></div>
           <p className="small muted" style={{ margin: 0 }}>
             {me.prices.chest_cards} cartas por baú. Chances por carta:{" "}
             {Object.entries(me.prices.chest_odds).map(([r, p]) => `${RARITY_LABEL[r]} ${Math.round(p * 100)}%`).join(" · ")}.
@@ -169,7 +150,7 @@ export default function Shop({ ctx }) {
 
         {th && (
           <section className="panel grid" data-guide="loja.themed">
-            <h3>Baús temáticos</h3>
+            <div className="row panel-head"><h3>Baús temáticos</h3><PanelArt name={OWN.chest.closed} /></div>
             <p className="small muted" style={{ margin: 0 }}>
               {th.cards} cartas de um tipo só, por {th.price} Pontos. Raridade com as chances normais. Contam no limite de baús do dia.
             </p>
@@ -189,7 +170,7 @@ export default function Shop({ ctx }) {
         )}
 
         <section className="panel grid">
-          <h3>Carta avulsa</h3>
+          <div className="row panel-head"><h3>Carta avulsa</h3><PanelArt name={OWN.pack.case} /></div>
           <p className="small muted" style={{ margin: 0 }}>Uma cópia Comum da carta que você escolher, por {me.prices.single} Pontos.</p>
           <div className="row">
             <DayCounter label="Avulsas hoje" value={t.singles_bought} cap={t.singles_cap} hint={`Cartas avulsas hoje${vipCap(me, "singles")}`} />
@@ -203,30 +184,8 @@ export default function Shop({ ctx }) {
       </div>
 
       {opening && (
-        <section className={`panel grid opening ${opening.phase}`} aria-live="polite" data-guide="loja.opening">
-          <div className="row" style={{ justifyContent: "space-between" }}>
-            <h3 style={{ margin: 0 }}>{opening.phase === "done" ? `Você recebeu ${opening.cards.length} ${opening.cards.length === 1 ? "carta" : "cartas"}` : "Abrindo…"}</h3>
-            {opening.phase !== "done" && <button onClick={skip}>Pular</button>}
-          </div>
-          {opening.phase === "shake" && (
-            <div className={`chest-big ${best(opening.cards)}`}><Glyph id="chest" size={72} /></div>
-          )}
-          {opening.phase !== "shake" && (
-            <div className="reveal">
-              {opening.cards.map((c, i) => (i < opening.shown
-                ? <div key={c.id} className={`flip shown burst ${c.rarity}`}><Card cat={cat} card={c} isNew={opening.isNew.has(c.id)} /></div>
-                : <div key={c.id} className="card-back" aria-label="carta virada"><span>86</span></div>))}
-            </div>
-          )}
-          {opening.phase === "done" && summary && (
-            <p className="summary">
-              <b>{summary.n}</b> {summary.n === 1 ? "carta" : "cartas"}
-              {summary.fresh > 0 && <> · <span className="ok"><b>{summary.fresh}</b> {summary.fresh === 1 ? "nova" : "novas"} no álbum</span></>}
-              {" · "}{summary.byR.map(([r, n]) => `${n} ${RARITY_LABEL[r]}`).join(", ")}
-              {summary.forge > 0 && <> · <Glyph id="anvil" size={14} /> +{summary.forge} {summary.forge === 1 ? "item forjável" : "itens forjáveis"} na Oficina</>}
-            </p>
-          )}
-        </section>
+        <OpeningOverlay cat={cat} batches={opening.batches} isNew={opening.isNew} forgeCount={opening.forge}
+          onSettled={() => loadOwned().catch(() => {})} onClose={() => setOpening(null)} />
       )}
 
       <CardPicker open={!!picker} onClose={() => setPicker(null)} cat={cat} title={`Carta avulsa: ${KIND_LABEL[picker] ?? ""}`}

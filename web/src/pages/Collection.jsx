@@ -4,7 +4,7 @@ import { RARITIES, RARITY_LABEL, api, cardInfo } from "../api.js";
 import { KINDS, buildAlbum, cardPower, combos, duplicates, fusePairsOfStack, loadSeen, lockReason, markSeen, matches, progress } from "../album.js";
 import { ATTR_LABEL } from "../cardStats.js";
 import { Glyph } from "../Icons.jsx";
-import { Skeleton, Tabs } from "../ui.jsx";
+import { Skeleton, Tabs, closeOnBackdrop } from "../ui.jsx";
 import HelpLink from "../guide/HelpLink.jsx";
 
 // Coleção como álbum (PLAN-DOTA86-008 §2.3, SPEC-DOTA86-009 fase 4): pilhas por carta e raridade, cartas não
@@ -52,7 +52,7 @@ export default function Collection({ ctx }) {
     setCards(cs);
     setSets(st);
     setFound(new Set(forge.items.filter((i) => i.discovered).map((i) => i.item_id)));
-    setSeen((s) => s ?? loadSeen(me.username, cs));
+    setSeen((s) => s ?? loadSeen(me.player, cs));
   };
   useEffect(() => { load().catch((e) => setError(e.message)); }, []);
 
@@ -106,7 +106,7 @@ export default function Collection({ ctx }) {
   const openDetail = (e) => {
     setDetail(`${e.kind}:${e.card_id}`);
     const ids = e.stacks.flatMap((s) => s.copies.map((c) => c.id));
-    if (ids.some((id) => !seen?.has(id))) setSeen((s) => markSeen(me.username, s, ids));
+    if (ids.some((id) => !seen?.has(id))) setSeen((s) => markSeen(me.player, s, ids));
   };
   const detailEntry = detail && album.find((e) => `${e.kind}:${e.card_id}` === detail);
 
@@ -291,7 +291,8 @@ function Detail({ cat, entry, cards, onClose, go, onLock }) {
     item: ["Reparar ou fundir na Oficina", "combate?reparo"], team: ["Usar num deck", "decks"],
   }[entry.kind];
   return (
-    <dialog ref={ref} className="drawer detail" data-guide="colecao.detail" aria-label="Detalhe da carta" onCancel={(e) => { e.preventDefault(); onClose(); }}>
+    <dialog ref={ref} className="drawer detail" data-guide="colecao.detail" aria-label="Detalhe da carta" onCancel={(e) => { e.preventDefault(); onClose(); }}
+      onClick={closeOnBackdrop(onClose)}>
       {entry && (
         <>
           <header className="drawer-head">

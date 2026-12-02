@@ -1,0 +1,38 @@
+/* Arte própria (PLAN-DOTA86-018/022). Efeitos são cinza sobre preto; a cor vem do token de raridade (bíblia §2.4). */
+.own-chest { --glow: var(--texto); position: relative; width: var(--own-size, 200px); aspect-ratio: 1; margin: 0 auto; }
+.own-chest.rare { --glow: var(--rara); }
+.own-chest.epic { --glow: var(--epica); }
+.own-chest.legendary { --glow: var(--lendaria); }
+.own-chest .spr { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; user-select: none; }
+.own-chest .spr.on { opacity: 1; }
+.own-chest .spr.shake { animation: chest-shake 280ms var(--curva); }
+
+/* Camada de efeito: o grupo é isolado, a tinta multiplica o cinza e o conjunto entra em "screen" sobre o baú. */
+.own-fx { position: absolute; inset: 0; isolation: isolate; mix-blend-mode: screen; pointer-events: none; }
+.own-fx > img, .own-fx > .atlas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.own-fx .atlas { background-repeat: no-repeat; background-image: var(--atlas-1x); }
+@media (min-resolution: 1.25dppx) { .own-fx .atlas { background-image: var(--atlas-2x); } }
+.own-fx .tint { position: absolute; inset: 0; background: var(--glow, var(--texto)); mix-blend-mode: multiply; }
+/* sem clarão: só desaparece/aparece em fade (WCAG 2.3.1) */
+.own-fx.dust, .own-fx.rays, .own-fx.sparks { animation: own-fx-in var(--medio) var(--curva) both; }
+@keyframes own-fx-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .own-chest .spr.shake { animation: none; }
+  .own-fx.dust, .own-fx.rays, .own-fx.sparks { animation: none; }
+}
+
+/* Ilustrações paradas (moeda, cristal, pacote, cantos) */
+.own-img { display: block; width: var(--own-size, 96px); height: auto; user-select: none; }
+.own-scene { aspect-ratio: 16 / 9; width: 100%; background-size: cover; background-position: center; border: 1px solid var(--pedra-600); }
+
+/* Cabeçalho de cartão com ilustração à direita (Loja, Oficina) */
+.panel-head { justify-content: space-between; align-items: center; flex-wrap: nowrap; }
+.panel-art { flex: none; margin: -8px 0 -8px 8px; filter: drop-shadow(0 2px 4px var(--pedra-950)); }
+.head-art { --own-size: 44px; flex: none; }
+/* Entrada (login): cenário atrás do cartão de entrada; só carrega nesta tela */
+.login-scene { background: linear-gradient(color-mix(in srgb, var(--pedra-950) 45%, transparent), color-mix(in srgb, var(--pedra-950) 70%, transparent)),
+  url(/art/own/cenarios/CENA-ENTRADA-01.webp) center / cover no-repeat, var(--pedra-950); }
+
+/* Excluir deck: ação destrutiva fora do caminho do "Salvar" (token --sombra, bíblia §2) */
+.deck-delete { color: var(--sombra); margin-left: auto; }
+.deck-delete:hover:not(:disabled) { border-color: var(--sombra); }

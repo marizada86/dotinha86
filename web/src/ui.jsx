@@ -70,6 +70,37 @@ export function Tabs({ tabs, value, onChange, label, guide }) {
   );
 }
 
+// ---------------------------------------------------------------- Fechar ao clicar fora (PLAN-DOTA86-022 U1)
+// <dialog> modal: o clique no fundo (::backdrop) ou na margem interna chega com target = o próprio <dialog>.
+// Só conta o clique do ponteiro fora do retângulo (Enter num botão interno chega com x = y = 0 e não fecha).
+export function closeOnBackdrop(onClose) {
+  return (e) => {
+    if (e.target !== e.currentTarget) return;
+    const r = e.currentTarget.getBoundingClientRect();
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) onClose();
+  };
+}
+
+// Painel que não é <dialog> (a lateral do Guia): fecha no clique do ponteiro fora dele. `ignore` são seletores de quem
+// pode ser clicado sem fechar (o botão que abre o painel, balões e diálogos por cima). `active` falso desliga.
+export function useDismissOutside(active, onClose, ref, ignore = "") {
+  const close = useRef(onClose);
+  close.current = onClose;
+  useEffect(() => {
+    if (!active) return undefined;
+    const sel = ["dialog", "[data-keeps-panel]", ignore].filter(Boolean).join(",");
+    const on = (e) => {
+      const t = e.target;
+      if (!(t instanceof Element) || !t.isConnected) return;
+      if (ref.current?.contains(t) || t.closest(sel)) return;
+      if (e.button != null && e.button !== 0) return;                 // só o botão principal
+      close.current();
+    };
+    document.addEventListener("pointerdown", on, true);
+    return () => document.removeEventListener("pointerdown", on, true);
+  }, [active, ref, ignore]);
+}
+
 // ---------------------------------------------------------------- Modal de confirmação (substitui window.confirm)
 const ConfirmCtx = createContext(null);
 export const useConfirm = () => useContext(ConfirmCtx);
@@ -88,7 +119,8 @@ export function ConfirmProvider({ children }) {
     <ConfirmCtx.Provider value={confirm}>
       {children}
       {req && (
-        <dialog ref={ref} className="modal" aria-labelledby="confirm-title" onCancel={(e) => { e.preventDefault(); close(false); }}>
+        <dialog ref={ref} className="modal" aria-labelledby="confirm-title" onCancel={(e) => { e.preventDefault(); close(false); }}
+          onClick={closeOnBackdrop(() => close(false))}>
           <h2 id="confirm-title">{req.title}</h2>
           {req.body && <div className="modal-body">{req.body}</div>}
           {req.irreversible && <p className="small bad"><Glyph id="alert" size={14} /> Não dá para desfazer.</p>}
@@ -173,7 +205,8 @@ export function CardPicker({ open, onClose, cat, cards, onPick, title = "Escolhe
     return cards.filter((c) => (!rar || c.rarity === rar) && (!t || cardInfo(cat, c).name.toLowerCase().includes(t)));
   }, [cards, cat, q, rar]);
   return (
-    <dialog ref={ref} className="drawer" aria-labelledby={`${sid}-t`} onCancel={(e) => { e.preventDefault(); onClose(); }}>
+    <dialog ref={ref} className="drawer" aria-labelledby={`${sid}-t`} onCancel={(e) => { e.preventDefault(); onClose(); }}
+      onClick={closeOnBackdrop(onClose)}>
       <header className="drawer-head">
         <h2 id={`${sid}-t`}>{title}</h2>
         <button type="button" className="ghost icon" onClick={onClose} aria-label="Fechar"><Glyph id="close" size={18} /></button>

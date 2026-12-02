@@ -6,6 +6,8 @@ import { CardPicker, Coin, DayCounter, EmptyState, Skeleton, Tabs } from "../ui.
 import { BalloonSample } from "../guide/Guide.jsx";
 import { TitleTag } from "../Title.jsx";
 import { LockPanel } from "../Locked.jsx";
+import ChestOpening from "../ChestOpening.jsx";
+import { OWN, ownSet, ownUrl } from "../ownArt.js";
 
 const TOKENS = [
   ["pedra-950", "fundo"], ["pedra-900", "lateral, topo"], ["pedra-800", "painel"], ["pedra-700", "elevado, campo"],
@@ -198,6 +200,46 @@ function Foundation({ ctx }) {
   );
 }
 
+// Arte própria (PLAN-DOTA86-022 A2): abertura do baú ao vivo e as variantes aprovadas para teste, lado a lado (Q2).
+function OwnArt() {
+  const [rarity, setRarity] = useState("common");
+  const [key, setKey] = useState(0);
+  const pairs = [["Pacote", OWN.pack, 120], ["Moeda", OWN.coin, 96], ["Cristal", OWN.crystal, 96], ["Canto de moldura", OWN.corner, 96]];
+  return (
+    <section className="panel grid">
+      <h3>Arte própria · abertura do baú (estilo v1)</h3>
+      <p className="small muted" style={{ margin: 0 }}>
+        Sequência do manifesto: fechado e treme, entreaberto em 280 ms, luz a 25 quadros por segundo, aberto em 480 ms. A cor da
+        luz vem do token de raridade. Com movimento reduzido aparece o baú aberto.
+      </p>
+      <div className="row">
+        <label className="small" htmlFor="own-rarity">Maior raridade</label>
+        <select id="own-rarity" value={rarity} onChange={(e) => { setRarity(e.target.value); setKey((k) => k + 1); }}>
+          {RARITIES.map((r) => <option key={r} value={r}>{RARITY_LABEL[r]}</option>)}
+        </select>
+        <button type="button" onClick={() => setKey((k) => k + 1)}>Tocar a abertura</button>
+      </div>
+      <ChestOpening rarity={rarity} replayKey={key} size={240} />
+      <div className="row" style={{ alignItems: "flex-end", gap: 24 }}>
+        {pairs.map(([label, set, size]) => Object.entries(set).map(([id, name]) => (
+          <figure key={`${label}-${id}`} style={{ margin: 0 }}>
+            <img className="own-img" style={{ "--own-size": `${size}px` }} {...ownSet(name)} alt={`${label}: variante ${id}`} />
+            <figcaption className="small muted">{label} · {id}</figcaption>
+          </figure>
+        )))}
+      </div>
+      <div className="grid cols-2">
+        {Object.entries(OWN.scene).map(([id, name]) => (
+          <figure key={id} style={{ margin: 0 }}>
+            <div className="own-scene" role="img" aria-label={`Cenário ${id}`} style={{ backgroundImage: `url(${ownUrl(name)})` }} />
+            <figcaption className="small muted">Cenário · {id}</figcaption>
+          </figure>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 export default function Bible({ ctx }) {
   const { cat } = ctx;
   const ex = samples(cat);
@@ -211,6 +253,7 @@ export default function Bible({ ctx }) {
       </p>
 
       <Foundation ctx={ctx} />
+      <OwnArt />
 
 
       {KINDS.map((kind) => (

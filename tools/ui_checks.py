@@ -442,7 +442,9 @@ def run_actions(browser, base, user, width, rep):
             if not page.query_selector('[data-guide="loja.starter-open"]'):
                 break
             click_guide(page, "loja.starter-open")
-            page.wait_for_timeout(1200)
+            # a abertura é uma sobreposição (PLAN-DOTA86-022 U2): com movimento reduzido já nasce pronta; fecha em "Continuar"
+            page.locator('[data-guide="loja.opening-close"]').first.click(timeout=8000)
+            page.wait_for_timeout(400)
             opened += 1
         return {"abertos": opened, "painel_sumiu": not page.query_selector('[data-guide="loja.starter"]'),
                 "contraste": contrast}
@@ -453,7 +455,7 @@ def run_actions(browser, base, user, width, rep):
         click_guide(page, "loja.free-chest")
         mo = sample_motion(page)
         page.evaluate(JS_COMMON)
-        done = page.evaluate("() => /você recebeu/i.test(document.querySelector('.opening')?.innerText || '')")
+        done = page.evaluate("() => /você recebeu|baú [0-9]+ de [0-9]+/i.test(document.querySelector('.opening')?.innerText || '')")
         return {"motion": mo, "aparece_pronto": done, "contraste": [c for c in page.evaluate(JS_CONTRAST)
                                                                      if c["ratio"] < c["need"] and not c["disabled"]]}
     step("abertura de baú", chest)

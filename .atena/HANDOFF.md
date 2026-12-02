@@ -95,7 +95,7 @@ Atena, vamos continuar o Dota86. Leia este contexto antes de qualquer ação.
 - **Atena 0.5.0 instalada (2026-12-01)**: `AGENTS.md`, `CLAUDE.md`, `.atena/methodology/0.5.0/`, `installation.json`;
   ainda sem commit. O `add.yaml` não mudou.
 - **Nova versão do dota86-dev com arte oficial (2026-12-01, [DEV-r2](evidence/DEV-r2.md))**: no ar está `69e35fe69d85`
-  (migrações 0001–0015, arte procedural, login ainda não confirmado pelo dono). **Pacotes prontos, NÃO publicados**, em
+  (migrações 0001–0015, arte procedural, login ainda não confirmado pelo dono). **(Atualização 2026-12-02: o de `cde908a` e a arte oficial já foram publicados; o pacote atual é o `8c27f2dcb285`, com o Guia, ver [DEV-r3](evidence/DEV-r3.md).)** Pacotes, em
   `.atena/generated/pacotes/` (fora do git): `Dota86-cde908a2def4.tar` (sha256 `886912cd…41da`, migrações até 0019, todas
   aditivas, sem variável, segredo ou dependência nova) e `Dota86-art-20261202.tar` (sha256 `a5f22a36…d604`; 60 heróis, 76 itens,
   9 logos, 56 fotos). Motor 159, API 204 (DEBUG=0 na imagem de produção) e `npm run test:*` OK; 201 arquivos de arte servidos
@@ -107,6 +107,12 @@ Atena, vamos continuar o Dota86. Leia este contexto antes de qualquer ação.
   não mexe no repositório dela). Depois: dono leva os tar à VPS e roda o script (comandos na §4 do pedido). Falta: ver no celular
   as telas novas (Coleção, Coleções, Pedidos) e o teste de login no `69e35fe`. O commit congelado do pacote continua `cde908a`;
   commits posteriores só tocam `.atena/` (fora do pacote por `export-ignore`).
+
+- **Guia com o caminho do colecionador (PLAN-DOTA86-020, 2026-12-02)**: commitado (`ab56a91`, `8c27f2d`); Guia passa a ensinar aba Coleções, Filtros,
+  Travar carta, Fundir em lote e Sorte acumulada; tarefas novas `sets` e `requests` (15 → 17). Evidência [GUIDE-r6](evidence/GUIDE-r6.md).
+  **Publicado no dota86-dev em 2026-12-02 01:58 UTC** (janela do dono; sondas ok; ver DEV-r3): `Dota86-8c27f2dcb285.tar` (sha256 `54f1ef1a…4626`) + `Dota86-art-20261202.tar` (sha256 `a5f22a36…d604`, igual ao anterior),
+  em `.atena/generated/pacotes/`; motor 159, API 205 sob `DEBUG=0` na imagem de produção, `test:guide` e `test:manual` OK ([DEV-r3](evidence/DEV-r3.md)).
+  Sem migração nova. A janela é do dono (comandos na resposta do chat; script `dota86-dev-atualizar.sh` com os dois tar).
 
 - **Marizetes no dota86-dev (PLAN-DOTA86-021, 2026-12-02)**: a carteira está **desligada de propósito** (`DOTA86_WALLET_ENABLED=0`, rc6a só login); a Central já tem
   a carteira do Dota86 (rc6b) desligada (`/snapshot` → 503). Plano em `vault/drafts/PLANO-DOTA86-021-…`, pedido ao site em `vault/drafts/PEDIDO-para-conversa-do-site-carteira-marizetes-dota86-dev.md`,

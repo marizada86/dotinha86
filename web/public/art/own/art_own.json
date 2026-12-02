@@ -1,0 +1,220 @@
+{
+ "files": {
+  "BAU-BASE-fechado.webp": {
+   "bytes": 15350,
+   "height": 200,
+   "sha256": "db11ef7d2746e04ee2ab02d73272d13a24d174872705c4e87b71038643c043f3",
+   "width": 200
+  },
+  "BAU-BASE-fechado@2x.webp": {
+   "bytes": 46890,
+   "height": 400,
+   "sha256": "4e78c80685b0db122d8344ce156ccb2c8600e73725d76db3165a5ea9259ce1ec",
+   "width": 400
+  },
+  "abertura/BAU-BASE-aberto.webp": {
+   "bytes": 14546,
+   "height": 200,
+   "sha256": "d01e39477f94d80bf8c95968e085c3e159140b6d614968ae87d5d252c6fb6186",
+   "width": 200
+  },
+  "abertura/BAU-BASE-aberto@2x.webp": {
+   "bytes": 42668,
+   "height": 400,
+   "sha256": "4ff697a8868525ce65f7cac7cb047aa8160544bfb040d56f8ac89f908d35fd0c",
+   "width": 400
+  },
+  "abertura/BAU-BASE-entreaberto.webp": {
+   "bytes": 13858,
+   "height": 200,
+   "sha256": "4c7adc9b187057b9370b826a1bb221dd94c0981bbedae53d2c870d907e0bd958",
+   "width": 200
+  },
+  "abertura/BAU-BASE-entreaberto@2x.webp": {
+   "bytes": 41174,
+   "height": 400,
+   "sha256": "c720a4fe2eedbc2402acd53f14f6ccd4684bef05ba137955797425472b89a5ce",
+   "width": 400
+  },
+  "abertura/BAU-BASE-fechado.webp": {
+   "bytes": 14088,
+   "height": 200,
+   "sha256": "16bbf2470c000fcd58e526e77f1c283e826d814a8b22ce6ed67e53a47691dc9f",
+   "width": 200
+  },
+  "abertura/BAU-BASE-fechado@2x.webp": {
+   "bytes": 42636,
+   "height": 400,
+   "sha256": "a5e0bcb03a8837615af704ba5134a113c92278e938d1396cf4f4663f8cb54389",
+   "width": 400
+  },
+  "cenarios/CENA-ALTAR-01.webp": {
+   "bytes": 251944,
+   "height": 1440,
+   "sha256": "52d56e377b5b54ce1f18c6fdccc44416b1977eb49eedff0d3c41ba221ca0fe8e",
+   "width": 2560
+  },
+  "cenarios/CENA-ENTRADA-01.webp": {
+   "bytes": 251320,
+   "height": 1440,
+   "sha256": "1f1bba32798041b4f2355eb804fd5cad5bc7da5ddc164ce5a7984172c873704e",
+   "width": 2560
+  },
+  "efeitos/FX-FAISCAS-ABERTURA-comum.webp": {
+   "bytes": 566,
+   "height": 200,
+   "sha256": "001e5524142135dd55ed9434c317106a3eff9a641e0234729b2570d2ea887839",
+   "width": 200
+  },
+  "efeitos/FX-FAISCAS-ABERTURA-comum@2x.webp": {
+   "bytes": 1072,
+   "height": 400,
+   "sha256": "6fbda8c75981b425f0eda07a27735b6b7063c734eecfea25178b640de59b63c9",
+   "width": 400
+  },
+  "efeitos/FX-FAISCAS-ABERTURA-maior-raridade.webp": {
+   "bytes": 1154,
+   "height": 200,
+   "sha256": "2bd2635336e8106935bf7a80c6df9c20d292b88dfe2b5e8773781c99aef9a043",
+   "width": 200
+  },
+  "efeitos/FX-FAISCAS-ABERTURA-maior-raridade@2x.webp": {
+   "bytes": 2406,
+   "height": 400,
+   "sha256": "97e5dc9a008c74ac0a0efc490aaa51b90fa234af00fb7e6af15355cb8c879ae3",
+   "width": 400
+  },
+  "efeitos/FX-LUZ-ABERTURA.webp": {
+   "bytes": 10708,
+   "height": 800,
+   "sha256": "efe4fa68d57a342a1bfe32ef7d7b475010b8dbc27732a1bda9905e7c51b5fd66",
+   "width": 1000
+  },
+  "efeitos/FX-LUZ-ABERTURA@2x.webp": {
+   "bytes": 18926,
+   "height": 1600,
+   "sha256": "8e91846c646cf1006e4910af363468136b2ece104737749a7a470f3d3bcedf10",
+   "width": 2000
+  },
+  "efeitos/FX-POEIRA-ABERTURA-03.webp": {
+   "bytes": 348,
+   "height": 200,
+   "sha256": "a9e39a416203ff43858320b54849ef1a87917738c6e6f6faf2ae8694fdbaf231",
+   "width": 200
+  },
+  "efeitos/FX-POEIRA-ABERTURA-03@2x.webp": {
+   "bytes": 760,
+   "height": 400,
+   "sha256": "a2e950e52100c330157123e62543847fb610fc17486e5b27359261b78f6b52c5",
+   "width": 400
+  },
+  "efeitos/FX-RAIOS-ABERTURA-03.webp": {
+   "bytes": 1108,
+   "height": 200,
+   "sha256": "3538e5da65170e80dfacb54c89e8ed5a9173955ed3fd565693238b1470965cc8",
+   "width": 200
+  },
+  "efeitos/FX-RAIOS-ABERTURA-03@2x.webp": {
+   "bytes": 3274,
+   "height": 400,
+   "sha256": "553a87a7a13707c2d7b34f76c9fdf612f9e23ebf6af0880ed836befbefde29aa",
+   "width": 400
+  },
+  "objetos/CRISTAL-BASE-01.webp": {
+   "bytes": 10068,
+   "height": 200,
+   "sha256": "683642a542064fb389a8a4cb7b437d51f37d1ed287b04ed041306dcb2e839bad",
+   "width": 200
+  },
+  "objetos/CRISTAL-BASE-01@2x.webp": {
+   "bytes": 27662,
+   "height": 400,
+   "sha256": "549500c903d509ff3a34c92c5bac86d468ead49eaf8fc28351e667a03dc265fa",
+   "width": 400
+  },
+  "objetos/CRISTAL-BASE-02.webp": {
+   "bytes": 11302,
+   "height": 200,
+   "sha256": "01017fe67eaccba5b1769cb7f63ef59ce99d707088bf75fb8c807f95315b07a0",
+   "width": 200
+  },
+  "objetos/CRISTAL-BASE-02@2x.webp": {
+   "bytes": 32252,
+   "height": 400,
+   "sha256": "13533eafb0b1e0b132a0f0a09b3e3687624ed21d9bd1118bb1d70f93b9806b18",
+   "width": 400
+  },
+  "objetos/MOEDA-BASE-01.webp": {
+   "bytes": 10554,
+   "height": 200,
+   "sha256": "e8cd272b5993caf124c89ea089d6e24463e606f55c4a0f22a4edc720a6ca2903",
+   "width": 200
+  },
+  "objetos/MOEDA-BASE-01@2x.webp": {
+   "bytes": 30474,
+   "height": 400,
+   "sha256": "fcf78a5b3c99006163f3539787d4b8cc9ff9fd5d2ee3fa334a520558644625df",
+   "width": 400
+  },
+  "objetos/MOEDA-BASE-02.webp": {
+   "bytes": 11132,
+   "height": 200,
+   "sha256": "152be8267a2f033b2b7d0835f001a36eeb711189f4047a7e81af37955350a4f0",
+   "width": 200
+  },
+  "objetos/MOEDA-BASE-02@2x.webp": {
+   "bytes": 32562,
+   "height": 400,
+   "sha256": "ab2ad4706ea8d18df25a94ac8034412d9c62329e73ea7af3386f681051fa2fa1",
+   "width": 400
+  },
+  "objetos/PACOTE-BASE-01.webp": {
+   "bytes": 6926,
+   "height": 200,
+   "sha256": "c32b0f7d195d5e8639fd233b8c3b0a215ec5b9b879bbd467239caf09c44f8c61",
+   "width": 200
+  },
+  "objetos/PACOTE-BASE-01@2x.webp": {
+   "bytes": 22920,
+   "height": 400,
+   "sha256": "260c785bbf53715632f62de1fa79e4cb406b02a26fb028e91a55f323ee6a9d56",
+   "width": 400
+  },
+  "objetos/PACOTE-BASE-02.webp": {
+   "bytes": 7948,
+   "height": 200,
+   "sha256": "0f45d4e18b4504a184ced71edcc777384aa99e9c37634f4d5000edfef0beafce",
+   "width": 200
+  },
+  "objetos/PACOTE-BASE-02@2x.webp": {
+   "bytes": 25210,
+   "height": 400,
+   "sha256": "c590f242a1d42c0095c89984c0e0fd4dd26c9d1f173802ee1c7af6843b0e25ac",
+   "width": 400
+  },
+  "objetos/VINHETA-BASE-01.webp": {
+   "bytes": 6602,
+   "height": 200,
+   "sha256": "ff4596781283826f7c22a8477c505d8038dd2127008a3f8140e7d7b8d30d22e7",
+   "width": 200
+  },
+  "objetos/VINHETA-BASE-01@2x.webp": {
+   "bytes": 19212,
+   "height": 400,
+   "sha256": "9ae4ccbb01d4ea8c5f644f177baba76a3e72d9b0731eba931016412e61148f33",
+   "width": 400
+  },
+  "objetos/VINHETA-BASE-02.webp": {
+   "bytes": 5310,
+   "height": 200,
+   "sha256": "b49387f077e8a87734e086ea84b6c012b4de37d05c29bc7f6989faf309edc45c",
+   "width": 200
+  },
+  "objetos/VINHETA-BASE-02@2x.webp": {
+   "bytes": 15766,
+   "height": 400,
+   "sha256": "4406b1f699b4ad9d6191ff253f4708e92dc146055e9022cd9365a08aad9f986d",
+   "width": 400
+  }
+ }
+}

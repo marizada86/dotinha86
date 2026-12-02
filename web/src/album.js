@@ -115,6 +115,10 @@ export const fusePairsOfStack = (s) => (s ? Math.floor(s.copies.filter(fusible).
 // Selo NOVA (bíblia §6.4): cópias que o jogador ainda não viu no detalhe. Guardado no navegador, por conta.
 const seenKey = (user) => `dota86:vistas:${user}`;
 export function loadSeen(user, cards) {
+  // limpeza (PLAN-DOTA86-022 N1): versões antigas guardavam a chave com o e-mail da conta; apaga as que têm "@"
+  try {
+    for (const k of Object.keys(window.localStorage)) if (k.startsWith("dota86:vistas:") && k.includes("@")) window.localStorage.removeItem(k);
+  } catch { /* sem armazenamento */ }
   const raw = window.localStorage.getItem(seenKey(user));
   if (raw == null) {                     // primeira visita: tudo o que já existe conta como visto
     const all = new Set(cards.map((c) => c.id));

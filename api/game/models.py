@@ -3,6 +3,7 @@ import uuid
 
 from django.conf import settings
 from django.db import models
+from django.db.models import Q
 
 RARITY_CHOICES = [(r, r) for r in ("common", "rare", "epic", "legendary")]
 KIND_CHOICES = [(k, k) for k in ("pro", "hero", "team", "item")]
@@ -35,7 +36,22 @@ class Player(models.Model):
     playtester_checked = models.DateTimeField(null=True, blank=True)
     # Título escolhido (PLAN-DOTA86-013 D10): id de uma conquista desbloqueada; "" = sem título.
     title = models.CharField(max_length=40, blank=True, default="")
+    # Nick público (PLAN-DOTA86-022 N1): o que aparece no Início, no ranking, na Arena e nas defesas. Nunca o e-mail.
+    # `nick_key` é o nick em minúsculas (unicidade sem diferenciar caixa; mantido pelo save). Regras em game/nick.py.
+    nick = models.CharField(max_length=16, blank=True, default="")
+    nick_key = models.CharField(max_length=16, blank=True, default="")
+    nick_changed = models.DateTimeField(null=True, blank=True)
+    nick_history = models.JSONField(default=list, blank=True)       # últimas trocas ({nick, at}), para o admin
     created = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["nick_key"], condition=~Q(nick_key=""), name="player_nick_key_unique")]
+
+    def save(self, *args, **kwargs):
+        self.nick_key = self.nick.lower()
+        if kwargs.get("update_fields") is not None and "nick" in kwargs["update_fields"]:
+            kwargs["update_fields"] = {*kwargs["update_fields"], "nick_key"}
+        super().save(*args, **kwargs)
 
     @property
     def is_subscriber(self) -> bool:
