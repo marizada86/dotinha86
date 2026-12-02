@@ -87,6 +87,7 @@ def tree() -> dict:
         "starter_kit_points": E.STARTER_KIT_POINTS,
         "starter_kit_fragments": E.STARTER_KIT_FRAGMENTS,
         "limits": E.DAILY_LIMITS,
+        "singles_reset_hours": E.SINGLES_RESET_HOURS,
         # oficina
         "dismantle": E.DISMANTLE,
         "fusion_copies": E.FUSION_COPIES,

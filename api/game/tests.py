@@ -1,8 +1,11 @@
 """Testes do M1 (SPEC-DOTA86-004 C2 e SPEC-DOTA86-005)."""
 import json
+from datetime import datetime
+from unittest import mock
 
 from django.contrib.auth import get_user_model
 from django.test import Client, TestCase, override_settings
+from django.utils import timezone
 
 from dota86 import economy as E
 from dota86 import pve
@@ -229,6 +232,36 @@ class ShopTests(TestCase):
             S.buy_single(p.pk, "hero", "lion")
         with self.assertRaises(S.GameError):
             S.buy_single(p.pk, "hero", "lion")
+
+
+class SinglesRuleTests(TestCase):
+    def setUp(self):
+        self.user = get_user_model().objects.create_user("avulso", password="x")
+        self.p = Player.objects.create(user=self.user, points=100_000)
+
+    def test_limit_renews_every_eight_hours(self):
+        tz = timezone.get_current_timezone()
+        at = lambda h: mock.patch("django.utils.timezone.now", return_value=datetime(2026, 12, 2, h, 30, tzinfo=tz))
+        cap = E.limits(False)["singles"]
+        hero = next(iter(S.catalog().heroes))
+        with at(7):
+            for _ in range(cap):
+                S.buy_single(self.p.pk, "hero", hero)
+            with self.assertRaises(S.GameError):
+                S.buy_single(self.p.pk, "hero", hero)
+        with at(8):
+            S.buy_single(self.p.pk, "hero", hero)
+        self.p.refresh_from_db()
+        self.assertEqual((self.p.singles_bought, self.p.singles_window), (1, 1))
+
+    def test_career_pro_is_locked_until_the_stage_is_beaten(self):
+        pro, stage = next(iter(pve.career_pros(S.catalog()).items()))
+        with self.assertRaisesMessage(S.GameError, f"vença a etapa {stage}"):
+            S.buy_single(self.p.pk, "pro", pro)
+        self.p.refresh_from_db()
+        self.assertEqual((self.p.points, self.p.singles_bought), (100_000, 0))
+        Player.objects.filter(pk=self.p.pk).update(pve_cleared=stage)
+        S.buy_single(self.p.pk, "pro", pro)
 
 
 class CombatShopTests(TestCase):

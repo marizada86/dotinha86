@@ -23,6 +23,7 @@ sys.path.insert(0, str(ROOT / "engine"))
 
 from dota86 import economy as E  # noqa: E402
 from dota86 import load_catalog  # noqa: E402
+from dota86 import pve  # noqa: E402
 from dota86 import rules as R  # noqa: E402
 from dota86 import sets as SE  # noqa: E402
 from dota86.builders import smart_lineup  # noqa: E402
@@ -32,6 +33,10 @@ RAR = R.RARITIES
 USE_P = {"item_initial": 0.75, "item_complete": 0.34}   # chance de o item ser comprado numa partida (F1)
 THRONE_SHARE_OF_WINS = 0.30
 FODDER_KEEP = 6                                         # itens guardados para queimar
+PRO_LOCK = 0.0                 # `--pro-lock`: fração dos pro-players do deck-alvo que o pacote avulso não vende (Carreira)
+_LOCK_SALT = [0]
+CAREER = {}                    # `--stage-days`: pro → etapa da Carreira que o libera
+STAGE_DAYS = 0                 # `--stage-days N`: hipótese de uma etapa vencida a cada N dias
 SINGLES_WHEN_UNMET = 25                                 # política: compra avulsa quando faltam poucas
 
 
@@ -176,6 +181,8 @@ def forge_price(cat, key) -> int | None:
 
 
 def simulate_player(cat, rng, subscriber: bool, matches_per_day: int, days: int, themed: bool = False):
+    _LOCK_SALT[0] += 1
+    lock_salt = _LOCK_SALT[0]
     """themed=True: compra só baús temáticos (PLAN-DOTA86-012) do tipo com mais faltas no deck-alvo (E6)."""
     pool = card_pool(cat)
     entries = target_entries(cat, rng)
@@ -532,6 +539,10 @@ def simulate_player(cat, rng, subscriber: bool, matches_per_day: int, days: int,
             for key, req in sorted(unmet, key=lambda e: -e[1]):
                 if singles >= lim["singles"] or st["points"] < E.SINGLE_CARD_PRICE:
                     break
+                if PRO_LOCK and key[0] == "pro" and random.Random(f"{lock_salt}:{key}").random() < PRO_LOCK:
+                    continue                  # pro-player ainda não vencido na Carreira (pior caso: nunca libera)
+                if STAGE_DAYS and key[0] == "pro" and CAREER.get(key[1], 0) > day // STAGE_DAYS:
+                    continue                  # etapa da Carreira ainda não vencida nesse dia
                 st["points"] -= E.SINGLE_CARD_PRICE
                 st["points_spent"] += E.SINGLE_CARD_PRICE
                 coll[key].append(new_copy(key[0], 0))
@@ -784,6 +795,9 @@ def main():
     ap.add_argument("--item-odds", help="ECON-r13: tabela de raridade só dos itens: hoje (a dos outros tipos), I1, I2, I3 ou comum,rara,épica,lendária em %% (ex.: 90,8.5,1.3,0.2)")
     ap.add_argument("--starter-item-cap", choices=("common", "rare", "epic"), help="ECON-r13: teto de raridade dos itens do pacote inicial")
     ap.add_argument("--pity-no-item", action="store_true", help="ECON-r13: a carta garantida da sorte acumulada nunca é item")
+    ap.add_argument("--pro-lock", type=float, help="fração dos pro-players bloqueados no pacote avulso (pior caso da trava da Carreira)")
+    ap.add_argument("--stage-days", type=int, help="trava da Carreira: o jogador vence uma etapa a cada N dias")
+    ap.add_argument("--singles-windows", type=int, help="janelas de avulsos que o jogador usa por dia (reset de 8 em 8 h: até 3)")
     ap.add_argument("--singles-limit", type=int, help="ECON-r13 (alavanca): cartas avulsas por dia, gratuito (VIP +1)")
     ap.add_argument("--single-price", type=int, help="ECON-r13 (alavanca): preço da carta avulsa em Pontos")
     ap.add_argument("--fusion-scale", type=float, help="ECON-r13 (alavanca): multiplica o custo de fusão em Fragmentos")
@@ -848,9 +862,19 @@ def main():
         E.STARTER_ITEM_MAX_RARITY = args.starter_item_cap
     if args.pity_no_item:
         E.PITY_NO_ITEM = True
+    if args.pro_lock:
+        global PRO_LOCK
+        PRO_LOCK = args.pro_lock
     if args.singles_limit is not None:
         E.DAILY_LIMITS["free"]["singles"] = args.singles_limit
         E.DAILY_LIMITS["vip"]["singles"] = args.singles_limit + 1
+    if args.stage_days:
+        global STAGE_DAYS
+        STAGE_DAYS = args.stage_days
+        CAREER.update(pve.career_pros(load_catalog()))
+    if args.singles_windows:
+        for plan in ("free", "vip"):
+            E.DAILY_LIMITS[plan]["singles"] *= args.singles_windows
     if args.single_price:
         E.SINGLE_CARD_PRICE = args.single_price
     if args.fusion_scale:

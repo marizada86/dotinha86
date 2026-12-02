@@ -211,6 +211,21 @@ def stage_bot(catalog: Catalog, n: int) -> Lineup:
     return copy.deepcopy(_stage_bot_cached(catalog, n))
 
 
+def career_pros(catalog: Catalog) -> dict[str, int]:
+    """{pro_id: primeira etapa do Modo Carreira em que ele é adversário}. O pacote avulso de um desses pro-players só
+    abre depois de vencer essa etapa; quem não aparece em nenhum adversário segue livre (decisão do dono, 2026-12-02)."""
+    first: dict[str, int] = {}
+    for n in range(1, STAGE_COUNT + 1):
+        for slot in _stage_bot_cached(catalog, n).slots:
+            first.setdefault(slot.pro_id, n)
+    return first
+
+
+def locked_singles(catalog: Catalog, cleared: int) -> dict[str, int]:
+    """Pro-players ainda bloqueados no pacote avulso para quem venceu `cleared` etapas: {pro_id: etapa a vencer}."""
+    return {pid: n for pid, n in career_pros(catalog).items() if n > cleared}
+
+
 def stage_power(catalog: Catalog, n: int) -> float:
     return effective_power(catalog, _stage_bot_cached(catalog, n))
 

@@ -146,7 +146,7 @@ export default function Dashboard({ ctx }) {
               hint={`Depois do limite, a recompensa cai para ${Math.round(me.prices.after_cap_mult * 100)}%.${me.vip ? "" : ` ${plusHint("full_reward_matches")}.`}`}
               onClick={() => go("pve")} />
             <DayCounter label="Baús comprados" value={t.chests_bought} cap={t.chests_cap} hint={plusHint("chests")} onClick={() => go("loja")} />
-            <DayCounter label="Pacotes avulsos" value={t.singles_bought} cap={t.singles_cap} hint={plusHint("singles")} onClick={() => go("loja")} />
+            <DayCounter label="Pacotes avulsos" value={t.singles_bought} cap={t.singles_cap} hint={`Renovam de 8 em 8 horas.${me.vip ? "" : ` Com DOTA86+: ${me.vip_offer.limits.singles} a cada 8 h`}`} onClick={() => go("loja")} />
           </div>
           <p className="small muted">Reinicia {resetText(t.resets_at)}. Modo Carreira: {me.pve.cleared}/{me.pve.total} etapas vencidas.</p>
         </div>

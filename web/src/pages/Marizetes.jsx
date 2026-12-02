@@ -96,7 +96,7 @@ export default function Marizetes({ ctx }) {
     ["Baús grátis por dia", free.free_chests, vip.free_chests],
     ["Baús comprados por dia", free.chests, vip.chests],
     ["Forja por dia", free.forges, vip.forges],
-    ["Pacotes avulsos por dia", free.singles, vip.singles],
+    ["Pacotes avulsos a cada 8 horas", free.singles, vip.singles],
     ["Treino de XP por pro-player, por dia", free.training_xp, vip.training_xp],
     ["1ª vitória no Modo Carreira", "100%", `${Math.round(me.vip_offer.first_clear_mult * 100)}%`],
   ];

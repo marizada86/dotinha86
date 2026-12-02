@@ -131,6 +131,7 @@
  "set_reward.team.fragments": 3,
  "set_reward.team.points": 13,
  "single_card_price": 30,
+ "singles_reset_hours": 8,
  "stage_count": 20,
  "starter_chests": 5,
  "starter_kit_fragments": 10,

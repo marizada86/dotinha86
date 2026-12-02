@@ -9,6 +9,7 @@ Valores calibrados pelo simulador de economia (ECON-r1, 2026-11-30).
 # --- VIP (PLAN-DOTA86-007, aprovado em 2026-11-30) ------------------------
 # O VIP (5 Marizetes por mês) é a única forma de pay-to-win: progride ~1,5× o gratuito. Só progressão:
 # a fórmula de combate é a mesma para todos. Valores calibrados no simulador de economia (ECON-r4).
+SINGLES_RESET_HOURS = 8      # o limite de pacotes avulsos vale por janela: 00h, 08h e 16h no fuso do jogo
 DAILY_LIMITS = {
     "free": {"full_reward_matches": 10, "chests": 5, "free_chests": 1, "forges": 1, "singles": 4, "training_xp": 500},
     "vip": {"full_reward_matches": 15, "chests": 8, "free_chests": 2, "forges": 2, "singles": 5, "training_xp": 750},

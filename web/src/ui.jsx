@@ -189,7 +189,7 @@ export function Skeleton({ cards = 0, lines = 0 }) {
 
 // ---------------------------------------------------------------- Seletor de carta (gaveta; folha inferior no celular)
 // cards: cartas candidatas; reason(card) → texto curto do porquê da sugestão; onPick(card).
-export function CardPicker({ open, onClose, cat, cards, onPick, title = "Escolher carta", reason }) {
+export function CardPicker({ open, onClose, cat, cards, onPick, title = "Escolher carta", reason, blocked }) {
   const ref = useRef(null);
   const sid = useId();
   const [q, setQ] = useState("");
@@ -223,9 +223,10 @@ export function CardPicker({ open, onClose, cat, cards, onPick, title = "Escolhe
       <div className="drawer-list">
         {shown.length === 0 && <EmptyState icon="chest" text="Nenhuma carta com esse filtro." />}
         {shown.map((c) => (
-          <div key={c.id} className="pick">
-            <Card size="s" cat={cat} card={c} onClick={() => { onPick(c); onClose(); }} />
-            {reason && <span className="small muted why">{reason(c)}</span>}
+          <div key={c.id} className={`pick ${blocked?.(c) ? "blocked" : ""}`}>
+            <Card size="s" cat={cat} card={c} onClick={blocked?.(c) ? undefined : () => { onPick(c); onClose(); }} />
+            {blocked?.(c) ? <span className="small why bad"><Glyph id="alert" size={12} /> {blocked(c)}</span>
+              : reason && <span className="small muted why">{reason(c)}</span>}
           </div>
         ))}
       </div>

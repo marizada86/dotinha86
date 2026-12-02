@@ -20,7 +20,7 @@ export default function PlaytestTools({ ctx, active }) {
     try { const r = await api("playtest/tools", body); notify(done(r)); await refresh(); await load(); } catch (e) { setError(e.message); } finally { setBusy(false); }
   };
   const reset = async () => {
-    if (await confirm({ title: "Zerar os limites do dia?", body: "Baús, pacotes avulsos, baú grátis, Forja e partidas com recompensa cheia voltam a zero hoje. Nenhuma moeda é creditada.", confirmLabel: "Zerar limites" })) {
+    if (await confirm({ title: "Zerar os limites do dia?", body: "Baús, pacotes avulsos, baú grátis, Forja e partidas com recompensa cheia voltam a zero. Nenhuma moeda é creditada.", confirmLabel: "Zerar limites" })) {
       act({ action: "reset_day" }, () => "Limites do dia zerados");
     }
   };

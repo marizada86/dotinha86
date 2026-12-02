@@ -39,11 +39,18 @@ def catalog():
 
 # --- jogador, dia e ledger ---------------------------------------------------
 
+def singles_window() -> int:
+    return timezone.localtime().hour // E.SINGLES_RESET_HOURS
+
+
 def _roll_day(p: Player) -> None:
-    today = timezone.localdate()
+    """Zera os contadores que venceram: os do dia à meia-noite; os pacotes avulsos a cada janela de 8 h."""
+    today, window = timezone.localdate(), singles_window()
+    if p.day != today or p.singles_window != window:
+        p.singles_window, p.singles_bought = window, 0
     if p.day != today:
         p.day = today
-        p.full_reward_matches = p.chests_bought = p.singles_bought = p.free_chests_claimed = p.forges_today = 0
+        p.full_reward_matches = p.chests_bought = p.free_chests_claimed = p.forges_today = 0
 
 
 def _move(p: Player, action: str, points: int = 0, fragments: int = 0, **detail) -> None:
@@ -198,6 +205,10 @@ def buy_single(player_id: int, kind: str, card_id: str) -> Card:
     valid = {"pro": cat.pros, "hero": cat.heroes, "team": cat.teams, "item": cat.items}.get(kind, {})
     if card_id not in valid:
         raise GameError("Carta inexistente")
+    if kind == "pro":                       # só quem já foi vencido no Modo Carreira (pve.career_pros)
+        stage = pve.locked_singles(cat, p.pve_cleared).get(card_id)
+        if stage:
+            raise GameError(f"Para comprar {cat.pros[card_id].name}, vença a etapa {stage} do Modo Carreira")
     if p.singles_bought >= E.limits(p.is_subscriber)["singles"]:
         raise GameError("Limite diário de pacotes avulsos atingido")
     p.singles_bought += 1

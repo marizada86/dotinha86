@@ -189,9 +189,11 @@ export default function Shop({ ctx }) {
 
         <section className="panel grid">
           <div className="row panel-head"><h3>Pacote avulso</h3><PanelArt name={OWN.pack.case} /></div>
-          <p className="small muted" style={{ margin: 0 }}>Um pacote de figurinhas com 1 carta: a cópia Comum que você escolher, por {me.prices.single} Pontos.</p>
+          <p className="small muted" style={{ margin: 0 }}>Um pacote de figurinhas com 1 carta: a cópia Comum que você escolher, por {me.prices.single} Pontos. Pro-player que é
+            adversário no Modo Carreira só depois de você vencê-lo. O limite renova de 8 em 8 horas (00h, 08h e 16h de Brasília).</p>
           <div className="row">
-            <DayCounter label="Avulsos hoje" value={t.singles_bought} cap={t.singles_cap} hint={`Pacotes avulsos hoje${vipCap(me, "singles")}`} />
+            <DayCounter label="Avulsos" value={t.singles_bought} cap={t.singles_cap} hint={`Pacotes avulsos nesta janela de 8 h${vipCap(me, "singles")}`} />
+            <span className="small muted">Renova às {new Date(t.singles_resets_at).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}</span>
           </div>
           <div className="row">
             {Object.entries(KIND_LABEL).map(([k, l]) => (
@@ -208,6 +210,7 @@ export default function Shop({ ctx }) {
 
       <CardPicker open={!!picker} onClose={() => setPicker(null)} cat={cat} title={`Pacote avulso: ${KIND_LABEL[picker] ?? ""}`}
         cards={pool} onPick={buySingle}
+        blocked={(c) => (c.kind === "pro" && me.single_locks?.[c.card_id] ? `vença a etapa ${me.single_locks[c.card_id]} do Modo Carreira` : null)}
         reason={(c) => (owned?.has(`${c.kind}:${c.card_id}`) ? "você já tem" : "nova para o álbum")} />
     </div>
   );

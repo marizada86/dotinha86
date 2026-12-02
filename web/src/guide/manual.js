@@ -114,7 +114,7 @@ export const SECTIONS = [
       { list: [
         "Baú: {chest_price} Pontos, {chest_cards} cartas.",
         "Baú temático (pro-players, heróis, itens ou de uma posição): {themed_chest_price} Pontos, {themed_chest_cards} cartas do tipo escolhido.",
-        "Pacote avulso: {single_card_price} Pontos, uma cópia Comum da carta que você escolher.",
+        "Pacote avulso: {single_card_price} Pontos, uma cópia Comum da carta que você escolher. Pro-player que é adversário no Modo Carreira só depois de você vencer a etapa dele.",
         "Baú grátis: {limits.free.free_chests} por dia.",
       ] },
       "Chance de raridade de cada carta do baú: pro-players, heróis e times: Comum {rarity_odds.common|pct}, Rara {rarity_odds.rare|pct}, Épica {rarity_odds.epic|pct}, Lendária {rarity_odds.legendary|pct}. Itens: Comum {item_rarity_odds.common|pct}, Rara {item_rarity_odds.rare|pct}, Épica {item_rarity_odds.epic|pct}, Lendária {item_rarity_odds.legendary|pct}. Item forte vem sobretudo de carta avulsa e fusão. O pacote inicial não traz item Épico ou melhor, e a carta garantida da sorte acumulada nunca é item.",
@@ -124,7 +124,7 @@ export const SECTIONS = [
       { list: [
         "Partidas com recompensa cheia: {limits.free.full_reward_matches} · {limits.vip.full_reward_matches}",
         "Baús: {limits.free.chests} · {limits.vip.chests}; baús grátis: {limits.free.free_chests} · {limits.vip.free_chests}",
-        "Pacotes avulsos: {limits.free.singles} · {limits.vip.singles}",
+        "Pacotes avulsos: {limits.free.singles} · {limits.vip.singles} a cada {singles_reset_hours} horas, contadas a partir da meia-noite de Brasília",
         "Forja: {limits.free.forges} · {limits.vip.forges}; XP de treino: {limits.free.training_xp} · {limits.vip.training_xp}",
       ] },
       "Conta nova começa com o pacote inicial: {starter_chests} baús, {starter_kit_points} Pontos e {starter_kit_fragments} Fragmentos.",

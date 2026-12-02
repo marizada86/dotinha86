@@ -155,6 +155,13 @@ def _day_resets_at() -> str:
     return timezone.make_aware(datetime.combine(timezone.localdate() + timedelta(days=1), time.min)).isoformat()
 
 
+def _singles_reset_at() -> str:
+    """Início da próxima janela de pacotes avulsos (a cada economy.SINGLES_RESET_HOURS, a partir da meia-noite)."""
+    from datetime import datetime, time, timedelta
+    start = datetime.combine(timezone.localdate(), time.min)
+    return timezone.make_aware(start + timedelta(hours=(S.singles_window() + 1) * E.SINGLES_RESET_HOURS)).isoformat()
+
+
 @ensure_csrf_cookie
 @require_GET
 @api
@@ -170,6 +177,7 @@ def me(request, p):
             "subscriber": p.is_subscriber, "vip": p.is_subscriber,
             "subscriber_until": p.subscriber_until.isoformat() if p.subscriber_until else None,
             "pve": {"cleared": p.pve_cleared, "total": S.pve.STAGE_COUNT},
+            "single_locks": S.pve.locked_singles(S.catalog(), p.pve_cleared),    # pro-player → etapa a vencer
             "playtester": p.playtester,
             "starter": {"left": p.starter_chests_left, "total": E.STARTER_CHESTS,
                         "next": None if p.starter_chests_left <= 0
@@ -187,7 +195,7 @@ def me(request, p):
                           "first_clear_mult": E.VIP_FIRST_CLEAR_MULT, "price": E.MARIZETE_PRODUCTS["dota86_vip"]["price"]},
             "today": {"resets_at": _day_resets_at(), "full_reward_matches": p.full_reward_matches, "full_reward_cap": lim["full_reward_matches"],
                       "chests_bought": p.chests_bought, "chests_cap": lim["chests"],
-                      "singles_bought": p.singles_bought, "singles_cap": lim["singles"],
+                      "singles_bought": p.singles_bought, "singles_cap": lim["singles"], "singles_resets_at": _singles_reset_at(),
                       "free_chests_claimed": p.free_chests_claimed, "free_chests_cap": lim["free_chests"],
                       "forges": p.forges_today, "forges_cap": lim["forges"]},
             "prices": {"chest": E.CHEST_PRICE, "chest_cards": E.CHEST_CARDS, "chest_odds": E.RARITY_ODDS, "item_odds": E.ITEM_RARITY_ODDS or E.RARITY_ODDS, "after_cap_mult": E.AFTER_CAP_MULT,

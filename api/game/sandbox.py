@@ -327,7 +327,7 @@ def reset_day(player_id: int) -> dict:
     before = {f: getattr(p, f) for f in fields}
     for f in fields:
         setattr(p, f, 0)
-    p.save(update_fields=[*fields, "day"])
+    p.save(update_fields=[*fields, "day", "singles_window"])
     Ledger.objects.create(player=p, action="playtest_reset", points_after=p.points, fragments_after=p.fragments,
                           detail={"before": before})
     return {"before": before}
