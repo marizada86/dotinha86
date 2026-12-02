@@ -12,6 +12,8 @@ urlpatterns = [
     path("auth/federation/begin", v.federation_begin),
     path("auth/federation/callback", v.federation_callback),
     path("wallet", v.wallet_view),
+    path("wallet/weekly-reset", v.weekly_reset),
+    path("wallet/weekly-reset/ack", v.weekly_reset_ack),
     path("wallet/intents", v.wallet_prepare),
     path("wallet/intents/<uuid:intent_id>", v.wallet_intent),
     path("me", v.me),

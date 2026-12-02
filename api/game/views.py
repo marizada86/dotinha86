@@ -24,6 +24,7 @@ from . import playtest as PT
 from . import sandbox as SB
 from . import services as S
 from . import wallet as W
+from . import weekly as WK
 from .models import Card, CharacterRequest, Deck, Match
 
 
@@ -117,7 +118,12 @@ def auth_mode(request):
 @require_POST
 def federation_begin(request):
     try:
-        return JsonResponse({"authorization_url": F.configured().begin(request).url})
+        try:
+            return_to = _body(request).get("return_to")
+        except (S.GameError, AttributeError):
+            return_to = None
+        return JsonResponse({"authorization_url": F.configured().begin(
+            request, return_to if isinstance(return_to, str) else None).url})
     except F.FederationError as e:
         return JsonResponse({"error": e.code}, status=e.status)
     except Exception:
@@ -129,7 +135,7 @@ def federation_callback(request):
     try:
         user = F.configured().finish(request)
         S.ensure_player(user)                  # 1º login: cria o jogador com os baús iniciais
-        suffix = "#/?conta=conectada"
+        suffix = "#/marizetes" if getattr(request, "dota86_return_to", None) == "marizetes" else "#/?conta=conectada"
     except F.FederationError as e:
         suffix = "#/?conta_erro=" + (e.code if e.code in {"account_disabled", "identity_link_conflict",
                                                            "federation_session_revoked"} else "federation_failed")
@@ -403,6 +409,22 @@ def wallet_intent(request, p, intent_id):
         body, status = W.confirm(request, p, str(intent_id), _body(request)["key"])
         return body
     return W.status(request, p, str(intent_id))
+
+
+@api
+def weekly_reset(request, p):
+    """Aviso da renovação semanal de Marizetes (SPEC-DOTA86-018). Nunca devolve erro por falha da Central."""
+    return WK.notice(request)
+
+
+@require_POST
+@api
+def weekly_reset_ack(request, p):
+    try:
+        body = _body(request)
+    except S.GameError:
+        body = {}
+    return WK.acknowledge(request, body.get("week") if isinstance(body, dict) else None)
 
 
 @api

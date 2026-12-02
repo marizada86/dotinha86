@@ -9,6 +9,7 @@ from datetime import timedelta
 from unittest.mock import patch
 
 from cryptography.fernet import Fernet
+from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import AnonymousUser
 from django.contrib.sessions.middleware import SessionMiddleware
@@ -147,6 +148,132 @@ class FederationTests(TestCase):
 
     def test_auth_mode(self):
         self.assertEqual(Client().get("/api/auth/mode").json()["central"], True)
+
+    # --- SPEC-DOTA86-018 (parte A): token de 15 min vencido não derruba a sessão do jogo ---------------------
+    def test_expired_token_denies_without_logout(self):
+        req, _ = self.bind(exp=time.time() - 5)
+        with patch.object(F.AccountFederation, "introspect", side_effect=AssertionError("não devia chamar a central")):
+            with self.assertRaises(F.FederationError) as c:
+                self.fed.authorize(req)
+        self.assertEqual((c.exception.code, c.exception.status), ("federation_token_expired", 401))
+        self.assertTrue(req.user.is_authenticated)
+
+    def test_token_for_tells_expired_from_missing(self):
+        req, _ = self.bind(exp=time.time() - 5)
+        with self.assertRaises(F.FederationError) as c:
+            self.fed.token_for(req)
+        self.assertEqual(c.exception.code, "federation_token_expired")
+        FederatedSession.objects.all().delete()
+        with self.assertRaises(F.FederationError) as c:
+            self.fed.token_for(req)
+        self.assertEqual(c.exception.code, "federation_session_required")
+
+    def test_central_down_denies_without_logout(self):
+        req, _ = self.bind()
+        for failure in (OSError("rede"), ValueError("json inválido"), F.FederationError("federation_response_too_large"),
+                        F.FederationError("federation_redirect_refused")):
+            with patch.object(F.AccountFederation, "introspect", side_effect=failure):
+                with self.assertRaises(F.FederationError) as c:
+                    self.fed.authorize(req)
+            self.assertEqual((c.exception.code, c.exception.status), ("federation_unavailable", 503), failure)
+            self.assertTrue(req.user.is_authenticated, failure)
+
+    def test_revoked_right_at_expiry_is_not_a_logout(self):
+        req, _ = self.bind(exp=time.time() + 2)            # dentro da folga de 5 s: a central já recusa, o relógio local ainda não
+        with patch.object(F.AccountFederation, "introspect", side_effect=F.FederationError("federation_session_revoked")):
+            with self.assertRaises(F.FederationError) as c:
+                self.fed.authorize(req)
+        self.assertEqual(c.exception.code, "federation_token_expired")
+        self.assertTrue(req.user.is_authenticated)
+
+    def test_revoked_with_time_left_logs_out(self):
+        req, _ = self.bind()
+        with patch.object(F.AccountFederation, "introspect", side_effect=F.FederationError("federation_session_revoked")):
+            with self.assertRaises(F.FederationError) as c:
+                self.fed.authorize(req)
+        self.assertEqual(c.exception.code, "federation_session_revoked")
+        self.assertFalse(req.user.is_authenticated)
+
+    def test_changed_subject_logs_out(self):
+        req, _ = self.bind()
+        with patch.object(F.AccountFederation, "introspect", return_value=proof(sub="outra-conta")):
+            with self.assertRaises(F.FederationError):
+                self.fed.authorize(req)
+        self.assertFalse(req.user.is_authenticated)
+
+    def test_valid_token_authorizes(self):
+        req, _ = self.bind()
+        with patch.object(F.AccountFederation, "introspect", return_value=proof()):
+            self.assertEqual(self.fed.authorize(req), ("conta-1", "token-de-acesso"))
+
+    def test_begin_view_accepts_only_known_return_target(self):
+        class Redirect:
+            url = "https://central.example/authorize?state=x"
+        with patch.object(F.AccountFederation, "begin", return_value=Redirect()) as begin:
+            c = Client()
+            self.assertEqual(c.post("/api/auth/federation/begin", {"return_to": "marizetes"}, content_type="application/json").status_code, 200)
+            self.assertEqual(begin.call_args.args[1:], ("marizetes",))
+            c.post("/api/auth/federation/begin", {"return_to": ["x"]}, content_type="application/json")
+            self.assertEqual(begin.call_args.args[1:], (None,))
+            r = c.post("/api/auth/federation/begin", "isto não é json", content_type="application/json")   # corpo ruim não vira 500
+            self.assertEqual(r.status_code, 200)
+            self.assertEqual(begin.call_args.args[1:], (None,))
+        self.assertEqual(F.RETURN_TARGETS, {"marizetes"})
+
+    def test_callback_returns_to_marizetes_after_renewal(self):
+        user = get_user_model().objects.create(username="mz_renovou")
+
+        def finish(fed, request):
+            request.dota86_return_to = "marizetes"
+            return user
+        with patch.object(F.AccountFederation, "finish", autospec=True, side_effect=finish):
+            r = Client().get("/api/auth/federation/callback?state=x&code=y")
+        self.assertTrue(r["Location"].endswith("#/marizetes"))
+
+
+def session_client(token_ttl=900, sub="conta-1"):
+    """Cliente HTTP já logado com a conta Marizverso (sessão de servidor + token guardado), sem rede."""
+    fed = F.configured()
+    req = request_with_session()
+    user = fed.bind(req, {"sub": sub, "iss": ISSUER}, {"sub": sub, "email": "ana@example.com", "email_verified": True},
+                    proof(sub, exp=time.time() + token_ttl), "token-de-acesso")
+    client = Client()
+    client.cookies[settings.SESSION_COOKIE_NAME] = req.session.session_key
+    return client, user
+
+
+@override_settings(**CENTRAL)
+class TokenExpiryApiTests(TestCase):
+    def test_wallet_page_with_expired_token_keeps_player_logged_in(self):
+        client, _ = session_client(token_ttl=-5)
+        r = client.get("/api/wallet")
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(r.json()["snapshot_error"], "federation_token_expired")
+        self.assertEqual(client.get("/api/me").status_code, 200)          # continua logado: nada de voltar ao login
+        self.assertEqual(client.get("/api/wallet").json()["snapshot_error"], "federation_token_expired")
+
+    def test_purchase_with_expired_token_moves_nothing(self):
+        client, user = session_client(token_ttl=-5)
+        r = client.post("/api/wallet/intents", {"product": "dota86_vip"}, content_type="application/json")
+        self.assertEqual((r.status_code, r.json()["error"]), (401, "federation_token_expired"))
+        r = client.post("/api/wallet/intents/" + str(uuid.uuid4()), {"key": str(uuid.uuid4())}, content_type="application/json")
+        self.assertEqual((r.status_code, r.json()["error"]), (401, "federation_token_expired"))
+        self.assertEqual(WalletIntent.objects.count(), 0)
+        self.assertEqual(client.get("/api/me").status_code, 200)
+
+    def test_central_down_keeps_player_logged_in(self):
+        client, _ = session_client()
+        with patch.object(F.AccountFederation, "introspect", side_effect=OSError("rede")):
+            r = client.get("/api/wallet")
+        self.assertEqual(r.json()["snapshot_error"], "federation_unavailable")
+        self.assertEqual(client.get("/api/me").status_code, 200)
+
+    def test_revoked_session_still_ends_the_game_session(self):
+        client, _ = session_client()
+        with patch.object(F.AccountFederation, "introspect", side_effect=F.FederationError("federation_session_revoked")):
+            r = client.get("/api/wallet")
+        self.assertEqual(r.json()["snapshot_error"], "federation_session_revoked")
+        self.assertEqual(client.get("/api/me").status_code, 401)
 
 
 class FakeCentral:

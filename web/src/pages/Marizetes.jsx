@@ -1,6 +1,6 @@
 import { MarizeteIcon } from "../Marizete.jsx";
 import { useEffect, useRef, useState } from "react";
-import { api, errorText } from "../api.js";
+import { api, errorText, renewAccount } from "../api.js";
 import { Glyph } from "../Icons.jsx";
 import "../home.css";
 import HelpLink from "../guide/HelpLink.jsx";
@@ -42,19 +42,24 @@ export default function Marizetes({ ctx }) {
   const [quote, setQuote] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [errorCode, setErrorCode] = useState("");
   const timer = useRef(null);
 
-  const load = () => api("wallet").then(setData).catch((e) => setError(e.message));
+  const fail = (e) => { setError(e.message); setErrorCode(e.code ?? ""); };
+  const clear = () => { setError(""); setErrorCode(""); };
+  const load = () => api("wallet").then(setData).catch(fail);
   useEffect(() => { load(); return () => clearInterval(timer.current); }, []);
 
-  const fail = (e) => setError(e.message);
+  // O token da conta Marizverso dura 15 minutos (SPEC-DOTA86-018): vencido, o jogo continua e o jogador renova aqui.
+  const expired = data?.snapshot_error === "federation_token_expired" || errorCode === "federation_token_expired";
+  const renew = async () => { clear(); try { await renewAccount("marizetes"); } catch (e) { fail(e); } };
   const ask = async (product) => {
-    setError(""); setBusy(true);
+    clear(); setBusy(true);
     try { setQuote((await api("wallet/intents", { product })).intent); } catch (e) { fail(e); }
     setBusy(false);
   };
   const confirm = async () => {
-    setError(""); setBusy(true);
+    clear(); setBusy(true);
     try {
       let { intent } = await api(`wallet/intents/${quote.id}`, { key: crypto.randomUUID() });
       setQuote(intent);
@@ -146,6 +151,7 @@ export default function Marizetes({ ctx }) {
             <>
               <div className="stat"><MarizeteIcon size={28} /> {data.snapshot?.balance ?? "—"} <span className="small muted">Marizetes</span></div>
               {data.snapshot_error && <p className="small bad">{errorText(data.snapshot_error)}</p>}
+              {expired && <button type="button" className="primary" onClick={renew}>Renovar conta Marizverso</button>}
             </>
           )}
         </div>
@@ -174,7 +180,7 @@ export default function Marizetes({ ctx }) {
                     : <>{fmtMonth(o.price)} por mês</>}
                 </span>
                 <span className="small muted">+{o.days} dias{data.subscriber_until && data.subscriber ? `, até ${date(addDays(data.subscriber_until, o.days))}` : ""}</span>
-                <button className={id === best ? "primary" : ""} disabled={busy || !data.enabled || !central || (quote?.state === "registered")}
+                <button className={id === best ? "primary" : ""} disabled={busy || !data.enabled || !central || expired || (quote?.state === "registered")}
                   onClick={() => ask(id)}>
                   {o.months === 1 ? (data.subscriber ? "Estender 1 mês" : "Assinar 1 mês") : `Comprar ${o.months === 12 ? "1 ano" : `${o.months} meses`}`}
                 </button>

@@ -13,7 +13,7 @@ from __future__ import annotations
 import json
 import secrets
 import time
-from datetime import datetime, timezone as dt_timezone
+from datetime import datetime, timedelta, timezone as dt_timezone
 from urllib.parse import parse_qs, urlsplit
 
 from django.conf import settings
@@ -24,6 +24,7 @@ from django.db import IntegrityError, transaction
 from .models import FederatedIdentity, FederatedSession
 
 SCOPES = "openid profile email wallet:read dota86:purchase"
+RETURN_TARGETS = {"marizetes"}       # para onde o callback pode devolver o jogador depois de "Renovar" (SPEC-DOTA86-018)
 
 
 class FederationError(Exception):
@@ -150,13 +151,15 @@ class AccountFederation:
         return value
 
     # --- fluxo ----------------------------------------------------------------
-    def begin(self, request):
+    def begin(self, request, return_to=None):
         try:
             self.metadata()
             response = self.client.authorize_redirect(request, self.callback, resource=self.wallet_resource)
             state = parse_qs(urlsplit(response.url).query)["state"][0]
             intents = request.session.get("dota86_federation_intents", {})
             intents[state] = {"created": time.time()}
+            if return_to in RETURN_TARGETS:                 # só destinos conhecidos: nunca um endereço vindo do navegador
+                intents[state]["to"] = return_to
             request.session["dota86_federation_intents"] = dict(list(intents.items())[-4:])
             return response
         except FederationError:
@@ -172,6 +175,7 @@ class AccountFederation:
             request.session["dota86_federation_intents"] = intents
             if not context or time.time() - context["created"] > 600:
                 raise FederationError("federation_state_refused")
+            request.dota86_return_to = context.get("to") if context.get("to") in RETURN_TARGETS else None
             self.metadata()
             token = self.client.authorize_access_token(
                 request, claims_options={"iss": {"essential": True, "value": self.issuer}}, leeway=30)
@@ -228,24 +232,48 @@ class AccountFederation:
         from django.utils import timezone
         row = (FederatedSession.objects.select_related("binding__user")
                .filter(session_id=request.session.session_key).first())
-        if (not row or row.expires_at <= timezone.now() or not request.user.is_authenticated
+        if (not row or not request.user.is_authenticated
                 or row.binding.user_id != request.user.pk or row.binding.issuer != self.issuer
                 or not request.user.is_active):
             raise FederationError("federation_session_required")
+        if row.expires_at <= timezone.now():
+            # sessão íntegra, só o token (15 min, sem refresh) venceu: o jogador renova entrando de novo (SPEC-DOTA86-018)
+            raise FederationError("federation_token_expired")
         token = json.loads(self.cipher.decrypt(bytes(row.token_ciphertext)))["access_token"]
         return row, token
 
     def authorize(self, request):
-        """Antes de operações com Marizetes: falha fechada em revogação, expiração ou rede."""
+        """Antes de operações com Marizetes: falha fechada (SPEC-DOTA86-018).
+
+        Só revogação (token ativo que a central não aceita mais, outro `sub` ou outra `identity_revision`) derruba a
+        sessão do jogo. Token vencido ou central fora do ar negam a operação e mantêm o jogador logado."""
+        from django.utils import timezone
         try:
             row, token = self.token_for(request)
-            proof = self.introspect(token)
-            if proof["sub"] != row.binding.subject or proof["identity_revision"] != row.identity_revision:
-                raise FederationError("federation_session_revoked")
-            return row.binding.subject, token
+        except FederationError as e:
+            if e.code == "federation_token_expired":
+                raise
+            logout(request)
+            raise FederationError("federation_session_revoked") from None
         except Exception:
             logout(request)
             raise FederationError("federation_session_revoked") from None
+        try:
+            proof = self.introspect(token)
+        except FederationError as e:
+            if e.code != "federation_session_revoked":
+                raise FederationError("federation_unavailable", 503) from None
+            # o token pode ter vencido entre a checagem local e a resposta da central
+            if row.expires_at - timedelta(seconds=5) <= timezone.now():
+                raise FederationError("federation_token_expired") from None
+            logout(request)
+            raise FederationError("federation_session_revoked") from None
+        except Exception:
+            raise FederationError("federation_unavailable", 503) from None     # rede ou resposta ruim: nega, não desloga
+        if proof["sub"] != row.binding.subject or proof["identity_revision"] != row.identity_revision:
+            logout(request)
+            raise FederationError("federation_session_revoked")
+        return row.binding.subject, token
 
     def sign_out(self, request):
         try:

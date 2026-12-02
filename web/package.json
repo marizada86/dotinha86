@@ -11,7 +11,8 @@
     "test:sandbox": "node scripts/check_sandbox.mjs",
     "test:trace": "node scripts/check_trace.mjs",
     "test:report": "node scripts/check_report.mjs",
-    "test:manual": "node scripts/check_manual.mjs"
+    "test:manual": "node scripts/check_manual.mjs",
+    "test:weekly": "node scripts/check_weekly.mjs"
   },
   "dependencies": {
     "react": "^19.0.0",

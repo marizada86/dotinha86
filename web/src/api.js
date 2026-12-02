@@ -9,6 +9,7 @@ export const ERROR_TEXT = {
   identity_link_conflict: "Esta conta Marizverso já está ligada a outro jogador.",
   federation_session_revoked: "A sessão da conta Marizverso expirou. Saia e entre de novo.",
   federation_session_required: "Entre com a conta Marizverso para usar Marizetes.",
+  federation_token_expired: "A conexão com a conta Marizverso venceu (dura 15 minutos). Renove para usar Marizetes.",
   federation_failed: "Não foi possível entrar com a conta Marizverso.",
   federation_unavailable: "A conta Marizverso está indisponível agora. Tente de novo em instantes.",
   insufficient_balance: "Marizetes insuficientes.",
@@ -41,6 +42,13 @@ export async function api(path, body, method = "POST") {
     throw err;
   }
   return data;
+}
+
+// Renova a conexão com a conta Marizverso sem sair do jogo: refaz o login na Central e volta para `returnTo`
+// (só destinos conhecidos pelo servidor; hoje "marizetes"). SPEC-DOTA86-018.
+export async function renewAccount(returnTo) {
+  const { authorization_url } = await api("auth/federation/begin", { return_to: returnTo });
+  window.location.assign(authorization_url);
 }
 
 export const RARITY_LABEL = { common: "Comum", rare: "Rara", epic: "Épica", legendary: "Lendária" };

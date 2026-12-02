@@ -17,6 +17,7 @@ export function MarizeteBalance({ version }) {
   const balance = w?.snapshot?.balance;
   const title = !w ? "Carregando…"
     : !w.enabled ? "Saldo da conta Marizverso: a carteira ainda não está ligada neste ambiente"
+    : w.snapshot_error === "federation_token_expired" ? "Renove a conta Marizverso para ver o saldo"
     : w.snapshot_error ? "Não foi possível ler o saldo agora" : "Saldo de Marizetes da sua conta Marizverso";
   return (
     <a className="pill" href="#/marizetes" title={title} aria-label={`${title}: ${balance ?? "sem saldo"}. Abrir DOTA86+ e Marizetes`}>

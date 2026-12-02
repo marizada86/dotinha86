@@ -108,6 +108,13 @@ Atena, vamos continuar o Dota86. Leia este contexto antes de qualquer ação.
   as telas novas (Coleção, Coleções, Pedidos) e o teste de login no `69e35fe`. O commit congelado do pacote continua `cde908a`;
   commits posteriores só tocam `.atena/` (fora do pacote por `export-ignore`).
 
+- **Marizetes no dota86-dev (PLAN-DOTA86-021, 2026-12-02)**: a carteira está **desligada de propósito** (`DOTA86_WALLET_ENABLED=0`, rc6a só login); a Central já tem
+  a carteira do Dota86 (rc6b) desligada (`/snapshot` → 503). Plano em `vault/drafts/PLANO-DOTA86-021-…`, pedido ao site em `vault/drafts/PEDIDO-para-conversa-do-site-carteira-marizetes-dota86-dev.md`,
+  revisão de contrato em [CONTRATO-CARTEIRA-r1](evidence/CONTRATO-CARTEIRA-r1.md) (protocolo bate; achado: token de 15 min).
+  **SPEC-DOTA86-018 aprovada, implementada e commitada localmente (sem push)** ([SESSAO-TOKEN-r1](evidence/SESSAO-TOKEN-r1.md)): token vencido não derruba mais a sessão (botão "Renovar conta Marizverso")
+  e aviso da renovação semanal. API 232 OK (dev e `DEBUG=0`), motor 159, `test:*` OK. **Não ensaiado contra a Central real (B-D2)** nem visto no navegador.
+  Faltam: aceite do login no dota86-dev (dono, PC e celular), kit B-D4 do site (worker e flags), B-D2, pacote e janela (o tree tem mudanças da frente 022 fora deste commit).
+
 ## Para o dono (não trava nada; anotado na noite de 2026-12-01)
 - **PLAN-DOTA86-019 B-001**: ver no navegador, com uma conta que tenha pares: Coleção (chips novos e travar no detalhe) e
   Oficina > Fusão (botão "Fundir em lote"); falta o celular. Não há cadeado próprio na bíblia visual (usa o escudo).

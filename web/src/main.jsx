@@ -1,4 +1,5 @@
 import { MarizeteBalance } from "./Marizete.jsx";
+import WeeklyNotice from "./WeeklyNotice.jsx";
 import { StrictMode, useCallback, useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import "./styles.css";
@@ -299,6 +300,8 @@ function Shell() {
         {guideOpen && <GuidePage ctx={ctx} onClose={() => setGuideOpen(false)} view={guideView} onView={setGuideView} />}
       </aside>
       <ToastZone items={toasts.items} dismiss={toasts.dismiss} />
+      {/* aviso da renovação semanal de Marizetes (SPEC-DOTA86-018): só conta Marizverso, e nunca por cima do Guia/tour */}
+      <WeeklyNotice active={me.account === "marizverso" && !guideOpen && !guide.active} onSeen={refresh} />
     </div>
   );
 }
