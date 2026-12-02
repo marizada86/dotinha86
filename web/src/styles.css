@@ -190,10 +190,11 @@ dialog::backdrop { background: color-mix(in srgb, var(--pedra-950) 72%, transpar
 .drawer .pick { display: flex; flex-direction: column; gap: 2px; }
 .drawer .why { padding-left: 12px; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
-button.chip { min-height: 30px; padding: 0 10px; border-radius: 999px; font-weight: 400; font-size: 13px; background: var(--pedra-700); }
-button.chip.on { border-color: var(--ouro); color: var(--texto); background: color-mix(in srgb, var(--ouro) 16%, var(--pedra-700)); }
+button.chip, a.chip { min-height: 30px; padding: 0 10px; border-radius: 999px; font-weight: 400; font-size: 13px; background: var(--pedra-700); }
+button.chip.on, a.chip.on { border-color: var(--ouro); color: var(--texto); background: color-mix(in srgb, var(--ouro) 16%, var(--pedra-700)); }
 /* F5 (UI-r7, U2): ligado não depende só da cor da borda */
-button.chip.on::before { content: "✓"; margin-right: 5px; color: var(--ouro); font-weight: 700; }
+button.chip.on::before, a.chip.on::before { content: "✓"; margin-right: 5px; color: var(--ouro); font-weight: 700; }
+a.chip { display: inline-flex; align-items: center; min-height: 34px; border: 1px solid var(--pedra-600); color: var(--texto); text-decoration: none; }   /* abas Jogar | Histórico (PLAN-025 M2) */
 
 /* toast (§7) */
 .toast-zone { position: fixed; right: 20px; bottom: 20px; display: flex; flex-direction: column; gap: 8px; z-index: 50; }
@@ -429,7 +430,7 @@ button.chip.on::before { content: "✓"; margin-right: 5px; color: var(--ouro); 
   h1 { font-size: 22px; }
   button, input, select, .nav { min-height: 40px; }
   /* F3 (UI-r7, §10): alvos pequenos também chegam a 40 px no celular */
-  button.small, .small > button, button.chip, .day, .seal { min-height: 40px; }
+  button.small, .small > button, button.chip, a.chip, .day, .seal { min-height: 40px; }
   a.small { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; min-width: 40px; }
   button.icon { width: 40px; }
   .cols-2, .cols-3 { grid-template-columns: 1fr; }

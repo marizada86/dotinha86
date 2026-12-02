@@ -432,7 +432,11 @@ def match_json(m: Match) -> dict:
 @require_GET
 @api
 def matches(request, p):
-    return [{k: v for k, v in match_json(m).items() if k not in ("log", "replay", "trace")} for m in p.matches.order_by("-created")[:20]]
+    qs = p.matches.order_by("-created")
+    mode = request.GET.get("mode")
+    if mode in ("pve", "pvp", "playtest"):                 # histórico por modo (PLAN-DOTA86-025 M2): 20 de cada
+        qs = qs.filter(mode=mode)
+    return [{k: v for k, v in match_json(m).items() if k not in ("log", "replay", "trace")} for m in qs[:20]]
 
 
 @require_GET

@@ -5,7 +5,7 @@
 export const ANCHORS = {
   // menu
   "nav.menu": "botão do menu no celular",
-  "nav.inicio": "menu: Início", "nav.pve": "menu: Jogar PvE", "nav.partidas": "menu: Partidas",
+  "nav.inicio": "menu: Início", "nav.pve": "menu: Jogar PvE",
   "nav.colecao": "menu: Coleção", "nav.decks": "menu: Decks", "nav.guia": "topo: botão Guia (abre e fecha a lateral direita)", "pve.lock": "Jogar PvE trancado: conquista Primeiro deck e o que falta", "nav.pvp": "menu: Arena PvP", "nav.conquistas": "menu: Conquistas",
   "nav.pedidos": "menu: Pedir personagem (PLAN-DOTA86-020)", "nav.loja": "menu: Loja", "nav.combate": "menu: Oficina", "nav.marizetes": "menu: DOTA86+ e Marizetes",
   // Início

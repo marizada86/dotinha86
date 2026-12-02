@@ -250,7 +250,7 @@ function Arena({ ctx }) {
           {match && (
             <div className="panel" ref={replayRef} data-guide="pvp.result">
               <Replay key={match.id} match={match} actions={match.casual
-                ? <a className="small" href={`#/partidas?${match.id}`}>Abrir no console</a> : null} />
+                ? <a className="small" href={`#/pvp?partida=${match.id}`}>Abrir no console</a> : null} />
             </div>
           )}
 

@@ -154,7 +154,7 @@ export default function Dashboard({ ctx }) {
         <div className="panel">
           <div className="row" style={{ justifyContent: "space-between" }}>
             <h3 style={{ margin: 0 }}>Últimas partidas</h3>
-            {matches?.length > 0 && <a className="small" href="#/partidas">{wins} vitórias em {matches.length} · ver todas</a>}
+            {matches?.length > 0 && <a className="small" href="#/pve?aba=historico">{wins} vitórias em {matches.length} · ver todas</a>}
           </div>
           {!matches ? <Skeleton lines={3} /> : matches.length === 0 ? <p className="muted">Nenhuma ainda.</p> : (
             <div className="mlist">{matches.slice(0, 4).map((m) => <MatchChip key={m.id} m={m} compact />)}</div>
