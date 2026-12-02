@@ -13,9 +13,10 @@ const KIND = {
   em_breve: ["Em breve", "soon"],
 };
 const ORDER = ["novidade", "ajuste", "correcao", "em_breve"];
-const fmtDate = (d) => { const t = new Date(`${d}T12:00:00`); return Number.isNaN(+t) ? d : t.toLocaleDateString("pt-BR"); };
+export const fmtDate = (d) => { const t = new Date(`${d}T12:00:00`); return Number.isNaN(+t) ? d : t.toLocaleDateString("pt-BR"); };
 
-function Items({ patch }) {
+// usado também pela página Log (#/log)
+export function Items({ patch }) {
   return (
     <div className="patch-items">
       {ORDER.map((k) => {
@@ -70,6 +71,8 @@ export default function PatchNotes() {
           </details>
         )}
       </details>
+      {/* fora do <details>: o caminho para o Log continua à vista com o card recolhido */}
+      <a className="small patch-log-link" href="#/log">Ver o Log completo</a>
     </section>
   );
 }

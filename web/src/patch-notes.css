@@ -12,4 +12,16 @@
 .patch-older { margin-top: 10px; border-top: 1px solid var(--pedra-600); padding-top: 8px; }
 .patch-older article { margin: 10px 0; }
 .patch-older h4 { margin: 0 0 4px; }
+.patch-log-link { display: inline-block; margin-top: 10px; }
 @media (max-width: 520px) { .patch-group { grid-template-columns: 1fr; gap: 2px; } }
+
+/* Página Log (#/log, PLAN-DOTA86-025 §13.6): um painel por patch; o tipo vira selo, como a .tag */
+.log-page { max-width: 880px; }
+.log-patch h2 { display: flex; align-items: center; gap: 8px; margin: 0 0 4px; }
+.log-patch h2 svg { flex: none; }
+.log-when { margin: 0; }
+.log-patch .patch-items { margin-bottom: 0; gap: 16px; }
+.log-patch .patch-kind { justify-self: start; padding: 0 6px; border-radius: var(--raio); background: var(--pedra-950); line-height: 1.7; }
+.log-patch .patch-group ul { overflow-wrap: anywhere; }
+@media (max-width: 520px) { .log-patch .patch-group { gap: 6px; } }
+@media (max-width: 900px) { .patch-log-link { display: flex; align-items: center; min-height: 40px; margin-top: 4px; } }

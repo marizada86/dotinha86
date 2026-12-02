@@ -18,6 +18,7 @@ import Requests from "./pages/Requests.jsx";
 import PvpPage from "./pages/PvpPage.jsx";
 import Marizetes from "./pages/Marizetes.jsx";
 import Bible from "./pages/Bible.jsx";
+import Log from "./pages/Log.jsx";
 import Playtest from "./pages/Playtest.jsx";
 import { Glyph, IconSprite } from "./Icons.jsx";
 import { Coin, ConfirmProvider, DayCounter, ToastZone, useConfirm, useDismissOutside, useToasts } from "./ui.jsx";
@@ -31,7 +32,7 @@ import AccountCard from "./AccountCard.jsx";
 // Navegação agrupada (PLAN-DOTA86-008 G3): [grupo, [[id, rótulo, página, glifo da moeda?]]]. Grupo null = sem título
 // (o primeiro grupo, de jogar, ficou sem o "JOGAR" a pedido do dono em 2026-12-01).
 const NAV = [
-  [null, [["inicio", "Início", Dashboard], ["pve", "Jogar PvE", Pve], ["pvp", "Arena PvP", PvpPage], ["partidas", "Partidas", Matches], ["conquistas", "Conquistas", Achievements]]],
+  [null, [["inicio", "Início", Dashboard], ["pve", "Jogar PvE", Pve], ["pvp", "Arena PvP", PvpPage], ["partidas", "Partidas", Matches], ["conquistas", "Conquistas", Achievements], ["log", "Log", Log]]],
   ["Cartas", [["colecao", "Coleção", Collection], ["decks", "Decks", Decks], ["pedidos", "Pedir personagem", Requests]]],
   ["Gastar", [["loja", "Loja", Shop, "coin"], ["combate", "Oficina", CombatShop, "crystal"]]],
   ["Conta", [["marizetes", "DOTA86+ e Marizetes", Marizetes, "crown-plus"]]],
