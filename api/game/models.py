@@ -22,7 +22,7 @@ class Player(models.Model):
     full_reward_matches = models.PositiveIntegerField(default=0)
     chests_bought = models.PositiveIntegerField(default=0)
     singles_bought = models.PositiveIntegerField(default=0)     # na janela atual (economy.SINGLES_RESET_HOURS)
-    singles_window = models.PositiveSmallIntegerField(default=0)
+    singles_window = models.PositiveSmallIntegerField(default=0, db_default=0)    # db_default: voltar a imagem antiga segue criando conta
     free_chests_claimed = models.PositiveIntegerField(default=0)
     forges_today = models.PositiveIntegerField(default=0)       # Forja (PLAN-DOTA86-005)
     pve_cleared = models.PositiveSmallIntegerField(default=0)   # etapas do circuito PvE já vencidas (1..n)
