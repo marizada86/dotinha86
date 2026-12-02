@@ -331,11 +331,11 @@ function Training({ ctx, pros, run }) {
   const max = cat.rules.max_level;
   const perFrag = me.prices.training_xp_per_fragment;
   const daily = me.prices.daily_training_xp;
-  if (!pros.length) return <section className="panel"><EmptyState icon="swords" text="Nenhum pro na coleção." /></section>;
+  if (!pros.length) return <section className="panel"><EmptyState icon="swords" text="Nenhum pro-player na coleção." /></section>;
   return (
     <section className="panel grid">
       <p className="small muted" style={{ margin: 0 }}>
-        1 Fragmento = {perFrag} XP, até {daily} XP por pro por dia. O nível usado no combate respeita o teto da raridade.
+        1 Fragmento = {perFrag} XP, até {daily} XP por pro-player por dia. O nível usado no combate respeita o teto da raridade.
       </p>
       <div className="work-list">
         {pros.map((c) => {

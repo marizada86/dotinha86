@@ -781,7 +781,7 @@ def main():
     ap.add_argument("--no-forge", action="store_true", help="desliga a Forja (comparação)")
     ap.add_argument("--forge-limits", help="limite diário da Forja gratuito,VIP (ex.: 2,3); muda DAILY_LIMITS só na simulação")
     ap.add_argument("--forge-discovery", action="store_true", help="regra antiga da Forja: basta ter descoberto o item (comparação)")
-    ap.add_argument("--item-odds", help="ECON-r13: tabela de raridade só dos itens: I1, I2, I3 ou comum,rara,épica,lendária em %% (ex.: 90,8.5,1.3,0.2)")
+    ap.add_argument("--item-odds", help="ECON-r13: tabela de raridade só dos itens: hoje (a dos outros tipos), I1, I2, I3 ou comum,rara,épica,lendária em %% (ex.: 90,8.5,1.3,0.2)")
     ap.add_argument("--starter-item-cap", choices=("common", "rare", "epic"), help="ECON-r13: teto de raridade dos itens do pacote inicial")
     ap.add_argument("--pity-no-item", action="store_true", help="ECON-r13: a carta garantida da sorte acumulada nunca é item")
     ap.add_argument("--singles-limit", type=int, help="ECON-r13 (alavanca): cartas avulsas por dia, gratuito (VIP +1)")
@@ -836,7 +836,9 @@ def main():
     global FORGE_POSSESSION
     FORGE_POSSESSION = not args.forge_discovery
     if args.item_odds:
-        if args.item_odds in ITEM_ODDS_PRESETS:
+        if args.item_odds == "hoje":
+            E.ITEM_RARITY_ODDS = None
+        elif args.item_odds in ITEM_ODDS_PRESETS:
             E.ITEM_RARITY_ODDS = dict(ITEM_ODDS_PRESETS[args.item_odds])
         else:
             vals = [float(x) / 100 for x in args.item_odds.split(",")]

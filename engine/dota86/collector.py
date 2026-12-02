@@ -127,12 +127,12 @@ def tips(catalog: Catalog, cards: list[tuple], *, discovered: set[str], forges_l
                 done_pos.add(pos)
                 pts -= E.THEMED_CHEST_PRICE
                 out.append({**g, "need": "pro+hero", "tool": "themed_position",
-                            "text": f"Falta pro e herói na Pos {pos}: o Baú de Posição {pos} traz pros e heróis aptos."})
+                            "text": f"Falta pro-player e herói na Pos {pos}: o Baú de Posição {pos} traz pro-players e heróis aptos."})
                 continue
             if pts >= E.SINGLE_CARD_PRICE and singles > 0:
                 pts -= E.SINGLE_CARD_PRICE
                 singles -= 1
-                what = "um pro da" if need == "pro" else "um herói apto à"
+                what = "um pro-player da" if need == "pro" else "um herói apto à"
                 out.append({**g, "tool": "single", "text": f"Compre {what} Pos {pos} na carta avulsa."})
             else:
                 out.append(no_money(g))

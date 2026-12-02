@@ -52,7 +52,7 @@ export async function renewAccount(returnTo) {
 }
 
 export const RARITY_LABEL = { common: "Comum", rare: "Rara", epic: "Épica", legendary: "Lendária" };
-export const KIND_LABEL = { pro: "Pro", hero: "Herói", team: "Time", item: "Item" };
+export const KIND_LABEL = { pro: "Pro-player", hero: "Herói", team: "Time", item: "Item" };
 export const RARITIES = ["common", "rare", "epic", "legendary"];
 
 // Regras vindas de GET /api/catalog (`cat.rules`, gerado por engine/dota86/export.py). O padrão abaixo só

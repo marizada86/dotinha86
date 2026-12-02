@@ -75,6 +75,7 @@ def tree() -> dict:
         "themed_chest_cards": E.THEMED_CHEST_CARDS,
         "single_card_price": E.SINGLE_CARD_PRICE,
         "rarity_odds": E.RARITY_ODDS,
+        "item_rarity_odds": E.ITEM_RARITY_ODDS or E.RARITY_ODDS,
         "pity": E.PITY,
         "request_limits": {"new_per_day": CR.NEW_PER_DAY, "open_max": CR.OPEN_MAX, "votes_per_day": CR.VOTES_PER_DAY},
         "set_reward": {"small": dict(zip(("points", "fragments"), E.set_reward(3))),

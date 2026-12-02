@@ -28,7 +28,7 @@ class StarterChestTests(unittest.TestCase):
     def test_no_visible_theme_normal_odds(self):
         """PLAN-DOTA86-013 D1: os baús iniciais são comuns e aleatórios (chances normais de raridade)."""
         rars = Counter(r for seed in range(300) for b in C.starter_chests(CAT, random.Random(seed))[:4]
-                       for *_, r in b)
+                       for k, _c, r in b if not E.is_item(k))        # itens têm tabela própria (PLAN-024 F1)
         self.assertAlmostEqual(rars["common"] / sum(rars.values()), E.RARITY_ODDS["common"], delta=0.03)
 
     def test_hidden_floor_covers_positions(self):

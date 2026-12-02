@@ -78,7 +78,7 @@ export function cardStats(cat, card) {
     return {
       ...out, tactic: def.signature_tactic, tacticLabel: cat.tactics?.[def.signature_tactic] ?? def.signature_tactic,
       favored, signatureBonus: sig * pot, bonusByCount, edition: def.edition,
-      headline: { label: "5 pros", value: `+${pct(bonusByCount[5])}` },
+      headline: { label: "5 pro-players", value: `+${pct(bonusByCount[5])}` },
     };
   }
   return out;

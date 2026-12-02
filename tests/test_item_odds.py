@@ -1,6 +1,7 @@
 """Raridade dos itens (PLAN-DOTA86-024 F1): tabela própria para itens, teto no pacote inicial e garantia sem item.
 
-Os três botões nascem desligados: sem eles, o sorteio é o de sempre, número a número.
+Os três botões (tabela de itens, teto Rara no pacote inicial, garantia sem item) são o padrão desde a F1b (ECON-r13: I2).
+Desligados (`LEGACY`), o sorteio é o de antes, número a número.
 """
 import random
 import sys
@@ -17,6 +18,12 @@ from dota86 import load_catalog  # noqa: E402
 I2 = {"common": 0.90, "rare": 0.085, "epic": 0.013, "legendary": 0.002}
 
 
+def legacy():
+    """Desliga os três botões: o comportamento de antes da F1."""
+    return (mock.patch.object(E, "ITEM_RARITY_ODDS", None), mock.patch.object(E, "STARTER_ITEM_MAX_RARITY", None),
+            mock.patch.object(E, "PITY_NO_ITEM", False))
+
+
 def old_draw(rng, n=E.CHEST_CARDS):
     """O sorteio de antes da F1, copiado, para provar que o padrão não mudou."""
     types = list(E.CARD_TYPE_WEIGHTS)
@@ -26,18 +33,22 @@ def old_draw(rng, n=E.CHEST_CARDS):
 
 
 class DefaultsTests(unittest.TestCase):
-    def test_defaults_are_off(self):
-        self.assertIsNone(E.ITEM_RARITY_ODDS)
-        self.assertIsNone(E.STARTER_ITEM_MAX_RARITY)
-        self.assertFalse(E.PITY_NO_ITEM)
+    def test_defaults_are_the_econ13_choice(self):
+        self.assertEqual(E.ITEM_RARITY_ODDS, I2)
+        self.assertEqual(E.STARTER_ITEM_MAX_RARITY, "rare")
+        self.assertTrue(E.PITY_NO_ITEM)
+        self.assertEqual(E.SINGLE_CARD_PRICE, 30)
+        self.assertAlmostEqual(sum(E.ITEM_RARITY_ODDS.values()), 1.0)
 
-    def test_default_draw_is_identical_to_the_old_one(self):
-        for seed in range(20):
-            self.assertEqual(E.draw_chest_slots(random.Random(seed), 50), old_draw(random.Random(seed), 50))
-        for seed in range(5):
-            a, b = random.Random(seed), random.Random(seed)
-            self.assertEqual([E.draw_rarity(a) for _ in range(30)],
-                             [b.choices(list(E.RARITY_ODDS), list(E.RARITY_ODDS.values()))[0] for _ in range(30)])
+    def test_legacy_draw_is_identical_to_the_old_one(self):
+        a, b, c = legacy()
+        with a, b, c:
+            for seed in range(20):
+                self.assertEqual(E.draw_chest_slots(random.Random(seed), 50), old_draw(random.Random(seed), 50))
+            for seed in range(5):
+                x, y = random.Random(seed), random.Random(seed)
+                self.assertEqual([E.draw_rarity(x) for _ in range(30)],
+                                 [y.choices(list(E.RARITY_ODDS), list(E.RARITY_ODDS.values()))[0] for _ in range(30)])
 
 
 class ItemTableTests(unittest.TestCase):
@@ -82,7 +93,8 @@ class StarterCapTests(unittest.TestCase):
             self.assertEqual(E.clamp_starter_item("item_complete", "epic"), "rare")
             self.assertEqual(E.clamp_starter_item("item", "common"), "common")
             self.assertEqual(E.clamp_starter_item("hero", "legendary"), "legendary")      # só item
-        self.assertEqual(E.clamp_starter_item("item", "legendary"), "legendary")          # sem teto
+        with mock.patch.object(E, "STARTER_ITEM_MAX_RARITY", None):
+            self.assertEqual(E.clamp_starter_item("item", "legendary"), "legendary")      # sem teto
 
     def test_starter_pack_never_has_an_epic_or_better_item(self):
         cat = load_catalog()
@@ -93,8 +105,9 @@ class StarterCapTests(unittest.TestCase):
                     bad += sum(1 for k, _c, r in box if k == "item" and r in ("epic", "legendary"))
         self.assertEqual(bad, 0)
         # sem o teto, o mesmo gerador acusa o problema (guarda do teste)
-        some = sum(1 for seed in range(150) for box in chests.starter_chests(cat, random.Random(seed))
-                   for k, _c, r in box if k == "item" and r in ("epic", "legendary"))
+        with mock.patch.object(E, "STARTER_ITEM_MAX_RARITY", None), mock.patch.object(E, "ITEM_RARITY_ODDS", None):
+            some = sum(1 for seed in range(150) for box in chests.starter_chests(cat, random.Random(seed))
+                       for k, _c, r in box if k == "item" and r in ("epic", "legendary"))
         self.assertGreater(some, 0)
 
     def test_cap_does_not_touch_other_types(self):

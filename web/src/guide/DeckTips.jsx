@@ -5,7 +5,7 @@ import "../achievements.css";
 // Dicas do caminho do colecionador (PLAN-DOTA86-013 D5): o servidor lê o que falta no melhor deck possível e
 // devolve uma dica por buraco com a ferramenta mais barata. "Mostrar como" abre o roteiro daquela ferramenta.
 // O guia nunca compra nem confirma pelo jogador (GT5). deck = progress.deck ({ gaps, tips, complete }).
-const NEED = { pro: "pro", hero: "herói", item: "item", "pro+hero": "pro e herói", rarity: "melhoria" };
+const NEED = { pro: "pro-player", hero: "herói", item: "item", "pro+hero": "pro-player e herói", rarity: "melhoria" };
 
 export default function DeckTips({ deck, tour, guide, compact = false }) {
   if (!deck) return null;

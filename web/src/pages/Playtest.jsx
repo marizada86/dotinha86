@@ -269,7 +269,7 @@ export default function Playtest({ ctx }) {
               {RARITIES.map((r) => <option key={r} value={r}>{RARITY_LABEL[r]}</option>)}
             </select>
             <label className="small">pro nv <input className="mini" type="number" min={1} max={cat.rules.max_level} value={newLevel}
-              aria-label="Nível dos pros novos" onChange={(e) => setNewLevel(Math.max(1, Math.min(cat.rules.max_level, Number(e.target.value) || 1)))} /></label>
+              aria-label="Nível dos pro-players novos" onChange={(e) => setNewLevel(Math.max(1, Math.min(cat.rules.max_level, Number(e.target.value) || 1)))} /></label>
           </div>
         </div>
         <div className="field">

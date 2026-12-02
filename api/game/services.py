@@ -558,7 +558,7 @@ def _draft(p: Player, team_card_id: int | None, slots: list[dict], partial: bool
 
 
 def _missing(slots: list[dict]) -> list[str]:
-    return [f"Pos {s.get('position')}: {'pro' if not s.get('pro') else 'herói'}"
+    return [f"Pos {s.get('position')}: {'pro-player' if not s.get('pro') else 'herói'}"
             for s in slots if not s.get("pro") or not s.get("hero")]
 
 
@@ -566,7 +566,7 @@ def _lineup(p: Player, tactic: str, team_card_id: int | None, slots: list[dict])
     """Monta o Lineup do motor a partir das cartas. Retorna também o mapa (posição, lista, índice) → Card."""
     missing = _missing(slots)
     if missing or len(slots) != len(R.POSITIONS):
-        raise GameError("Escolha um pro e um herói em cada posição (faltam: " + ", ".join(missing or ["posições"]) + ")")
+        raise GameError("Escolha um pro-player e um herói em cada posição (faltam: " + ", ".join(missing or ["posições"]) + ")")
     team, eng_slots, mapping = _draft(p, team_card_id, slots, partial=False)
     lu = Lineup(eng_slots, team.card_id if team else None, tactic, "jogador", team.rarity if team else "common")
     try:
@@ -651,7 +651,7 @@ def autofill_deck(p: Player, tactic: str = "balanced") -> dict:
     rows = [(c.kind, c.card_id, c.rarity, c.durability, c.durability_max) for c in cards]
     # parcial (PLAN-DOTA86-013 D4): lane sem pro ou herói fica vazia e o guia mostra o que falta
     if not any(c.kind in ("pro", "hero") for c in cards):
-        raise GameError("Sua coleção ainda não tem pros nem heróis: abra o pacote inicial na Loja")
+        raise GameError("Sua coleção ainda não tem pro-players nem heróis: abra o pacote inicial na Loja")
     _, keys = pve.autofill(catalog(), rows, tactic, partial=True)
     pk = lambda i: cards[i].pk if i is not None else None    # noqa: E731
     slots = [{"position": pos, "pro": pk(k["pro"]), "hero": pk(k["hero"]),
@@ -809,7 +809,7 @@ def train(player_id: int, card_pk: int, fragments: int) -> dict:
     p = _locked(player_id)
     c = _owned(p, [card_pk])[0]
     if c.kind != "pro":
-        raise GameError("Só pros treinam")
+        raise GameError("Só pro-players treinam")
     if fragments <= 0:
         raise GameError("Informe quantos Fragmentos gastar")
     today = timezone.localdate()

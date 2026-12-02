@@ -87,7 +87,7 @@ export function fromSnapshot(cat, snap) {
 
 /** O que falta para o deck virar retrato (o motor só aceita deck completo). */
 export const missingOf = (deck) =>
-  deck.slots.flatMap((s) => [!s.pro && `Pos ${s.position}: pro`, !s.hero && `Pos ${s.position}: herói`].filter(Boolean));
+  deck.slots.flatMap((s) => [!s.pro && `Pos ${s.position}: pro-player`, !s.hero && `Pos ${s.position}: herói`].filter(Boolean));
 
 /** Modelo do editor → retrato v2. Só para deck completo (ver missingOf). */
 export function toSnapshot(deck, pool) {

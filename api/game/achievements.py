@@ -194,10 +194,10 @@ def _steps(p: Player, achievement_id: str) -> list[dict]:
     if achievement_id == A.PVE:
         return [{"label": "Abrir os baús do pacote inicial", "value": opened, "target": E.STARTER_CHESTS,
                  "done": opened >= E.STARTER_CHESTS},
-                {"label": "Montar e salvar um deck (pro e herói nas 5 lanes)", "done": p.decks.exists()}]
+                {"label": "Montar e salvar um deck (pro-player e herói nas 5 lanes)", "done": p.decks.exists()}]
     amateur = len(pve.CIRCUITS[0].stages)
     complete = p.achievements.filter(achievement_id="deck-completo").exists() or _deck_complete(p)
-    step = {"label": "Salvar um deck completo (pro da posição, herói apto e item nas 5 lanes)", "done": complete}
+    step = {"label": "Salvar um deck completo (pro-player da posição, herói apto e item nas 5 lanes)", "done": complete}
     if not complete:
         step["missing"] = len(deck_tips(p)["gaps"])
     return [step, {"label": "Vencer o Circuito Amador", "value": min(p.pve_cleared, amateur), "target": amateur,

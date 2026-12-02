@@ -82,7 +82,7 @@ function Result({ match, actions }) {
           Partida de teste: nada foi creditado nem gasto.
           {match.mode === "pvp" && " Não conta no ranking, e o defensor não ganha nem perde nada."}
         </span>
-        {w && <p className="small">Numa conta normal teria rendido +{w.points} Pontos · +{w.fragments} Fragmentos · +{w.pro_xp} XP por pro
+        {w && <p className="small">Numa conta normal teria rendido +{w.points} Pontos · +{w.fragments} Fragmentos · +{w.pro_xp} XP por pro-player
           {w.first_clear && ` · 1ª vitória: +${w.first_clear.points} Pontos`}.</p>}
         {actions && <div className="row" style={{ marginTop: 8 }}>{actions}</div>}
       </div>
@@ -99,7 +99,7 @@ function Result({ match, actions }) {
         </p>
       )}
       <span className="muted">
-        +{match.rewards.points} Pontos · +{match.rewards.fragments} Fragmentos · +{match.rewards.pro_xp ?? 0} XP por pro
+        +{match.rewards.points} Pontos · +{match.rewards.fragments} Fragmentos · +{match.rewards.pro_xp ?? 0} XP por pro-player
         {!match.rewards.full_reward && " · recompensa reduzida (limite diário)"} · {match.rewards.worn_cards.length} itens desgastados
       </span>
       {match.rewards.vip_would_get && (

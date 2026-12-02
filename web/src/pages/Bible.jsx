@@ -183,7 +183,7 @@ function Foundation({ ctx }) {
         <LockPanel ctx={ctx} page="Jogar PvE" lock={{ name: "Primeiro deck", condition: "Salvar o seu primeiro deck. Destrava o Jogar PvE.",
           title: "Estrategista", title_rarity: "common", done: 1, total: 2,
           steps: [{ label: "Abrir os baús do pacote inicial", value: 5, target: 5, done: true },
-                  { label: "Montar e salvar um deck (pro e herói nas 5 lanes)", done: false }] }} />
+                  { label: "Montar e salvar um deck (pro-player e herói nas 5 lanes)", done: false }] }} />
       </section>
 
       <section className="panel grid cols-2">

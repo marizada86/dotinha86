@@ -100,7 +100,7 @@ export function candidates(cat, cards, deck, place, keep) {
       const st = cardStats(cat, c);
       const bonus = n >= 2 ? st.bonusByCount[n] : 0;
       out.push({ card: c, rank: [-n, -rarityRank(c)],
-        reason: n >= 2 ? `${n} pros deste time no deck → +${fmtPct(bonus)} de poder` : `${n} pro${n === 1 ? "" : "s"} deste time no deck (bônus a partir de 2)` });
+        reason: n >= 2 ? `${n} pro-players deste time no deck → +${fmtPct(bonus)} de poder` : `${n} pro-player${n === 1 ? "" : "s"} deste time no deck (bônus a partir de 2)` });
     }
   }
 

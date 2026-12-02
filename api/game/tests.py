@@ -408,7 +408,7 @@ class DeckTests(TestCase):
         team, slots = full_deck_cards(p)
         slots[0]["pro"] = None
         slots[2]["hero"] = None
-        with self.assertRaisesMessage(S.GameError, "faltam: Pos 1: pro, Pos 3: herói"):
+        with self.assertRaisesMessage(S.GameError, "faltam: Pos 1: pro-player, Pos 3: herói"):
             S.save_deck(p.pk, "x", "balanced", team, slots)
 
     def test_rejects_card_in_wrong_place(self):
@@ -449,7 +449,7 @@ class DeckDraftPreviewTests(TestCase):
         slots[2]["hero"] = None           # lane 3 sem herói: sem build
         pv = S.deck_draft_preview(p, "balanced", team, slots)
         self.assertFalse(pv["completo"])
-        self.assertEqual(pv["faltam"], ["Pos 1: pro", "Pos 3: herói"])
+        self.assertEqual(pv["faltam"], ["Pos 1: pro-player", "Pos 3: herói"])
         self.assertIn(1, pv["build"])
         self.assertNotIn(3, pv["build"])
         self.assertEqual(pv["build"][1]["starting"][0]["loja"], "inicial")
@@ -747,7 +747,7 @@ class PityTests(TestCase):
     def test_themed_chest_counts_and_carries_the_guarantee(self):
         from unittest import mock
         p = make_player(points=1000, pity_epic=E.PITY["epic"])
-        with mock.patch.object(E, "draw_rarity", lambda rng: "common"):
+        with mock.patch.object(E, "draw_rarity", lambda rng, kind=None: "common"):
             cards = S.open_chest(p.pk, "themed", theme="heroes")
         self.assertEqual([c.rarity for c in cards], ["epic"] + ["common"] * (E.THEMED_CHEST_CARDS - 1))
 

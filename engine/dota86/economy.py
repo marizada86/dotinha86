@@ -56,14 +56,14 @@ STARTER_COMPLETE_ITEMS = 3
 THEMED_CHEST_CARDS = 5
 THEMED_CHEST_PRICE = 80             # Pontos (ECON-r5: neutro contra o baú comum, E6)
 THEMED_CHESTS = {
-    "pros": {"label": "Baú de Pros", "types": ("pro",)},
+    "pros": {"label": "Baú de Pro-players", "types": ("pro",)},
     "heroes": {"label": "Baú de Heróis", "types": ("hero",)},
     "items": {"label": "Baú de Itens", "types": ("item_complete",)},
     "position": {"label": "Baú de Posição", "types": ("pro", "hero")},   # pros e heróis aptos à posição escolhida
 }
 
 # Carta avulsa (PLAN-003 §4.1): cópia Comum de uma carta escolhida, na loja de colecionáveis.
-SINGLE_CARD_PRICE = 40              # Pontos
+SINGLE_CARD_PRICE = 30              # Pontos (era 40; PLAN-024 F1b, ECON-r13: compensa os itens fortes mais raros nos baús)
 
 CARD_TYPE_WEIGHTS = {               # o que sai em cada carta do baú
     "item_complete": 0.35,
@@ -75,14 +75,14 @@ CARD_TYPE_WEIGHTS = {               # o que sai em cada carta do baú
 RARITY_ODDS = {"common": 0.70, "rare": 0.22, "epic": 0.07, "legendary": 0.01}
 
 # --- Raridade dos itens (PLAN-DOTA86-024 F1): item forte tem de ser raro nas caixas; o resto vem de avulsa + fusão ------------
-# Os três botões abaixo nascem DESLIGADOS (comportamento de sempre) para a simulação (ECON-r13) comparar tabelas; o valor
-# escolhido vira o padrão no passo de implementação da F1.
+# Valores escolhidos na ECON-r13 (tabela I2 + teto Rara + garantia sem item). O simulador ainda os desliga/troca por opção
+# (`--item-odds hoje|I1|I2|I3`, `--starter-item-cap`, `--pity-no-item`) para comparar.
 #   ITEM_RARITY_ODDS: chances de raridade só para itens (iniciais e completos); None = as mesmas dos outros tipos.
 #   STARTER_ITEM_MAX_RARITY: teto de raridade dos itens dos baús do pacote inicial (ex.: "rare" = nenhum item Épico+); None = sem teto.
 #   PITY_NO_ITEM: a carta garantida da sorte acumulada nunca é item (senão a garantia desfaria o item raro).
-ITEM_RARITY_ODDS: dict | None = None
-STARTER_ITEM_MAX_RARITY: str | None = None
-PITY_NO_ITEM = False
+ITEM_RARITY_ODDS: dict | None = {"common": 0.90, "rare": 0.085, "epic": 0.013, "legendary": 0.002}
+STARTER_ITEM_MAX_RARITY: str | None = "rare"
+PITY_NO_ITEM = True
 
 
 def is_item(kind: str) -> bool:

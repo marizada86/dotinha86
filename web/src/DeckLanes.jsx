@@ -21,8 +21,8 @@ export default function Lane({ cat, slot, byId, build, lane, setPicker, setSlot,
     <section className="lane" aria-label={title}>
       <header className="lane-head"><PosGlyph pos={pos} size={18} /> <b>Pos {pos}</b> <span className="muted">{POS_NAME[pos]}</span></header>
 
-      <CardSlot cat={cat} card={byId[slot.pro]} label="Escolher pro" tools={tools}
-        onPick={() => setPicker({ kind: "pro", position: pos, keep: slot.pro, title: `Pro para a ${title}` })} />
+      <CardSlot cat={cat} card={byId[slot.pro]} label="Escolher pro-player" tools={tools}
+        onPick={() => setPicker({ kind: "pro", position: pos, keep: slot.pro, title: `Pro-player para a ${title}` })} />
       <CardSlot cat={cat} card={byId[slot.hero]} label="Escolher herói" tools={tools}
         onPick={() => setPicker({ kind: "hero", position: pos, keep: slot.hero, title: `Herói para a ${title}` })} />
 

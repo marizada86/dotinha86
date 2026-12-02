@@ -149,7 +149,7 @@ export default function Decks({ ctx }) {
   if (!cards) return <div className="grid"><h1>Decks</h1><Skeleton cards={5} /></div>;
 
   const empty = deck.slots.every((s) => !s.pro && !s.hero);
-  const missing = preview?.faltam ?? deck.slots.flatMap((s) => [!s.pro && `Pos ${s.position}: pro`, !s.hero && `Pos ${s.position}: herói`].filter(Boolean));
+  const missing = preview?.faltam ?? deck.slots.flatMap((s) => [!s.pro && `Pos ${s.position}: pro-player`, !s.hero && `Pos ${s.position}: herói`].filter(Boolean));
   const power = preview?.completo ? preview.potenciais.poder_efetivo : null;
   // itens do deck aberto que estão desgastados (aviso + Reparar; mesma conta do servidor: pontos que faltam × preço)
   const per = ctx.me.prices.repair_per_point;

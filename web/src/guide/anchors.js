@@ -41,7 +41,7 @@ export const ANCHORS = {
   // Coleção
   "colecao.progress": "progresso do álbum (descobertas)",
   "colecao.tabs": "abas por tipo de carta",
-  "colecao.tabs.hero": "aba Heróis", "colecao.tabs.pro": "aba Pros", "colecao.tabs.item": "aba Itens", "colecao.tabs.team": "aba Times",
+  "colecao.tabs.hero": "aba Heróis", "colecao.tabs.pro": "aba Pro-players", "colecao.tabs.item": "aba Itens", "colecao.tabs.team": "aba Times",
   "colecao.tabs.sets": "aba Coleções (conjuntos do álbum)",
   "colecao.filters": "botão Filtros (abre raridade, atributo, posição e estado)",
   "colecao.sets": "painel das coleções completas (progresso e prêmio único)",
@@ -55,7 +55,7 @@ export const ANCHORS = {
   "loja.opening": "abertura do baú (revelação)",
   "loja.starter": "pacote inicial (5 baús grátis e aleatórios; PLAN-DOTA86-013)",
   "loja.starter-open": "botão Abrir o próximo baú do pacote inicial",
-  "loja.themed": "baús temáticos (Pros, Heróis, Itens, Posição)",
+  "loja.themed": "baús temáticos (Pro-players, Heróis, Itens, Posição)",
   // Oficina
   "combate.tabs": "abas da Oficina",
   "combate.tabs.forja": "aba Forja", "combate.tabs.fusao": "aba Fusão", "combate.tabs.reparo": "aba Reparo", "combate.tabs.treino": "aba Treino",
@@ -65,7 +65,7 @@ export const ANCHORS = {
   "combate.repair-bar": "barra de durabilidade (1º item desgastado)",
   "combate.repair-action": "botão Reparar (1º item desgastado)",
   "combate.burn-action": "botão Queimar outra carta (abre o seletor; não queima sozinho)",
-  "combate.train-options": "opções Gastar 10 / 50 / 100 do 1º pro",
+  "combate.train-options": "opções Gastar 10 / 50 / 100 do 1º pro-player",
   // Arena PvP (M2.3)
   "pvp.rating": "patente e posição", "pvp.defense": "deck de defesa", "pvp.opponents": "desafiar: lista de oponentes",
   "pvp.result": "fim de partida PvP", "pvp.ranking": "tabela do ranking",

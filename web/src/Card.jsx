@@ -187,7 +187,7 @@ function Band({ st, size }) {
       <div className="band">
         <span className="small">assinatura <b>+{fmtPct(st.signatureBonus)}</b>{fav}</span>
         <span className="small">
-          {counts.map(([n, b]) => `${n} pros do time +${fmtPct(b)}`).join(" · ")}
+          {counts.map(([n, b]) => `${n} pro-players do time +${fmtPct(b)}`).join(" · ")}
         </span>
       </div>
     );
@@ -212,7 +212,7 @@ function Rules({ st, card }) {
     if (card.durability_range) lines.push(`Durabilidade máxima ${card.durability_max}, sorteada quando a carta saiu `
       + `(${RARITY_LABEL[card.rarity]}: ${card.durability_range[0]}–${card.durability_range[1]}).`);
   }
-  if (st.kind === "team") lines.push("Com 2 ou mais pros do time no deck, todos ganham o bônus.");
+  if (st.kind === "team") lines.push("Com 2 ou mais pro-players do time no deck, todos ganham o bônus.");
   return <div className="rules small muted">{lines.map((l) => <p key={l}>{l}</p>)}</div>;
 }
 

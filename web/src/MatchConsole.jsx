@@ -150,7 +150,7 @@ function Detail({ ev, cat, side, match }) {
       <p className="small" style={{ margin: 0 }}>Barra final {signed(d.bar)} · poder acumulado A {n1(d.pw_total.A)} × {n1(d.pw_total.B)} B</p>
       {w && (
         <p className="small muted" style={{ margin: 0 }}>
-          Teria ganho numa conta normal: +{w.points} Pontos · +{w.fragments} Fragmentos · +{w.pro_xp} XP por pro
+          Teria ganho numa conta normal: +{w.points} Pontos · +{w.fragments} Fragmentos · +{w.pro_xp} XP por pro-player
           {!w.full_reward && " (depois do limite de recompensa cheia do dia)"}
           {w.first_clear && ` · 1ª vitória na etapa: +${w.first_clear.points} Pontos e +${w.first_clear.fragments} Fragmentos`}
           {w.circuit_clear && ` · fecha o ${w.circuit_clear.circuit}: ${w.circuit_clear.chests} baú(s) e +${w.circuit_clear.fragments} Fragmentos`}.

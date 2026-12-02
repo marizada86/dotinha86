@@ -6,7 +6,7 @@ import HelpLink from "../guide/HelpLink.jsx";
 
 // Pedir personagem (PLAN-DOTA86-019 B-007, SPEC-DOTA86-017): o jogador pede a carta que falta no catálogo, os outros dão +1
 // e só o dono decide (no admin). O aprovado entra na próxima temporada de catálogo, não na hora. Sem foto, sem moeda.
-const KINDS = [["pro", "Pro"], ["hero", "Herói"], ["item", "Item"], ["team", "Time"]];
+const KINDS = [["pro", "Pro-player"], ["hero", "Herói"], ["item", "Item"], ["team", "Time"]];
 const KIND_LABEL = Object.fromEntries(KINDS);
 const STATUS = {
   pending: ["Pendente", ""], reviewing: ["Em análise", "warn"], approved: ["Aprovado", "ok"],

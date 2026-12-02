@@ -6,6 +6,8 @@ import HelpLink from "../guide/HelpLink.jsx";
 import OpeningOverlay from "../OpeningOverlay.jsx";
 import { OWN, ownSet, preloadOpening } from "../ownArt.js";
 
+const pctOdd = (p) => `${(p * 100).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%`;
+
 // Loja (Pontos): baús e carta avulsa (PLAN-DOTA86-008 §2.4, SPEC-DOTA86-009 fase 5).
 // A abertura é uma sobreposição sobre o Altar (OpeningOverlay, PLAN-DOTA86-022 U2; bíblia §8): o baú abre, as cartas viram
 // uma a uma; vários baús viram uma fila ("Próximo baú"). Pular sempre; movimento reduzido = direto.
@@ -140,8 +142,9 @@ export default function Shop({ ctx }) {
         <section className="panel grid" data-guide="loja.chests">
           <div className="row panel-head"><h3>Baús</h3><PanelArt name={OWN.chest.closed} /></div>
           <p className="small muted" style={{ margin: 0 }}>
-            {me.prices.chest_cards} cartas por baú. Chances por carta:{" "}
-            {Object.entries(me.prices.chest_odds).map(([r, p]) => `${RARITY_LABEL[r]} ${Math.round(p * 100)}%`).join(" · ")}.
+            {me.prices.chest_cards} cartas por baú. Chances por carta, pro-players, heróis e times:{" "}
+            {Object.entries(me.prices.chest_odds).map(([r, p]) => `${RARITY_LABEL[r]} ${pctOdd(p)}`).join(" · ")}. Itens:{" "}
+            {Object.entries(me.prices.item_odds).map(([r, p]) => `${RARITY_LABEL[r]} ${pctOdd(p)}`).join(" · ")}.
           </p>
           {me.pity?.enabled && (
             <div className="pity grid" style={{ gap: 4 }} title="Conta as cartas dos baús (o pacote inicial não conta). A garantia nunca cai no meio de um baú.">
