@@ -1,0 +1,22 @@
+version: 2
+conversation:
+  key: "local-2efdad5b-90cf-40e5-b416-143811d839cf"
+  kind: "local"
+  evidence: "Plano das batalhas pedido e aprovado neste chat (2026-12-02, resposta 'Aprovo por lote'); chave local derivada do id da sessão do scratchpad, não é id de plataforma."
+active_plan:
+  id: "PLAN-DOTA86-026"
+  path: ".atena/vault/canon/PLAN-DOTA86-026-batalha-ao-vivo.md"
+  revision: "r1"
+  status: "APPROVED"
+  approval_mode: "per-batch"
+  batches: ["B-001", "B-002", "B-003", "B-004"]
+plan_cursor:
+  batch: "motor-por-lutas (DESIGN-027, passo 1 de L5)"
+  spec: ".atena/specs/SPEC-DOTA86-022/spec.md"
+  checkpoint: "implementado e desligado, commit local (evidence/LUTAS-r1.md); proximo passo (janela + minimapa sobre o replay 2) aguarda liberacao"
+suspension: null
+plan_change_request:
+  draft: ".atena/vault/canon/DESIGN-DOTA86-027-partida-por-lutas.md"
+  revision: "r2"
+  impact: "APROVADO (L1-L6) em 2026-12-02; revisa Q1-Q3 e a ordem dos lotes do PLAN-026; SPEC-020 suspensa"
+deferred_requests: []

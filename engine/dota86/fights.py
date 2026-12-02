@@ -1,0 +1,329 @@
+"""Partida por lutas em três trilhas, até um trono cair (DESIGN-DOTA86-027, SPEC-DOTA86-022).
+
+Motor novo, ao lado do de duelos (match.py). play_match só o usa com rules.MATCH_ENGINE = "fights"; hoje está
+desligado. Reaproveita do motor atual o poder por fase, o farm, as lojas e o formato de MatchResult.
+
+- Early: rota contra rota. Mid e late: lutas sorteadas, de 1x1 a 5x5, em uma trilha.
+- Luta abate a abate. Quem tem mais gente viva depois dela empurra; o time inimigo inteiro morto acelera o push.
+- Cada lado tem T1, T2 e T3 por trilha e um trono, com vida que não se recupera. Vence quem derruba o trono.
+"""
+from __future__ import annotations
+
+import random
+from dataclasses import dataclass, field
+
+from . import rules as R
+from .catalog import Catalog
+from .match import PHASE_LABEL, SIDES, MatchResult, _shop, _SideState, fmt_gold
+from .model import Lineup
+from .power import slot_power
+
+OTHER = {"A": "B", "B": "A"}
+LANE_LABEL = {"top": "rota de cima", "mid": "meio", "bot": "rota de baixo"}   # do ponto de vista de A
+THRONE = "throne"
+MAX_FIGHTS = 1000      # trava: com as regras atuais uma partida não chega nem perto
+
+
+def _r1(x: float) -> float:
+    return round(float(x), 1)
+
+
+@dataclass
+class FightResult(MatchResult):
+    """MatchResult da partida por lutas. `duels` fica vazio; os confrontos estão em `fights`.
+    `bar` é a vantagem em dano de estruturas (−100..100) e vale ±100 quando o trono cai."""
+    minutes: float = 0.0
+    fights: list = field(default_factory=list)
+    heroes: dict = field(default_factory=dict)
+
+    def replay(self) -> dict:
+        """Replay versão 2: só dados do que aconteceu; o front não recalcula nada."""
+        return {"version": 2, "winner": self.winner, "reason": self.reason, "ended_phase": self.ended_phase,
+                "minutes": round(self.minutes, 2), "bar": _r1(self.bar),
+                "structures": {"towers": list(R.FIGHT_TOWER_HP), "throne": R.FIGHT_THRONE_HP},
+                "lanes": list(R.FIGHT_LANES), "heroes": self.heroes, "events": self.fights, "shops": self.shops}
+
+
+class _Game:
+    def __init__(self, catalog: Catalog, a: Lineup, b: Lineup, seed: int | None, trace: bool):
+        self.cat = catalog
+        self.seed = seed
+        self.rng = random.Random(0 if seed is None else seed)      # sem seed, a partida continua reproduzível
+        self.tracing = trace
+        self.state = {"A": _SideState(a), "B": _SideState(b)}
+        self.dead_until = {s: {p: 0.0 for p in R.POSITIONS} for s in SIDES}   # minuto em que cada herói volta
+        self.towers = {s: {lane: list(R.FIGHT_TOWER_HP) for lane in R.FIGHT_LANES} for s in SIDES}
+        self.throne = {s: float(R.FIGHT_THRONE_HP) for s in SIDES}
+        self.t = 0.0
+        self.winner: str | None = None
+        self.pw_total = {"A": 0.0, "B": 0.0}
+        self.events: list[str] = []
+        self.fights: list[dict] = []
+        self.shops_done: list = []
+        self.shop_log: list = []
+        self.bar_after_phase: dict = {}
+        self.tr: list = []
+        self._power: dict = {}                                     # só muda quando há loja
+
+    # --- apoio ------------------------------------------------------------
+    def emit(self, kind, phase, summary, detail):
+        if self.tracing:
+            self.tr.append({"seq": len(self.tr) + 1, "type": kind, "phase": phase, "summary": summary,
+                            "detail": detail})
+
+    def hero(self, side, pos) -> str:
+        return self.cat.heroes[self.state[side].lineup.slot(pos).hero_id].name
+
+    def power(self, side, pos, phase, explain=False):
+        key = (side, pos, phase)
+        if explain or key not in self._power:
+            st = self.state[side]
+            slot = st.lineup.slot(pos)
+            sp = slot_power(self.cat, st.lineup, slot, phase, st.active(slot, phase), explain)
+            if explain:
+                return sp
+            self._power[key] = sp
+        return self._power[key]
+
+    def alive(self, side) -> list[int]:
+        return [p for p in R.POSITIONS if self.dead_until[side][p] <= self.t]
+
+    def hp_left(self, side) -> float:
+        return sum(sum(x) for x in self.towers[side].values()) + self.throne[side]
+
+    def bar(self) -> float:
+        """Vantagem de A em dano de estruturas; ±100 com o trono derrubado."""
+        if self.winner:
+            return R.PUSH_LIMIT if self.winner == "A" else -R.PUSH_LIMIT
+        total = len(R.FIGHT_LANES) * sum(R.FIGHT_TOWER_HP) + R.FIGHT_THRONE_HP
+        return (self.hp_left("A") - self.hp_left("B")) / total * R.PUSH_LIMIT
+
+    def snapshot(self) -> dict:
+        return {s: {**{lane: [_r1(x) for x in self.towers[s][lane]] for lane in R.FIGHT_LANES},
+                    THRONE: _r1(self.throne[s])} for s in SIDES}
+
+    # --- ouro e lojas -----------------------------------------------------
+    def run_shop(self, after):
+        for name, shop_after, tier in R.SHOPS:
+            if shop_after != after:
+                continue
+            first = len(self.shop_log)
+            for side in SIDES:
+                self.events.extend(_shop(self.cat, side, self.state[side], name, tier, self.shop_log))
+            self.shops_done.append(name)
+            self._power.clear()
+            if self.tracing:
+                rows = self.shop_log[first:]
+                n = {sd: sum(len(r["bought"]) for r in rows if r["side"] == sd) for sd in SIDES}
+                self.emit("loja", after, f"Loja {name}: A comprou {n['A']}, B comprou {n['B']}",
+                          {"shop": name, "tier": tier, "purchases": rows})
+
+    def close_phase(self, phase):
+        """Fim do early e do mid: farm da fase e a loja seguinte."""
+        bar = self.bar()
+        self.bar_after_phase[phase] = bar
+        self.emit("fase", phase, f"Fim do {PHASE_LABEL[phase].lower()}: barra {bar:+.1f}", {"bar": bar})
+        if phase in R.FARM_PHASES:
+            behind = "B" if bar > 0 else ("A" if bar < 0 else None)
+            farm = {}
+            for side in SIDES:
+                st = self.state[side]
+                gmult = R.TACTICS[st.lineup.tactic]["gold_mult"][phase]
+                comeback = R.COMEBACK_GOLD_MULT if side == behind else 1.0
+                farm[side] = {"tactic_mult": gmult, "comeback_mult": comeback, "positions": {}}
+                for slot in st.lineup.slots:
+                    hero = self.cat.heroes[slot.hero_id]
+                    gold = R.POSITION_GOLD[slot.position][phase] * hero.farm * gmult * comeback
+                    st.add_gold(slot.position, gold)
+                    farm[side]["positions"][slot.position] = {
+                        "hero": hero.name, "position_gold": R.POSITION_GOLD[slot.position][phase],
+                        "hero_farm": hero.farm, "gold": gold}
+            if self.tracing:
+                tot = {sd: sum(x["gold"] for x in farm[sd]["positions"].values()) for sd in SIDES}
+                self.emit("ouro", phase, f"Farm do {PHASE_LABEL[phase].lower()}: A +{fmt_gold(tot['A'])}, "
+                          f"B +{fmt_gold(tot['B'])}" + (f" ({behind} atrás: comeback)" if behind else ""),
+                          {"behind": behind, **farm})
+        self.run_shop(phase)
+
+    # --- luta e push ------------------------------------------------------
+    def fight(self, lane, pos, phase, no_retreat):
+        """Abate a abate: o lado com mais poder vivo tende a matar; quem tem menos poder morre mais; o lado em
+        desvantagem numérica pode fugir. Devolve [(lado que matou, posição de quem morreu)]."""
+        up = {s: list(pos[s]) for s in SIDES}
+        pw = {s: {p: max(self.power(s, p, phase).pw, 1e-9) for p in up[s]} for s in SIDES}
+        kills = []
+        while up["A"] and up["B"]:
+            a = sum(pw["A"][p] for p in up["A"]) ** R.FIGHT_POWER_K
+            b = sum(pw["B"][p] for p in up["B"]) ** R.FIGHT_POWER_K
+            killer = "A" if self.rng.random() < a / (a + b) else "B"
+            loser = OTHER[killer]
+            victim = self.rng.choices(up[loser], [1 / pw[loser][p] for p in up[loser]])[0]
+            up[loser].remove(victim)
+            self.dead_until[loser][victim] = self.t + R.FIGHT_RESPAWN_BASE + self.t * R.FIGHT_RESPAWN_PER_MIN
+            kills.append((killer, victim))
+            taker = self.rng.choice(up[killer])
+            if phase in R.FARM_PHASES:
+                bonus = R.TACTICS[self.state[killer].lineup.tactic]["mid_gold_bonus"] if lane == "mid" else 0.0
+                self.state[killer].add_gold(taker, R.FIGHT_KILL_GOLD * (1 + bonus))
+            if not no_retreat and up[loser] and len(up[loser]) < len(up[killer]) and self.rng.random() < R.FIGHT_RETREAT:
+                break
+        return kills
+
+    def open_lane(self, side) -> str:
+        """Trilha em que o inimigo de `side` tem menos vida de torre."""
+        foe = OTHER[side]
+        return min(R.FIGHT_LANES, key=lambda lane: (sum(self.towers[foe][lane]), self.rng.random()))
+
+    def push(self, side, lane, amount, spill, limit):
+        """Dano nas estruturas inimigas da trilha. `limit`: até onde a fase deixa chegar (1 = só a T1; 3 = torres;
+        4 = trono). Sem `spill`, o excesso para na primeira estrutura que cair. Devolve (dano, caídas)."""
+        foe, fell, dealt = OTHER[side], [], 0.0
+        towers = self.towers[foe][lane]
+        for i in range(min(limit, len(towers))):
+            if amount <= 0:
+                return dealt, fell
+            if towers[i] <= 0:
+                continue
+            hit = min(towers[i], amount)
+            towers[i] -= hit
+            amount -= hit
+            dealt += hit
+            if towers[i] <= 1e-9:
+                towers[i] = 0.0
+                fell.append(f"T{i + 1}")
+                if not spill:
+                    return dealt, fell
+        if limit > len(towers) and amount > 0 and all(x <= 0 for x in towers):
+            hit = min(self.throne[foe], amount)
+            self.throne[foe] -= hit
+            dealt += hit
+            if self.throne[foe] <= 1e-9:
+                self.throne[foe] = 0.0
+                self.winner = side
+                fell.append(THRONE)
+        return dealt, fell
+
+    def resolve(self, lane, a_pos, b_pos, phase, no_retreat=False):
+        if len(self.fights) >= MAX_FIGHTS:
+            raise RuntimeError("partida sem fim: revisar as constantes FIGHT_* em rules.py")
+        pos = {"A": list(a_pos), "B": list(b_pos)}
+        pw = {s: sum(self.power(s, p, phase).pw for p in pos[s]) for s in SIDES}
+        for s in SIDES:
+            self.pw_total[s] += pw[s]
+        factors = ({s: [self.power(s, p, phase, True).factors for p in pos[s]] for s in SIDES}
+                   if self.tracing else None)
+        kills = self.fight(lane, pos, phase, no_retreat)
+        if phase == "early":                                 # na rota só conta quem estava nela
+            alive = {s: sum(self.dead_until[s][p] <= self.t for p in pos[s]) for s in SIDES}
+        else:                                                # depois, o time inteiro
+            alive = {s: len(self.alive(s)) for s in SIDES}
+
+        push, fell = None, []
+        if alive["A"] != alive["B"]:
+            side = "A" if alive["A"] > alive["B"] else "B"
+            adv = abs(alive["A"] - alive["B"])
+            ace = phase != "early" and min(alive.values()) == 0
+            tactic = R.TACTICS[self.state[side].lineup.tactic]
+            stat = sum(self.power(side, p, phase).push for p in pos[side]) / len(pos[side])
+            amount = adv * (1 + stat / 10 * R.PUSH_STAT_SCALE) * tactic["push_mult"][phase]
+            if lane == "mid":
+                amount *= tactic["mid_lane_weight"]
+            if ace:
+                amount *= R.FIGHT_ACE_MULT
+            amount *= 1 + max(0.0, self.t - R.FIGHT_ESCALATE_AT) / R.FIGHT_ESCALATE_SPAN
+            target = self.open_lane(side) if phase != "early" and (ace or adv >= 3) else lane
+            limit = {"early": 1, "mid": 4 if ace else 3, "late": 4}[phase]
+            dealt, down = self.push(side, target, amount, ace, limit)
+            push = {"side": side, "lane": target, "damage": _r1(dealt), "ace": ace}
+            fell = [{"side": OTHER[side], "lane": target, "structure": s} for s in down]
+            if tactic["tower_gold"] and phase in R.FARM_PHASES:
+                for _ in (s for s in down if s != THRONE):
+                    for p in R.POSITIONS:
+                        self.state[side].add_gold(p, tactic["tower_gold"])
+        self.record(lane, pos, phase, pw, kills, alive, push, fell, factors)
+
+    def record(self, lane, pos, phase, pw, kills, alive, push, fell, factors):
+        bar = self.bar()
+        heroes = {s: " + ".join(self.hero(s, p) for p in pos[s]) for s in SIDES}
+        count = {s: sum(k == s for k, _ in kills) for s in SIDES}
+        if push is None:
+            who = "ninguém avança"
+        elif push["damage"] > 0:
+            who = f"{push['side']} empurra {push['damage']:.1f} ({LANE_LABEL[push['lane']]})"
+        else:
+            who = f"{push['side']} empurra, sem estrutura ao alcance"
+        line = (f"[{PHASE_LABEL[phase]}] min {self.t:.0f}, {LANE_LABEL[lane]}: A ({heroes['A']}) {pw['A']:.1f} × "
+                f"{pw['B']:.1f} B ({heroes['B']}) | abates A {count['A']} × {count['B']} B"
+                f" | vivos {alive['A']} × {alive['B']} → {who} | barra {bar:+.1f}")
+        towers = [f["structure"] for f in fell if f["structure"] != THRONE]
+        if towers:
+            line += f" | {fell[0]['side']} perde {', '.join(towers)} ({LANE_LABEL[fell[0]['lane']]})"
+        if self.winner:
+            line += f" | TRONO DERRUBADO por {self.winner}"
+        self.events.append(line)
+        entry = {"seq": len(self.fights) + 1, "t": round(self.t, 2), "phase": phase, "lane": lane,
+                 "a": pos["A"], "b": pos["B"], "pw_a": _r1(pw["A"]), "pw_b": _r1(pw["B"]),
+                 "kills": [{"side": k, "victim": v} for k, v in kills], "alive": dict(alive),
+                 "dead": {s: [p for p in R.POSITIONS if self.dead_until[s][p] > self.t] for s in SIDES},
+                 "push": push, "fell": fell, "hp": self.snapshot(), "bar": _r1(bar)}
+        self.fights.append(entry)
+        if self.tracing:
+            self.emit("luta", phase, f"{LANE_LABEL[lane]} {len(pos['A'])}x{len(pos['B'])}: abates {count['A']} × "
+                      f"{count['B']} → {who}", {**entry, "heroes": factors})
+            if self.winner:
+                self.emit("trono", phase, f"Trono derrubado por {self.winner}", {"winner": self.winner, "bar": bar})
+
+    # --- partida ----------------------------------------------------------
+    def play(self) -> FightResult:
+        self.run_shop(None)
+        for _ in range(R.FIGHT_EARLY_ROUNDS):
+            for lane, pos in R.FIGHT_LANES.items():
+                self.resolve(lane, pos["A"], pos["B"], "early")
+            self.t += R.FIGHT_STEP["early"]
+        self.close_phase("early")
+        self.t = max(self.t, R.FIGHT_EARLY_END)
+
+        lanes, late = list(R.FIGHT_LANES), False
+        while not self.winner:
+            phase = "mid" if self.t < R.FIGHT_MID_END else "late"
+            if phase == "late" and not late:
+                self.close_phase("mid")
+                late = True
+            up = {s: self.alive(s) for s in SIDES}
+            if up["A"] and up["B"]:                           # um time todo morto: só o relógio anda
+                forced = self.t >= R.FIGHT_FORCE_AT
+                if forced:
+                    size = len(R.POSITIONS)
+                else:
+                    sizes, weights = zip(*R.FIGHT_SIZES[phase])
+                    size = self.rng.choices(sizes, weights)[0]
+                a = self.rng.sample(up["A"], min(size, len(up["A"])))
+                b = self.rng.sample(up["B"], min(size, len(up["B"])))
+                self.resolve(self.rng.choice(lanes), sorted(a), sorted(b), phase, forced)
+            if not self.winner:
+                self.t += R.FIGHT_STEP[phase]
+        return self.result()
+
+    def result(self) -> FightResult:
+        phase = self.fights[-1]["phase"]
+        bar = self.bar()
+        self.bar_after_phase[phase] = bar
+        self.emit("resultado", phase, f"{self.winner} venceu (throne) no {PHASE_LABEL[phase].lower()}",
+                  {"winner": self.winner, "reason": THRONE, "ended_phase": phase, "bar": bar,
+                   "pw_total": dict(self.pw_total)})
+        bought = {s: {p: {k: sorted(v) for k, v in o.items()} for p, o in self.state[s].owned.items()}
+                  for s in SIDES}
+        heroes = {s: [{"pos": slot.position, "id": slot.hero_id, "hero": self.cat.heroes[slot.hero_id].name}
+                      for slot in self.state[s].lineup.slots] for s in SIDES}
+        return FightResult(self.winner, THRONE, phase, bar, self.pw_total, [], self.events, bought,
+                           {s: dict(self.state[s].earned) for s in SIDES}, self.bar_after_phase, self.shops_done,
+                           self.seed, self.shop_log, self.tr,
+                           minutes=self.t, fights=self.fights, heroes=heroes)
+
+
+def play_fight_match(catalog: Catalog, a: Lineup, b: Lineup, seed: int | None = None,
+                     trace: bool = False) -> FightResult:
+    """Resolve a partida por lutas. Mesma assinatura de match.play_match; não altera os decks."""
+    catalog.validate_lineup(a)
+    catalog.validate_lineup(b)
+    return _Game(catalog, a, b, seed, trace).play()

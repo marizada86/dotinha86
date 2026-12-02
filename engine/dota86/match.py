@@ -180,6 +180,9 @@ def play_match(catalog: Catalog, a: Lineup, b: Lineup, seed: int | None = None, 
     Com `trace`, grava `result.trace`: eventos estruturados com a conta completa (console do playtester,
     PLAN-DOTA86-011 §4). O trace só observa: não muda nenhum número da partida (critério T1).
     """
+    if R.MATCH_ENGINE == "fights":      # partida por lutas (SPEC-DOTA86-022), desligada por padrão
+        from .fights import play_fight_match      # import tardio: fights.py importa deste módulo
+        return play_fight_match(catalog, a, b, seed=seed, trace=trace)
     rng = random.Random(seed) if seed is not None else None
     catalog.validate_lineup(a)
     catalog.validate_lineup(b)

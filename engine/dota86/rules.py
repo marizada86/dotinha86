@@ -103,6 +103,37 @@ DUELS = {
     ],
 }
 
+# --- Partida por lutas (DESIGN-DOTA86-027, SPEC-DOTA86-022) --------------
+# Chave do motor: "duels" (atual, em uso) ou "fights" (novo, desligado). Números do motor novo são chutes iniciais,
+# sem calibração (decisão do dono: balancear depois).
+MATCH_ENGINE = "duels"
+# Trilhas do ponto de vista de A, com as posições de cada lado na rota (early).
+FIGHT_LANES = {
+    "top": {"A": (3, 4), "B": (1, 5)},
+    "mid": {"A": (2,), "B": (2,)},
+    "bot": {"A": (1, 5), "B": (3, 4)},
+}
+FIGHT_TOWER_HP = (4.0, 5.0, 6.0)   # T1, T2, T3 de cada trilha, em pontos de push (não se recuperam)
+FIGHT_THRONE_HP = 8.0              # um trono por lado
+FIGHT_EARLY_END = 10.0             # minutos do relógio da partida
+FIGHT_MID_END = 25.0
+FIGHT_EARLY_ROUNDS = 3             # rodadas de rota contra rota
+FIGHT_STEP = {"early": 3.0, "mid": 1.7, "late": 2.2}      # minutos entre confrontos
+# (heróis por lado, peso) das lutas sorteadas
+FIGHT_SIZES = {
+    "mid": ((1, 25), (2, 30), (3, 30), (4, 10), (5, 5)),
+    "late": ((1, 5), (2, 10), (3, 15), (4, 30), (5, 40)),
+}
+FIGHT_POWER_K = 4.0                # quanto a diferença de poder pesa em cada abate
+FIGHT_RETREAT = 0.35               # chance de o lado em desvantagem fugir depois de um abate
+FIGHT_ACE_MULT = 2.0               # time inimigo inteiro morto: push mais rápido
+FIGHT_RESPAWN_BASE = 0.4           # minutos para voltar: base + por minuto de partida
+FIGHT_RESPAWN_PER_MIN = 0.045
+FIGHT_ESCALATE_AT = 45.0           # depois disso o push cresce (+100% a cada FIGHT_ESCALATE_SPAN minutos)
+FIGHT_ESCALATE_SPAN = 10.0
+FIGHT_FORCE_AT = 70.0              # depois disso só lutas completas, sem fuga
+FIGHT_KILL_GOLD = 200.0
+
 # --- Ouro da partida (PLAN-DOTA86-002) -----------------------------------
 FARM_PHASES = ("early", "mid")      # fases que geram ouro
 STARTING_GOLD = 600                 # ouro inicial por herói (como no Dota)
