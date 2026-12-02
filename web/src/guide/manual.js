@@ -281,6 +281,7 @@ export const TASK_SECTION = {
   "open-starter": "moedas", "know-cards": "cartas", "draft-deck": "deck", "fill-deck": "deck", "save-deck": "deck",
   "first-battle": "partida", amateur: "progressao", arena: "arena", "free-chest": "moedas", forge: "oficina",
   fuse: "oficina", economy: "moedas", repair: "oficina", train: "oficina", themed: "moedas",
+  sets: "cartas", requests: "progressao",
 };
 
 export const sectionTitle = (id) => SECTIONS.find((s) => s.id === id)?.title ?? id;

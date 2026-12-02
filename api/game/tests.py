@@ -1025,6 +1025,25 @@ class GuideTests(TestCase):
         G.mark(p, seen="fuse")                      # fusão vista até o fim conta
         self.assertTrue(G.progress(p)["done"]["fuse"])
 
+    def test_collector_reading_tasks_sets_and_requests(self):
+        """PLAN-DOTA86-020: 'Completar coleções' e 'Pedir um personagem' são tarefas de leitura (feitas ao ver o roteiro)."""
+        from . import guide as G
+        p = make_player("leitor")
+        self.assertIn("sets", G.TASK_IDS)
+        self.assertIn("requests", G.TASK_IDS)
+        self.assertEqual(G.TASK_IDS.index("sets"), G.TASK_IDS.index("economy") + 1)
+        d = G.progress(p)["done"]
+        self.assertFalse(d["sets"])
+        self.assertFalse(d["requests"])
+        c = self.client_for(p)
+        for t in ("sets", "requests"):
+            r = c.post("/api/guide", json.dumps({"seen": t}), content_type="application/json")
+            self.assertEqual(r.status_code, 200, t)
+            self.assertTrue(r.json()["done"][t], t)
+        r = c.post("/api/guide", json.dumps({"seen": "sets"}), content_type="application/json")   # idempotente
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(r.json()["count"]["total"], len(G.TASK_IDS))
+
     def test_old_account_without_pack_is_not_stuck(self):
         """Contas antigas (D2): pacote zerado e cartas na coleção contam como pacote aberto."""
         from . import guide as G

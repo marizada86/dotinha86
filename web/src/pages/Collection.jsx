@@ -154,7 +154,7 @@ export default function Collection({ ctx }) {
       <section className="panel filters" aria-label="Filtros">
         <div className="row filters-bar">
           <input type="search" placeholder="buscar pelo nome" value={f.q} onChange={(e) => setFilter({ q: e.target.value })} aria-label="Buscar carta" />
-          <button type="button" className={`filters-toggle ${active ? "on" : ""}`} aria-expanded={showFilters} aria-controls="colecao-filtros"
+          <button type="button" data-guide="colecao.filters" className={`filters-toggle ${active ? "on" : ""}`} aria-expanded={showFilters} aria-controls="colecao-filtros"
             onClick={() => setShowFilters((v) => !v)}>
             <Glyph id={showFilters ? "close" : "menu"} size={14} /> Filtros{active ? <span className="tag warn">{active}</span> : null}
           </button>
@@ -228,7 +228,7 @@ function SetsPanel({ ctx, data, reload, setError }) {
     } catch (e) { setError(e.message); } finally { setBusy(false); }
   };
   return (
-    <section className="grid" aria-label="Coleções completas">
+    <section className="grid" aria-label="Coleções completas" data-guide="colecao.sets">
       <p className="small muted" style={{ margin: 0 }}>
         Complete um conjunto com <b>uma carta de cada membro</b> (qualquer raridade; itens contam depois de descobertos) e resgate o
         prêmio, que vale <b>uma vez</b>. <b>{done}</b> de {data.sets.length} completas · valor da coleção <b>{data.value}</b> pontos.
@@ -323,7 +323,7 @@ function Detail({ cat, entry, cards, onClose, go, onLock }) {
                       {c.in_deck && <span className="tag">no deck</span>}
                       {c.forged && <span className="tag"><Glyph id="anvil" size={12} /> forjada</span>}
                       {c.locked && <span className="tag"><Glyph id="shield-ok" size={12} /> travada</span>}
-                      <button type="button" className="ghost small" onClick={() => onLock([c.id], !c.locked)}>
+                      <button type="button" data-guide="colecao.lock" className="ghost small" onClick={() => onLock([c.id], !c.locked)}>
                         {c.locked ? "Destravar" : "Travar"}
                       </button>
                     </li>

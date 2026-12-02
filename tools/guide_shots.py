@@ -23,7 +23,7 @@ from playwright.sync_api import sync_playwright
 VIEWPORTS = {"desktop": {"width": 1440, "height": 900}, "mobile": {"width": 390, "height": 844}}
 # ordem do caminho (ids iguais aos de web/src/guide/tasks.js e api/game/guide.py); "demo" é o guia vivo
 JOURNEY = ["open-starter", "know-cards", "draft-deck", "fill-deck", "save-deck", "first-battle", "amateur", "arena",
-           "free-chest", "forge", "fuse", "economy", "repair", "train", "themed"]
+           "free-chest", "forge", "fuse", "economy", "sets", "repair", "train", "themed", "requests"]
 
 # Segue as dicas do colecionador pela API, como o jogador faria com os botões (PLAN-DOTA86-013 D5).
 FOLLOW_TIPS = """async () => {

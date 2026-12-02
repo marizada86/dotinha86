@@ -7,7 +7,7 @@ export const ANCHORS = {
   "nav.menu": "botão do menu no celular",
   "nav.inicio": "menu: Início", "nav.pve": "menu: Jogar PvE", "nav.partidas": "menu: Partidas",
   "nav.colecao": "menu: Coleção", "nav.decks": "menu: Decks", "nav.guia": "topo: botão Guia (abre e fecha a lateral direita)", "pve.lock": "Jogar PvE trancado: conquista Primeiro deck e o que falta", "nav.pvp": "menu: Arena PvP", "nav.conquistas": "menu: Conquistas",
-  "nav.loja": "menu: Loja", "nav.combate": "menu: Oficina", "nav.marizetes": "menu: DOTA86+ e Marizetes",
+  "nav.pedidos": "menu: Pedir personagem (PLAN-DOTA86-020)", "nav.loja": "menu: Loja", "nav.combate": "menu: Oficina", "nav.marizetes": "menu: DOTA86+ e Marizetes",
   // Início
   "inicio.next": "cartão Próximo desafio",
   "inicio.challenge": "botão Desafiar do Próximo desafio",
@@ -42,6 +42,10 @@ export const ANCHORS = {
   "colecao.progress": "progresso do álbum (descobertas)",
   "colecao.tabs": "abas por tipo de carta",
   "colecao.tabs.hero": "aba Heróis", "colecao.tabs.pro": "aba Pros", "colecao.tabs.item": "aba Itens", "colecao.tabs.team": "aba Times",
+  "colecao.tabs.sets": "aba Coleções (conjuntos do álbum)",
+  "colecao.filters": "botão Filtros (abre raridade, atributo, posição e estado)",
+  "colecao.sets": "painel das coleções completas (progresso e prêmio único)",
+  "colecao.lock": "botão Travar/Destravar de uma cópia, no detalhe da carta",
   "colecao.cards": "grade do álbum",
   "colecao.starter": "aviso do pacote inicial ainda fechado",
   "colecao.detail": "detalhe da carta (gaveta)",
@@ -57,6 +61,7 @@ export const ANCHORS = {
   "combate.tabs.forja": "aba Forja", "combate.tabs.fusao": "aba Fusão", "combate.tabs.reparo": "aba Reparo", "combate.tabs.treino": "aba Treino",
   "combate.forge-action": "botão Forjar (1º item forjável)",
   "combate.fuse-action": "botão Fundir (1º par)",
+  "combate.fuse-batch": "botão Fundir em lote (só com 2 pares ou mais)",
   "combate.repair-bar": "barra de durabilidade (1º item desgastado)",
   "combate.repair-action": "botão Reparar (1º item desgastado)",
   "combate.burn-action": "botão Queimar outra carta (abre o seletor; não queima sozinho)",
@@ -65,6 +70,8 @@ export const ANCHORS = {
   "pvp.rating": "patente e posição", "pvp.defense": "deck de defesa", "pvp.opponents": "desafiar: lista de oponentes",
   "pvp.result": "fim de partida PvP", "pvp.ranking": "tabela do ranking",
   "pvp.lock": "Arena trancada: conquista Pronto para a Arena e o progresso (PLAN-DOTA86-013 D7)",
+  // Pedir personagem (PLAN-DOTA86-019 B-007)
+  "pedidos.form": "formulário Novo pedido",
   // Conquistas (PLAN-DOTA86-013 K3)
   "conquistas.list": "lista de conquistas por categoria", "conquistas.title": "título em uso",
   // Guia (página)

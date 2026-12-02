@@ -152,7 +152,7 @@ function Fusion({ ctx, pairs, run }) {
       {all.length > 1 && (
         <div className="row" style={{ justifyContent: "space-between" }}>
           <span className="small">Dá para fundir <b>{all.length}</b> pares{all.length > me.prices.fuse_batch_max ? ` (até ${me.prices.fuse_batch_max} por vez)` : ""}.</span>
-          <button type="button" className="primary" disabled={batch.length < 2} onClick={fuseAll}>
+          <button type="button" className="primary" data-guide="combate.fuse-batch" disabled={batch.length < 2} onClick={fuseAll}>
             Fundir em lote · {batch.length} {batch.length === 1 ? "par" : "pares"} · {spent} Fragmentos
           </button>
         </div>

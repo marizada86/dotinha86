@@ -38,6 +38,17 @@ export function findTarget(step) {
   if (!step?.target) return { el: null };
   const all = [...document.querySelectorAll(`[data-guide="${step.target}"]`)];
   let el = all.find(visible) ?? null;
+  if (!el) {
+    // alvo que existe mas está fora da tela numa barra rolável (ex.: a aba Coleções no celular): rola até ele
+    const clipped = all.find((n) => {
+      const r = n.getBoundingClientRect();
+      return r.width > 0 && r.height > 0 && getComputedStyle(n).visibility !== "hidden";
+    });
+    if (clipped) {
+      clipped.scrollIntoView({ inline: "center", block: "nearest", behavior: "auto" });
+      el = all.find(visible) ?? null;
+    }
+  }
   if (el && step.within) el = [...el.querySelectorAll(step.within)].find(visible) ?? el;
   if (!el && step.target.startsWith("nav.")) {
     const menu = document.querySelector('[data-guide="nav.menu"]');

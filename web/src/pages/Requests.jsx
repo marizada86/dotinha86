@@ -94,7 +94,7 @@ export default function Requests({ ctx }) {
         </div>
       )}
 
-      <form className="panel grid" onSubmit={send} aria-label="Novo pedido">
+      <form className="panel grid" onSubmit={send} aria-label="Novo pedido" data-guide="pedidos.form">
         <h3 style={{ margin: 0 }}>Novo pedido</h3>
         <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
           <select value={form.kind} onChange={(e) => set({ kind: e.target.value })} aria-label="Tipo de carta" disabled={!info.enabled}>

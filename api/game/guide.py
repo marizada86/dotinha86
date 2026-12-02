@@ -18,10 +18,10 @@ from .models import Ledger, Player
 CHAPTERS = [
     ("colecionavel", ["open-starter", "know-cards", "draft-deck", "fill-deck", "save-deck"]),
     ("missao-1", ["first-battle", "amateur", "arena"]),
-    ("rotina", ["free-chest", "forge", "fuse", "economy", "repair", "train", "themed"]),
+    ("rotina", ["free-chest", "forge", "fuse", "economy", "sets", "repair", "train", "themed", "requests"]),
 ]
 TASK_IDS = [t for _, ts in CHAPTERS for t in ts]
-SEEN_TASKS = {"know-cards", "draft-deck", "fuse", "economy"}   # tarefas de leitura: feitas quando o roteiro chega ao fim
+SEEN_TASKS = {"know-cards", "draft-deck", "fuse", "economy", "sets", "requests"}   # tarefas de leitura: feitas quando o roteiro chega ao fim
 DISMISSABLE = {"invite", "next-card"}
 
 
@@ -72,6 +72,8 @@ def progress(p: Player) -> dict:
         "forge": "forge" in acts,
         "fuse": "fuse" in seen or "fuse" in acts,
         "economy": "economy" in seen,
+        "sets": "sets" in seen,            # PLAN-DOTA86-020: tarefas de leitura (coleções completas e Pedir personagem)
+        "requests": "requests" in seen,
         "repair": bool(acts & {"repair", "burn", "auto_repair"}),
         "train": "train" in acts,
         "themed": "chest_themed" in acts,
