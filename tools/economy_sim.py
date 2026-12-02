@@ -51,6 +51,18 @@ JOKER_P = {0: 0.009, 1: 0.003}                         # por carta de baú: Cori
 JOKER_RNG = random.Random(5)
 SPIN_RNG = random.Random(6)
 
+# --- Cenários da Forja do PLAN-DOTA86-022 E1: SÓ SIMULAÇÃO ----------------------------------------------------------
+# repair: a carga de Forja do dia que NÃO foi usada para completar o deck vira reparo ("Forja grátis" da Oficina, U3): forja
+#         uma Comum (meio da faixa) e a queima no item mais gasto do deck.
+# bank:   a carga que sobra se acumula, até `bank` vezes o limite diário (0 = não acumula, como no jogo hoje).
+# skip:   chance de o jogador NÃO jogar num dia (jogador intermitente): nada acontece nesse dia além do acúmulo de cargas.
+FORGE_SCEN = {"repair": False, "bank": 0, "skip": 0.0}
+SKIP_RNG = random.Random(11)
+# Treino (PLAN-DOTA86-022 E1c, só simulação): o que sobra de Fragmentos (acima da reserva para o reparo do dia seguinte) vira
+# XP dos 5 pros do deck, o pro de menos XP primeiro, até o limite diário por pro e o teto de nível da carta (20 − 5 por degrau
+# abaixo do requisito). Os pros também ganham XP por partida (PRO_XP_WIN/LOSS, com o mesmo multiplicador de recompensa).
+TRAIN = {"on": False, "reserve": 200}
+
 
 def patro_window(value: float, scale: float) -> float:
     """Pontos de UM patrocínio: parte fixa mais uma porcentagem por faixa do valor da coleção (faixas fixas, sem mediana)."""
@@ -162,7 +174,9 @@ def simulate_player(cat, rng, subscriber: bool, matches_per_day: int, days: int,
     st = {"points": float(E.STARTER_KIT_POINTS), "frags": float(E.STARTER_KIT_FRAGMENTS),   # kit do dia 1 (PLAN-013 D2)
           "broken": 0, "chests": 0, "fusions": 0,
           "repair_burn": 0, "repair_frag": 0, "dismantled": 0, "points_spent": 0.0, "singles": 0,
-          "repair_frag_spent": 0, "matches": 0}
+          "repair_frag_spent": 0, "matches": 0, "charges": 0, "forge_repair_n": 0, "forge_repair_points": 0,
+          "wear_points": 0, "frags_wins": 0.0, "frags_fusion": 0, "train_frags": 0, "train_xp": 0}
+    pro_xp = defaultdict(int)
     snapshots = {}
     usable = {}
     done_day = None
@@ -270,6 +284,7 @@ def simulate_player(cat, rng, subscriber: bool, matches_per_day: int, days: int,
                         floor = max((c.mx or 0) for c in same[:E.FUSION_COPIES]) if key[0].startswith("item") else None
                         coll[key].append(new_copy(key[0], r + 1, floor=floor))
                         st["frags"] -= cost
+                        st["frags_fusion"] += cost
                         st["fusions"] += 1
                         changed = True
                         break
@@ -282,6 +297,7 @@ def simulate_player(cat, rng, subscriber: bool, matches_per_day: int, days: int,
                         floor = (same[0].mx or 0) if key[0].startswith("item") else None
                         coll[key].append(new_copy(key[0], r + 1, floor=floor))
                         st["frags"] -= cost
+                        st["frags_fusion"] += cost
                         st["fusions"] += 1
                         st["jokers_used"] += 1
                         changed = True
@@ -363,7 +379,6 @@ def simulate_player(cat, rng, subscriber: bool, matches_per_day: int, days: int,
 
     def forge_day(wallet):
         """Forja: para cada item do deck-alvo já descoberto, completa as cópias utilizáveis que faltam."""
-        forges = 0
         items_needed = [(k, v) for k, v in keys_needed.items() if k[0].startswith("item")]
         for key, reqs in sorted(items_needed, key=lambda kv: forge_price(cat, kv[0]) or 0):
             if key not in discovered:
@@ -372,18 +387,86 @@ def simulate_player(cat, rng, subscriber: bool, matches_per_day: int, days: int,
             if price is None:
                 continue
             short = len(reqs) - sum(1 for c in coll.get(key, []) if (c.dur or 0) > 0)
-            while short > 0 and st[wallet] >= price and forges < lim["forges"]:
-                forges += 1
+            while short > 0 and st[wallet] >= price and st["charges"] > 0:
+                st["charges"] -= 1
                 st[wallet] -= price
                 coll[key].append(Copy(0, mid_max("common"), forged=True))      # Forja: meio da faixa (Q4)
                 st["forged"] += 1
                 short -= 1
 
+    def forge_repair_day():
+        """E1/R2: a carga que sobrou vira reparo (forja uma Comum, grátis, e a queima no item mais gasto do deck)."""
+        if not FORGE_SCEN["repair"] or not E.FORGE_ENABLED:
+            return
+        if not any(k[0].startswith("item") and forge_price(cat, k) == 0 for k in discovered):
+            return                                   # precisa de um item descoberto e forjável de graça
+        while st["charges"] > 0:
+            worn = [c for _, c in assign(entries, coll)[0] if c is not None and c.mx and c.dur is not None and c.dur < c.mx]
+            if not worn:
+                return
+            t = max(worn, key=lambda c: c.mx - c.dur)
+            gain = min(t.mx - t.dur, mid_max("common"))
+            t.dur += gain
+            st["charges"] -= 1
+            st["forged"] += 1
+            st["forge_repair_n"] += 1
+            st["forge_repair_points"] += gain
+
+    def train_day():
+        """E1c: gasta os Fragmentos que sobram no Treino dos pros do deck (o de menos XP primeiro)."""
+        spendable = int(st["frags"] - TRAIN["reserve"])
+        if not TRAIN["on"] or spendable <= 0:
+            return
+        day_cap = lim["training_xp"]
+        pros = [(k, req, c) for (k, req), c in assign(entries, coll)[0] if k[0] == "pro" and c is not None]
+        pros.sort(key=lambda t: pro_xp[t[0]])
+        for k, req, c in pros:
+            if spendable <= 0:
+                break
+            lvl_cap = max(1, R.MAX_LEVEL - R.PRO_LEVEL_CAP_STEP * max(0, req - c.r))
+            room = E.XP_PER_LEVEL_STEP * lvl_cap * (lvl_cap - 1) // 2 - pro_xp[k]      # XP total do nível N = 50 × N(N−1)/2
+            xp = min(room, day_cap, spendable * E.TRAINING_XP_PER_FRAGMENT)
+            if xp <= 0:
+                continue
+            fr = -(-xp // E.TRAINING_XP_PER_FRAGMENT)
+            st["frags"] -= fr
+            spendable -= fr
+            pro_xp[k] += xp
+            st["train_frags"] += fr
+            st["train_xp"] += xp
+
+    def end_of_day(day):
+        nonlocal done_day
+        _, ok, _ = assign(entries, coll)
+        if done_day is None and ok == len(entries):
+            done_day = day
+        if day in (3, 7, 14):
+            # utilizável = há uma cópia com durabilidade para a entrada (qualquer raridade)
+            total = ok_n = undisc = 0
+            for key, reqs in keys_needed.items():
+                if not key[0].startswith("item"):
+                    continue
+                have = min(len(reqs), sum(1 for c in coll.get(key, []) if (c.dur or 0) > 0))
+                total += len(reqs)
+                ok_n += have
+                undisc += 0 if key in discovered else len(reqs)
+            usable[day] = ok_n / total
+            usable[f"undiscovered_{day}"] = undisc / total
+            usable[f"frags_{day}"] = st["frags"]
+        if day in (30, 60, 90):
+            snapshots[day] = {"points": round(st["points"]), "frags": round(st["frags"]),
+                              "progress": round(ok / len(entries), 3), "value": collection_value()}
+
     for _ in range(E.STARTER_CHESTS):
         open_chest(starter=True)                     # o pacote inicial não conta para a sorte acumulada
     lim, rmult = E.limits(subscriber), E.reward_mult(subscriber)      # VIP (PLAN-DOTA86-007)
+    bank_cap = FORGE_SCEN["bank"] * lim["forges"]
     daily, free_daily = lim["chests"], lim["free_chests"]
     for day in range(1, days + 1):
+        st["charges"] = min(bank_cap, st["charges"] + lim["forges"]) if bank_cap else lim["forges"]
+        if FORGE_SCEN["skip"] and SKIP_RNG.random() < FORGE_SCEN["skip"]:
+            end_of_day(day)                          # não jogou: o dia passa (e, com banco, a carga fica guardada)
+            continue
         if SCEN["patro"]:
             # Patrocínio: 4 por dia (00, 08, 14 e 20 h) e 1 atrasado guardado. Quem joga muito resgata 3 vezes ao dia e leva as
             # 4; o casual resgata 1 vez e leva 2 (o atual e o guardado).
@@ -402,10 +485,18 @@ def simulate_player(cat, rng, subscriber: bool, matches_per_day: int, days: int,
             if day <= 90:
                 st["match_points_90"] += (E.POINTS_WIN if win else E.POINTS_LOSS) * mult
             if win:
-                st["frags"] += (E.FRAGMENTS_WIN + (E.FRAGMENTS_THRONE_BONUS if rng.random() < THRONE_SHARE_OF_WINS else 0)) * mult
+                got = (E.FRAGMENTS_WIN + (E.FRAGMENTS_THRONE_BONUS if rng.random() < THRONE_SHARE_OF_WINS else 0)) * mult
+                st["frags"] += got
+                st["frags_wins"] += got
+            if TRAIN["on"]:
+                gain_xp = (E.PRO_XP_WIN if win else E.PRO_XP_LOSS) * mult
+                for (k, _), c in assigned[0]:
+                    if k[0] == "pro" and c is not None:
+                        pro_xp[k] += gain_xp
             for (key, _), c in assigned[0]:
                 if c is not None and c.dur and rng.random() < USE_P[key[0]]:
                     c.dur -= R.DURABILITY_PER_MATCH
+                    st["wear_points"] += R.DURABILITY_PER_MATCH
                     if c.dur <= 0:
                         c.dur = 0
                         st["broken"] += 1
@@ -441,25 +532,9 @@ def simulate_player(cat, rng, subscriber: bool, matches_per_day: int, days: int,
         dismantle(assign(entries, coll))     # desmonta as sobras antes de forjar (Fragmentos do dia)
         if E.FORGE_CURRENCY == "fragments":
             forge_day("frags")
-        _, ok, _ = assign(entries, coll)
-        if done_day is None and ok == len(entries):
-            done_day = day
-        if day in (3, 7, 14):
-            # utilizável = há uma cópia com durabilidade para a entrada (qualquer raridade)
-            total = ok_n = undisc = 0
-            for key, reqs in keys_needed.items():
-                if not key[0].startswith("item"):
-                    continue
-                have = min(len(reqs), sum(1 for c in coll.get(key, []) if (c.dur or 0) > 0))
-                total += len(reqs)
-                ok_n += have
-                undisc += 0 if key in discovered else len(reqs)
-            usable[day] = ok_n / total
-            usable[f"undiscovered_{day}"] = undisc / total
-            usable[f"frags_{day}"] = st["frags"]
-        if day in (30, 60, 90):
-            snapshots[day] = {"points": round(st["points"]), "frags": round(st["frags"]),
-                              "progress": round(ok / len(entries), 3), "value": collection_value()}
+        forge_repair_day()
+        train_day()
+        end_of_day(day)
     return done_day, snapshots, st, len(entries), usable
 
 
@@ -503,7 +578,9 @@ def run(players: int, days: int, seed: int) -> dict:
             "snapshots": snap,
             "per_player_avg": {k: round(statistics.mean(r[2][k] for r in res), 1)
                                for k in ("chests", "singles", "fusions", "repair_burn", "repair_frag",
-                                         "dismantled", "broken", "forged", "repair_frag_spent", "matches")},
+                                         "dismantled", "broken", "forged", "repair_frag_spent", "matches", "wear_points",
+                                         "forge_repair_n", "forge_repair_points", "frags_wins", "frags_fusion",
+                                         "train_frags", "train_xp")},
             "deck_entries": res[0][3],
             "usable_items": {d: round(statistics.mean(r[4][d] for r in res), 3) for d in (3, 7, 14)},
             "undiscovered_items": {d: round(statistics.mean(r[4][f"undiscovered_{d}"] for r in res), 3) for d in (3, 7, 14)},
@@ -680,6 +757,13 @@ def main():
     ap.add_argument("--forge-daily", type=int)
     ap.add_argument("--forge-currency", choices=("fragments", "points"))
     ap.add_argument("--no-forge", action="store_true", help="desliga a Forja (comparação)")
+    ap.add_argument("--forge-limits", help="limite diário da Forja gratuito,VIP (ex.: 2,3); muda DAILY_LIMITS só na simulação")
+    ap.add_argument("--train", action="store_true", help="E1c: os Fragmentos que sobram vão para o Treino dos pros do deck")
+    ap.add_argument("--train-reserve", type=int, default=200, help="E1c: Fragmentos guardados para o reparo do dia seguinte")
+    ap.add_argument("--repair-price", type=int, help="E1b: Fragmentos por ponto de durabilidade no reparo (hoje 5); só na simulação")
+    ap.add_argument("--forge-repair", action="store_true", help="E1: a carga de Forja que sobra vira reparo no item mais gasto")
+    ap.add_argument("--skip-days", type=float, default=0.0, help="E1: chance de o jogador não jogar num dia (0,43 = joga ~4 de 7 dias)")
+    ap.add_argument("--forge-bank", type=int, default=0, help="E1: acumula cargas de Forja até N vezes o limite diário (0 = não)")
     ap.add_argument("--forge", help="preços da Forja: inicial,comum,rara,épica,lendária; '-' = não forjável (ex.: 0,0,0,-,-)")
     ap.add_argument("--themed-price", type=int, help="preço do baú temático em Pontos (E6; PLAN-DOTA86-012)")
     ap.add_argument("--fixed-durability", action="store_true",
@@ -716,6 +800,14 @@ def main():
         E.FORGE_CURRENCY = args.forge_currency
     if args.forge_daily is not None:
         E.DAILY_FORGES = args.forge_daily
+        E.DAILY_LIMITS["free"]["forges"] = args.forge_daily       # antes só mudava a constante, que o simulador não lia
+    if args.forge_limits:
+        free_f, vip_f = (int(x) for x in args.forge_limits.split(","))
+        E.DAILY_LIMITS["free"]["forges"], E.DAILY_LIMITS["vip"]["forges"] = free_f, vip_f
+    TRAIN["on"], TRAIN["reserve"] = bool(args.train), args.train_reserve
+    if args.repair_price:
+        E.REPAIR_FRAGMENTS_PER_POINT = args.repair_price
+    FORGE_SCEN["repair"], FORGE_SCEN["bank"], FORGE_SCEN["skip"] = bool(args.forge_repair), args.forge_bank, args.skip_days
     if args.forge:
         E.FORGE_PRICE = dict(zip(("initial", *RAR), (None if x == "-" else int(x) for x in args.forge.split(","))))
     if args.themed_price:

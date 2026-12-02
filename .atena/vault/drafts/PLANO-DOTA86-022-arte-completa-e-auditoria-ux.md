@@ -1,7 +1,7 @@
 ---
 id: PLAN-DOTA86-022
 title: Arte completa no site (Dota86-arte-completa.zip) e auditoria de UX/UI e cadência, tela por tela
-status: APROVADO r1 (2026-12-02, "recomendações aprovadas": Q1–Q7 como recomendado). Feitas A1, A2, U1, A3 (parcial), U2, U3 (U3-reparo-e-forja; falta o que está
+status: APROVADO r1 (2026-12-02, "recomendações aprovadas": Q1–Q7 como recomendado). Feitas A1, A2, U1, A3 (parcial), U2, U3, E0 e E1 (ECON-r11: a Forja não é a alavanca; o preço do reparo é; ECON-r12: preço do reparo 5 → 4 APLICADO em 2026-12-02, sem commit) (U3-reparo-e-forja; falta o que está
   listado em "Não feito desta frente") e o adendo §9 inteiro (N1, N2 e N3; evidências ART-r1, ART-r2, N1-nick, N2-excluir-deck e N3-dota86plus-no-menu, sem commit; Q8 a Q10 aprovadas). Próximas: U0, A4 (verso da carta e FX-RUNAS), pacote rasgando (Q3), U3 (Oficina
   R1–R3, Início, Decks, PvE), E0/E1 (R4 em simulação), A5.
 base: PLAN-DOTA86-018 (prompts de imagem, §3–§8), PLAN-DOTA86-008 (UI/UX), PLAN-DOTA86-005 (Forja), PLAN-DOTA86-003 (economia),

@@ -148,7 +148,9 @@ def level_from_xp(xp: int, max_level: int = 20) -> int:
     return level
 
 
-REPAIR_FRAGMENTS_PER_POINT = 5      # reparo por Fragmentos (a queima continua sendo a via barata)
+# Reparo por Fragmentos (a queima continua sendo a via barata). 5 → 4 em 2026-12-02 (PLAN-DOTA86-022 E1b, ECON-r11/r12): o
+# reparo era 87–93% de tudo que se gasta em Fragmentos; a 4 ele cai ~9% (gratuito) e ~20% (VIP) por partida e E2–E6 não se mexem.
+REPAIR_FRAGMENTS_PER_POINT = 4
 
 # --- Forja (PLAN-DOTA86-005, opção C aprovada em 2026-11-30; valores do ECON-r2) ----------
 # Item descoberto (já recebido em baú ou carta avulsa) pode ser forjado: cópia Comum, que não funde

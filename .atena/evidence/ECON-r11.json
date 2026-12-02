@@ -1,0 +1,848 @@
+{
+ "A_base": {
+  "label": "Base (regras de hoje)",
+  "E2": 49.0,
+  "E3": 1.531,
+  "E4": [
+   35.67,
+   36.1,
+   37.59
+  ],
+  "E5_3seeds": [
+   0.67,
+   0.721,
+   0.051
+  ],
+  "E6": {
+   "gratuito": [
+    49.0,
+    55.0,
+    -0.122
+   ],
+   "VIP": [
+    32.0,
+    33.0,
+    -0.031
+   ]
+  },
+  "pass": {
+   "E2": true,
+   "E3": true,
+   "E4": true,
+   "E5": true,
+   "E6": true
+  },
+  "profiles": {
+   "gratuito ativo (10 partidas/dia)": {
+    "median_days": 49.0,
+    "forge_repair_uses": 0,
+    "forge_repair_points": 0,
+    "repair_frag_per_match": 34.76,
+    "matches": 1800,
+    "frags_day90": 639.88
+   },
+   "VIP ativo (10 partidas/dia)": {
+    "median_days": 32.0,
+    "forge_repair_uses": 0,
+    "forge_repair_points": 0,
+    "repair_frag_per_match": 22.08,
+    "matches": 1800,
+    "frags_day90": 30712.8
+   },
+   "gratuito casual (5 partidas/dia)": {
+    "median_days": 90.0,
+    "forge_repair_uses": 0,
+    "forge_repair_points": 0,
+    "repair_frag_per_match": 35.48,
+    "matches": 900,
+    "frags_day90": 221.63
+   }
+  }
+ },
+ "B_repair": {
+  "label": "Forja de reparo (U3), limites 1/2",
+  "E2": 48.0,
+  "E3": 1.455,
+  "E4": [
+   36.22,
+   34.44,
+   36.53
+  ],
+  "E5_3seeds": [
+   0.67,
+   0.714,
+   0.044
+  ],
+  "E6": {
+   "gratuito": [
+    48.0,
+    54.0,
+    -0.125
+   ],
+   "VIP": [
+    33.0,
+    32.0,
+    0.03
+   ]
+  },
+  "pass": {
+   "E2": true,
+   "E3": true,
+   "E4": true,
+   "E5": false,
+   "E6": true
+  },
+  "profiles": {
+   "gratuito ativo (10 partidas/dia)": {
+    "median_days": 48.0,
+    "forge_repair_uses": 116.5,
+    "forge_repair_points": 349.2,
+    "repair_frag_per_match": 35.12,
+    "matches": 1800,
+    "frags_day90": 874.12
+   },
+   "VIP ativo (10 partidas/dia)": {
+    "median_days": 33.0,
+    "forge_repair_uses": 354.6,
+    "forge_repair_points": 1062.6,
+    "repair_frag_per_match": 20.23,
+    "matches": 1800,
+    "frags_day90": 31688.29
+   },
+   "gratuito casual (5 partidas/dia)": {
+    "median_days": 92.0,
+    "forge_repair_uses": 75.9,
+    "forge_repair_points": 227.6,
+    "repair_frag_per_match": 34.92,
+    "matches": 900,
+    "frags_day90": 200.47
+   }
+  }
+ },
+ "C_repair_2x": {
+  "label": "Forja de reparo + limite 2/3",
+  "E2": 50.0,
+  "E3": 1.515,
+  "E4": [
+   36.17,
+   38.25,
+   38.32
+  ],
+  "E5_3seeds": [
+   0.67,
+   0.722,
+   0.052
+  ],
+  "E6": {
+   "gratuito": [
+    50.0,
+    57.0,
+    -0.14
+   ],
+   "VIP": [
+    33.0,
+    32.0,
+    0.03
+   ]
+  },
+  "pass": {
+   "E2": true,
+   "E3": true,
+   "E4": true,
+   "E5": true,
+   "E6": true
+  },
+  "profiles": {
+   "gratuito ativo (10 partidas/dia)": {
+    "median_days": 50.0,
+    "forge_repair_uses": 252.2,
+    "forge_repair_points": 755.0,
+    "repair_frag_per_match": 35.1,
+    "matches": 1800,
+    "frags_day90": 981.29
+   },
+   "VIP ativo (10 partidas/dia)": {
+    "median_days": 33.0,
+    "forge_repair_uses": 533.4,
+    "forge_repair_points": 1597.6,
+    "repair_frag_per_match": 19.28,
+    "matches": 1800,
+    "frags_day90": 32642.66
+   },
+   "gratuito casual (5 partidas/dia)": {
+    "median_days": 93.0,
+    "forge_repair_uses": 173.8,
+    "forge_repair_points": 520.5,
+    "repair_frag_per_match": 34.86,
+    "matches": 900,
+    "frags_day90": 207.27
+   }
+  }
+ },
+ "D_repair_bank3": {
+  "label": "Forja de reparo + banco de 3",
+  "E2": 48.0,
+  "E3": 1.455,
+  "E4": [
+   36.22,
+   34.44,
+   36.53
+  ],
+  "E5_3seeds": [
+   0.67,
+   0.716,
+   0.046
+  ],
+  "E6": {
+   "gratuito": [
+    48.0,
+    54.5,
+    -0.135
+   ],
+   "VIP": [
+    33.0,
+    32.0,
+    0.03
+   ]
+  },
+  "pass": {
+   "E2": true,
+   "E3": true,
+   "E4": true,
+   "E5": false,
+   "E6": true
+  },
+  "profiles": {
+   "gratuito ativo (10 partidas/dia)": {
+    "median_days": 48.0,
+    "forge_repair_uses": 116.5,
+    "forge_repair_points": 349.2,
+    "repair_frag_per_match": 35.12,
+    "matches": 1800,
+    "frags_day90": 874.12
+   },
+   "VIP ativo (10 partidas/dia)": {
+    "median_days": 33.0,
+    "forge_repair_uses": 354.4,
+    "forge_repair_points": 1062.5,
+    "repair_frag_per_match": 20.19,
+    "matches": 1800,
+    "frags_day90": 32000.54
+   },
+   "gratuito casual (5 partidas/dia)": {
+    "median_days": 92.0,
+    "forge_repair_uses": 75.9,
+    "forge_repair_points": 227.6,
+    "repair_frag_per_match": 34.92,
+    "matches": 900,
+    "frags_day90": 200.47
+   }
+  }
+ },
+ "E_bank3": {
+  "label": "Banco de 3 (sem reparo)",
+  "E2": 50.0,
+  "E3": 1.538,
+  "E4": [
+   37.3,
+   34.69,
+   38.3
+  ],
+  "E5_3seeds": [
+   0.67,
+   0.718,
+   0.048
+  ],
+  "E6": {
+   "gratuito": [
+    50.0,
+    58.0,
+    -0.16
+   ],
+   "VIP": [
+    32.5,
+    32.0,
+    0.015
+   ]
+  },
+  "pass": {
+   "E2": true,
+   "E3": true,
+   "E4": true,
+   "E5": false,
+   "E6": true
+  },
+  "profiles": {
+   "gratuito ativo (10 partidas/dia)": {
+    "median_days": 50.0,
+    "forge_repair_uses": 0,
+    "forge_repair_points": 0,
+    "repair_frag_per_match": 34.53,
+    "matches": 1800,
+    "frags_day90": 674.65
+   },
+   "VIP ativo (10 partidas/dia)": {
+    "median_days": 32.5,
+    "forge_repair_uses": 0,
+    "forge_repair_points": 0,
+    "repair_frag_per_match": 21.98,
+    "matches": 1800,
+    "frags_day90": 30567.55
+   },
+   "gratuito casual (5 partidas/dia)": {
+    "median_days": 91.0,
+    "forge_repair_uses": 0,
+    "forge_repair_points": 0,
+    "repair_frag_per_match": 35.24,
+    "matches": 900,
+    "frags_day90": 228.83
+   }
+  }
+ },
+ "F_2x": {
+  "label": "Limite 2/3 (sem reparo)",
+  "E2": 50.0,
+  "E3": 1.515,
+  "E4": [
+   37.16,
+   43.3,
+   39.4
+  ],
+  "E5_3seeds": [
+   0.67,
+   0.72,
+   0.05
+  ],
+  "E6": {
+   "gratuito": [
+    50.0,
+    57.0,
+    -0.14
+   ],
+   "VIP": [
+    33.0,
+    31.0,
+    0.061
+   ]
+  },
+  "pass": {
+   "E2": true,
+   "E3": true,
+   "E4": true,
+   "E5": false,
+   "E6": true
+  },
+  "profiles": {
+   "gratuito ativo (10 partidas/dia)": {
+    "median_days": 50.0,
+    "forge_repair_uses": 0,
+    "forge_repair_points": 0,
+    "repair_frag_per_match": 34.95,
+    "matches": 1800,
+    "frags_day90": 718.4
+   },
+   "VIP ativo (10 partidas/dia)": {
+    "median_days": 33.0,
+    "forge_repair_uses": 0,
+    "forge_repair_points": 0,
+    "repair_frag_per_match": 22.17,
+    "matches": 1800,
+    "frags_day90": 30366.22
+   },
+   "gratuito casual (5 partidas/dia)": {
+    "median_days": 94.0,
+    "forge_repair_uses": 0,
+    "forge_repair_points": 0,
+    "repair_frag_per_match": 34.71,
+    "matches": 900,
+    "frags_day90": 184.65
+   }
+  }
+ },
+ "J_skip_base": {
+  "label": "Intermitente: base",
+  "E2": 88.0,
+  "E3": 1.517,
+  "E4": [
+   48.35,
+   35.06,
+   33.98
+  ],
+  "E5_3seeds": [
+   0.525,
+   0.57,
+   0.045
+  ],
+  "E6": {
+   "gratuito": [
+    88.0,
+    98.0,
+    -0.114
+   ],
+   "VIP": [
+    58.0,
+    58.0,
+    0.0
+   ]
+  },
+  "pass": {
+   "E2": false,
+   "E3": true,
+   "E4": true,
+   "E5": false,
+   "E6": true
+  },
+  "profiles": {
+   "gratuito ativo (10 partidas/dia)": {
+    "median_days": 88.0,
+    "forge_repair_uses": 0,
+    "forge_repair_points": 0,
+    "repair_frag_per_match": 30.24,
+    "matches": 1014.9,
+    "frags_day90": 455.55
+   },
+   "VIP ativo (10 partidas/dia)": {
+    "median_days": 58.0,
+    "forge_repair_uses": 0,
+    "forge_repair_points": 0,
+    "repair_frag_per_match": 22.14,
+    "matches": 1017.6,
+    "frags_day90": 13754.09
+   },
+   "gratuito casual (5 partidas/dia)": {
+    "median_days": null,
+    "forge_repair_uses": 0,
+    "forge_repair_points": 0,
+    "repair_frag_per_match": 25.51,
+    "matches": 513.2,
+    "frags_day90": 198.05
+   }
+  }
+ },
+ "G_skip_repair": {
+  "label": "Intermitente: reparo",
+  "E2": 87.5,
+  "E3": 1.483,
+  "E4": [
+   48.62,
+   38.7,
+   38.58
+  ],
+  "E5_3seeds": [
+   0.525,
+   0.568,
+   0.043
+  ],
+  "E6": {
+   "gratuito": [
+    87.5,
+    97.5,
+    -0.114
+   ],
+   "VIP": [
+    59.0,
+    56.0,
+    0.051
+   ]
+  },
+  "pass": {
+   "E2": false,
+   "E3": true,
+   "E4": true,
+   "E5": false,
+   "E6": true
+  },
+  "profiles": {
+   "gratuito ativo (10 partidas/dia)": {
+    "median_days": 87.5,
+    "forge_repair_uses": 60.6,
+    "forge_repair_points": 181.4,
+    "repair_frag_per_match": 30.4,
+    "matches": 1014.9,
+    "frags_day90": 495.58
+   },
+   "VIP ativo (10 partidas/dia)": {
+    "median_days": 59.0,
+    "forge_repair_uses": 197.8,
+    "forge_repair_points": 592.5,
+    "repair_frag_per_match": 20.39,
+    "matches": 1017.6,
+    "frags_day90": 14153.81
+   },
+   "gratuito casual (5 partidas/dia)": {
+    "median_days": null,
+    "forge_repair_uses": 35.3,
+    "forge_repair_points": 105.7,
+    "repair_frag_per_match": 25.34,
+    "matches": 513.2,
+    "frags_day90": 136.13
+   }
+  }
+ },
+ "H_skip_repair_bank3": {
+  "label": "Intermitente: reparo + banco 3",
+  "E2": 87.0,
+  "E3": 1.5,
+  "E4": [
+   47.12,
+   40.61,
+   40.91
+  ],
+  "E5_3seeds": [
+   0.525,
+   0.594,
+   0.069
+  ],
+  "E6": {
+   "gratuito": [
+    87.0,
+    96.0,
+    -0.103
+   ],
+   "VIP": [
+    58.0,
+    57.0,
+    0.017
+   ]
+  },
+  "pass": {
+   "E2": false,
+   "E3": true,
+   "E4": true,
+   "E5": false,
+   "E6": true
+  },
+  "profiles": {
+   "gratuito ativo (10 partidas/dia)": {
+    "median_days": 87.0,
+    "forge_repair_uses": 100.6,
+    "forge_repair_points": 300.3,
+    "repair_frag_per_match": 30.21,
+    "matches": 1014.9,
+    "frags_day90": 454.38
+   },
+   "VIP ativo (10 partidas/dia)": {
+    "median_days": 58.0,
+    "forge_repair_uses": 322.3,
+    "forge_repair_points": 959.4,
+    "repair_frag_per_match": 19.11,
+    "matches": 1017.6,
+    "frags_day90": 14813.6
+   },
+   "gratuito casual (5 partidas/dia)": {
+    "median_days": null,
+    "forge_repair_uses": 61.8,
+    "forge_repair_points": 184.6,
+    "repair_frag_per_match": 25.24,
+    "matches": 513.2,
+    "frags_day90": 136.59
+   }
+  }
+ },
+ "I_skip_repair_2x": {
+  "label": "Intermitente: reparo + 2/3",
+  "E2": 89.5,
+  "E3": 1.517,
+  "E4": [
+   49.25,
+   40.86,
+   37.05
+  ],
+  "E5_3seeds": [
+   0.525,
+   0.598,
+   0.073
+  ],
+  "E6": {
+   "gratuito": [
+    89.5,
+    null,
+    null
+   ],
+   "VIP": [
+    59.0,
+    57.0,
+    0.034
+   ]
+  },
+  "pass": {
+   "E2": false,
+   "E3": true,
+   "E4": true,
+   "E5": false,
+   "E6": false
+  },
+  "profiles": {
+   "gratuito ativo (10 partidas/dia)": {
+    "median_days": 89.5,
+    "forge_repair_uses": 128.1,
+    "forge_repair_points": 382.8,
+    "repair_frag_per_match": 30.18,
+    "matches": 1014.9,
+    "frags_day90": 413.1
+   },
+   "VIP ativo (10 partidas/dia)": {
+    "median_days": 59.0,
+    "forge_repair_uses": 298.6,
+    "forge_repair_points": 892.4,
+    "repair_frag_per_match": 19.16,
+    "matches": 1017.6,
+    "frags_day90": 14923.13
+   },
+   "gratuito casual (5 partidas/dia)": {
+    "median_days": null,
+    "forge_repair_uses": 77.1,
+    "forge_repair_points": 230.4,
+    "repair_frag_per_match": 25.2,
+    "matches": 513.2,
+    "frags_day90": 156.12
+   }
+  }
+ },
+ "K_skip_bank3": {
+  "label": "Intermitente: banco 3",
+  "E2": 87.0,
+  "E3": 1.475,
+  "E4": [
+   51.74,
+   37.17,
+   39.67
+  ],
+  "E5_3seeds": [
+   0.525,
+   0.595,
+   0.07
+  ],
+  "E6": {
+   "gratuito": [
+    87.0,
+    96.0,
+    -0.103
+   ],
+   "VIP": [
+    59.0,
+    55.5,
+    0.059
+   ]
+  },
+  "pass": {
+   "E2": false,
+   "E3": true,
+   "E4": true,
+   "E5": false,
+   "E6": true
+  },
+  "profiles": {
+   "gratuito ativo (10 partidas/dia)": {
+    "median_days": 87.0,
+    "forge_repair_uses": 0,
+    "forge_repair_points": 0,
+    "repair_frag_per_match": 29.82,
+    "matches": 1014.9,
+    "frags_day90": 449.27
+   },
+   "VIP ativo (10 partidas/dia)": {
+    "median_days": 59.0,
+    "forge_repair_uses": 0,
+    "forge_repair_points": 0,
+    "repair_frag_per_match": 21.91,
+    "matches": 1017.6,
+    "frags_day90": 13480.47
+   },
+   "gratuito casual (5 partidas/dia)": {
+    "median_days": null,
+    "forge_repair_uses": 0,
+    "forge_repair_points": 0,
+    "repair_frag_per_match": 24.91,
+    "matches": 513.2,
+    "frags_day90": 103.67
+   }
+  }
+ },
+ "L_price4": {
+  "label": "Reparo a 4 Fragmentos/ponto",
+  "E2": 49.0,
+  "E3": 1.531,
+  "E4": [
+   37.23,
+   34.46,
+   37.48
+  ],
+  "E5_3seeds": [
+   0.67,
+   0.721,
+   0.051
+  ],
+  "E6": {
+   "gratuito": [
+    49.0,
+    55.5,
+    -0.133
+   ],
+   "VIP": [
+    32.0,
+    32.0,
+    0.0
+   ]
+  },
+  "pass": {
+   "E2": true,
+   "E3": true,
+   "E4": true,
+   "E5": true,
+   "E6": true
+  },
+  "profiles": {
+   "gratuito ativo (10 partidas/dia)": {
+    "median_days": 49.0,
+    "forge_repair_uses": 0,
+    "forge_repair_points": 0,
+    "repair_frag_per_match": 31.74,
+    "matches": 1800,
+    "frags_day90": 2528.47
+   },
+   "VIP ativo (10 partidas/dia)": {
+    "median_days": 32.0,
+    "forge_repair_uses": 0,
+    "forge_repair_points": 0,
+    "repair_frag_per_match": 17.66,
+    "matches": 1800,
+    "frags_day90": 34689.91
+   },
+   "gratuito casual (5 partidas/dia)": {
+    "median_days": 92.0,
+    "forge_repair_uses": 0,
+    "forge_repair_points": 0,
+    "repair_frag_per_match": 33.93,
+    "matches": 900,
+    "frags_day90": 253.06
+   }
+  }
+ },
+ "M_price3": {
+  "label": "Reparo a 3 Fragmentos/ponto",
+  "E2": 48.0,
+  "E3": 1.5,
+  "E4": [
+   39.76,
+   37.8,
+   38.51
+  ],
+  "E5_3seeds": [
+   0.67,
+   0.721,
+   0.051
+  ],
+  "E6": {
+   "gratuito": [
+    48.0,
+    56.0,
+    -0.167
+   ],
+   "VIP": [
+    32.0,
+    31.0,
+    0.031
+   ]
+  },
+  "pass": {
+   "E2": true,
+   "E3": true,
+   "E4": true,
+   "E5": true,
+   "E6": true
+  },
+  "profiles": {
+   "gratuito ativo (10 partidas/dia)": {
+    "median_days": 48.0,
+    "forge_repair_uses": 0,
+    "forge_repair_points": 0,
+    "repair_frag_per_match": 25.51,
+    "matches": 1800,
+    "frags_day90": 6207.05
+   },
+   "VIP ativo (10 partidas/dia)": {
+    "median_days": 32.0,
+    "forge_repair_uses": 0,
+    "forge_repair_points": 0,
+    "repair_frag_per_match": 13.25,
+    "matches": 1800,
+    "frags_day90": 38667.02
+   },
+   "gratuito casual (5 partidas/dia)": {
+    "median_days": 91.5,
+    "forge_repair_uses": 0,
+    "forge_repair_points": 0,
+    "repair_frag_per_match": 29.0,
+    "matches": 900,
+    "frags_day90": 365.49
+   }
+  }
+ },
+ "N_price4_forge": {
+  "label": "Reparo a 4 + Forja de reparo",
+  "E2": 49.5,
+  "E3": 1.547,
+  "E4": [
+   34.6,
+   35.46,
+   38.91
+  ],
+  "E5_3seeds": [
+   0.67,
+   0.714,
+   0.044
+  ],
+  "E6": {
+   "gratuito": [
+    49.5,
+    57.0,
+    -0.152
+   ],
+   "VIP": [
+    32.0,
+    32.0,
+    0.0
+   ]
+  },
+  "pass": {
+   "E2": true,
+   "E3": true,
+   "E4": true,
+   "E5": false,
+   "E6": true
+  },
+  "profiles": {
+   "gratuito ativo (10 partidas/dia)": {
+    "median_days": 49.5,
+    "forge_repair_uses": 154.7,
+    "forge_repair_points": 463.8,
+    "repair_frag_per_match": 31.53,
+    "matches": 1800,
+    "frags_day90": 2781.28
+   },
+   "VIP ativo (10 partidas/dia)": {
+    "median_days": 32.0,
+    "forge_repair_uses": 354.6,
+    "forge_repair_points": 1063,
+    "repair_frag_per_match": 16.28,
+    "matches": 1800,
+    "frags_day90": 35765.57
+   },
+   "gratuito casual (5 partidas/dia)": {
+    "median_days": 93.0,
+    "forge_repair_uses": 115.6,
+    "forge_repair_points": 346.7,
+    "repair_frag_per_match": 33.18,
+    "matches": 900,
+    "frags_day90": 208.86
+   }
+  }
+ },
+ "e5_12_seeds": {
+  "base": 0.048,
+  "forja_de_reparo": 0.045,
+  "reparo_e_2_3": 0.051,
+  "reparo_e_banco_3": 0.046
+ }
+}

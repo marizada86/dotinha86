@@ -1,0 +1,49 @@
+{
+ "seed": 86,
+ "rows": [
+  {
+   "rarity": "requisito",
+   "matches": 300,
+   "wins": 0.503,
+   "items_in_deck": 50,
+   "bought_initial": 17.03,
+   "bought_complete": 9.44,
+   "wear_real": 26.47,
+   "wear_sim": 25.2,
+   "ratio_sim_over_real": 0.95
+  },
+  {
+   "rarity": "common",
+   "matches": 300,
+   "wins": 0.517,
+   "items_in_deck": 50,
+   "bought_initial": 17.03,
+   "bought_complete": 9.44,
+   "wear_real": 26.47,
+   "wear_sim": 25.2,
+   "ratio_sim_over_real": 0.95
+  },
+  {
+   "rarity": "rare",
+   "matches": 300,
+   "wins": 0.507,
+   "items_in_deck": 50,
+   "bought_initial": 17.03,
+   "bought_complete": 9.44,
+   "wear_real": 26.47,
+   "wear_sim": 25.2,
+   "ratio_sim_over_real": 0.95
+  },
+  {
+   "rarity": "epic",
+   "matches": 300,
+   "wins": 0.507,
+   "items_in_deck": 50,
+   "bought_initial": 17.03,
+   "bought_complete": 9.44,
+   "wear_real": 26.47,
+   "wear_sim": 25.2,
+   "ratio_sim_over_real": 0.95
+  }
+ ]
+}

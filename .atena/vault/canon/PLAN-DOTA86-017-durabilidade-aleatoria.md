@@ -52,7 +52,7 @@ Alternativas consideradas (não recomendadas):
 
 - Desgaste: 1 por partida, só nos itens comprados.
 - Queima: doa a durabilidade atual; teto = máximo da carta-alvo.
-- Reparo por Fragmentos: `(máximo − atual) × 5`. Carta de máximo alto custa mais para encher do zero, o que é coerente (ela também rende mais partidas).
+- Reparo por Fragmentos: `(máximo − atual) × 4` (era × 5 até 2026-12-02; dono aprovou a redução após ECON-r11/r12). Carta de máximo alto custa mais para encher do zero, o que é coerente (ela também rende mais partidas).
 - Desmontar: valor por raridade, **não** pelo máximo (recomendação: não premiar desmontar carta boa).
 - Potencial, poder em partida: nada.
 

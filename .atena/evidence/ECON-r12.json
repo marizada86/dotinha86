@@ -1,0 +1,364 @@
+{
+ "T5_train_price5": {
+  "label": "Treino ligado, reparo a 5 (antes)",
+  "repair_price": 5,
+  "E2": 49.0,
+  "E3": 1.531,
+  "E4": [
+   30.73,
+   38.53,
+   38.46
+  ],
+  "E5_3seeds": [
+   0.668,
+   0.72,
+   0.052
+  ],
+  "E6": {
+   "gratuito": [
+    49.0,
+    59.5,
+    -0.214
+   ],
+   "VIP": [
+    32.0,
+    33.0,
+    -0.031
+   ]
+  },
+  "pass": {
+   "E2": true,
+   "E3": true,
+   "E4": true,
+   "E5": true,
+   "E6": true
+  },
+  "profiles": {
+   "gratuito ativo (10 partidas/dia)": {
+    "median_days": 49.0,
+    "train_frags": 4099,
+    "train_xp": 20497,
+    "repair_frag_per_match": 32.54,
+    "frags_idle_d30_d60_d90": [
+     153,
+     640,
+     709
+    ]
+   },
+   "VIP ativo (10 partidas/dia)": {
+    "median_days": 32.0,
+    "train_frags": 5266,
+    "train_xp": 26332,
+    "repair_frag_per_match": 21.29,
+    "frags_idle_d30_d60_d90": [
+     1394,
+     13614,
+     26674
+    ]
+   },
+   "gratuito casual (5 partidas/dia)": {
+    "median_days": 93.5,
+    "train_frags": 3521,
+    "train_xp": 17604,
+    "repair_frag_per_match": 30.84,
+    "frags_idle_d30_d60_d90": [
+     200,
+     72,
+     138
+    ]
+   }
+  }
+ },
+ "T4_train_price4": {
+  "label": "Treino ligado, reparo a 4 (aplicado)",
+  "repair_price": 4,
+  "E2": 50.0,
+  "E3": 1.515,
+  "E4": [
+   34.88,
+   35.98,
+   38.96
+  ],
+  "E5_3seeds": [
+   0.668,
+   0.724,
+   0.056
+  ],
+  "E6": {
+   "gratuito": [
+    50.0,
+    59.0,
+    -0.18
+   ],
+   "VIP": [
+    33.0,
+    32.0,
+    0.03
+   ]
+  },
+  "pass": {
+   "E2": true,
+   "E3": true,
+   "E4": true,
+   "E5": true,
+   "E6": true
+  },
+  "profiles": {
+   "gratuito ativo (10 partidas/dia)": {
+    "median_days": 50.0,
+    "train_frags": 4333,
+    "train_xp": 21665,
+    "repair_frag_per_match": 29.36,
+    "frags_idle_d30_d60_d90": [
+     255,
+     923,
+     2292
+    ]
+   },
+   "VIP ativo (10 partidas/dia)": {
+    "median_days": 33.0,
+    "train_frags": 5356,
+    "train_xp": 26777,
+    "repair_frag_per_match": 17.59,
+    "frags_idle_d30_d60_d90": [
+     2162,
+     15273,
+     29437
+    ]
+   },
+   "gratuito casual (5 partidas/dia)": {
+    "median_days": 92.0,
+    "train_frags": 3794,
+    "train_xp": 18971,
+    "repair_frag_per_match": 29.92,
+    "frags_idle_d30_d60_d90": [
+     197,
+     87,
+     157
+    ]
+   }
+  }
+ },
+ "T3_train_price3": {
+  "label": "Treino ligado, reparo a 3",
+  "repair_price": 3,
+  "E2": 49.0,
+  "E3": 1.531,
+  "E4": [
+   35.64,
+   36.86,
+   39.77
+  ],
+  "E5_3seeds": [
+   0.669,
+   0.719,
+   0.05
+  ],
+  "E6": {
+   "gratuito": [
+    49.0,
+    59.0,
+    -0.204
+   ],
+   "VIP": [
+    32.0,
+    33.0,
+    -0.031
+   ]
+  },
+  "pass": {
+   "E2": true,
+   "E3": true,
+   "E4": true,
+   "E5": false,
+   "E6": true
+  },
+  "profiles": {
+   "gratuito ativo (10 partidas/dia)": {
+    "median_days": 49.0,
+    "train_frags": 4572,
+    "train_xp": 22858,
+    "repair_frag_per_match": 23.05,
+    "frags_idle_d30_d60_d90": [
+     361,
+     1537,
+     5530
+    ]
+   },
+   "VIP ativo (10 partidas/dia)": {
+    "median_days": 32.0,
+    "train_frags": 5444,
+    "train_xp": 27220,
+    "repair_frag_per_match": 13.19,
+    "frags_idle_d30_d60_d90": [
+     3217,
+     18006,
+     33584
+    ]
+   },
+   "gratuito casual (5 partidas/dia)": {
+    "median_days": 93.5,
+    "train_frags": 4135,
+    "train_xp": 20676,
+    "repair_frag_per_match": 24.69,
+    "frags_idle_d30_d60_d90": [
+     566,
+     88,
+     157
+    ]
+   }
+  }
+ },
+ "T4F_train_price4_forge": {
+  "label": "Treino, reparo a 4 + Forja de reparo",
+  "repair_price": 4,
+  "E2": 50.0,
+  "E3": 1.515,
+  "E4": [
+   35.49,
+   35.39,
+   39.59
+  ],
+  "E5_3seeds": [
+   0.668,
+   0.711,
+   0.043
+  ],
+  "E6": {
+   "gratuito": [
+    50.0,
+    58.5,
+    -0.17
+   ],
+   "VIP": [
+    33.0,
+    32.0,
+    0.03
+   ]
+  },
+  "pass": {
+   "E2": true,
+   "E3": true,
+   "E4": true,
+   "E5": false,
+   "E6": true
+  },
+  "profiles": {
+   "gratuito ativo (10 partidas/dia)": {
+    "median_days": 50.0,
+    "train_frags": 4364,
+    "train_xp": 21822,
+    "repair_frag_per_match": 29.21,
+    "frags_idle_d30_d60_d90": [
+     348,
+     975,
+     2453
+    ]
+   },
+   "VIP ativo (10 partidas/dia)": {
+    "median_days": 33.0,
+    "train_frags": 5340,
+    "train_xp": 26699,
+    "repair_frag_per_match": 16.04,
+    "frags_idle_d30_d60_d90": [
+     2363,
+     15809,
+     30482
+    ]
+   },
+   "gratuito casual (5 partidas/dia)": {
+    "median_days": 93.5,
+    "train_frags": 3729,
+    "train_xp": 18646,
+    "repair_frag_per_match": 29.15,
+    "frags_idle_d30_d60_d90": [
+     234,
+     83,
+     174
+    ]
+   }
+  }
+ },
+ "R4_price4_default": {
+  "label": "Reparo a 4, sem Treino (regressão do L_price4)",
+  "repair_price": 4,
+  "E2": 49.0,
+  "E3": 1.531,
+  "E4": [
+   37.23,
+   34.46,
+   37.48
+  ],
+  "E5_3seeds": [
+   0.67,
+   0.721,
+   0.051
+  ],
+  "E6": {
+   "gratuito": [
+    49.0,
+    55.5,
+    -0.133
+   ],
+   "VIP": [
+    32.0,
+    32.0,
+    0.0
+   ]
+  },
+  "pass": {
+   "E2": true,
+   "E3": true,
+   "E4": true,
+   "E5": true,
+   "E6": true
+  },
+  "profiles": {
+   "gratuito ativo (10 partidas/dia)": {
+    "median_days": 49.0,
+    "train_frags": 0,
+    "train_xp": 0,
+    "repair_frag_per_match": 31.74,
+    "frags_idle_d30_d60_d90": [
+     1200,
+     1252,
+     2528
+    ]
+   },
+   "VIP ativo (10 partidas/dia)": {
+    "median_days": 32.0,
+    "train_frags": 0,
+    "train_xp": 0,
+    "repair_frag_per_match": 17.66,
+    "frags_idle_d30_d60_d90": [
+     7000,
+     20441,
+     34690
+    ]
+   },
+   "gratuito casual (5 partidas/dia)": {
+    "median_days": 92.0,
+    "train_frags": 0,
+    "train_xp": 0,
+    "repair_frag_per_match": 33.93,
+    "frags_idle_d30_d60_d90": [
+     1994,
+     203,
+     253
+    ]
+   }
+  }
+ },
+ "e5_12_seeds_price4": {
+  "mean": 0.048,
+  "min": 0.036,
+  "max": 0.058,
+  "seeds_ge_005": "6/12"
+ },
+ "pve_sim_price4": {
+  "P1": "PASS",
+  "P2": "PASS (mediana 5, P90 6)",
+  "P3": "PASS",
+  "P4": "PASS (6,5%)"
+ }
+}
