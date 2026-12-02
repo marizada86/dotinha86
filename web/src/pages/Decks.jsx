@@ -115,8 +115,8 @@ export default function Decks({ ctx }) {
       body: (
         <>
           <p><b>{deck.name || "Sem nome"}</b> será excluído. As cartas dele continuam na sua coleção e as partidas antigas ficam no histórico.</p>
-          {isDefense && <p className="small">Este deck é a sua <b>defesa na Arena</b>: ela continua como está até você definir outra.</p>}
-          {decks.length === 1 && <p className="small">É o seu único deck. Para jogar PvE ou na Arena você vai precisar montar outro.</p>}
+          {isDefense && <p className="small">Este deck é a sua <b>defesa na Ranked</b>: ela continua como está até você definir outra.</p>}
+          {decks.length === 1 && <p className="small">É o seu único deck. Para jogar no Modo Carreira ou na Ranked você vai precisar montar outro.</p>}
         </>
       ) });
     if (!ok) return;

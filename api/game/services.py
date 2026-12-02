@@ -199,7 +199,7 @@ def buy_single(player_id: int, kind: str, card_id: str) -> Card:
     if card_id not in valid:
         raise GameError("Carta inexistente")
     if p.singles_bought >= E.limits(p.is_subscriber)["singles"]:
-        raise GameError("Limite diário de cartas avulsas atingido")
+        raise GameError("Limite diário de pacotes avulsos atingido")
     p.singles_bought += 1
     _move(p, "single_card", points=-E.SINGLE_CARD_PRICE, kind=kind, card_id=card_id)
     return _new_card(p, kind, card_id, "common")
@@ -497,7 +497,7 @@ def forge(player_id: int, item_id: str) -> Card:
     if price is None:
         raise GameError("Este item não é forjável (requisito Épico ou Lendário: só baú e fusão)")
     if item_id not in real_item_ids(p):
-        raise GameError("Para forjar, você precisa ter o item na coleção (baú, carta avulsa, fusão ou recompensa). "
+        raise GameError("Para forjar, você precisa ter o item na coleção (baú, pacote avulso, fusão ou recompensa). "
                         "Cópia da Forja não conta, e quem desmonta ou queima a última cópia perde o direito")
     if p.forges_today >= E.limits(p.is_subscriber)["forges"]:
         raise GameError("Limite diário da Forja atingido")
@@ -691,7 +691,7 @@ def battle_pve(player_id: int, deck_id: int, stage: int) -> Match:
     p = _locked(player_id)
     casual = playtest.is_casual(p)
     from . import achievements as AC
-    AC.require(p, AC.A.PVE)                 # Jogar PvE abre com a conquista "Primeiro deck"
+    AC.require(p, AC.A.PVE)                 # Modo Carreira abre com a conquista "Primeiro deck"
     if not 1 <= stage <= pve.STAGE_COUNT:
         raise GameError("Etapa inexistente")
     if stage > p.pve_cleared + 1 and not casual:

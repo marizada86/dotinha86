@@ -9,8 +9,8 @@ import "./manual.css";
 let cache = null;
 const load = () => (cache ??= api("manual").then((r) => withExample(r.numbers)).catch((e) => { cache = null; throw e; }));
 
-const SCREEN = { pve: "Jogar PvE", decks: "Decks", colecao: "Coleção", loja: "Loja", combate: "Oficina",
-  pvp: "Arena PvP", marizetes: "DOTA86+ e Marizetes" };
+const SCREEN = { pve: "Modo Carreira", decks: "Decks", colecao: "Coleção", loja: "Loja", combate: "Oficina",
+  pvp: "Ranked", marizetes: "DOTA86+ e Marizetes" };
 
 export default function Manual({ ctx, section, nonce, onClose }) {
   const [n, setN] = useState(null);

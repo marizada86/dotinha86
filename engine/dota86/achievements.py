@@ -22,7 +22,7 @@ from . import strength as ST
 
 CATEGORIES = ("colecionador", "oficina", "circuito", "arena", "rotina", "secreta")
 CATEGORY_LABEL = {"colecionador": "Colecionador", "oficina": "Oficina", "circuito": "Circuito",
-                  "arena": "Arena", "rotina": "Rotina", "secreta": "Secretas"}
+                  "arena": "Ranked", "rotina": "Rotina", "secreta": "Secretas"}
 
 # números ajustáveis (§3: "ficam numa tabela de dados no motor")
 ALBUM_STEPS = (25, 50, 100)
@@ -85,7 +85,7 @@ _amateur = _circuit_end(1)
 ACHIEVEMENTS: tuple[Achievement, ...] = (
     _a("primeiros-baus", "colecionador", "Primeiros baús", "Abrir os 5 baús do pacote inicial.",
        "Novato", "common", lambda x: bool(f(x, "starter_opened"))),
-    _a(PVE, "colecionador", "Primeiro deck", "Salvar o seu primeiro deck. Destrava o Jogar PvE.",
+    _a(PVE, "colecionador", "Primeiro deck", "Salvar o seu primeiro deck. Destrava o Modo Carreira.",
        "Estrategista", "common", *_count("decks_saved", 1)),
     _a("deck-completo", "colecionador", "Deck completo",
        "Salvar um deck com pro-player da posição, herói apto e item em todas as 5 lanes.",
@@ -133,10 +133,10 @@ ACHIEVEMENTS: tuple[Achievement, ...] = (
        "Alquimista", "epic", lambda x: bool(f(x, "fused_legendary"))),
     _a("treinador", "oficina", "Treinador", f"Ter um pro-player no nível {PRO_LEVEL}.",
        "Treinador", "rare", *_count("max_pro_level", PRO_LEVEL)),
-    _a("primeira-vitoria", "circuito", "Primeira vitória", "Vencer uma etapa do circuito PvE.",
+    _a("primeira-vitoria", "circuito", "Primeira vitória", "Vencer uma etapa do Modo Carreira.",
        "Estreante", "common", *_count("pve_wins", 1)),
-    _a(ARENA, "circuito", "Pronto para a Arena",
-       "Ter um deck completo e vencer o Circuito Amador. Destrava a Arena PvP.",
+    _a(ARENA, "circuito", "Pronto para a Ranked",
+       "Ter um deck completo e vencer o Circuito Amador. Destrava a Ranked.",
        "Desafiante", "common",
        lambda x: bool(f(x, "deck_complete")) and f(x, "pve_cleared") >= _amateur,
        lambda x: (min(f(x, "pve_cleared"), _amateur) + bool(f(x, "deck_complete")), _amateur + 1)),
@@ -146,7 +146,7 @@ ACHIEVEMENTS: tuple[Achievement, ...] = (
        "Profissional", "epic", *_count("pve_cleared", _circuit_end(3))),
     _a("mundial", "circuito", "Mundial", "Vencer o Circuito Mundial.",
        "Campeão Mundial", "legendary", *_count("pve_cleared", _circuit_end(4))),
-    _a("primeiro-duelo", "arena", "Primeiro duelo", "Vencer uma partida na Arena.",
+    _a("primeiro-duelo", "arena", "Primeiro duelo", "Vencer uma partida na Ranked.",
        "Gladiador", "common", *_count("arena_wins", 1)),
     _a("muralha", "arena", "Muralha", f"A sua defesa vencer {DEFENSE_WINS} vezes.",
        "Muralha", "rare", *_count("defense_wins", DEFENSE_WINS)),

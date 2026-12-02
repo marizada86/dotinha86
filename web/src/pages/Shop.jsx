@@ -87,7 +87,7 @@ export default function Shop({ ctx }) {
 
   const buySingle = async (card) => {
     const def = cat[card.kind][card.card_id];
-    const ok = await confirm({ title: "Comprar carta avulsa", confirmLabel: `Comprar por ${me.prices.single} Pontos`,
+    const ok = await confirm({ title: "Comprar pacote avulso", confirmLabel: `Comprar por ${me.prices.single} Pontos`,
       body: <p>Uma cópia <b>Comum</b> de <b>{def.name}</b> ({KIND_LABEL[card.kind]}) por <b>{me.prices.single} Pontos</b>.</p> });
     if (!ok) return;
     try {
@@ -120,7 +120,7 @@ export default function Shop({ ctx }) {
           <div className="row panel-head"><h3>Pacote inicial · {starter.total - starter.left}/{starter.total} abertos</h3><PanelArt name={OWN.chest.closed} /></div>
           <p className="small muted" style={{ margin: 0 }}>
             Seus primeiros {starter.total} baús são grátis e aleatórios. Eles trazem a base do time; o que faltar, o
-            Guia mostra como completar com a Forja, a carta avulsa e os baús temáticos.
+            Guia mostra como completar com a Forja, o pacote avulso e os baús temáticos.
           </p>
           <ol className="starter-steps">
             {Array.from({ length: starter.total }, (_, i) => (
@@ -188,10 +188,10 @@ export default function Shop({ ctx }) {
         )}
 
         <section className="panel grid">
-          <div className="row panel-head"><h3>Carta avulsa</h3><PanelArt name={OWN.pack.case} /></div>
+          <div className="row panel-head"><h3>Pacote avulso</h3><PanelArt name={OWN.pack.case} /></div>
           <p className="small muted" style={{ margin: 0 }}>Uma cópia Comum da carta que você escolher, por {me.prices.single} Pontos.</p>
           <div className="row">
-            <DayCounter label="Avulsas hoje" value={t.singles_bought} cap={t.singles_cap} hint={`Cartas avulsas hoje${vipCap(me, "singles")}`} />
+            <DayCounter label="Avulsos hoje" value={t.singles_bought} cap={t.singles_cap} hint={`Pacotes avulsos hoje${vipCap(me, "singles")}`} />
           </div>
           <div className="row">
             {Object.entries(KIND_LABEL).map(([k, l]) => (
@@ -206,7 +206,7 @@ export default function Shop({ ctx }) {
           onSettled={() => loadOwned().catch(() => {})} onClose={() => setOpening(null)} />
       )}
 
-      <CardPicker open={!!picker} onClose={() => setPicker(null)} cat={cat} title={`Carta avulsa: ${KIND_LABEL[picker] ?? ""}`}
+      <CardPicker open={!!picker} onClose={() => setPicker(null)} cat={cat} title={`Pacote avulso: ${KIND_LABEL[picker] ?? ""}`}
         cards={pool} onPick={buySingle}
         reason={(c) => (owned?.has(`${c.kind}:${c.card_id}`) ? "você já tem" : "nova para o álbum")} />
     </div>

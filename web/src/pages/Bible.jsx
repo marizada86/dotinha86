@@ -148,10 +148,10 @@ function Foundation({ ctx }) {
         <div className="ach-grid">
           <article className="ach r-common done">
             <div className="ach-head">
-              <Glyph id="throne" size={18} /><b>Pronto para a Arena</b>
+              <Glyph id="throne" size={18} /><b>Pronto para a Ranked</b>
               <span className="ach-state ok"><Glyph id="shield-ok" size={12} /> Desbloqueada</span>
             </div>
-            <span className="small">Ter um deck completo e vencer o Circuito Amador. Destrava a Arena PvP.</span>
+            <span className="small">Ter um deck completo e vencer o Circuito Amador. Destrava a Ranked.</span>
             <div className="ach-foot"><span className="small muted">Título: <TitleTag small title={{ text: "Desafiante", rarity: "common" }} /></span></div>
           </article>
           <article className="ach r-epic locked">
@@ -180,7 +180,7 @@ function Foundation({ ctx }) {
           conquista; o exemplo abaixo usa dados fictícios.
         </p>
         <div className="row"><button type="button" className="guide-toggle" onClick={() => ctx.openGuide?.()}>Abrir a lateral do Guia</button></div>
-        <LockPanel ctx={ctx} page="Jogar PvE" lock={{ name: "Primeiro deck", condition: "Salvar o seu primeiro deck. Destrava o Jogar PvE.",
+        <LockPanel ctx={ctx} page="Modo Carreira" lock={{ name: "Primeiro deck", condition: "Salvar o seu primeiro deck. Destrava o Modo Carreira.",
           title: "Estrategista", title_rarity: "common", done: 1, total: 2,
           steps: [{ label: "Abrir os baús do pacote inicial", value: 5, target: 5, done: true },
                   { label: "Montar e salvar um deck (pro-player e herói nas 5 lanes)", done: false }] }} />

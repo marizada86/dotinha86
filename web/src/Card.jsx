@@ -37,7 +37,7 @@ export default function Card({ cat, card, selected, onClick, count, children, si
         <span className="name">{name}</span>
         <span className="sub">{undiscovered ? "não descoberta" : "descoberta · sem cópia"}</span>
         <div className="c-foot"><span className="small muted">{undiscovered
-          ? "Aparece em baús, na carta avulsa e nas recompensas."
+          ? "Aparece em baús, no pacote avulso e nas recompensas."
           : "Você já teve esta carta. Forje uma cópia na Oficina ou abra baús."}</span></div>
       </div>
     );

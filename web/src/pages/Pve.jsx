@@ -142,7 +142,7 @@ export default function Pve({ ctx }) {
   const circuit = data?.circuits.find((c) => c.stages.some((s) => s.stage === stage));
   return (
     <div className="grid">
-      <div className="row page-head"><h1 style={{ margin: 0 }}>Circuito PvE</h1><HelpLink ctx={ctx} place="pve" /></div>
+      <div className="row page-head"><h1 style={{ margin: 0 }}>Modo Carreira</h1><HelpLink ctx={ctx} place="pve" /></div>
       {error && <div className="error">{error}</div>}
       <div ref={matchupRef} />
       {!data && !error ? <Skeleton lines={6} /> : decks.length === 0 ? (

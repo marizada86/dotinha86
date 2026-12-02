@@ -133,7 +133,7 @@ def tips(catalog: Catalog, cards: list[tuple], *, discovered: set[str], forges_l
                 pts -= E.SINGLE_CARD_PRICE
                 singles -= 1
                 what = "um pro-player da" if need == "pro" else "um herói apto à"
-                out.append({**g, "tool": "single", "text": f"Compre {what} Pos {pos} na carta avulsa."})
+                out.append({**g, "tool": "single", "text": f"Compre {what} Pos {pos} no pacote avulso."})
             else:
                 out.append(no_money(g))
             continue
@@ -146,7 +146,7 @@ def tips(catalog: Catalog, cards: list[tuple], *, discovered: set[str], forges_l
         elif pts >= E.SINGLE_CARD_PRICE and singles > 0:
             pts -= E.SINGLE_CARD_PRICE
             singles -= 1
-            out.append({**g, "tool": "single", "text": f"Compre um item para a Pos {pos} na carta avulsa."})
+            out.append({**g, "tool": "single", "text": f"Compre um item para a Pos {pos} no pacote avulso."})
         else:
             out.append(no_money(g))
 

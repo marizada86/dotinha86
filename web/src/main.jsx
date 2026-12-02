@@ -30,14 +30,14 @@ import NickDialog from "./NickDialog.jsx";
 import AccountCard from "./AccountCard.jsx";
 
 // Modos com a aba "Histórico" (PLAN-DOTA86-025 M2).
-const PveMode = withHistory(Pve, "pve", "Jogar PvE");
-const PvpMode = withHistory(PvpPage, "pvp", "Arena PvP");
+const PveMode = withHistory(Pve, "pve", "Modo Carreira");
+const PvpMode = withHistory(PvpPage, "pvp", "Ranked");
 const PlaytestMode = withTestHistory(Playtest);
 
 // Navegação agrupada (PLAN-DOTA86-008 G3): [grupo, [[id, rótulo, página, glifo da moeda?]]]. Grupo null = sem título
 // (o primeiro grupo, de jogar, ficou sem o "JOGAR" a pedido do dono em 2026-12-01).
 const NAV = [
-  [null, [["inicio", "Início", Dashboard], ["pve", "Jogar PvE", PveMode], ["pvp", "Arena PvP", PvpMode], ["conquistas", "Conquistas", Achievements], ["log", "Log", Log]]],
+  [null, [["inicio", "Início", Dashboard], ["pve", "Modo Carreira", PveMode], ["pvp", "Ranked", PvpMode], ["conquistas", "Conquistas", Achievements], ["log", "Log", Log]]],
   ["Cartas", [["colecao", "Coleção", Collection], ["decks", "Decks", Decks], ["pedidos", "Pedir personagem", Requests]]],
   ["Gastar", [["loja", "Loja", Shop, "coin"], ["combate", "Oficina", CombatShop, "crystal"]]],
   ["Conta", [["marizetes", "DOTA86+ e Marizetes", Marizetes, "crown-plus"]]],
@@ -45,6 +45,8 @@ const NAV = [
 // Modo playtester (PLAN-DOTA86-011, SPEC-012 PT3): grupo do menu só para contas com a permissão.
 const PLAYTEST_NAV = ["Teste", [["playtest", "Modo playtester", PlaytestMode]]];
 const PAGES = [...NAV, PLAYTEST_NAV].flatMap(([, items]) => items);
+// Apelidos das rotas (PLAN-DOTA86-025 §13, Q13): as rotas internas continuam #/pve e #/pvp.
+const ALIAS = { carreira: "pve", ranked: "pvp" };
 // Rotas internas, fora do menu (guia vivo da bíblia visual, §12).
 const HIDDEN_PAGES = [["biblia", "Bíblia visual", Bible], ["partidas", "Partidas", OldMatches]];
 
@@ -136,7 +138,8 @@ function Shell() {
   const confirm = useConfirm();
   const guide = useGuide();
   const guardRef = useRef(null);
-  const page = useHash(guardRef, confirm).split("?")[0];
+  const route = useHash(guardRef, confirm).split("?")[0];
+  const page = ALIAS[route] ?? route;
   const toasts = useToasts();
   const [navOpen, setNavOpen] = useState(false);
   useEffect(() => { setNavOpen(false); }, [page]);
@@ -306,7 +309,7 @@ function Shell() {
       </header>
       <main className="main" inert={navOpen || undefined}>
         {page === "pve" && me.locks?.pve
-          ? <LockedPage ctx={ctx} lock={me.locks.pve} page="Jogar PvE" guide="pve.lock" />
+          ? <LockedPage ctx={ctx} lock={me.locks.pve} page="Modo Carreira" guide="pve.lock" />
           : <Page ctx={ctx} />}
       </main>
       <button type="button" className="guide-backdrop" aria-label="Fechar o Guia" tabIndex={-1} onClick={() => setGuideOpen(false)} />

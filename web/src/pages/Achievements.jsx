@@ -94,7 +94,7 @@ export default function Achievements({ ctx }) {
         {st.title && <button type="button" className="ghost small" disabled={busy} onClick={() => choose(null)}>Tirar título</button>}
       </section>
       <p className="muted" style={{ margin: 0 }}>
-        Cada conquista dá um título para usar na conta. Ele aparece ao lado do seu nome na Arena PvP. Conquistas nunca se
+        Cada conquista dá um título para usar na conta. Ele aparece ao lado do seu nome na Ranked. Conquistas nunca se
         perdem e não dão moedas.
       </p>
       {error && <div className="error" role="alert"><Glyph id="alert" size={16} /> {error}</div>}

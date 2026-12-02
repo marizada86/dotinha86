@@ -55,7 +55,7 @@ export default function NickDialog({ ctx, required = false, onClose }) {
       <form onSubmit={submit} className="grid" style={{ gap: 10 }}>
         <h2 id={`${id}-t`} style={{ margin: 0 }}>{required ? "Escolha seu nick" : "Trocar o nick"}</h2>
         <p id={`${id}-d`} className="small muted" style={{ margin: 0 }}>
-          É o nome que os outros jogadores veem no ranking e na Arena. O e-mail da sua conta nunca aparece.
+          É o nome que os outros jogadores veem no ranking e na Ranked. O e-mail da sua conta nunca aparece.
           {!required && " Depois de trocar, só dá para trocar de novo em 30 dias."}
         </p>
         <label className="small" htmlFor={`${id}-i`}>Nick</label>

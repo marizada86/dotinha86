@@ -8,7 +8,7 @@
   limite diário. Ranking (Elo) só contra humanos da faixa, no máximo `PVP_RANKED_PER_DEFENDER` por dia contra o mesmo
   defensor. Defesa vencida em partida ranqueada paga Pontos pequenos ao defensor (até `PVP_DEFENSE_DAILY` por dia).
 - Conta playtester (PLAN-DOTA86-011): o desafio é casual e não mexe no defensor (PT5).
-- Trava (PLAN-DOTA86-013 D7): defesa, lista e partida exigem a conquista "Pronto para a Arena" (playtester entra).
+- Trava (PLAN-DOTA86-013 D7): defesa, lista e partida exigem a conquista "Pronto para a Ranked" (playtester entra).
 Regras numéricas só em `dota86.economy` e `dota86.strength`.
 """
 from __future__ import annotations

@@ -5,8 +5,8 @@
 export const ANCHORS = {
   // menu
   "nav.menu": "botão do menu no celular",
-  "nav.inicio": "menu: Início", "nav.pve": "menu: Jogar PvE",
-  "nav.colecao": "menu: Coleção", "nav.decks": "menu: Decks", "nav.guia": "topo: botão Guia (abre e fecha a lateral direita)", "pve.lock": "Jogar PvE trancado: conquista Primeiro deck e o que falta", "nav.pvp": "menu: Arena PvP", "nav.conquistas": "menu: Conquistas",
+  "nav.inicio": "menu: Início", "nav.pve": "menu: Modo Carreira",
+  "nav.colecao": "menu: Coleção", "nav.decks": "menu: Decks", "nav.guia": "topo: botão Guia (abre e fecha a lateral direita)", "pve.lock": "Modo Carreira trancado: conquista Primeiro deck e o que falta", "nav.pvp": "menu: Ranked", "nav.conquistas": "menu: Conquistas",
   "nav.pedidos": "menu: Pedir personagem (PLAN-DOTA86-020)", "nav.loja": "menu: Loja", "nav.combate": "menu: Oficina", "nav.marizetes": "menu: DOTA86+ e Marizetes",
   // Início
   "inicio.next": "cartão Próximo desafio",
@@ -68,8 +68,8 @@ export const ANCHORS = {
   "combate.train-options": "opções Gastar 10 / 50 / 100 do 1º pro-player",
   // Arena PvP (M2.3)
   "pvp.rating": "patente e posição", "pvp.defense": "deck de defesa", "pvp.opponents": "desafiar: lista de oponentes",
-  "pvp.result": "fim de partida PvP", "pvp.ranking": "tabela do ranking",
-  "pvp.lock": "Arena trancada: conquista Pronto para a Arena e o progresso (PLAN-DOTA86-013 D7)",
+  "pvp.result": "fim de partida da Ranked", "pvp.ranking": "tabela do ranking",
+  "pvp.lock": "Ranked trancada: conquista Pronto para a Ranked e o progresso (PLAN-DOTA86-013 D7)",
   // Pedir personagem (PLAN-DOTA86-019 B-007)
   "pedidos.form": "formulário Novo pedido",
   // Conquistas (PLAN-DOTA86-013 K3)

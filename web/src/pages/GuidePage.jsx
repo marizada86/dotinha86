@@ -40,7 +40,7 @@ export default function GuidePage({ ctx, onClose, view = { tab: "tarefas" }, onV
       {head(<span className="seal ghost" data-guide="guia.count">{count.done}/{count.total} feitas</span>)}
       {tabs}
       <p className="muted" style={{ margin: 0 }}>
-        Seu primeiro objetivo é montar o deck pelo caminho do colecionador. Depois vem a Missão 1, e a Arena PvP abre como
+        Seu primeiro objetivo é montar o deck pelo caminho do colecionador. Depois vem a Missão 1, e a Ranked abre como
         conquista. A ordem é uma sugestão: qualquer tarefa pode ser vista de novo com "Mostrar como".
       </p>
       {CHAPTERS.map((ch, n) => {

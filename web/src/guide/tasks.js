@@ -19,7 +19,7 @@ const OFICINA = { target: "nav.combate", advance: { route: "combate" },
 const LOJA = { target: "nav.loja", advance: { route: "loja" },
   text: "A Loja fica no grupo Gastar do menu. Clique para abrir." };
 const PVE = { target: "nav.pve", advance: { route: "pve" },
-  text: "As partidas contra os bots ficam em Jogar PvE, no grupo Jogar do menu. Clique para abrir." };
+  text: "As partidas contra os bots ficam em Modo Carreira, no grupo Jogar do menu. Clique para abrir." };
 const FUSE_STEPS = [
   OFICINA,
   { target: "combate.tabs.fusao", advance: { click: true },
@@ -44,7 +44,7 @@ export const TIP_TASK = {
   fuse: "fuse", dismantle: "economy",
 };
 export const TIP_TOOL_LABEL = {
-  forge: "Forja", single: "Carta avulsa", themed_position: "Baú de Posição", free_chest: "Baú grátis",
+  forge: "Forja", single: "Pacote avulso", themed_position: "Baú de Posição", free_chest: "Baú grátis",
   pve: "Circuito Amador", fuse: "Fusão", dismantle: "Desmontar",
 };
 // "Completar o deck" abre o roteiro da ferramenta da 1ª dica; as outras tarefas abrem o próprio roteiro.
@@ -82,7 +82,7 @@ export const CHAPTERS = [
           { target: "nav.colecao", advance: { route: "colecao" },
             text: "A Coleção fica no grupo Cartas do menu. Clique para abrir." },
           { target: "colecao.progress", advance: "next",
-            text: "O álbum conta as cartas que você já descobriu. Baús, carta avulsa e recompensas completam o álbum." },
+            text: "O álbum conta as cartas que você já descobriu. Baús, pacote avulso e recompensas completam o álbum." },
           { target: "colecao.tabs", advance: "next",
             text: "As abas separam Heróis, Pro-players, Itens e Times. A aba Coleções reúne os conjuntos do álbum." },
           { target: "colecao.cards", within: ".card", advance: "next", placement: "right", figure: "phases",
@@ -109,7 +109,7 @@ export const CHAPTERS = [
           { target: "decks.gaps", advance: "next",
             text: "Deck completo: em cada lane, pro-player da posição, herói apto e um item. Aqui aparece o que falta e como achar." },
           { advance: "next", title: "Caminho do colecionador",
-            text: "Cada buraco tem uma dica: Forja, carta avulsa ou Baú de Posição. O Guia mostra como usar cada uma." },
+            text: "Cada buraco tem uma dica: Forja, pacote avulso ou Baú de Posição. O Guia mostra como usar cada uma." },
         ],
       },
       {
@@ -182,13 +182,13 @@ export const CHAPTERS = [
           { target: "pve.rules", advance: "next",
             text: "Primeira vitória em cada etapa dá Pontos e Fragmentos. Fechar o circuito dá baús." },
           { advance: "next", title: "Circuito Amador",
-            text: "Fechar o Amador com o deck completo dá a conquista Pronto para a Arena, que abre o PvP." },
+            text: "Fechar o Amador com o deck completo dá a conquista Pronto para a Ranked, que abre a Ranked." },
         ],
       },
       {
         id: "arena",
-        title: "Pronto para a Arena",
-        why: "A Arena PvP abre com a conquista Pronto para a Arena: deck completo e Circuito Amador vencido.",
+        title: "Pronto para a Ranked",
+        why: "A Ranked abre com a conquista Pronto para a Ranked: deck completo e Circuito Amador vencido.",
         done: doneBy("arena"),
         steps: [
           { target: "nav.conquistas", advance: { route: "conquistas" },
@@ -196,9 +196,9 @@ export const CHAPTERS = [
           { target: "conquistas.list", advance: "next",
             text: "Cada conquista mostra a condição e o progresso. Conquistas dão títulos e nunca se perdem." },
           { target: "nav.pvp", advance: { route: "pvp" },
-            text: "A Arena PvP também fica no grupo Jogar. Clique para abrir." },
+            text: "A Ranked também fica no grupo Jogar. Clique para abrir." },
           { target: "pvp.lock", advance: "next",
-            text: "Enquanto a Arena estiver trancada, este painel mostra o que falta para a conquista." },
+            text: "Enquanto a Ranked estiver trancada, este painel mostra o que falta para a conquista." },
         ],
       },
     ],
@@ -244,7 +244,7 @@ export const CHAPTERS = [
       },
       {
         id: "economy",
-        title: "Desmontar, carta avulsa e baús temáticos",
+        title: "Desmontar, pacote avulso e baús temáticos",
         why: "Três caminhos para buscar a carta que falta. O guia mostra onde ficam e quanto custam; a decisão é sua.",
         done: doneBy("economy"),
         steps: [
@@ -253,8 +253,8 @@ export const CHAPTERS = [
             text: "Baú comum: cartas de qualquer tipo, com as chances de raridade listadas. Há um baú grátis por dia." },
           { target: "loja.themed", advance: "next",
             text: "Baú temático: só Pro-players, só Heróis, só Itens ou uma posição. Custa mais que o comum e conta no limite de baús." },
-          { advance: "next", title: "Carta avulsa",
-            text: "A carta avulsa, também na Loja, compra uma cópia Comum da carta que você escolher." },
+          { advance: "next", title: "Pacote avulso",
+            text: "O pacote avulso, também na Loja, compra uma cópia Comum da carta que você escolher." },
           { advance: "next", title: "Desmontar",
             text: "Na Coleção, o modo Desmontar troca repetidas por Fragmentos. O jogo sempre pede confirmação antes." },
           { advance: "next", title: "Sorte acumulada",

@@ -113,7 +113,7 @@ function Ranking({ data }) {
   if (!data.top.length) return <p className="small muted">Ninguém no ranking ainda. A primeira vitória contra outro jogador abre a tabela.</p>;
   return (
     <table className="pvp-table">
-      <caption className="sr-only">Ranking do PvP: posição, jogador, patente, pontos e vitórias</caption>
+      <caption className="sr-only">Ranking da Ranked: posição, jogador, patente, pontos e vitórias</caption>
       <thead><tr><th scope="col">#</th><th scope="col">Jogador</th><th scope="col">Patente</th><th scope="col">Pontos</th><th scope="col">V–D</th></tr></thead>
       <tbody>
         {data.top.map((r) => (
@@ -133,8 +133,8 @@ function ArenaLock({ ctx }) {
   useEffect(() => { api("pvp/ranking").then(setRank, () => {}); }, []);
   return (
     <div className="grid">
-      <h1>Arena PvP</h1>
-      {ctx.me.locks?.pvp && <LockPanel lock={ctx.me.locks.pvp} ctx={ctx} page="Arena PvP" guide="pvp.lock" />}
+      <h1>Ranked</h1>
+      {ctx.me.locks?.pvp && <LockPanel lock={ctx.me.locks.pvp} ctx={ctx} page="Ranked" guide="pvp.lock" />}
       <section className="panel grid" data-guide="pvp.ranking">
         <h3 style={{ margin: 0 }}>Ranking</h3>
         <Ranking data={rank} />
@@ -196,7 +196,7 @@ function Arena({ ctx }) {
   const canRefresh = next && next <= new Date();
   return (
     <div className="grid">
-      <div className="row page-head"><h1 style={{ margin: 0 }}>Arena PvP</h1><HelpLink ctx={ctx} place="pvp" /></div>
+      <div className="row page-head"><h1 style={{ margin: 0 }}>Ranked</h1><HelpLink ctx={ctx} place="pvp" /></div>
       {error && <div className="error" role="alert"><Glyph id="alert" size={16} /> {error}</div>}
       {!decks ? <Skeleton lines={6} /> : decks.length === 0 ? (
         <EmptyState icon="swords" text="Para jogar contra outras pessoas você precisa de um deck salvo."
@@ -214,7 +214,7 @@ function Arena({ ctx }) {
             <div className="row" style={{ justifyContent: "space-between" }}>
               <h3 style={{ margin: 0 }}><Glyph id="swords" size={16} /> Desafiar</h3>
               <span className="small muted">{test ? "Modo playtester: desafios de teste, nada é gasto nem creditado"
-                : "Mesmo limite diário de recompensa do PvE · seus itens gastam durabilidade"}</span>
+                : "Mesmo limite diário de recompensa do Modo Carreira · seus itens gastam durabilidade"}</span>
             </div>
             {test && (
               <p className="small muted" style={{ margin: 0 }}>

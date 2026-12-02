@@ -19,7 +19,7 @@ function NextChallenge({ circuits, power, go, wear }) {
       <div className="panel home-next done">
         <Glyph id="throne" size={32} />
         <div>
-          <h2>Circuito PvE completo</h2>
+          <h2>Modo Carreira completo</h2>
           <p className="muted">Você venceu as {circuits.total} etapas. Repetir etapas rende a recompensa normal, com o limite diário.</p>
         </div>
         <button className="primary" onClick={() => go("pve")}>Jogar de novo</button>
@@ -146,9 +146,9 @@ export default function Dashboard({ ctx }) {
               hint={`Depois do limite, a recompensa cai para ${Math.round(me.prices.after_cap_mult * 100)}%.${me.vip ? "" : ` ${plusHint("full_reward_matches")}.`}`}
               onClick={() => go("pve")} />
             <DayCounter label="Baús comprados" value={t.chests_bought} cap={t.chests_cap} hint={plusHint("chests")} onClick={() => go("loja")} />
-            <DayCounter label="Cartas avulsas" value={t.singles_bought} cap={t.singles_cap} hint={plusHint("singles")} onClick={() => go("loja")} />
+            <DayCounter label="Pacotes avulsos" value={t.singles_bought} cap={t.singles_cap} hint={plusHint("singles")} onClick={() => go("loja")} />
           </div>
-          <p className="small muted">Reinicia {resetText(t.resets_at)}. Circuito PvE: {me.pve.cleared}/{me.pve.total} etapas vencidas.</p>
+          <p className="small muted">Reinicia {resetText(t.resets_at)}. Modo Carreira: {me.pve.cleared}/{me.pve.total} etapas vencidas.</p>
         </div>
 
         <div className="panel">
