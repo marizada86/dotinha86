@@ -22,7 +22,7 @@ export default function Shop({ ctx }) {
   const { me, cat, refresh, notify, confirm } = ctx;
   const t = me.today;
   const [owned, setOwned] = useState(null);       // Set "kind:card_id" antes da abertura (selo NOVA)
-  const [found, setFound] = useState(new Set());  // itens já descobertos
+  const [found, setFound] = useState(new Set());  // itens que o jogador possui agora (cópia que não é da Forja)
   const [forgeable, setForgeable] = useState(new Set());
   const [opening, setOpening] = useState(null);   // { batches: [{ cards, chest }], isNew: Set, forge: n }
   const [picker, setPicker] = useState(null);     // kind
@@ -32,7 +32,7 @@ export default function Shop({ ctx }) {
   const loadOwned = async () => {
     const [cs, forge] = await Promise.all([api("collection"), api("combat/forge")]);
     setOwned(new Set(cs.map((c) => `${c.kind}:${c.card_id}`)));
-    setFound(new Set(forge.items.filter((i) => i.discovered).map((i) => i.item_id)));
+    setFound(new Set(forge.items.filter((i) => i.owned).map((i) => i.item_id)));     // posse atual: a Forja exige a carta
     setForgeable(new Set(forge.items.filter((i) => i.forgeable).map((i) => i.item_id)));
   };
   useEffect(() => { loadOwned().catch((e) => setError(e.message)); preloadOpening(); }, []);

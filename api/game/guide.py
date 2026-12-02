@@ -38,7 +38,7 @@ def deck_tips(p: Player) -> dict:
     cat = S.catalog()
     gaps = collector.deck_gaps(cat, rows)
     tips = collector.tips(
-        cat, rows, discovered=set(p.discoveries.values_list("item_id", flat=True)),
+        cat, rows, discovered=S.real_item_ids(p),                 # a Forja exige a posse (PLAN-DOTA86-022)
         forges_left=max(0, lim["forges"] - p.forges_today), points=p.points, fragments=p.fragments,
         singles_left=max(0, lim["singles"] - p.singles_bought), chests_left=max(0, lim["chests"] - p.chests_bought),
         free_chest_left=p.free_chests_claimed < lim["free_chests"],

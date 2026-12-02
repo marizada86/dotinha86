@@ -362,13 +362,13 @@ def forge_repair(player_id: int, target_id: int) -> dict:
         raise GameError("Só itens têm durabilidade")
     if target.durability >= target.durability_max:
         raise GameError("Este item já está inteiro")
-    if forge_price(target.card_id) is not None:
+    held = real_item_ids(p)
+    if target.card_id in held and forge_price(target.card_id) is not None:
         pick = target.card_id
     else:
-        found = sorted(p.discoveries.values_list("item_id", flat=True))
-        pick = next((i for i in found if forge_price(i) is not None), None)
+        pick = next((i for i in sorted(held) if forge_price(i) is not None), None)
     if pick is None:
-        raise GameError("Nenhum item descoberto pode ser forjado")
+        raise GameError("Você precisa ter na coleção um item que a Forja aceite (cópias da Forja não contam)")
     card = forge(player_id, pick)
     repaired = burn(player_id, target.pk, card.pk)
     return {"repaired": repaired, "item": pick, "target": target.pk}
@@ -465,13 +465,21 @@ def forge_price(item_id: str) -> int | None:
     return E.FORGE_PRICE["initial" if item.tier == "initial" else item.required_rarity]
 
 
+def real_item_ids(p: Player) -> set[str]:
+    """Itens que o jogador POSSUI agora, com pelo menos uma cópia que não veio da Forja (baú, avulsa, fusão, recompensa).
+    PLAN-DOTA86-022: a Forja exige a posse; vender (desmontar) ou queimar a última cópia tira o direito de forjar, e a cópia
+    forjada não conta, senão uma só cópia forjada permitiria forjar para sempre."""
+    return set(Card.objects.filter(owner=p, kind="item", forged=False).values_list("card_id", flat=True))
+
+
 def forge_state(p: Player) -> dict:
     _roll_day(p)
     found = set(p.discoveries.values_list("item_id", flat=True))
+    held = real_item_ids(p)
     items = []
     for i in sorted(catalog().items):
         price = forge_price(i)
-        items.append({"item_id": i, "discovered": i in found, "forgeable": price is not None, "price": price})
+        items.append({"item_id": i, "discovered": i in found, "owned": i in held, "forgeable": price is not None, "price": price})
     return {"today": p.forges_today, "cap": E.limits(p.is_subscriber)["forges"], "currency": E.FORGE_CURRENCY,
             "vip_cap": E.DAILY_LIMITS["vip"]["forges"], "items": items}
 
@@ -484,8 +492,9 @@ def forge(player_id: int, item_id: str) -> Card:
     price = forge_price(item_id)
     if price is None:
         raise GameError("Este item não é forjável (requisito Épico ou Lendário: só baú e fusão)")
-    if not p.discoveries.filter(item_id=item_id).exists():
-        raise GameError("Descubra o item primeiro (baú, carta avulsa ou recompensa)")
+    if item_id not in real_item_ids(p):
+        raise GameError("Para forjar, você precisa ter o item na coleção (baú, carta avulsa, fusão ou recompensa). "
+                        "Cópia da Forja não conta, e quem desmonta ou queima a última cópia perde o direito")
     if p.forges_today >= E.limits(p.is_subscriber)["forges"]:
         raise GameError("Limite diário da Forja atingido")
     p.forges_today += 1

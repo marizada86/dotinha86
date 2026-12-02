@@ -223,7 +223,7 @@ export const CHAPTERS = [
       {
         id: "forge",
         title: "Forjar um item",
-        why: "Item descoberto pode ser forjado: uma cópia Comum, grátis, uma vez por dia.",
+        why: "Item que você tem na coleção pode ser forjado: uma cópia Comum, grátis, uma vez por dia.",
         done: doneBy("forge"),
         steps: [
           OFICINA,

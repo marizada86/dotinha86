@@ -15,7 +15,7 @@ sorte; só na loja, o colecionador perde metade do álbum.
 
 1. **Colecionar descobre.** O 1º exemplar de um item recebido (baú, carta avulsa, recompensa) o **descobre** no álbum.
    Raridade continua vindo só de baú e fusão, e continua decidindo o potencial (PLAN-003).
-2. **A Forja fabrica cópias** de itens descobertos, na loja de combate:
+2. **A Forja fabrica cópias** de itens **que o jogador possui** (revisão de 2026-12-02: antes bastava ter descoberto; agora exige uma cópia que não seja da Forja na coleção; desmontar ou queimar a última cópia tira o direito), na loja de combate:
    - cópia **Comum** (durabilidade 3);
    - **não funde e não desmonta** (sem laço de Fragmentos; a raridade continua sendo coleção);
    - **pode ser queimada** (vira reparo de outro item);

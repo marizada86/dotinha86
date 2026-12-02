@@ -153,7 +153,8 @@ def level_from_xp(xp: int, max_level: int = 20) -> int:
 REPAIR_FRAGMENTS_PER_POINT = 4
 
 # --- Forja (PLAN-DOTA86-005, opção C aprovada em 2026-11-30; valores do ECON-r2) ----------
-# Item descoberto (já recebido em baú ou carta avulsa) pode ser forjado: cópia Comum, que não funde
+# Item que o jogador TEM na coleção agora (uma cópia que não é da Forja; desde 2026-12-02, antes bastava ter descoberto) pode
+# ser forjado: cópia Comum, que não funde
 # nem desmonta, mas pode ser queimada. Calibrada no ECON-r2: paga em Fragmentos ou Pontos, a Forja
 # disputa a moeda da fusão (ou dos baús), atrasa o gratuito mais que o assinante e quebra E2/E3. Grátis e
 # com limite diário, ela só economiza reparo. Itens de requisito Épico/Lendário ficam fora (None): em

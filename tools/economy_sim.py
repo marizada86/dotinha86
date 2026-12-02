@@ -62,6 +62,9 @@ SKIP_RNG = random.Random(11)
 # XP dos 5 pros do deck, o pro de menos XP primeiro, até o limite diário por pro e o teto de nível da carta (20 − 5 por degrau
 # abaixo do requisito). Os pros também ganham XP por partida (PRO_XP_WIN/LOSS, com o mesmo multiplicador de recompensa).
 TRAIN = {"on": False, "reserve": 200}
+# A Forja exige a posse (PLAN-DOTA86-022): só forja o item de que o jogador tem uma cópia que não é da Forja AGORA. Antes bastava
+# ter descoberto o item. `--forge-discovery` volta à regra antiga, para comparar.
+FORGE_POSSESSION = True
 
 
 def patro_window(value: float, scale: float) -> float:
@@ -383,6 +386,8 @@ def simulate_player(cat, rng, subscriber: bool, matches_per_day: int, days: int,
         for key, reqs in sorted(items_needed, key=lambda kv: forge_price(cat, kv[0]) or 0):
             if key not in discovered:
                 continue
+            if FORGE_POSSESSION and not any(not c.forged for c in coll.get(key, [])):
+                continue                                # descobriu, mas não tem mais a carta: não forja
             price = forge_price(cat, key)
             if price is None:
                 continue
@@ -398,8 +403,9 @@ def simulate_player(cat, rng, subscriber: bool, matches_per_day: int, days: int,
         """E1/R2: a carga que sobrou vira reparo (forja uma Comum, grátis, e a queima no item mais gasto do deck)."""
         if not FORGE_SCEN["repair"] or not E.FORGE_ENABLED:
             return
-        if not any(k[0].startswith("item") and forge_price(cat, k) == 0 for k in discovered):
-            return                                   # precisa de um item descoberto e forjável de graça
+        if not any(k[0].startswith("item") and forge_price(cat, k) == 0
+                   and (not FORGE_POSSESSION or any(not c.forged for c in coll.get(k, []))) for k in discovered):
+            return                                   # precisa de um item forjável de graça (e que ele possua, na regra nova)
         while st["charges"] > 0:
             worn = [c for _, c in assign(entries, coll)[0] if c is not None and c.mx and c.dur is not None and c.dur < c.mx]
             if not worn:
@@ -758,6 +764,7 @@ def main():
     ap.add_argument("--forge-currency", choices=("fragments", "points"))
     ap.add_argument("--no-forge", action="store_true", help="desliga a Forja (comparação)")
     ap.add_argument("--forge-limits", help="limite diário da Forja gratuito,VIP (ex.: 2,3); muda DAILY_LIMITS só na simulação")
+    ap.add_argument("--forge-discovery", action="store_true", help="regra antiga da Forja: basta ter descoberto o item (comparação)")
     ap.add_argument("--train", action="store_true", help="E1c: os Fragmentos que sobram vão para o Treino dos pros do deck")
     ap.add_argument("--train-reserve", type=int, default=200, help="E1c: Fragmentos guardados para o reparo do dia seguinte")
     ap.add_argument("--repair-price", type=int, help="E1b: Fragmentos por ponto de durabilidade no reparo (hoje 5); só na simulação")
@@ -804,6 +811,8 @@ def main():
     if args.forge_limits:
         free_f, vip_f = (int(x) for x in args.forge_limits.split(","))
         E.DAILY_LIMITS["free"]["forges"], E.DAILY_LIMITS["vip"]["forges"] = free_f, vip_f
+    global FORGE_POSSESSION
+    FORGE_POSSESSION = not args.forge_discovery
     TRAIN["on"], TRAIN["reserve"] = bool(args.train), args.train_reserve
     if args.repair_price:
         E.REPAIR_FRAGMENTS_PER_POINT = args.repair_price

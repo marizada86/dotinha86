@@ -74,15 +74,20 @@ export default function CombatShop({ ctx }) {
 function Forge({ ctx, cards, forge, left, run }) {
   const { cat } = ctx;
   const [filter, setFilter] = useState("");
+  // A Forja exige a posse (PLAN-DOTA86-022): uma cópia que não seja da Forja. Item descoberto sem a carta aparece, travado.
   const owned = (id) => {
     const cs = cards.filter((c) => c.kind === "item" && c.card_id === id);
+    const real = cs.filter((c) => !c.forged).length;
+    const forged = cs.length - real;
     const broken = cs.filter((c) => c.durability === 0).length;
-    return `você tem ${cs.length}${broken ? ` (${broken} ${broken === 1 ? "quebrado" : "quebrados"})` : ""}`;
+    if (!real) return `sem a carta${forged ? ` (só ${forged} ${forged === 1 ? "forjada" : "forjadas"})` : ""}: ganhe ou compre de novo`;
+    return `você tem ${real}${forged ? ` + ${forged} ${forged === 1 ? "forjada" : "forjadas"}` : ""}${broken ? ` (${broken} ${broken === 1 ? "quebrado" : "quebrados"})` : ""}`;
   };
   const found = forge.items.filter((x) => x.discovered);
   const list = found.filter((x) => x.forgeable)
     .filter((x) => !filter || cat.item[x.item_id]?.name.toLowerCase().includes(filter.toLowerCase()))
-    .sort((a, b) => cat.item[a.item_id].name.localeCompare(cat.item[b.item_id].name));
+    .sort((a, b) => (Number(b.owned) - Number(a.owned)) || cat.item[a.item_id].name.localeCompare(cat.item[b.item_id].name));
+  const heldCount = forge.items.filter((x) => x.owned && x.forgeable).length;
   // preço vem da API (economy.FORGE_PRICE), nunca copiado aqui; 0 = grátis
   const COIN = { fragments: "Fragmentos", points: "Pontos" };
   const priceText = (n) => (n ? `${n} ${COIN[forge.currency] ?? forge.currency}` : "Grátis");
@@ -91,18 +96,20 @@ function Forge({ ctx, cards, forge, left, run }) {
   return (
     <section className="panel grid">
       <p className="small muted" style={{ margin: 0 }}>
-        Fabrica uma cópia Comum de um item que você já descobriu ({found.length}/{forge.items.length} no álbum). {priceLine}; {forge.cap} por dia.
+        Fabrica uma cópia Comum de um item que você <b>tem na coleção agora</b> ({heldCount} {heldCount === 1 ? "item serve" : "itens servem"} hoje). {priceLine}; {forge.cap} por dia.
+        Cópia da Forja não conta como posse, e quem desmonta ou queima a última cópia de um item perde o direito de forjá-lo até ganhá-lo de novo.
         Cópias forjadas não se fundem nem se desmontam, mas podem ser queimadas. Itens de requisito Épico ou Lendário só vêm de baú e fusão.
       </p>
       <input type="search" placeholder="filtrar item" value={filter} onChange={(e) => setFilter(e.target.value)} aria-label="Filtrar item" style={{ maxWidth: 320 }} />
-      {list.length === 0 ? <EmptyState icon="anvil" text="Nenhum item forjável descoberto ainda. Abra baús na Loja para descobrir itens." /> : (
+      {list.length === 0 ? <EmptyState icon="anvil" text="Nenhum item forjável na coleção. Abra baús na Loja para ganhar itens." /> : (
         <div className="work-list">
           {list.map((x) => (
             <div className="work" key={x.item_id}>
               <Card size="s" cat={cat} card={{ id: `forge-${x.item_id}`, kind: "item", card_id: x.item_id, rarity: "common" }} />
               <span className="small muted">{owned(x.item_id)}</span>
-              <button data-guide="combate.forge-action" disabled={left <= 0} onClick={() => run(() => api("combat/forge", { item_id: x.item_id }), `Forjado: ${cat.item[x.item_id].name}`)}>
-                <Glyph id="anvil" size={14} /> Forjar · {priceText(x.price)}
+              <button data-guide="combate.forge-action" disabled={left <= 0 || !x.owned} title={x.owned ? undefined : "Você precisa ter a carta na coleção para forjar"}
+                onClick={() => run(() => api("combat/forge", { item_id: x.item_id }), `Forjado: ${cat.item[x.item_id].name}`)}>
+                <Glyph id="anvil" size={14} /> {x.owned ? `Forjar · ${priceText(x.price)}` : "Sem a carta"}
               </button>
             </div>
           ))}
@@ -202,6 +209,8 @@ function Repair({ ctx, cards, worn: wornRaw, forge, run }) {
   if (!worn.length) return <section className="panel"><EmptyState icon="shield-ok" text="Nenhum item desgastado." /></section>;
 
   const forgeLeft = forge.cap - forge.today;
+  // a Forja exige a posse de um item que ela aceite (PLAN-DOTA86-022): sem ele, o atalho de reparo não aparece
+  const canForge = forgeLeft > 0 && forge.items.some((x) => x.owned && x.forgeable);
   // cópias forjadas são material de queima: não entram no "Reparar tudo" (pagar para reparar o que vai ser queimado seria perda)
   const real = worn.filter((c) => !c.forged);
   const batch = real.slice(0, REPAIR_BATCH_MAX);
@@ -271,7 +280,7 @@ function Repair({ ctx, cards, worn: wornRaw, forge, run }) {
               Reparar o que couber · {fit.length} {fit.length === 1 ? "item" : "itens"} · {spent} Fragmentos
             </button>
           )}
-          {forgeLeft > 0 && firstTarget && (
+          {canForge && firstTarget && (
             <button type="button" data-guide="combate.forge-repair-top" onClick={() => forgeRepair(firstTarget)}
               title="Forja uma cópia Comum, grátis, e a queima no item mais gasto (usa uma Forja do dia)">
               <Glyph id="anvil" size={14} /> Forja grátis no mais gasto
@@ -298,7 +307,7 @@ function Repair({ ctx, cards, worn: wornRaw, forge, run }) {
             <button data-guide="combate.repair-action" disabled={me.fragments < cost(c)} onClick={() => run(() => api("combat/repair", { card: c.id }), `${name(c)} reparado`)}>
               Reparar · {cost(c)} Fragmentos
             </button>
-            {forgeLeft > 0 && !c.forged && (
+            {canForge && !c.forged && (
               <button className="ghost" onClick={() => forgeRepair(c)} title="Forja uma cópia Comum, grátis, e a queima neste item">
                 <Glyph id="anvil" size={14} /> Forja grátis
               </button>
