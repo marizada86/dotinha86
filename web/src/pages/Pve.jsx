@@ -30,7 +30,7 @@ function Stage({ s, tactics, myPower, selected, onSelect, firstClear }) {
 }
 
 // Confronto (bíblia §1.1: você à esquerda em verde, adversário à direita em vermelho).
-function Matchup({ decks, deck, setDeck, powers, current, total, tactics, busy, onPlay }) {
+function Matchup({ decks, deck, setDeck, powers, current, total, tactics, busy, onPlay, today, afterCap }) {
   const mine = powers[deck];
   const share = mine ? (100 * mine) / (mine + current.power) : 50;
   return (
@@ -51,6 +51,12 @@ function Matchup({ decks, deck, setDeck, powers, current, total, tactics, busy, 
           <span className="them" style={{ width: `${100 - share}%` }} />
         </div>
         <span className="small muted">O poder é um sinal; táticas e confrontos de herói decidem muita partida.</span>
+        {mine && current.power > mine * 1.05 && <a className="small" href="#/combate">O bot está à frente: suba o poder com Treino, Fusão e Reparo na Oficina</a>}
+        <span className={`small ${today.full_reward_matches >= today.full_reward_cap ? "bad" : "muted"}`}>
+          {today.full_reward_matches >= today.full_reward_cap
+            ? `Limite do dia: a recompensa cai para ${Math.round(afterCap * 100)}%`
+            : `Recompensa cheia hoje: ${today.full_reward_matches}/${today.full_reward_cap} partidas`}
+        </span>
         <button className="primary" data-guide="pve.challenge" disabled={busy || !deck || current.status === "locked"} onClick={onPlay}>
           <Glyph id="swords" size={16} /> {busy ? "Jogando…" : "Desafiar"}
         </button>
@@ -77,6 +83,7 @@ export default function Pve({ ctx }) {
   const [error, setError] = useState("");
   const [shown, setShown] = useState(0);
   const [replayDone, setReplayDone] = useState(false);
+  const [expanded, setExpanded] = useState(() => new Set());     // circuitos concluídos que o jogador abriu
   const timer = useRef(null);
   const replayRef = useRef(null);
   const matchupRef = useRef(null);
@@ -144,7 +151,7 @@ export default function Pve({ ctx }) {
           : <p>Monte um deck primeiro em <a href="#/decks">Decks</a> (o botão "Preencher com a coleção" faz isso em um clique).</p>
       ) : (
         current && <Matchup decks={decks} deck={deck} setDeck={setDeck} powers={powers} current={current} total={data.total}
-          tactics={cat.tactics} busy={busy} onPlay={play} />
+          tactics={cat.tactics} busy={busy} onPlay={play} today={ctx.me.today} afterCap={ctx.me.prices.after_cap_mult} />
       )}
       {circuit && (
         <ul className="pve-rules small" data-guide="pve.rules">
@@ -187,7 +194,13 @@ export default function Pve({ ctx }) {
           )}
         </div>
       )}
-      {data?.circuits.map((c) => (
+      {data?.circuits.map((c) => (c.cleared && !expanded.has(c.id) && !c.stages.some((s) => s.stage === stage)) ? (
+        <div className="panel row" key={c.id} style={{ justifyContent: "space-between" }}>
+          <h3 style={{ margin: 0 }}>{c.name} <span className="ok small">· concluído</span></h3>
+          <span className="row"><span className="small muted">{c.stages.length}/{c.stages.length}</span>
+            <button type="button" className="ghost small" onClick={() => setExpanded((e) => new Set([...e, c.id]))}>Ver etapas</button></span>
+        </div>
+      ) : (
         <div className="panel" key={c.id}>
           <div className="row" style={{ justifyContent: "space-between" }}>
             <h3 style={{ margin: 0 }}>{c.name} {c.cleared && <span className="ok small">· concluído</span>}</h3>

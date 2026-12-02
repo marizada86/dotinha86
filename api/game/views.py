@@ -148,6 +148,12 @@ def federation_callback(request):
     return response
 
 
+def _day_resets_at() -> str:
+    """Próxima meia-noite no fuso do jogo: quando os contadores do dia (baú grátis, Forja, partidas…) reiniciam."""
+    from datetime import datetime, time, timedelta
+    return timezone.make_aware(datetime.combine(timezone.localdate() + timedelta(days=1), time.min)).isoformat()
+
+
 @ensure_csrf_cookie
 @require_GET
 @api
@@ -178,7 +184,7 @@ def me(request, p):
             "has_cards": p.cards.exists(),
             "vip_offer": {"reward_mult": E.VIP_REWARD_MULT, "limits": vip_lim, "free_limits": E.DAILY_LIMITS["free"],
                           "first_clear_mult": E.VIP_FIRST_CLEAR_MULT, "price": E.MARIZETE_PRODUCTS["dota86_vip"]["price"]},
-            "today": {"full_reward_matches": p.full_reward_matches, "full_reward_cap": lim["full_reward_matches"],
+            "today": {"resets_at": _day_resets_at(), "full_reward_matches": p.full_reward_matches, "full_reward_cap": lim["full_reward_matches"],
                       "chests_bought": p.chests_bought, "chests_cap": lim["chests"],
                       "singles_bought": p.singles_bought, "singles_cap": lim["singles"],
                       "free_chests_claimed": p.free_chests_claimed, "free_chests_cap": lim["free_chests"],
@@ -278,6 +284,25 @@ def dismantle(request, p):
 def burn(request, p):
     b = _body(request)
     return {"repaired": S.burn(p.pk, int(b["target"]), int(b["burned"]))}
+
+
+@require_POST
+@api
+def repair_batch(request, p):
+    b = _body(request)
+    return {"cost": S.repair_batch(p.pk, [int(i) for i in b["cards"]], int(b["expected_cost"]))}
+
+
+@require_POST
+@api
+def forge_repair(request, p):
+    return S.forge_repair(p.pk, int(_body(request)["target"]))
+
+
+@require_POST
+@api
+def burn_batch(request, p):
+    return {"repaired": S.burn_batch(p.pk, [[int(i) for i in x] for x in _body(request)["pairs"]])}
 
 
 @require_GET

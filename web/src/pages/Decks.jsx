@@ -151,6 +151,22 @@ export default function Decks({ ctx }) {
   const empty = deck.slots.every((s) => !s.pro && !s.hero);
   const missing = preview?.faltam ?? deck.slots.flatMap((s) => [!s.pro && `Pos ${s.position}: pro`, !s.hero && `Pos ${s.position}: herói`].filter(Boolean));
   const power = preview?.completo ? preview.potenciais.poder_efetivo : null;
+  // itens do deck aberto que estão desgastados (aviso + Reparar; mesma conta do servidor: pontos que faltam × preço)
+  const per = ctx.me.prices.repair_per_point;
+  const deckItems = deck.slots.flatMap((s) => [...(s.starting ?? []), ...(s.items ?? [])]).map((id) => byId[id]).filter(Boolean);
+  const wornItems = deckItems.filter((c) => c.durability < c.durability_max);
+  const wearCost = wornItems.reduce((n, c) => n + (c.durability_max - c.durability) * per, 0);
+  const repairDeck = async () => {
+    const ok = await confirm({ title: "Reparar o deck", confirmLabel: `Reparar por ${wearCost} Fragmentos`,
+      body: <p>Todos os itens do deck <b>{deck.name}</b> voltam à durabilidade máxima por <b>{wearCost} Fragmentos</b> (você tem {ctx.me.fragments}).</p> });
+    if (!ok) return;
+    try {
+      await api(`decks/${deck.id}/auto-repair`, { expected_cost: wearCost });
+      notify("Deck reparado");
+      await load(deck.id);
+      ctx.refresh();
+    } catch (e) { setError(e.message); }
+  };
 
   return (
     <div className="grid">
@@ -163,6 +179,16 @@ export default function Decks({ ctx }) {
           tabs={[...decks.map((d) => ({ id: d.id, label: d.name })), ...(deck.id ? [] : [{ id: "new", label: deck.name || "Novo deck" }])]} />
       )}
       {error && <div className="error" role="alert"><Glyph id="alert" size={16} /> {error}</div>}
+      {wornItems.length > 0 && (
+        <div className="panel row deck-wear" role="status" style={{ justifyContent: "space-between" }}>
+          <span className="bad"><Glyph id="gear-broken" size={14} /> {wornItems.length} {wornItems.length === 1 ? "item deste deck está desgastado" : "itens deste deck estão desgastados"}</span>
+          <span className="row">
+            {deck.id && <button type="button" className="small" disabled={ctx.me.fragments < wearCost || dirty} onClick={repairDeck}
+              title={dirty ? "Salve o deck antes de reparar" : undefined}>Reparar · {wearCost} Fragmentos</button>}
+            <a className="small" href="#/combate?reparo">Outras formas de reparar</a>
+          </span>
+        </div>
+      )}
 
       <section className={`panel deck-head ${showSettings ? "settings-open" : ""}`} aria-label="Deck" data-guide="decks.head">
         <button type="button" className="ghost deck-settings-toggle" aria-expanded={showSettings} aria-controls="deck-settings-name deck-settings-tactic"

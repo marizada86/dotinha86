@@ -64,7 +64,7 @@ export default function CombatShop({ ctx }) {
         tabs={TABS.map((id) => ({ id, ...labels[id] }))} />
       {tab === "forja" && <Forge ctx={ctx} cards={cards} forge={forge} left={forgeLeft} run={run} />}
       {tab === "fusao" && <Fusion ctx={ctx} pairs={pairs} run={run} />}
-      {tab === "reparo" && <Repair ctx={ctx} cards={cards} worn={worn} run={run} />}
+      {tab === "reparo" && <Repair ctx={ctx} cards={cards} worn={worn} forge={forge} run={run} />}
       {tab === "treino" && <Training ctx={ctx} pros={pros} run={run} />}
     </div>
   );
@@ -188,46 +188,128 @@ function Fusion({ ctx, pairs, run }) {
   );
 }
 
-// Reparo: com Fragmentos ou queimando outra carta (seletor), com a durabilidade final antes de confirmar.
-function Repair({ ctx, cards, worn, run }) {
+// Reparo (PLAN-DOTA86-022 U3): Reparar tudo e Reparar o que couber (lote, um só débito), Forja grátis do dia (forja a
+// cópia e já a queima no item gasto), queima das cópias forjadas sugeridas e o seletor para queimar outra carta.
+// Itens de deck vêm primeiro e, depois, os mais gastos. Cada ação mostra o custo ou o ganho antes.
+const REPAIR_BATCH_MAX = 60;
+function Repair({ ctx, cards, worn: wornRaw, forge, run }) {
   const { me, cat, confirm } = ctx;
   const [target, setTarget] = useState(null);
+  const per = me.prices.repair_per_point;
+  const cost = (c) => (c.durability_max - c.durability) * per;
+  const missing = (c) => c.durability_max - c.durability;
+  const worn = useMemo(() => wornRaw.slice().sort((x, y) => (Number(y.in_deck) - Number(x.in_deck)) || (missing(y) - missing(x))), [wornRaw]);
   if (!worn.length) return <section className="panel"><EmptyState icon="shield-ok" text="Nenhum item desgastado." /></section>;
-  const fodder = target ? cards.filter((c) => c.kind === "item" && !c.in_deck && c.durability > 0 && c.id !== target.id) : [];
-  const after = (t, f) => Math.min(t.durability_max, t.durability + f.durability);
+
+  const forgeLeft = forge.cap - forge.today;
+  // cópias forjadas são material de queima: não entram no "Reparar tudo" (pagar para reparar o que vai ser queimado seria perda)
+  const real = worn.filter((c) => !c.forged);
+  const batch = real.slice(0, REPAIR_BATCH_MAX);
+  const total = batch.reduce((s, c) => s + cost(c), 0);
+  const fit = [];
+  let spent = 0;
+  for (const c of batch) if (spent + cost(c) <= me.fragments) { fit.push(c); spent += cost(c); }
+  // cópias forjadas livres (fora de deck, sem trava) doam a durabilidade que têm aos itens mais gastos
+  const spare = cards.filter((c) => c.kind === "item" && c.forged && !c.in_deck && !c.locked && c.durability > 0)
+    .sort((x, y) => y.durability - x.durability);
+  const plan = [];
+  let gain = 0;
+  const used = new Set();
+  for (const t of worn.filter((c) => !c.forged)) {
+    let need = missing(t);
+    for (const s of spare) {
+      if (need <= 0) break;
+      if (used.has(s.id)) continue;
+      used.add(s.id);
+      plan.push([t.id, s.id]);
+      gain += Math.min(need, s.durability);
+      need -= s.durability;
+    }
+  }
+  const firstTarget = worn.find((c) => !c.forged);
+  const name = (c) => cardInfo(cat, c).name;
+
+  const repairMany = async (list, title) => {
+    const sum = list.reduce((s, c) => s + cost(c), 0);
+    const inDeck = list.filter((c) => c.in_deck).length;
+    const ok = await confirm({ title, confirmLabel: `Reparar por ${sum} Fragmentos`,
+      body: <p>{list.length} {list.length === 1 ? "item volta" : "itens voltam"} à durabilidade máxima{inDeck ? `, ${inDeck} deles em decks` : ""}.
+        Custa <b>{sum} Fragmentos</b> (você tem {me.fragments}).{real.length > batch.length ? ` Cada pedido repara até ${REPAIR_BATCH_MAX} itens.` : ""}</p> });
+    if (ok) await run(() => api("combat/repair-batch", { cards: list.map((c) => c.id), expected_cost: sum }), `${list.length} ${list.length === 1 ? "item reparado" : "itens reparados"}`);
+  };
+  const forgeRepair = (c) => run(() => api("combat/forge-repair", { target: c.id }), `${name(c)}: reparado com a Forja`);
+  const burnSuggested = async () => {
+    const ok = await confirm({ title: "Queimar cópias forjadas", confirmLabel: `Queimar ${plan.length} ${plan.length === 1 ? "cópia" : "cópias"}`, danger: true, irreversible: true,
+      body: <p>{plan.length} {plan.length === 1 ? "cópia forjada doa" : "cópias forjadas doam"} a durabilidade que ainda {plan.length === 1 ? "tem" : "têm"} (+{gain} no total)
+        e saem da coleção. Só entram cópias da Forja, fora de deck e sem trava.</p> });
+    if (ok) await run(() => api("combat/burn-batch", { pairs: plan }), `Queima feita: +${gain} de durabilidade`);
+  };
   const burn = async (f) => {
     const t = target;
+    const after = Math.min(t.durability_max, t.durability + f.durability);
     const ok = await confirm({ title: "Queimar carta", confirmLabel: `Queimar ${cardInfo(cat, f).name}`, danger: true, irreversible: true,
       body: <p><b>{cardInfo(cat, f).name}</b> ({RARITY_LABEL[f.rarity]}) doa {f.durability} de durabilidade e sai da coleção.
-        <br /><b>{cardInfo(cat, t).name}</b> fica com <b>{after(t, f)}/{t.durability_max}</b>.</p> });
-    if (ok) await run(() => api("combat/burn", { target: t.id, burned: f.id }), `${cardInfo(cat, t).name}: ${after(t, f)}/${t.durability_max}`);
+        <br /><b>{cardInfo(cat, t).name}</b> fica com <b>{after}/{t.durability_max}</b>.</p> });
+    if (ok) await run(() => api("combat/burn", { target: t.id, burned: f.id }), `${cardInfo(cat, t).name}: ${after}/${t.durability_max}`);
   };
+  const fodder = target ? cards.filter((c) => c.kind === "item" && !c.in_deck && c.durability > 0 && c.id !== target.id)
+    .sort((x, y) => (Number(y.forged) - Number(x.forged)) || (RARITIES.indexOf(x.rarity) - RARITIES.indexOf(y.rarity))) : [];
+
   return (
     <section className="panel grid">
-      <p className="small muted" style={{ margin: 0 }}>
-        Reparar com Fragmentos: {me.prices.repair_per_point} por ponto. Queimar: outra carta de item (fora de deck) doa a durabilidade que ainda tem.
-      </p>
+      <div className="repair-bar grid" data-guide="combate.repair-bar-all">
+        <p style={{ margin: 0 }}>
+          <b>{real.length}</b> {real.length === 1 ? "item desgastado" : "itens desgastados"}. Reparar {real.length === 1 ? "ele" : "tudo"} custa{" "}
+          <b>{total} Fragmentos</b> <span className="muted small">(você tem {me.fragments}; {per} por ponto)</span>.{worn.length > real.length ? ` ${worn.length - real.length} cópia(s) forjada(s) ficam de fora: servem para queimar.` : ""}
+        </p>
+        <div className="row">
+          <button type="button" className="primary" data-guide="combate.repair-all" disabled={me.fragments < total || total === 0} onClick={() => repairMany(batch, "Reparar tudo")}>
+            Reparar tudo · {total} Fragmentos
+          </button>
+          {me.fragments < total && fit.length > 0 && (
+            <button type="button" data-guide="combate.repair-fit" onClick={() => repairMany(fit, "Reparar o que couber")}>
+              Reparar o que couber · {fit.length} {fit.length === 1 ? "item" : "itens"} · {spent} Fragmentos
+            </button>
+          )}
+          {forgeLeft > 0 && firstTarget && (
+            <button type="button" data-guide="combate.forge-repair-top" onClick={() => forgeRepair(firstTarget)}
+              title="Forja uma cópia Comum, grátis, e a queima no item mais gasto (usa uma Forja do dia)">
+              <Glyph id="anvil" size={14} /> Forja grátis no mais gasto
+            </button>
+          )}
+          {plan.length > 0 && (
+            <button type="button" data-guide="combate.burn-suggested" onClick={burnSuggested}>
+              Queimar sugeridas · {plan.length} {plan.length === 1 ? "cópia" : "cópias"} · +{gain}
+            </button>
+          )}
+        </div>
+        <p className="small muted" style={{ margin: 0 }}>
+          Forja grátis hoje: {forgeLeft}/{forge.cap}. Queimar outra carta: ela doa a durabilidade que ainda tem (fora de deck).
+        </p>
+      </div>
       <div className="work-list">
-        {worn.map((c) => {
-          const cost = (c.durability_max - c.durability) * me.prices.repair_per_point;
-          return (
-            <div className="work" key={c.id}>
-              <Card size="s" cat={cat} card={c} />
-              <span data-guide="combate.repair-bar" className={`segs ${c.durability / c.durability_max <= 0.34 ? "low" : ""}`} title={`durabilidade ${c.durability}/${c.durability_max}`}>
-                {Array.from({ length: c.durability_max }, (_, i) => <i key={i} className={i < c.durability ? "on" : ""} />)}
-              </span>
-              <span className="small">{c.durability}/{c.durability_max}{c.in_deck ? " · no deck" : ""}</span>
-              <button data-guide="combate.repair-action" disabled={me.fragments < cost} onClick={() => run(() => api("combat/repair", { card: c.id }), `${cardInfo(cat, c).name} reparado`)}>
-                Reparar · {cost} Fragmentos
+        {worn.map((c) => (
+          <div className="work" key={c.id}>
+            <Card size="s" cat={cat} card={c} />
+            <span data-guide="combate.repair-bar" className={`segs ${c.durability / c.durability_max <= 0.34 ? "low" : ""}`} title={`durabilidade ${c.durability}/${c.durability_max}`}>
+              {Array.from({ length: c.durability_max }, (_, i) => <i key={i} className={i < c.durability ? "on" : ""} />)}
+            </span>
+            <span className="small">{c.durability}/{c.durability_max}{c.in_deck ? " · no deck" : ""}</span>
+            <button data-guide="combate.repair-action" disabled={me.fragments < cost(c)} onClick={() => run(() => api("combat/repair", { card: c.id }), `${name(c)} reparado`)}>
+              Reparar · {cost(c)} Fragmentos
+            </button>
+            {forgeLeft > 0 && !c.forged && (
+              <button className="ghost" onClick={() => forgeRepair(c)} title="Forja uma cópia Comum, grátis, e a queima neste item">
+                <Glyph id="anvil" size={14} /> Forja grátis
               </button>
-              <button className="ghost" data-guide="combate.burn-action" onClick={() => setTarget(c)}>Queimar outra carta</button>
-            </div>
-          );
-        })}
+            )}
+            <button className="ghost" data-guide="combate.burn-action" onClick={() => setTarget(c)}>Queimar outra carta</button>
+          </div>
+        ))}
       </div>
       <CardPicker open={!!target} onClose={() => setTarget(null)} cat={cat} cards={fodder}
         title={target ? `Queimar para reparar ${cardInfo(cat, target).name}` : ""}
-        reason={(f) => `doa ${f.durability} → fica ${after(target, f)}/${target.durability_max}`}
+        reason={(f) => `${f.forged ? "cópia forjada · " : ""}doa ${f.durability} → fica ${Math.min(target.durability_max, target.durability + f.durability)}/${target.durability_max}`}
         onPick={burn} />
     </section>
   );

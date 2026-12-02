@@ -9,7 +9,7 @@ import "../home.css";
 
 // Início (PLAN-DOTA86-008 §2.2): o que fazer agora. Próximo desafio, tarefas do dia, últimas partidas e decks.
 // Moedas ficam só no topo.
-function NextChallenge({ circuits, power, go }) {
+function NextChallenge({ circuits, power, go, wear }) {
   if (!circuits) return <Skeleton lines={3} />;
   const all = circuits.circuits.flatMap((c) => c.stages);
   const next = all.find((s) => s.status === "next");
@@ -46,8 +46,24 @@ function NextChallenge({ circuits, power, go }) {
         <span><span className="small muted">Bot</span><b className="bad">{Math.round(next.power).toLocaleString("pt-BR")}</b></span>
       </div>
       <button className="primary home-next-go" data-guide="inicio.challenge" onClick={() => go("pve")}><Glyph id="swords" size={16} /> Desafiar</button>
+      {wear && (
+        <div className="home-next-wear" role="status">
+          <span className="bad"><Glyph id="gear-broken" size={14} /> {wear.count} {wear.count === 1 ? "item do deck está desgastado" : "itens do deck estão desgastados"}</span>
+          <span className="row">
+            <button type="button" className="small" disabled={wear.cost > wear.fragments} onClick={wear.onRepair}>Reparar tudo · {wear.cost} Fragmentos</button>
+            <a className="small" href="#/combate?reparo">Outras formas de reparar</a>
+          </span>
+        </div>
+      )}
     </div>
   );
+}
+
+// "em 5 h 12 min" até os contadores do dia reiniciarem (me.today.resets_at, meia-noite no fuso do jogo)
+function resetText(iso) {
+  if (!iso) return "todo dia à meia-noite";
+  const min = Math.max(0, Math.round((new Date(iso) - new Date()) / 60000));
+  return min >= 60 ? `em ${Math.floor(min / 60)} h ${String(min % 60).padStart(2, "0")} min` : `em ${min} min`;
 }
 
 export default function Dashboard({ ctx }) {
@@ -85,6 +101,10 @@ export default function Dashboard({ ctx }) {
 
   const t = me.today;
   const best = Math.max(0, ...Object.values(previews).map((pv) => pv?.potenciais.poder_efetivo ?? 0));
+  // desgaste do deck mais forte (o que o próximo desafio vai usar): o aviso fica ao lado do botão Desafiar
+  const bestDeck = (decks ?? []).slice().sort((a, b) => (previews[b.id]?.potenciais.poder_efetivo ?? 0) - (previews[a.id]?.potenciais.poder_efetivo ?? 0))[0];
+  const bestWear = bestDeck && previews[bestDeck.id]?.reparo;
+  const wear = bestWear?.cost > 0 ? { count: bestWear.cards.length, cost: bestWear.cost, fragments: me.fragments, onRepair: () => autoRepair(bestDeck) } : null;
   const wins = (matches ?? []).filter((m) => m.won).length;
   const plusHint = (key) => (me.vip ? undefined : `Com DOTA86+: ${me.vip_offer.limits[key]} por dia`);
   return (
@@ -94,7 +114,6 @@ export default function Dashboard({ ctx }) {
         <button type="button" className="ghost small" data-keeps-panel onClick={ctx.openGuide}>Abrir o Guia</button>
       </div>
       {error && <div className="error">{error}</div>}
-      <GuideNext ctx={ctx} />
       {me.requests?.unseen > 0 && (
         <div className="panel row" role="status" style={{ justifyContent: "space-between" }}>
           <span><Glyph id="alert" size={16} /> O dono respondeu {me.requests.unseen === 1 ? "um pedido seu" : `${me.requests.unseen} pedidos seus`} de personagem.</span>
@@ -109,8 +128,9 @@ export default function Dashboard({ ctx }) {
         <EmptyState icon="swords" text="Você ainda não tem deck. Monte o primeiro time com as cartas dos baús iniciais."
           action={{ label: "Montar meu primeiro time", onClick: () => go("decks"), guide: "inicio.first-deck" }} />
       ) : (
-        <NextChallenge circuits={circuits} power={best || null} go={go} />
+        <NextChallenge circuits={circuits} power={best || null} go={go} wear={wear} />
       )}
+      <GuideNext ctx={ctx} />
 
       <div className="grid cols-2">
         <div className="panel">
@@ -126,7 +146,7 @@ export default function Dashboard({ ctx }) {
             <DayCounter label="Baús comprados" value={t.chests_bought} cap={t.chests_cap} hint={plusHint("chests")} onClick={() => go("loja")} />
             <DayCounter label="Cartas avulsas" value={t.singles_bought} cap={t.singles_cap} hint={plusHint("singles")} onClick={() => go("loja")} />
           </div>
-          <p className="small muted">Circuito PvE: {me.pve.cleared}/{me.pve.total} etapas vencidas.</p>
+          <p className="small muted">Reinicia {resetText(t.resets_at)}. Circuito PvE: {me.pve.cleared}/{me.pve.total} etapas vencidas.</p>
         </div>
 
         <div className="panel">

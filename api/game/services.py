@@ -322,6 +322,70 @@ def repair(player_id: int, card_pk: int) -> int:
     return cost
 
 
+REPAIR_BATCH_MAX = 60               # itens por pedido de reparo em lote (PLAN-DOTA86-022 U3)
+BURN_BATCH_MAX = 30                 # queimas por pedido
+
+
+@transaction.atomic
+def repair_batch(player_id: int, ids: list[int], expected_cost: int) -> int:
+    """Repara vários itens num só pedido, com o orçamento confirmado: o custo é a soma de cada item (o mesmo de `repair`)
+    e um só lançamento no Ledger. Se algo mudou desde o orçamento, nada é cobrado."""
+    p = _locked(player_id)
+    ids = list(dict.fromkeys(ids))
+    if not ids:
+        raise GameError("Nenhum item para reparar")
+    if len(ids) > REPAIR_BATCH_MAX:
+        raise GameError(f"No máximo {REPAIR_BATCH_MAX} itens por vez")
+    cards = _owned(p, ids)
+    if any(c.kind != "item" for c in cards):
+        raise GameError("Só itens têm durabilidade")
+    worn = [c for c in cards if c.durability < c.durability_max]
+    cost = sum(_repair_cost(c) for c in worn)
+    if cost != expected_cost:
+        raise GameError("O custo mudou; confira o novo orçamento")
+    if cost:
+        _move(p, "repair", fragments=-cost, cards=[c.pk for c in worn])
+        for c in worn:
+            c.durability = c.durability_max
+            c.save()
+    return cost
+
+
+@transaction.atomic
+def forge_repair(player_id: int, target_id: int) -> dict:
+    """Reparo com a Forja do dia num passo só: forja uma cópia Comum (grátis, conta no limite diário) e a queima no item
+    gasto. Usa as duas regras existentes (Forja e queima); a cópia é do próprio item, se ele for forjável, senão do
+    primeiro item forjável descoberto."""
+    p = _locked(player_id)
+    target = _owned(p, [target_id])[0]
+    if target.kind != "item":
+        raise GameError("Só itens têm durabilidade")
+    if target.durability >= target.durability_max:
+        raise GameError("Este item já está inteiro")
+    if forge_price(target.card_id) is not None:
+        pick = target.card_id
+    else:
+        found = sorted(p.discoveries.values_list("item_id", flat=True))
+        pick = next((i for i in found if forge_price(i) is not None), None)
+    if pick is None:
+        raise GameError("Nenhum item descoberto pode ser forjado")
+    card = forge(player_id, pick)
+    repaired = burn(player_id, target.pk, card.pk)
+    return {"repaired": repaired, "item": pick, "target": target.pk}
+
+
+@transaction.atomic
+def burn_batch(player_id: int, pairs: list) -> int:
+    """Várias queimas num só pedido (alvo, carta queimada); se uma falhar, nenhuma vale. Devolve os pontos reparados."""
+    if not pairs:
+        raise GameError("Nenhuma queima pedida")
+    if len(pairs) > BURN_BATCH_MAX:
+        raise GameError(f"No máximo {BURN_BATCH_MAX} queimas por vez")
+    if any(len(x) != 2 for x in pairs):
+        raise GameError("Cada queima tem um alvo e uma carta queimada")
+    return sum(burn(player_id, t, b) for t, b in pairs)
+
+
 def auto_repair_quote(p: Player, deck: Deck) -> dict:
     items = Card.objects.filter(owner=p, kind="item", pk__in=deck.card_ids())
     worn = [c for c in items if c.durability < c.durability_max]

@@ -89,3 +89,9 @@
   .plans-table .plus { color: var(--ouro); }
   .plans-table td { font-family: var(--fonte-numero); white-space: nowrap; }
 }
+
+/* Aviso de desgaste junto do próximo desafio (PLAN-DOTA86-022 U3) */
+.home-next-wear { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--esp-2) var(--esp-4);
+  padding-top: var(--esp-2); border-top: 1px solid var(--pedra-600); font-size: 14px; }
+.deck-wear { border-left: 3px solid var(--sombra); }
+.repair-bar { padding-bottom: var(--esp-3); border-bottom: 1px solid var(--pedra-600); }
