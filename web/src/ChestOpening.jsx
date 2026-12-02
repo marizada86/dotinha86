@@ -17,7 +17,8 @@ const RARITY_FX = {
 export function Fx({ name, className = "" }) {
   return (
     <span className={`own-fx ${className}`} aria-hidden="true">
-      <img {...ownSet(name)} alt="" draggable={false} decoding="async" />
+      {/* se falhar, o navegador desenharia o ícone e a borda de imagem quebrada, tingidos */}
+      <img {...ownSet(name)} alt="" draggable={false} decoding="async" onError={(e) => { e.currentTarget.style.visibility = "hidden"; }} />
       <i className="tint" />
     </span>
   );
