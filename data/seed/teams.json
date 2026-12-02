@@ -9,7 +9,10 @@
   "colors": [
    "#FFE500",
    "#151515"
-  ]
+  ],
+  "circulation": "lenda",
+  "level": "ti",
+  "region": "WORLD"
  },
  {
   "id": "liquid_ti7",
@@ -21,7 +24,10 @@
   "colors": [
    "#0C2340",
    "#E8EDF3"
-  ]
+  ],
+  "circulation": "lenda",
+  "level": "ti",
+  "region": "WORLD"
  },
  {
   "id": "og_ti8",
@@ -33,7 +39,10 @@
   "colors": [
    "#14306B",
    "#E8EDF3"
-  ]
+  ],
+  "circulation": "lenda",
+  "level": "ti",
+  "region": "WORLD"
  },
  {
   "id": "spirit_ti10",
@@ -45,7 +54,10 @@
   "colors": [
    "#E8E8E8",
    "#141414"
-  ]
+  ],
+  "circulation": "lenda",
+  "level": "ti",
+  "region": "WORLD"
  },
  {
   "id": "tundra_ti11",
@@ -57,7 +69,10 @@
   "colors": [
    "#E8E8E8",
    "#141414"
-  ]
+  ],
+  "circulation": "lenda",
+  "level": "ti",
+  "region": "WORLD"
  },
  {
   "id": "liquid_ti13",
@@ -69,7 +84,10 @@
   "colors": [
    "#0C2340",
    "#E8EDF3"
-  ]
+  ],
+  "circulation": "lenda",
+  "level": "ti",
+  "region": "WORLD"
  },
  {
   "id": "ig_ti2",
@@ -81,7 +99,10 @@
   "colors": [
    "#E8E8E8",
    "#141414"
-  ]
+  ],
+  "circulation": "lenda",
+  "level": "ti",
+  "region": "WORLD"
  },
  {
   "id": "alliance_ti3",
@@ -93,7 +114,10 @@
   "colors": [
    "#2F8F3E",
    "#C7CDD4"
-  ]
+  ],
+  "circulation": "lenda",
+  "level": "ti",
+  "region": "WORLD"
  },
  {
   "id": "eg_ti5",
@@ -105,7 +129,10 @@
   "colors": [
    "#0B1A3D",
    "#E8EDF5"
-  ]
+  ],
+  "circulation": "lenda",
+  "level": "ti",
+  "region": "WORLD"
  },
  {
   "id": "spirit_2026",
@@ -117,7 +144,10 @@
   "colors": [
    "#E8E8E8",
    "#141414"
-  ]
+  ],
+  "circulation": "beta",
+  "level": "ti",
+  "region": "WORLD"
  },
  {
   "id": "yandex_2026",
@@ -129,7 +159,10 @@
   "colors": [
    "#E3262F",
    "#141414"
-  ]
+  ],
+  "circulation": "beta",
+  "level": "ti",
+  "region": "WORLD"
  },
  {
   "id": "aurora_2026",
@@ -140,6 +173,9 @@
   "colors": [
    "#2CC3B5",
    "#0E2A33"
-  ]
+  ],
+  "circulation": "beta",
+  "level": "ti",
+  "region": "WORLD"
  }
 ]

@@ -111,3 +111,13 @@ Reservas para bosses/eventos: Nigma Galaxy, Team Falcons, 1win, Xtreme Gaming, T
 - **Q6, Q7, Q8 aprovadas como recomendadas** (times reais viram adversários e depois cartas, em duas levas; Lendas ocultas por marcador sem apagar; regionais Estar Backs, PlayTime e x5Gaming se o rdy.gg trouxer 5 jogadores, senão Team DK e Chandogs).
 - **Quem já tem carta Lenda na conta, mantém**: o marcador `lenda` oculta do beta (drops, Loja, pedidos, escada) mas **não remove** cartas já possuídas; o Álbum continua mostrando o que o jogador tem.
 - **Nome da carta**: "pro" passa a **"Pro-player"** em todos os textos do jogo (Coleção, Decks, Guia, Manual, conquistas, mensagens). **Só o rótulo mudou**: o tipo interno (`kind: "pro"`, ids, dados) continua `pro` para não quebrar contas, API nem catálogo. Feito em 2026-12-02 (web e servidor), testes: motor 168, API 278, guia, cartas e manual OK.
+
+## 12. Regra de cobertura do catálogo (decisão do dono, 2026-12-02, depois da R0c)
+**Não é problema faltar foto nem o time ter menos de 5 jogadores.** O que importa: **todos os times e todos os jogadores que jogaram as competições da escada estão no catálogo.**
+- **Escada:** volta à proposta do §10 sem exigir elenco completo: Regional = Hokori, Amaru Gaming, Estar Backs, PlayTime e x5Gaming (Q8 original); os demais times da Aberta e da Fechada entram como adversários/cartas também.
+- **Critério de entrada = ter jogado** (partida registrada na competição), não ter foto nem elenco fechado. Fonte: abas "Players" e "Matches" de cada competição no rdy.gg; sem fonte, o jogador não entra.
+- **Sem foto:** a carta usa o fallback que já existe (monograma/emblema gerado, `CardArt`); a foto entra depois, quando houver. `photo` vira opcional no catálogo.
+- **Time com menos de 5 jogadores:** o time vale como carta e como adversário; o PvE completa os lugares vagos com **reservas anônimas ("Reserva")** só no deck do bot, sem virar carta colecionável.
+- **Posição:** quando a fonte não traz a posição, usa a mais jogada nas partidas (rdy.gg); sem dado, **Pos a definir** (o dono ou o catálogo decide).
+- **Próxima pesquisa (R0d):** listar **todos os jogadores que jogaram** a Aberta (30 times), a Fechada (10) e o TI (16), com time, posição, país e (se existir) foto; nada baixado sem OK.
+- **Impacto no balanço:** o catálogo passa de 60 para algumas centenas de cartas de pro-player (≈ 56 times × 4–5); **ECON-r14 é obrigatório** antes de liberar a coleção, porque o tamanho do catálogo muda o tempo até o primeiro deck e os prêmios de coleção.

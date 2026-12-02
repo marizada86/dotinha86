@@ -12,6 +12,12 @@ from .model import Hero, Item, Lineup, Pro, Team
 DEFAULT_SEED = Path(__file__).resolve().parents[2] / "data" / "seed"
 
 
+CIRCULATIONS = ("beta", "lenda")
+TEAM_LEVELS = ("aberta", "regional", "tier1", "ti")
+REGIONS = ("SA", "EU", "CN", "SEA", "NA", "WORLD")
+POSITION_SOURCES = ("jogada", "curado")
+
+
 class CatalogError(ValueError):
     pass
 
@@ -22,6 +28,14 @@ class Catalog:
     items: dict[str, Item]
     pros: dict[str, Pro]
     teams: dict[str, Team]
+
+    # Circulação (PLAN-DOTA86-025 R3a): `pros`/`teams` seguem com tudo (contas antigas, drops, pedidos, replays);
+    # `visible_*` é só o que está em circulação "beta", para telas e contagens que escondem as Lendas.
+    def visible_pros(self) -> dict[str, Pro]:
+        return {k: p for k, p in self.pros.items() if p.circulation == "beta"}
+
+    def visible_teams(self) -> dict[str, Team]:
+        return {k: t for k, t in self.teams.items() if t.circulation == "beta"}
 
     def validate_lineup(self, lineup: Lineup) -> None:
         positions = sorted(s.position for s in lineup.slots)
@@ -126,8 +140,15 @@ def load_catalog(path: str | Path = DEFAULT_SEED) -> Catalog:
         colors = tuple(t.get("colors", ()))
         if colors and (len(colors) != 2 or not all(re.fullmatch(r"#[0-9A-Fa-f]{6}", c) for c in colors)):
             raise CatalogError(f"time {t['id']}: colors precisa de 2 cores #RRGGBB")
+        circ, level, region = t.get("circulation", "beta"), t.get("level", "ti"), t.get("region", "WORLD")
+        if circ not in CIRCULATIONS:
+            raise CatalogError(f"time {t['id']}: circulation inválida {circ}")
+        if level not in TEAM_LEVELS:
+            raise CatalogError(f"time {t['id']}: level inválido {level}")
+        if region not in REGIONS:
+            raise CatalogError(f"time {t['id']}: region inválida {region}")
         teams[t["id"]] = Team(t["id"], t["name"], t["edition"], t["signature_tactic"], _required(t, "time"),
-                              t.get("art_key"), colors)
+                              t.get("art_key"), colors, circ, level, region)
 
     pros = {}
     for p in raw["pros"]:
@@ -140,7 +161,13 @@ def load_catalog(path: str | Path = DEFAULT_SEED) -> Catalog:
                 raise CatalogError(f"pro {p['id']}: herói assinatura inexistente {h}")
         if p.get("edition", "historic") not in ("current", "historic", "commemorative"):
             raise CatalogError(f"pro {p['id']}: edição inválida")
+        circ = p.get("circulation", teams[p["team"]].circulation)      # o pro herda a circulação do time
+        if circ not in CIRCULATIONS:
+            raise CatalogError(f"pro {p['id']}: circulation inválida {circ}")
+        psrc = p.get("position_source", "jogada")
+        if psrc not in POSITION_SOURCES:
+            raise CatalogError(f"pro {p['id']}: position_source inválido {psrc}")
         pros[p["id"]] = Pro(p["id"], p["name"], p["team"], p["position"], tuple(p["signature_pool"]),
-                            p.get("edition", "historic"), _required(p, "pro"), p.get("art_key"))
+                            p.get("edition", "historic"), _required(p, "pro"), p.get("art_key"), circ, psrc)
 
     return Catalog(heroes, items, pros, teams)

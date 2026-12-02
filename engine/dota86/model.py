@@ -43,6 +43,8 @@ class Pro:
     edition: str = "historic"         # "current" | "historic" | "commemorative"
     required_rarity: str = "epic"
     art_key: str | None = None        # chave da foto do pro (só em testes, atrás da chave; decisão do dono 2026-12-01)
+    circulation: str = "beta"         # "beta" | "lenda" (PLAN-DOTA86-025 R3a); a Lenda segue em drops e pedidos
+    position_source: str = "jogada"   # "jogada" (mais jogada na competição) | "curado" (resolvida na curadoria)
 
 
 @dataclass(frozen=True)
@@ -54,6 +56,9 @@ class Team:
     required_rarity: str = "epic"
     art_key: str | None = None        # id do time no OpenDota: chave do logo oficial (PLAN-DOTA86-015)
     colors: tuple[str, ...] = ()      # cores originais (primária, secundária), #RRGGBB
+    circulation: str = "beta"         # "beta" | "lenda" (PLAN-DOTA86-025 R3a)
+    level: str = "ti"                 # "aberta" | "regional" | "tier1" | "ti" (nível da competição; define etapas e raridade)
+    region: str = "WORLD"             # "SA" | "EU" | "CN" | "SEA" | "NA" | "WORLD" (informativo)
 
 
 @dataclass
