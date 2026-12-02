@@ -1,0 +1,9 @@
+version: 2
+conversation:
+  key: "local-3f224626-ab48-461f-b27c-7c40a4d19159"
+  kind: "local"
+  evidence: "Aprovação explícita do plano PLAN-DOTA86-019 neste chat (2026-12-01); plano de voo concluído, sem plano ativo; chave local derivada do id da sessão do scratchpad, não é id de plataforma."
+active_plan: null
+plan_cursor: null
+suspension: null
+deferred_requests: []
