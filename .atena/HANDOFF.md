@@ -94,6 +94,19 @@ Atena, vamos continuar o Dota86. Leia este contexto antes de qualquer ação.
   só depois do M1.4. Estado da execução em `.atena/state/conversations/local-3f224626-…/plan.yaml`.
 - **Atena 0.5.0 instalada (2026-12-01)**: `AGENTS.md`, `CLAUDE.md`, `.atena/methodology/0.5.0/`, `installation.json`;
   ainda sem commit. O `add.yaml` não mudou.
+- **Nova versão do dota86-dev com arte oficial (2026-12-01, [DEV-r2](evidence/DEV-r2.md))**: no ar está `69e35fe69d85`
+  (migrações 0001–0015, arte procedural, login ainda não confirmado pelo dono). **Pacotes prontos, NÃO publicados**, em
+  `.atena/generated/pacotes/` (fora do git): `Dota86-cde908a2def4.tar` (sha256 `886912cd…41da`, migrações até 0019, todas
+  aditivas, sem variável, segredo ou dependência nova) e `Dota86-art-20261202.tar` (sha256 `a5f22a36…d604`; 60 heróis, 76 itens,
+  9 logos, 56 fotos). Motor 159, API 204 (DEBUG=0 na imagem de produção) e `npm run test:*` OK; 201 arquivos de arte servidos
+  pelo nginx da imagem web. Decisão do dono: arte oficial no dota86-dev enquanto estiver em testes (emenda à D4 do site e ao §4
+  da B-D0); para retirar é preciso reconstruir a web sem o tar de arte (`package_prod.py --no-art`), não basta a variável.
+  **Bloqueio**: o `dota86-dev-atualizar.sh` e o `compose.yaml` do kit do site ainda assumem procedural (recusam o MANIFEST
+  `official`, extraem um tar só). Patch pronto em `vault/drafts/site-patch-cde908a/` e texto para colar na conversa do site em
+  `vault/drafts/PEDIDO-para-conversa-do-site-dota86-dev-cde908a.md` (§0); a conversa do site decide e aplica no kit (o Dota86
+  não mexe no repositório dela). Depois: dono leva os tar à VPS e roda o script (comandos na §4 do pedido). Falta: ver no celular
+  as telas novas (Coleção, Coleções, Pedidos) e o teste de login no `69e35fe`. O commit congelado do pacote continua `cde908a`;
+  commits posteriores só tocam `.atena/` (fora do pacote por `export-ignore`).
 
 ## Para o dono (não trava nada; anotado na noite de 2026-12-01)
 - **PLAN-DOTA86-019 B-001**: ver no navegador, com uma conta que tenha pares: Coleção (chips novos e travar no detalhe) e

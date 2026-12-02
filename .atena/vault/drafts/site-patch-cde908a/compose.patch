@@ -1,0 +1,11 @@
+--- ../orig/compose.yaml	2026-12-01 22:11:59.371519100 -0300
++++ compose.yaml	2026-12-01 22:12:29.992912500 -0300
+@@ -41,7 +41,7 @@
+       DOTA86_FEDERATION_ENABLED: "1"
+       DOTA86_WALLET_ENABLED: "0"             # D3: carteira desligada até a rc6b e checkpoint próprio
+       DOTA86_WALLET_BUNDLES_ENABLED: "0"
+-      DOTA86_ART: procedural                 # D4
++      DOTA86_ART: ${DOTA86_ART:-procedural}  # D4 emendada (2026-12-01): o .env decide; padrão seguro = procedural
+       DOTA86_WARM_CACHES: "1"
+       PYTHONDONTWRITEBYTECODE: "1"
+     depends_on: {db: {condition: service_healthy}}
