@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Card from "./Card.jsx";
 import ChestOpening from "./ChestOpening.jsx";
+import PackOpening from "./PackOpening.jsx";
 import { RARITIES, RARITY_LABEL } from "./api.js";
 import { Glyph } from "./Icons.jsx";
 import { OWN, ownUrl, reducedMotion } from "./ownArt.js";
@@ -10,7 +11,7 @@ import "./opening.css";
 // a uma (420 ms, 250 ms entre elas; Épica e Lendária param 600 ms antes). Vários baús viram uma FILA: um por vez, com
 // "Próximo baú", "Ver resumo" e Pular. Tudo pulável; movimento reduzido mostra o resultado direto. Os baús já foram
 // abertos no servidor: fechar a sobreposição nunca perde carta, só a revelação.
-//   batches: [{ cards, chest }]  (chest falso = carta avulsa, sem baú)
+//   batches: [{ cards, chest }]  (chest falso = pacote avulso: envelope de figurinhas, PackOpening.jsx)
 const bestOf = (cards) => cards.reduce((r, c) => (RARITIES.indexOf(c.rarity) > RARITIES.indexOf(r) ? c.rarity : r), "common");
 const slow = (c) => c.rarity === "epic" || c.rarity === "legendary";
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
@@ -18,7 +19,7 @@ const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 export default function OpeningOverlay({ cat, batches, isNew, forgeCount = 0, onClose, onSettled }) {
   const N = batches.length;
   const [i, setI] = useState(0);
-  const [phase, setPhase] = useState("chest");        // chest | deal | done | summary
+  const [phase, setPhase] = useState("chest");        // chest (baú ou pacote fechado) | deal | done | summary
   const [shown, setShown] = useState(0);
   const [skipped, setSkipped] = useState(false);
   const timers = useRef([]);
@@ -46,7 +47,7 @@ export default function OpeningOverlay({ cat, batches, isNew, forgeCount = 0, on
     setI(idx); setSkipped(false); setShown(0);
     const b = batches[idx];
     if (reducedMotion()) { setShown(b.cards.length); finish(idx); return; }
-    if (b.chest) setPhase("chest"); else deal(idx);
+    setPhase("chest");
   };
   useEffect(() => { start(0); return clear; }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -83,7 +84,7 @@ export default function OpeningOverlay({ cat, batches, isNew, forgeCount = 0, on
   const live = batch.chest && !showAll;
 
   return (
-    <div ref={root} className={`opening-ov ${phase}`} role="dialog" aria-modal="true" aria-label="Abertura de baú" tabIndex={-1}
+    <div ref={root} className={`opening-ov ${phase}`} role="dialog" aria-modal="true" aria-label={batch.chest ? "Abertura de baú" : "Abertura de pacote"} tabIndex={-1}
       style={{ "--scene": `url(${ownUrl(OWN.scene.altar)})` }} onKeyDown={onKey}
       onClick={(e) => { if (e.target === e.currentTarget) leave(); }}>
       <section className="opening-panel panel grid opening" aria-live="polite" data-guide="loja.opening">
@@ -99,6 +100,7 @@ export default function OpeningOverlay({ cat, batches, isNew, forgeCount = 0, on
 
         {live && <ChestOpening rarity={rarityNow} size={phase === "chest" ? 200 : 112} replayKey={i} still={skipped}
           onOpen={() => { if (phase === "chest") deal(i); }} />}
+        {!batch.chest && phase === "chest" && <PackOpening key={i} onOpen={() => deal(i)} />}
         {N > 1 && !showAll && (
           <ol className="starter-steps open-queue" aria-label="Fila de baús">
             {batches.map((_, k) => (
@@ -109,7 +111,7 @@ export default function OpeningOverlay({ cat, batches, isNew, forgeCount = 0, on
           </ol>
         )}
 
-        {(phase !== "chest" || !batch.chest) && (
+        {(phase !== "chest" || showAll) && (
           <div className="reveal">
             {cards.map((c, k) => (k < (showAll ? cards.length : shown)
               ? <div key={c.id} className={`flip shown burst ${c.rarity} ${showAll || skipped ? "still" : ""}`}><Card cat={cat} card={c} isNew={isNew.has(c.id)} /></div>

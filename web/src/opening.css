@@ -14,3 +14,18 @@ body.opening-lock { overflow: hidden; }
 @media (max-width: 640px) { .opening-ov { padding: 8px; } }
 /* ações sempre à vista, mesmo com a fila de cartas mais alta que a tela */
 .opening-actions { position: sticky; bottom: 0; padding: 8px 0 2px; background: linear-gradient(transparent, var(--pedra-900) 30%); }
+
+/* Pacote avulso (PLAN-DOTA86-025 M4): envelope de figurinhas que rasga no topo */
+button.pack-env { justify-self: center; display: grid; grid-template-rows: 34px 190px; grid-template-columns: 160px; justify-content: center; justify-items: stretch; align-items: stretch; gap: 0; width: 160px; height: 224px; padding: 0; box-shadow: none; background: none; border: 0; cursor: pointer; animation: pack-in 260ms ease-out; }
+.pack-env .pack-top, .pack-env .pack-body { display: block; width: 100%; height: 100%; box-sizing: border-box; background: linear-gradient(135deg, color-mix(in srgb, var(--ouro) 55%, var(--pedra-900)), var(--pedra-700) 55%, color-mix(in srgb, var(--ouro) 35%, var(--pedra-900))); border: 1px solid var(--ouro); }
+.pack-env .pack-top { border-radius: 8px 8px 0 0; border-bottom: 2px dashed var(--texto-2); transform-origin: left bottom; }
+.pack-env .pack-body { display: grid !important; align-content: center; justify-items: center; gap: 6px; border-top: 0; border-radius: 0 0 8px 8px; color: var(--texto); }
+.pack-env .pack-body b { font-size: 24px; letter-spacing: 1px; }
+.pack-env .pack-body i { font-style: normal; color: var(--ouro); }
+.pack-env .pack-body small { font-size: 12px; }
+.pack-env.tearing .pack-top { animation: pack-tear 520ms ease-in forwards; }
+.pack-env.tearing .pack-body { animation: pack-shake 520ms ease-in; }
+@keyframes pack-in { from { opacity: 0; transform: translateY(12px) scale(.94); } }
+@keyframes pack-tear { 35% { transform: rotate(-8deg); } to { transform: translate(46px, -54px) rotate(24deg); opacity: 0; } }
+@keyframes pack-shake { 20% { transform: translateX(-3px); } 40% { transform: translateX(3px); } 60% { transform: translateX(-2px); } }
+

@@ -189,7 +189,7 @@ export default function Shop({ ctx }) {
 
         <section className="panel grid">
           <div className="row panel-head"><h3>Pacote avulso</h3><PanelArt name={OWN.pack.case} /></div>
-          <p className="small muted" style={{ margin: 0 }}>Uma cópia Comum da carta que você escolher, por {me.prices.single} Pontos.</p>
+          <p className="small muted" style={{ margin: 0 }}>Um pacote de figurinhas com 1 carta: a cópia Comum que você escolher, por {me.prices.single} Pontos.</p>
           <div className="row">
             <DayCounter label="Avulsos hoje" value={t.singles_bought} cap={t.singles_cap} hint={`Pacotes avulsos hoje${vipCap(me, "singles")}`} />
           </div>

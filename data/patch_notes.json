@@ -9,6 +9,7 @@
         {"kind": "novidade", "text": "Log: nova página no menu com todas as notas de patch."},
         {"kind": "ajuste", "text": "Jogar PvE agora se chama Modo Carreira, e a Arena PvP agora se chama Ranked. A conquista Pronto para a Arena virou Pronto para a Ranked."},
         {"kind": "ajuste", "text": "A carta avulsa agora se chama pacote avulso. O preço e o conteúdo continuam os mesmos."},
+        {"kind": "novidade", "text": "O pacote avulso agora abre como um pacote de figurinhas: toque para rasgar ou use Pular."},
         {"kind": "ajuste", "text": "A página Partidas saiu do menu. O histórico fica na aba Histórico do Modo Carreira e da Ranked."},
         {"kind": "ajuste", "text": "Os adversários do Modo Carreira foram recalibrados. A etapa 7 ficou bem mais difícil."}
       ]
