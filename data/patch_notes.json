@@ -3,7 +3,7 @@
     {
       "version": "2026-12-02.3",
       "date": "2026-12-02",
-      "title": "Menu novo, Oficina, Loja e Conquistas",
+      "title": "Menu novo, Melhorias, Oficina, Loja e Conquistas",
       "items": [
         {"kind": "novidade", "text": "Menu novo, em grupos: Jogar, Meu time, Loja e Mais. O Modo Carreira mostra o DP (Deck Power) em verde, a Ranked mostra o MMR em vermelho e a Loja ganha um ponto quando há baú para abrir de graça."},
         {"kind": "novidade", "text": "Loja em três vitrines, e agora dá para comprar de 1 a 8 baús de uma vez."},
@@ -16,7 +16,13 @@
         {"kind": "novidade", "text": "As patentes da Ranked ganharam medalhas."},
         {"kind": "novidade", "text": "Os pro-players que estavam sem foto agora têm foto."},
         {"kind": "correcao", "text": "O quadrado sólido que aparecia sobre o baú na abertura foi corrigido."},
-        {"kind": "correcao", "text": "Em telas estreitas, o topo da página foi ajustado."}
+        {"kind": "correcao", "text": "Em telas estreitas, o topo da página foi ajustado."},
+        {"kind": "novidade", "text": "A Bancada ganhou 15 Melhorias novas. Cada uma pede que você faça a tarefa à mão algumas vezes e custa Fragmentos; o que você já fez conta. Nenhuma dá poder de combate."},
+        {"kind": "ajuste", "text": "Reparar tudo, o reparo do deck no Início e em Decks, Fundir em lote, Forja grátis no reparo, Queimar sugeridas e Selecionar as repetidas agora são Melhorias. Fazer um item por vez continua livre."},
+        {"kind": "ajuste", "text": "Contas novas começam com 1 deck, e cada vaga a mais se compra na Bancada. Quem já tinha vários decks mantém todos, e excluir um deck libera a vaga."},
+        {"kind": "novidade", "text": "Melhorias de rapidez: reparar, fundir e vender com um clique, abrir o baú grátis pelo topo e escolher quais rotinas não pedem confirmação."},
+        {"kind": "novidade", "text": "Melhorias de painel: pendências no Início, selos nas cartas, preencher só os itens do deck e reparo automático antes da partida."},
+        {"kind": "novidade", "text": "Conquistas ganharam troféu e cadeado, e a fusão mostra a carta nova."}
       ]
     },
     {

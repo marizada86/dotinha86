@@ -2,7 +2,7 @@
 
 Jogo colecionável de combate do Marizverso, irmão do CS86: o CS86 simula, o Dota86 compara ("super trunfo" em 3 fases).
 
-**Estado (2026-12-02):** jogo web jogável: coleção, baús e loja, Forja, Oficina, decks, Modo Carreira (PvE), Ranked (PvP assíncrono), conquistas, pedidos, Guia e conta Marizverso; catálogo com 25 times e 125 pro-players. No ar em dota86-dev.marizverso.com está o pacote `bce42e6b7dc0` ([DEV-r5](.atena/evidence/DEV-r5.md)); o que veio depois (patch 2026-12-02.3) espera a publicação junto do plano do site. A partida por lutas está pronta no motor e desligada. Roteiro: [PLAN-DOTA86-032](.atena/vault/canon/PLAN-DOTA86-032-menu-pendencias-e-roteiro.md). Estado detalhado e pendências: [.atena/HANDOFF.md](.atena/HANDOFF.md). Repositório local, sem remote.
+**Estado (2026-12-02):** jogo web jogável: coleção, baús e loja, Forja, Oficina, decks, Modo Carreira (PvE), Ranked (PvP assíncrono), conquistas, pedidos, Guia e conta Marizverso; catálogo com 25 times e 125 pro-players. No ar em dota86-dev.marizverso.com está o pacote `bce42e6b7dc0` ([DEV-r5](.atena/evidence/DEV-r5.md)); o que veio depois (patch 2026-12-02.3: menu, Oficina, Loja, Conquistas e Melhorias) espera a publicação junto do plano do site. A partida por lutas está pronta no motor e desligada. Roteiro: [PLAN-DOTA86-032](.atena/vault/canon/PLAN-DOTA86-032-menu-pendencias-e-roteiro.md). Estado detalhado e pendências: [.atena/HANDOFF.md](.atena/HANDOFF.md). Repositório local, sem remote.
 
 - [Plano aprovado](.atena/vault/canon/PLAN-DOTA86-001.md)
 - [Spec M0](.atena/specs/SPEC-DOTA86-001/spec.md) · [plano de execução](.atena/specs/SPEC-DOTA86-001/plan.md)
