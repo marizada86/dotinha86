@@ -151,3 +151,7 @@ DOTA86_FOUNDER_AUDIENCE = os.environ.get("DOTA86_FOUNDER_AUDIENCE") or "playtest
 DOTA86_FOUNDER_PIX = os.environ.get("DOTA86_FOUNDER_PIX") or "00020126670014BR.GOV.BCB.PIX0120marizada86@gmail.com0221Obrigado pela doação!520400005303986540529.905802BR5923GUILHERME MARIZ HOLANDA6008BRASILIA62210517Dotinha86fundador6304EE9F"
 DOTA86_FOUNDER_EMAIL = os.environ.get("DOTA86_FOUNDER_EMAIL") or "marizada86@gmail.com"
 DOTA86_FOUNDER_RECEIVER = os.environ.get("DOTA86_FOUNDER_RECEIVER") or "GUILHERME MARIZ HOLANDA"
+# GET /api/internal/founder/v1 (avisos de pagamento para o painel do site, SPEC-DOTA86-041). Vazio = desligado.
+DOTA86_FOUNDER_TOKEN = os.environ.get("DOTA86_FOUNDER_TOKEN", "")
+if DOTA86_FOUNDER_TOKEN and len(DOTA86_FOUNDER_TOKEN.encode()) < 32:
+    raise RuntimeError("DOTA86_FOUNDER_TOKEN precisa ter ao menos 32 bytes")

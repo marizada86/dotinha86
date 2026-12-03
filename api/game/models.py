@@ -53,6 +53,7 @@ class Player(models.Model):
     decks_saved = models.PositiveIntegerField(default=0, db_default=0)
     auto_repair = models.JSONField(null=True, blank=True)                          # {"on", "reserve", "cap"}
     founder_since = models.DateTimeField(null=True, blank=True)     # Pacote Fundador (PLAN-DOTA86-033); nulo = não é
+    founder_reported = models.DateTimeField(null=True, blank=True)  # "Informar pagamento" pendente (SPEC-DOTA86-041)
     created = models.DateTimeField(auto_now_add=True)
 
     class Meta:

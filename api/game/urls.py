@@ -1,5 +1,6 @@
 from django.urls import path
 
+from . import founder_views as fv
 from . import manual_views as mv
 from . import metrics_views as mtv
 from . import playtest_views as pv
@@ -8,6 +9,8 @@ from . import views as v
 urlpatterns = [
     path("health", v.health),
     path("internal/metrics/v1", mtv.metrics_v1),
+    path("internal/founder/v1", fv.claims_v1),
+    path("founder/report", fv.report),
     path("auth/dev-login", v.dev_login),
     path("auth/logout", v.do_logout),
     path("auth/mode", v.auth_mode),

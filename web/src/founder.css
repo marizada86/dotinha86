@@ -7,5 +7,7 @@
 .founder-qr { display: block; margin: 8px auto; background: #fff; padding: 8px; border-radius: 6px; max-width: 100%; height: auto; }
 .founder-dialog textarea { width: 100%; resize: none; word-break: break-all; font-family: monospace; font-size: 12px; }
 .founder-receipt { border-left: 3px solid var(--ouro, #e0a93a); padding-left: 10px; overflow-wrap: anywhere; }
+.founder-report { display: block; width: 100%; min-height: 40px; }
+.founder-reported { font-weight: 600; }
 .founder-seal { display: inline-block; padding: 0 6px; border: 1px solid var(--ouro, #e0a93a); border-radius: 4px;
   color: var(--ouro, #e0a93a); font-size: 11px; line-height: 16px; }

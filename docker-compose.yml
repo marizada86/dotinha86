@@ -28,6 +28,7 @@ services:
       DOTA86_FOUNDER_ON: ${DOTA86_FOUNDER_ON:-}            # Pacote Fundador (PLAN-033): desligado por padrão
       DOTA86_FOUNDER_UNTIL: ${DOTA86_FOUNDER_UNTIL:-}
       DOTA86_FOUNDER_AUDIENCE: ${DOTA86_FOUNDER_AUDIENCE:-}
+      DOTA86_FOUNDER_TOKEN: ${DOTA86_FOUNDER_TOKEN:-}      # avisos de pagamento para o painel do site (SPEC-041)
       DOTA86_MATCH_ENGINE: ${DOTA86_MATCH_ENGINE:-}   # dev: "fights" liga a partida por lutas (SPEC-023 J3)
     volumes:
       - .:/app

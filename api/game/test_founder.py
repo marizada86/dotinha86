@@ -8,6 +8,7 @@ from django.utils import timezone
 
 from . import achievements as AC
 from . import founder as F
+from .models import Ledger
 from .tests import make_player
 
 ON = {"DOTA86_FOUNDER_ON": True, "DOTA86_FOUNDER_UNTIL": "2099-01-31"}
@@ -74,3 +75,47 @@ class FounderTests(TestCase):
         from .services import GameError
         with self.assertRaises(GameError):
             AC.set_title(p, "fundador")
+
+    def report(self, p):
+        c = Client()
+        c.force_login(p.user)
+        return c.post("/api/founder/report", "{}", content_type="application/json")
+
+    def test_report_refused_when_closed_or_not_seen(self):
+        self.assertEqual(self.report(self.player("fund_rep_off")).status_code, 400)
+        with override_settings(**ON):
+            self.assertEqual(self.report(make_player("fund_rep_common")).status_code, 400)
+        self.assertEqual(F.claims()["total"], 0)
+
+    @override_settings(**ON)
+    def test_report_once_then_grant_clears_it(self):
+        p = self.player("fund_rep")
+        first = self.report(p).json()["offer"]["reported"]
+        self.assertEqual(self.report(p).json()["offer"]["reported"], first)          # não muda a data
+        self.assertEqual(Ledger.objects.filter(player=p, action="founder_report").count(), 1)
+        row = F.claims()["claims"][0]
+        self.assertEqual((row["nick"], row["playtester"], row["reported_at"]), ("fund_rep", True, first))
+        p.refresh_from_db()
+        self.assertIsNone(p.founder_since)                                            # avisar não libera
+        call_command("grant_founder", "fund_rep", stdout=StringIO())
+        self.assertEqual(F.claims()["total"], 0)
+
+    @override_settings(**ON)
+    def test_dismiss_clears_without_granting(self):
+        p = self.player("fund_dis")
+        self.report(p)
+        call_command("grant_founder", "fund_dis", "--dismiss", stdout=StringIO())
+        p.refresh_from_db()
+        self.assertEqual((p.founder_reported, p.founder_since, F.claims()["total"]), (None, None, 0))
+
+    @override_settings(**ON)
+    def test_internal_route_needs_its_token(self):
+        self.report(self.player("fund_api"))
+        url, token = "/api/internal/founder/v1", "t" * 40
+        self.assertEqual(Client().get(url).status_code, 503)                          # sem token: desligada
+        with override_settings(DOTA86_FOUNDER_TOKEN=token, METRICS_TOKEN="m" * 40):
+            self.assertEqual(Client().get(url).status_code, 401)
+            self.assertEqual(Client().get(url, HTTP_AUTHORIZATION="Bearer " + "m" * 40).status_code, 401)
+            body = Client().get(url, HTTP_AUTHORIZATION="Bearer " + token).json()
+        self.assertEqual((body["schema"], body["total"], body["claims"][0]["nick"]), ("founder-claims/v1", 1, "fund_api"))
+        self.assertEqual(set(body["claims"][0]), {"player", "nick", "reported_at", "playtester"})

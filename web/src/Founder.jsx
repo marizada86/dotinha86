@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from "react";
+import { api } from "./api.js";
 import "./founder.css";
 
 // Pacote Fundador (PLAN-DOTA86-033): faixa fixa no Início e na Loja e a modal do Pix. Só aparece quando o servidor manda
-// `me.founder.offer` (janela aberta, ainda não é Fundador). O jogo não confirma pagamento.
+// `me.founder.offer` (janela aberta, ainda não é Fundador). O jogo não confirma pagamento: "Informar pagamento" só
+// avisa o dono (SPEC-DOTA86-041).
 const day = (iso) => iso.split("-").reverse().slice(0, 2).join("/");
 
 export function FounderSeal({ founder }) {
@@ -19,18 +21,26 @@ export function FounderBanner({ ctx }) {
         <p><b>Pacote Fundador</b> <span>R$ {offer.price} · até {day(offer.until)}</span></p>
         <button type="button" className="primary" data-keeps-panel onClick={() => setOpen(true)}>Adquirir</button>
       </section>
-      {open && <FounderDialog offer={offer} nick={ctx.me.nick || ctx.me.username} onClose={() => setOpen(false)} />}
+      {open && <FounderDialog offer={offer} nick={ctx.me.nick || ctx.me.username} refresh={ctx.refresh} onClose={() => setOpen(false)} />}
     </>
   );
 }
 
-function FounderDialog({ offer, nick, onClose }) {
+function FounderDialog({ offer, nick, refresh, onClose }) {
   const ref = useRef(null);
   const [copied, setCopied] = useState("");
   useEffect(() => { ref.current?.showModal(); }, []);
   const copy = async (what, text) => {
     try { await navigator.clipboard.writeText(text); setCopied(`${what} copiado.`); }
     catch { setCopied("Não deu para copiar: selecione o texto e copie à mão."); }
+  };
+  const [sending, setSending] = useState(false);
+  const [failed, setFailed] = useState("");
+  const report = async () => {
+    setSending(true);
+    setFailed("");
+    try { await api("founder/report", {}); await refresh(); } catch (e) { setFailed(e.message); }
+    setSending(false);
   };
   const subject = encodeURIComponent(`Pacote Fundador - ${nick}`);
   return (
@@ -61,6 +71,13 @@ function FounderDialog({ offer, nick, onClose }) {
           <button type="button" className="small" onClick={() => copy("E-mail", offer.email)}>Copiar e-mail</button>
           <a href={`mailto:${offer.email}?subject=${subject}`}>Escrever o e-mail</a>
         </div>
+        {offer.reported ? (
+          <p className="founder-reported" role="status">Aviso de pagamento enviado em {new Date(offer.reported).toLocaleDateString("pt-BR")}. Não esqueça de mandar o recibo por e-mail.</p>
+        ) : (
+          <button type="button" className="primary founder-report" disabled={sending} onClick={report}>
+            {sending ? "Enviando..." : "Informar pagamento"}</button>
+        )}
+        {failed && <p className="small" role="alert">{failed}</p>}
         <p className="small muted">{offer.test ? "" : "A liberação é manual, em até 48 h. "}Reembolso em até 7 dias. Menor de idade só compra com o responsável.</p>
         <p className="small" role="status">{copied}</p>
       </div>
