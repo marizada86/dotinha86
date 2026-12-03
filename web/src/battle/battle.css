@@ -146,7 +146,11 @@ body:has(.guide-balloon.sheet) .bt-ov { bottom: 240px; }
   .bt-stats table { font-size: .82rem; }
   .bt-stats th, .bt-stats td { padding: 4px 3px; }
   /* balão do Guia em folha: o mapa encolhe para caber acima dele */
-  body:has(.guide-balloon.sheet) .bt-mapbox { max-width: max(220px, 100dvh - 540px); }
+  body:has(.guide-balloon.sheet) .bt-ov { bottom: 188px; }
+  body:has(.guide-balloon.sheet) .bt-mapbox { max-width: max(220px, 100dvh - 620px); }
+  /* o painel termina acima dos controles; os itens que não couberem rolam */
+  body:has(.guide-balloon.sheet) .bt-main { --bt-h: max(180px, 100dvh - 622px); }
+  body:has(.guide-balloon.sheet) .bt-items { overflow-y: auto; }
   .bt-row { grid-template-columns: minmax(0, 1fr); gap: 0; }
 }
 
