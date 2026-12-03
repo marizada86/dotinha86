@@ -166,8 +166,8 @@ export const SECTIONS = [
     blocks: [
       "O Modo Carreira tem {stage_count} etapas em {circuits} circuitos, do Amador ao último. Cada etapa é um bot mais forte que o anterior; vencer abre a próxima.",
       { list: [
-        "1ª vitória em cada etapa (uma vez por conta): no Amador, {pve_first_clear.1.points} Pontos e {pve_first_clear.1.fragments} Fragmentos; no último circuito, {pve_first_clear.4.points} Pontos e {pve_first_clear.4.fragments} Fragmentos. Não conta no limite do dia.",
-        "Fechar um circuito (vencer a etapa final) abre baús na hora e dá Fragmentos: {pve_circuit_clear.1.chests} baú e {pve_circuit_clear.1.fragments} Fragmentos no Amador, {pve_circuit_clear.4.chests} baús e {pve_circuit_clear.4.fragments} Fragmentos no último.",
+        "1ª vitória em cada etapa (uma vez por conta): no Amador, {pve_first_clear.1.points} Pontos e {pve_first_clear.1.fragments} Fragmentos; no último circuito, {pve_first_clear.5.points} Pontos e {pve_first_clear.5.fragments} Fragmentos. Não conta no limite do dia.",
+        "Fechar um circuito (vencer a etapa final) abre baús na hora e dá Fragmentos: {pve_circuit_clear.1.chests} baú e {pve_circuit_clear.1.fragments} Fragmentos no Amador, {pve_circuit_clear.5.chests} baús e {pve_circuit_clear.5.fragments} Fragmentos no último.",
         "O Circuito Amador não gasta durabilidade.",
       ] },
       { h: "Pedir personagem" },

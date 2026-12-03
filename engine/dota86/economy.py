@@ -199,10 +199,10 @@ FORGE_CURRENCY = "fragments"         # moeda quando o preço é > 0 ("fragments"
 FORGE_PRICE = {"initial": 0, "common": 0, "rare": 0, "epic": None, "legendary": None}
 
 # --- Circuito PvE (SPEC-DOTA86-005, M1.3) ---------------------------------
-# 1ª vitória em cada etapa (uma vez por conta; não conta no limite diário). Por circuito 1–4.
-PVE_FIRST_CLEAR = {1: (20, 5), 2: (30, 10), 3: (40, 15), 4: (60, 20)}     # (Pontos, Fragmentos)
+# 1ª vitória em cada etapa (uma vez por conta; não conta no limite diário). Por circuito 1–5 (provisório até o B-008c).
+PVE_FIRST_CLEAR = {1: (20, 5), 2: (30, 10), 3: (35, 12), 4: (40, 15), 5: (60, 20)}     # (Pontos, Fragmentos)
 # Ao fechar o circuito (1ª vitória na etapa final): baús abertos na hora + Fragmentos.
-PVE_CIRCUIT_CLEAR = {1: (1, 20), 2: (1, 30), 3: (2, 50), 4: (3, 80)}       # (baús, Fragmentos)
+PVE_CIRCUIT_CLEAR = {1: (1, 20), 2: (1, 30), 3: (1, 40), 4: (2, 50), 5: (3, 80)}       # (baús, Fragmentos)
 
 
 def draw_chest_slots(rng, n: int = CHEST_CARDS) -> list[tuple[str, str]]:

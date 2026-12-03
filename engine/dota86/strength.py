@@ -1,7 +1,7 @@
 """Índice de força de um deck (SPEC-DOTA86-008, M2): base do matchmaking do PvP.
 
-O deck joga contra os 20 bots do circuito PvE (fixos, poder crescente) com seeds fixas. O índice é a
-soma das taxas de vitória por etapa (0–20): "vence, em média, X das 20 etapas". É determinístico (mesmo
+O deck joga contra os 25 bots do circuito PvE (fixos, poder crescente) com seeds fixas. O índice é a
+soma das taxas de vitória por etapa (0–25): "vence, em média, X das 25 etapas". É determinístico (mesmo
 deck → mesmo índice) e mede vitória real, não soma de PW (o poder efetivo prevê mal; SPEC-DOTA86-005 §7).
 Sem desgaste: o índice mede o deck como salvo.
 """
@@ -37,7 +37,7 @@ RANKS = ((0, "Arauto"), (900, "Guardião"), (1000, "Cruzado"), (1100, "Arconte")
 
 def stage_win_rates(catalog: Catalog, lineup: Lineup, seeds: int | None = None,
                     seed_base: int = INDEX_SEED_BASE) -> list[float]:
-    """Taxa de vitória do deck contra cada etapa 1..20 (seeds fixas por etapa)."""
+    """Taxa de vitória do deck contra cada etapa 1..25 (seeds fixas por etapa)."""
     if seeds is None:
         seeds = INDEX_SEEDS_FIGHTS if R.MATCH_ENGINE == "fights" else INDEX_SEEDS
     out = []

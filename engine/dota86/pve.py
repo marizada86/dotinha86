@@ -1,6 +1,6 @@
 """Circuito PvE em escada (SPEC-DOTA86-005, M1.3).
 
-Quatro circuitos de cinco etapas. Cada etapa tem um deck-bot **fixo**, para o jogador ver o
+Cinco circuitos de cinco etapas (SPEC-DOTA86-033); da 6ª etapa em diante o time é fixo. Cada etapa tem um deck-bot **fixo**, para o jogador ver o
 adversário antes e tentar de novo contra o mesmo deck. A forma do bot vem da BotSpec; a seed que
 escolhe time, heróis e tática vem de data/seed/pve_bots.json, gravado pela calibração
 (`tools/pve_sim.py --calibrate --apply`): a taxa de vitória do deck de referência do circuito fica
@@ -34,10 +34,11 @@ class BotSpec:
     team_card: bool      # usa a carta de time
     target: float        # taxa de vitória-alvo do deck de referência contra este bot
     reference: str | None = None   # referência própria da etapa (None = a do circuito)
+    team: str | None = None        # time fixo da etapa (None = sorteado; só o Amador, que não mostra time)
 
     def key(self) -> list:
         return [self.style, self.rarity, self.level, self.initial, self.complete, self.team_card, self.target,
-                self.reference]
+                self.reference, self.team]
 
 
 @dataclass(frozen=True)
@@ -57,26 +58,34 @@ CIRCUITS: tuple[Circuit, ...] = (
         BotSpec(S, "common", 1, 2, 2, False, 0.88),
         BotSpec(S, "common", 1, 3, 2, False, 0.85),
     )),
-    Circuit(2, "Circuito Regional", "comum_nv1", (        # line-ups de verdade, tudo Comum
-        BotSpec(T, "common", 1, 3, 3, False, 0.65, "dia3"),   # ponte: deck do 3º dia de jogo
-        BotSpec(T, "common", 1, 3, 4, True, 0.20, "dia3"),    # muro duro, aceito pelo dono (R4): a carta de time deixa a vitória em ~20% (PVE-r7)
-        BotSpec(T, "common", 3, 4, 5, True, 0.60),
-        BotSpec(T, "common", 5, 4, 6, True, 0.55),
-        BotSpec(T, "common", 8, 4, 6, True, 0.50),
+    # Alvos, níveis e raridades provisórios até a calibração do B-008c.
+    Circuit(2, "Qualificatória Aberta", "comum_nv1", (
+        BotSpec(T, "common", 1, 3, 3, False, 0.65, "dia3", "rebeldes_2026"),
+        BotSpec(T, "common", 1, 3, 4, False, 0.60, "dia3", "team_dk_2026"),
+        BotSpec(T, "common", 1, 3, 5, True, 0.55, None, "rising_rage_2026"),
+        BotSpec(T, "common", 2, 4, 5, True, 0.50, None, "lindorfitos_2026"),
+        BotSpec(T, "common", 3, 4, 5, True, 0.45, None, "red_hot_chilli_pibble_2026"),
     )),
-    Circuit(3, "Circuito Profissional", "raro_nv10", (    # raras e níveis médios
-        BotSpec(T, "rare", 5, 4, 6, True, 0.80),
-        BotSpec(T, "rare", 7, 4, 6, True, 0.70),
-        BotSpec(T, "rare", 9, 4, 6, True, 0.60),
-        BotSpec(T, "rare", 10, 4, 6, True, 0.55),
-        BotSpec(T, "rare", 12, 4, 6, True, 0.50),
+    Circuit(3, "Qualificatória Regional", "comum_nv1", (
+        BotSpec(T, "common", 4, 4, 6, True, 0.70, None, "x5gaming_2026"),
+        BotSpec(T, "common", 5, 4, 6, True, 0.65, None, "hokori_2026"),
+        BotSpec(T, "common", 6, 4, 6, True, 0.60, None, "estar_backs_2026"),
+        BotSpec(T, "common", 8, 4, 6, True, 0.55, None, "amaru_2026"),
+        BotSpec(T, "common", 10, 4, 6, True, 0.50, None, "playtime_2026"),
     )),
-    Circuit(4, "Circuito Mundial", "cheio_nv20", (        # chega ao deck completo
-        BotSpec(T, "legendary", 12, 4, 6, True, 0.80),
-        BotSpec(T, "legendary", 15, 4, 6, True, 0.70),
-        BotSpec(T, "legendary", 16, 4, 6, True, 0.60),
-        BotSpec(T, "legendary", 18, 4, 6, True, 0.55),
-        BotSpec(T, "legendary", 20, 4, 6, True, 0.50),
+    Circuit(4, "Tier 1", "raro_nv10", (
+        BotSpec(T, "rare", 5, 4, 4, True, 0.80, None, "resilience_2026"),
+        BotSpec(T, "rare", 7, 4, 5, True, 0.70, None, "vici_2026"),
+        BotSpec(T, "rare", 9, 4, 6, True, 0.60, None, "gamerlegion_2026"),
+        BotSpec(T, "rare", 10, 4, 6, True, 0.55, None, "aurora_2026"),
+        BotSpec(T, "rare", 12, 4, 6, True, 0.50, None, "lgd_2026"),
+    )),
+    Circuit(5, "The International", "cheio_nv20", (
+        BotSpec(T, "legendary", 12, 4, 6, True, 0.80, None, "liquid_2026"),
+        BotSpec(T, "legendary", 15, 4, 6, True, 0.70, None, "betboom_2026"),
+        BotSpec(T, "legendary", 16, 4, 6, True, 0.60, None, "yandex_2026"),
+        BotSpec(T, "legendary", 18, 4, 6, True, 0.55, None, "parivision_2026"),
+        BotSpec(T, "legendary", 20, 4, 6, True, 0.50, None, "spirit_2026"),
     )),
 )
 STAGES: tuple[tuple[Circuit, int, BotSpec], ...] = tuple(
@@ -146,7 +155,7 @@ def _starter_bot(catalog: Catalog, rng: random.Random, spec: BotSpec) -> Lineup:
 
 def _team_bot(catalog: Catalog, rng: random.Random, spec: BotSpec) -> Lineup:
     """Line-up de um time com herói do pool assinatura e itens de melhor valor, cortada pela spec."""
-    team = rng.choice(sorted(catalog.bot_teams()))
+    team = spec.team
     cap = R.RARITIES.index(spec.rarity)
 
     def capped(req: str) -> str:
@@ -154,7 +163,9 @@ def _team_bot(catalog: Catalog, rng: random.Random, spec: BotSpec) -> Lineup:
 
     slots, taken = [], set()
     for pos in R.POSITIONS:
-        pro = next(p for p in catalog.pros.values() if p.team == team and p.position == pos)
+        # posição repetida: joga o primeiro por id; posição vaga: "Reserva" anônima (E3)
+        mine = sorted(p.id for p in catalog.pros.values() if p.team == team and p.position == pos)
+        pro = catalog.pro(mine[0] if mine else f"reserva_{pos}")
         pool = [h for h in pro.signature_pool if pos in catalog.heroes[h].positions and h not in taken] \
             or [h.id for h in catalog.heroes.values() if pos in h.positions and h.id not in taken]
         hero = rng.choice(sorted(pool))
@@ -217,7 +228,8 @@ def career_pros(catalog: Catalog) -> dict[str, int]:
     first: dict[str, int] = {}
     for n in range(1, STAGE_COUNT + 1):
         for slot in _stage_bot_cached(catalog, n).slots:
-            first.setdefault(slot.pro_id, n)
+            if slot.pro_id in catalog.pros:       # a Reserva não é carta
+                first.setdefault(slot.pro_id, n)
     return first
 
 

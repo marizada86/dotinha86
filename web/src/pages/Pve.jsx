@@ -9,7 +9,7 @@ import "../play.css";
 import HelpLink from "../guide/HelpLink.jsx";
 import { saveDeck, savedDeck } from "../deckPower.jsx";
 
-// Circuito PvE em escada (SPEC-DOTA86-005): 4 circuitos × 5 etapas, bot fixo por etapa, mostrado antes.
+// Circuito PvE em escada (SPEC-DOTA86-005): 5 circuitos × 5 etapas, bot fixo por etapa, mostrado antes.
 const STATUS = { cleared: "vencida", next: "próxima", locked: "bloqueada" };
 
 const pw = (x) => Math.round(x).toLocaleString("pt-BR");

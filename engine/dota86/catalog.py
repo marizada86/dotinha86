@@ -18,6 +18,9 @@ REGIONS = ("SA", "EU", "CN", "SEA", "NA", "WORLD")
 POSITION_SOURCES = ("jogada", "curado")
 
 
+RESERVES = {f"reserva_{n}": Pro(f"reserva_{n}", "Reserva", "", n, (), "current", "common") for n in R.POSITIONS}
+
+
 class CatalogError(ValueError):
     pass
 
@@ -37,8 +40,12 @@ class Catalog:
     def visible_teams(self) -> dict[str, Team]:
         return {k: t for k, t in self.teams.items() if t.circulation == "beta"}
 
-    # Sorteio de bots e line-ups prontos (SPEC-DOTA86-032): os times da Aberta e da Regional podem ter posição vaga e
-    # só entram na Carreira com a escada de 25 etapas (B-008b). Enquanto isso ficam fora, e os bots não mudam.
+    def pro(self, pro_id: str) -> Pro:
+        """Pro-player do catálogo ou a "Reserva" anônima de um bot (não é carta: fora de `pros`)."""
+        return self.pros.get(pro_id) or RESERVES[pro_id]
+
+    # Sorteios soltos (Amador, line-ups prontos): os times da Aberta e da Regional podem ter posição vaga, então ficam
+    # fora; na Carreira eles entram com time fixo (SPEC-DOTA86-033).
     def bot_teams(self) -> dict[str, Team]:
         return {k: t for k, t in self.teams.items() if t.level not in ("aberta", "regional")}
 
@@ -60,7 +67,7 @@ class Catalog:
         if lineup.team_rarity not in R.RARITIES:
             raise CatalogError(f"raridade inválida do time: {lineup.team_rarity}")
         for s in lineup.slots:
-            if s.pro_id not in self.pros:
+            if s.pro_id not in self.pros and s.pro_id not in RESERVES:
                 raise CatalogError(f"pro desconhecido: {s.pro_id}")
             if s.hero_id not in self.heroes:
                 raise CatalogError(f"herói desconhecido: {s.hero_id}")

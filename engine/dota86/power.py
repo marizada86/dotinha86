@@ -30,7 +30,7 @@ def item_attr_value(hero: Hero, item: Item) -> float:
 
 
 def synergy(catalog: Catalog, slot: Slot) -> tuple[float, str]:
-    pro = catalog.pros[slot.pro_id]
+    pro = catalog.pro(slot.pro_id)
     hero = catalog.heroes[slot.hero_id]
     if hero.id in pro.signature_pool:
         mult, label = R.SYN_SIGNATURE, "assinatura"
@@ -47,7 +47,7 @@ def synergy(catalog: Catalog, slot: Slot) -> tuple[float, str]:
 def team_bonus(catalog: Catalog, lineup: Lineup, phase: str) -> float:
     if lineup.team_id is None:
         return 0.0
-    count = sum(1 for s in lineup.slots if catalog.pros[s.pro_id].team == lineup.team_id)
+    count = sum(1 for s in lineup.slots if catalog.pro(s.pro_id).team == lineup.team_id)
     bonus = R.TEAM_BONUS[count]
     team = catalog.teams[lineup.team_id]
     pot = potential(lineup.team_rarity, team.required_rarity)
@@ -96,7 +96,7 @@ def slot_power(catalog: Catalog, lineup: Lineup, slot: Slot, phase: str,
 
     explain=True devolve também `factors`, a conta completa (não muda o valor de pw)."""
     hero = catalog.heroes[slot.hero_id]
-    pro = catalog.pros[slot.pro_id]
+    pro = catalog.pro(slot.pro_id)
     base = hero.base[phase] * potential(slot.hero_rarity, hero.required_rarity)
     item_sum = 0.0
     flat = 0.0

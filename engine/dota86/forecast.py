@@ -58,7 +58,7 @@ def card_potentials(catalog: Catalog, lineup: Lineup) -> dict:
     """Potencial de pro (teto de nível), herói e time, para destacar o que ainda não rende 100%."""
     slots = {}
     for s in lineup.slots:
-        pro = catalog.pros[s.pro_id]
+        pro = catalog.pro(s.pro_id)
         hero = catalog.heroes[s.hero_id]
         slots[s.position] = {
             "pro": {"id": pro.id, "raridade": s.pro_rarity, "requisito": pro.required_rarity,

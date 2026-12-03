@@ -145,7 +145,7 @@ def calibrate(cat, seed: int) -> list[dict]:
             for k in range(CANDIDATES_N):
                 s = SEED_BASE + 100 * n + k
                 bot = pve.build_bot(cat, n, s)
-                team = cat.pros[bot.slots[0].pro_id].team if spec.style == "team" else None
+                team = spec.team
                 row.append((s, effective_power(cat, bot), team, win_rate(cat, refs, bot, seed + n)))
             cands.append(row)
             print(f"etapa {n:2d}: {len(row)} candidatos avaliados", file=sys.stderr)

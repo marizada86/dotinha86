@@ -172,7 +172,7 @@ class CombatTests(TestCase):
         self.assertEqual(out["pve_stage_matches"]["3"], 0)       # zero continua zero
         self.assertEqual(out["pve_stage_matches"]["_suppressed"], ["2"])
         self.assertEqual(out["pve_stage_wins"]["1"], 5)
-        self.assertEqual(len([k for k in out["pve_stage_matches"] if k != "_suppressed"]), 20)
+        self.assertEqual(len([k for k in out["pve_stage_matches"] if k != "_suppressed"]), 25)   # uma chave por etapa da Carreira
         self.assertEqual(out["matches_reason"], {"throne": 7, "bar": None, "pw": None, "tie_default": 0, "other": None,
                                                  "_suppressed": ["bar", "pw", "other"]})
         self.assertEqual(out["matches_ended_phase"], {"early": 0, "mid": None, "late": 9, "_suppressed": ["mid"]})

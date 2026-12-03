@@ -18,6 +18,7 @@ Atena, vamos continuar o Dota86. Leia este contexto antes de qualquer ação.
 4. Evidências mais recentes: `M0-balance-r7`, `ECON-r4`, `PVE-r4`
 
 ## Estado mais recente (2026-12-02, depois da publicação). Onde divergir dos blocos abaixo, vale este
+- **B-008b feito, em commit local** ([LUTAS-r5](evidence/LUTAS-r5.md), SPEC-033): escada de 25 etapas, bots **provisórios**, migração `0029` (depois da `0028` do Fundador). Falta o B-008c; nada de publicar.
 - **B-008a feito, em commit local** ([LUTAS-r4](evidence/LUTAS-r4.md), SPEC-032): 10 times sul-americanos (35 times, 175 pro-players), fora dos bots até o B-008b. API: 378 OK, 1 pulado, 1 falha do pacote Fundador (outra sessão). B-008b e c não liberados; a trava de publicação continua.
 - **F-001 (Pacote Fundador) construído e desligado, em commit local** ([FUNDADOR-r1](evidence/FUNDADOR-r1.md), SPEC-034, migração `0028`).
 - **B-007b feito, em commit local** ([LUTAS-r3](evidence/LUTAS-r3.md), SPEC-031): partida por lutas **ligada** na `main`, migração `0027`. **Não publicar nem gerar pacote antes do B-008.**
