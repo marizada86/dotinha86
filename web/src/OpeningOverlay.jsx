@@ -20,7 +20,7 @@ const slow = (c) => c.rarity === "epic" || c.rarity === "legendary";
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 const GUARD_MS = 400;     // depois que o botão principal muda de rótulo, cliques são ignorados (clique duplo)
 
-export default function OpeningOverlay({ cat, batches, isNew, forgeCount = 0, openAll = false, skipChest = false, onClose, onSettled }) {
+export default function OpeningOverlay({ cat, batches, isNew, forgeCount = 0, openAll = false, skipChest = false, startSummary = false, onClose, onSettled }) {
   const N = batches.length;
   const [i, setI] = useState(0);
   // movimento reduzido já nasce com o 1º resultado: sem troca de rótulo na montagem (a guarda não trava o 1º clique)
@@ -58,7 +58,7 @@ export default function OpeningOverlay({ cat, batches, isNew, forgeCount = 0, op
     if (reducedMotion()) { setShown(b.cards.length); finish(idx); return; }
     setPhase("chest");
   };
-  useEffect(() => { start(0); return clear; }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (startSummary) { setSkipped(true); setPhase("summary"); } else start(0); return clear; }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const skip = () => { clear(); setSkipped(true); setShown(batch.cards.length); finish(i); };
   const toSummary = () => { clear(); setSkipped(true); setPhase("summary"); };

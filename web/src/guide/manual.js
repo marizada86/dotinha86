@@ -292,6 +292,7 @@ const WHEEL_SECTION = {
       "Um baú: {wheel.odds.chest_1|chance}. Dois baús: {wheel.odds.chest_2|chance}.",
       "Um mês de Dotinha+: {wheel.odds.vip|chance}.",
     ] },
+    "A Melhoria Motor da roleta, na aba Bancada da Oficina, libera \"Girar todas\", que gasta de uma vez os giros guardados e mostra o resumo, com as mesmas chances. Pede {perks.wheel_multi.need} giros feitos e custa {perks.wheel_multi.fragments} Fragmentos.",
     "Baús e pacotes da Roleta abrem na hora, não gastam o limite diário de baús e não contam na sorte acumulada.",
     { h: "Pool da semana" },
     "São {wheel.pool_cards} cartas, trocadas toda segunda. A carta ganha sai Rara ({wheel.weekly.rare|pct}), Épica ({wheel.weekly.epic|pct}) ou Lendária ({wheel.weekly.legendary|pct}); item sai sempre Rara.",

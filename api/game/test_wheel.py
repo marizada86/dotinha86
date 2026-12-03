@@ -200,3 +200,39 @@ class WheelSpinTest(TestCase):
             WheelState.objects.update_or_create(player=p, defaults={"spins": 1, "window": window(), "vip_won_at": None})
             with mock.patch.dict(W.PRIZES, {k: (1 if k == prize else 0) for k in W.PRIZES}):
                 self.assertEqual(WH.spin(p.pk, rid())["prize"], prize)
+
+
+@override_settings(DOTA86_WHEEL_ON=True)
+class WheelSpinAllTest(TestCase):
+    def test_needs_the_perk(self):
+        p = player()
+        with self.assertRaisesMessage(S.GameError, "Motor da roleta"):
+            WH.spin_all(p.pk, rid())
+        self.assertEqual(Ledger.objects.filter(player=p, action="wheel_spin").count(), 0)
+
+    def test_spends_every_spin_once_even_if_repeated(self):
+        p = player(perks=["wheel_multi"])
+        key = rid()
+        with forced(prize="fragments_1", fragments=1):
+            first = WH.spin_all(p.pk, key)
+            again = WH.spin_all(p.pk, key)
+        p.refresh_from_db()
+        self.assertEqual((len(first), p.fragments, p.wheel.spins), (5, 5, 0))
+        self.assertEqual(again, first)
+        with self.assertRaisesMessage(S.GameError, "Sem giros"):
+            WH.spin_all(p.pk, rid())
+
+    def test_at_most_one_vip_in_a_batch(self):
+        p = player(perks=["wheel_multi"], pve_cleared=WH.AMATEUR_STAGES)
+        with mock.patch.object(W, "spin", side_effect=lambda rng, vip, pool: {"prize": "vip", "days": 30} if vip
+                               else {"prize": "fragments_10", "fragments": 10}):
+            results = WH.spin_all(p.pk, rid())
+        self.assertEqual([r["prize"] for r in results], ["vip"] + ["fragments_10"] * 4)
+
+    def test_hidden_and_not_for_sale_while_the_wheel_is_off(self):
+        p = player(fragments=1000)
+        self.assertIn("wheel_multi", [x["id"] for x in S.perks_state(p)])
+        with override_settings(DOTA86_WHEEL_ON=False):
+            self.assertNotIn("wheel_multi", [x["id"] for x in S.perks_state(p)])
+            with self.assertRaisesMessage(S.GameError, "inexistente"):
+                S.buy_perk(p.pk, "wheel_multi")

@@ -149,6 +149,15 @@ PERKS = {
         "unit": "baús abertos",
         "fragments": 150,
     },
+    "wheel_multi": {                       # SPEC-DOTA86-049: só aparece com a Roleta ligada
+        "name": "Motor da roleta",
+        "family": "Quick",
+        "description": "Girar todas: gasta de uma vez os giros guardados da Roleta e mostra o resumo.",
+        "need": {"kind": "wheel_spins", "count": 50},
+        "need_text": "girar a roleta",
+        "unit": "giros feitos",
+        "fragments": 250,
+    },
     "replay_fast": {                       # SPEC-DOTA86-045: um só desbloqueio para os dois botões
         "name": "Batalha rápida",
         "family": "Conforto",

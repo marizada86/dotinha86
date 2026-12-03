@@ -1,6 +1,14 @@
 {
   "patches": [
     {
+      "version": "2026-12-03.7",
+      "date": "2026-12-03",
+      "title": "Motor da roleta",
+      "items": [
+        {"kind": "novidade", "text": "Nova Melhoria na Bancada: Motor da roleta libera Girar todas, que gasta de uma vez os giros guardados. Pede 50 giros feitos e custa 250 Fragmentos."}
+      ]
+    },
+    {
       "version": "2026-12-03.6",
       "date": "2026-12-03",
       "title": "Roleta",

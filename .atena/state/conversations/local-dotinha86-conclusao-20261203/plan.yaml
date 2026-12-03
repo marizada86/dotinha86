@@ -16,5 +16,5 @@ active_plan:
 plan_cursor:
   current: "S-006 Versão candidata: b12c1b9ab9ac publicado no dev; aguarda conferência no uso e playtest"
   next: "S-007 Decisão de abertura, depois do playtest"
-suspension: null  # DEV-001 (SPEC-DOTA86-048) feito em 2026-12-03, commit local, não publicado
+suspension: null  # DEV-001 (SPEC-048) commitado; DEV-002 (SPEC-049, MOTOR-r1) aceito localmente, sem commit
 deferred_requests: []

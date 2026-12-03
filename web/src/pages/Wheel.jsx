@@ -79,6 +79,8 @@ export default function Wheel({ ctx }) {
   const pending = useRef(null);                      // resposta já paga, esperando a roda parar
   const requestId = useRef(null);                    // mantido se a resposta se perder: repetir não paga de novo
   const timer = useRef(null);
+  const allId = useRef(null);
+  const [many, setMany] = useState(null);             // resultados do "Girar todas"
 
   const loadOwned = useCallback(() => api("collection")
     .then((cs) => setOwned(new Set(cs.map((c) => `${c.kind}:${c.card_id}`)))), []);
@@ -126,8 +128,41 @@ export default function Wheel({ ctx }) {
   const revealRef = useRef(reveal);
   revealRef.current = reveal;
 
+  const canSpinAll = !!me.perks?.includes("wheel_multi");
+  const spinAll = async () => {
+    if (phase !== "idle" || !canSpinAll) return;
+    setPhase("sending");
+    setError("");
+    setResult(null);
+    setMany(null);
+    allId.current ??= newRequestId();
+    try {
+      const { results, state } = await api("wheel/spin-all", { request_id: allId.current });
+      allId.current = null;
+      setWheel(state);
+      setMany(results);
+      refresh();
+      const seen = new Set(owned ?? []);
+      const isNew = new Set();
+      const batches = results.flatMap((r) => (r.chests ?? (r.cards ? [r.cards] : [])).map((cards) => ({
+        cards, chest: r.prize !== "weekly", bonusId: r.chests ? cards[me.prices.chest_cards]?.id : undefined,
+      })));
+      for (const c of batches.flatMap((b) => b.cards)) {
+        const k = `${c.kind}:${c.card_id}`;
+        if (!seen.has(k)) { isNew.add(c.id); seen.add(k); }
+      }
+      if (batches.length) setOpening({ isNew, batches, summary: true });
+    } catch (e) {
+      if (e.status && e.status < 500) allId.current = null;
+      setError(e.message);
+      load();
+    }
+    setPhase("idle");
+  };
+
   const spin = async () => {
     if (phase !== "idle") return;
+    setMany(null);
     setPhase("sending");
     setError("");
     setResult(null);
@@ -185,6 +220,20 @@ export default function Wheel({ ctx }) {
               : <button type="button" className="primary wheel-go" disabled={left <= 0 || phase !== "idle" || !!opening} onClick={spin}>
                   {left > 0 ? `Girar · ${left} ${left === 1 ? "giro" : "giros"}` : "Sem giros agora"}
                 </button>}
+            {phase !== "spinning" && (canSpinAll
+              ? <button type="button" className="wheel-all" disabled={left <= 0 || phase !== "idle" || !!opening} onClick={spinAll}>
+                  Girar todas ({left})
+                </button>
+              : <button type="button" className="wheel-all wheel-all-locked" aria-disabled="true">
+                  <span><Glyph id="lock" size={12} /> Girar todas</span><small>libere na Oficina › Bancada</small>
+                </button>)}
+            {many && (
+              <div className="wheel-many" role="status">
+                <b>{many.length} {many.length === 1 ? "giro" : "giros"}
+                  {many.some((r) => r.amount) && <> · {many.reduce((n, r) => n + (r.amount ?? 0), 0)} Fragmentos</>}</b>
+                <ul>{many.map((r, i) => <li key={i}>{prizeText(r)}</li>)}</ul>
+              </div>
+            )}
             <p className="small muted wheel-when">
               {wheel.per_window} giros a cada {wheel.window_hours} horas (00h, 08h e 16h), guardando até {wheel.cap}.
               Próximos às {hour(wheel.next_window_at)}.
@@ -236,6 +285,7 @@ export default function Wheel({ ctx }) {
 
       {opening && (
         <OpeningOverlay cat={cat} batches={opening.batches} isNew={opening.isNew} openAll={!!me.perks?.includes("open_all")}
+          skipChest={!!me.perks?.includes("skip_open")} startSummary={!!opening.summary}
           onSettled={() => loadOwned().catch(() => {})}
           onClose={(unseen) => { setOpening(null); if (unseen === true) notify("As cartas já estão na sua Coleção"); }} />
       )}

@@ -6,6 +6,7 @@ from functools import lru_cache
 
 from datetime import timedelta
 
+from django.conf import settings
 from django.db import transaction
 from django.utils import timezone
 
@@ -251,7 +252,8 @@ def perk_progress(p: Player) -> dict:
     return {"chests_opened": chests_opened(p), "has_repair_all": int("repair_all" in owned),
             "has_dashboard": int("dashboard" in owned), "free_chest_days": len(days), "decks_saved": p.decks_saved,
             "items_for_auto": have["items_repaired"] if "repair_all" in owned else 0,
-            "has_deck": int(p.decks.exists()), "battles_watched": p.matches.filter(watched=True).count(), **have}
+            "has_deck": int(p.decks.exists()), "battles_watched": p.matches.filter(watched=True).count(),
+            "wheel_spins": Ledger.objects.filter(player=p, action="wheel_spin").count(), **have}
 
 
 def deck_slots(p: Player) -> int:
@@ -288,14 +290,14 @@ def perks_state(p: Player) -> list[dict]:
              **({"slots": slots, "slots_max": P.DECK_SLOTS_MAX} if k == "deck_slots" else {}),
              "need": {"text": v["need_text"], "unit": v["unit"], "count": v["need"]["count"],
                       "have": min(have[v["need"]["kind"]], v["need"]["count"])}}
-            for k, v in P.PERKS.items()]
+            for k, v in P.PERKS.items() if k != "wheel_multi" or settings.DOTA86_WHEEL_ON]
 
 
 @transaction.atomic
 def buy_perk(player_id: int, perk_id: str) -> None:
     p = _locked(player_id)
     perk = P.PERKS.get(perk_id) if isinstance(perk_id, str) else None
-    if not perk:
+    if not perk or (perk_id == "wheel_multi" and not settings.DOTA86_WHEEL_ON):
         raise GameError("Melhoria inexistente")
     if perk_id == "deck_slots":                       # repetível: cada compra é uma vaga
         if deck_slots(p) >= P.DECK_SLOTS_MAX:

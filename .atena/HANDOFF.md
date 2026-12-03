@@ -10,6 +10,8 @@ avanço na Carreira).
 
 **Plano de conclusão:** aprovado uma vez para continuidade local. B-001 e B-002 aceitos localmente. A migração 0033 passou em PostgreSQL isolado. **B-003 aceito localmente:** baú de 6 cartas + 20% da sétima; o dono ampliou a meta do E2 para 30–65 dias e adiou balanceamento. Commit local autorizado em 2026-12-03; `b12c1b9ab9ac` publicado no dev; falta a conferência no uso e o playtest (B-006). Consulte o [estado por lote](evidence/CONCLUSAO-r3.md) antes de empacotar.
 
+**Motor da roleta** (Melhoria, [SPEC-049](specs/SPEC-DOTA86-049/spec.md)): aceita localmente ([MOTOR-r1](evidence/MOTOR-r1.md)), sem commit. Inclui o conserto do Pular na Roleta; o pacote `6e91f2339bb4` ainda tem o erro.
+
 **Pular abertura** (Melhoria, [SPEC-048](specs/SPEC-DOTA86-048/spec.md)): commit local autorizado, não publicada ([PULAR-r1](evidence/PULAR-r1.md)). Conferência no uso de `b12c1b9ab9ac`: o dono relatou tudo funcionando; playtest pendente.
 
 **No jogo:** partida por lutas com janela de batalha; Carreira de 25 etapas calibrada ([PVE-r10](evidence/PVE-r10.md));

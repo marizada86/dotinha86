@@ -20,6 +20,10 @@
 .wheel-result { margin: 0; min-height: 24px; }
 button.wheel-go { min-height: 48px; width: min(340px, 100%); font-size: 16px; }
 .wheel-when { margin: 0; }
+button.wheel-all { min-height: 44px; width: min(340px, 100%); justify-content: center; }
+button.wheel-all-locked { flex-direction: column; gap: 2px; line-height: 1.1; color: var(--texto-2); cursor: default; }
+button.wheel-all-locked small { font-size: 12px; font-weight: 400; }
+.wheel-many ul { list-style: none; margin: 6px 0 0; padding: 0; color: var(--texto-2); }
 .wheel-pool { justify-content: center; }
 .wheel-odds { width: 100%; max-width: 440px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 .wheel-odds th, .wheel-odds td { padding: 6px 8px; border-bottom: 1px solid var(--pedra-600); text-align: left; }

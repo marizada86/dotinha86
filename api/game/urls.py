@@ -14,6 +14,7 @@ urlpatterns = [
     path("founder/report", fv.report),
     path("wheel", whv.wheel_view),
     path("wheel/spin", whv.wheel_spin),
+    path("wheel/spin-all", whv.wheel_spin_all),
     path("auth/dev-login", v.dev_login),
     path("auth/logout", v.do_logout),
     path("auth/mode", v.auth_mode),

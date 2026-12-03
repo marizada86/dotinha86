@@ -78,7 +78,7 @@ def _last(p: Player) -> dict | None:
     entry = Ledger.objects.filter(player=p, action=ACTION).order_by("-pk").first()
     if not entry:
         return None
-    detail = {k: v for k, v in entry.detail.items() if k not in ("request", "cards", "chests")}
+    detail = {k: v for k, v in entry.detail.items() if k not in ("request", "cards", "chests", "batch")}
     return {**detail, "at": entry.created.isoformat()}
 
 
@@ -111,7 +111,7 @@ def _shop_chest() -> list[tuple[str, str, str]]:
 
 
 @transaction.atomic
-def spin(player_id: int, request_id) -> dict:
+def spin(player_id: int, request_id, batch: str | None = None) -> dict:
     """Um giro. Devolve o detalhe gravado no Ledger (prêmio e ids das cartas criadas)."""
     if not isinstance(request_id, str) or not REQUEST_ID.match(request_id):
         raise S.GameError("Pedido de giro inválido")
@@ -132,6 +132,8 @@ def spin(player_id: int, request_id) -> dict:
 
     out = W.spin(S._rng, _vip(p, saved, now.date())["eligible"], weekly_pool(now.date()))
     detail = {"request": request_id, "prize": out["prize"]}
+    if batch:
+        detail["batch"] = batch
     fragments = out.get("fragments", 0)
     if fragments:
         detail["amount"] = fragments                       # `fragments` é o nome da coluna do lançamento
@@ -153,11 +155,30 @@ def spin(player_id: int, request_id) -> dict:
     return detail
 
 
+@transaction.atomic
+def spin_all(player_id: int, request_id) -> list[dict]:
+    """Motor da roleta (SPEC-DOTA86-049): gasta todos os giros guardados, um lançamento por giro. Tudo ou nada; repetir
+    a chave devolve o mesmo grupo sem pagar de novo."""
+    if not isinstance(request_id, str) or not REQUEST_ID.match(request_id) or len(request_id) > 60:
+        raise S.GameError("Pedido de giro inválido")
+    p = S._locked(player_id)
+    done = list(Ledger.objects.filter(player=p, action=ACTION, detail__batch=request_id).order_by("pk"))
+    if done:
+        return [entry.detail for entry in done]
+    S.require_perk(p, "wheel_multi")
+    if _locked_out(p):
+        raise S.GameError("Abra o pacote inicial antes de girar a roleta")
+    available = _available(WheelState.objects.filter(player=p).first(), W.window_index(timezone.localtime()))
+    if available <= 0:
+        raise S.GameError("Sem giros agora")
+    return [spin(player_id, f"{request_id}-{n}", batch=request_id) for n in range(available)]
+
+
 def result_json(p: Player, detail: dict, card_json) -> dict:
     """O prêmio para a tela, com as cartas como estão hoje (uma já desmontada não volta na repetição)."""
     ids = [*detail.get("cards", []), *(i for group in detail.get("chests", []) for i in group)]
     by_id = {c.pk: c for c in Card.objects.filter(owner=p, pk__in=ids)}
-    out = {k: v for k, v in detail.items() if k not in ("request", "cards", "chests")}
+    out = {k: v for k, v in detail.items() if k not in ("request", "cards", "chests", "batch")}
     if "cards" in detail:
         out["cards"] = [card_json(by_id[i]) for i in detail["cards"] if i in by_id]
     if "chests" in detail:

@@ -103,6 +103,8 @@
  "perks.train_all.need": 10,
  "perks.triage.fragments": 250,
  "perks.triage.need": 30,
+ "perks.wheel_multi.fragments": 250,
+ "perks.wheel_multi.need": 50,
  "pity.epic": 40,
  "pity.legendary": 150,
  "points_loss": 10,

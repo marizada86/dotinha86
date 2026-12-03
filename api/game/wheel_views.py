@@ -32,3 +32,13 @@ def wheel_spin(request, p):
     detail = WH.spin(p.pk, _body(request).get("request_id"))
     p.refresh_from_db()
     return {"result": WH.result_json(p, detail, card_json), "state": WH.state(p)}
+
+
+@_switched
+@require_POST
+@api
+def wheel_spin_all(request, p):
+    """Motor da roleta: {"request_id"}. Mesma regra de repetição do giro simples."""
+    details = WH.spin_all(p.pk, _body(request).get("request_id"))
+    p.refresh_from_db()
+    return {"results": [WH.result_json(p, d, card_json) for d in details], "state": WH.state(p)}
