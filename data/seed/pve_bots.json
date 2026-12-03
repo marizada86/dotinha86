@@ -1,7 +1,7 @@
 {
- "generated_by": "tools/pve_provisional.py",
- "provisional": true,
+ "generated_by": "B-008c2: tools/pve_sim.py --calibrate (etapas 1-10) e busca de nível e itens (11-25), PVE-r10",
  "date": "2026-12-03",
+ "seed": 86,
  "stages": [
   {
    "stage": 1,
@@ -16,10 +16,10 @@
     null,
     null
    ],
-   "seed": 86209,
-   "power": 569.8,
+   "seed": 86150,
+   "power": 593.4,
    "target": 0.95,
-   "win_rate": null
+   "win_rate": 0.95
   },
   {
    "stage": 2,
@@ -34,10 +34,10 @@
     null,
     null
    ],
-   "seed": 86230,
-   "power": 644.2,
+   "seed": 86245,
+   "power": 619.0,
    "target": 0.93,
-   "win_rate": null
+   "win_rate": 0.94
   },
   {
    "stage": 3,
@@ -52,10 +52,10 @@
     null,
     null
    ],
-   "seed": 86522,
-   "power": 680.6,
+   "seed": 86313,
+   "power": 661.7,
    "target": 0.9,
-   "win_rate": null
+   "win_rate": 0.9
   },
   {
    "stage": 4,
@@ -70,10 +70,10 @@
     null,
     null
    ],
-   "seed": 86400,
-   "power": 701.9,
+   "seed": 86447,
+   "power": 679.8,
    "target": 0.88,
-   "win_rate": null
+   "win_rate": 0.87
   },
   {
    "stage": 5,
@@ -88,10 +88,10 @@
     null,
     null
    ],
-   "seed": 86629,
-   "power": 722.4,
+   "seed": 86507,
+   "power": 714.3,
    "target": 0.85,
-   "win_rate": null
+   "win_rate": 0.85
   },
   {
    "stage": 6,
@@ -106,10 +106,10 @@
     "dia3",
     "rebeldes_2026"
    ],
-   "seed": 86838,
-   "power": 851.6,
+   "seed": 86678,
+   "power": 919.8,
    "target": 0.65,
-   "win_rate": null
+   "win_rate": 0.65
   },
   {
    "stage": 7,
@@ -124,10 +124,10 @@
     "dia3",
     "team_dk_2026"
    ],
-   "seed": 86843,
-   "power": 896.1,
+   "seed": 86736,
+   "power": 951.2,
    "target": 0.6,
-   "win_rate": null
+   "win_rate": 0.61
   },
   {
    "stage": 8,
@@ -142,10 +142,10 @@
     null,
     "rising_rage_2026"
    ],
-   "seed": 86828,
-   "power": 1079.4,
+   "seed": 86874,
+   "power": 1121.7,
    "target": 0.55,
-   "win_rate": null
+   "win_rate": 0.55
   },
   {
    "stage": 9,
@@ -160,10 +160,10 @@
     null,
     "lindorfitos_2026"
    ],
-   "seed": 87023,
-   "power": 1102.4,
+   "seed": 86936,
+   "power": 1197.7,
    "target": 0.5,
-   "win_rate": null
+   "win_rate": 0.5
   },
   {
    "stage": 10,
@@ -178,136 +178,136 @@
     null,
     "red_hot_chilli_pibble_2026"
    ],
-   "seed": 87140,
-   "power": 1126.5,
+   "seed": 87063,
+   "power": 1230.4,
    "target": 0.45,
-   "win_rate": null
+   "win_rate": 0.45
   },
   {
    "stage": 11,
    "spec": [
     "team",
     "common",
+    1,
     4,
-    4,
-    6,
+    3,
     true,
-    0.7,
+    0.45,
     null,
     "x5gaming_2026"
    ],
-   "seed": 87141,
-   "power": 1292.9,
-   "target": 0.7,
-   "win_rate": null
+   "seed": 87100,
+   "power": 1175.7,
+   "target": 0.45,
+   "win_rate": 0.443
   },
   {
    "stage": 12,
    "spec": [
     "team",
     "common",
-    5,
+    1,
     4,
-    6,
+    5,
     true,
-    0.65,
+    0.4,
     null,
     "hokori_2026"
    ],
-   "seed": 87281,
-   "power": 1319.8,
-   "target": 0.65,
-   "win_rate": null
+   "seed": 87202,
+   "power": 1238.1,
+   "target": 0.4,
+   "win_rate": 0.41
   },
   {
    "stage": 13,
    "spec": [
     "team",
     "common",
-    6,
+    7,
     4,
     6,
     true,
-    0.6,
+    0.35,
     null,
     "estar_backs_2026"
    ],
-   "seed": 87468,
-   "power": 1347.9,
-   "target": 0.6,
-   "win_rate": null
+   "seed": 87301,
+   "power": 1281.8,
+   "target": 0.35,
+   "win_rate": 0.347
   },
   {
    "stage": 14,
    "spec": [
     "team",
     "common",
-    8,
+    1,
     4,
     6,
     true,
-    0.55,
+    0.3,
     null,
     "amaru_2026"
    ],
-   "seed": 87577,
-   "power": 1376.1,
-   "target": 0.55,
-   "win_rate": null
+   "seed": 87402,
+   "power": 1313.3,
+   "target": 0.3,
+   "win_rate": 0.27
   },
   {
    "stage": 15,
    "spec": [
     "team",
     "common",
-    10,
+    7,
     4,
     6,
     true,
-    0.5,
+    0.25,
     null,
     "playtime_2026"
    ],
-   "seed": 87518,
-   "power": 1403.6,
-   "target": 0.5,
-   "win_rate": null
+   "seed": 87500,
+   "power": 1387.5,
+   "target": 0.25,
+   "win_rate": 0.247
   },
   {
    "stage": 16,
    "spec": [
     "team",
     "rare",
-    5,
+    6,
     4,
-    4,
+    0,
     true,
     0.8,
     null,
     "resilience_2026"
    ],
-   "seed": 87627,
-   "power": 1418.9,
+   "seed": 87601,
+   "power": 1227.2,
    "target": 0.8,
-   "win_rate": null
+   "win_rate": 0.793
   },
   {
    "stage": 17,
    "spec": [
     "team",
     "rare",
-    7,
+    11,
     4,
-    5,
+    4,
     true,
     0.7,
     null,
     "vici_2026"
    ],
-   "seed": 87719,
-   "power": 1464.0,
+   "seed": 87701,
+   "power": 1466.3,
    "target": 0.7,
-   "win_rate": null
+   "win_rate": 0.7
   },
   {
    "stage": 18,
@@ -316,34 +316,34 @@
     "rare",
     9,
     4,
-    6,
+    5,
     true,
     0.6,
     null,
     "gamerlegion_2026"
    ],
-   "seed": 87801,
-   "power": 1558.3,
+   "seed": 87802,
+   "power": 1509.3,
    "target": 0.6,
-   "win_rate": null
+   "win_rate": 0.597
   },
   {
    "stage": 19,
    "spec": [
     "team",
     "rare",
-    10,
+    16,
     4,
-    6,
+    5,
     true,
     0.55,
     null,
     "aurora_2026"
    ],
-   "seed": 88037,
-   "power": 1590.3,
+   "seed": 87902,
+   "power": 1558.8,
    "target": 0.55,
-   "win_rate": null
+   "win_rate": 0.55
   },
   {
    "stage": 20,
@@ -358,100 +358,100 @@
     null,
     "lgd_2026"
    ],
-   "seed": 88104,
-   "power": 1640.6,
+   "seed": 88002,
+   "power": 1672.5,
    "target": 0.5,
-   "win_rate": null
+   "win_rate": 0.5
   },
   {
    "stage": 21,
    "spec": [
     "team",
     "legendary",
-    12,
-    4,
-    6,
+    10,
+    2,
+    3,
     true,
     0.8,
     null,
     "liquid_2026"
    ],
    "seed": 88100,
-   "power": 1808.6,
+   "power": 1396.6,
    "target": 0.8,
-   "win_rate": null
+   "win_rate": 0.807
   },
   {
    "stage": 22,
    "spec": [
     "team",
     "legendary",
-    15,
-    4,
     6,
+    2,
+    3,
     true,
     0.7,
     null,
     "betboom_2026"
    ],
-   "seed": 88211,
-   "power": 1872.1,
+   "seed": 88200,
+   "power": 1438.6,
    "target": 0.7,
-   "win_rate": null
+   "win_rate": 0.707
   },
   {
    "stage": 23,
    "spec": [
     "team",
     "legendary",
-    16,
-    4,
-    6,
+    20,
+    2,
+    3,
     true,
     0.6,
     null,
     "yandex_2026"
    ],
-   "seed": 88345,
-   "power": 1913.1,
+   "seed": 88300,
+   "power": 1546.8,
    "target": 0.6,
-   "win_rate": null
+   "win_rate": 0.65
   },
   {
    "stage": 24,
    "spec": [
     "team",
     "legendary",
-    18,
+    20,
     4,
-    6,
+    1,
     true,
     0.55,
     null,
     "parivision_2026"
    ],
-   "seed": 88505,
-   "power": 1952.4,
+   "seed": 88402,
+   "power": 1579.4,
    "target": 0.55,
-   "win_rate": null
+   "win_rate": 0.57
   },
   {
    "stage": 25,
    "spec": [
     "team",
     "legendary",
-    20,
-    4,
-    6,
+    1,
+    2,
+    5,
     true,
     0.5,
     null,
     "spirit_2026"
    ],
-   "seed": 88517,
-   "power": 2131.3,
+   "seed": 88504,
+   "power": 1619.9,
    "target": 0.5,
-   "win_rate": null
+   "win_rate": 0.44
   }
  ]
 }

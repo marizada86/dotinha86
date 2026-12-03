@@ -58,7 +58,7 @@ CIRCUITS: tuple[Circuit, ...] = (
         BotSpec(S, "common", 1, 2, 2, False, 0.88),
         BotSpec(S, "common", 1, 3, 2, False, 0.85),
     )),
-    # Alvos, níveis e raridades provisórios até a calibração do B-008c.
+    # Alvos, níveis e itens da calibração do B-008c2 (CANON-DOTA86-B008c2-alvos; PVE-r10).
     Circuit(2, "Qualificatória Aberta", "comum_nv1", (
         BotSpec(T, "common", 1, 3, 3, False, 0.65, "dia3", "rebeldes_2026"),
         BotSpec(T, "common", 1, 3, 4, False, 0.60, "dia3", "team_dk_2026"),
@@ -67,25 +67,25 @@ CIRCUITS: tuple[Circuit, ...] = (
         BotSpec(T, "common", 3, 4, 5, True, 0.45, None, "red_hot_chilli_pibble_2026"),
     )),
     Circuit(3, "Qualificatória Regional", "comum_nv1", (
-        BotSpec(T, "common", 4, 4, 6, True, 0.70, None, "x5gaming_2026"),
-        BotSpec(T, "common", 5, 4, 6, True, 0.65, None, "hokori_2026"),
-        BotSpec(T, "common", 6, 4, 6, True, 0.60, None, "estar_backs_2026"),
-        BotSpec(T, "common", 8, 4, 6, True, 0.55, None, "amaru_2026"),
-        BotSpec(T, "common", 10, 4, 6, True, 0.50, None, "playtime_2026"),
+        BotSpec(T, "common", 1, 4, 3, True, 0.45, None, "x5gaming_2026"),
+        BotSpec(T, "common", 1, 4, 5, True, 0.40, None, "hokori_2026"),
+        BotSpec(T, "common", 7, 4, 6, True, 0.35, None, "estar_backs_2026"),
+        BotSpec(T, "common", 1, 4, 6, True, 0.30, None, "amaru_2026"),
+        BotSpec(T, "common", 7, 4, 6, True, 0.25, None, "playtime_2026"),
     )),
     Circuit(4, "Tier 1", "raro_nv10", (
-        BotSpec(T, "rare", 5, 4, 4, True, 0.80, None, "resilience_2026"),
-        BotSpec(T, "rare", 7, 4, 5, True, 0.70, None, "vici_2026"),
-        BotSpec(T, "rare", 9, 4, 6, True, 0.60, None, "gamerlegion_2026"),
-        BotSpec(T, "rare", 10, 4, 6, True, 0.55, None, "aurora_2026"),
+        BotSpec(T, "rare", 6, 4, 0, True, 0.80, None, "resilience_2026"),
+        BotSpec(T, "rare", 11, 4, 4, True, 0.70, None, "vici_2026"),
+        BotSpec(T, "rare", 9, 4, 5, True, 0.60, None, "gamerlegion_2026"),
+        BotSpec(T, "rare", 16, 4, 5, True, 0.55, None, "aurora_2026"),
         BotSpec(T, "rare", 12, 4, 6, True, 0.50, None, "lgd_2026"),
     )),
     Circuit(5, "The International", "cheio_nv20", (
-        BotSpec(T, "legendary", 12, 4, 6, True, 0.80, None, "liquid_2026"),
-        BotSpec(T, "legendary", 15, 4, 6, True, 0.70, None, "betboom_2026"),
-        BotSpec(T, "legendary", 16, 4, 6, True, 0.60, None, "yandex_2026"),
-        BotSpec(T, "legendary", 18, 4, 6, True, 0.55, None, "parivision_2026"),
-        BotSpec(T, "legendary", 20, 4, 6, True, 0.50, None, "spirit_2026"),
+        BotSpec(T, "legendary", 10, 2, 3, True, 0.80, None, "liquid_2026"),
+        BotSpec(T, "legendary", 6, 2, 3, True, 0.70, None, "betboom_2026"),
+        BotSpec(T, "legendary", 20, 2, 3, True, 0.60, None, "yandex_2026"),
+        BotSpec(T, "legendary", 20, 4, 1, True, 0.55, None, "parivision_2026"),
+        BotSpec(T, "legendary", 1, 2, 5, True, 0.50, None, "spirit_2026"),
     )),
 )
 STAGES: tuple[tuple[Circuit, int, BotSpec], ...] = tuple(

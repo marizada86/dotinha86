@@ -64,3 +64,8 @@ aprovar é torná-los definitivos.
 - São simulações com decks de referência, não com pessoas; diversão e dificuldade percebida só no playtest M1.4.
 - Não está conferido que todos os alvos sejam alcançáveis, em especial o da etapa 25.
 - Escala do índice de força, faixas da Ranked e defesas vêm depois da calibração e não entram nesta aprovação.
+
+## Emenda de 2026-12-03 ("Sim, aprovo a opção A"): etapas 11 a 15
+Alvos passam de 70/65/60/55/50 para **45/40/35/30/25** (deck Comum nível 1). Motivo: com a mesma referência da etapa 10
+(45%), o alvo antigo obrigava os bots da Regional a serem mais fracos que os da Aberta (PVE-r9-calibracao-parcial).
+Onde a tabela acima divergir, vale esta emenda.
