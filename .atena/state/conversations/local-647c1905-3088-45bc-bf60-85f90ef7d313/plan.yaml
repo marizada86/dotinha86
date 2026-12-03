@@ -1,0 +1,17 @@
+version: 2
+conversation:
+  key: "local-647c1905-3088-45bc-bf60-85f90ef7d313"
+  kind: "local"
+  evidence: "Plano pedido e aprovado neste chat (2026-12-02, 'aprovado, faça o lote 1'); chave derivada do id da sessão."
+active_plan:
+  id: "PLAN-DOTA86-032"
+  path: ".atena/vault/canon/PLAN-DOTA86-032-menu-pendencias-e-roteiro.md"
+  revision: "r2"
+  status: "APPROVED"
+  approval_mode: "per-batch"
+plan_cursor:
+  batch: "B-002"
+  spec: ".atena/specs/SPEC-DOTA86-026/spec.md"
+  checkpoint: "B-002 liberado (2026-12-02, 'Libero o lote 2'): commits locais, nota de patch e pacote; a publicacao fica num plano do marizverso, junto do novo painel admin"
+suspension: null
+deferred_requests: []

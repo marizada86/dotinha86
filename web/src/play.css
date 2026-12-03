@@ -4,6 +4,7 @@
 .pve-side.them { text-align: right; justify-items: end; }
 .pve-who { display: inline-flex; align-items: center; gap: var(--esp-1); font-family: var(--fonte-titulo); font-size: 18px; }
 .pve-side.you .pve-who { color: var(--luz); }
+.pve-side.you .pve-pw { color: var(--luz); }
 .pve-side.them .pve-who { color: var(--sombra); }
 .pve-pw { font-family: var(--fonte-numero); font-weight: 700; font-size: 36px; line-height: 1; font-variant-numeric: tabular-nums; }
 .pve-heroes { max-width: 34ch; }

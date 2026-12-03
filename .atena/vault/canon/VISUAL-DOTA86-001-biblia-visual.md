@@ -1,7 +1,7 @@
 ---
 id: VISUAL-DOTA86-001
 title: Bíblia visual do Dota86
-status: APROVADO r11 (2026-12-02; r11: vitrine de produto, seletor de quantidade, aviso de esgotado e barra de ação da abertura, PLAN-DOTA86-028; r10: medalhas oficiais das patentes com chave, PLAN-DOTA86-029; r9: foto original dos pros só em testes, decisão do dono, CARD-r5; r2: ressalva da arte oficial com chave, PLAN-DOTA86-009; r3: universal, fundo do pro e barra de XP, CARD-r2; r4: Holofote e Balão de guia, PLAN-DOTA86-010; r5: §2.5 em matriz cor × fundo, UI-r7, COORD-DOTA86-001 D11; r6: Título da conta e Cartão de conquista, PLAN-DOTA86-013; r7: Lateral do Guia e Painel de trava, UI-guia-lateral-e-travas; r8: arte de pro e logo/cores originais de time, PLAN-DOTA86-015)
+status: APROVADO r12; r13 PROPOSTA aguardando o dono ver no navegador (2026-12-02; r13: troféu, cadeado e resultado da fusão, PLAN-DOTA86-031 B-004; r12: item de menu com número e ponto, PLAN-DOTA86-032; r11: vitrine de produto, seletor de quantidade, aviso de esgotado e barra de ação da abertura, PLAN-DOTA86-028; r10: medalhas oficiais das patentes com chave, PLAN-DOTA86-029; r9: foto original dos pros só em testes, decisão do dono, CARD-r5; r2: ressalva da arte oficial com chave, PLAN-DOTA86-009; r3: universal, fundo do pro e barra de XP, CARD-r2; r4: Holofote e Balão de guia, PLAN-DOTA86-010; r5: §2.5 em matriz cor × fundo, UI-r7, COORD-DOTA86-001 D11; r6: Título da conta e Cartão de conquista, PLAN-DOTA86-013; r7: Lateral do Guia e Painel de trava, UI-guia-lateral-e-travas; r8: arte de pro e logo/cores originais de time, PLAN-DOTA86-015)
 date: 2026-12-01
 used_by: PLAN-DOTA86-008 (plano de UI/UX) e toda tela nova (M2, M3, M4)
 ---
@@ -191,7 +191,8 @@ Conjunto **próprio em SVG** (traço de 1,75 px, cantos vivos, 20 × 20), num ú
 | Mini mapa de lanes com 1 a 5 pontos | Pos 1 a Pos 5 |
 | Coroa com "+" | DOTA86+ |
 | Engrenagem quebrada | durabilidade baixa |
-| Trono / Baú / Alerta (r6, provisório) | conquista desbloqueada / bloqueada / Arena trancada, até o sprite ganhar troféu e cadeado próprios |
+| Troféu e cadeado (r13) | conquista desbloqueada / bloqueada, sempre com a raridade do título escrita ao lado |
+| Alerta (r6, provisório) | Arena trancada |
 
 Ícone sempre com texto ao lado ou `aria-label`. Nada de bibliotecas de ícones genéricas.
 
@@ -288,6 +289,7 @@ procedural acima; a carta nunca quebra. Nunca copiar a moldura do cliente do Dot
 | **Seletor de quantidade** (r11) | números lado a lado (no celular, 4 por linha), alvo ≥ 44 px; escolhido com borda dupla em `--ouro`; indisponível tracejado, com o motivo em texto logo abaixo. Para faixas curtas, "− n +" |
 | **Aviso de esgotado** (r11) | no lugar dos botões: ícone de alerta, o motivo e quando volta; borda esquerda em `--ouro` |
 | **Barra de ação da abertura** (r11) | presa ao pé, um só botão principal no mesmo lugar e tamanho (Pular → Próximo baú → Continuar); ignora cliques por 0,4 s depois de mudar de rótulo; secundários ao lado (no celular, acima do principal) |
+| **Item de menu com número** (r12) | à direita do rótulo: rótulo pequeno em `--texto-2` e número 15 px em negrito. Modo Carreira: "DP" (Deck Power) com número em `--luz`; Ranked: "MMR" com número em `--sombra` (pedido do dono: aqui o vermelho não é erro, por isso o rótulo é obrigatório). Loja: ponto de 8 px em `--ouro` quando há baú grátis, com texto para leitor de tela. Sem ícones de moeda no menu; só a coroa do DOTA86+ |
 
 ## 8. Movimento
 
@@ -300,6 +302,8 @@ procedural acima; a carta nunca quebra. Nunca copiar a moldura do cliente do Dot
 - Curva padrão `cubic-bezier(.2,.7,.2,1)` (sai rápido, assenta devagar, como peça pesada).
 - **Abertura de baú**: baú treme (300 ms) → abre com luz da maior raridade que saiu → cartas viradas em leque →
   cada uma vira em 420 ms com intervalo de 250 ms; Épica e Lendária param 600 ms antes de virar.
+- **Resultado da fusão** (r13): janela com a carta nova virando em 420 ms e o brilho da raridade da abertura de baú
+  (só Épica e Lendária brilham), o ganho escrito e "Continuar". Movimento reduzido: a carta só aparece.
 - **Replay**: um duelo por vez por lane; o número vencedor cresce 10%; o marcador da barra anda em 420 ms.
   Velocidades 1× e 2× e pular.
 - `prefers-reduced-motion`: troca tudo por aparecer/sumir sem deslocamento e desliga o reflexo da Lendária.

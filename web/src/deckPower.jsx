@@ -34,8 +34,8 @@ export function NavDeckPower({ version }) {
   }, [version]);
   if (!info) return null;
   return (
-    <span className="nav-lock" title={`Poder do deck ${info.name || "selecionado"}`}>
-      <span className="sr-only">: poder do deck </span>{info.power}
+    <span className="nav-num power" title={`DP (Deck Power): poder do deck ${info.name || "selecionado"}`}>
+      <span className="sr-only">: Deck Power </span><small aria-hidden="true">DP</small>{info.power}
     </span>
   );
 }

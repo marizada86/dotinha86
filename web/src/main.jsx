@@ -4,6 +4,7 @@ import { StrictMode, useCallback, useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import "./styles.css";
 import "./own-art.css";
+import "./nav.css";
 import { ERROR_TEXT, api, indexCatalog } from "./api.js";
 import Dashboard from "./pages/Dashboard.jsx";
 import Collection from "./pages/Collection.jsx";
@@ -28,6 +29,7 @@ import { TitleTag } from "./Title.jsx";
 import LockedPage from "./Locked.jsx";
 import NickDialog from "./NickDialog.jsx";
 import { NavDeckPower } from "./deckPower.jsx";
+import { NavChestDot, NavRating } from "./navMarks.jsx";
 import AccountCard from "./AccountCard.jsx";
 
 // Modos com a aba "Histórico" (PLAN-DOTA86-025 M2).
@@ -35,13 +37,14 @@ const PveMode = withHistory(Pve, "pve", "Modo Carreira");
 const PvpMode = withHistory(PvpPage, "pvp", "Ranked");
 const PlaytestMode = withTestHistory(Playtest);
 
-// Navegação agrupada (PLAN-DOTA86-008 G3): [grupo, [[id, rótulo, página, glifo da moeda?]]]. Grupo null = sem título
-// (o primeiro grupo, de jogar, ficou sem o "JOGAR" a pedido do dono em 2026-12-01).
+// Navegação agrupada (PLAN-DOTA86-032 B-001, SPEC-DOTA86-026): [grupo, [[id, rótulo, página, glifo?]]]. Grupo null =
+// sem título. A ordem é a de uso: jogar, cuidar do time, comprar, o resto.
 const NAV = [
-  [null, [["inicio", "Início", Dashboard], ["pve", "Modo Carreira", PveMode], ["pvp", "Ranked", PvpMode], ["conquistas", "Conquistas", Achievements], ["log", "Log", Log]]],
-  ["Cartas", [["colecao", "Coleção", Collection], ["decks", "Decks", Decks], ["pedidos", "Pedir personagem", Requests]]],
-  ["Gastar", [["loja", "Loja", Shop, "coin"], ["combate", "Oficina", CombatShop, "crystal"]]],
-  ["Conta", [["marizetes", "DOTA86+ e Marizetes", Marizetes, "crown-plus"]]],
+  [null, [["inicio", "Início", Dashboard]]],
+  ["Jogar", [["pve", "Modo Carreira", PveMode], ["pvp", "Ranked", PvpMode]]],
+  ["Meu time", [["decks", "Decks", Decks], ["colecao", "Coleção", Collection], ["combate", "Oficina", CombatShop]]],
+  ["Loja", [["loja", "Loja", Shop], ["marizetes", "DOTA86+", Marizetes, "crown-plus"]]],
+  ["Mais", [["conquistas", "Conquistas", Achievements], ["pedidos", "Pedir personagem", Requests], ["log", "Log", Log]]],
 ];
 // Modo playtester (PLAN-DOTA86-011, SPEC-012 PT3): grupo do menu só para contas com a permissão.
 const PLAYTEST_NAV = ["Teste", [["playtest", "Modo playtester", PlaytestMode]]];
@@ -258,28 +261,35 @@ function Shell() {
       <nav className="side" id="menu" aria-label="Menu principal" ref={sideRef}>
         <div className="brand">DOTA<span>86</span></div>
         <AccountCard me={me} onNick={() => setNickOpen(true)} />
-        <div className="nav-days">
-          <DayCounter label="Baú grátis" value={t.free_chests_claimed} cap={t.free_chests_cap}
-            onClick={() => ctx.go("loja")} hint="Baú grátis do dia: abra na Loja." />
-          <DayCounter label="Partidas cheias" value={t.full_reward_matches} cap={t.full_reward_cap} doneText="esgotadas" />
-          {/* abaixo de 400 px o saldo de Marizetes também sai do topo e fica aqui (TOP-r1) */}
-          <MarizeteBalance version={me} />
-        </div>
         {(me.playtester ? [...NAV, PLAYTEST_NAV] : NAV).map(([group, items]) => (
           <div key={group ?? "inicio"} className="nav-group">
             {group && <span className="nav-title">{group}</span>}
             {items.map(([id, label, , icon]) => (
               <a key={id} data-guide={`nav.${id}`} className={`nav ${page === id ? "on" : ""}`} href={`#/${id}`} aria-current={page === id ? "page" : undefined}>
-                <span>{id === "marizetes" && me.vip ? "DOTA86+" : label}</span>{icon && <Glyph id={icon} size={16} className={`nav-ico ${id === "marizetes" && me.vip ? "gold" : ""}`} />}
+                <span>{label}</span>{icon && <Glyph id={icon} size={16} className="nav-ico" />}
                 {id === "pve" && !me.locks?.pve && <NavDeckPower version={me} />}
+                {id === "pvp" && !me.locks?.pvp && <NavRating value={me.rating} />}
+                {id === "loja" && <NavChestDot me={me} />}
                 {me.locks?.[id] && <span className="nav-lock">trancada<span className="sr-only">: precisa da conquista {me.locks[id].name}</span></span>}
               </a>
             ))}
           </div>
         ))}
         <div style={{ flex: 1 }} />
-        <p className="disclaimer">{DISCLAIMER}{cat.art === "official" ? ` ${OFFICIAL_NOTICE}` : ""}</p>
-        <button className="ghost small" onClick={async () => { await api("auth/logout", {}); setState("login"); }}>Sair</button>
+        {/* abaixo de 400 px os contadores saem do topo (TOP-r1); aqui ficam depois da navegação. O baú grátis é o ponto
+            no item Loja. */}
+        <div className="nav-days">
+          <DayCounter label="Partidas cheias" value={t.full_reward_matches} cap={t.full_reward_cap} doneText="esgotadas" />
+          <MarizeteBalance version={me} />
+        </div>
+        <div className="nav-foot">
+          <p className="disclaimer">Fan game sem afiliação com a Valve.</p>
+          <details className="nav-credits">
+            <summary>Créditos</summary>
+            <p className="disclaimer">{DISCLAIMER}{cat.art === "official" ? ` ${OFFICIAL_NOTICE}` : ""}</p>
+          </details>
+          <button className="ghost small" onClick={async () => { await api("auth/logout", {}); setState("login"); }}>Sair</button>
+        </div>
       </nav>
       <button type="button" className="nav-backdrop" aria-label="Fechar menu" tabIndex={-1} onClick={() => setNavOpen(false)} />
       <header className="top" inert={navOpen || undefined}>

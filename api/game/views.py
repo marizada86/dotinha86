@@ -27,7 +27,7 @@ from . import sandbox as SB
 from . import services as S
 from . import wallet as W
 from . import weekly as WK
-from .models import Card, CharacterRequest, Deck, Match
+from .models import Card, CharacterRequest, Deck, Match, Rating
 
 
 def _body(request) -> dict:
@@ -189,6 +189,9 @@ def me(request, p):
             "requests": CRQ.summary(p),
             "title": AC.title_of(p),
             "arena": AC.has_arena(p),
+            # pontuação da Ranked para o menu (SPEC-DOTA86-026); só leitura, sem criar o registro
+            "rating": Rating.objects.filter(player=p).values_list("rating", flat=True).first()
+                      or Rating._meta.get_field("rating").default,
             "locks": AC.locks(p),
             "achievements_new": AC.unseen(p),
             "has_cards": p.cards.exists(),

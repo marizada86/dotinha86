@@ -15,9 +15,9 @@
 const doneBy = (id) => (p) => Boolean(p?.done?.[id]);
 
 const OFICINA = { target: "nav.combate", advance: { route: "combate" },
-  text: "Forja, Fusão, Reparo e Treino ficam na Oficina, no grupo Gastar do menu. Clique para abrir." };
+  text: "Forja, Fusão, Reparo e Treino ficam na Oficina, no grupo Meu time do menu. Clique para abrir." };
 const LOJA = { target: "nav.loja", advance: { route: "loja" },
-  text: "A Loja fica no grupo Gastar do menu. Clique para abrir." };
+  text: "A Loja fica no grupo Loja do menu. Clique para abrir." };
 const PVE = { target: "nav.pve", advance: { route: "pve" },
   text: "As partidas contra os bots ficam em Modo Carreira, no grupo Jogar do menu. Clique para abrir." };
 const FUSE_STEPS = [
@@ -33,10 +33,10 @@ const FUSE_STEPS = [
 ];
 
 const COLECAO = { target: "nav.colecao", advance: { route: "colecao" },
-  text: "A Coleção fica no grupo Cartas do menu. Clique para abrir." };
+  text: "A Coleção fica no grupo Meu time do menu. Clique para abrir." };
 
 const DECKS = { target: "nav.decks", advance: { route: "decks" },
-  text: "Os times ficam em Decks, no grupo Cartas do menu. Clique para abrir." };
+  text: "Os times ficam em Decks, no grupo Meu time do menu. Clique para abrir." };
 
 // Dica do colecionador (servidor, D5) → tarefa cujo roteiro ensina a ferramenta.
 export const TIP_TASK = {
@@ -80,7 +80,7 @@ export const CHAPTERS = [
         done: doneBy("know-cards"),
         steps: [
           { target: "nav.colecao", advance: { route: "colecao" },
-            text: "A Coleção fica no grupo Cartas do menu. Clique para abrir." },
+            text: "A Coleção fica no grupo Meu time do menu. Clique para abrir." },
           { target: "colecao.progress", advance: "next",
             text: "O álbum conta as cartas que você já descobriu. Baús, pacote avulso e recompensas completam o álbum." },
           { target: "colecao.tabs", advance: "next",
@@ -196,11 +196,11 @@ export const CHAPTERS = [
         done: doneBy("arena"),
         steps: [
           { target: "nav.conquistas", advance: { route: "conquistas" },
-            text: "As conquistas ficam no grupo Jogar do menu. Clique para abrir." },
+            text: "As conquistas ficam no grupo Mais do menu. Clique para abrir." },
           { target: "conquistas.list", advance: "next",
             text: "Cada conquista mostra a condição e o progresso. Conquistas dão títulos e nunca se perdem." },
           { target: "nav.pvp", advance: { route: "pvp" },
-            text: "A Ranked também fica no grupo Jogar. Clique para abrir." },
+            text: "A Ranked fica no grupo Jogar do menu. Clique para abrir." },
           { target: "pvp.lock", advance: "next",
             text: "Enquanto a Ranked estiver trancada, este painel mostra o que falta para a conquista." },
         ],
@@ -328,7 +328,7 @@ export const CHAPTERS = [
         done: doneBy("requests"),
         steps: [
           { target: "nav.pedidos", advance: { route: "pedidos" },
-            text: "Pedir personagem fica no grupo Cartas do menu. Clique para abrir." },
+            text: "Pedir personagem fica no grupo Mais do menu. Clique para abrir." },
           { target: "pedidos.form", advance: "next",
             text: "Escolha o tipo, escreva o nome e envie. Há limites por dia, e outros jogadores podem dar +1 no seu pedido." },
           { advance: "next", title: "Só o dono decide",

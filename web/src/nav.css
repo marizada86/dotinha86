@@ -1,0 +1,25 @@
+/* Menu (PLAN-DOTA86-032 B-001, SPEC-DOTA86-026). Só tokens da bíblia; a base do .side e do .nav está em styles.css. */
+.nav .nav-ico { margin-left: auto; }
+.nav .nav-num { display: inline-flex; align-items: baseline; gap: 5px; margin-left: auto; font: 700 15px var(--fonte-numero); font-variant-numeric: tabular-nums; }
+.nav .nav-num small { color: var(--texto-2); font-size: 12px; font-weight: 600; }
+.nav .nav-num.power { color: var(--luz); }
+.nav .nav-num.mmr { color: var(--sombra); }
+.nav .nav-dot { width: 8px; height: 8px; flex: none; margin-left: auto; border-radius: 50%; background: var(--ouro); }
+.nav-foot { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; column-gap: 8px; margin: 0 4px; }
+.nav-foot > .disclaimer { width: 100%; margin: 8px 4px 0; }
+.nav-credits { flex: 1; min-width: 0; padding: 0 4px; font-size: 12px; color: var(--texto-2); }
+.nav-credits summary { display: flex; align-items: center; min-height: 30px; cursor: pointer; text-decoration: underline; }
+.nav-credits[open] { flex-basis: 100%; order: 1; }
+.nav-credits .disclaimer { margin: 0 0 8px; }
+
+@media (max-width: 820px) {
+  .side > * { flex-shrink: 0; }
+  .side .brand { margin-bottom: 8px; }
+  .side .account-card { margin-bottom: 4px; }
+  .side .nav-group { margin-bottom: 4px; }
+  .side .nav-title { margin-block: 4px 2px; }
+  .nav-credits summary { min-height: 40px; }
+}
+@media (max-width: 400px) {
+  .side .nav-days { flex-direction: row; flex-wrap: wrap; align-items: center; margin: 4px 0 0; }
+}
