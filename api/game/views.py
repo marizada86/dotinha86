@@ -180,6 +180,7 @@ def me(request, p):
             "single_locks": S.pve.locked_singles(S.catalog(), p.pve_cleared),    # pro-player → etapa a vencer
             "playtester": p.playtester,
             "perks": S.owned_perks(p),
+            "match_engine": R.MATCH_ENGINE,                 # textos do Guia (SPEC-DOTA86-030)
             "deck_slots": S.deck_slots(p), "auto_repair": S.auto_repair_settings(p),
             "starter": {"left": p.starter_chests_left, "total": E.STARTER_CHESTS,
                         "next": None if p.starter_chests_left <= 0

@@ -12,6 +12,7 @@ sys.path.insert(0, str(ROOT / "engine"))
 
 from dota86 import load_catalog, play_match, pve  # noqa: E402
 from dota86 import rules as R  # noqa: E402
+from dota86.achievements import is_comeback  # noqa: E402
 from dota86.builders import random_lineup  # noqa: E402
 from dota86.durability import consume_after_match  # noqa: E402
 from dota86.fights import play_fight_match  # noqa: E402
@@ -31,6 +32,24 @@ def pairs(n=120):
 def matches(n=120, **kw):
     for i, a, b in pairs(n):
         yield play_fight_match(CAT, a, b, seed=500 + i, **kw)
+
+
+class ComebackAndManualTests(unittest.TestCase):
+    def test_comeback_reads_structure_advantage(self):
+        """Virada no late (SPEC-DOTA86-030): a barra das lutas é a vantagem em dano de estruturas."""
+        found = 0
+        for r in matches(400):
+            if is_comeback(r.bar_after_phase, r.winner, r.winner):
+                sign = 1 if r.winner == "A" else -1
+                self.assertLess(r.bar_after_phase["early"] * sign, 0)
+                found += 1
+        self.assertGreater(found, 0)                # a conquista continua possível
+
+    def test_manual_says_which_engine_is_on(self):
+        from dota86 import manual
+        self.assertEqual(manual.numbers()["fights_on"], 0)
+        with mock.patch.object(R, "MATCH_ENGINE", "fights"):
+            self.assertEqual(manual.numbers()["fights_on"], 1)
 
 
 def fresh_hp():

@@ -1,0 +1,21 @@
+version: 2
+conversation:
+  key: "local-824144448450"
+  kind: "local"
+  evidence: "Continuacao do Dota86 pedida neste chat (2026-12-02); chave derivada do id da sessao."
+active_plan:
+  id: "PLAN-DOTA86-032"
+  path: ".atena/vault/canon/PLAN-DOTA86-032-menu-pendencias-e-roteiro.md"
+  revision: "r2"
+  status: "APPROVED"
+  approval_mode: "per-batch"
+plan_cursor:
+  batch: "B-007a"
+  spec: ".atena/specs/SPEC-DOTA86-030/spec.md"
+  checkpoint: "B-007a feito, em commit local (LUTAS-r2); B-007b aguarda decisao do dono"
+approved:
+  - id: "PLAN-DOTA86-033"
+    path: ".atena/vault/canon/PLAN-DOTA86-033-pacote-fundador.md"
+    status: "APPROVED r1, per-batch; F-001 nao liberado"
+suspension: null
+deferred_requests: []

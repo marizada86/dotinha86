@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { api } from "../api.js";
-import { GLOSSARY, SECTIONS, fill, search, withExample } from "./manual.js";
+import { fill, glossaryFor, search, sectionsFor, withExample } from "./manual.js";
 import "./manual.css";
 
 // Manual do jogo na lateral do Guia (PLAN-DOTA86-016, SPEC-DOTA86-014 MAN1): índice, busca sem acento, seções com
@@ -22,9 +22,9 @@ export default function Manual({ ctx, section, nonce, onClose }) {
   const shown = useMemo(() => (n ? new Set(search(q, n)) : new Set()), [q, n]);
   const terms = useMemo(() => {
     const t = q.trim().normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
-    return GLOSSARY.filter(([term, sec, def]) => !t || shown.has(sec)
+    return glossaryFor(n).filter(([term, sec, def]) => !t || shown.has(sec)
       || `${term} ${def}`.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().includes(t));
-  }, [q, shown]);
+  }, [q, shown, n]);
 
   const goTo = (id) => {
     const el = root.current?.querySelector(`#manual-${id}`);
@@ -42,7 +42,8 @@ export default function Manual({ ctx, section, nonce, onClose }) {
   if (error) return <div className="error" role="alert">{error}</div>;
   if (!n) return <p className="muted">Carregando o Manual…</p>;
   const f = (t) => fill(t, n);
-  const visible = SECTIONS.filter((s) => shown.has(s.id));
+  const sections = sectionsFor(n);
+  const visible = sections.filter((s) => shown.has(s.id));
   return (
     <div className="grid manual" ref={root}>
       <p className="small muted" style={{ margin: 0 }}>
@@ -55,7 +56,7 @@ export default function Manual({ ctx, section, nonce, onClose }) {
       {!q && (
         <nav aria-label="Seções do Manual">
           <ul className="manual-index">
-            {SECTIONS.map((s) => <li key={s.id}><button type="button" className="ghost small" onClick={() => goTo(s.id)}>{s.title}</button></li>)}
+            {sections.map((s) => <li key={s.id}><button type="button" className="ghost small" onClick={() => goTo(s.id)}>{s.title}</button></li>)}
             <li><button type="button" className="ghost small" onClick={() => goTo("glossario")}>Glossário</button></li>
           </ul>
         </nav>

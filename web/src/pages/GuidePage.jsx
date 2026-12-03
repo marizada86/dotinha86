@@ -60,7 +60,7 @@ export default function GuidePage({ ctx, onClose, view = { tab: "tarefas" }, onV
                     <span className={`guide-status ${cls}`}><Glyph id={icon} size={14} /> {label}</span>
                     <div className="guide-task-body">
                       <b>{t.title}</b>
-                      <span className="small muted">{t.why}</span>
+                      <span className="small muted">{(ctx.me.match_engine === "fights" && t.whyFights) || t.why}</span>
                       {TASK_SECTION[t.id] && onView && (
                         <button type="button" className="ghost small guide-more"
                           onClick={() => onView({ tab: "manual", section: TASK_SECTION[t.id], nonce: Date.now() })}

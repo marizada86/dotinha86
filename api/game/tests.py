@@ -527,7 +527,8 @@ class PveTests(TestCase):
             full = c.durability_max
             self.assertEqual(c.durability, full - 1 if c.pk in worn else full)
         self.assertTrue(any("LOJA inicial" in line for line in m.log))
-        self.assertTrue(any("rolagem" in line for line in m.log))
+        expected_word = "abates" if R.MATCH_ENGINE == "fights" else "rolagem"      # log de cada motor
+        self.assertTrue(any(expected_word in line for line in m.log))
 
     def test_full_deck_beats_first_stage_mostly(self):
         p = make_player()
@@ -1124,7 +1125,7 @@ class PlaytesterCasualTests(TestCase):
         if m.won:
             self.assertIn("first_clear", w)
         types = {e["type"] for e in m.trace}
-        self.assertTrue({"duelo", "resultado"} <= types)
+        self.assertTrue({"luta" if R.MATCH_ENGINE == "fights" else "duelo", "resultado"} <= types)
         c = Client()
         c.force_login(self.p.user)
         detail = c.get(f"/api/matches/{m.pk}").json()

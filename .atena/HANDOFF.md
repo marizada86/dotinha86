@@ -18,6 +18,9 @@ Atena, vamos continuar o Dota86. Leia este contexto antes de qualquer ação.
 4. Evidências mais recentes: `M0-balance-r7`, `ECON-r4`, `PVE-r4`
 
 ## Estado mais recente (2026-12-02, depois da publicação). Onde divergir dos blocos abaixo, vale este
+- **B-007a feito, em commit local** ([LUTAS-r2](evidence/LUTAS-r2.md), SPEC-030): motor por lutas segue desligado. Índice em duelos não prevê as lutas; Carreira fica mais difícil. **B-007b espera decisão do dono.**
+- **Pacote Fundador:** [PLAN-DOTA86-033](vault/canon/PLAN-DOTA86-033-pacote-fundador.md) aprovado (P1 a P7); F-001 não liberado; sem data de lançamento.
+- **Remote:** existe `origin` (GitHub privado `marizada86/dotinha86`), com push até `698a154`; os textos "sem remote" abaixo estão velhos.
 - **Pacote atual: `30cc81c6a6df`** ([DEV-r7](evidence/DEV-r7.md), [passagem](vault/drafts/PASSAGEM-DOTA86-para-plano-do-site-pacote-30cc81c.md)), com os lotes B-001 a B-006; substitui o `ed771a973d31`. Publicação no plano do marizverso. Próximo lote: **B-007** (partida por lutas ligada), com aprovação.
 - **B-006 (painel e capacidade) feito, em commit local** ([MELHORIAS-r3](evidence/MELHORIAS-r3.md), SPEC-029, migração `0026`): 16 Melhorias; falta `replay_2x` (B-007). Conta nova começa com 1 deck. 
 - **B-005 (Quick e "Sim, tenho certeza") feito, em commit local** ([MELHORIAS-r2](evidence/MELHORIAS-r2.md), SPEC-028): 11 de 21. Próximo: B-006 (painel e capacidade), com aprovação.

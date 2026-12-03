@@ -155,6 +155,7 @@ export const CHAPTERS = [
         id: "first-battle",
         title: "Desafiar a 1ª etapa",
         why: "A partida tem três fases. Em cada uma, as lanes se comparam como num super trunfo.",
+        whyFights: "A partida é uma disputa em três fases, com lutas e torres, até um trono cair.",
         done: doneBy("first-battle"),
         steps: [
           PVE,

@@ -3,7 +3,7 @@
 // Uso: npm run test:manual
 import { readFileSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { GLOSSARY, HELP_PLACES, MARK, SECTIONS, TASK_SECTION, fill, search, sectionText, withExample } from "../src/guide/manual.js";
+import { GLOSSARY, HELP_PLACES, MARK, SECTIONS, TASK_SECTION, fill, glossaryFor, search, sectionText, sectionsFor, withExample } from "../src/guide/manual.js";
 import { CHAPTERS } from "../src/guide/tasks.js";
 
 const path = fileURLToPath(new URL("../../tests/fixtures/manual_numbers.json", import.meta.url));
@@ -13,10 +13,16 @@ const check = (where, cond, extra = "") => { if (!cond) fails.push(`${where} ${e
 
 // Algarismos permitidos fora de marcador: posições, formatos de luta, "1ª", "n+1" e o nome DOTA86.
 const ALLOWED = [/posiç(?:ão|ões) [\d, e]+/g, /\b\dv\d\b/g, /\b5 posições\b/g, /1ª/g, /\bn\+1\b/g, /DOTA86/g];
-const texts = [
-  ...SECTIONS.flatMap((s) => sectionText(s).map((t) => [s.id, t])),
-  ...GLOSSARY.map(([term, sec, def]) => [`glossário:${term}`, `${term} ${def}`]),
-];
+const fights = { ...n, fights_on: 1 };
+const texts = [n, fights].flatMap((m) => [
+  ...sectionsFor(m).flatMap((s) => sectionText(s).map((t) => [s.id, t])),
+  ...glossaryFor(m).map(([term, sec, def]) => [`glossário:${term}`, `${term} ${def}`]),
+]);
+// SPEC-DOTA86-030: com a partida por lutas, o Manual não fala em duelo nem em barra
+for (const s of sectionsFor(fights)) {
+  for (const t of sectionText(s)) check(`lutas ${s.id}`, !/duelo|\bbarra\b|high ground/i.test(t), t.slice(0, 90));
+}
+for (const [term, , def] of glossaryFor(fights)) check(`lutas glossário ${term}`, !/duelo|\bbarra\b|high ground/i.test(`${term} ${def}`));
 
 // MN2: todo marcador tem número; nenhum algarismo solto
 let marks = 0;

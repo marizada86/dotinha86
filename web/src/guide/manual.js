@@ -206,6 +206,77 @@ export const SECTIONS = [
   },
 ];
 
+// --- Partida por lutas (SPEC-DOTA86-030) -------------------------------------------------------------------------
+// Textos que valem só com o motor novo ligado (`fights_on`); com ele desligado, o Manual é o de cima.
+const FIGHTS = {
+  partida: {
+    words: "fase early mid late rota luta abate torre trono loja ouro farm fim vitória derrota passos começar início jogo",
+    swap: [["Duelos e barra", "Ouro e lojas da partida", [
+      { h: "Lutas e torres" },
+      "A partida corre no relógio e tem três fases. As lutas acontecem em três trilhas e são resolvidas abate a abate.",
+      { list: [
+        "Early, até o minuto {fight_early_end}: rota contra rota, {fight_early_rounds} rodadas.",
+        "Mid, até o minuto {fight_mid_end}: lutas sorteadas, de um contra um a cinco contra cinco.",
+        "Late: lutas maiores ficam mais comuns, até um trono cair.",
+      ] },
+      "Quem tem mais poder vivo tende a matar. Depois da luta, o lado com mais heróis vivos avança e danifica as torres; com o time inimigo inteiro morto, avança mais rápido. O dano nas estruturas não se recupera.",
+      { h: "Como termina" },
+      "Vence quem derrubar o trono do adversário. Para chegar a ele é preciso derrubar antes as torres de uma trilha.",
+    ]], ["Ouro e lojas da partida", null, [
+      { h: "Ouro e lojas da partida" },
+      "Cada herói começa com {starting_gold} de ouro. No early e no mid entra ouro de farm (mais para o carry, na posição 1, e menos para o suporte, na posição 5) e de cada abate. O lado que termina a fase com mais dano nas torres sofrido recebe {comeback_gold_mult|delta} de farm.",
+      "O ouro compra os itens do seu deck, na ordem em que estão, em três lojas: a inicial (antes do early), a do fim do early (itens iniciais) e a do late (itens completos). Cada herói carrega até {max_items} itens.",
+    ]]],
+  },
+  duelo: {
+    title: "O poder, passo a passo",
+    replace: {
+      "O poder do lado no duelo é a soma dos heróis daquela lane, com a variação de ±{duel_variance|pct}.":
+        "Numa luta, o poder de cada lado é a soma dos heróis vivos que estão nela. Mais poder dá mais chance de matar, sem garantir.",
+      "Quer ver a conta de verdade de uma partida? Abra o replay: cada duelo mostra o poder dos dois lados.":
+        "Para rever uma partida, abra a lista de confrontos: cada um mostra quem lutou e quem caiu.",
+    },
+  },
+  deck: {
+    replace: {
+      "de ouro por duelo vencido a cada herói": "de ouro por torre derrubada a cada herói",
+      "o duelo do mid empurra": "no meio, o avanço nas torres rende",
+    },
+  },
+};
+
+const FIGHT_TERMS = {
+  Barra: ["Torres", "partida", "Cada lado tem torres nas três trilhas e um trono; o dano nelas não se recupera."],
+  "High ground": null,
+  Trono: ["Trono", "partida", "Derrubar o trono do adversário vence a partida."],
+};
+
+const replaceText = (text, map) => map[text]
+  ?? Object.entries(map).reduce((t, [from, to]) => t.replace(from, to), text);
+
+function fightSection(s) {
+  const f = FIGHTS[s.id];
+  if (!f) return s;
+  let blocks = [...s.blocks];
+  for (const [from, to, put] of f.swap ?? []) {
+    const i = blocks.findIndex((b) => b.h === from);
+    const j = to == null ? blocks.length : blocks.findIndex((b) => b.h === to);
+    blocks.splice(i, j - i, ...put);
+  }
+  if (f.replace) {
+    blocks = blocks.map((b) => (typeof b === "string" ? replaceText(b, f.replace)
+      : b.h ? b : { list: b.list.map((x) => replaceText(x, f.replace)) }));
+  }
+  return { ...s, title: f.title ?? s.title, words: f.words ?? s.words, blocks };
+}
+
+/** Seções e glossário que valem para o motor ligado no servidor. */
+export const sectionsFor = (n) => (n?.fights_on ? SECTIONS.map(fightSection) : SECTIONS);
+export const glossaryFor = (n) => (n?.fights_on
+  ? GLOSSARY.map((g) => (g[0] in FIGHT_TERMS ? FIGHT_TERMS[g[0]] : g)).filter(Boolean)
+      .sort((a, b) => a[0].localeCompare(b[0], "pt-BR"))
+  : GLOSSARY);
+
 /** Glossário: [termo, seção, definição curta]. */
 export const GLOSSARY = [
   ["Assinatura", "duelo", "Herói do pool do pro-player: rende {syn_signature|delta} de sinergia."],
@@ -275,10 +346,11 @@ export function sectionText(s) {
 /** Busca sem acento: seções cujo texto (já com números) contém todos os termos. */
 export function search(q, n) {
   const terms = norm(q).split(/\s+/).filter(Boolean);
-  if (!terms.length) return SECTIONS.map((s) => s.id);
-  return SECTIONS.filter((s) => {
+  const sections = sectionsFor(n);
+  if (!terms.length) return sections.map((s) => s.id);
+  return sections.filter((s) => {
     const hay = norm(sectionText(s).map((t) => fill(t, n)).join(" ")
-      + " " + GLOSSARY.filter((g) => g[1] === s.id).map((g) => g[0]).join(" "));
+      + " " + glossaryFor(n).filter((g) => g[1] === s.id).map((g) => g[0]).join(" "));
     return terms.every((t) => hay.includes(t));
   }).map((s) => s.id);
 }

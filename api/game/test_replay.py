@@ -14,9 +14,10 @@ class ReplayApiTests(TestCase):
         d = S.save_deck(p.pk, "principal", "balanced", team, slots)
         m = S.battle_pve(p.pk, d.pk, 1)
         rp = m.replay
-        self.assertEqual(rp["version"], 1)
+        fights = R.MATCH_ENGINE == "fights"
+        self.assertEqual(rp["version"], 2 if fights else 1)
         self.assertEqual(rp["winner"] == "A", m.won)
-        self.assertEqual(rp["phases"][0]["phase"], R.PHASES[0])
+        self.assertEqual(rp["events" if fights else "phases"][0]["phase"], R.PHASES[0])
         self.assertTrue(any(s["side"] == "A" for s in rp["shops"]))
 
         c = Client()
