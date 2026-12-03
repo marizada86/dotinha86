@@ -114,7 +114,7 @@ export default function OpeningOverlay({ cat, batches, isNew, forgeCount = 0, on
           <button type="button" className="ghost opening-x" onClick={closeNow} aria-label="Fechar"><Glyph id="close" size={18} /></button>
         </header>
 
-        <div ref={body} className="opening-body">
+        <div ref={body} className="opening-body" role="group" aria-label="Cartas da abertura">
           {live && <ChestOpening rarity={rarityNow} size={phase === "chest" ? 200 : 112} replayKey={i} still={skipped}
             onOpen={() => { if (phase === "chest") deal(i); }} />}
           {!batch.chest && phase === "chest" && <PackOpening key={i} onOpen={() => deal(i)} />}

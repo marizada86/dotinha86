@@ -254,7 +254,7 @@ export const CHAPTERS = [
         steps: [
           LOJA,
           { target: "loja.chests", advance: "next",
-            text: "Baú comum: cartas de qualquer tipo, com as chances de raridade listadas. Há um baú grátis por dia." },
+            text: "Baú Dota86: cartas de qualquer tipo, com as chances de raridade à vista. Escolha quantos comprar. O baú grátis do dia fica no topo da Loja." },
           { target: "loja.themed", advance: "next",
             text: "Baú temático: só Pro-players, só Heróis, só Itens ou uma posição. Custa mais que o comum e conta no limite de baús." },
           { advance: "next", title: "Pacote avulso",
@@ -318,7 +318,7 @@ export const CHAPTERS = [
         steps: [
           LOJA,
           { target: "loja.themed", advance: "next",
-            text: "Escolha o tema ou a posição. O jogo mostra o preço e pede confirmação; o guia não compra por você." },
+            text: "Escolha o tema ou a posição e quantos baús. O botão mostra o preço e o jogo pede confirmação; o guia não compra por você." },
         ],
       },
       {

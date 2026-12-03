@@ -1,7 +1,7 @@
 ---
 id: SPEC-DOTA86-021
 title: Loja, lote B-001 (abertura em três faixas com o botão principal no mesmo lugar)
-status: DRAFT (2026-12-02). Plano aprovado com aprovação por lote; este lote aguarda a liberação do dono. Nada implementado.
+status: IMPLEMENTADA (2026-12-02, liberada pelo dono: "Libero o B-001"). Evidência em .atena/evidence/LOJA-B001.md; falta o dono ver (L7).
 origem: .atena/vault/canon/PLAN-DOTA86-028-loja-vitrines-e-abertura.md §4, §6 e §7 (L2, L3)
 ---
 

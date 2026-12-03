@@ -79,6 +79,9 @@ def after_task(page, base, task, report=None):
     if task == "open-starter":                      # abre o resto do pacote inicial
         page.goto(f"{base}/#/loja")
         page.wait_for_load_state("networkidle")
+        close = page.locator(".opening-ov .opening-x")      # o tutorial termina com a abertura ainda na tela
+        if close.count():
+            close.click()
         rest = page.get_by_role("button", name="restantes")
         if rest.count():
             rest.first.click()
@@ -86,6 +89,8 @@ def after_task(page, base, task, report=None):
             skip = page.get_by_role("button", name="Pular")
             if skip.count():
                 skip.first.click()
+            if close.count():
+                close.click()
 
 
 def run_task(page, base, task, out, prefix, report):

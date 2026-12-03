@@ -189,7 +189,8 @@ export function Skeleton({ cards = 0, lines = 0 }) {
 
 // ---------------------------------------------------------------- Seletor de carta (gaveta; folha inferior no celular)
 // cards: cartas candidatas; reason(card) → texto curto do porquê da sugestão; onPick(card).
-export function CardPicker({ open, onClose, cat, cards, onPick, title = "Escolher carta", reason, blocked }) {
+// rarityFilter=false esconde as fichas de raridade (lista de uma raridade só); toolbar: filtros próprios de quem chama.
+export function CardPicker({ open, onClose, cat, cards, onPick, title = "Escolher carta", reason, blocked, rarityFilter = true, toolbar }) {
   const ref = useRef(null);
   const sid = useId();
   const [q, setQ] = useState("");
@@ -212,14 +213,17 @@ export function CardPicker({ open, onClose, cat, cards, onPick, title = "Escolhe
         <button type="button" className="ghost icon" onClick={onClose} aria-label="Fechar"><Glyph id="close" size={18} /></button>
       </header>
       <input type="search" placeholder="buscar pelo nome" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Buscar carta" />
-      <div className="chips" role="group" aria-label="Raridade">
-        <button type="button" className={`chip ${!rar ? "on" : ""}`} aria-pressed={!rar} onClick={() => setRar(null)}>Todas</button>
-        {RARITIES.map((r) => (
-          <button key={r} type="button" className={`chip ${rar === r ? "on" : ""}`} aria-pressed={rar === r} onClick={() => setRar(r)}>
-            {RARITY_LABEL[r]}
-          </button>
-        ))}
-      </div>
+      {rarityFilter && (
+        <div className="chips" role="group" aria-label="Raridade">
+          <button type="button" className={`chip ${!rar ? "on" : ""}`} aria-pressed={!rar} onClick={() => setRar(null)}>Todas</button>
+          {RARITIES.map((r) => (
+            <button key={r} type="button" className={`chip ${rar === r ? "on" : ""}`} aria-pressed={rar === r} onClick={() => setRar(r)}>
+              {RARITY_LABEL[r]}
+            </button>
+          ))}
+        </div>
+      )}
+      {toolbar}
       <div className="drawer-list">
         {shown.length === 0 && <EmptyState icon="chest" text="Nenhuma carta com esse filtro." />}
         {shown.map((c) => (

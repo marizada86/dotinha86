@@ -445,6 +445,8 @@ def run_actions(browser, base, user, width, rep):
             # a abertura é uma sobreposição (PLAN-DOTA86-022 U2): com movimento reduzido já nasce pronta; fecha em "Continuar"
             page.locator('[data-guide="loja.opening-close"]').first.click(timeout=8000)
             page.wait_for_timeout(400)
+            # o botão fica travado enquanto a Loja se atualiza; depois do último baú o painel some
+            page.wait_for_function("() => !document.querySelector('[data-guide=\\\"loja.starter-open\\\"]:disabled')", timeout=15000)
             opened += 1
         return {"abertos": opened, "painel_sumiu": not page.query_selector('[data-guide="loja.starter"]'),
                 "contraste": contrast}

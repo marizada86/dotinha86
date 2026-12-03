@@ -259,6 +259,10 @@ def chest(request, p):
         pos = int(pos) if pos not in (None, "") else None
     except (TypeError, ValueError):
         raise S.GameError("Posição inválida")
+    # com `count`: uma lista por baú, tudo ou nada (PLAN-DOTA86-028); sem `count`: a lista de cartas de um baú
+    if "count" in b:
+        lists = S.open_chests(p.pk, b["source"], b["count"], b.get("theme"), pos)
+        return [[card_json(c) for c in cards] for cards in lists]
     return [card_json(c) for c in S.open_chest(p.pk, b["source"], b.get("theme"), pos)]
 
 

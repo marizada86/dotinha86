@@ -1,18 +1,25 @@
-import { useEffect, useState } from "react";
-import { KIND_LABEL, RARITY_LABEL, api, vipCap } from "../api.js";
-import { Glyph } from "../Icons.jsx";
+import { useEffect, useRef, useState } from "react";
+import { KIND_LABEL, RARITIES, RARITY_LABEL, api, vipCap } from "../api.js";
+import { Glyph, PosGlyph } from "../Icons.jsx";
 import { CardPicker, Coin, DayCounter } from "../ui.jsx";
 import HelpLink from "../guide/HelpLink.jsx";
+import { useGuideProgress } from "../guide/Guide.jsx";
 import OpeningOverlay from "../OpeningOverlay.jsx";
-import { OWN, ownSet, preloadOpening } from "../ownArt.js";
+import { OWN, ownSet, preloadOpening, reducedMotion } from "../ownArt.js";
+import "../shop.css";
 
-const pctOdd = (p) => `${(p * 100).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%`;
-
-// Loja (Pontos): baús e carta avulsa (PLAN-DOTA86-008 §2.4, SPEC-DOTA86-009 fase 5).
-// A abertura é uma sobreposição sobre o Altar (OpeningOverlay, PLAN-DOTA86-022 U2; bíblia §8): o baú abre, as cartas viram
-// uma a uma; vários baús viram uma fila ("Próximo baú"). Pular sempre; movimento reduzido = direto.
+// Loja (Pontos) em três vitrines (PLAN-DOTA86-028 B-002, SPEC-DOTA86-024): baú grátis no topo, Baú Dota86 (1 a 8),
+// baús temáticos e pacote avulso. A compra de vários baús é uma chamada só, tudo ou nada (`count`).
+// A abertura é uma sobreposição sobre o Altar (OpeningOverlay): um baú por vez.
 // Pacote inicial (PLAN-DOTA86-013, D1): 5 baús comuns aleatórios; me.starter.next é o número do próximo (1–5).
 const POSITIONS = [1, 2, 3, 4, 5];
+const THEME_ICON = { pros: "swords", heroes: "shield-ok", items: "anvil" };
+const KIND_ICON = { pro: "swords", hero: "shield-ok", team: "throne", item: "anvil" };
+const MAX_SHORTCUTS = 6;
+
+const pctOdd = (p) => `${(p * 100).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%`;
+const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+const hour = (iso) => (iso ? new Date(iso).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) : "");
 
 // Sorte acumulada (PLAN-DOTA86-019 B-002): quantas cartas de baú faltam para a garantia, que vira a 1ª carta do próximo baú.
 // U4 (PLAN-DOTA86-022): barra de progresso por garantia, com o texto ao lado (a barra sozinha não diz o número).
@@ -30,19 +37,51 @@ function PityBar({ label, x, tone }) {
   );
 }
 
-// Ilustração no canto do cartão (arte própria, PLAN-DOTA86-022 A3); decorativa, o texto continua sendo a informação.
-const PanelArt = ({ name }) => <img className="own-img panel-art" style={{ "--own-size": "88px" }} {...ownSet(name)} alt="" aria-hidden="true" draggable={false} />;
+// Chances por carta: ficha com a gema de cada raridade (bíblia §2.4), sempre visíveis antes da compra.
+function Odds({ title, odds }) {
+  return (
+    <div className="odds">
+      <span className="odds-title">{title}</span>
+      <ul aria-label={`Chances por carta: ${title}`}>
+        {RARITIES.filter((r) => odds[r] != null).map((r) => (
+          <li key={r} className={r}><i className="rgem" aria-hidden="true" />{RARITY_LABEL[r]} <b>{pctOdd(odds[r])}</b></li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+// Vitrine sem o que vender agora: diz o motivo e quando volta, no lugar de botões apagados.
+function SoldOut({ title, children }) {
+  return (
+    <div className="soldout">
+      <Glyph id="alert" size={18} />
+      <div><b>{title}</b><p className="small">{children}</p></div>
+    </div>
+  );
+}
+
+const Art = ({ name, size }) => <img className="own-img shop-art" style={{ "--own-size": size }} {...ownSet(name)} alt="" aria-hidden="true" draggable={false} />;
 
 export default function Shop({ ctx }) {
   const { me, cat, refresh, notify, confirm } = ctx;
   const t = me.today;
+  const guide = useGuideProgress();               // buracos do deck, calculados pelo motor (collector)
   const [owned, setOwned] = useState(null);       // Set "kind:card_id" antes da abertura (selo NOVA)
   const [found, setFound] = useState(new Set());  // itens que o jogador possui agora (cópia que não é da Forja)
   const [forgeable, setForgeable] = useState(new Set());
   const [opening, setOpening] = useState(null);   // { batches: [{ cards, chest }], isNew: Set, forge: n }
-  const [picker, setPicker] = useState(null);     // kind
+  const [picker, setPicker] = useState(null);     // { kind, pos?, usable?, onlyNew }
   const [error, setError] = useState("");
+  const [sending, setSending] = useState(false);
+  const [qty, setQty] = useState(1);
+  const [theme, setTheme] = useState("pros");
   const [themePos, setThemePos] = useState(1);
+  const [themedQty, setThemedQty] = useState(1);
+  const inFlight = useRef(false);
+  const chestsRef = useRef(null);
+  const themedRef = useRef(null);
+  const singleRef = useRef(null);
 
   const loadOwned = async () => {
     const [cs, forge] = await Promise.all([api("collection"), api("combat/forge")]);
@@ -65,58 +104,119 @@ export default function Shop({ ctx }) {
     setOpening({ batches: lists.map((cards) => ({ cards, chest })), isNew, forge: new Set(newItems.map((c) => c.card_id)).size });
   };
 
-  const open = async (source, n = 1, extra = {}) => {
+  // Um pedido por vez: o segundo clique não compra de novo.
+  const send = async (work) => {
+    if (inFlight.current) return;
+    inFlight.current = true;
+    setSending(true);
     setError("");
-    const lists = [];
-    try {
-      for (let k = 0; k < n; k++) lists.push(await api("shop/chest", { source, ...extra }));
-    } catch (e) { setError(e.message); }
-    if (lists.length) stage(lists);
-    await refresh();
+    try { await work(); } catch (e) { setError(e.message); notify(e.message, "error"); }
+    try { await refresh(); guide.reload(); } finally { inFlight.current = false; setSending(false); }
+  };
+  // Sem aviso de sucesso: ele entregaria a carta antes de o baú abrir.
+  const openChests = (source, count, extra = {}) => send(async () => stage(await api("shop/chest", { source, count, ...extra })));
+
+  const busy = !!opening || sending;
+  const starter = me.starter ?? { left: 0, total: 0 };
+  const freeLeft = t.free_chests_cap - t.free_chests_claimed;
+  const maxChests = me.vip_offer.limits.chests;            // 8: o seletor mostra até o limite DOTA86+
+  const dayLeft = Math.max(0, t.chests_cap - t.chests_bought);
+
+  // ----- Baú Dota86
+  const price = me.prices.chest;
+  const affordable = Math.floor(me.points / price);
+  const maxBuy = Math.min(dayLeft, affordable);
+  const q = Math.min(qty, Math.max(1, maxBuy));
+  const lockOf = (n) => {
+    if (n > t.chests_cap) return "só DOTA86+";
+    if (n > dayLeft) return `restam ${dayLeft} hoje`;
+    if (n > affordable) return `faltam ${n * price - me.points} Pontos`;
+    return null;
+  };
+  const lockNotes = [
+    t.chests_cap < maxChests && `${t.chests_cap + 1} a ${maxChests}: DOTA86+`,
+    dayLeft < t.chests_cap && `restam ${dayLeft} hoje`,
+    affordable < Math.min(dayLeft, t.chests_cap) && `para ${affordable + 1}: faltam ${(affordable + 1) * price - me.points} Pontos`,
+  ].filter(Boolean);
+
+  const buyChests = async () => {
+    if (q > 1) {
+      const ok = await confirm({ title: `Comprar ${q} baús`, confirmLabel: `Comprar por ${q * price} Pontos`,
+        body: <p><b>{q} baús</b> de {me.prices.chest_cards} cartas, abertos um de cada vez, por <b>{q * price} Pontos</b>.
+          Contam no limite diário de baús (restarão {dayLeft - q} hoje).</p> });
+      if (!ok) return;
+    }
+    openChests("paid", q);
   };
 
-  const buyThemed = async (theme) => {
-    const th = me.prices.themed;
-    const label = th.chests[theme] + (theme === "position" ? ` (posição ${themePos})` : "");
-    const ok = await confirm({ title: "Comprar baú temático", confirmLabel: `Comprar por ${th.price} Pontos`,
-      body: <p><b>{label}</b>: {th.cards} cartas do tema, com as chances normais de raridade, por <b>{th.price} Pontos</b>.
-        Conta no limite diário de baús.</p> });
+  // ----- Baús temáticos
+  const th = me.prices.themed;
+  const themeShort = (k) => th.chests[k].replace(/^Baú (de )?/, "");
+  const themedMax = th ? Math.min(dayLeft, Math.floor(me.points / th.price)) : 0;
+  const tq = Math.min(themedQty, Math.max(1, themedMax));
+  const themeName = !th ? "" : theme === "position" ? `da Pos ${themePos}` : `de ${themeShort(theme)}`;
+  const themedWhy = !th || tq < themedMax ? ""
+    : themedMax >= dayLeft ? `máximo agora: restam ${dayLeft} hoje`
+    : `para ${themedMax + 1}: faltam ${(themedMax + 1) * th.price - me.points} Pontos`;
+
+  const buyThemed = async () => {
+    const what = `${plural(tq, "baú", "baús")} ${themeName}`;
+    const ok = await confirm({ title: "Comprar baú temático", confirmLabel: `Comprar por ${tq * th.price} Pontos`,
+      body: <p><b>{what}</b>: {th.cards} cartas do tema{tq > 1 ? " em cada um" : ""}, com as chances normais de raridade, por
+        {" "}<b>{tq * th.price} Pontos</b>. Contam no limite diário de baús.</p> });
     if (!ok) return;
-    await open("themed", 1, theme === "position" ? { theme, position: themePos } : { theme });
+    openChests("themed", tq, theme === "position" ? { theme, position: themePos } : { theme });
   };
+
+  // ----- Pacote avulso
+  const singlePrice = me.prices.single;
+  const singlesLeft = Math.max(0, t.singles_cap - t.singles_bought);
+  const gaps = guide.progress?.deck?.gaps ?? [];
+  const itemGaps = gaps.filter((g) => g.need === "item").length;
+  const shortcuts = [
+    ...gaps.filter((g) => g.need !== "item").map((g) => ({
+      key: `${g.need}-${g.pos}`, kind: g.need, pos: g.pos, label: `Escolher ${KIND_LABEL[g.need].toLowerCase()} da Pos ${g.pos}` })),
+    ...(itemGaps ? [{ key: "item", kind: "item", usable: true, label: `Escolher item (${plural(itemGaps, "lane sem", "lanes sem")})` }] : []),
+  ];
+  const isOwned = (kind, id) => !!owned?.has(`${kind}:${id}`);
+  const lockedPro = (c) => (c.kind === "pro" && me.single_locks?.[c.card_id] ? `vença a etapa ${me.single_locks[c.card_id]} do Modo Carreira` : null);
+  // disponíveis primeiro, bloqueados no fim
+  const pool = !picker ? [] : Object.values(cat[picker.kind])
+    .filter((d) => !picker.pos || (picker.kind === "pro" ? d.position === picker.pos : d.positions?.includes(picker.pos)))
+    .filter((d) => !picker.usable || d.tier === "complete" || d.cost <= cat.rules.starting_gold)
+    .filter((d) => !picker.onlyNew || !isOwned(picker.kind, d.id))
+    .map((d) => ({ id: `cat:${picker.kind}:${d.id}`, kind: picker.kind, card_id: d.id, rarity: "common" }))
+    .sort((a, b) => Number(!!lockedPro(a)) - Number(!!lockedPro(b)));
 
   const buySingle = async (card) => {
     const def = cat[card.kind][card.card_id];
-    const ok = await confirm({ title: "Comprar pacote avulso", confirmLabel: `Comprar por ${me.prices.single} Pontos`,
-      body: <p>Uma cópia <b>Comum</b> de <b>{def.name}</b> ({KIND_LABEL[card.kind]}) por <b>{me.prices.single} Pontos</b>.</p> });
+    const ok = await confirm({ title: "Comprar pacote avulso", confirmLabel: `Comprar por ${singlePrice} Pontos`,
+      body: <p>Uma cópia <b>Comum</b> de <b>{def.name}</b> ({KIND_LABEL[card.kind]}) por <b>{singlePrice} Pontos</b>.</p> });
     if (!ok) return;
-    try {
-      const c = await api("shop/single", { kind: card.kind, card_id: card.card_id });
-      stage([[c]], false);          // sem aviso: ele entregaria a carta antes de o pacote rasgar
-      await refresh();
-    } catch (e) { setError(e.message); }
+    send(async () => stage([[await api("shop/single", { kind: card.kind, card_id: card.card_id })]], false));
   };
 
-  const freeLeft = t.free_chests_cap - t.free_chests_claimed;
-  const paidLeft = Math.min(t.chests_cap - t.chests_bought, Math.floor(me.points / me.prices.chest));
-  const starter = me.starter ?? { left: 0, total: 0 };
-  const th = me.prices.themed;
-  const themedOk = th && me.points >= th.price && t.chests_bought < t.chests_cap;
-  const singleOk = me.points >= me.prices.single && t.singles_bought < t.singles_cap;
-  const pool = picker ? Object.values(cat[picker]).map((d) => ({ id: `cat:${picker}:${d.id}`, kind: picker, card_id: d.id, rarity: "common" })) : [];
-  const busy = !!opening;
+  const jump = (ref) => {
+    ref.current?.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "start" });
+    ref.current?.focus({ preventScroll: true });
+  };
 
   return (
-    <div className="grid">
+    <div className="grid shop">
       <div className="row" style={{ justifyContent: "space-between" }}>
         <div className="row page-head"><h1 style={{ margin: 0 }}>Loja</h1><HelpLink ctx={ctx} place="loja" /></div>
         <span className="small muted">Gasta Pontos · você tem <Coin kind="points" value={me.points} /></span>
       </div>
+      <nav className="shop-jump" aria-label="Ir para a vitrine">
+        <button type="button" onClick={() => jump(chestsRef)}>Baús</button>
+        {th && <button type="button" onClick={() => jump(themedRef)}>Temáticos</button>}
+        <button type="button" onClick={() => jump(singleRef)}>Avulso</button>
+      </nav>
       {error && <div className="error" role="alert"><Glyph id="alert" size={16} /> {error}</div>}
 
       {starter.left > 0 && (
         <section className="panel grid starter-pack" data-guide="loja.starter">
-          <div className="row panel-head"><h3>Pacote inicial · {starter.total - starter.left}/{starter.total} abertos</h3><PanelArt name={OWN.chest.closed} /></div>
+          <div className="row panel-head"><h3>Pacote inicial · {starter.total - starter.left}/{starter.total} abertos</h3><Art name={OWN.chest.closed} size="88px" /></div>
           <p className="small muted" style={{ margin: 0 }}>
             Seus primeiros {starter.total} baús são grátis e aleatórios. Eles trazem a base do time; o que faltar, o
             Guia mostra como completar com a Forja, o pacote avulso e os baús temáticos.
@@ -129,78 +229,149 @@ export default function Shop({ ctx }) {
             ))}
           </ol>
           <div className="row">
-            <button className="primary" data-guide="loja.starter-open" disabled={busy} onClick={() => open("starter")}>
+            <button className="primary" data-guide="loja.starter-open" disabled={busy} onClick={() => send(async () => stage([await api("shop/chest", { source: "starter" })]))}>
               <Glyph id="chest" size={16} /> Abrir o baú {starter.next}
             </button>
-            {starter.left > 1 && <button disabled={busy} onClick={() => open("starter", starter.left)}>{starter.left === starter.total ? `Abrir os ${starter.left}` : `Abrir os ${starter.left} restantes`}</button>}
+            {starter.left > 1 && <button disabled={busy} onClick={() => openChests("starter", starter.left)}>{starter.left === starter.total ? `Abrir os ${starter.left}` : `Abrir os ${starter.left} restantes`}</button>}
           </div>
         </section>
       )}
 
-      <div className="grid cols-2">
-        <section className="panel grid" data-guide="loja.chests">
-          <div className="row panel-head"><h3>Baús</h3><PanelArt name={OWN.chest.closed} /></div>
-          <p className="small muted" style={{ margin: 0 }}>
-            {me.prices.chest_cards} cartas por baú. Chances por carta, pro-players, heróis e times:{" "}
-            {Object.entries(me.prices.chest_odds).map(([r, p]) => `${RARITY_LABEL[r]} ${pctOdd(p)}`).join(" · ")}. Itens:{" "}
-            {Object.entries(me.prices.item_odds).map(([r, p]) => `${RARITY_LABEL[r]} ${pctOdd(p)}`).join(" · ")}.
-          </p>
-          {me.pity?.enabled && (
-            <div className="pity grid" style={{ gap: 4 }} title="Conta as cartas dos baús (o pacote inicial não conta). A garantia nunca cai no meio de um baú.">
-              <b className="small">Sorte acumulada</b>
-              <PityBar label="Épica ou melhor" x={me.pity.epic} tone="epica" />
-              <PityBar label="Lendária" x={me.pity.legendary} tone="lendaria" />
-            </div>
-          )}
-          <div className="row">
-            <DayCounter label="Grátis hoje" value={t.free_chests_claimed} cap={t.free_chests_cap} />
-            <DayCounter label="Comprados" value={t.chests_bought} cap={t.chests_cap} hint={`Baús comprados hoje${vipCap(me, "chests")}`} />
-          </div>
-          <div className="row">
-            <button className="primary" data-guide="loja.free-chest" disabled={freeLeft <= 0 || busy} onClick={() => open("free", freeLeft)}>
-              <Glyph id="chest" size={16} /> Abrir {freeLeft > 1 ? `${freeLeft} baús grátis` : "baú grátis"}
-            </button>
-            <button disabled={paidLeft <= 0 || busy} onClick={() => open("paid")}>Comprar 1 baú · {me.prices.chest} Pontos</button>
-            {paidLeft > 1 && <button disabled={busy} onClick={() => open("paid", paidLeft)}>Comprar {paidLeft} · {paidLeft * me.prices.chest} Pontos</button>}
-          </div>
-        </section>
+      <button type="button" className="primary shop-free" data-guide="loja.free-chest" disabled={freeLeft <= 0 || busy}
+        onClick={() => openChests("free", freeLeft)}>
+        <Glyph id="chest" size={20} />
+        {freeLeft > 1 ? `Abrir os ${freeLeft} baús grátis de hoje` : freeLeft === 1 ? "Abrir o baú grátis de hoje"
+          : `Baú grátis de hoje aberto · volta às ${hour(t.resets_at)}`}
+      </button>
 
-        {th && (
-          <section className="panel grid" data-guide="loja.themed">
-            <div className="row panel-head"><h3>Baús temáticos</h3><PanelArt name={OWN.chest.closed} /></div>
-            <p className="small muted" style={{ margin: 0 }}>
-              {th.cards} cartas de um tipo só, por {th.price} Pontos. Raridade com as chances normais. Contam no limite de baús do dia.
-            </p>
-            <div className="row">
-              {Object.entries(th.chests).filter(([k]) => k !== "position").map(([k, l]) => (
-                <button key={k} disabled={!themedOk || busy} onClick={() => buyThemed(k)}>{l} · {th.price} Pontos</button>
-              ))}
-            </div>
-            <div className="row">
-              <label className="small" htmlFor="theme-pos">Posição</label>
-              <select id="theme-pos" value={themePos} onChange={(e) => setThemePos(Number(e.target.value))}>
-                {POSITIONS.map((p) => <option key={p} value={p}>{p}</option>)}
-              </select>
-              <button disabled={!themedOk || busy} onClick={() => buyThemed("position")}>{th.chests.position} · {th.price} Pontos</button>
-            </div>
-          </section>
-        )}
-
-        <section className="panel grid">
-          <div className="row panel-head"><h3>Pacote avulso</h3><PanelArt name={OWN.pack.case} /></div>
-          <p className="small muted" style={{ margin: 0 }}>Um pacote de figurinhas com 1 carta: a cópia Comum que você escolher, por {me.prices.single} Pontos. Pro-player que é
-            adversário no Modo Carreira só depois de você vencê-lo. O limite renova de 8 em 8 horas (00h, 08h e 16h de Brasília).</p>
-          <div className="row">
-            <DayCounter label="Avulsos" value={t.singles_bought} cap={t.singles_cap} hint={`Pacotes avulsos nesta janela de 8 h${vipCap(me, "singles")}`} />
-            <span className="small muted">Renova às {new Date(t.singles_resets_at).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}</span>
+      <section ref={chestsRef} tabIndex={-1} className="panel grid vitrine main-chest" data-guide="loja.chests" aria-labelledby="shop-chest-title">
+        <h3 id="shop-chest-title">Baú Dota86 · {me.prices.chest_cards} cartas · {price} Pontos</h3>
+        <div className="chest-body">
+          <Art name={OWN.chest.closed} size="var(--chest-art)" />
+          <div className="grid chest-info">
+            <Odds title="Heróis, pros e times" odds={me.prices.chest_odds} />
+            <Odds title="Itens" odds={me.prices.item_odds} />
+            {me.pity?.enabled && (
+              <div className="pity grid" title="Conta as cartas dos baús (o pacote inicial não conta). A garantia nunca cai no meio de um baú.">
+                <b className="small">Sorte acumulada</b>
+                <PityBar label="Épica ou melhor" x={me.pity.epic} tone="epica" />
+                <PityBar label="Lendária" x={me.pity.legendary} tone="lendaria" />
+              </div>
+            )}
+            {maxBuy > 0 ? (
+              <>
+                <div className="qty" role="group" aria-label="Quantos baús" aria-describedby="shop-qty-why">
+                  {Array.from({ length: maxChests }, (_, i) => i + 1).map((n) => (
+                    <button key={n} type="button" className={n === q ? "on" : ""} aria-pressed={n === q} disabled={!!lockOf(n)}
+                      aria-label={`${plural(n, "baú", "baús")}${lockOf(n) ? `, indisponível: ${lockOf(n)}` : ""}`}
+                      title={lockOf(n) ?? undefined} onClick={() => setQty(n)}>{n}</button>
+                  ))}
+                </div>
+                <p id="shop-qty-why" className="small muted why-line">{lockNotes.join(" · ")}</p>
+                <div className="row buy-row">
+                  <button type="button" className="primary buy" disabled={busy} onClick={buyChests}>
+                    <Glyph id="coin" size={18} /> Comprar {plural(q, "baú", "baús")} · {q * price} Pontos
+                  </button>
+                  <DayCounter label="Comprados hoje" value={t.chests_bought} cap={t.chests_cap} hint={`Baús comprados hoje${vipCap(me, "chests")}`} />
+                </div>
+              </>
+            ) : dayLeft <= 0 ? (
+              <SoldOut title={`Os ${t.chests_cap} baús de hoje já foram comprados`}>
+                Volta às {hour(t.resets_at)}. Comuns e temáticos contam juntos.{!me.vip && ` DOTA86+: ${maxChests} por dia.`}
+              </SoldOut>
+            ) : (
+              <SoldOut title={`Faltam ${price - me.points} Pontos para um baú`}>Os Pontos vêm das partidas.</SoldOut>
+            )}
           </div>
-          <div className="row">
-            {Object.entries(KIND_LABEL).map(([k, l]) => (
-              <button key={k} disabled={!singleOk || busy} onClick={() => setPicker(k)}>Escolher {l.toLowerCase()}</button>
+        </div>
+      </section>
+
+      {th && (
+        <section ref={themedRef} tabIndex={-1} className="panel grid vitrine" data-guide="loja.themed" aria-labelledby="shop-themed-title">
+          <h3 id="shop-themed-title">Baús temáticos · {th.cards} cartas · {th.price} Pontos</h3>
+          <p className="small muted" style={{ margin: 0 }}>Cartas de um tipo só, com as chances normais de raridade. Contam no limite de baús do dia.</p>
+          <div className="tiles" role="group" aria-label="Tema do baú">
+            {Object.keys(th.chests).map((k) => (
+              <button key={k} type="button" className={`tile ${theme === k ? "on" : ""}`} aria-pressed={theme === k} aria-label={themeShort(k)} onClick={() => setTheme(k)}>
+                {k === "position" ? <PosGlyph pos={themePos} size={28} /> : <Glyph id={THEME_ICON[k] ?? "chest"} size={28} />}
+                <span aria-hidden="true">{themeShort(k)}</span>
+              </button>
             ))}
           </div>
+          {theme === "position" && (
+            <div className="lanes-pick" role="group" aria-label="Posição">
+              {POSITIONS.map((p) => (
+                <button key={p} type="button" className={themePos === p ? "on" : ""} aria-pressed={themePos === p} aria-label={`Posição ${p}`} onClick={() => setThemePos(p)}>
+                  <PosGlyph pos={p} size={20} /> <span aria-hidden="true">Pos {p}</span>
+                </button>
+              ))}
+            </div>
+          )}
+          {themedMax > 0 ? (
+            <>
+              <div className="row buy-row">
+                <div className="stepper" role="group" aria-label="Quantos baús temáticos">
+                  <span className="small" aria-hidden="true">Quantos?</span>
+                  <button type="button" aria-label="Um baú a menos" aria-disabled={tq <= 1} onClick={() => tq > 1 && setThemedQty(tq - 1)}>−</button>
+                  <output aria-live="polite">{tq}</output>
+                  <button type="button" aria-label="Um baú a mais" aria-disabled={tq >= themedMax} onClick={() => tq < themedMax && setThemedQty(tq + 1)}>+</button>
+                </div>
+                <button type="button" className="buy" disabled={busy} onClick={buyThemed}>
+                  <Glyph id="coin" size={18} /> Comprar {plural(tq, "baú", "baús")} {themeName} · {tq * th.price} Pontos
+                </button>
+              </div>
+              {themedWhy && <p className="small muted why-line">{themedWhy}</p>}
+            </>
+          ) : dayLeft <= 0 ? (
+            <SoldOut title="Limite de baús de hoje atingido">Volta às {hour(t.resets_at)}. Comuns e temáticos contam juntos.</SoldOut>
+          ) : (
+            <SoldOut title={`Faltam ${th.price - me.points} Pontos para um baú temático`}>Os Pontos vêm das partidas.</SoldOut>
+          )}
         </section>
-      </div>
+      )}
+
+      <section ref={singleRef} tabIndex={-1} className="panel grid vitrine" aria-labelledby="shop-single-title">
+        <h3 id="shop-single-title">Pacote avulso · você escolhe a carta · {singlePrice} Pontos</h3>
+        <div className="single-body">
+          <Art name={OWN.pack.case} size="var(--pack-art)" />
+          <div className="grid">
+            <p className="small muted" style={{ margin: 0 }}>A cópia Comum da carta que você escolher. Pro-player que é adversário no
+              Modo Carreira só depois de você vencê-lo. O limite renova de 8 em 8 horas (00h, 08h e 16h de Brasília).</p>
+            <div className="row">
+              <DayCounter label="Nesta janela" value={t.singles_bought} cap={t.singles_cap} hint={`Pacotes avulsos nesta janela de 8 h${vipCap(me, "singles")}`} />
+              <span className="small muted">Renova às {hour(t.singles_resets_at)}</span>
+            </div>
+          </div>
+        </div>
+        {singlesLeft <= 0 ? (
+          <SoldOut title={`Os ${t.singles_cap} pacotes desta janela já foram comprados`}>Renova às {hour(t.singles_resets_at)}.</SoldOut>
+        ) : me.points < singlePrice ? (
+          <SoldOut title={`Faltam ${singlePrice - me.points} Pontos para um pacote`}>Os Pontos vêm das partidas.</SoldOut>
+        ) : (
+          <>
+            <div className="tiles">
+              {Object.entries(KIND_LABEL).map(([k, l]) => (
+                <button key={k} type="button" className="tile" disabled={busy} onClick={() => setPicker({ kind: k, onlyNew: false })}>
+                  <Glyph id={KIND_ICON[k]} size={28} />
+                  <span>Escolher {l.toLowerCase()}</span>
+                </button>
+              ))}
+            </div>
+            {shortcuts.length > 0 && (
+              <div className="gaps">
+                <b className="small">Falta no seu deck</b>
+                <div className="row">
+                  {shortcuts.slice(0, MAX_SHORTCUTS).map((s) => (
+                    <button key={s.key} type="button" className="chip" disabled={busy}
+                      onClick={() => setPicker({ kind: s.kind, pos: s.pos, usable: s.usable, onlyNew: s.kind !== "item" })}>{s.label}</button>
+                  ))}
+                  {shortcuts.length > MAX_SHORTCUTS && <span className="small muted">e mais {shortcuts.length - MAX_SHORTCUTS}: veja o Guia</span>}
+                </div>
+              </div>
+            )}
+          </>
+        )}
+      </section>
 
       {opening && (
         <OpeningOverlay cat={cat} batches={opening.batches} isNew={opening.isNew} forgeCount={opening.forge}
@@ -208,10 +379,17 @@ export default function Shop({ ctx }) {
           onClose={(pending) => { setOpening(null); if (pending === true) notify("As cartas já estão na sua Coleção"); }} />
       )}
 
-      <CardPicker open={!!picker} onClose={() => setPicker(null)} cat={cat} title={`Pacote avulso: ${KIND_LABEL[picker] ?? ""}`}
-        cards={pool} onPick={buySingle}
-        blocked={(c) => (c.kind === "pro" && me.single_locks?.[c.card_id] ? `vença a etapa ${me.single_locks[c.card_id]} do Modo Carreira` : null)}
-        reason={(c) => (owned?.has(`${c.kind}:${c.card_id}`) ? "você já tem" : "nova para o álbum")} />
+      <CardPicker open={!!picker} onClose={() => setPicker(null)} cat={cat}
+        title={picker ? `Pacote avulso: ${KIND_LABEL[picker.kind]}${picker.pos ? ` da Pos ${picker.pos}` : ""}` : "Pacote avulso"}
+        cards={pool} onPick={buySingle} rarityFilter={false}
+        toolbar={picker && (
+          <div className="chips">
+            <button type="button" className={`chip ${picker.onlyNew ? "on" : ""}`} aria-pressed={picker.onlyNew}
+              onClick={() => setPicker((p) => ({ ...p, onlyNew: !p.onlyNew }))}>Só as que não tenho</button>
+          </div>
+        )}
+        blocked={lockedPro}
+        reason={(c) => (isOwned(c.kind, c.card_id) ? "você já tem" : "nova para o álbum")} />
     </div>
   );
 }

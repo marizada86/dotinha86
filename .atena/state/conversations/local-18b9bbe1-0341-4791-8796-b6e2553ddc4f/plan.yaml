@@ -11,9 +11,9 @@ active_plan:
   approval_mode: "per-batch"
   batches: ["B-001", "B-002", "B-003"]
 plan_cursor:
-  batch: "B-001"
-  spec: ".atena/specs/SPEC-DOTA86-021/spec.md"
-  checkpoint: "aguarda a liberacao do B-001; nada implementado"
+  batch: "B-002"
+  spec: ".atena/specs/SPEC-DOTA86-024/spec.md"
+  checkpoint: "B-002 implementado (.atena/evidence/LOJA-B002.md); verificacao completa; falta o dono ver B-001 e B-002; B-003 aguarda liberacao"
 suspension: null
 plan_change_request: null
 deferred_requests: []

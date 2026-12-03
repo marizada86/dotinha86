@@ -199,6 +199,18 @@ def open_chest(player_id: int, source: str, theme: str | None = None, position: 
 
 
 @transaction.atomic
+def open_chests(player_id: int, source: str, count: int, theme: str | None = None,
+                position: int | None = None) -> list[list[Card]]:
+    """Vários baús numa compra só (PLAN-DOTA86-028 B-002): uma lista de cartas por baú, tudo ou nada. Cada baú passa
+    pelas mesmas regras de `open_chest` (limite, saldo, lançamento e sorte acumulada); se um falhar, a transação inteira
+    volta atrás."""
+    most = E.DAILY_LIMITS["vip"]["chests"]
+    if type(count) is not int or not 1 <= count <= most:
+        raise GameError(f"Quantidade de baús inválida (de 1 a {most})")
+    return [open_chest(player_id, source, theme, position) for _ in range(count)]
+
+
+@transaction.atomic
 def buy_single(player_id: int, kind: str, card_id: str) -> Card:
     p = _locked(player_id)
     cat = catalog()
