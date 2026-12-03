@@ -1,0 +1,869 @@
+{
+ "date": "2026-12-03",
+ "rev": 8,
+ "players": 400,
+ "seed": 86,
+ "criteria": [
+  {
+   "id": "P1",
+   "metric": "menor degrau de poder dentro do circuito / medianas por circuito",
+   "value": [
+    0.02,
+    [
+     681,
+     1079,
+     1348,
+     1558,
+     1913
+    ]
+   ],
+   "target": ">= 0.02 / crescentes",
+   "pass": true
+  },
+  {
+   "id": "P2",
+   "metric": "jogador novo sem reparo: partidas p/ fechar o Amador (mediana / P90 / fecharam)",
+   "value": [
+    6.0,
+    8,
+    1.0
+   ],
+   "target": "<= 8 / <= 12 / >= 95%",
+   "pass": true
+  },
+  {
+   "id": "P3",
+   "metric": "maior desvio do alvo (referência do circuito) / novo no fim do Regional",
+   "value": [
+    0.373,
+    0.053
+   ],
+   "target": "<= 0.1 / <= 35%",
+   "pass": false
+  },
+  {
+   "id": "P4",
+   "metric": "recompensas únicas (Pontos + baús em Pontos) / Pontos de 90 dias",
+   "value": 0.078,
+   "target": "<= 10%",
+   "pass": true
+  }
+ ],
+ "ladder": [
+  {
+   "stage": 1,
+   "circuit": 1,
+   "circuit_name": "Circuito Amador",
+   "index": 1,
+   "of": 5,
+   "final": false,
+   "tactic": "early_push",
+   "team": null,
+   "target": 0.95,
+   "rarity": "common",
+   "level": 1,
+   "initial": 1,
+   "complete": 0,
+   "heroes": [
+    "Drow Ranger",
+    "Invoker",
+    "Earth Spirit",
+    "Lina",
+    "Snapfire"
+   ],
+   "power": 569.8
+  },
+  {
+   "stage": 2,
+   "circuit": 1,
+   "circuit_name": "Circuito Amador",
+   "index": 2,
+   "of": 5,
+   "final": false,
+   "tactic": "balanced",
+   "team": null,
+   "target": 0.93,
+   "rarity": "common",
+   "level": 1,
+   "initial": 1,
+   "complete": 1,
+   "heroes": [
+    "Gyrocopter",
+    "Shadow Fiend",
+    "Centaur Warrunner",
+    "Nature's Prophet",
+    "Jakiro"
+   ],
+   "power": 644.2
+  },
+  {
+   "stage": 3,
+   "circuit": 1,
+   "circuit_name": "Circuito Amador",
+   "index": 3,
+   "of": 5,
+   "final": false,
+   "tactic": "balanced",
+   "team": null,
+   "target": 0.9,
+   "rarity": "common",
+   "level": 1,
+   "initial": 2,
+   "complete": 1,
+   "heroes": [
+    "Gyrocopter",
+    "Timbersaw",
+    "Doom",
+    "Mars",
+    "Shadow Shaman"
+   ],
+   "power": 680.6
+  },
+  {
+   "stage": 4,
+   "circuit": 1,
+   "circuit_name": "Circuito Amador",
+   "index": 4,
+   "of": 5,
+   "final": false,
+   "tactic": "farm_late",
+   "team": null,
+   "target": 0.88,
+   "rarity": "common",
+   "level": 1,
+   "initial": 2,
+   "complete": 2,
+   "heroes": [
+    "Faceless Void",
+    "Templar Assassin",
+    "Timbersaw",
+    "Earth Spirit",
+    "Jakiro"
+   ],
+   "power": 701.9
+  },
+  {
+   "stage": 5,
+   "circuit": 1,
+   "circuit_name": "Circuito Amador",
+   "index": 5,
+   "of": 5,
+   "final": true,
+   "tactic": "balanced",
+   "team": null,
+   "target": 0.85,
+   "rarity": "common",
+   "level": 1,
+   "initial": 3,
+   "complete": 2,
+   "heroes": [
+    "Faceless Void",
+    "Medusa",
+    "Primal Beast",
+    "Pudge",
+    "Lion"
+   ],
+   "power": 722.4
+  },
+  {
+   "stage": 6,
+   "circuit": 2,
+   "circuit_name": "Qualificatória Aberta",
+   "index": 1,
+   "of": 5,
+   "final": false,
+   "tactic": "early_push",
+   "team": null,
+   "target": 0.65,
+   "rarity": "common",
+   "level": 1,
+   "initial": 3,
+   "complete": 3,
+   "heroes": [
+    "Templar Assassin",
+    "Queen of Pain",
+    "Clockwerk",
+    "Enchantress",
+    "Mirana"
+   ],
+   "power": 851.6
+  },
+  {
+   "stage": 7,
+   "circuit": 2,
+   "circuit_name": "Qualificatória Aberta",
+   "index": 2,
+   "of": 5,
+   "final": false,
+   "tactic": "early_push",
+   "team": null,
+   "target": 0.6,
+   "rarity": "common",
+   "level": 1,
+   "initial": 3,
+   "complete": 4,
+   "heroes": [
+    "Juggernaut",
+    "Templar Assassin",
+    "Sand King",
+    "Crystal Maiden",
+    "Rubick"
+   ],
+   "power": 896.1
+  },
+  {
+   "stage": 8,
+   "circuit": 2,
+   "circuit_name": "Qualificatória Aberta",
+   "index": 3,
+   "of": 5,
+   "final": false,
+   "tactic": "balanced",
+   "team": "Rising Rage Atual 2026",
+   "target": 0.55,
+   "rarity": "common",
+   "level": 1,
+   "initial": 3,
+   "complete": 5,
+   "heroes": [
+    "Shadow Fiend",
+    "Pudge",
+    "Axe",
+    "Mars",
+    "Chen"
+   ],
+   "power": 1079.4
+  },
+  {
+   "stage": 9,
+   "circuit": 2,
+   "circuit_name": "Qualificatória Aberta",
+   "index": 4,
+   "of": 5,
+   "final": false,
+   "tactic": "balanced",
+   "team": "Lindorfitos Atual 2026",
+   "target": 0.5,
+   "rarity": "common",
+   "level": 2,
+   "initial": 4,
+   "complete": 5,
+   "heroes": [
+    "Kez",
+    "Pudge",
+    "Clockwerk",
+    "Jakiro",
+    "Io"
+   ],
+   "power": 1102.4
+  },
+  {
+   "stage": 10,
+   "circuit": 2,
+   "circuit_name": "Qualificatória Aberta",
+   "index": 5,
+   "of": 5,
+   "final": true,
+   "tactic": "balanced",
+   "team": "Red Hot Chilli Pibble Atual 2026",
+   "target": 0.45,
+   "rarity": "common",
+   "level": 3,
+   "initial": 4,
+   "complete": 5,
+   "heroes": [
+    "Templar Assassin",
+    "Invoker",
+    "Centaur Warrunner",
+    "Io",
+    "Mirana"
+   ],
+   "power": 1126.5
+  },
+  {
+   "stage": 11,
+   "circuit": 3,
+   "circuit_name": "Qualificatória Regional",
+   "index": 1,
+   "of": 5,
+   "final": false,
+   "tactic": "balanced",
+   "team": "x5Gaming Atual 2026",
+   "target": 0.7,
+   "rarity": "common",
+   "level": 4,
+   "initial": 4,
+   "complete": 6,
+   "heroes": [
+    "Templar Assassin",
+    "Primal Beast",
+    "Pudge",
+    "Tusk",
+    "Crystal Maiden"
+   ],
+   "power": 1292.9
+  },
+  {
+   "stage": 12,
+   "circuit": 3,
+   "circuit_name": "Qualificatória Regional",
+   "index": 2,
+   "of": 5,
+   "final": false,
+   "tactic": "balanced",
+   "team": "Hokori Atual 2026",
+   "target": 0.65,
+   "rarity": "common",
+   "level": 5,
+   "initial": 4,
+   "complete": 6,
+   "heroes": [
+    "Kez",
+    "Templar Assassin",
+    "Spectre",
+    "Shadow Shaman",
+    "Lion"
+   ],
+   "power": 1319.8
+  },
+  {
+   "stage": 13,
+   "circuit": 3,
+   "circuit_name": "Qualificatória Regional",
+   "index": 3,
+   "of": 5,
+   "final": false,
+   "tactic": "balanced",
+   "team": "Estar Backs Atual 2026",
+   "target": 0.6,
+   "rarity": "common",
+   "level": 6,
+   "initial": 4,
+   "complete": 6,
+   "heroes": [
+    "Medusa",
+    "Ember Spirit",
+    "Timbersaw",
+    "Windranger",
+    "Ancient Apparition"
+   ],
+   "power": 1347.9
+  },
+  {
+   "stage": 14,
+   "circuit": 3,
+   "circuit_name": "Qualificatória Regional",
+   "index": 4,
+   "of": 5,
+   "final": false,
+   "tactic": "balanced",
+   "team": "Amaru Gaming Atual 2026",
+   "target": 0.55,
+   "rarity": "common",
+   "level": 8,
+   "initial": 4,
+   "complete": 6,
+   "heroes": [
+    "Kez",
+    "Primal Beast",
+    "Timbersaw",
+    "Pudge",
+    "Shadow Shaman"
+   ],
+   "power": 1376.1
+  },
+  {
+   "stage": 15,
+   "circuit": 3,
+   "circuit_name": "Qualificatória Regional",
+   "index": 5,
+   "of": 5,
+   "final": true,
+   "tactic": "balanced",
+   "team": "PlayTime Atual 2026",
+   "target": 0.5,
+   "rarity": "common",
+   "level": 10,
+   "initial": 4,
+   "complete": 6,
+   "heroes": [
+    "Faceless Void",
+    "Windranger",
+    "Earth Spirit",
+    "Mars",
+    "Lion"
+   ],
+   "power": 1403.6
+  },
+  {
+   "stage": 16,
+   "circuit": 4,
+   "circuit_name": "Tier 1",
+   "index": 1,
+   "of": 5,
+   "final": false,
+   "tactic": "balanced",
+   "team": "Team Resilience Atual 2026",
+   "target": 0.8,
+   "rarity": "rare",
+   "level": 5,
+   "initial": 4,
+   "complete": 4,
+   "heroes": [
+    "Shadow Fiend",
+    "Invoker",
+    "Axe",
+    "Mirana",
+    "Winter Wyvern"
+   ],
+   "power": 1418.9
+  },
+  {
+   "stage": 17,
+   "circuit": 4,
+   "circuit_name": "Tier 1",
+   "index": 2,
+   "of": 5,
+   "final": false,
+   "tactic": "balanced",
+   "team": "Vici Gaming Atual 2026",
+   "target": 0.7,
+   "rarity": "rare",
+   "level": 7,
+   "initial": 4,
+   "complete": 5,
+   "heroes": [
+    "Shadow Fiend",
+    "Puck",
+    "Centaur Warrunner",
+    "Io",
+    "Jakiro"
+   ],
+   "power": 1464.0
+  },
+  {
+   "stage": 18,
+   "circuit": 4,
+   "circuit_name": "Tier 1",
+   "index": 3,
+   "of": 5,
+   "final": false,
+   "tactic": "balanced",
+   "team": "GamerLegion Atual 2026",
+   "target": 0.6,
+   "rarity": "rare",
+   "level": 9,
+   "initial": 4,
+   "complete": 6,
+   "heroes": [
+    "Kez",
+    "Invoker",
+    "Centaur Warrunner",
+    "Bounty Hunter",
+    "Mirana"
+   ],
+   "power": 1558.3
+  },
+  {
+   "stage": 19,
+   "circuit": 4,
+   "circuit_name": "Tier 1",
+   "index": 4,
+   "of": 5,
+   "final": false,
+   "tactic": "gank_mid",
+   "team": "Aurora Gaming Atual 2026",
+   "target": 0.55,
+   "rarity": "rare",
+   "level": 10,
+   "initial": 4,
+   "complete": 6,
+   "heroes": [
+    "Lone Druid",
+    "Ember Spirit",
+    "Timbersaw",
+    "Lion",
+    "Jakiro"
+   ],
+   "power": 1590.3
+  },
+  {
+   "stage": 20,
+   "circuit": 4,
+   "circuit_name": "Tier 1",
+   "index": 5,
+   "of": 5,
+   "final": true,
+   "tactic": "balanced",
+   "team": "LGD Gaming Atual 2026",
+   "target": 0.5,
+   "rarity": "rare",
+   "level": 12,
+   "initial": 4,
+   "complete": 6,
+   "heroes": [
+    "Shadow Fiend",
+    "Windranger",
+    "Mars",
+    "Tusk",
+    "Mirana"
+   ],
+   "power": 1640.6
+  },
+  {
+   "stage": 21,
+   "circuit": 5,
+   "circuit_name": "The International",
+   "index": 1,
+   "of": 5,
+   "final": false,
+   "tactic": "balanced",
+   "team": "Team Liquid Atual 2026",
+   "target": 0.8,
+   "rarity": "legendary",
+   "level": 12,
+   "initial": 4,
+   "complete": 6,
+   "heroes": [
+    "Shadow Fiend",
+    "Lina",
+    "Centaur Warrunner",
+    "Tusk",
+    "Mirana"
+   ],
+   "power": 1808.6
+  },
+  {
+   "stage": 22,
+   "circuit": 5,
+   "circuit_name": "The International",
+   "index": 2,
+   "of": 5,
+   "final": false,
+   "tactic": "balanced",
+   "team": "BetBoom Team Atual 2026",
+   "target": 0.7,
+   "rarity": "legendary",
+   "level": 15,
+   "initial": 4,
+   "complete": 6,
+   "heroes": [
+    "Kez",
+    "Puck",
+    "Centaur Warrunner",
+    "Mirana",
+    "Shadow Shaman"
+   ],
+   "power": 1872.1
+  },
+  {
+   "stage": 23,
+   "circuit": 5,
+   "circuit_name": "The International",
+   "index": 3,
+   "of": 5,
+   "final": false,
+   "tactic": "balanced",
+   "team": "Team Yandex Atual 2026",
+   "target": 0.6,
+   "rarity": "legendary",
+   "level": 16,
+   "initial": 4,
+   "complete": 6,
+   "heroes": [
+    "Kez",
+    "Invoker",
+    "Centaur Warrunner",
+    "Hoodwink",
+    "Winter Wyvern"
+   ],
+   "power": 1913.1
+  },
+  {
+   "stage": 24,
+   "circuit": 5,
+   "circuit_name": "The International",
+   "index": 4,
+   "of": 5,
+   "final": false,
+   "tactic": "balanced",
+   "team": "PARIVISION Atual 2026",
+   "target": 0.55,
+   "rarity": "legendary",
+   "level": 18,
+   "initial": 4,
+   "complete": 6,
+   "heroes": [
+    "Nature's Prophet",
+    "Puck",
+    "Timbersaw",
+    "Dark Willow",
+    "Lion"
+   ],
+   "power": 1952.4
+  },
+  {
+   "stage": 25,
+   "circuit": 5,
+   "circuit_name": "The International",
+   "index": 5,
+   "of": 5,
+   "final": true,
+   "tactic": "farm_late",
+   "team": "Team Spirit Atual 2026",
+   "target": 0.5,
+   "rarity": "legendary",
+   "level": 20,
+   "initial": 4,
+   "complete": 6,
+   "heroes": [
+    "Terrorblade",
+    "Pangolier",
+    "Doom",
+    "Tusk",
+    "Hoodwink"
+   ],
+   "power": 2131.3
+  }
+ ],
+ "win_rates": {
+  "novo": [
+   0.99,
+   0.917,
+   0.823,
+   0.733,
+   0.71,
+   0.743,
+   0.567,
+   0.19,
+   0.313,
+   0.29,
+   0.163,
+   0.053,
+   0.02,
+   0.063,
+   0.053,
+   0.003,
+   0.027,
+   0.01,
+   0.003,
+   0.01,
+   0.007,
+   0.003,
+   0.003,
+   0.007,
+   0.0
+  ],
+  "dia3": [
+   1.0,
+   0.983,
+   0.947,
+   0.86,
+   0.907,
+   0.897,
+   0.76,
+   0.407,
+   0.583,
+   0.513,
+   0.34,
+   0.18,
+   0.067,
+   0.163,
+   0.137,
+   0.03,
+   0.103,
+   0.067,
+   0.043,
+   0.013,
+   0.013,
+   0.017,
+   0.01,
+   0.017,
+   0.0
+  ],
+  "comum_nv1": [
+   1.0,
+   0.997,
+   0.99,
+   0.957,
+   0.98,
+   0.993,
+   0.94,
+   0.72,
+   0.843,
+   0.747,
+   0.66,
+   0.417,
+   0.287,
+   0.363,
+   0.403,
+   0.14,
+   0.287,
+   0.233,
+   0.157,
+   0.143,
+   0.103,
+   0.097,
+   0.07,
+   0.047,
+   0.0
+  ],
+  "raro_nv10": [
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   0.97,
+   0.983,
+   0.987,
+   0.957,
+   0.873,
+   0.663,
+   0.86,
+   0.8,
+   0.623,
+   0.757,
+   0.667,
+   0.583,
+   0.55,
+   0.427,
+   0.447,
+   0.337,
+   0.277,
+   0.017
+  ],
+  "cheio_nv20": [
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   0.993,
+   0.983,
+   0.937,
+   0.97,
+   0.97,
+   0.917,
+   0.923,
+   0.937,
+   0.86,
+   0.893,
+   0.767,
+   0.777,
+   0.693,
+   0.69,
+   0.127
+  ]
+ },
+ "new_player": {
+  "regra atual, sem reparo": {
+   "mediana": 6.0,
+   "p90": 8,
+   "fecharam": 1.0,
+   "tries": {
+    "1": {
+     "partidas": 404,
+     "vitorias": 400,
+     "taxa": 0.99
+    },
+    "2": {
+     "partidas": 419,
+     "vitorias": 400,
+     "taxa": 0.955
+    },
+    "3": {
+     "partidas": 476,
+     "vitorias": 400,
+     "taxa": 0.84
+    },
+    "4": {
+     "partidas": 578,
+     "vitorias": 400,
+     "taxa": 0.692
+    },
+    "5": {
+     "partidas": 544,
+     "vitorias": 400,
+     "taxa": 0.735
+    }
+   }
+  },
+  "D13 puro, sem reparo": {
+   "mediana": 10.0,
+   "p90": 40,
+   "fecharam": 0.882,
+   "tries": {
+    "1": {
+     "partidas": 404,
+     "vitorias": 400,
+     "taxa": 0.99
+    },
+    "2": {
+     "partidas": 420,
+     "vitorias": 400,
+     "taxa": 0.952
+    },
+    "3": {
+     "partidas": 939,
+     "vitorias": 395,
+     "taxa": 0.421
+    },
+    "4": {
+     "partidas": 2528,
+     "vitorias": 377,
+     "taxa": 0.149
+    },
+    "5": {
+     "partidas": 2036,
+     "vitorias": 353,
+     "taxa": 0.173
+    }
+   }
+  },
+  "D13 puro, reparo com os Fragmentos ganhos": {
+   "mediana": 8.0,
+   "p90": 40,
+   "fecharam": 0.887,
+   "tries": {
+    "1": {
+     "partidas": 404,
+     "vitorias": 400,
+     "taxa": 0.99
+    },
+    "2": {
+     "partidas": 420,
+     "vitorias": 400,
+     "taxa": 0.952
+    },
+    "3": {
+     "partidas": 839,
+     "vitorias": 396,
+     "taxa": 0.472
+    },
+    "4": {
+     "partidas": 2243,
+     "vitorias": 378,
+     "taxa": 0.169
+    },
+    "5": {
+     "partidas": 1881,
+     "vitorias": 355,
+     "taxa": 0.189
+    }
+   }
+  }
+ },
+ "one_time": {
+  "points": 925,
+  "fragments": 530,
+  "chests": 8
+ }
+}

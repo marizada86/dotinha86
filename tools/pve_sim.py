@@ -71,6 +71,17 @@ def new_collection(cat, rng, extra_chests: int = 0) -> list[list]:
                                          for k, i, r in extra]
 
 
+def fillable_deck(cat, rng, extra_chests: int = 0):
+    """Deck da coleção nova. Coleção que não cobre as 5 posições é sorteada de novo: a medição vale para quem
+    consegue montar deck (a fração que não consegue está na evidência PVE-r8)."""
+    for _ in range(100):
+        try:
+            return pve.collection_deck(cat, [tuple(c) for c in new_collection(cat, rng, extra_chests)])
+        except ValueError:
+            continue
+    raise SystemExit("nenhuma coleção nova monta as 5 posições")
+
+
 def capped(cat, lu, cap: str):
     """Cópia do lineup com cada carta na menor raridade entre `cap` e o requisito dela."""
     lu = copy.deepcopy(lu)
@@ -91,9 +102,9 @@ def capped(cat, lu, cap: str):
 
 def reference(cat, name: str, rng):
     if name == "novo":
-        return pve.collection_deck(cat, [tuple(c) for c in new_collection(cat, rng)])
+        return fillable_deck(cat, rng)
     if name == "dia3":
-        return pve.collection_deck(cat, [tuple(c) for c in new_collection(cat, rng, DAY3_CHESTS)])
+        return fillable_deck(cat, rng, DAY3_CHESTS)
     team = rng.choice(sorted(cat.bot_teams()))
     if name == "comum_nv1":
         return capped(cat, smart_lineup(cat, team, rng, level=1), "common")
@@ -197,7 +208,7 @@ def run_new_player(cat, seed: int, last_stage: int, repair: bool, no_wear: tuple
     no_wear: circuitos que não gastam durabilidade.
     """
     rng = random.Random(seed)
-    lu = pve.collection_deck(cat, [tuple(c) for c in new_collection(cat, rng)])
+    lu = fillable_deck(cat, rng)
     stage, matches, frags, tries = 1, 0, 0, {}
     while stage <= last_stage and matches < MAX_MATCHES:
         res = play_match(cat, lu, pve.stage_bot(cat, stage), seed=rng.randrange(1 << 31))
@@ -242,7 +253,7 @@ def report(cat, a) -> dict:
     p1 = min(steps) >= pve.STAGE_MIN_STEP - 0.001 and all(b > a for a, b in zip(medians, medians[1:]))
 
     c1_last = len(pve.CIRCUITS[0].stages)
-    reg_last = c1_last + len(pve.CIRCUITS[1].stages)
+    reg_last = sum(len(c.stages) for c in pve.CIRCUITS[:3])       # fim da Qualificatória Regional (3º degrau)
     paths = {}
     policies = (("regra atual, sem reparo", False, R.PVE_NO_WEAR_CIRCUITS),
                 ("D13 puro, sem reparo", False, ()),
