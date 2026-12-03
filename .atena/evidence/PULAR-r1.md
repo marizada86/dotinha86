@@ -13,3 +13,6 @@
 `tests/fixtures/manual_numbers.json`. Os testes acima rodaram com o trabalho em andamento dela junto.
 Arquivos só desta mudança: `engine/dota86/perks.py`, `web/src/OpeningOverlay.jsx`, `web/src/pages/Shop.jsx`,
 `data/patch_notes.json`, a spec e esta evidência.
+
+## Cópia limpa (conteúdo do commit `58cefbc`, sem a Roleta)
+Motor 205, 12 checagens web, `vite build` com `npm ci` e API 412 (1 pulado): tudo passou. O commit `9aa54dd` (Roleta), posterior, não entrou neste teste.

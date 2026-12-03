@@ -1,6 +1,14 @@
 {
   "patches": [
     {
+      "version": "2026-12-03.6",
+      "date": "2026-12-03",
+      "title": "Roleta",
+      "items": [
+        {"kind": "novidade", "text": "Roleta: 5 giros grátis a cada 8 horas, com Fragmentos, baús, pacotes temáticos, carta do pool da semana e, para quem fechou o Amador, um mês de Dotinha+. As chances de cada prêmio ficam na página."}
+      ]
+    },
+    {
       "version": "2026-12-03.5",
       "date": "2026-12-03",
       "title": "Pular abertura",
