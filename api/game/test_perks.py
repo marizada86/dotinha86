@@ -68,6 +68,8 @@ class PerksTest(TestCase):
 
 
 LOCKED = {
+    "/api/perks/auto-repair": ("auto_repair", {"on": False, "reserve": 0, "cap": 0}),
+    "/api/decks/fill-items": ("deck_helper", {"slots": []}),
     "/api/combat/quick-repair": ("quick_repair", {"card": 0}),
     "/api/combat/quick-fuse": ("quick_fuse", {"a": 0, "b": 0}),
     "/api/combat/quick-sell": ("quick_sell", {"card": 0}),
@@ -103,6 +105,7 @@ class BatchLocksTest(TestCase):
                                ("forge", {}), ("train", {})):
             Ledger.objects.create(player=p, action=action, points_after=0, fragments_after=0, detail=detail)
         self.assertEqual(S.perk_progress(p), {"chests_opened": 0, "has_repair_all": 0, "pairs_by_hand": 1, "confirmed_actions": 3,
+                                              "has_dashboard": 0, "free_chest_days": 0, "decks_saved": 0, "items_for_auto": 0, "has_deck": 0,
                                               "items_repaired": 3, "pairs_fused": 3,
                                               "cards_dismantled": 3, "forges": 1, "trainings": 1})
 
@@ -141,3 +144,54 @@ class QuickSellTest(TestCase):
             S.quick_sell(p.pk, second.pk)
         self.assertGreater(S.quick_sell(p.pk, only.pk), 0)
         self.assertEqual(Card.objects.filter(owner=p).count(), 2)
+
+
+class DeckSlotsAndHelperTest(TestCase):
+    def deck(self, p, deck_id=None, name="um"):
+        d = S.autofill_deck(p, "balanced")
+        return S.save_deck(p.pk, name, "balanced", d["team_card"], d["slots"], deck_id)
+
+    def setUp(self):
+        self.p = open_pack(make_player("vagas", fragments=1000, deck_slots=None))
+
+    def test_one_slot_then_buy_and_delete_frees(self):
+        p = self.p
+        first = self.deck(p)
+        with self.assertRaisesMessage(S.GameError, "Sem vaga"):
+            self.deck(p, name="dois")
+        self.deck(p, first.pk, "renomeado")                      # editar nunca é recusado
+        S.buy_perk(p.pk, "deck_slots")
+        p.refresh_from_db()
+        self.assertEqual((p.deck_slots, p.fragments, S.perks_state(p)[-1]["fragments"]), (2, 700, 600))
+        second = self.deck(p, name="dois")
+        S.delete_deck(p.pk, second.pk)
+        self.deck(p, name="outro")
+        p.refresh_from_db()
+        self.assertEqual(p.decks_saved, 4)
+
+    def test_fill_items_keeps_pros_and_heroes(self):
+        d = S.autofill_deck(self.p, "balanced")
+        bare = [{**s, "starting": [], "items": []} for s in d["slots"]]
+        got = S.fill_items(self.p, "balanced", bare)
+        self.assertEqual([s["position"] for s in got], [s["position"] for s in d["slots"]])
+        self.assertTrue(any(s["starting"] or s["items"] for s in got))
+        used = {i for s in got for i in s["starting"] + s["items"]}
+        self.assertEqual(set(Card.objects.filter(pk__in=used).values_list("kind", flat=True)), {"item"})
+
+    def test_auto_repair_respects_switch_reserve_and_cap(self):
+        p = self.p
+        deck = self.deck(p)
+        items = Card.objects.filter(owner=p, kind="item", pk__in=deck.card_ids())
+        items.update(durability=0)
+        total = S.auto_repair_quote(p, deck)["cost"]
+        p.perks = ["auto_repair"]
+        p.save(update_fields=["perks"])
+        self.assertEqual(S.run_auto_repair(p, deck), 0)            # desligado
+        S.set_auto_repair(p.pk, True, 0, 40)
+        p.refresh_from_db()
+        first = S.run_auto_repair(p, deck)
+        self.assertTrue(0 < first <= 40 < total)
+        self.assertLessEqual(first + S.run_auto_repair(p, deck), 40)   # teto do dia
+        S.set_auto_repair(p.pk, True, 100000, 100000)
+        p.refresh_from_db()
+        self.assertEqual(S.run_auto_repair(p, deck), 0)            # reserva

@@ -180,6 +180,7 @@ def me(request, p):
             "single_locks": S.pve.locked_singles(S.catalog(), p.pve_cleared),    # pro-player → etapa a vencer
             "playtester": p.playtester,
             "perks": S.owned_perks(p),
+            "deck_slots": S.deck_slots(p), "auto_repair": S.auto_repair_settings(p),
             "starter": {"left": p.starter_chests_left, "total": E.STARTER_CHESTS,
                         "next": None if p.starter_chests_left <= 0
                         else E.STARTER_CHESTS - p.starter_chests_left + 1},
@@ -420,6 +421,22 @@ def quick_fuse(request, p):
 def quick_sell(request, p):
     S.require_perk(p, "quick_sell")
     return {"fragments": S.quick_sell(p.pk, int(_body(request)["card"]))}
+
+
+@require_POST
+@api
+def auto_repair_settings(request, p):
+    S.require_perk(p, "auto_repair")
+    b = _body(request)
+    return S.set_auto_repair(p.pk, bool(b["on"]), int(b["reserve"]), int(b["cap"]))
+
+
+@require_POST
+@api
+def deck_fill_items(request, p):
+    S.require_perk(p, "deck_helper")
+    b = _body(request)
+    return S.fill_items(p, b.get("tactic", "balanced"), b.get("slots", []))
 
 
 @api

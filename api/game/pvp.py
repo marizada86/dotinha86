@@ -208,6 +208,7 @@ def battle(player_id: int, deck_id: int, kind: str, opp_id: int) -> Match:
         raise GameError("Deck inexistente")
     cat = S.catalog()
     casual = playtest.is_casual(p)
+    repaired = 0 if casual else S.run_auto_repair(p, deck)
     lu, mapping = S._lineup(p, deck.tactic, deck.team_card_id, deck.slots)
     my_index = ST.strength_index(cat, lu)
     if human:

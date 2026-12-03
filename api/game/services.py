@@ -228,7 +228,7 @@ def perk_progress(p: Player) -> dict:
     rows = Ledger.objects.filter(player=p, action__in=["repair", "fuse", "forge", "train", *confirmed])
     for action, detail in rows.values_list("action", "detail"):
         d = detail or {}
-        if action in confirmed or (action == "repair" and d.get("cards")):
+        if (action in confirmed and not d.get("auto")) or (action == "repair" and d.get("cards")):
             have["confirmed_actions"] += 1
         if action == "fuse":
             have["pairs_by_hand"] += 1
@@ -240,7 +240,16 @@ def perk_progress(p: Player) -> dict:
             have["cards_dismantled"] += len(d.get("cards") or [])
         elif action in ("forge", "train"):
             have["forges" if action == "forge" else "trainings"] += 1
-    return {"chests_opened": chests_opened(p), "has_repair_all": int("repair_all" in owned_perks(p)), **have}
+    owned = owned_perks(p)
+    days = {timezone.localtime(t).date() for t in Ledger.objects.filter(player=p, action="chest_free").values_list("created", flat=True)}
+    return {"chests_opened": chests_opened(p), "has_repair_all": int("repair_all" in owned),
+            "has_dashboard": int("dashboard" in owned), "free_chest_days": len(days), "decks_saved": p.decks_saved,
+            "items_for_auto": have["items_repaired"] if "repair_all" in owned else 0,
+            "has_deck": int(p.decks.exists()), **have}
+
+
+def deck_slots(p: Player) -> int:
+    return P.DECK_SLOTS_MAX if p.playtester else (p.deck_slots or 1)
 
 
 def require_perk(p: Player, perk_id: str) -> None:
@@ -256,8 +265,11 @@ def owned_perks(p: Player) -> list[str]:
 
 def perks_state(p: Player) -> list[dict]:
     owned, have = set(owned_perks(p)), perk_progress(p)
+    slots = deck_slots(p)
+    owned = (owned - {"deck_slots"}) | ({"deck_slots"} if slots >= P.DECK_SLOTS_MAX else set())
     return [{"id": k, "name": v["name"], "family": v["family"], "description": v["description"],
-             "fragments": v["fragments"], "owned": k in owned,
+             "fragments": P.deck_slot_price(slots) if k == "deck_slots" else v["fragments"], "owned": k in owned,
+             **({"slots": slots, "slots_max": P.DECK_SLOTS_MAX} if k == "deck_slots" else {}),
              "need": {"text": v["need_text"], "unit": v["unit"], "count": v["need"]["count"],
                       "have": min(have[v["need"]["kind"]], v["need"]["count"])}}
             for k, v in P.PERKS.items()]
@@ -269,13 +281,21 @@ def buy_perk(player_id: int, perk_id: str) -> None:
     perk = P.PERKS.get(perk_id) if isinstance(perk_id, str) else None
     if not perk:
         raise GameError("Melhoria inexistente")
-    if perk_id in owned_perks(p):
+    if perk_id == "deck_slots":                       # repetível: cada compra é uma vaga
+        if deck_slots(p) >= P.DECK_SLOTS_MAX:
+            raise GameError("Você já tem todas as vagas de deck")
+    elif perk_id in owned_perks(p):
         raise GameError("Você já tem esta Melhoria")
     missing = perk["need"]["count"] - perk_progress(p)[perk["need"]["kind"]]
     if missing > 0:
         raise GameError(f"Faltam {missing} {perk['unit']} para liberar {perk['name']}")
-    p.perks = [*(p.perks or []), perk_id]
-    _move(p, "perk_buy", fragments=-perk["fragments"], perk=perk_id)
+    price = perk["fragments"]
+    if perk_id == "deck_slots":
+        price = P.deck_slot_price(deck_slots(p))
+        p.deck_slots = deck_slots(p) + 1
+    else:
+        p.perks = [*(p.perks or []), perk_id]
+    _move(p, "perk_buy", fragments=-price, perk=perk_id)
 
 
 @transaction.atomic
@@ -698,10 +718,56 @@ def save_deck(player_id: int, name: str, tactic: str, team_card: int | None, slo
               deck_id: int | None = None) -> Deck:
     p = _locked(player_id)
     _lineup(p, tactic, team_card, slots)
+    if not deck_id and p.decks.count() >= deck_slots(p):
+        raise GameError("Sem vaga para outro deck: exclua um ou compre uma vaga na aba Bancada da Oficina")
     deck = Deck.objects.get(pk=deck_id, owner=p) if deck_id else Deck(owner=p)
     deck.name, deck.tactic, deck.team_card_id, deck.slots = name[:60], tactic, team_card, slots
     deck.save()
+    p.decks_saved += 1
+    p.save(update_fields=["decks_saved"])
     return deck
+
+
+AUTO_REPAIR_DEFAULT = {"on": False, "reserve": 200, "cap": 200}
+
+
+def auto_repair_settings(p: Player) -> dict:
+    return {**AUTO_REPAIR_DEFAULT, **(p.auto_repair or {})}
+
+
+@transaction.atomic
+def set_auto_repair(player_id: int, on: bool, reserve: int, cap: int) -> dict:
+    p = _locked(player_id)
+    if not (0 <= reserve <= 100000 and 0 <= cap <= 100000):
+        raise GameError("Reserva e teto vão de 0 a 100000")
+    p.auto_repair = {"on": bool(on), "reserve": reserve, "cap": cap}
+    p.save(update_fields=["auto_repair"])
+    return p.auto_repair
+
+
+def run_auto_repair(p: Player, deck: Deck) -> int:
+    """Reparo automático antes da partida (SPEC-DOTA86-029): opt-in, mais baratos primeiro, sem passar da reserva nem do
+    teto do dia. `p` já vem travado pela partida. Devolve o que gastou."""
+    cfg = auto_repair_settings(p)
+    if not cfg["on"] or "auto_repair" not in owned_perks(p):
+        return 0
+    start = timezone.localtime().replace(hour=0, minute=0, second=0, microsecond=0)
+    spent = -sum(x.fragments_delta for x in Ledger.objects.filter(player=p, action="auto_repair", created__gte=start)
+                 if (x.detail or {}).get("auto"))
+    room = min(cfg["cap"] - spent, p.fragments - cfg["reserve"])
+    total, done = 0, []
+    worn = [c for c in Card.objects.filter(owner=p, kind="item", pk__in=deck.card_ids()) if c.durability < c.durability_max]
+    for c in sorted(worn, key=lambda c: (_repair_cost(c), c.pk)):
+        cost = _repair_cost(c)
+        if total + cost > room:
+            break
+        c.durability = c.durability_max
+        c.save(update_fields=["durability"])
+        total += cost
+        done.append(c.pk)
+    if total:
+        _move(p, "auto_repair", fragments=-total, cards=done, auto=True)
+    return total
 
 
 @transaction.atomic
@@ -752,6 +818,21 @@ def autofill_deck(p: Player, tactic: str = "balanced") -> dict:
     return {"tactic": tactic, "team_card": team, "slots": slots}
 
 
+def fill_items(p: Player, tactic: str, slots: list[dict]) -> list[dict]:
+    """Montador: refaz só os itens, mantendo pro-player e herói de cada lane."""
+    if tactic not in R.TACTICS:
+        raise GameError("Tática inválida")
+    cards = list(p.cards.order_by("pk"))
+    index = {c.pk: i for i, c in enumerate(cards)}
+    fixed = {int(s["position"]): (index.get(s.get("pro")), index.get(s.get("hero"))) for s in slots}
+    if set(fixed) != set(R.POSITIONS) or all(h is None for _, h in fixed.values()):
+        raise GameError("Escolha os heróis das lanes antes de preencher os itens")
+    rows = [(c.kind, c.card_id, c.rarity, c.durability, c.durability_max) for c in cards]
+    _, keys = pve.autofill(catalog(), rows, tactic, partial=True, fixed=fixed)
+    return [{"position": pos, "starting": [cards[i].pk for i in k["starting"]], "items": [cards[i].pk for i in k["items"]]}
+            for pos, k in keys["slots"].items()]
+
+
 # --- PvE: circuito em escada (SPEC-DOTA86-005) -----------------------------------
 
 def circuits(p: Player) -> dict:
@@ -789,6 +870,7 @@ def battle_pve(player_id: int, deck_id: int, stage: int) -> Match:
         raise GameError("Etapa bloqueada: vença a etapa anterior")
     circuit = pve.stage_info(stage)[0]
     deck = Deck.objects.get(pk=deck_id, owner=p)
+    repaired = 0 if casual else run_auto_repair(p, deck)
     lu, mapping = _lineup(p, deck.tactic, deck.team_card_id, deck.slots)
     seed = _rng.randrange(1 << 31)
     bot = pve.stage_bot(catalog(), stage)
@@ -822,6 +904,8 @@ def battle_pve(player_id: int, deck_id: int, stage: int) -> Match:
     # desgaste: só itens comprados (PLAN-002 Q5); o tutorial pode não gastar (R.PVE_NO_WEAR_CIRCUITS)
     worn = _wear(res, mapping) if circuit.id not in R.PVE_NO_WEAR_CIRCUITS else []
     rewards = _apply_payout(p, deck, pay, worn, "match_reward", seed=seed, won=won, stage=stage)
+    if repaired:
+        rewards["auto_repair"] = repaired
 
     # progressão: 1ª vitória na etapa (uma vez por conta, fora do limite diário) e fecho do circuito
     if first:

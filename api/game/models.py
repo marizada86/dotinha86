@@ -48,6 +48,10 @@ class Player(models.Model):
     patch_seen = models.CharField(max_length=32, blank=True, default="")
     # Melhorias liberadas (ids de engine/dota86/perks.py). Nulo = nenhuma; voltar a imagem antiga segue criando conta.
     perks = models.JSONField(null=True, blank=True, default=list)
+    # Vagas de deck e Melhorias de painel (SPEC-DOTA86-029). Nulos valem o padrão: voltar a imagem antiga segue criando conta.
+    deck_slots = models.PositiveSmallIntegerField(null=True, blank=True)          # nulo = 1
+    decks_saved = models.PositiveIntegerField(default=0, db_default=0)
+    auto_repair = models.JSONField(null=True, blank=True)                          # {"on", "reserve", "cap"}
     created = models.DateTimeField(auto_now_add=True)
 
     class Meta:

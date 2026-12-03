@@ -26,6 +26,33 @@ function SureOptions({ player }) {
   );
 }
 
+// Reparo automático: começa desligado; reserva e teto são do jogador.
+function AutoRepairOptions({ ctx }) {
+  const [cfg, setCfg] = useState(ctx.me.auto_repair);
+  const save = async (next) => {
+    try {
+      setCfg(await api("perks/auto-repair", next));
+      await ctx.refresh();
+      ctx.notify(next.on ? "Reparo automático ligado" : "Reparo automático desligado");
+    } catch (e) { ctx.notify(e.message, "error"); }
+  };
+  const num = (key, label) => (
+    <label className="field"><span>{label}</span>
+      <input type="number" min={0} max={100000} value={cfg[key]} onChange={(e) => setCfg({ ...cfg, [key]: Number(e.target.value) })} />
+    </label>
+  );
+  return (
+    <div className="row" style={{ alignItems: "flex-end" }}>
+      <label className="small row" style={{ textTransform: "none", minHeight: 40 }}>
+        <input type="checkbox" checked={cfg.on} onChange={(e) => save({ ...cfg, on: e.target.checked })} /> Ligado
+      </label>
+      {num("reserve", "Guardar ao menos")}
+      {num("cap", "Teto por dia")}
+      <button type="button" onClick={() => save(cfg)}>Salvar</button>
+    </div>
+  );
+}
+
 export default function Bench({ ctx, run }) {
   const { me, confirm } = ctx;
   const [perks, setPerks] = useState(null);
@@ -47,6 +74,7 @@ export default function Bench({ ctx, run }) {
         return (
           <div className="grid" key={x.id} style={{ gap: 6 }}>
             <h3 style={{ margin: 0 }}>{x.name}</h3>
+            {x.slots != null && <p className="small muted" style={{ margin: 0 }}>Você tem {x.slots} de {x.slots_max} vagas.</p>}
             <p style={{ margin: 0 }}>{x.description}</p>
             {x.owned ? <p className="ok" style={{ margin: 0 }}><Glyph id="shield-ok" size={16} /> Liberada</p> : (
               <>
@@ -62,6 +90,7 @@ export default function Bench({ ctx, run }) {
               </>
             )}
             {x.owned && x.id === "sure" && <SureOptions player={me.player} />}
+            {x.owned && x.id === "auto_repair" && <AutoRepairOptions ctx={ctx} />}
           </div>
         );
       })}

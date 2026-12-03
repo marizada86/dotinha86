@@ -104,4 +104,57 @@ PERKS = {
         "unit": "compras, lotes e desmontes",
         "fragments": 150,
     },
+    "dashboard": {
+        "name": "Dashboard",
+        "family": "Painel",
+        "description": "No Início, as pendências do dia com contagem e atalho.",
+        "need": {"kind": "free_chest_days", "count": 3},
+        "need_text": "abrir o baú grátis",
+        "unit": "dias com o baú grátis aberto",
+        "fragments": 200,
+    },
+    "card_marks": {
+        "name": "Monitor de cartas",
+        "family": "Painel",
+        "description": "Selos na Coleção: desgastada, pronta para fundir e repetida.",
+        "need": {"kind": "has_dashboard", "count": 1},
+        "need_text": "ter o Dashboard",
+        "unit": "Dashboard liberado",
+        "fragments": 150,
+    },
+    "deck_helper": {
+        "name": "Montador",
+        "family": "Painel",
+        "description": "Preencher só os itens do deck, sem mexer em pro-players e heróis.",
+        "need": {"kind": "decks_saved", "count": 3},
+        "need_text": "salvar decks",
+        "unit": "vezes que salvou um deck",
+        "fragments": 250,
+    },
+    "auto_repair": {
+        "name": "Reparo automático",
+        "family": "Conforto",
+        "description": "Antes da partida, repara o deck usado, com reserva e teto do dia. Você liga na Bancada.",
+        "need": {"kind": "items_for_auto", "count": 30},
+        "need_text": "reparar itens, já com a Bancada de reparo",
+        "unit": "itens reparados (com a Bancada de reparo)",
+        "fragments": 400,
+    },
+    "deck_slots": {
+        "name": "Novo deck",
+        "family": "Capacidade",
+        "description": "Mais uma vaga de deck, até 10.",
+        "need": {"kind": "has_deck", "count": 1},
+        "need_text": "salvar um deck",
+        "unit": "deck salvo",
+        "fragments": 300,
+    },
 }
+
+# Vagas de deck (Q33): começa com 1; o preço é o da vaga que se compra (2ª, 3ª, 4ª; dali em diante o último).
+DECK_SLOTS_MAX = 10
+DECK_SLOT_PRICES = (300, 600, 1000, 1500)
+
+
+def deck_slot_price(owned: int) -> int:
+    return DECK_SLOT_PRICES[min(max(owned, 1), len(DECK_SLOT_PRICES)) - 1]

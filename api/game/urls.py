@@ -45,6 +45,8 @@ urlpatterns = [
     path("combat/burn-batch", v.burn_batch),
     path("combat/train", v.train),
     path("combat/train-batch", v.train_batch),
+    path("perks/auto-repair", v.auto_repair_settings),
+    path("decks/fill-items", v.deck_fill_items),
     path("combat/quick-repair", v.quick_repair),
     path("combat/quick-fuse", v.quick_fuse),
     path("combat/quick-sell", v.quick_sell),

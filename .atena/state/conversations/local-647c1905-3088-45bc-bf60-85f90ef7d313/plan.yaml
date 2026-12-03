@@ -10,8 +10,8 @@ active_plan:
   status: "APPROVED"
   approval_mode: "per-batch"
 plan_cursor:
-  batch: "B-005"
-  spec: ".atena/specs/SPEC-DOTA86-028/spec.md"
-  checkpoint: "B-005 implementado e verificado (MELHORIAS-r2), em commit local; B-006 aguarda aprovacao; pacote ed771a973d31 nao inclui B-004 nem B-005"
+  batch: "B-006"
+  spec: ".atena/specs/SPEC-DOTA86-029/spec.md"
+  checkpoint: "B-006 implementado e verificado (MELHORIAS-r3), em commit local; B-007 aguarda aprovacao; pacote ed771a973d31 nao inclui B-004 a B-006"
 suspension: null
 deferred_requests: []

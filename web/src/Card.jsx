@@ -12,7 +12,7 @@ const TOWER = { early: "tower-1", mid: "tower-2", late: "tower-3" };
 
 // Estados da bíblia §6.4: blocked = motivo de não poder usar na ação atual (esmaecida, com dica);
 // isNew = selo NOVA; undiscovered = silhueta, só no álbum.
-export default function Card({ cat, card, selected, onClick, count, children, size = "m", blocked, isNew, undiscovered, noCopy }) {
+export default function Card({ cat, card, selected, onClick, count, children, size = "m", blocked, isNew, undiscovered, noCopy, marks }) {
   const { name } = cardInfo(cat, card);
   const st = cardStats(cat, card);
   const rar = RARITY_LABEL[card.rarity];
@@ -93,11 +93,12 @@ export default function Card({ cat, card, selected, onClick, count, children, si
           <span className="small muted">teto {st.cap} · {RARITY_LABEL[st.required]} libera {st.maxLevel}</span>
         )}
         {card.durability_max ? <Durability card={card} /> : null}
-        {(card.in_deck || card.forged || card.locked) && (
+        {(card.in_deck || card.forged || card.locked || marks?.length > 0) && (
           <span className="seals">
             {card.in_deck && <span className="tag">no deck</span>}
             {card.forged && <span className="tag"><Glyph id="anvil" size={12} /> forjada</span>}
             {card.locked && <span className="tag"><Glyph id="shield-ok" size={12} /> travada</span>}
+            {marks?.map((m) => <span key={m} className="tag warn">{m}</span>)}
           </span>
         )}
       </div>

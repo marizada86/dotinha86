@@ -18,6 +18,7 @@ Atena, vamos continuar o Dota86. Leia este contexto antes de qualquer ação.
 4. Evidências mais recentes: `M0-balance-r7`, `ECON-r4`, `PVE-r4`
 
 ## Estado mais recente (2026-12-02, depois da publicação). Onde divergir dos blocos abaixo, vale este
+- **B-006 (painel e capacidade) feito, em commit local** ([MELHORIAS-r3](evidence/MELHORIAS-r3.md), SPEC-029, migração `0026`): 16 Melhorias; falta `replay_2x` (B-007). Conta nova começa com 1 deck. Próximo: pacote novo ou B-007, com aprovação.
 - **B-005 (Quick e "Sim, tenho certeza") feito, em commit local** ([MELHORIAS-r2](evidence/MELHORIAS-r2.md), SPEC-028): 11 de 21. Próximo: B-006 (painel e capacidade), com aprovação.
 - **B-004 (Melhorias de Lote) feito, em commit local** ([MELHORIAS-r1](evidence/MELHORIAS-r1.md), SPEC-027): 6 de 21. Fora do pacote `ed771a973d31`. O reparo do deck (Início e Decks) também tranca, por decisão do dono; próximo B-005, com aprovação.
 - **Roteiro único: [PLAN-DOTA86-032](vault/canon/PLAN-DOTA86-032-menu-pendencias-e-roteiro.md) (APROVADO, por lote).** Pendências na §2, lotes na §5; o playtest M1.4 ficou para o fim, no `dota86-dev.marizverso.com`. **B-001 (menu novo) feito** ([MENU-r1](evidence/MENU-r1.md)); **B-002 liberado** (nota de patch 2026-12-02.3, commits locais e pacote). **A publicação não é daqui:** vai num plano do marizverso, junto do novo painel admin. Pacote pronto: `ed771a973d31` ([DEV-r6](evidence/DEV-r6.md), [passagem](vault/drafts/PASSAGEM-DOTA86-para-plano-do-site-pacote-ed771a9.md)). Faltam o dono rever as telas e o playtest.

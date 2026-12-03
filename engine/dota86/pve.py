@@ -249,7 +249,7 @@ def collection_deck(catalog: Catalog, cards: list[tuple], tactic: str = "balance
 
 
 def autofill(catalog: Catalog, cards: list[tuple], tactic: str = "balanced",
-             partial: bool = False) -> tuple[Lineup | None, dict]:
+             partial: bool = False, fixed: dict | None = None) -> tuple[Lineup | None, dict]:
     """"Preencher com a coleção": monta o melhor deck simples com as cartas que o jogador tem.
 
     `partial` (PLAN-DOTA86-013 D4): com pros ou heróis de menos, preenche o que dá e deixa a lane com pro/herói
@@ -274,11 +274,16 @@ def autofill(catalog: Catalog, cards: list[tuple], tactic: str = "balanced",
 
     chosen: dict[int, tuple[int, int]] = {}
     heroes_taken: set[str] = set()
-    pros = {pos: take(lambda c, pos=pos: c[0] == "pro" and catalog.pros[c[1]].position == pos) for pos in R.POSITIONS}
-    for pos in R.POSITIONS:            # pro deslocado só depois de cada posição pegar o seu
+    # `fixed` (Montador): {posição: (índice do pro, índice do herói)}; só os itens são escolhidos
+    if fixed is not None:
+        chosen = dict(fixed)
+        used.update(i for pair in fixed.values() for i in pair if i is not None)
+    free = () if fixed is not None else R.POSITIONS
+    pros = {pos: take(lambda c, pos=pos: c[0] == "pro" and catalog.pros[c[1]].position == pos) for pos in free}
+    for pos in free:                   # pro deslocado só depois de cada posição pegar o seu
         if pros[pos] is None:
             pros[pos] = take(lambda c: c[0] == "pro")
-    for pos in R.POSITIONS:
+    for pos in free:
         pro = pros[pos]
         sig = catalog.pros[cards[pro][1]].signature_pool if pro is not None else ()
         # herói apto que não tira a posição de outro (PLAN-DOTA86-013: o "Preencher" fecha o deck completo

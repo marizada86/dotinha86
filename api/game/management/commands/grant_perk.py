@@ -27,7 +27,11 @@ class Command(BaseCommand):
             else Player.objects.filter(user__username__in=usernames)
         n = 0
         for p in qs:
-            if perk not in (p.perks or []):
+            if perk == "deck_slots":                      # cada chamada dá uma vaga
+                p.deck_slots = min((p.deck_slots or 1) + 1, P.DECK_SLOTS_MAX)
+                p.save(update_fields=["deck_slots"])
+                n += 1
+            elif perk not in (p.perks or []):
                 p.perks = [*(p.perks or []), perk]
                 p.save(update_fields=["perks"])
                 n += 1

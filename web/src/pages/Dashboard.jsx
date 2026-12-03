@@ -8,6 +8,7 @@ import { MatchChip } from "./Matches.jsx";
 import PatchNotes from "../PatchNotes.jsx";
 import { resetText } from "../resetText.js";
 import PerkLock from "./workshop/PerkLock.jsx";
+import Pending from "../Pending.jsx";
 import { QuickRepairList } from "../quick.jsx";
 import "../home.css";
 
@@ -131,6 +132,7 @@ export default function Dashboard({ ctx }) {
         <NextChallenge circuits={circuits} power={best || null} go={go} wear={wear} />
       )}
       <GuideNext ctx={ctx} />
+      <Pending ctx={ctx} />
 
       <div className="grid cols-2">
         <div className="panel">

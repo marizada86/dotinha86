@@ -22,6 +22,7 @@ def make_player(name="ana", **kw):
     p = S.ensure_player(user)
     kw.setdefault("points", 0)
     kw.setdefault("fragments", 0)
+    kw.setdefault("deck_slots", 10)
     for k, v in kw.items():
         setattr(p, k, v)
     p.save()

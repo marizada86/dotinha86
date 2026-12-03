@@ -32,6 +32,7 @@ export default function MatchOutcome({ match, actions }) {
       <span className="muted">
         +{match.rewards.points} Pontos · +{match.rewards.fragments} Fragmentos · +{match.rewards.pro_xp ?? 0} XP por pro-player
         {!match.rewards.full_reward && " · recompensa reduzida (limite diário)"} · {match.rewards.worn_cards.length} itens desgastados
+        {match.rewards.auto_repair > 0 && ` · reparo automático antes da partida: −${match.rewards.auto_repair} Fragmentos`}
       </span>
       {match.rewards.vip_would_get && (
         <p className="small">Com DOTA86+ esta partida rendia <b>+{match.rewards.vip_would_get.points} Pontos</b> e <b>+{match.rewards.vip_would_get.fragments} Fragmentos</b>. <a href="#/marizetes">Seja DOTA86+</a></p>

@@ -95,6 +95,15 @@ export default function Decks({ ctx }) {
     } catch (e) { setError(e.message); }
   };
 
+  const fillItems = async () => {
+    setError("");
+    try {
+      const got = await api("decks/fill-items", { tactic: deck.tactic, slots: deck.slots });
+      setDeck((d) => ({ ...d, slots: d.slots.map((s) => ({ ...s, ...got.find((g) => g.position === s.position) })) }));
+      notify("Itens refeitos: confira e salve");
+    } catch (e) { setError(e.message); }
+  };
+
   const save = async () => {
     setError("");
     try {
@@ -174,11 +183,16 @@ export default function Decks({ ctx }) {
     <div className="grid">
       <div className="row" style={{ justifyContent: "space-between" }}>
         <div className="row page-head"><h1 style={{ margin: 0 }}>Decks</h1><HelpLink ctx={ctx} place="decks" /></div>
-        <button type="button" onClick={() => switchTo("new")}>+ Novo deck</button>
+        <button type="button" disabled={decks.length >= ctx.me.deck_slots} onClick={() => switchTo("new")}>+ Novo deck</button>
       </div>
       {decks.length > 0 && (
         <Tabs label="Seus decks" value={deck.id ?? "new"} onChange={switchTo}
           tabs={[...decks.map((d) => ({ id: d.id, label: d.name })), ...(deck.id ? [] : [{ id: "new", label: deck.name || "Novo deck" }])]} />
+      )}
+      {decks.length >= ctx.me.deck_slots && (
+        <p className="small muted" style={{ margin: 0 }}>
+          Vagas de deck: {decks.length} de {ctx.me.deck_slots}. {ctx.me.deck_slots < 10 && <>Para ter outro, <a href="#/combate?bancada">compre uma vaga na Bancada</a> ou exclua um.</>}
+        </p>
       )}
       {error && <div className="error" role="alert"><Glyph id="alert" size={16} /> {error}</div>}
       {wornItems.length > 0 && (
@@ -229,6 +243,7 @@ export default function Decks({ ctx }) {
           </span>
           {dirty && <span className="tag warn">alterações não salvas</span>}
           <button type="button" data-guide="decks.autofill" onClick={autofill}>Preencher com a coleção</button>
+          {ctx.me.perks?.includes("deck_helper") && <button type="button" disabled={deck.slots.every((s) => !s.hero)} onClick={fillItems}>Preencher só os itens</button>}
           <button type="button" className="primary" data-guide="decks.save" disabled={missing.length > 0 || !dirty} onClick={save}
             title={missing.length ? `Falta: ${missing.join(", ")}` : dirty ? "" : "Nada para salvar"}>Salvar</button>
           {deck.id && (

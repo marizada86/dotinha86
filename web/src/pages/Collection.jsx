@@ -48,6 +48,15 @@ export default function Collection({ ctx }) {
   const [detail, setDetail] = useState(null);     // `${kind}:${card_id}`
   const [seen, setSeen] = useState(null);
   const [error, setError] = useState("");
+  // Monitor de cartas (SPEC-DOTA86-029): começa desligado; a escolha fica no aparelho
+  const marksKey = `dota86.marks.${me.player}`;
+  const hasMarks = !!me.perks?.includes("card_marks");
+  const [marksOn, setMarksOn] = useState(() => localStorage.getItem(marksKey) === "1");
+  const marksOf = (s) => (hasMarks && marksOn ? [
+    s.copies.some((c) => c.kind === "item" && !c.forged && c.durability < c.durability_max) && "desgastada",
+    fusePairsOfStack(s) > 0 && "funde",
+    s.copies.some((c) => c.id !== s.rep.id && !c.in_deck && !c.forged && !c.locked) && "repetida",
+  ].filter(Boolean) : undefined);
   const [sets, setSets] = useState(null);         // coleções completas (PLAN-DOTA86-019 B-003); GET /api/collections
 
   const load = async () => {
@@ -172,6 +181,10 @@ export default function Collection({ ctx }) {
           <select value={sort} onChange={(e) => setSort(e.target.value)} aria-label="Ordem">
             {Object.entries(SORTS).map(([k, [l]]) => <option key={k} value={k}>Ordem: {l}</option>)}
           </select>
+          {hasMarks && (
+            <button type="button" className={`chip ${marksOn ? "on" : ""}`} aria-pressed={marksOn}
+              onClick={() => { localStorage.setItem(marksKey, marksOn ? "0" : "1"); setMarksOn(!marksOn); }}>Selos</button>
+          )}
           {mode === "album"
             ? <button type="button" className="ghost" onClick={() => setMode("dismantle")} title="Selecionar cartas para desmontar em Fragmentos">Selecionar cartas</button>
             : <button type="button" onClick={() => { setMode("album"); setSel(new Set()); }}>Sair da seleção</button>}
@@ -196,7 +209,7 @@ export default function Collection({ ctx }) {
 
       <div className="cards" data-guide="colecao.cards">
         {mode === "album" && tiles.map(({ e, s }) => (s
-          ? <Card key={s.key} cat={cat} card={s.rep} count={s.copies.length} isNew={isNew(s)} onClick={() => openDetail(e)} />
+          ? <Card key={s.key} cat={cat} card={s.rep} marks={marksOf(s)} count={s.copies.length} isNew={isNew(s)} onClick={() => openDetail(e)} />
           : <Card key={`${e.kind}:${e.card_id}`} cat={cat} card={{ kind: e.kind, card_id: e.card_id, rarity: "common" }}
               undiscovered={!e.discovered} noCopy={e.discovered} onClick={() => openDetail(e)} />))}
         {mode === "dismantle" && copies.map(({ c }) => (
