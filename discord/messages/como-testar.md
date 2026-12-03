@@ -25,6 +25,6 @@ Se ficar mais de 2 minutos sem saber o que fazer, escreva onde travou e peça aj
 > **O que mais me confundiu:**
 > **Aparelho e navegador:**
 
-Tela quebrada ou erro: abra um post em **🐞-bugs**, com captura.
+Tela quebrada ou erro: abra um post em **🪲-bugs**, com captura.
 
 **Combinado do teste:** é uma versão fechada. Não publique capturas ou vídeos dela fora deste servidor sem autorização da equipe.

@@ -1,3 +1,14 @@
+# Bem-vindo ao Dotinha86 🃏
+
+Um jogo de cartas sobre uma partida de Dota: você abre baús, monta um time de cinco e vê o seu deck lutar.
+
+Leia **📌-regras** para entrar. As novidades e as notas de cada versão saem aqui.
+
+O Discord é opcional: nada no jogo exige estar aqui.
+
+*Dotinha86 (no jogo, Dota86) é um fan game sem afiliação com a Valve. Dota 2 é marca da Valve Corporation.*
+
+<!-- split -->
 # O jogo em quatro passos
 
 **1. Abra o pacote inicial.** Os primeiros baús estão na Loja.

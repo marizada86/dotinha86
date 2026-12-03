@@ -1,6 +1,7 @@
 ---
 id: PLAN-DOTA86-034
 title: Discord do Dotinha86
+revised_by: PLAN-DOTA86-034-r2-discord-estrutura-e-vinculo.md (estrutura, lotes, D3, D4 e D7)
 status: APROVADO r1 (2026-12-03, "Recomendações aprovadas": D1 a D10, por lote, B-001 liberado). Execução do
   B-001 na SPEC-DOTA86-035.
 approval:

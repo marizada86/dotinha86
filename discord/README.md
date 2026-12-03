@@ -1,6 +1,6 @@
 # Discord do Dotinha86
 
-Estrutura do servidor como código (PLAN-DOTA86-034). A ferramenta é a do site: `D:\dev\marizverso.com\services\discord`.
+Estrutura do servidor como código (PLAN-DOTA86-034 r2). A ferramenta é a do site: `D:\dev\marizverso.com\services\discord`.
 
 ## Antes (B-002, passos do dono)
 
@@ -17,6 +17,15 @@ npm run apply -- --config D:\dev\marizverso\games\dota86\discord --guild <id>
 ```
 
 Isso só mostra o plano. Depois de conferir, o mesmo comando com `--apply` no fim altera o servidor. Não usar `--prune`.
+
+## Entrada
+
+Sem cargo, aparecem só `ademirs` e `dotinha`. O cargo `Membro` abre `comunidade` e `chats`. Enquanto a página de
+vínculo do site não existe (B-C), a equipe dá o cargo à mão, e só a quem **já aceitou as regras**: dar cargo antes
+disso pula o aceite. Não peça o e-mail em canal.
+
+A primeira migração da estrutura antiga usa `--prune` para apagar o que sobra: a ferramenta lista tudo e pede para
+digitar `apagar`.
 
 ## Editar
 

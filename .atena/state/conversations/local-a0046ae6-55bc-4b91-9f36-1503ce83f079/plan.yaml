@@ -5,13 +5,13 @@ conversation:
   evidence: "Pedido do plano do Discord do Dotinha86 neste chat (2026-12-03); chave derivada do id da sessao."
 active_plan:
   id: "PLAN-DOTA86-034"
-  path: ".atena/vault/canon/PLAN-DOTA86-034-discord-dotinha86.md"
-  revision: "r1"
+  path: ".atena/vault/canon/PLAN-DOTA86-034-r2-discord-estrutura-e-vinculo.md"
+  revision: "r2"
   status: "APPROVED"
   approval_mode: "per-batch"
 plan_cursor:
-  batch: "B-001"
-  spec: ".atena/specs/SPEC-DOTA86-035/spec.md"
-  checkpoint: "B-001 aprovado e em commit local nos dois repositorios (DISCORD-r1), sem push; B-002 nao liberado"
+  batch: "B-A"
+  spec: ".atena/specs/SPEC-DOTA86-037/spec.md"
+  checkpoint: "B-A feito (DISCORD-r3), sem commit; B-B nao liberado"
 suspension: null
 deferred_requests: []

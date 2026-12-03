@@ -10,7 +10,7 @@
 
 **5. Privacidade.** Não publique dados pessoais seus ou de outras pessoas, nem comprovantes ou dados de pagamento. A equipe nunca pede senha.
 
-**6. Cada canal com o seu assunto.** Problema em 🐞-bugs, ideia em 💡-sugestões, conversa em 💬-geral.
+**6. Cada canal com o seu assunto.** Problema em 🪲-bugs, dúvida e ideia em ⛑️-suporte, conversa em 💬-papinho.
 
 **7. Idade mínima.** A do Discord: 13 anos.
 
@@ -19,3 +19,16 @@
 **9. Termos do Discord.** Valem aqui também: https://discord.com/terms e https://discord.com/guidelines
 
 Ao aceitar, você confirma que leu e concorda.
+
+<!-- split -->
+# Como liberar os outros canais
+
+Os canais **comunidade** e **chats** abrem para quem tem o cargo **Membro**:
+
+1. Aceite as regras.
+2. Tenha uma conta Marizverso com o e-mail confirmado, a mesma que você usa no jogo.
+3. Peça a liberação em **⛑️-suporte-equipe**. A equipe confere e combina o resto com você em privado.
+
+**Nunca publique o seu e-mail, senha ou comprovante em canal nenhum.** A equipe nunca pede senha.
+
+A liberação automática pelo site vem depois.

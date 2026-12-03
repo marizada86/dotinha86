@@ -1,14 +1,16 @@
-# Discord do Dotinha86 (PLAN-DOTA86-034, SPEC-DOTA86-035).
+# Discord do Dotinha86 (PLAN-DOTA86-034 r2, SPEC-DOTA86-037).
+# Entrada: o cargo Membro abre `comunidade` e `chats`.
 # Aplicado pela ferramenta do site (D:\dev\marizverso.com\services\discord). Ver README.md desta pasta.
 
 guild:
   name: Dotinha86                    # trava: a ferramenta recusa um servidor com outro nome
+  adoptChannels: true                # canal que muda de categoria é movido, com as mensagens
   locale: pt-BR
   icon: assets/d86-icon.png
   verificationLevel: medium          # alta na abertura pública (B-004)
   explicitContentFilter: all_members
   defaultMessageNotifications: only_mentions
-  rulesChannel: "📜-regras"
+  rulesChannel: "📌-regras"
   updatesChannel: equipe             # avisos do Discord para a administração
 
 # Sem MentionEveryone de propósito.
@@ -58,70 +60,65 @@ roles:
     color: "#95a5a6"
 
 categories:
-  - name: "📌 COMECE AQUI"
-    access: readonly
-    channels:
-      - name: "👋-bem-vindo"
-        type: text
-        topic: "O que é o Dotinha86 e por onde começar."
-        messages: bem-vindo
-      - name: "📜-regras"
-        type: text
-        topic: "Regras do servidor."
-        messages: regras
-      - name: "❓-como-jogar"
-        type: text
-        topic: "O jogo em quatro passos."
-        messages: como-jogar
-
-  - name: "📣 NOVIDADES"
-    access: readonly
-    channels:
-      - name: "📣-anúncios"
-        type: text
-        topic: "Novidades do Dotinha86."
-      - name: "🧾-notas-de-patch"
-        type: text
-        topic: "O que mudou em cada versão."
-
-  - name: "💬 COMUNIDADE"
+  - name: ademirs
     access: public
     channels:
-      - name: "💬-geral"
-        type: text
-        topic: "Conversa geral sobre o jogo."
-      - name: "🃏-decks-e-táticas"
-        type: text
-        topic: "Mostre o seu deck, peça opinião, discuta táticas."
-      - name: "🎁-saiu-no-baú"
-        type: text
-        topic: "Capturas do que saiu nos seus baús."
-      - name: "🌀-off-topic"
-        type: text
-        topic: "Assuntos livres, dentro das regras."
-
-  - name: "🛠️ AJUDA"
-    access: public
-    channels:
-      - name: "🐞-bugs"
-        type: forum
-        topic: "Um post por problema: o que você fez, o que esperava, o que aconteceu, aparelho e navegador."
-        tags: [aberto, corrigido, não reproduzido]
-      - name: "💡-sugestões"
-        type: forum
-        topic: "Uma ideia por post. Carta que falta se pede dentro do jogo, em Pedir personagem."
-        tags: [nova, em análise, aceita, recusada]
-      - name: "🙋-dúvidas"
-        type: forum
-        topic: "Pergunte sobre o jogo. Marque como resolvida quando a resposta ajudar."
-        tags: [aberta, resolvida]
       - name: "🛡️-denúncias"
         type: text
         topic: "Como denunciar em privado."
         access: readonly
         messages: denuncias
+      - name: "⛑️-suporte-equipe"
+        type: text
+        topic: "Ajuda para entrar e para liberar os canais. Não publique o seu e-mail."
+      - name: "🪲-bugs"
+        type: forum
+        topic: "Um post por problema: o que você fez, o que esperava, o que aconteceu, aparelho e navegador."
+        access: membro-write
+        tags: [aberto, corrigido, não reproduzido]
 
-  - name: "🧪 PLAYTEST"
+  - name: dotinha
+    access: readonly
+    channels:
+      - name: "📢-avisos"
+        type: text
+        topic: "Novidades, notas de versão e como jogar."
+        messages: avisos
+      - name: "📌-regras"
+        type: text
+        topic: "Regras e como liberar os outros canais."
+        messages: regras
+
+  - name: comunidade
+    access: membro
+    channels:
+      - name: "✨-cargos"
+        type: text
+        topic: "Escolha de cargos. Em breve."
+        access: membro-readonly
+        messages: cargos
+      - name: "⛑️-suporte"
+        type: forum
+        topic: "Dúvidas e ideias sobre o jogo. Carta que falta se pede dentro do jogo, em Pedir personagem."
+        tags: [dúvida, sugestão, resolvida]
+      - name: "🫧-pérolas-da-curadoria"
+        type: text
+        topic: "Os melhores momentos da comunidade, escolhidos pela equipe."
+        access: membro-readonly
+
+  - name: chats
+    access: membro
+    channels:
+      - name: "💬-papinho"
+        type: text
+        topic: "Conversa geral: decks, baús, o que quiser."
+      - name: "🐾-pets"
+        type: text
+        topic: "Fotos dos seus bichos."
+      - name: Lounge
+        type: voice
+
+  - name: playtest
     access: playtester
     channels:
       - name: "🧭-como-testar"
@@ -132,17 +129,10 @@ categories:
       - name: "🗒️-feedback-do-teste"
         type: text
         topic: "O que travou, o que confundiu, o que você quis repetir."
-
-  - name: "🎙️ VOZ"
-    access: public
-    channels:
-      - name: Lounge
-        type: voice
       - name: Playtest ao vivo
         type: voice
-        access: playtester
 
-  - name: "🔒 EQUIPE"
+  - name: equipe
     access: staff
     channels:
       - name: equipe
