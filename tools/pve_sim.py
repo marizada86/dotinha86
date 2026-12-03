@@ -28,7 +28,9 @@ import json
 import random
 import statistics
 import sys
+from concurrent.futures import ProcessPoolExecutor
 from datetime import date
+from functools import partial
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -139,10 +141,23 @@ def win_rate(cat, refs, bot, seed: int) -> float:
 CANDIDATES_N = CANDIDATES      # `--candidates` troca (R4: etapa difícil de achar com 80)
 
 
-def calibrate(cat, seed: int) -> list[dict]:
+_WORKER_CAT = None
+
+
+def _candidate(n: int, refs: list, team, match_seed: int, k: int) -> tuple:
+    """Um candidato: (seed, poder, time, vitória). Roda no processo principal ou num trabalhador (`--jobs`)."""
+    global _WORKER_CAT
+    _WORKER_CAT = _WORKER_CAT or load_catalog()
+    s = SEED_BASE + 100 * n + k
+    bot = pve.build_bot(_WORKER_CAT, n, s)
+    return s, effective_power(_WORKER_CAT, bot), team, win_rate(_WORKER_CAT, refs, bot, match_seed)
+
+
+def calibrate(cat, seed: int, jobs: int = 1) -> list[dict]:
     """Por circuito: avalia todos os candidatos e escolhe a sequência de bots (programação dinâmica)
     que minimiza o desvio dos alvos, com poder ≥ +2% a cada etapa e time diferente da etapa anterior."""
     rows, pools = [], {}
+    workers = ProcessPoolExecutor(jobs) if jobs > 1 else None
     for c in pve.CIRCUITS:
         first = next(n for n in range(1, pve.STAGE_COUNT + 1) if pve.stage_info(n)[0] is c)
         cands = []                                  # por etapa: [(seed, poder, time, vitória)]
@@ -152,12 +167,9 @@ def calibrate(cat, seed: int) -> list[dict]:
             if name not in pools:
                 pools[name] = ref_pool(cat, name, seed + (c.id if name == c.reference else 50))
             refs = pools[name]
-            row = []
-            for k in range(CANDIDATES_N):
-                s = SEED_BASE + 100 * n + k
-                bot = pve.build_bot(cat, n, s)
-                team = spec.team
-                row.append((s, effective_power(cat, bot), team, win_rate(cat, refs, bot, seed + n)))
+            one = partial(_candidate, n, refs, spec.team, seed + n)
+            row = list(workers.map(one, range(CANDIDATES_N), chunksize=8) if workers
+                       else map(one, range(CANDIDATES_N)))
             cands.append(row)
             print(f"etapa {n:2d}: {len(row)} candidatos avaliados", file=sys.stderr)
 
@@ -195,6 +207,8 @@ def calibrate(cat, seed: int) -> list[dict]:
                          "target": spec.target, "win_rate": round(wr, 3)})
             print(f"etapa {first + idx:2d} {c.name} {idx + 1}/{len(c.stages)}: seed {s} poder {pw:.1f} "
                   f"vitória da referência {wr:.0%} (alvo {spec.target:.0%})", file=sys.stderr)
+    if workers:
+        workers.shutdown()
     return rows
 
 
@@ -345,13 +359,14 @@ def main():
     ap.add_argument("--calibrate", action="store_true")
     ap.add_argument("--apply", action="store_true")
     ap.add_argument("--candidates", type=int, help="candidatos por etapa na calibração (padrão 80)")
+    ap.add_argument("--jobs", type=int, default=1, help="processos na calibração (mesmo resultado)")
     a = ap.parse_args()
     cat = load_catalog()
     if a.candidates:
         global CANDIDATES_N
         CANDIDATES_N = a.candidates
     if a.calibrate:
-        rows = calibrate(cat, a.seed)
+        rows = calibrate(cat, a.seed, a.jobs)
         doc = {"generated_by": "tools/pve_sim.py --calibrate --apply", "date": date.today().isoformat(),
                "seed": a.seed, "stages": rows}
         text = json.dumps(doc, ensure_ascii=False, indent=1) + "\n"
