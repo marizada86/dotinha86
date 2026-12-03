@@ -1,14 +1,21 @@
 {
   "patches": [
     {
-      "version": "2026-12-02.4",
-      "date": "2026-12-02",
-      "title": "A partida agora é por lutas",
+      "version": "2026-12-03.1",
+      "date": "2026-12-03",
+      "title": "Lutas, janela da batalha e escada de 25 etapas",
       "items": [
-        {"kind": "novidade", "text": "A partida passou a ser disputada em lutas nas três trilhas, com torres e trono: vence quem derrubar o trono do adversário."},
-        {"kind": "novidade", "text": "A batalha abre numa janela com o mapa, os abates e um resumo da partida."},
-        {"kind": "ajuste", "text": "O índice de força da Ranked mudou de escala. As defesas foram recalculadas e a lista de oponentes é refeita."},
-        {"kind": "ajuste", "text": "O Manual e o Guia explicam a partida nova. Partidas antigas continuam no histórico."}
+        {"kind": "novidade", "text": "A partida agora é disputada em lutas nas três trilhas, com torres e trono: vence quem derrubar o trono do adversário."},
+        {"kind": "novidade", "text": "A batalha abre numa janela com o mapa, o resultado de cada combate e, para os dois times, os itens e os abates e mortes de cada herói."},
+        {"kind": "novidade", "text": "O Modo Carreira passou de 20 para 25 etapas: Amador, Qualificatória Aberta, Qualificatória Regional, Tier 1 e The International."},
+        {"kind": "novidade", "text": "Chegaram 10 times sul-americanos e seus pro-players."},
+        {"kind": "novidade", "text": "Pacote Fundador: os playtesters podem ajudar o lançamento do Dotinha86 por Pix (R$ 29,90) e informar o pagamento pela própria janela. Contas de playtester não recebem o pacote."},
+        {"kind": "ajuste", "text": "Da 8ª etapa em diante, o adversário é um time de verdade. Quem já tinha passado do Amador não perde o avanço: as etapas novas contam como vencidas."},
+        {"kind": "ajuste", "text": "A dificuldade das etapas foi recalibrada para a partida nova."},
+        {"kind": "ajuste", "text": "O índice de força da Ranked mudou de escala e agora vai de 0 a 25. A chance de vitória mostrada ficou mais realista, e vencer sendo favorito rende mais pontos que antes."},
+        {"kind": "ajuste", "text": "As defesas foram recalculadas e a lista de oponentes é refeita. Os seus pontos continuam os mesmos."},
+        {"kind": "ajuste", "text": "O Manual e o Guia explicam a partida nova. Partidas antigas continuam no histórico."},
+        {"kind": "correcao", "text": "Conta nova que ainda não completa as 5 posições agora recebe a dica de esperar o próximo pacote, e não a de jogar."}
       ]
     },
     {

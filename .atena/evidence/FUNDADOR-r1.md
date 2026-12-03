@@ -43,3 +43,7 @@ foi conferida só por teste automático.
 Depois, no mesmo dia: a promessa de manter o Fundador foi trocada pelo aviso de que contas playtester não recebem o
 pacote (pagamento só como ajuda ao lançamento); Manual sem o parágrafo nesta fase. A modal com o texto novo **não foi
 revista na tela**.
+
+## Ligado no local (2026-12-03, "sim, aplique, e ligue o anuncio dele")
+`.env` local (fora do git): `DOTA86_FOUNDER_ON=1`, `DOTA86_FOUNDER_UNTIL=2027-01-02`. Faixa vista no Início com conta
+playtester e a nota 2026-12-03.1. API 386 OK (1 pulado), motor 204 OK. **Não** ligado no dota86-dev.
