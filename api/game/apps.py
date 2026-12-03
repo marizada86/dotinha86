@@ -16,7 +16,7 @@ def _serving() -> bool:
 class GameConfig(AppConfig):
     default_auto_field = "django.db.models.BigAutoField"
     name = "game"
-    verbose_name = "Dota86"
+    verbose_name = "Dotinha86"
 
     def ready(self):
         from django.conf import settings

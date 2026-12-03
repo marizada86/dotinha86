@@ -136,8 +136,8 @@ def _pity(p: Player, cards: list[tuple]) -> list[tuple]:
     return [(k, cid, r) for (k, cid, _), r in zip(cards, rarities)]
 
 
-def _draw_chest(p: Player) -> list[Card]:
-    slots = E.draw_chest_slots(_rng)
+def _draw_chest(p: Player, count: int = E.CHEST_CARDS) -> list[Card]:
+    slots = E.draw_chest_slots(_rng, count)
     cards = [("item" if key.startswith("item") else key, _rng.choice(_pool(key)), rarity) for key, rarity in slots]
     return _give(p, _pity(p, cards))
 
@@ -188,15 +188,21 @@ def open_chest(player_id: int, source: str, theme: str | None = None, position: 
         if p.free_chests_claimed >= limit:
             raise GameError("Baú grátis de hoje já aberto")
         p.free_chests_claimed += 1
-        _move(p, "chest_free")
+        cost = 0
     elif source == "paid":
         if p.chests_bought >= E.limits(p.is_subscriber)["chests"]:
             raise GameError("Limite diário de baús atingido")
         p.chests_bought += 1
-        _move(p, "chest_paid", points=-E.CHEST_PRICE)
+        cost = E.CHEST_PRICE
     else:
         raise GameError("Origem de baú inválida")
-    return _draw_chest(p)
+    bonus = chests.draw_chest_bonus(chests.pools(catalog()), _rng)
+    detail = {"bonus_card": dict(zip(("kind", "card_id", "rarity"), bonus))} if bonus else {}
+    _move(p, f"chest_{source}", points=-cost, **detail)
+    cards = _draw_chest(p, E.SHOP_CHEST_CARDS)
+    if bonus:
+        cards.append(_new_card(p, *bonus))
+    return cards
 
 
 @transaction.atomic
@@ -254,7 +260,9 @@ def deck_slots(p: Player) -> int:
 
 def mark_watched(p: Player, match_id: int) -> dict:
     """A janela avisa que a batalha tocou até o fim (conta para a Melhoria Batalha rápida). Cada partida conta uma vez."""
-    done = Match.objects.filter(pk=match_id, owner=p, mode__in=["pve", "pvp"]).update(watched=True)
+    done = Match.objects.filter(
+        pk=match_id, owner=p, mode__in=["pve", "pvp"], casual=False, replay__version=2,
+    ).update(watched=True)
     if not done:
         raise GameError("Partida inexistente")
     return {"watched": p.matches.filter(watched=True).count()}

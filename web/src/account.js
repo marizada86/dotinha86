@@ -1,4 +1,4 @@
-// Situação do plano DOTA86+ a partir do `me` (PLAN-DOTA86-022 N3). Pura, sem React: o `test:account` a confere.
+// Situação do plano Dotinha+ a partir do `me` (PLAN-DOTA86-022 N3). Pura, sem React: o `test:account` a confere.
 export const DAY = 86_400_000;
 export const WARN_DAYS = 3;       // aviso de vencimento a partir de 3 dias
 

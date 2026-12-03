@@ -10,7 +10,7 @@
 button.shop-free { width: 100%; min-height: 52px; font-size: 16px; text-align: center; line-height: 1.25; }
 button.shop-free:disabled { opacity: 1; background: var(--pedra-800); border-color: var(--pedra-600); color: var(--texto-2); }
 
-/* Baú Dota86: vitrine principal */
+/* Baú Dotinha86: vitrine principal */
 .main-chest { --chest-art: 180px; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ouro) 45%, var(--pedra-600)); }
 .chest-body { display: grid; grid-template-columns: var(--chest-art) minmax(0, 1fr); gap: 20px; align-items: start; }
 .chest-info { gap: 12px; }

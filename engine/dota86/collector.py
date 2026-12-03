@@ -237,7 +237,10 @@ def new_player_day_one(catalog: Catalog, rng, floor: dict | None = None, kit_poi
     for idx in range(E.STARTER_CHESTS):
         cards += [_card(c) for c in chests.starter_chest(catalog, rng, idx, cards, floor=floor)]
     after_pack = len(deck_gaps(catalog, cards))
-    cards += [_card(c) for c in chests.random_cards(catalog, rng, E.CHEST_CARDS)]     # baú grátis do dia
+    bonus = chests.draw_chest_bonus(chests.pools(catalog), rng)
+    cards += [_card(c) for c in chests.random_cards(catalog, rng, E.SHOP_CHEST_CARDS)]
+    if bonus:
+        cards.append(_card(bonus))
     cards, info = follow_tips(catalog, rng, cards,
                               points=E.STARTER_KIT_POINTS if kit_points is None else kit_points,
                               fragments=E.STARTER_KIT_FRAGMENTS if kit_fragments is None else kit_fragments)

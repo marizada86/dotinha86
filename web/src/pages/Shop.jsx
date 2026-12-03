@@ -9,7 +9,7 @@ import OpeningOverlay from "../OpeningOverlay.jsx";
 import { OWN, ownSet, preloadOpening, reducedMotion } from "../ownArt.js";
 import "../shop.css";
 
-// Loja (Pontos) em três vitrines (PLAN-DOTA86-028 B-002, SPEC-DOTA86-024): baú grátis no topo, Baú Dota86 (1 a 8),
+// Loja (Pontos) em três vitrines (PLAN-DOTA86-028 B-002, SPEC-DOTA86-024): baú grátis no topo, Baú Dotinha86 (1 a 8),
 // baús temáticos e pacote avulso. A compra de vários baús é uma chamada só, tudo ou nada (`count`).
 // A abertura é uma sobreposição sobre o Altar (OpeningOverlay): um baú por vez.
 // Pacote inicial (PLAN-DOTA86-013, D1): 5 baús comuns aleatórios; me.starter.next é o número do próximo (1–5).
@@ -94,7 +94,7 @@ export default function Shop({ ctx }) {
 
   // `lists`: uma lista de cartas por baú, na ordem em que saíram. O que é NOVO e o que dá para forjar é calculado AGORA, com
   // o que o jogador tinha antes (depois da abertura a coleção já inclui as cartas).
-  const stage = (lists, chest = true) => {
+  const stage = (lists, chest = true, canHaveBonus = false) => {
     const seen = new Set(owned ?? []);
     const isNew = new Set();
     for (const c of lists.flat()) {
@@ -102,7 +102,10 @@ export default function Shop({ ctx }) {
       if (!seen.has(k)) { isNew.add(c.id); seen.add(k); }
     }
     const newItems = lists.flat().filter((c) => c.kind === "item" && !found.has(c.card_id) && forgeable.has(c.card_id));
-    setOpening({ batches: lists.map((cards) => ({ cards, chest })), isNew, forge: new Set(newItems.map((c) => c.card_id)).size });
+    const batches = lists.map((cards) => ({
+      cards, chest, bonusId: canHaveBonus ? cards[me.prices.chest_cards]?.id : undefined,
+    }));
+    setOpening({ batches, isNew, forge: new Set(newItems.map((c) => c.card_id)).size });
   };
 
   // Um pedido por vez: o segundo clique não compra de novo.
@@ -115,7 +118,10 @@ export default function Shop({ ctx }) {
     try { await refresh(); guide.reload(); } finally { inFlight.current = false; setSending(false); }
   };
   // Sem aviso de sucesso: ele entregaria a carta antes de o baú abrir.
-  const openChests = (source, count, extra = {}) => send(async () => stage(await api("shop/chest", { source, count, ...extra })));
+  const openChests = (source, count, extra = {}) => send(async () => {
+    const lists = await api("shop/chest", { source, count, ...extra });
+    stage(lists, true, source === "free" || source === "paid");
+  });
 
   const busy = !!opening || sending;
   const starter = me.starter ?? { left: 0, total: 0 };
@@ -131,22 +137,23 @@ export default function Shop({ ctx }) {
     window.addEventListener("hashchange", open);
     return () => window.removeEventListener("hashchange", open);
   });
-  const maxChests = me.vip_offer.limits.chests;            // 8: o seletor mostra até o limite DOTA86+
+  const maxChests = me.vip_offer.limits.chests;            // 8: o seletor mostra até o limite Dotinha+
   const dayLeft = Math.max(0, t.chests_cap - t.chests_bought);
 
-  // ----- Baú Dota86
+  // ----- Baú Dotinha86
   const price = me.prices.chest;
+  const bonusRate = me.prices.chest_bonus_rate;
   const affordable = Math.floor(me.points / price);
   const maxBuy = Math.min(dayLeft, affordable);
   const q = Math.min(qty, Math.max(1, maxBuy));
   const lockOf = (n) => {
-    if (n > t.chests_cap) return "só DOTA86+";
+    if (n > t.chests_cap) return "só Dotinha+";
     if (n > dayLeft) return `restam ${dayLeft} hoje`;
     if (n > affordable) return `faltam ${n * price - me.points} Pontos`;
     return null;
   };
   const lockNotes = [
-    t.chests_cap < maxChests && `${t.chests_cap + 1} a ${maxChests}: DOTA86+`,
+    t.chests_cap < maxChests && `${t.chests_cap + 1} a ${maxChests}: Dotinha+`,
     dayLeft < t.chests_cap && `restam ${dayLeft} hoje`,
     affordable < Math.min(dayLeft, t.chests_cap) && `para ${affordable + 1}: faltam ${(affordable + 1) * price - me.points} Pontos`,
   ].filter(Boolean);
@@ -154,7 +161,7 @@ export default function Shop({ ctx }) {
   const buyChests = async () => {
     if (q > 1) {
       const ok = await confirm({ sure: "compras", title: `Comprar ${q} baús`, confirmLabel: `Comprar por ${q * price} Pontos`,
-        body: <p><b>{q} baús</b> de {me.prices.chest_cards} cartas, abertos um de cada vez, por <b>{q * price} Pontos</b>.
+        body: <p><b>{q} baús</b> com {me.prices.chest_cards} cartas cada{bonusRate > 0 ? " e chance de bônus" : ""}, abertos um de cada vez, por <b>{q * price} Pontos</b>.
           Contam no limite diário de baús (restarão {dayLeft - q} hoje).</p> });
       if (!ok) return;
     }
@@ -256,16 +263,17 @@ export default function Shop({ ctx }) {
         {freeLeft > 1 ? `Abrir os ${freeLeft} baús grátis de hoje` : freeLeft === 1 ? "Abrir o baú grátis de hoje"
           : `Baú grátis de hoje aberto · volta às ${hour(t.resets_at)}`}
       </button>
+      {bonusRate > 0 && <p className="small muted">Cada baú comum, incluindo o grátis, tem {pctOdd(bonusRate)} de chance de trazer uma carta extra Rara ou melhor. A carta extra nunca é um item.</p>}
 
       <section ref={chestsRef} tabIndex={-1} className="panel grid vitrine main-chest" data-guide="loja.chests" aria-labelledby="shop-chest-title">
-        <h3 id="shop-chest-title">Baú Dota86 · {me.prices.chest_cards} cartas · {price} Pontos</h3>
+        <h3 id="shop-chest-title">Baú Dotinha86 · {me.prices.chest_cards} cartas · {price} Pontos</h3>
         <div className="chest-body">
           <Art name={OWN.chest.closed} size="var(--chest-art)" />
           <div className="grid chest-info">
             <Odds title="Heróis, pros e times" odds={me.prices.chest_odds} />
             <Odds title="Itens" odds={me.prices.item_odds} />
             {me.pity?.enabled && (
-              <div className="pity grid" title="Conta as cartas dos baús (o pacote inicial não conta). A garantia nunca cai no meio de um baú.">
+              <div className="pity grid" title="O pacote inicial e a carta bônus ficam fora da sorte acumulada. A garantia nunca cai no meio de um baú.">
                 <b className="small">Sorte acumulada</b>
                 <PityBar label="Épica ou melhor" x={me.pity.epic} tone="epica" />
                 <PityBar label="Lendária" x={me.pity.legendary} tone="lendaria" />
@@ -290,7 +298,7 @@ export default function Shop({ ctx }) {
               </>
             ) : dayLeft <= 0 ? (
               <SoldOut title={`Os ${t.chests_cap} baús de hoje já foram comprados`}>
-                Volta às {hour(t.resets_at)}. Comuns e temáticos contam juntos.{!me.vip && ` DOTA86+: ${maxChests} por dia.`}
+                Volta às {hour(t.resets_at)}. Comuns e temáticos contam juntos.{!me.vip && ` Dotinha+: ${maxChests} por dia.`}
               </SoldOut>
             ) : (
               <SoldOut title={`Faltam ${price - me.points} Pontos para um baú`}>Os Pontos vêm das partidas.</SoldOut>

@@ -198,16 +198,17 @@ class StarterAndChestTests(TestCase):
         with self.assertRaises(S.GameError):
             S.open_chest(sub.pk, "free")
 
+    @mock.patch.object(E, "CHEST_BONUS_RATE", 0)
     def test_paid_chest_costs_points_and_has_limit(self):
         p = make_player(points=E.CHEST_PRICE * 10)
         before = p.cards.count()
         for _ in range(E.DAILY_CHESTS["free"]):
-            self.assertEqual(len(S.open_chest(p.pk, "paid")), E.CHEST_CARDS)
+            self.assertEqual(len(S.open_chest(p.pk, "paid")), E.SHOP_CHEST_CARDS)
         with self.assertRaises(S.GameError):
             S.open_chest(p.pk, "paid")
         p.refresh_from_db()
         self.assertEqual(p.points, E.CHEST_PRICE * (10 - E.DAILY_CHESTS["free"]))
-        self.assertEqual(p.cards.count(), before + E.CHEST_CARDS * E.DAILY_CHESTS["free"])
+        self.assertEqual(p.cards.count(), before + E.SHOP_CHEST_CARDS * E.DAILY_CHESTS["free"])
         self.assertEqual(Ledger.objects.filter(player=p, action="chest_paid").count(), E.DAILY_CHESTS["free"])
 
     def test_insufficient_points_changes_nothing(self):
@@ -748,13 +749,14 @@ class PityTests(TestCase):
         from unittest import mock
         return mock.patch.object(E, "draw_chest_slots", lambda rng, n=E.CHEST_CARDS: [("hero", "common")] * n)
 
+    @mock.patch.object(E, "CHEST_BONUS_RATE", 0)
     def test_guarantee_becomes_the_first_card_of_the_next_chest_only(self):
         p = make_player(points=1000, pity_epic=E.PITY["epic"])
         with self._plain():
             cards = S.open_chest(p.pk, "paid")
-        self.assertEqual([c.rarity for c in cards], ["epic"] + ["common"] * (E.CHEST_CARDS - 1))
+        self.assertEqual([c.rarity for c in cards], ["epic"] + ["common"] * (E.SHOP_CHEST_CARDS - 1))
         p.refresh_from_db()
-        self.assertEqual((p.pity_epic, p.pity_legendary), (E.CHEST_CARDS - 1, E.CHEST_CARDS))
+        self.assertEqual((p.pity_epic, p.pity_legendary), (E.SHOP_CHEST_CARDS - 1, E.SHOP_CHEST_CARDS))
         entry = Ledger.objects.filter(player=p, action="chest_paid").latest("pk")
         self.assertEqual(entry.detail.get("pity"), "epic")
 
@@ -764,7 +766,7 @@ class PityTests(TestCase):
             cards = S.open_chest(p.pk, "paid")
         self.assertEqual(cards[0].rarity, "legendary")
         p.refresh_from_db()
-        self.assertEqual((p.pity_epic, p.pity_legendary), (E.CHEST_CARDS - 1, E.CHEST_CARDS - 1))
+        self.assertEqual((p.pity_epic, p.pity_legendary), (E.SHOP_CHEST_CARDS - 1, E.SHOP_CHEST_CARDS - 1))
 
     def test_counters_grow_with_chest_cards_and_reset_on_a_natural_hit(self):
         from unittest import mock
@@ -773,11 +775,11 @@ class PityTests(TestCase):
             S.open_chest(p.pk, "paid")
             S.open_chest(p.pk, "free")
         p.refresh_from_db()
-        self.assertEqual((p.pity_epic, p.pity_legendary), (2 * E.CHEST_CARDS, 2 * E.CHEST_CARDS))
+        self.assertEqual((p.pity_epic, p.pity_legendary), (2 * E.SHOP_CHEST_CARDS, 2 * E.SHOP_CHEST_CARDS))
         with mock.patch.object(E, "draw_chest_slots", lambda rng, n=E.CHEST_CARDS: [("hero", "epic")] + [("hero", "common")] * (n - 1)):
             S.open_chest(p.pk, "paid")
         p.refresh_from_db()
-        self.assertEqual((p.pity_epic, p.pity_legendary), (E.CHEST_CARDS - 1, 3 * E.CHEST_CARDS))
+        self.assertEqual((p.pity_epic, p.pity_legendary), (E.SHOP_CHEST_CARDS - 1, 3 * E.SHOP_CHEST_CARDS))
 
     def test_themed_chest_counts_and_carries_the_guarantee(self):
         from unittest import mock
@@ -793,6 +795,7 @@ class PityTests(TestCase):
         p.refresh_from_db()
         self.assertEqual((p.pity_epic, p.pity_legendary), (0, 0))
 
+    @mock.patch.object(E, "CHEST_BONUS_RATE", 0)
     def test_switch_off_makes_a_plain_chest(self):
         p = make_player(points=1000, pity_epic=10 ** 6)
         E.PITY_ENABLED = False

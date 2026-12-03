@@ -1,6 +1,17 @@
 {
   "patches": [
     {
+      "version": "2026-12-03.4",
+      "date": "2026-12-03",
+      "title": "Dotinha86 e Batalha rápida",
+      "items": [
+        {"kind": "novidade", "text": "Cada baú comum, incluindo o grátis, dá 6 cartas e tem 20% de chance de trazer uma sétima, Rara ou melhor. A carta bônus nunca é item e fica fora da sorte acumulada."},
+        {"kind": "novidade", "text": "O jogo agora se chama Dotinha86. A assinatura passa a se chamar Dotinha+, com os mesmos preços e benefícios."},
+        {"kind": "novidade", "text": "Na Bancada, a Melhoria Batalha rápida libera 2× e Ir para o resultado nas batalhas novas. Assista 20 batalhas até o fim e use 300 Fragmentos para desbloquear."},
+        {"kind": "ajuste", "text": "Na Carreira, a primeira exibição ao repetir uma etapa que você já venceu é resumida. Os controles do replay pelo histórico continuam livres."}
+      ]
+    },
+    {
       "version": "2026-12-03.3",
       "date": "2026-12-03",
       "title": "Coleção: Colecionador e Combate",

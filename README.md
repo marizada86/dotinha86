@@ -1,6 +1,6 @@
-# Dota86
+# Dotinha86
 
-Jogo colecionável de combate do Marizverso (nos textos para jogadores aparece também como "Dotinha86"), irmão do CS86.
+Jogo colecionável de combate do Marizverso, irmão do CS86.
 Fan game sem afiliação com a Valve.
 
 **Estado (2026-12-03):** no ar em `dota86-dev.marizverso.com` o pacote `871b85ad1092`
@@ -13,6 +13,7 @@ O que o jogo tem:
 - partida **por lutas** em três trilhas, com torres e trono, vista numa janela de batalha;
 - Ranked (PvP assíncrono) por índice de força de 0 a 25, conquistas, Guia, Manual, conta Marizverso;
 - quadro de Avisos, notas de patch, Perfil, Coleção nos modos Colecionador e Combate;
+- assinatura Dotinha+ com Marizetes;
 - Pacote Fundador por Pix, visível só para contas playtester (liberação manual).
 
 Catálogo: 346 cartas (60 heróis, 60 itens completos e 16 iniciais, 175 pro-players, 35 times).

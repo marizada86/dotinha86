@@ -19,6 +19,22 @@ def as_collection(cards):
     return [(k, i, r, R.RARITY_DURABILITY[r] if k == "item" else None) for k, i, r in cards]
 
 
+class ChestBonusTests(unittest.TestCase):
+    def test_bonus_uses_the_configured_probability_and_excludes_items_and_common(self):
+        pool = C.pools(CAT)
+        rng = random.Random(86)
+        self.assertEqual(E.CHEST_BONUS_RATE, 0.20)
+        with mock.patch.object(rng, "random", return_value=0.20):
+            self.assertIsNone(C.draw_chest_bonus(pool, rng))
+        with mock.patch.object(rng, "random", return_value=0.199):
+            self.assertIsNotNone(C.draw_chest_bonus(pool, rng))
+        for _ in range(100):
+            kind, cid, rarity = C.draw_chest_bonus(pool, rng, rate=1)
+            self.assertIn(kind, {"hero", "pro", "team"})
+            self.assertIn(cid, pool[kind])
+            self.assertIn(rarity, {"rare", "epic", "legendary"})
+
+
 class StarterChestTests(unittest.TestCase):
     def test_five_chests_of_seven(self):
         boxes = C.starter_chests(CAT, random.Random(1))

@@ -6,7 +6,7 @@ Leia **📌-regras** para entrar. As novidades e as notas de cada versão saem a
 
 O Discord é opcional: nada no jogo exige estar aqui.
 
-*Dotinha86 (no jogo, Dota86) é um fan game sem afiliação com a Valve. Dota 2 é marca da Valve Corporation.*
+*Dotinha86 é um fan game sem afiliação com a Valve. Dota 2 é marca da Valve Corporation.*
 
 <!-- split -->
 # O jogo em quatro passos

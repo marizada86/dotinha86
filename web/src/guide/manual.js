@@ -113,18 +113,18 @@ export const SECTIONS = [
       ] },
       { h: "Loja" },
       { list: [
-        "Baú comum: {chest_price} Pontos, {chest_cards} cartas.",
+        "Baú comum: {chest_price} Pontos, {chest_cards} cartas. Cada baú comum, incluindo o grátis, tem {chest_bonus_rate|pct} de chance de trazer uma carta extra Rara ou melhor. O bônus nunca é item e fica fora da sorte acumulada.",
         "Baú temático (pro-players, heróis, itens ou de uma posição): {themed_chest_price} Pontos, {themed_chest_cards} cartas do tipo escolhido.",
         "Pacote avulso: {single_card_price} Pontos, uma cópia Comum da carta que você escolher. Pro-player que é adversário no Modo Carreira só depois de você vencer a etapa dele.",
         "Baú grátis: {limits.free.free_chests} por dia, no topo da Loja.",
       ] },
-      "Numa compra só dá para levar vários baús, comuns ou temáticos: até {limits.free.chests} (DOTA86+: até {limits.vip.chests}). Eles abrem um de cada vez. Se faltarem Pontos ou limite para a quantidade pedida, nada é cobrado. Compra de mais de um baú, baú temático e pacote avulso pedem confirmação.",
+      "Numa compra só dá para levar vários baús, comuns ou temáticos: até {limits.free.chests} (Dotinha+: até {limits.vip.chests}). Eles abrem um de cada vez. Se faltarem Pontos ou limite para a quantidade pedida, nada é cobrado. Compra de mais de um baú, baú temático e pacote avulso pedem confirmação.",
       "Vários baús abrem um de cada vez. A Melhoria Mãos extras, na aba Bancada da Oficina, libera \"Abrir todos\": pede {perks.open_all.need} baús abertos e custa {perks.open_all.fragments} Fragmentos.",
       "No pacote avulso, \"Falta no seu deck\" abre a lista já filtrada no que falta para o deck completo.",
       "Chance de raridade de cada carta do baú: pro-players, heróis e times: Comum {rarity_odds.common|pct}, Rara {rarity_odds.rare|pct}, Épica {rarity_odds.epic|pct}, Lendária {rarity_odds.legendary|pct}. Itens: Comum {item_rarity_odds.common|pct}, Rara {item_rarity_odds.rare|pct}, Épica {item_rarity_odds.epic|pct}, Lendária {item_rarity_odds.legendary|pct}. Item forte vem sobretudo de carta avulsa e fusão. O pacote inicial não traz item Épico ou melhor, e a carta garantida da sorte acumulada nunca é item.",
       { h: "Sorte acumulada" },
-      "Se passarem {pity.epic} cartas de baú seguidas sem uma Épica (ou melhor), a próxima Épica vem garantida. Para a Lendária, o limite é {pity.legendary} cartas. A garantia nunca cai no meio de um baú: ela vira a primeira carta do próximo baú que você abrir. Contam as cartas dos baús (comum, grátis, temático e de recompensa do circuito); o pacote inicial, o pacote avulso e a Forja não contam. É igual para o gratuito e para o DOTA86+, e a Loja mostra quantas cartas faltam.",
-      { h: "Limites do dia (gratuito · DOTA86+)" },
+      "Se passarem {pity.epic} cartas de baú seguidas sem uma Épica (ou melhor), a próxima Épica vem garantida. Para a Lendária, o limite é {pity.legendary} cartas. A garantia nunca cai no meio de um baú: ela vira a primeira carta do próximo baú que você abrir. Contam as cartas dos baús (comum, grátis, temático e de recompensa do circuito); o pacote inicial, o pacote avulso e a Forja não contam. É igual para o gratuito e para o Dotinha+, e a Loja mostra quantas cartas faltam.",
+      { h: "Limites do dia (gratuito · Dotinha+)" },
       { list: [
         "Partidas com recompensa cheia: {limits.free.full_reward_matches} · {limits.vip.full_reward_matches}",
         "Baús: {limits.free.chests} · {limits.vip.chests}; baús grátis: {limits.free.free_chests} · {limits.vip.free_chests}",
@@ -171,7 +171,7 @@ export const SECTIONS = [
         "O Circuito Amador não gasta durabilidade.",
       ] },
       { h: "Pedir personagem" },
-      "Falta um pro-player, herói, item ou time no catálogo? Em Pedir personagem (menu Cartas) você faz o pedido, e os outros jogadores dão o apoio deles. Só o dono decide: o pedido aprovado entra na próxima temporada do catálogo, não na hora. Vale {request_limits.new_per_day} pedidos novos por dia, {request_limits.open_max} abertos ao mesmo tempo e {request_limits.votes_per_day} apoios por dia, iguais para o gratuito e para o DOTA86+. A busca avisa antes se a carta já existe ou se alguém já pediu. Pedir não custa nada e não paga nada; ter um pedido aprovado dá só o título Olheiro.",
+      "Falta um pro-player, herói, item ou time no catálogo? Em Pedir personagem (menu Cartas) você faz o pedido, e os outros jogadores dão o apoio deles. Só o dono decide: o pedido aprovado entra na próxima temporada do catálogo, não na hora. Vale {request_limits.new_per_day} pedidos novos por dia, {request_limits.open_max} abertos ao mesmo tempo e {request_limits.votes_per_day} apoios por dia, iguais para o gratuito e para o Dotinha+. A busca avisa antes se a carta já existe ou se alguém já pediu. Pedir não custa nada e não paga nada; ter um pedido aprovado dá só o título Olheiro.",
       { h: "Conquistas e títulos" },
       "Conquistas saem do que você faz no jogo e nunca se perdem. Cada uma dá um título para mostrar junto do seu nome. Duas delas destravam páginas: Primeiro deck abre o Modo Carreira e Pronto para a Ranked abre a Ranked.",
     ],
@@ -191,10 +191,10 @@ export const SECTIONS = [
     ],
   },
   {
-    id: "dotaplus", title: "DOTA86+ e Marizetes", screen: "marizetes",
+    id: "dotaplus", title: "Dotinha+ e Marizetes", screen: "marizetes",
     words: "vip assinatura marizetes carteira pacote cortesia",
     blocks: [
-      "DOTA86+ é a assinatura do jogo, paga com Marizetes da sua conta Marizverso. Ela muda só a progressão; a conta do combate é a mesma para todos.",
+      "Dotinha+ é a assinatura do jogo, paga com Marizetes da sua conta Marizverso. Ela muda só a progressão; a conta do combate é a mesma para todos.",
       { list: [
         "Recompensa das partidas {vip_reward_mult|delta} (Pontos, Fragmentos e XP do pro-player) e 1ª vitória nas etapas {vip_first_clear_mult|delta}.",
         "Limites do dia maiores (veja Moedas e lojas).",
@@ -222,6 +222,8 @@ const FIGHTS = {
       "Quem tem mais poder vivo tende a matar. Depois da luta, o lado com mais heróis vivos avança e danifica as torres; com o time inimigo inteiro morto, avança mais rápido. O dano nas estruturas não se recupera.",
       { h: "Como termina" },
       "Vence quem derrubar o trono do adversário. Para chegar a ele é preciso derrubar antes as torres de uma trilha.",
+      { h: "Batalha rápida" },
+      "Assista {perks.replay_fast.need} batalhas até o fim e use {perks.replay_fast.fragments} Fragmentos na Bancada para liberar a velocidade dobrada e Ir para o resultado nas batalhas novas. Rever pelo histórico tem os controles livres. Ao repetir uma etapa vencida da Carreira, a primeira exibição é resumida.",
     ]], ["Ouro e lojas da partida", null, [
       { h: "Ouro e lojas da partida" },
       "Cada herói começa com {starting_gold} de ouro. No early e no mid entra ouro de farm (mais para o carry, na posição 1, e menos para o suporte, na posição 5) e de cada abate. O lado que termina a fase com mais dano nas torres sofrido recebe {comeback_gold_mult|delta} de farm.",
@@ -272,7 +274,7 @@ function fightSection(s) {
 
 /** Seções e glossário que valem para o motor ligado no servidor. */
 // Pacote Fundador (PLAN-DOTA86-033): o parágrafo só existe com o anúncio aberto no servidor.
-const FOUNDER_TEXT = "Pacote Fundador: compra única por Pix, com selo e título permanentes, DOTA86+ por {founder_days} dias e as Melhorias da Bancada, sem vantagem de combate. A liberação é manual, depois do recibo.";
+const FOUNDER_TEXT = "Pacote Fundador: compra única por Pix, com selo e título permanentes, Dotinha+ por {founder_days} dias e as Melhorias da Bancada, sem vantagem de combate. A liberação é manual, depois do recibo.";
 const founderSection = (s) => (s.id === "dotaplus" ? { ...s, blocks: [...s.blocks, FOUNDER_TEXT] } : s);
 export const sectionsFor = (n) => {
   const base = n?.fights_on ? SECTIONS.map(fightSection) : SECTIONS;
@@ -287,7 +289,7 @@ export const glossaryFor = (n) => (n?.fights_on
 export const GLOSSARY = [
   ["Assinatura", "duelo", "Herói do pool do pro-player: rende {syn_signature|delta} de sinergia."],
   ["Barra", "partida", "Mostra quem está empurrando; vai de −{push_limit} a +{push_limit}."],
-  ["Baú grátis", "moedas", "Um baú por dia sem custo ({limits.vip.free_chests} no DOTA86+)."],
+  ["Baú grátis", "moedas", "Um baú por dia sem custo ({limits.vip.free_chests} no Dotinha+)."],
   ["Baú temático", "moedas", "Baú de um tipo só: pro-players, heróis, itens ou de uma posição."],
   ["Coleção completa", "cartas", "Conjunto do álbum com uma carta de cada membro; o prêmio, em Pontos e Fragmentos, vale uma vez."],
   ["Defesa", "arena", "O deck que outros jogadores desafiam na Ranked, congelado."],

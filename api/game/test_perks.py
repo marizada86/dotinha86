@@ -107,7 +107,7 @@ class BatchLocksTest(TestCase):
         self.assertEqual(S.perk_progress(p), {"chests_opened": 0, "has_repair_all": 0, "pairs_by_hand": 1, "confirmed_actions": 3,
                                               "has_dashboard": 0, "free_chest_days": 0, "decks_saved": 0, "items_for_auto": 0, "has_deck": 0,
                                               "items_repaired": 3, "pairs_fused": 3,
-                                              "cards_dismantled": 3, "forges": 1, "trainings": 1})
+                                              "cards_dismantled": 3, "forges": 1, "trainings": 1, "battles_watched": 0})
 
 
 class TrainBatchTest(TestCase):

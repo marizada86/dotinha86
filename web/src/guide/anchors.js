@@ -7,7 +7,7 @@ export const ANCHORS = {
   "nav.menu": "botão do menu no celular",
   "nav.inicio": "menu: Início", "nav.pve": "menu: Modo Carreira",
   "nav.colecao": "menu: Coleção", "nav.decks": "menu: Decks", "nav.guia": "topo: botão Guia (abre e fecha a lateral direita)", "pve.lock": "Modo Carreira trancado: conquista Primeiro deck e o que falta", "nav.pvp": "menu: Ranked", "nav.conquistas": "menu: Conquistas",
-  "nav.pedidos": "menu: Pedir personagem (PLAN-DOTA86-020)", "nav.loja": "menu: Loja", "nav.combate": "menu: Oficina", "nav.marizetes": "menu: DOTA86+",
+  "nav.pedidos": "menu: Pedir personagem (PLAN-DOTA86-020)", "nav.loja": "menu: Loja", "nav.combate": "menu: Oficina", "nav.marizetes": "menu: Dotinha+",
   // Início
   "inicio.next": "cartão Próximo desafio",
   "inicio.challenge": "botão Desafiar do Próximo desafio",
@@ -50,7 +50,7 @@ export const ANCHORS = {
   "colecao.starter": "aviso do pacote inicial ainda fechado",
   "colecao.detail": "detalhe da carta (gaveta)",
   // Loja
-  "loja.chests": "vitrine do Baú Dota86",
+  "loja.chests": "vitrine do Baú Dotinha86",
   "loja.free-chest": "faixa Abrir o baú grátis de hoje",
   "loja.opening": "abertura do baú (revelação)",
   "loja.starter": "pacote inicial (5 baús grátis e aleatórios; PLAN-DOTA86-013)",

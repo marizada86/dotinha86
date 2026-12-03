@@ -11,8 +11,8 @@ const fmt = (d) => d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-dig
 
 function planText(me) {
   const plan = planOf(me);
-  if (plan.kind === "free") return plan.expired ? `Gratuito (o DOTA86+ venceu em ${fmt(plan.expired)})` : "Gratuito";
-  return plan.forever ? "DOTA86+, sem data de vencimento" : `DOTA86+ até ${fmt(plan.until)}`;
+  if (plan.kind === "free") return plan.expired ? `Gratuito (o Dotinha+ venceu em ${fmt(plan.expired)})` : "Gratuito";
+  return plan.forever ? "Dotinha+, sem data de vencimento" : `Dotinha+ até ${fmt(plan.until)}`;
 }
 
 export default function Profile({ ctx }) {
@@ -32,7 +32,7 @@ export default function Profile({ ctx }) {
               <a href="#/conquistas">Escolher nas Conquistas</a></dd></div>
           {me.founder?.is && <div><dt>Selo</dt><dd><FounderSeal founder /></dd></div>}
           <div><dt>Plano</dt>
-            <dd><span>{planText(me)}</span><a href="#/marizetes">Ver o DOTA86+</a></dd></div>
+            <dd><span>{planText(me)}</span><a href="#/marizetes">Ver o Dotinha+</a></dd></div>
           {email && <div><dt>E-mail</dt><dd><span>{email}</span>
             <span className="small muted">só você vê; a troca é na conta Marizverso</span></dd></div>}
         </dl>

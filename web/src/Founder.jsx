@@ -56,7 +56,7 @@ function FounderDialog({ offer, nick, refresh, onClose }) {
         {offer.test && <p className="small muted">O que o pacote traz para as outras contas:</p>}
         <ul>
           <li>Selo e título <b>Fundador</b>, permanentes.</li>
-          <li><b>DOTA86+ por {offer.vip_days} dias</b>.</li>
+          <li><b>Dotinha+ por {offer.vip_days} dias</b>.</li>
           <li><b>Bancada completa</b>: as Melhorias de hoje, menos as vagas de deck. Sem poder de combate.</li>
         </ul>
         <p className="small muted">Compra única, uma por conta, até {day(offer.until)}. Não é assinatura.</p>

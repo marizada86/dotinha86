@@ -99,7 +99,7 @@ function Foundation({ ctx }) {
           <DayCounter label="Baú grátis" value={1} cap={1} doneText="aberto" />
           <span className="tag">no deck</span> <span className="tag warn">atenção</span>
           <span className="tag ok">vitória</span> <span className="tag bad">derrota</span>
-          <span className="seal"><Glyph id="crown-plus" size={16} /> DOTA86+</span>
+          <span className="seal"><Glyph id="crown-plus" size={16} /> Dotinha+</span>
         </div>
         <div className="error"><Glyph id="alert" size={16} /> Faltam 12 Fragmentos. Desmonte cartas repetidas na Coleção.</div>
       </section>
@@ -214,7 +214,7 @@ function ShopParts() {
             <button key={n} type="button" className={n === q ? "on" : ""} aria-pressed={n === q} disabled={n > 4} onClick={() => setQ(n)}>{n}</button>
           ))}
         </div>
-        <p className="small muted why-line">5 a 8: DOTA86+</p>
+        <p className="small muted why-line">5 a 8: Dotinha+</p>
         <div className="row buy-row">
           <button type="button" className="primary buy"><Glyph id="coin" size={18} /> Comprar {q} · {q * 100} Pontos</button>
         </div>

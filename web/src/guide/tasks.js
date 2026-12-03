@@ -172,7 +172,7 @@ export const CHAPTERS = [
             fights: { text: "Quem fica com mais heróis vivos avança e danifica as torres. Vence quem derrubar o trono do adversário." } },
           { advance: "next", title: "Placar de trunfo",
             text: "Na derrota, o replay mostra a fase e a lane onde a partida virou. Ajuste o deck e tente de novo.",
-            fights: { title: "A batalha", text: "No fim, abra a lista de confrontos para rever o mapa. Perdeu? Ajuste o deck e tente de novo." } },
+            fights: { title: "A batalha", text: "Assista até o fim para avançar na Melhoria Batalha rápida, que libera 2× e Ir para o resultado. No fim, abra a lista de confrontos para rever o mapa." } },
         ],
       },
       {
@@ -215,7 +215,7 @@ export const CHAPTERS = [
       {
         id: "free-chest",
         title: "Abrir o baú grátis do dia",
-        why: "Um baú grátis por dia (dois com DOTA86+). É a fonte mais barata de cartas.",
+        why: "Um baú grátis por dia (dois com Dotinha+). É a fonte mais barata de cartas.",
         done: doneBy("free-chest"),
         steps: [
           LOJA,
@@ -255,7 +255,7 @@ export const CHAPTERS = [
         steps: [
           LOJA,
           { target: "loja.chests", advance: "next",
-            text: "Baú Dota86: cartas de qualquer tipo, com as chances de raridade à vista. Escolha quantos comprar. O baú grátis do dia fica no topo da Loja." },
+            text: "Baú Dotinha86: veja as chances por raridade. O comum e o grátis podem dar uma carta bônus Rara ou melhor. O grátis fica no topo da Loja." },
           { target: "loja.themed", advance: "next",
             text: "Baú temático: só Pro-players, só Heróis, só Itens ou uma posição. Custa mais que o comum e conta no limite de baús." },
           { advance: "next", title: "Pacote avulso",

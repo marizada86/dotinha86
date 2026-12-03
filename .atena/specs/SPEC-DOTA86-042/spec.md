@@ -1,7 +1,7 @@
 ---
 id: SPEC-DOTA86-042
 title: B-011 · Loja: bônus do baú e Pacote de 3 cartas
-status: APPROVED (2026-12-03, "Sim, aprovo as cinco": D1 a D5 como recomendado; só o bônus primeiro; simulação e construção não liberadas)
+status: APPROVED (baú comum com seis cartas e 20% de chance da sétima)
 base: PLAN-DOTA86-032 §2.7 e §5 (B-011), PLAN-DOTA86-024 §1.6 e Q10, PLAN-DOTA86-028, ECON-r5, ECON-r16
 ---
 
@@ -49,6 +49,14 @@ dos temáticos. Se algum critério falhar, voltar ao dono antes de construir.
 ## 6. Construção (depois da simulação e de liberação)
 Motor (`chests`, `economy`), API (`/api/shop/chest`, sem migração prevista), Loja e abertura, Manual, Guia, nota de patch.
 **Aceite:** E2–E9a passam; chances visíveis; o bônus é decidido no servidor e registrado no `Ledger`; telas a 1440 e 390.
+
+A [rodada local e os resultados](../../evidence/CONCLUSAO-r3.md#simulação-do-bônus) testam apenas a oitava carta no baú comum, incluindo o gratuito. O pacote temático e Fragmentos extras permanecem para outra avaliação.
+
+**Decisão de 03/12/2026:** aprovada chance de 10% por baú comum gratuito ou comprado. A oitava carta segue a distribuição das raridades Rara, Épica e Lendária condicionada, sem itens. A carta bônus não entra na sorte acumulada. Pacote inicial, baús temáticos e baús de recompensa da Carreira permanecem com suas regras atuais.
+
+**Revisão do dono em 03/12/2026:** baú comum gratuito ou comprado passa a dar seis cartas garantidas e 20% de chance de uma sétima. A carta extra conserva as regras de raridade e sorte acumulada acima. Pacote inicial e recompensa de baú da Carreira continuam com sete cartas. Os baús temáticos continuam com cinco.
+
+**Simulação da revisão (03/12/2026):** 6 + 20% a 60 Pontos reprova o E2 (62,5 a 63,5 dias; alvo até 60). **Decisão do dono:** manter 6 + 20% e ampliar a meta do E2 para 30–65 dias, sem balancear agora. Aceito localmente ([evidência](../../evidence/CONCLUSAO-r3.md#revisão-do-baú-seis-cartas-e-20-de-chance-da-sétima)).
 
 ## 7. Decisões do dono
 | Id | Pergunta | Recomendação | Alternativas |

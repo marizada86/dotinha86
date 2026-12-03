@@ -103,14 +103,21 @@ class NewPlayerTests(unittest.TestCase):
         self.assertFalse(any(s.items or s.starting for s in lu.slots))
 
     def test_new_deck_beats_first_stage_mostly(self):
-        """Jogador novo no dia 1 (PLAN-DOTA86-013: pacote aleatório + dicas do colecionador com o kit)."""
+        """Jogador novo no dia 1 (PLAN-DOTA86-013: pacote aleatório + dicas do colecionador com o kit).
+
+        `new_player_day_one` usa uma janela de avulsos: cerca de 1,4% das contas ainda não monta o deck nela
+        (o E7′ fecha 100% com as ferramentas do dia). Essas contas contam como não-vitória."""
         from dota86 import collector
         rng = random.Random(7)
         wins = 0
         for seed in range(40):
             cards, _ = collector.new_player_day_one(CAT, random.Random(100 + seed))
-            lu = pve.collection_deck(CAT, cards)
-            wins += play_match(CAT, lu, pve.stage_bot(CAT, 1), seed=rng.randrange(1 << 31)).winner == "A"
+            match_seed = rng.randrange(1 << 31)
+            try:
+                lu = pve.collection_deck(CAT, cards)
+            except ValueError:
+                continue
+            wins += play_match(CAT, lu, pve.stage_bot(CAT, 1), seed=match_seed).winner == "A"
         self.assertGreaterEqual(wins, 32)
 
     def test_chest_slots(self):

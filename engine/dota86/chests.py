@@ -29,6 +29,18 @@ def random_cards(catalog: Catalog, rng: random.Random, n: int) -> list[tuple[str
     return [(_kind(key), rng.choice(pl[key]), rar) for key, rar in E.draw_chest_slots(rng, n)]
 
 
+def draw_chest_bonus(pool: dict[str, list[str]], rng: random.Random, rate: float | None = None) -> tuple[str, str, str] | None:
+    """Uma rolagem por baú elegível, com as chances de raridade condicionadas a Rara ou melhor."""
+    rate = E.CHEST_BONUS_RATE if rate is None else rate
+    if rng.random() >= rate:
+        return None
+    kind = E.draw_non_item_kind(rng)
+    card_id = rng.choice(pool[kind])
+    odds = E.rarity_odds(kind)
+    weighted = {rarity: chance for rarity, chance in odds.items() if rarity != "common"}
+    return kind, card_id, rng.choices(list(weighted), list(weighted.values()))[0]
+
+
 def starter_chest(catalog: Catalog, rng: random.Random, index: int, owned=(),
                   floor: dict | None = None) -> list[tuple[str, str, str]]:
     """Baú inicial nº `index` (0–4): CHEST_CARDS cartas aleatórias com as chances normais (PLAN-DOTA86-013 D1).

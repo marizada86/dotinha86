@@ -35,10 +35,10 @@ export default function MatchOutcome({ match, actions }) {
         {match.rewards.auto_repair > 0 && ` · reparo automático antes da partida: −${match.rewards.auto_repair} Fragmentos`}
       </span>
       {match.rewards.vip_would_get && (
-        <p className="small">Com DOTA86+ esta partida rendia <b>+{match.rewards.vip_would_get.points} Pontos</b> e <b>+{match.rewards.vip_would_get.fragments} Fragmentos</b>. <a href="#/marizetes">Seja DOTA86+</a></p>
+        <p className="small">Com Dotinha+ esta partida rendia <b>+{match.rewards.vip_would_get.points} Pontos</b> e <b>+{match.rewards.vip_would_get.fragments} Fragmentos</b>. <a href="#/marizetes">Assine o Dotinha+</a></p>
       )}
       {match.rewards.vip_trial_days && (
-        <p><b>Presente: {match.rewards.vip_trial_days} dias de DOTA86+ de cortesia!</b> Recompensa +50% e limites maiores.</p>
+        <p><b>Presente: {match.rewards.vip_trial_days} dias de Dotinha+ de cortesia!</b> Recompensa +50% e limites maiores.</p>
       )}
       {match.rewards.first_clear && (
         <p><b>1ª vitória na etapa!</b> +{match.rewards.first_clear.points} Pontos · +{match.rewards.first_clear.fragments} Fragmentos · próxima etapa liberada</p>

@@ -37,7 +37,9 @@ DAILY_FULL_REWARD_MATCHES = DAILY_LIMITS["free"]["full_reward_matches"]   # depo
 AFTER_CAP_MULT = 0.25
 
 CHEST_PRICE = 60                    # Pontos
-CHEST_CARDS = 7                     # 5 → 7 com o catálogo beta de 208 cartas (diluição; ECON-r4)
+CHEST_CARDS = 7                     # pacote inicial e recompensas da Carreira
+SHOP_CHEST_CARDS = 6                # cartas garantidas no baú comum da Loja, incluindo o grátis
+CHEST_BONUS_RATE = 0.20             # SPEC-DOTA86-042: uma carta extra no baú comum da Loja
 
 # Pacote inicial (PLAN-DOTA86-013, D1–D2; substitui os baús com tema do PLAN-012): a conta nasce sem cartas
 # e abre 5 baús comuns aleatórios de CHEST_CARDS cartas, um a um, com as chances normais. Piso invisível só
@@ -262,7 +264,7 @@ VIP_BUNDLE_DISCOUNT = {1: 0.0, 3: 0.0, 6: 0.0}
 
 def _vip_product(months: int) -> dict:
     label = "1 mês" if months == 1 else f"{months} meses"
-    return {"label": f"DOTA86+ ({label})", "price": round(VIP_MONTH_PRICE * months * (1 - VIP_BUNDLE_DISCOUNT[months])),
+    return {"label": f"Dotinha+ ({label})", "price": round(VIP_MONTH_PRICE * months * (1 - VIP_BUNDLE_DISCOUNT[months])),
             "days": VIP_MONTH_DAYS * months, "months": months, "bundle": months > 1}
 
 

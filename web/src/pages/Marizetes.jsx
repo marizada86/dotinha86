@@ -5,7 +5,7 @@ import { Glyph } from "../Icons.jsx";
 import "../home.css";
 import HelpLink from "../guide/HelpLink.jsx";
 
-// DOTA86+ com Marizetes (PLAN-DOTA86-004 e 007): orçamento → confirmação → entrega pela fila do central.
+// Dotinha+ com Marizetes (PLAN-DOTA86-004 e 007): orçamento → confirmação → entrega pela fila do central.
 const STATE = {
   registered: "orçamento aberto", confirming: "confirmando", pending_delivery: "pago, entregando",
   delivered: "entregue", void: "cancelada", compensated: "estornada",
@@ -72,13 +72,13 @@ export default function Marizetes({ ctx }) {
           try { intent = (await api(`wallet/intents/${quote.id}`)).intent; setQuote(intent); } catch { /* tenta de novo */ }
           if (intent.state === "delivered" || tries >= 15) { clearInterval(timer.current); load(); refresh(); }
         }, 2000);
-      } else { notify("DOTA86+ ativado"); }
+      } else { notify("Dotinha+ ativado"); }
       await load(); await refresh();
     } catch (e) { fail(e); }
     setBusy(false);
   };
 
-  if (!data) return <div className="grid"><h1>DOTA86+ e Marizetes</h1>{error && <div className="error">{error}</div>}</div>;
+  if (!data) return <div className="grid"><h1>Dotinha+ e Marizetes</h1>{error && <div className="error">{error}</div>}</div>;
   const plus = data.products.dota86_vip;
   // os três planos aparecem sempre (PLAN-DOTA86-024 F0); o botão só compra o que a Central já vende (`available`)
   const plans = data.plans ?? Object.fromEntries(Object.entries(data.products).map(([k, v]) => [k, { ...v, available: true }]));
@@ -103,12 +103,12 @@ export default function Marizetes({ ctx }) {
   const central = me.account === "marizverso";
   return (
     <div className="grid">
-      <div className="row page-head"><h1 style={{ margin: 0 }}>DOTA86+ e Marizetes</h1><HelpLink ctx={ctx} place="marizetes" /></div>
+      <div className="row page-head"><h1 style={{ margin: 0 }}>Dotinha+ e Marizetes</h1><HelpLink ctx={ctx} place="marizetes" /></div>
       <div className="panel">
-        <h3>Gratuito × DOTA86+</h3>
-        <p className="small muted">O DOTA86+ progride cerca de 1,5× mais rápido. A partida é a mesma para todos: o DOTA86+ chega antes a cartas melhores.</p>
+        <h3>Gratuito × Dotinha+</h3>
+        <p className="small muted">O Dotinha+ progride cerca de 1,5× mais rápido. A partida é a mesma para todos: o Dotinha+ chega antes a cartas melhores.</p>
         <div className="plans">
-          {[["Gratuito", 1, false], ["DOTA86+", 2, true]].map(([name, col, plus]) => (
+          {[["Gratuito", 1, false], ["Dotinha+", 2, true]].map(([name, col, plus]) => (
             <div key={name} className={`plan ${plus ? "plus" : ""}`}>
               <h4>{plus && <Glyph id="crown-plus" size={16} />} {name}{plus && me.vip && <span className="tag">seu plano</span>}{!plus && !me.vip && <span className="tag">seu plano</span>}</h4>
               <dl>
@@ -125,7 +125,7 @@ export default function Marizetes({ ctx }) {
             <tr>
               <td />
               <th scope="col">Gratuito{!me.vip && <span className="tag">seu plano</span>}</th>
-              <th scope="col" className="plus"><Glyph id="crown-plus" size={14} /> DOTA86+{me.vip && <span className="tag">seu plano</span>}</th>
+              <th scope="col" className="plus"><Glyph id="crown-plus" size={14} /> Dotinha+{me.vip && <span className="tag">seu plano</span>}</th>
             </tr>
           </thead>
           <tbody>
@@ -140,12 +140,12 @@ export default function Marizetes({ ctx }) {
         <div className="panel">
           <h3>Sua assinatura</h3>
           {data.subscriber
-            ? <p><b className="ok">DOTA86+ ativo</b>{data.subscriber_until && <> até <b>{date(data.subscriber_until)}</b></>}</p>
+            ? <p><b className="ok">Dotinha+ ativo</b>{data.subscriber_until && <> até <b>{date(data.subscriber_until)}</b></>}</p>
             : <p className="muted">Você não é assinante.</p>}
           <p className="small muted">
-            Marizetes vêm de doações ao Marizverso e nunca compram Pontos, Fragmentos ou cartas avulsas: o DOTA86+ compra ritmo.
+            Marizetes vêm de doações ao Marizverso e nunca compram Pontos, Fragmentos ou cartas avulsas: o Dotinha+ compra ritmo.
           </p>
-          {!data.enabled && <p className="small muted">A compra do DOTA86+ com Marizetes ainda não está disponível neste ambiente.</p>}
+          {!data.enabled && <p className="small muted">A compra do Dotinha+ com Marizetes ainda não está disponível neste ambiente.</p>}
         </div>
         {data.enabled && <div className="panel">
           <h3>Carteira Marizverso</h3>
@@ -162,10 +162,10 @@ export default function Marizetes({ ctx }) {
       </div>
 
       <div className="panel grid">
-        <h3 style={{ margin: 0 }}>{!data.enabled ? "Planos do DOTA86+" : data.subscriber ? "Estender o DOTA86+" : "Assinar o DOTA86+"}</h3>
+        <h3 style={{ margin: 0 }}>{!data.enabled ? "Planos do Dotinha+" : data.subscriber ? "Estender o Dotinha+" : "Assinar o Dotinha+"}</h3>
         <p className="small muted" style={{ margin: 0 }}>
           Cada compra soma os dias ao que restar da assinatura (mês de {plus.days} dias). Sem renovação automática e sem
-          reembolso. Você compra dias de DOTA86+: se as regras do DOTA86+ mudarem, valem as novas.
+          reembolso. Você compra dias de Dotinha+: se as regras do Dotinha+ mudarem, valem as novas.
         </p>
         <div className="vip-offers">
           {offers.map(([id, o]) => {

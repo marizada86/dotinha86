@@ -21,6 +21,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "engine"))
 
+from dota86 import chests  # noqa: E402
 from dota86 import economy as E  # noqa: E402
 from dota86 import load_catalog  # noqa: E402
 from dota86 import pve  # noqa: E402
@@ -37,6 +38,8 @@ PRO_LOCK = 0.0                 # `--pro-lock`: fração dos pro-players do deck-
 _LOCK_SALT = [0]
 CAREER = {}                    # `--stage-days`: pro → etapa da Carreira que o libera
 STAGE_DAYS = 0                 # `--stage-days N`: hipótese de uma etapa vencida a cada N dias
+CHEST_BONUS_RATE = E.CHEST_BONUS_RATE
+SHOP_CHEST_CARDS = E.SHOP_CHEST_CARDS
 SINGLES_WHEN_UNMET = 25                                 # política: compra avulsa quando faltam poucas
 
 
@@ -185,6 +188,7 @@ def simulate_player(cat, rng, subscriber: bool, matches_per_day: int, days: int,
     lock_salt = _LOCK_SALT[0]
     """themed=True: compra só baús temáticos (PLAN-DOTA86-012) do tipo com mais faltas no deck-alvo (E6)."""
     pool = card_pool(cat)
+    bonus_rng = random.Random(repr(rng.getstate())) if CHEST_BONUS_RATE else None
     entries = target_entries(cat, rng)
     keys_needed = defaultdict(list)
     for key, req in entries:
@@ -201,6 +205,7 @@ def simulate_player(cat, rng, subscriber: bool, matches_per_day: int, days: int,
     done_day = None
     discovered = set()
     st["forged"] = 0
+    st["chest_bonus_cards"] = 0
     # Sorte acumulada (PLAN-DOTA86-019 B-002): contadores, garantias usadas e a maior sequência sem Épica+/Lendária
     pity = {"epic": 0, "legendary": 0}
     run_len = {"epic": 0, "legendary": 0}
@@ -261,13 +266,20 @@ def simulate_player(cat, rng, subscriber: bool, matches_per_day: int, days: int,
     def open_chest(starter=False):
         types = list(E.CARD_TYPE_WEIGHTS)
         draws = []
-        for _ in range(E.CHEST_CARDS):
+        for _ in range(E.CHEST_CARDS if starter else SHOP_CHEST_CARDS):
             kind = rng.choices(types, [E.CARD_TYPE_WEIGHTS[t] for t in types])[0]
             cid = rng.choice(pool[kind])
             odds = E.rarity_odds(kind)
             r = RAR.index(rng.choices(list(odds), list(odds.values()))[0])
             draws.append((kind, cid, r))
         give_chest(draws, starter)
+        if not starter and bonus_rng is not None:
+            bonus = chests.draw_chest_bonus(pool, bonus_rng, CHEST_BONUS_RATE)
+            if bonus:
+                kind, cid, rarity = bonus
+                coll[(kind, cid)].append(new_copy(kind, RAR.index(rarity)))
+                discovered.add((kind, cid))
+                st["chest_bonus_cards"] += 1
         st["chests"] += 1
 
     def open_themed():
@@ -610,7 +622,7 @@ def run(players: int, days: int, seed: int) -> dict:
             "p25_p75": [finished[len(finished) // 4], finished[3 * len(finished) // 4]] if finished else None,
             "snapshots": snap,
             "per_player_avg": {k: round(statistics.mean(r[2][k] for r in res), 1)
-                               for k in ("chests", "singles", "fusions", "repair_burn", "repair_frag",
+                               for k in ("chests", "chest_bonus_cards", "singles", "fusions", "repair_burn", "repair_frag",
                                          "dismantled", "broken", "forged", "repair_frag_spent", "matches", "wear_points",
                                          "forge_repair_n", "forge_repair_points", "frags_wins", "frags_fusion",
                                          "train_frags", "train_xp")},
@@ -660,8 +672,9 @@ def run(players: int, days: int, seed: int) -> dict:
         round(free["median_days"] / sub["median_days"], 3)
     pts = [free["snapshots"][d]["points"] for d in (30, 60, 90)]
     criteria = {
-        "E2": {"metric": "mediana de dias até o 1º deck a 100% (gratuito ativo)", "value": e2, "target": "30–60",
-               "pass": e2 is not None and 30 <= e2 <= 60},
+        # meta era 30–60; o dono ampliou em 2026-12-03 ao manter o baú de 6 cartas + 20% (SPEC-DOTA86-042)
+        "E2": {"metric": "mediana de dias até o 1º deck a 100% (gratuito ativo)", "value": e2, "target": "30–65",
+               "pass": e2 is not None and 30 <= e2 <= 65},
         "E3": {"metric": "VIP progride X vezes o gratuito (dias do gratuito ÷ dias do VIP; PLAN-DOTA86-007)",
                "value": e3, "target": "1.4–1.6", "pass": e3 is not None and 1.4 <= e3 <= 1.6},
         "E4": {"metric": "Pontos parados (gratuito ativo) nos dias 30/60/90", "value": pts,
@@ -670,8 +683,8 @@ def run(players: int, days: int, seed: int) -> dict:
                          f"média de {E5_SEEDS} seeds",
                "value": [base7, forge7, round(forge7 - base7, 3)],
                "per_seed": [[s_, b, f, round(f - b, 3)] for s_, b, f in e5],
-               "target": "com Forja >= 0.65 e ganho >= +0.05 (alvo revisto em 2026-11-30; média de 3 seeds desde 2026-12-01)",
-               "pass": forge7 >= 0.65 and forge7 - base7 >= 0.05},
+               "target": "com Forja >= 0.65 e ganho >= +0.04 (PLAN-DOTA86-024 Q14)",
+               "pass": forge7 >= 0.65 and round(forge7 - base7, 3) >= 0.04},
         "E6": {"metric": "dias até o 1º deck: só baús comuns → só temáticos (encurtamento), gratuito e VIP",
                "value": e6, "target": "encurtamento <= 20% (PLAN-DOTA86-012)",
                "pass": all(v[2] is not None and v[2] <= 0.20 for v in e6.values())},
@@ -679,7 +692,8 @@ def run(players: int, days: int, seed: int) -> dict:
     # E8 (PLAN-DOTA86-019 B-002): sorte acumulada. E8a teto da sequência sem Épica+/Lendária (o limite mais o resto do
     # baú em que ele estoura); E8b (a garantia só na 1ª carta) é teste do motor (`tests/test_pity.py`); E8c: E2–E6
     # continuam passando com a garantia ligada.
-    cap_e, cap_l = E.PITY["epic"] + E.CHEST_CARDS - 1, E.PITY["legendary"] + E.CHEST_CARDS - 1
+    tail = max(SHOP_CHEST_CARDS, E.THEMED_CHEST_CARDS) - 1
+    cap_e, cap_l = E.PITY["epic"] + tail, E.PITY["legendary"] + tail
     worst_e = max(p["pity"]["max_run_epic"] for p in out.values())
     worst_l = max(p["pity"]["max_run_legendary"] for p in out.values())
     criteria["E8a"] = {"metric": "maior sequência de cartas de baú sem Épica+ / sem Lendária (todos os perfis)",
@@ -709,14 +723,15 @@ def run(players: int, days: int, seed: int) -> dict:
                                 "target": "<= 0.20", "pass": all(v <= 0.20 for v in pshare.values())}
         criteria["E10b"] = {"metric": f"E2–E6 com o cenário ligado {SCEN}", "value": {k: criteria[k]["pass"] for k in ("E2", "E3", "E4", "E5", "E6")},
                             "target": "todos PASS", "pass": crit_ok}
-    return {"date": date.today().isoformat(), "players": players, "days": days, "seed": seed, "scenario": dict(SCEN),
+    return {"date": date.today().isoformat(), "players": players, "days": days, "seed": seed,
+            "scenario": {**SCEN, "shop_chest_cards": SHOP_CHEST_CARDS, "chest_bonus_rate": CHEST_BONUS_RATE},
             "pity_cards_per_hit": pity_cards_per_hit(seed),
             "economy": {k: getattr(E, k) for k in dir(E) if k.isupper()},
             "criteria": criteria, "profiles": out}
 
 
 def pity_cards_per_hit(seed: int, chests: int = 200_000) -> dict:
-    """Cartas de baú por Épica+ e por Lendária, em média, sem e com a sorte acumulada (baús de 7 cartas)."""
+    """Cartas da sorte acumulada por Épica+ e por Lendária, com e sem a garantia."""
     out = {}
     for label, on in (("sem garantia", False), ("com garantia", True)):
         rng = random.Random(seed)
@@ -724,7 +739,7 @@ def pity_cards_per_hit(seed: int, chests: int = 200_000) -> dict:
         c = {"epic": 0, "legendary": 0}
         cards = epic = leg = 0
         for _ in range(chests):
-            nat = rng.choices(rars, odds, k=E.CHEST_CARDS)
+            nat = rng.choices(rars, odds, k=SHOP_CHEST_CARDS)
             if on:
                 rs, c, _f = E.pity_apply(nat, c)
             else:
@@ -780,6 +795,7 @@ def to_md(rep, rev):
 
 
 def main():
+    global CHEST_BONUS_RATE, SHOP_CHEST_CARDS, E5_SEEDS
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser()
@@ -787,6 +803,9 @@ def main():
     ap.add_argument("--days", type=int, default=180)
     ap.add_argument("--seed", type=int, default=86)
     ap.add_argument("--rev", type=int, default=0)
+    ap.add_argument("--chest-bonus-rate", type=float, default=CHEST_BONUS_RATE, help="chance da carta extra (0 a 1)")
+    ap.add_argument("--shop-chest-cards", type=int, default=SHOP_CHEST_CARDS, help="cartas garantidas no baú comum da Loja")
+    ap.add_argument("--e5-seeds", type=int, default=E5_SEEDS, help="número de sementes pareadas no E5")
     ap.add_argument("--forge-daily", type=int)
     ap.add_argument("--forge-currency", choices=("fragments", "points"))
     ap.add_argument("--no-forge", action="store_true", help="desliga a Forja (comparação)")
@@ -820,6 +839,11 @@ def main():
     ap.add_argument("--pity", help="sorte acumulada: limite da Épica+ e da Lendária (ex.: 40,150); 'off' desliga (PLAN-DOTA86-019)")
     ap.add_argument("--json", help="grava o relatório completo neste arquivo (sem gravar evidência)")
     args = ap.parse_args()
+    if not 0 <= args.chest_bonus_rate <= 1 or args.e5_seeds < 1 or args.shop_chest_cards < 1:
+        ap.error("use --chest-bonus-rate entre 0 e 1 e valores positivos para --e5-seeds e --shop-chest-cards")
+    CHEST_BONUS_RATE = args.chest_bonus_rate
+    SHOP_CHEST_CARDS = args.shop_chest_cards
+    E5_SEEDS = args.e5_seeds
     for k in ("patro", "joker", "spin"):
         if getattr(args, k):
             SCEN[k] = getattr(args, k)

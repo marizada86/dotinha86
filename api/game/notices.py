@@ -25,6 +25,10 @@ def state(p: Player) -> dict:
     history = [{"id": n.pk, "title": n.title, "text": n.text, "kind": n.kind, "pinned": n.pinned,
                 "starts": n.starts.isoformat(), "ended": bool(n.ends and n.ends <= now), "read": n.pk in seen}
                for n in _visible(p, now).order_by("-starts", "-pk")]
+    for notice in history:
+        if not notice["ended"]:
+            notice["title"] = notice["title"].replace("DOTA86+", "Dotinha+")
+            notice["text"] = notice["text"].replace("DOTA86+", "Dotinha+")
     unread = [n for n in history if not n["ended"] and not n["read"]]
     unread.sort(key=lambda n: not n["pinned"])              # estável: fixos primeiro, depois do mais novo
     return {"home": unread[:HOME_LIMIT], "history": history}

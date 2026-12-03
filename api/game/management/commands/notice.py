@@ -24,7 +24,7 @@ class Command(BaseCommand):
         add.add_argument("--kind", default="aviso", choices=[k for k, _ in Notice.KINDS])
         add.add_argument("--days", type=int, help="some do Início depois de N dias (sem isto, fica até `end`)")
         add.add_argument("--pin", action="store_true")
-        add.add_argument("--vip", action="store_true", help="só para DOTA86+")
+        add.add_argument("--vip", action="store_true", help="só para Dotinha+")
         sub.add_parser("list")
         sub.add_parser("end").add_argument("id", type=int)
 

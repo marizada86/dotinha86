@@ -13,7 +13,7 @@ import "./opening.css";
 // abertos no servidor: fechar a sobreposição nunca perde carta, só a revelação.
 // Três faixas (PLAN-DOTA86-028 B-001): título e ✕ em cima, cartas no meio (só o meio rola) e a barra de ação embaixo,
 // com UM botão principal sempre no mesmo lugar: Pular → Próximo baú → Continuar.
-//   batches: [{ cards, chest }]  (chest falso = pacote avulso: envelope de figurinhas, PackOpening.jsx)
+//   batches: [{ cards, chest, bonusId }]  (chest falso = pacote avulso: envelope de figurinhas, PackOpening.jsx)
 const bestOf = (cards) => cards.reduce((r, c) => (RARITIES.indexOf(c.rarity) > RARITIES.indexOf(r) ? c.rarity : r), "common");
 const slow = (c) => c.rarity === "epic" || c.rarity === "legendary";
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
@@ -36,6 +36,7 @@ export default function OpeningOverlay({ cat, batches, isNew, forgeCount = 0, op
   const batch = batches[i];
   const isLast = i === N - 1;
   const all = useMemo(() => batches.flatMap((b) => b.cards), [batches]);
+  const bonuses = useMemo(() => new Set(batches.flatMap((b) => b.bonusId == null ? [] : [b.bonusId])), [batches]);
   const sorted = useMemo(() => all.slice().sort((a, b) => RARITIES.indexOf(b.rarity) - RARITIES.indexOf(a.rarity)), [all]);
   const clear = () => { timers.current.forEach(clearTimeout); timers.current = []; };
 
@@ -131,7 +132,9 @@ export default function OpeningOverlay({ cat, batches, isNew, forgeCount = 0, op
           {(phase !== "chest" || showAll) && (
             <div className="reveal">
               {cards.map((c, k) => (k < (showAll ? cards.length : shown)
-                ? <div key={c.id} className={`flip shown burst ${c.rarity} ${showAll || skipped ? "still" : ""}`}><Card cat={cat} card={c} isNew={isNew.has(c.id)} /></div>
+                ? <div key={c.id} className={`flip shown burst ${c.rarity} ${showAll || skipped ? "still" : ""}`}>
+                    <Card cat={cat} card={c} isNew={isNew.has(c.id)} marks={bonuses.has(c.id) ? ["Carta bônus"] : undefined} />
+                  </div>
                 : <div key={c.id} className="card-back" aria-label="carta virada"><span>86</span></div>))}
             </div>
           )}
@@ -139,6 +142,7 @@ export default function OpeningOverlay({ cat, batches, isNew, forgeCount = 0, op
           {(settled || showAll) && (
             <p className="summary">
               <b>{all.length}</b> {all.length === 1 ? "carta" : "cartas"}{N > 1 ? ` em ${N} baús` : ""}
+              {bonuses.size > 0 && <> · <b>{bonuses.size}</b> {bonuses.size === 1 ? "carta bônus" : "cartas bônus"}</>}
               {fresh > 0 && <> · <span className="ok"><b>{fresh}</b> {fresh === 1 ? "nova" : "novas"} no álbum</span></>}
               {" · "}{byR.map(([r, n]) => `${n} ${RARITY_LABEL[r]}`).join(", ")}
               {forgeCount > 0 && <> · <Glyph id="anvil" size={14} /> +{forgeCount} {forgeCount === 1 ? "item forjável" : "itens forjáveis"} na Oficina</>}

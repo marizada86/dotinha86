@@ -1,4 +1,4 @@
-/* Início, Partidas e DOTA86+ (SPEC-DOTA86-009 fase 6). Só tokens da bíblia. */
+/* Início, Partidas e Dotinha+ (SPEC-DOTA86-009 fase 6). Só tokens da bíblia. */
 .button-like {
   display: inline-flex; align-items: center; gap: var(--esp-1); padding: 6px 12px; border-radius: var(--raio);
   background: var(--pedra-700); box-shadow: inset 0 0 0 1px var(--pedra-600); color: var(--texto); text-decoration: none;
@@ -43,7 +43,7 @@
 .home-deck-pw { font: 700 24px/1.1 var(--fonte-numero); font-variant-numeric: tabular-nums; }
 .home-deck .bad { display: inline-flex; align-items: center; gap: var(--esp-1); }
 
-/* DOTA86+: planos lado a lado e etapas da compra */
+/* Dotinha+: planos lado a lado e etapas da compra */
 .plans { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--esp-3); }
 .plan { padding: var(--esp-4); background: var(--pedra-900); clip-path: var(--cut); }
 .plan.plus { box-shadow: inset 0 0 0 1px var(--ouro); }
@@ -68,13 +68,13 @@
   .plans { grid-template-columns: minmax(0, 1fr); }
 }
 
-/* Pacotes do DOTA86+ (PLAN-DOTA86-014): 4 cartões; o anual marcado como melhor preço */
+/* Pacotes do Dotinha+ (PLAN-DOTA86-014): 4 cartões; o anual marcado como melhor preço */
 .vip-offers { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
 .vip-offer { display: grid; gap: 6px; align-content: start; margin: 0; }
 .vip-offer.best { box-shadow: inset 0 0 0 1px var(--ouro); }
 .vip-offer.chosen { box-shadow: inset 0 0 0 2px var(--ouro); }
 
-/* DOTA86+ no celular (TELAS-r1): comparação numa tabela de 3 colunas */
+/* Dotinha+ no celular (TELAS-r1): comparação numa tabela de 3 colunas */
 .plans-table { display: none; }
 @media (max-width: 640px) {
   .plans { display: none; }

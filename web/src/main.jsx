@@ -46,7 +46,7 @@ const NAV = [
   [null, [["inicio", "Início", Dashboard]]],
   ["Jogar", [["pve", "Modo Carreira", PveMode], ["pvp", "Ranked", PvpMode]]],
   ["Meu time", [["decks", "Decks", Decks], ["colecao", "Coleção", Collection], ["combate", "Oficina", CombatShop]]],
-  ["Loja", [["loja", "Loja", Shop], ["marizetes", "DOTA86+", Marizetes, "crown-plus"]]],
+  ["Loja", [["loja", "Loja", Shop], ["marizetes", "Dotinha+", Marizetes, "crown-plus"]]],
   ["Mais", [["conquistas", "Conquistas", Achievements], ["pedidos", "Pedir personagem", Requests], ["log", "Log", Log]]],
 ];
 // Modo playtester (PLAN-DOTA86-011, SPEC-012 PT3): grupo do menu só para contas com a permissão.
@@ -58,7 +58,7 @@ const ALIAS = { carreira: "pve", ranked: "pvp", novidades: "log" };
 const HIDDEN_PAGES = [["biblia", "Bíblia visual", Bible], ["partidas", "Partidas", OldMatches], ["avisos", "Avisos", NoticesPage],
   ["perfil", "Perfil", Profile]];
 
-const DISCLAIMER = "Dota86 é um fan game sem afiliação com a Valve. Dota 2 é marca da Valve Corporation.";
+const DISCLAIMER = "Dotinha86 é um fan game sem afiliação com a Valve. Dota 2 é marca da Valve Corporation.";
 
 // Rota pelo hash. Se a página registrou uma guarda (alterações não salvas), pergunta antes de sair
 // (PLAN-DOTA86-008 §2.6): volta o hash, abre o modal e só segue se o jogador confirmar.
@@ -115,7 +115,7 @@ function Login({ onDone }) {
   return (
     <div className="login-scene" style={{ display: "grid", placeItems: "center", height: "100%" }}>
       <div className="panel grid" style={{ width: 360 }}>
-        <div className="brand" style={{ margin: 0 }}>DOTA<span>86</span></div>
+        <div className="brand" style={{ margin: 0 }}>Dotinha<span>86</span></div>
         {error && <div className="error">{error}</div>}
         {!mode ? <p className="muted">Carregando…</p> : (
           <>
@@ -265,7 +265,7 @@ function Shell() {
         </div>
       )}
       <nav className="side" id="menu" aria-label="Menu principal" ref={sideRef}>
-        <div className="brand">DOTA<span>86</span></div>
+        <div className="brand">Dotinha<span>86</span></div>
         <AccountCard me={me} current={page === "perfil"} />
         {(me.playtester ? [...NAV, PLAYTEST_NAV] : NAV).map(([group, items]) => (
           <div key={group ?? "inicio"} className="nav-group">
@@ -301,25 +301,25 @@ function Shell() {
       <header className="top" inert={navOpen || undefined}>
         <button type="button" data-guide="nav.menu" ref={menuBtnRef} className="ghost icon menu-btn" aria-label="Abrir menu" aria-controls="menu"
           aria-expanded={navOpen} onClick={() => setNavOpen(true)}><Glyph id="menu" size={20} /></button>
-        <span className="brand top-brand">DOTA<span>86</span></span>
+        <span className="brand top-brand">Dotinha<span>86</span></span>
         <Coin kind="points" value={me.points} />
         <Coin kind="fragments" value={me.fragments} />
         <DayCounter label="Baú grátis" value={t.free_chests_claimed} cap={t.free_chests_cap}
           onClick={() => ctx.go(me.perks?.includes("quick_open") ? "loja?abrir-gratis" : "loja")}
           hint={me.perks?.includes("quick_open") ? "Baú grátis do dia: um clique abre." : "Baú grátis do dia: abra na Loja."} />
         <DayCounter label="Partidas cheias" value={t.full_reward_matches} cap={t.full_reward_cap} doneText="esgotadas"
-          hint={`Partidas de hoje com recompensa cheia. Depois do limite, a recompensa cai para ${Math.round(me.prices.after_cap_mult * 100)}%.${me.vip ? "" : ` Com DOTA86+: ${me.vip_offer.limits.full_reward_matches} por dia.`}`} />
+          hint={`Partidas de hoje com recompensa cheia. Depois do limite, a recompensa cai para ${Math.round(me.prices.after_cap_mult * 100)}%.${me.vip ? "" : ` Com Dotinha+: ${me.vip_offer.limits.full_reward_matches} por dia.`}`} />
         <span className="spacer" />
         {me.title && <a href="#/conquistas" className="top-title" aria-label={`Título: ${me.title.text}. Abrir conquistas`}><TitleTag title={me.title} small /></a>}
-        {/* DOTA86+ e Marizetes ficam à direita (pedido do dono, 2026-11-30) */}
+        {/* Dotinha+ e Marizetes ficam à direita (pedido do dono, 2026-11-30) */}
         <span className="top-wallet"><MarizeteBalance version={me} /></span>
         {/* no celular (< 420 px) o selo fica só com a coroa; o nome segue no rótulo acessível (TOP-r1) */}
         {me.vip
-          ? <span className="seal" title="Assinante DOTA86+" role="img" aria-label="Assinante DOTA86+">
-              <Glyph id="crown-plus" size={16} /> <span className="seal-text" aria-hidden="true">DOTA86+</span></span>
-          : <a className="seal ghost" href="#/marizetes" aria-label="DOTA86+: conhecer a assinatura"
-               title={`DOTA86+: +50% de recompensa, ${me.vip_offer.limits.full_reward_matches} partidas cheias por dia e limites maiores`}>
-              <Glyph id="crown-plus" size={16} /> <span className="seal-text">DOTA86+</span>
+          ? <span className="seal" title="Assinante Dotinha+" role="img" aria-label="Assinante Dotinha+">
+              <Glyph id="crown-plus" size={16} /> <span className="seal-text" aria-hidden="true">Dotinha+</span></span>
+          : <a className="seal ghost" href="#/marizetes" aria-label="Dotinha+: conhecer a assinatura"
+               title={`Dotinha+: +50% de recompensa, ${me.vip_offer.limits.full_reward_matches} partidas cheias por dia e limites maiores`}>
+              <Glyph id="crown-plus" size={16} /> <span className="seal-text">Dotinha+</span>
             </a>}
         <button type="button" ref={guideBtnRef} data-guide="nav.guia" className={`guide-toggle ${guideOpen ? "on" : ""}`}
           aria-controls="guia" aria-expanded={guideOpen} onClick={toggleGuide}>

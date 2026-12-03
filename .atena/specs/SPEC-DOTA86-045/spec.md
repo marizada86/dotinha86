@@ -1,7 +1,7 @@
 ---
 id: SPEC-DOTA86-045
 title: Sobra do B-007 · Melhorias da batalha (2× e Ir para o resultado) e versão curta
-status: DRAFT (nada construído; aguarda o dono)
+status: ACCEPTED (aceite local no navegador e migração validada em PostgreSQL isolado)
 base: PLAN-DOTA86-032 §5 (B-007), PLAN-DOTA86-026 §5, Q4 a Q6 (aprovadas em 2026-12-02), PLAN-DOTA86-031 B-004
 ---
 
@@ -63,3 +63,11 @@ para o jogador saber que existe a melhoria."
 - Ninguém ganha de graça.
 - Sem a Melhoria, os botões 2× e "Ir para o resultado" **aparecem bloqueados**, com o caminho para desbloquear.
 - Falta: confirmar preço e condição, se partidas antigas contam, a versão curta e a liberação.
+
+## 8. Reconciliação com o código (03/12/2026)
+
+O PLAN-DOTA86-036 r3 autorizou concluir o lote localmente. Foram mantidos os valores que já estavam no código: 20 batalhas assistidas até o fim, 300 Fragmentos e uma única Melhoria. Assume-se que partidas anteriores à migração começam sem registro de exibição, pois o jogo não tinha esse dado. A primeira exibição de uma etapa vencida que o jogador repete usa o resumo; o replay pelo histórico tem controles livres. Contas de playtester seguem com as Melhorias liberadas conforme a regra de teste existente.
+
+A migração `0033_match_watched` cria o campo com padrão falso para dados antigos e novos. A API só aceita a confirmação do dono de uma partida normal, PvE ou PvP, com replay versão 2. Repetir a confirmação não aumenta o contador. A conclusão é sinalizada pelo cliente; o servidor confere elegibilidade e titularidade.
+
+As decisões e testes da versão candidata estão na [evidência de execução](../../evidence/CONCLUSAO-r3.md).

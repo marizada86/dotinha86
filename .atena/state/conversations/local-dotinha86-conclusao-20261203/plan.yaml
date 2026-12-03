@@ -1,0 +1,20 @@
+version: 2
+conversation:
+  key: "local-dotinha86-conclusao-20261203"
+  kind: "local"
+  evidence: "Plano PLAN-DOTA86-036 r3 aprovado nesta conversa de 2026-12-03 por lote. Usuário autorizou continuar o máximo possível com aprovação única do escopo planejado. Chave local."
+active_plan:
+  id: PLAN-DOTA86-036
+  spec_id: SPEC-DOTA86-046
+  current_step: S-006
+  total_steps: 7
+  status: ACTIVE
+  approval:
+    mode: per-plan
+    checkpoint: PLAN
+    status: APPROVED
+plan_cursor:
+  current: "S-006 Versão candidata: commit local feito; aguarda autorização do pacote"
+  next: "S-007 Decisão de abertura, depois do playtest"
+suspension: null
+deferred_requests: []
