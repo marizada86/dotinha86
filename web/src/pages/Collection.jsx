@@ -6,6 +6,7 @@ import { ATTR_LABEL } from "../cardStats.js";
 import { Glyph } from "../Icons.jsx";
 import { Skeleton, Tabs, closeOnBackdrop } from "../ui.jsx";
 import HelpLink from "../guide/HelpLink.jsx";
+import { HoldButton, QuickRepair, useQuick } from "../quick.jsx";
 
 // Coleção como álbum (PLAN-DOTA86-008 §2.3, SPEC-DOTA86-009 fase 4): pilhas por carta e raridade, cartas não
 // descobertas em silhueta, progresso, abas e chips, detalhe da carta (C4 do PLAN-009) e modo desmontar explícito.
@@ -85,8 +86,11 @@ export default function Collection({ ctx }) {
     e.stacks.every((s) => s.copies.every((c) => sel.has(c.id)))).map((e) => e.def.name), [album, sel]);
 
   const dismantle = async () => {
+    // sem janela só para Comuns que deixam pelo menos outra cópia (que não seja da Forja)
+    const onlySpare = [...sel].every((id) => byId[id]?.rarity === "common"
+      && cards.some((c) => c.kind === byId[id].kind && c.card_id === byId[id].card_id && !c.forged && !sel.has(c.id)));
     const ok = await confirm({
-      title: "Desmontar cartas", confirmLabel: `Desmontar ${sel.size}`, danger: true, irreversible: true,
+      sure: onlySpare ? "desmontar" : null, title: "Desmontar cartas", confirmLabel: `Desmontar ${sel.size}`, danger: true, irreversible: true,
       body: (
         <>
           <p>{sel.size} {sel.size === 1 ? "carta" : "cartas"} → <b>+{gain} Fragmentos</b></p>
@@ -216,7 +220,7 @@ export default function Collection({ ctx }) {
       )}
       </>)}
 
-      <Detail cat={cat} entry={detailEntry} cards={cards} onClose={() => setDetail(null)} go={ctx.go} onLock={lock} />
+      <Detail ctx={ctx} reload={load} cat={cat} entry={detailEntry} cards={cards} onClose={() => setDetail(null)} go={ctx.go} onLock={lock} />
     </div>
   );
 }
@@ -285,8 +289,10 @@ function SetsPanel({ ctx, data, reload, setError }) {
 }
 
 // Detalhe da carta (bíblia §6.3 tamanho L; PLAN-009 C4): todas as cópias, combinações e atalhos.
-function Detail({ cat, entry, cards, onClose, go, onLock }) {
+function Detail({ ctx, reload, cat, entry, cards, onClose, go, onLock }) {
   const ref = useRef(null);
+  const run = useQuick(ctx, reload);
+  const has = (id) => !!ctx.me.perks?.includes(id);
   const [rarity, setRarity] = useState(null);
   useEffect(() => {
     const d = ref.current;
@@ -297,6 +303,10 @@ function Detail({ cat, entry, cards, onClose, go, onLock }) {
   const owned = useMemo(() => new Set(cards.map((c) => `${c.kind}:${c.card_id}`)), [cards]);
   const stack = entry && (entry.stacks.find((s) => s.rarity === rarity) ?? entry.stacks[0]);
   const list = entry ? combos(cat, entry, owned) : [];
+  // Quick (SPEC-DOTA86-028): par livre da pilha e repetidas que dá para vender
+  const free = (c) => !c.in_deck && !c.locked && !c.forged;
+  const pair = stack && stack.rarity !== "legendary" ? stack.copies.filter(free).slice(0, 2) : [];
+  const sellable = (c) => free(c) && entry.stacks.some((s) => s.copies.some((o) => o.id !== c.id && !o.forged));
   const action = entry && {
     hero: ["Fundir cópias iguais na Oficina", "combate?fusao"], pro: ["Treinar na Oficina", "combate?treino"],
     item: ["Reparar ou fundir na Oficina", "combate?reparo"], team: ["Usar num deck", "decks"],
@@ -338,9 +348,26 @@ function Detail({ cat, entry, cards, onClose, go, onLock }) {
                       <button type="button" data-guide="colecao.lock" className="ghost small" onClick={() => onLock([c.id], !c.locked)}>
                         {c.locked ? "Destravar" : "Travar"}
                       </button>
+                      {has("quick_repair") && c.kind === "item" && c.durability < c.durability_max
+                        && <QuickRepair ctx={ctx} card={c} name={entry.def.name} run={run} />}
+                      {has("quick_sell") && sellable(c) && (
+                        <HoldButton className="small" hold={c.rarity !== "common"}
+                          onFire={() => run("quick-sell", { card: c.id }, `+${ctx.me.prices.dismantle[c.rarity]} Fragmentos`)}>
+                          Vender · +{ctx.me.prices.dismantle[c.rarity]} <Glyph id="crystal" size={12} /><span className="sr-only"> Fragmentos</span>
+                        </HoldButton>
+                      )}
                     </li>
                   ))}
                 </ul>
+                {has("quick_fuse") && pair.length === 2 && (() => {
+                  const price = ctx.me.prices.fusion[RARITIES[RARITIES.indexOf(stack.rarity) + 1]];
+                  return (
+                    <button type="button" className="small" disabled={ctx.me.fragments < price}
+                      onClick={() => run("quick-fuse", { a: pair[0].id, b: pair[1].id }, `${entry.def.name} fundido`)}>
+                      Fundir 1 par · {price} <Glyph id="crystal" size={12} /><span className="sr-only"> Fragmentos</span>
+                    </button>
+                  );
+                })()}
                 {stack.copies.length > 1 && (
                   <button type="button" className="ghost small" onClick={() => onLock(stack.copies.map((c) => c.id), !stack.copies.every((c) => c.locked))}>
                     {stack.copies.every((c) => c.locked) ? "Destravar a pilha" : "Travar a pilha"}

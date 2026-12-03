@@ -222,19 +222,25 @@ def chests_opened(p: Player) -> int:
 
 def perk_progress(p: Player) -> dict:
     """Quanto a conta já fez de cada uso que as Melhorias pedem, lido do Ledger (usos antigos contam)."""
-    have = dict.fromkeys(("items_repaired", "pairs_fused", "cards_dismantled", "forges", "trainings"), 0)
-    rows = Ledger.objects.filter(player=p, action__in=["repair", "fuse", "fuse_batch", "dismantle", "forge", "train"])
+    have = dict.fromkeys(("items_repaired", "pairs_fused", "pairs_by_hand", "cards_dismantled", "forges", "trainings",
+                          "confirmed_actions"), 0)
+    confirmed = ("chest_paid", "chest_themed", "single_card", "fuse_batch", "dismantle", "burn", "auto_repair")
+    rows = Ledger.objects.filter(player=p, action__in=["repair", "fuse", "forge", "train", *confirmed])
     for action, detail in rows.values_list("action", "detail"):
         d = detail or {}
+        if action in confirmed or (action == "repair" and d.get("cards")):
+            have["confirmed_actions"] += 1
+        if action == "fuse":
+            have["pairs_by_hand"] += 1
         if action == "repair":
             have["items_repaired"] += len(d.get("cards") or [None])
         elif action in ("fuse", "fuse_batch"):
             have["pairs_fused"] += len(d.get("pairs") or [None])
         elif action == "dismantle":
             have["cards_dismantled"] += len(d.get("cards") or [])
-        else:
+        elif action in ("forge", "train"):
             have["forges" if action == "forge" else "trainings"] += 1
-    return {"chests_opened": chests_opened(p), **have}
+    return {"chests_opened": chests_opened(p), "has_repair_all": int("repair_all" in owned_perks(p)), **have}
 
 
 def require_perk(p: Player, perk_id: str) -> None:
@@ -931,6 +937,16 @@ def train_batch(player_id: int, deck_id: int, fragments: int, expected_cost: int
     for pk in fit:
         train(player_id, pk, fragments)
     return {"trained": len(fit), "cost": expected_cost}
+
+
+@transaction.atomic
+def quick_sell(player_id: int, card_pk: int) -> int:
+    """Quick sell (SPEC-DOTA86-028): desmonta uma repetida sem janela, por isso as guardas ficam aqui."""
+    p = _locked(player_id)
+    c = _owned(p, [card_pk], free=True)[0]
+    if not Card.objects.filter(owner=p, kind=c.kind, card_id=c.card_id, forged=False).exclude(pk=c.pk).exists():
+        raise GameError("É a sua última cópia: use o modo Desmontar da Coleção")
+    return dismantle(player_id, [c.pk])
 
 
 def deck_power(p: Player, deck: Deck) -> float:

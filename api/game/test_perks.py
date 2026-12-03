@@ -68,6 +68,9 @@ class PerksTest(TestCase):
 
 
 LOCKED = {
+    "/api/combat/quick-repair": ("quick_repair", {"card": 0}),
+    "/api/combat/quick-fuse": ("quick_fuse", {"a": 0, "b": 0}),
+    "/api/combat/quick-sell": ("quick_sell", {"card": 0}),
     "/api/decks/0/auto-repair": ("repair_all", {"expected_cost": 0}),
     "/api/combat/repair-batch": ("repair_all", {"cards": [], "expected_cost": 0}),
     "/api/combat/fuse-batch": ("fuse_batch", {"pairs": []}),
@@ -99,7 +102,8 @@ class BatchLocksTest(TestCase):
                                ("fuse_batch", {"pairs": ["a", "b"]}), ("dismantle", {"cards": ["a", "b", "c"]}),
                                ("forge", {}), ("train", {})):
             Ledger.objects.create(player=p, action=action, points_after=0, fragments_after=0, detail=detail)
-        self.assertEqual(S.perk_progress(p), {"chests_opened": 0, "items_repaired": 3, "pairs_fused": 3,
+        self.assertEqual(S.perk_progress(p), {"chests_opened": 0, "has_repair_all": 0, "pairs_by_hand": 1, "confirmed_actions": 3,
+                                              "items_repaired": 3, "pairs_fused": 3,
                                               "cards_dismantled": 3, "forges": 1, "trainings": 1})
 
 
@@ -118,3 +122,22 @@ class TrainBatchTest(TestCase):
         self.assertEqual(Ledger.objects.filter(player=p, action="train").count(), n)
         with self.assertRaisesMessage(S.GameError, "Deck inexistente"):
             S.train_batch(make_player("outro").pk, deck.pk, 10, 10 * n)
+
+
+class QuickSellTest(TestCase):
+    def test_only_a_free_duplicate_is_sold(self):
+        p = make_player()
+        card = lambda **kw: Card.objects.create(owner=p, kind="hero", card_id="lion", rarity="common", **kw)
+        only = card()
+        with self.assertRaisesMessage(S.GameError, "última cópia"):
+            S.quick_sell(p.pk, only.pk)
+        forged = card(forged=True)
+        with self.assertRaisesMessage(S.GameError, "última cópia"):
+            S.quick_sell(p.pk, only.pk)
+        with self.assertRaises(S.GameError):
+            S.quick_sell(p.pk, forged.pk)
+        second = card(locked=True)
+        with self.assertRaises(S.GameError):
+            S.quick_sell(p.pk, second.pk)
+        self.assertGreater(S.quick_sell(p.pk, only.pk), 0)
+        self.assertEqual(Card.objects.filter(owner=p).count(), 2)

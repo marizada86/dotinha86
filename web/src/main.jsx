@@ -22,6 +22,7 @@ import Bible from "./pages/Bible.jsx";
 import Log from "./pages/Log.jsx";
 import Playtest from "./pages/Playtest.jsx";
 import { Glyph, IconSprite } from "./Icons.jsx";
+import { skips } from "./sure.js";
 import { Coin, ConfirmProvider, DayCounter, ToastZone, useConfirm, useDismissOutside, useToasts } from "./ui.jsx";
 import { OFFICIAL_NOTICE, loadArtManifest } from "./art.js";
 import { GuideProvider, useGuide } from "./guide/Guide.jsx";
@@ -245,7 +246,9 @@ function Shell() {
   const Page = ([...PAGES, ...HIDDEN_PAGES].find(([id]) => id === page) ?? PAGES[0])[2];
   const tour = { ...guide, start: (id) => { setGuideOpen(false); guide.start(id); } };
   const toggleGuide = () => { if (!guideOpen) guideWasOpen.current = "click"; setGuideOpen(!guideOpen); };
-  const ctx = { me, cat, refresh, notify, confirm, guide: tour, openNick: () => setNickOpen(true), go: (id) => (window.location.hash = `/${id}`),
+  // "Sim, tenho certeza": a janela de um grupo desligado já responde sim (o resultado sai no aviso de sempre)
+  const ask = (opts) => (skips(me, opts.sure) ? Promise.resolve(true) : confirm(opts));
+  const ctx = { me, cat, refresh, notify, confirm: ask, guide: tour, openNick: () => setNickOpen(true), go: (id) => (window.location.hash = `/${id}`),
     openGuide: () => { guideWasOpen.current = "click"; setGuideOpen(true); },
     openManual: (section) => { guideReturn.current = document.activeElement; guideWasOpen.current = "click"; setGuideView({ tab: "manual", section: section ?? null, nonce: Date.now() }); setGuideOpen(true); },
     setLeaveGuard: (fn) => { guardRef.current = fn; } };
@@ -299,7 +302,8 @@ function Shell() {
         <Coin kind="points" value={me.points} />
         <Coin kind="fragments" value={me.fragments} />
         <DayCounter label="Baú grátis" value={t.free_chests_claimed} cap={t.free_chests_cap}
-          onClick={() => ctx.go("loja")} hint="Baú grátis do dia: abra na Loja." />
+          onClick={() => ctx.go(me.perks?.includes("quick_open") ? "loja?abrir-gratis" : "loja")}
+          hint={me.perks?.includes("quick_open") ? "Baú grátis do dia: um clique abre." : "Baú grátis do dia: abra na Loja."} />
         <DayCounter label="Partidas cheias" value={t.full_reward_matches} cap={t.full_reward_cap} doneText="esgotadas"
           hint={`Partidas de hoje com recompensa cheia. Depois do limite, a recompensa cai para ${Math.round(me.prices.after_cap_mult * 100)}%.${me.vip ? "" : ` Com DOTA86+: ${me.vip_offer.limits.full_reward_matches} por dia.`}`} />
         <span className="spacer" />

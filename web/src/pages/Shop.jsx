@@ -119,6 +119,17 @@ export default function Shop({ ctx }) {
   const busy = !!opening || sending;
   const starter = me.starter ?? { left: 0, total: 0 };
   const freeLeft = t.free_chests_cap - t.free_chests_claimed;
+  // Quick abrir (SPEC-DOTA86-028): o contador do topo chega aqui com "?abrir-gratis"; vale uma vez
+  useEffect(() => {
+    const open = () => {
+      if (!window.location.hash.endsWith("?abrir-gratis")) return;
+      window.history.replaceState(null, "", "#/loja");
+      if (me.perks?.includes("quick_open") && freeLeft > 0 && !busy) openChests("free", freeLeft);
+    };
+    open();
+    window.addEventListener("hashchange", open);
+    return () => window.removeEventListener("hashchange", open);
+  });
   const maxChests = me.vip_offer.limits.chests;            // 8: o seletor mostra até o limite DOTA86+
   const dayLeft = Math.max(0, t.chests_cap - t.chests_bought);
 
@@ -141,7 +152,7 @@ export default function Shop({ ctx }) {
 
   const buyChests = async () => {
     if (q > 1) {
-      const ok = await confirm({ title: `Comprar ${q} baús`, confirmLabel: `Comprar por ${q * price} Pontos`,
+      const ok = await confirm({ sure: "compras", title: `Comprar ${q} baús`, confirmLabel: `Comprar por ${q * price} Pontos`,
         body: <p><b>{q} baús</b> de {me.prices.chest_cards} cartas, abertos um de cada vez, por <b>{q * price} Pontos</b>.
           Contam no limite diário de baús (restarão {dayLeft - q} hoje).</p> });
       if (!ok) return;
@@ -161,7 +172,7 @@ export default function Shop({ ctx }) {
 
   const buyThemed = async () => {
     const what = `${plural(tq, "baú", "baús")} ${themeName}`;
-    const ok = await confirm({ title: "Comprar baú temático", confirmLabel: `Comprar por ${tq * th.price} Pontos`,
+    const ok = await confirm({ sure: "compras", title: "Comprar baú temático", confirmLabel: `Comprar por ${tq * th.price} Pontos`,
       body: <p><b>{what}</b>: {th.cards} cartas do tema{tq > 1 ? " em cada um" : ""}, com as chances normais de raridade, por
         {" "}<b>{tq * th.price} Pontos</b>. Contam no limite diário de baús.</p> });
     if (!ok) return;
@@ -190,7 +201,7 @@ export default function Shop({ ctx }) {
 
   const buySingle = async (card) => {
     const def = cat[card.kind][card.card_id];
-    const ok = await confirm({ title: "Comprar pacote avulso", confirmLabel: `Comprar por ${singlePrice} Pontos`,
+    const ok = await confirm({ sure: "compras", title: "Comprar pacote avulso", confirmLabel: `Comprar por ${singlePrice} Pontos`,
       body: <p>Uma cópia <b>Comum</b> de <b>{def.name}</b> ({KIND_LABEL[card.kind]}) por <b>{singlePrice} Pontos</b>.</p> });
     if (!ok) return;
     send(async () => stage([[await api("shop/single", { kind: card.kind, card_id: card.card_id })]], false));

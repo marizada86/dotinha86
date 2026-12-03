@@ -98,7 +98,7 @@ export default function Fusion({ ctx, pairs, run, places }) {
       return m;
     }, {}));
     const ok = await confirm({
-      title: "Fundir em lote", confirmLabel: `Fundir ${batch.length} ${batch.length === 1 ? "par" : "pares"}`, danger: false, irreversible: true,
+      sure: "fusoes", title: "Fundir em lote", confirmLabel: `Fundir ${batch.length} ${batch.length === 1 ? "par" : "pares"}`, danger: false, irreversible: true,
       body: (
         <>
           <ul className="small" style={{ margin: 0, paddingLeft: 18 }}>{lines.map(([k, n]) => <li key={k}>{n} × {k}</li>)}</ul>

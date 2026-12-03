@@ -400,6 +400,28 @@ def train_batch(request, p):
     return S.train_batch(p.pk, int(b["deck"]), int(b["fragments"]), int(b["expected_cost"]))
 
 
+@require_POST
+@api
+def quick_repair(request, p):
+    S.require_perk(p, "quick_repair")
+    return {"cost": S.repair(p.pk, int(_body(request)["card"]))}
+
+
+@require_POST
+@api
+def quick_fuse(request, p):
+    S.require_perk(p, "quick_fuse")
+    b = _body(request)
+    return card_json(S.fuse(p.pk, int(b["a"]), int(b["b"])))
+
+
+@require_POST
+@api
+def quick_sell(request, p):
+    S.require_perk(p, "quick_sell")
+    return {"fragments": S.quick_sell(p.pk, int(_body(request)["card"]))}
+
+
 @api
 def forge(request, p):
     if request.method == "POST":

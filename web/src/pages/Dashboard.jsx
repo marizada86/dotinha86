@@ -8,6 +8,7 @@ import { MatchChip } from "./Matches.jsx";
 import PatchNotes from "../PatchNotes.jsx";
 import { resetText } from "../resetText.js";
 import PerkLock from "./workshop/PerkLock.jsx";
+import { QuickRepairList } from "../quick.jsx";
 import "../home.css";
 
 // Início (PLAN-DOTA86-008 §2.2): o que fazer agora. Próximo desafio, tarefas do dia, últimas partidas e decks.
@@ -57,6 +58,7 @@ function NextChallenge({ circuits, power, go, wear }) {
             <a className="small" href="#/combate?reparo">Outras formas de reparar</a>
           </span>
           {!wear.owned && <PerkLock names={["Bancada de reparo"]} />}
+          <QuickRepairList ctx={wear.ctx} ids={wear.ids} onDone={wear.reload} />
         </div>
       )}
     </div>
@@ -85,7 +87,7 @@ export default function Dashboard({ ctx }) {
     try {
       const cost = previews[deck.id].reparo.cost;
       const ok = await ctx.confirm({
-        title: "Reparar o deck", confirmLabel: `Reparar por ${cost} Fragmentos`,
+        sure: "reparos", title: "Reparar o deck", confirmLabel: `Reparar por ${cost} Fragmentos`,
         body: <p>Todos os itens do deck <b>{deck.name}</b> voltam à durabilidade máxima por <b>{cost} Fragmentos</b>.</p>,
       });
       if (!ok) return;
@@ -101,7 +103,7 @@ export default function Dashboard({ ctx }) {
   // desgaste do deck mais forte (o que o próximo desafio vai usar): o aviso fica ao lado do botão Desafiar
   const bestDeck = (decks ?? []).slice().sort((a, b) => (previews[b.id]?.potenciais.poder_efetivo ?? 0) - (previews[a.id]?.potenciais.poder_efetivo ?? 0))[0];
   const bestWear = bestDeck && previews[bestDeck.id]?.reparo;
-  const wear = bestWear?.cost > 0 ? { count: bestWear.cards.length, cost: bestWear.cost, fragments: me.fragments, onRepair: () => autoRepair(bestDeck), owned: !!me.perks?.includes("repair_all") } : null;
+  const wear = bestWear?.cost > 0 ? { count: bestWear.cards.length, cost: bestWear.cost, fragments: me.fragments, onRepair: () => autoRepair(bestDeck), ctx, ids: bestWear.cards, reload: load, owned: !!me.perks?.includes("repair_all") } : null;
   const wins = (matches ?? []).filter((m) => m.won).length;
   const plusHint = (key) => (me.vip ? undefined : `Com DOTA86+: ${me.vip_offer.limits[key]} por dia`);
   return (

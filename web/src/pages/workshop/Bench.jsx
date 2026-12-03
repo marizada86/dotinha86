@@ -2,8 +2,30 @@ import { useEffect, useState } from "react";
 import { api } from "../../api.js";
 import { Glyph } from "../../Icons.jsx";
 import { Skeleton } from "../../ui.jsx";
+import { SURE_GROUPS, setSureOff, sureOff } from "../../sure.js";
 
 // Bancada (PLAN-DOTA86-028 B-003): Melhorias de conveniência. Pede uso (feito à mão) e custa Fragmentos; permanente.
+// Quais rotinas o jogador quer sem confirmação. Começa tudo desligado.
+function SureOptions({ player }) {
+  const [off, setOff] = useState(() => sureOff(player));
+  const toggle = (g) => {
+    const next = new Set(off);
+    next.has(g) ? next.delete(g) : next.add(g);
+    setSureOff(player, next);
+    setOff(next);
+  };
+  return (
+    <fieldset className="grid" style={{ gap: 4, border: 0, padding: 0, margin: 0 }}>
+      <legend className="small muted">Fazer sem pedir confirmação (vale neste aparelho):</legend>
+      {SURE_GROUPS.map(([g, label]) => (
+        <label key={g} className="small row" style={{ textTransform: "none", minHeight: 40 }}>
+          <input type="checkbox" checked={off.has(g)} onChange={() => toggle(g)} /> {label}
+        </label>
+      ))}
+    </fieldset>
+  );
+}
+
 export default function Bench({ ctx, run }) {
   const { me, confirm } = ctx;
   const [perks, setPerks] = useState(null);
@@ -39,6 +61,7 @@ export default function Bench({ ctx, run }) {
                 </div>
               </>
             )}
+            {x.owned && x.id === "sure" && <SureOptions player={me.player} />}
           </div>
         );
       })}

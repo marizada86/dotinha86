@@ -59,14 +59,14 @@ export default function Repair({ ctx, cards, worn: wornRaw, forge, run, places }
   const repairMany = async (list, title) => {
     const sum = list.reduce((s, c) => s + cost(c), 0);
     const inDeck = list.filter((c) => c.in_deck).length;
-    const ok = await confirm({ title, confirmLabel: `Reparar por ${sum} Fragmentos`,
+    const ok = await confirm({ sure: "reparos", title, confirmLabel: `Reparar por ${sum} Fragmentos`,
       body: <p>{list.length} {list.length === 1 ? "item volta" : "itens voltam"} à durabilidade máxima{inDeck ? `, ${inDeck} deles em decks` : ""}.
         Custa <b>{sum} Fragmentos</b> (você tem {me.fragments}).{real.length > batch.length ? ` Cada pedido repara até ${REPAIR_BATCH_MAX} itens.` : ""}</p> });
     if (ok) await run(() => api("combat/repair-batch", { cards: list.map((c) => c.id), expected_cost: sum }), `${list.length} ${list.length === 1 ? "item reparado" : "itens reparados"}`);
   };
   const forgeRepair = (c) => run(() => api("combat/forge-repair", { target: c.id }), `${name(c)}: reparado com a Forja`);
   const burnSuggested = async () => {
-    const ok = await confirm({ title: "Queimar cópias forjadas", confirmLabel: `Queimar ${plan.length} ${plan.length === 1 ? "cópia" : "cópias"}`, danger: true, irreversible: true,
+    const ok = await confirm({ sure: "queimas", title: "Queimar cópias forjadas", confirmLabel: `Queimar ${plan.length} ${plan.length === 1 ? "cópia" : "cópias"}`, danger: true, irreversible: true,
       body: <p>{plan.length} {plan.length === 1 ? "cópia forjada doa" : "cópias forjadas doam"} a durabilidade que ainda {plan.length === 1 ? "tem" : "têm"} (+{gain} no total)
         e saem da coleção. Só entram cópias da Forja, fora de deck e sem trava.</p> });
     if (ok) await run(() => api("combat/burn-batch", { pairs: plan }), `Queima feita: +${gain} de durabilidade`);

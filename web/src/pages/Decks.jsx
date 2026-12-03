@@ -9,6 +9,7 @@ import DeckTips from "../guide/DeckTips.jsx";
 import { CardPicker, EmptyState, Skeleton, Tabs } from "../ui.jsx";
 import HelpLink from "../guide/HelpLink.jsx";
 import PerkLock from "./workshop/PerkLock.jsx";
+import { QuickRepairList } from "../quick.jsx";
 
 // Montagem do deck (PLAN-DOTA86-008 §2.6, SPEC-DOTA86-009 fase 2): escalação em 5 lanes, seletor de carta em
 // gaveta com o motivo da sugestão, linha do tempo de build e prévia ao vivo pelo motor (POST /api/decks/preview).
@@ -158,7 +159,7 @@ export default function Decks({ ctx }) {
   const wornItems = deckItems.filter((c) => c.durability < c.durability_max);
   const wearCost = wornItems.reduce((n, c) => n + (c.durability_max - c.durability) * per, 0);
   const repairDeck = async () => {
-    const ok = await confirm({ title: "Reparar o deck", confirmLabel: `Reparar por ${wearCost} Fragmentos`,
+    const ok = await confirm({ sure: "reparos", title: "Reparar o deck", confirmLabel: `Reparar por ${wearCost} Fragmentos`,
       body: <p>Todos os itens do deck <b>{deck.name}</b> voltam à durabilidade máxima por <b>{wearCost} Fragmentos</b> (você tem {ctx.me.fragments}).</p> });
     if (!ok) return;
     try {
@@ -189,6 +190,7 @@ export default function Decks({ ctx }) {
             <a className="small" href="#/combate?reparo">Outras formas de reparar</a>
           </span>
           {!ctx.me.perks?.includes("repair_all") && <PerkLock names={["Bancada de reparo"]} />}
+          {deck.id && !dirty && <QuickRepairList ctx={ctx} ids={wornItems.map((c) => c.id)} onDone={() => load(deck.id)} />}
         </div>
       )}
 
