@@ -154,6 +154,14 @@ body:has(.guide-balloon.sheet) .bt-ov { bottom: 240px; }
   .bt-row { grid-template-columns: minmax(0, 1fr); gap: 0; }
 }
 
+/* telas baixas com o balão do Guia: a reprodução está parada no tutorial, então vantagem, abas e controles
+   saem de cena para o log de combate caber acima do balão */
+@media (max-width: 820px) and (max-height: 801px) {
+  body:has(.guide-balloon.sheet) :is(.bt-adv, .bt-tabs, .bt-controls) { display: none; }
+  body:has(.guide-balloon.sheet) .bt-main { --bt-map: clamp(150px, 100dvh - 497px, 220px); --bt-h: calc(100dvh - 314px - var(--bt-map)); }
+  body:has(.guide-balloon.sheet) .bt-mapbox { max-width: var(--bt-map); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .bt-adv-track i { transition: none; }
   .bt-hit { animation: none; }

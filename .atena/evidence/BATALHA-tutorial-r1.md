@@ -29,3 +29,15 @@ menor (224 px a 390x844) e painel terminando acima dos controles, com os itens r
 - `test:battle` e `test:guide` passam.
 - **Continua falhando a 375x667:** os controles ficam em 423 px e o painel começa em 374 px; o log fica escondido
   enquanto o balão está aberto.
+
+## Telas baixas (2026-12-03, sem commit)
+Até 820 px de largura e 801 px de altura, com o balão em folha: barra de vantagem, abas e controles somem, e o minimapa
+fica entre 150 e 220 px.
+- 375x667, passos 4 a 6: log de combate visível (painel 279–462 px, balão a partir de 486 px); o destaque do mapa no
+  passo 5 continua certo. Aparecem 3 heróis por time nos itens (rolam).
+- 390x800: painel 329–595 px, acima do balão.
+- Depois de "Concluir", abas, vantagem e controles voltam.
+- `test:battle` e `test:guide` passam.
+- Sem o balão, a 375x667 o painel passa da tela (termina em 720 px) e fica em parte atrás dos controles: é o layout
+  normal, não mexido aqui.
+- Não testado: alturas abaixo de 667 px.
