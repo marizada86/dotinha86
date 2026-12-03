@@ -19,6 +19,7 @@ Atena, vamos continuar o Dota86. Leia este contexto antes de qualquer ação.
 
 ## Estado mais recente (2026-12-02, depois da publicação). Onde divergir dos blocos abaixo, vale este
 - **B-008a feito, em commit local** ([LUTAS-r4](evidence/LUTAS-r4.md), SPEC-032): 10 times sul-americanos (35 times, 175 pro-players), fora dos bots até o B-008b. API: 378 OK, 1 pulado, 1 falha do pacote Fundador (outra sessão). B-008b e c não liberados; a trava de publicação continua.
+- **F-001 (Pacote Fundador) construído e desligado, em commit local** ([FUNDADOR-r1](evidence/FUNDADOR-r1.md), SPEC-034, migração `0028`).
 - **B-007b feito, em commit local** ([LUTAS-r3](evidence/LUTAS-r3.md), SPEC-031): partida por lutas **ligada** na `main`, migração `0027`. **Não publicar nem gerar pacote antes do B-008.**
 - **B-007a feito, em commit local** ([LUTAS-r2](evidence/LUTAS-r2.md), SPEC-030): naquele lote o motor seguia desligado. Índice em duelos não prevê as lutas; Carreira fica mais difícil. 
 - **Pacote Fundador:** [PLAN-DOTA86-033](vault/canon/PLAN-DOTA86-033-pacote-fundador.md) aprovado (P1 a P7); F-001 não liberado; sem data de lançamento.

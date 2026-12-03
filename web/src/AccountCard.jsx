@@ -1,5 +1,6 @@
 import { Glyph } from "./Icons.jsx";
 import "./account.css";
+import { FounderSeal } from "./Founder.jsx";
 import { planOf } from "./account.js";
 
 // Cartão da conta no menu esquerdo (PLAN-DOTA86-022 N3, compacto desde o PLAN-DOTA86-032): nick (abre a troca) e plano na
@@ -26,6 +27,7 @@ export default function AccountCard({ me, onNick }) {
           ? <span className="account-tag">Gratuito</span>
           : <span className="account-tag"><Glyph id="crown-plus" size={14} /> DOTA86+</span>}
       </div>
+      {me.founder?.is && <p className="account-plan"><FounderSeal founder /></p>}
       {plan.kind === "free" ? plan.expired && (
         <p className="account-plan">
           <span className="small muted">DOTA86+ venceu em {fmt(plan.expired)}</span>

@@ -1,0 +1,11 @@
+/* Pacote Fundador (PLAN-DOTA86-033). Ouro é o token da assinatura (bíblia §2). */
+.founder-banner { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px;
+  border: 1px solid var(--ouro, #e0a93a); border-radius: 8px; background: rgba(224, 169, 58, .1); }
+.founder-banner p { margin: 0; display: flex; flex-wrap: wrap; gap: 4px 12px; }
+.founder-banner button { min-height: 40px; flex: none; }
+.founder-dialog { max-width: min(460px, calc(100vw - 24px)); max-height: calc(100vh - 24px); overflow-y: auto; }
+.founder-qr { display: block; margin: 8px auto; background: #fff; padding: 8px; border-radius: 6px; max-width: 100%; height: auto; }
+.founder-dialog textarea { width: 100%; resize: none; word-break: break-all; font-family: monospace; font-size: 12px; }
+.founder-receipt { border-left: 3px solid var(--ouro, #e0a93a); padding-left: 10px; overflow-wrap: anywhere; }
+.founder-seal { display: inline-block; padding: 0 6px; border: 1px solid var(--ouro, #e0a93a); border-radius: 4px;
+  color: var(--ouro, #e0a93a); font-size: 11px; line-height: 16px; }

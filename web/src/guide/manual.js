@@ -271,7 +271,13 @@ function fightSection(s) {
 }
 
 /** Seções e glossário que valem para o motor ligado no servidor. */
-export const sectionsFor = (n) => (n?.fights_on ? SECTIONS.map(fightSection) : SECTIONS);
+// Pacote Fundador (PLAN-DOTA86-033): o parágrafo só existe com o anúncio aberto no servidor.
+const FOUNDER_TEXT = "Pacote Fundador: compra única por Pix, com selo e título permanentes, DOTA86+ por {founder_days} dias e as Melhorias da Bancada, sem vantagem de combate. A liberação é manual, depois do recibo.";
+const founderSection = (s) => (s.id === "dotaplus" ? { ...s, blocks: [...s.blocks, FOUNDER_TEXT] } : s);
+export const sectionsFor = (n) => {
+  const base = n?.fights_on ? SECTIONS.map(fightSection) : SECTIONS;
+  return n?.founder_on ? base.map(founderSection) : base;
+};
 export const glossaryFor = (n) => (n?.fights_on
   ? GLOSSARY.map((g) => (g[0] in FIGHT_TERMS ? FIGHT_TERMS[g[0]] : g)).filter(Boolean)
       .sort((a, b) => a[0].localeCompare(b[0], "pt-BR"))

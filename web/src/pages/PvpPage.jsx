@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { FounderSeal } from "../Founder.jsx";
 import Replay from "../Replay.jsx";
 import BattleOverlay from "../battle/BattleOverlay.jsx";
 import { api } from "../api.js";
@@ -12,7 +13,7 @@ import "../play.css";
 import HelpLink from "../guide/HelpLink.jsx";
 
 // Arena PvP (SPEC-DOTA86-008 M2.3). Bíblia §1.1: você à esquerda em verde, adversário à direita em vermelho;
-// nenhum estado só por cor (ícone e texto junto, U2). O índice de força vai de 0 a 20 (vitórias contra os 20 bots).
+// nenhum estado só por cor (ícone e texto junto, U2). O índice de força vai de 0 a 25 (vitórias contra os 25 bots).
 const fmt = (x, d = 1) => Number(x).toLocaleString("pt-BR", { minimumFractionDigits: d, maximumFractionDigits: d });
 const pct = (x) => `${Math.round(x * 100)}%`;
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
@@ -95,7 +96,7 @@ function Opponent({ cat, o, myIndex, busy, onPlay, test }) {
   return (
     <li className="panel pvp-opp">
       <div className="pvp-opp-head">
-        <b className="pvp-opp-name">{o.kind === "bot" ? <Glyph id="gear-broken" size={14} /> : <Glyph id="swords" size={14} />} {o.name} <TitleTag title={o.title} small /></b>
+        <b className="pvp-opp-name">{o.kind === "bot" ? <Glyph id="gear-broken" size={14} /> : <Glyph id="swords" size={14} />} {o.name} <FounderSeal founder={o.founder} /> <TitleTag title={o.title} small /></b>
         <span className={`tag ${o.ranked && !test ? "" : "muted"}`}>{tag}</span>
       </div>
       <Lineup cat={cat} o={o} />
@@ -123,7 +124,7 @@ function Ranking({ cat, data }) {
       <tbody>
         {data.top.map((r) => (
           <tr key={r.pos} className={r.me ? "me" : ""} aria-current={r.me ? "true" : undefined}>
-            <td>{r.pos}</td><td>{r.name} <TitleTag title={r.title} small />{r.me && <span className="tag">você</span>}</td><td><span className="pvp-medal"><RankMedal cat={cat} rank={r.rank} size={32} />{r.rank}</span></td>
+            <td>{r.pos}</td><td>{r.name} <FounderSeal founder={r.founder} /> <TitleTag title={r.title} small />{r.me && <span className="tag">você</span>}</td><td><span className="pvp-medal"><RankMedal cat={cat} rank={r.rank} size={32} />{r.rank}</span></td>
             <td className="num">{fmt(r.rating, 0)}</td><td className="num">{r.wins}–{r.losses}</td>
           </tr>
         ))}

@@ -16,6 +16,6 @@ plan_cursor:
 approved:
   - id: "PLAN-DOTA86-033"
     path: ".atena/vault/canon/PLAN-DOTA86-033-pacote-fundador.md"
-    status: "APPROVED r1, per-batch; F-001 nao liberado"
+    status: "APPROVED r1, per-batch; F-001 feito em 2026-12-03, em commit local (SPEC-034, FUNDADOR-r1)"
 suspension: null
 deferred_requests: []

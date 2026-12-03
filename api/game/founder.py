@@ -1,0 +1,91 @@
+"""Pacote Fundador (PLAN-DOTA86-033): venda única por Pix, liberada à mão. Desligado por padrão.
+
+O anúncio só existe com DOTA86_FOUNDER_ON=1 **e** uma data de encerramento em DOTA86_FOUNDER_UNTIL (AAAA-MM-DD, último
+dia, horário de Brasília). O jogo não confirma pagamento: o dono confere o extrato e roda `grant_founder`.
+O código Pix e a imagem do QR (web/public/founder/pix-fundador.png) trocam juntos.
+"""
+from __future__ import annotations
+
+from datetime import date, datetime, timedelta, timezone as tz
+
+from django.conf import settings
+from django.db import transaction
+from django.utils import timezone
+
+from dota86 import perks as P
+
+from .models import Ledger, Player
+
+PRICE = "29,90"
+VIP_DAYS = 90
+TITLE_ID = "fundador"
+TITLE = {"id": TITLE_ID, "text": "Fundador", "rarity": "legendary"}
+BRASILIA = tz(timedelta(hours=-3))
+
+
+def until() -> date | None:
+    try:
+        return date.fromisoformat(settings.DOTA86_FOUNDER_UNTIL)
+    except ValueError:
+        return None
+
+
+def is_open(now: datetime | None = None) -> bool:
+    last = until()
+    return bool(settings.DOTA86_FOUNDER_ON and last and (now or timezone.now()).astimezone(BRASILIA).date() <= last)
+
+
+def state(p: Player) -> dict:
+    """Para GET /api/me. A oferta (com os dados do Pix) só vai a quem está logado, na janela e ainda não é Fundador."""
+    mine = p.founder_since is not None
+    offer = None
+    if not mine and is_open():
+        offer = {"price": PRICE, "vip_days": VIP_DAYS, "until": until().isoformat(),
+                 "pix_code": settings.DOTA86_FOUNDER_PIX, "email": settings.DOTA86_FOUNDER_EMAIL,
+                 "receiver": settings.DOTA86_FOUNDER_RECEIVER}
+    return {"is": mine, "offer": offer}
+
+
+def _pack_perks() -> list[str]:
+    return [k for k in P.PERKS if k != "deck_slots"]        # vagas de deck são repetíveis: fora do pacote
+
+
+@transaction.atomic
+def grant(player_id: int, note: str = "") -> bool:
+    """Libera o pacote uma vez. False = já era Fundador. Funciona fora da janela (o pagamento pode ser conferido depois)."""
+    p = Player.objects.select_for_update().get(pk=player_id)
+    if p.founder_since:
+        return False
+    now = timezone.now()
+    start = p.subscriber_until if p.subscriber_until and p.subscriber_until > now else now
+    added = [k for k in _pack_perks() if k not in (p.perks or [])]
+    set_title = not p.title
+    p.founder_since = now
+    p.subscriber_until = start + timedelta(days=VIP_DAYS)
+    p.perks = [*(p.perks or []), *added]
+    if set_title:
+        p.title = TITLE_ID
+    p.save(update_fields=["founder_since", "subscriber_until", "perks", "title"])
+    Ledger.objects.create(player=p, action="founder_grant", points_after=p.points, fragments_after=p.fragments,
+                          detail={"perks": added, "days": VIP_DAYS, "note": note[:200]})
+    return True
+
+
+@transaction.atomic
+def revoke(player_id: int, note: str = "") -> bool:
+    """Desfaz (reembolso): tira o selo, os dias somados e só as Melhorias que o pacote acrescentou."""
+    p = Player.objects.select_for_update().get(pk=player_id)
+    if not p.founder_since:
+        return False
+    last = Ledger.objects.filter(player=p, action="founder_grant").order_by("-pk").first()
+    detail = last.detail if last else {}
+    if p.subscriber_until:
+        p.subscriber_until -= timedelta(days=detail.get("days", VIP_DAYS))
+    p.perks = [k for k in (p.perks or []) if k not in detail.get("perks", [])]
+    if p.title == TITLE_ID:
+        p.title = ""
+    p.founder_since = None
+    p.save(update_fields=["founder_since", "subscriber_until", "perks", "title"])
+    Ledger.objects.create(player=p, action="founder_revoke", points_after=p.points, fragments_after=p.fragments,
+                          detail={"note": note[:200]})
+    return True

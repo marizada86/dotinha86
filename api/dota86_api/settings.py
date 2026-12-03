@@ -143,3 +143,10 @@ LOGGING = {
     "root": {"handlers": ["console"], "level": "WARNING"},
     "loggers": {"django.request": {"handlers": ["console"], "level": "ERROR", "propagate": False}},
 }
+
+# Pacote Fundador (PLAN-DOTA86-033): desligado por padrão; precisa de ON=1 e da data de encerramento (AAAA-MM-DD).
+DOTA86_FOUNDER_ON = os.environ.get("DOTA86_FOUNDER_ON") == "1"
+DOTA86_FOUNDER_UNTIL = os.environ.get("DOTA86_FOUNDER_UNTIL", "")
+DOTA86_FOUNDER_PIX = os.environ.get("DOTA86_FOUNDER_PIX") or "00020126990014BR.GOV.BCB.PIX0120marizada86@gmail.com0253Pacote fundador - envie comprovante de pagamento no s520400005303986540529.905802BR5923GUILHERME MARIZ HOLANDA6008BRASILIA62180514Pacotefundador6304C210"
+DOTA86_FOUNDER_EMAIL = os.environ.get("DOTA86_FOUNDER_EMAIL") or "marizada86@gmail.com"
+DOTA86_FOUNDER_RECEIVER = os.environ.get("DOTA86_FOUNDER_RECEIVER") or "GUILHERME MARIZ HOLANDA"

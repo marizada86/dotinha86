@@ -1,0 +1,30 @@
+---
+id: FUNDADOR-r1
+spec: SPEC-DOTA86-034
+data: 2026-12-03
+verificação: feita pelo mesmo assistente que implementou (não é revisão independente)
+---
+
+# F-001 · Pacote Fundador (desligado)
+
+## Entregue
+`api/game/founder.py`, comando `grant_founder` (e `--revoke`), migração `0028`, faixa no Início e na Loja, modal do Pix,
+selo no cartão da conta e na Ranked, título, parágrafo no Manual só com o anúncio aberto, QR extraído do PDF do banco.
+
+## Verificado
+- API: testes do Fundador e do Manual, 7 OK. Rodada completa anterior à edição do B-008b: 380, com 1 falha do próprio
+  lote (rota do Manual), corrigida e coberta pelos 7 acima.
+- `npm run test:*` (11) OK na árvore.
+- Antes do commit, na cópia exata do que foi commitado (sem o B-008b): API 380 OK (1 pulado), motor 203 OK,
+  `test:manual` OK.
+- Tela, site isolado: faixa a 1440 e 390 px (71 px no celular); modal sem rolagem lateral, foco dentro, QR carregado,
+  `mailto` com o nick, Esc fecha; depois da liberação a faixa some e o selo aparece.
+
+## Não coberto
+- Botões de copiar (área de transferência) e QR lido por app de banco; selo na lista da Ranked; Loja a 390 px.
+- Volta para imagem antiga sobre a `0028`. VPS.
+
+## Decisões minhas a confirmar
+- Vagas de deck ficam fora da "Bancada completa" (são repetíveis). Melhorias futuras não entram sozinhas.
+- O título Fundador não aparece na lista de títulos das Conquistas: quem trocar não volta a ele pela tela (o selo fica).
+- Antes de ligar seguem G1 a G4 do PLAN-033.

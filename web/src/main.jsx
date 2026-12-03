@@ -248,7 +248,7 @@ function Shell() {
   const toggleGuide = () => { if (!guideOpen) guideWasOpen.current = "click"; setGuideOpen(!guideOpen); };
   // "Sim, tenho certeza": a janela de um grupo desligado já responde sim (o resultado sai no aviso de sempre)
   const ask = (opts) => (skips(me, opts.sure) ? Promise.resolve(true) : confirm(opts));
-  const ctx = { me, cat, refresh, notify, confirm: ask, guide: tour, openNick: () => setNickOpen(true), go: (id) => (window.location.hash = `/${id}`),
+  const ctx = { me, cat, refresh, notify, confirm: ask, guide: tour, touring: Boolean(guide.active), openNick: () => setNickOpen(true), go: (id) => (window.location.hash = `/${id}`),
     openGuide: () => { guideWasOpen.current = "click"; setGuideOpen(true); },
     openManual: (section) => { guideReturn.current = document.activeElement; guideWasOpen.current = "click"; setGuideView({ tab: "manual", section: section ?? null, nonce: Date.now() }); setGuideOpen(true); },
     setLeaveGuard: (fn) => { guardRef.current = fn; } };

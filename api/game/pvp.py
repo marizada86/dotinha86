@@ -177,6 +177,7 @@ def opponents(player_id: int, deck_id: int | None, refresh: bool = False) -> dic
     for pid in found["opponents"]:
         d = defenses[pid]
         entries.append({"kind": "human", "id": pid, "name": display_name(d.player), "title": AC.title_of(d.player),
+                        "founder": d.player.founder_since is not None,
                         "index": d.index,
                         "expected": round(ST.expected_win(my_index, d.index), 2), "ranked": True,
                         **_summary(lineup_from_json(d.snapshot))})
@@ -284,7 +285,7 @@ def battle(player_id: int, deck_id: int, kind: str, opp_id: int) -> Match:
 
 def ranking(p: Player, top: int = 50) -> dict:
     qs = Rating.objects.filter(player__playtester=False).select_related("player__user").order_by("-rating", "pk")
-    rows = [{"pos": i + 1, "name": display_name(x.player), "title": AC.title_of(x.player),
+    rows = [{"pos": i + 1, "name": display_name(x.player), "title": AC.title_of(x.player), "founder": x.player.founder_since is not None,
              "rating": x.rating, "rank": ST.rank_name(x.rating),
              "wins": x.wins, "losses": x.losses, "me": x.player_id == p.pk} for i, x in enumerate(qs[:top])]
     # playtester fica fora do ranking (PLAN-011 / PT5): sem posição, mesmo com um registro de Rating

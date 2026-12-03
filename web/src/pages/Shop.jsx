@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { FounderBanner } from "../Founder.jsx";
 import { KIND_LABEL, RARITIES, RARITY_LABEL, api, vipCap } from "../api.js";
 import { Glyph, PosGlyph } from "../Icons.jsx";
 import { CardPicker, Coin, DayCounter } from "../ui.jsx";
@@ -218,6 +219,7 @@ export default function Shop({ ctx }) {
         <div className="row page-head"><h1 style={{ margin: 0 }}>Loja</h1><HelpLink ctx={ctx} place="loja" /></div>
         <span className="small muted">Gasta Pontos · você tem <Coin kind="points" value={me.points} /></span>
       </div>
+      <FounderBanner ctx={ctx} />
       <nav className="shop-jump" aria-label="Ir para a vitrine">
         <button type="button" onClick={() => jump(chestsRef)}>Baús</button>
         {th && <button type="button" onClick={() => jump(themedRef)}>Temáticos</button>}

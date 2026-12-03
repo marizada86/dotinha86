@@ -52,6 +52,7 @@ class Player(models.Model):
     deck_slots = models.PositiveSmallIntegerField(null=True, blank=True)          # nulo = 1
     decks_saved = models.PositiveIntegerField(default=0, db_default=0)
     auto_repair = models.JSONField(null=True, blank=True)                          # {"on", "reserve", "cap"}
+    founder_since = models.DateTimeField(null=True, blank=True)     # Pacote Fundador (PLAN-DOTA86-033); nulo = não é
     created = models.DateTimeField(auto_now_add=True)
 
     class Meta:

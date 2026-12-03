@@ -140,13 +140,17 @@ def mark_seen(p: Player, ids: list[str] | None = None) -> None:
 
 
 def title_of(p: Player) -> dict | None:
+    from . import founder as F
+    if p.title == F.TITLE_ID:
+        return dict(F.TITLE) if p.founder_since else None
     a = A.BY_ID.get(p.title) if p.title else None
     return {"id": a.id, "text": a.title, "rarity": a.title_rarity} if a else None
 
 
 def set_title(p: Player, achievement_id: str | None) -> dict | None:
+    from . import founder as F
     from .services import GameError
-    if achievement_id:
+    if achievement_id and not (achievement_id == F.TITLE_ID and p.founder_since):
         if achievement_id not in A.BY_ID:
             raise GameError("Título desconhecido")
         if not p.achievements.filter(achievement_id=achievement_id).exists():

@@ -18,6 +18,7 @@ from dota86.export import catalog_json
 from . import achievements as AC
 from . import char_requests as CRQ
 from . import federation as F
+from . import founder as FD
 from . import guide as G
 from . import nick as N
 from . import patch_notes as PN
@@ -190,6 +191,7 @@ def me(request, p):
                             "due": getattr(p, f"pity_{k}") >= E.PITY[k]} for k in ("epic", "legendary")}},
             "requests": CRQ.summary(p),
             "title": AC.title_of(p),
+            "founder": FD.state(p),
             "arena": AC.has_arena(p),
             # pontuação da Ranked para o menu (SPEC-DOTA86-026); só leitura, sem criar o registro
             "rating": Rating.objects.filter(player=p).values_list("rating", flat=True).first()
