@@ -14,3 +14,6 @@ Django), mas voltaria a aparecer no ranking.
 `653d81d62338` → `871b85ad1092` (o "Não publicado" acima é de antes): backup restaurado em teste, nenhuma migração a
 aplicar, contêineres saudáveis, sondas OK. Backup: `/root/marizverso-backups/dota86-dev-daily/dota86_dev-20261203T193551Z.dump`.
 Bloqueio não exercitado no servidor. Número de defesas ativas ainda não informado.
+
+## Defesas ativas (2026-12-03, saída colada pelo dono)
+**2** (sem playtesters, atividade nos últimos 14 dias). O B-009 pede 5 ou mais (revisão r2, R3): não construir ainda.
