@@ -1,0 +1,78 @@
+/* Oficina (PLAN-DOTA86-031 B-002): cabeçalho, abas e a linha comum das quatro abas */
+.wk-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.wk-head > button { min-height: 40px; }
+.wk { container-type: inline-size; }
+/* pedido no ar: os botões da aba mostram que estão esperando (o segundo clique é ignorado) */
+.wk-busy button { cursor: progress; }
+.wk-busy button:not(:disabled) { opacity: .6; }
+.wk-band { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px 12px;
+  border: 1px solid var(--luz); border-radius: var(--raio); }
+.wk summary { min-height: 40px; display: flex; align-items: center; gap: 8px; cursor: pointer; }
+.wk summary::before { content: "▸"; color: var(--texto-2); }
+.wk details[open] > summary::before { content: "▾"; }
+.wk-how p { margin: 4px 0 0; }
+.wk-batch { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.wk-batch button { min-height: 40px; }
+.wk-cost { display: inline-flex; align-items: center; gap: 3px; vertical-align: bottom; }
+.wk-group h2 { margin: 0 0 4px; font-size: 16px; }
+.wk-group summary { font-weight: 600; }
+
+.wk-list { list-style: none; margin: 0; padding: 0; }
+.wk-row { display: grid; grid-template-columns: 72px minmax(0, 1.2fr) minmax(0, 1.3fr) auto 72px; align-items: center;
+  gap: 6px 14px; padding: 10px 0; border-bottom: 1px solid var(--pedra-600); }
+.wk-row:last-child { border-bottom: 0; }
+.thumb { display: block; position: relative; width: 72px; border: 1px solid var(--pedra-500); border-radius: var(--raio); overflow: hidden; }
+.thumb.r-rare { border-color: var(--rara); }
+.thumb.r-epic { border-color: var(--epica); }
+.thumb.r-legendary { border-color: var(--lendaria); }
+.thumb.broken .art { filter: grayscale(1) brightness(.7); }
+.thumb .art .edition { display: none; }
+.wk-id, .wk-state { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.wk-name { overflow-wrap: anywhere; }
+.wk-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.wk-rar { font: 600 12px/1.5 var(--fonte-numero); text-transform: uppercase; letter-spacing: .06em; color: var(--texto-2); }
+.wk-rar.r-rare { color: var(--rara); }
+.wk-rar.r-epic { color: var(--epica); }
+.wk-rar.r-legendary { color: var(--lendaria); }
+.wk-dur { display: flex; align-items: center; gap: 8px; }
+.wk-dur .segs { display: flex; gap: 2px; width: 80px; flex: none; }
+.wk-dur .segs i { flex: 1; height: 6px; background: var(--pedra-950); }
+.wk-dur .segs i.on { background: var(--luz); }
+.wk-dur .segs.low i.on { background: var(--sombra); }
+.wk-state .bar { display: block; max-width: 220px; }
+.wk-act { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.wk-act > button { min-height: 40px; min-width: 150px; }
+.wk-extra button { min-height: 40px; width: 100%; }
+.wk-more { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 8px; }
+.wk-more > button { min-height: 40px; }
+.wk-more .fusion { justify-content: center; width: 100%; border-bottom: 0; padding: 0; }
+
+.train-opts { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+.train-opts button { flex-direction: column; align-items: flex-start; gap: 2px; min-height: 44px; min-width: 96px; padding: 4px 10px; }
+.train-opts button small { font: 400 12px var(--fonte-numero); color: var(--texto-2); }
+
+/* coluna estreita (celular, ou tela média com o menu ao lado): a linha vira três andares */
+@container (max-width: 720px) {
+  .wk-row { grid-template-columns: 72px minmax(0, 1fr) auto; grid-template-areas: "art id extra" "state state state" "act act act" "more more more"; }
+  .wk-row > .thumb { grid-area: art; }
+  .wk-row > .wk-id { grid-area: id; }
+  .wk-row > .wk-state { grid-area: state; }
+  .wk-row > .wk-act { grid-area: act; align-items: stretch; }
+  .wk-row > .wk-extra { grid-area: extra; }
+  .wk-row > .wk-more { grid-area: more; justify-content: flex-start; }
+  .wk-act > button { width: 100%; }
+  .train-opts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .train-opts button { min-width: 0; padding: 4px 6px; }
+}
+
+/* 360 px: as cinco abas inteiras, em duas linhas, sem rolagem escondida */
+@media (max-width: 560px) {
+  .wk-tabs .tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); overflow: visible; }
+  .wk-tabs .tabs button { justify-content: center; min-height: 40px; padding-left: 4px; padding-right: 4px; }
+}
+
+.fusion { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.fusion-in, .fusion-out { display: flex; align-items: center; gap: 8px; }
+.fusion .card { width: 168px; }
+.fusion .op { font: 700 24px var(--fonte-numero); color: var(--texto-2); }
+@media (max-width: 820px) { .fusion .card { width: 132px; } }

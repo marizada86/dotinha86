@@ -60,3 +60,9 @@
 .lock-steps li.done { color: var(--texto-2); }
 .lock-steps li.done svg { color: var(--luz); }
 .lock-steps .grow { flex: 1; }
+
+/* Título no topo: alvo de 40 px; em tela estreita sai do topo, que fica numa linha só (segue visível em Conquistas) */
+.top-title { display: inline-flex; align-items: center; min-height: 40px; }
+@media (max-width: 420px) {
+  .top .top-title { display: none; }
+}

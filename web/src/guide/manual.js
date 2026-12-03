@@ -109,6 +109,7 @@ export const SECTIONS = [
       { list: [
         "Vitória: {points_win} Pontos e {fragments_win} Fragmentos ({fragments_throne_bonus} a mais se derrubar o trono antes do late). Derrota: {points_loss} Pontos.",
         "Por dia, as primeiras {limits.free.full_reward_matches} partidas pagam a recompensa cheia; depois, {after_cap_mult|pct} dela.",
+        "Fragmentos também vêm de desmontar cartas repetidas, no modo Desmontar da Coleção.",
       ] },
       { h: "Loja" },
       { list: [
@@ -137,6 +138,7 @@ export const SECTIONS = [
     id: "oficina", title: "Oficina", screen: "combate",
     words: "forja fusão fundir lote desmontar reparar queimar treino xp fragmentos trava travar travada",
     blocks: [
+      "A Oficina abre na primeira aba com algo a fazer, e o número em cada aba conta só o que pede ação. Cartas de deck vêm primeiro, com o selo da posição; quando a carta está em vários decks, vale o editado por último. Cada linha tem a ação principal; as outras ficam em \"Mais\".",
       { list: [
         "Fundir: {fusion_copies} cópias iguais da mesma raridade viram uma da raridade seguinte. Custa {fusion_cost.rare} Fragmentos para Rara, {fusion_cost.epic} para Épica e {fusion_cost.legendary} para Lendária.",
         "Fundir em lote: até {fuse_batch_max} pares de uma vez, pelo mesmo custo de cada fusão. Se um par falhar, nada é cobrado.",

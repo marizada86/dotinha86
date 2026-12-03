@@ -293,8 +293,8 @@ export const CHAPTERS = [
             text: "Cada segmento é um ponto de durabilidade. Com a engrenagem quebrada, o item está perto de quebrar." },
           { target: "combate.repair-action", advance: "next",
             text: "Reparar custa Fragmentos por ponto; o preço está no botão. Clique quando quiser: a decisão é sua." },
-          { target: "combate.burn-action", advance: "next",
-            text: "Queimar outra carta é o reparo barato: ela doa a durabilidade e some. O jogo pede confirmação antes." },
+          { target: "combate.repair-more", advance: "next",
+            text: "Em Mais ficam a Forja grátis e Queimar outra carta, o reparo barato: a carta doa durabilidade e some, com confirmação." },
         ],
       },
       {

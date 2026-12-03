@@ -64,6 +64,7 @@ export const ANCHORS = {
   "combate.fuse-batch": "botão Fundir em lote (só com 2 pares ou mais)",
   "combate.repair-bar": "barra de durabilidade (1º item desgastado)",
   "combate.repair-action": "botão Reparar (1º item desgastado)",
+  "combate.repair-more": "botão Mais (1º item desgastado): Forja grátis e Queimar outra carta",
   "combate.burn-action": "botão Queimar outra carta (abre o seletor; não queima sozinho)",
   "combate.train-options": "opções Gastar 10 / 50 / 100 do 1º pro-player",
   // Arena PvP (M2.3)

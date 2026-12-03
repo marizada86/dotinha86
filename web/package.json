@@ -15,7 +15,8 @@
     "test:manual": "node scripts/check_manual.mjs",
     "test:weekly": "node scripts/check_weekly.mjs",
     "test:account": "node scripts/check_account.mjs",
-    "test:achievements": "node scripts/check_achievements.mjs"
+    "test:achievements": "node scripts/check_achievements.mjs",
+    "test:workshop": "node scripts/check_workshop.mjs"
   },
   "dependencies": {
     "react": "^19.0.0",

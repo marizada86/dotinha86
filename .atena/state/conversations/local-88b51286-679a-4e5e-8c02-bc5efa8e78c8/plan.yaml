@@ -10,8 +10,8 @@ active_plan:
   status: "APPROVED"
   approval_mode: "per-plan"
 plan_cursor:
-  step: "B-002"
-  checkpoint: "B-003 e B-001 implementados e verificados (OFICINA-CONQ-r1), commit local autorizado pelo dono. Proximo: B-002, depois B-004. Publicacao a parte."
+  step: "B-004"
+  checkpoint: "B-003 e B-001 em commit local (OFICINA-CONQ-r1). B-002 e topo em 360 px implementados e verificados (OFICINA-CONQ-r2), sem commit. Proximo: dono ver a tela, playtest, B-004."
 suspension: null
 plan_change_request: null
 deferred_requests: []
