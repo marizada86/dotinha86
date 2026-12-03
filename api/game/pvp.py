@@ -141,7 +141,7 @@ def reindex_defenses() -> int:
 def _candidates(p: Player) -> list[tuple[int, float]]:
     cutoff = timezone.now() - timedelta(days=E.PVP_IDLE_DAYS)
     out = []
-    qs = (DefenseDeck.objects.exclude(player=p).exclude(player__playtester=True)
+    qs = (DefenseDeck.objects.exclude(player=p).exclude(player__playtester=True).filter(player__user__is_active=True)
           .annotate(last_match=Max("player__matches__created", filter=None)))
     for d in qs:
         active = d.updated >= cutoff or (d.last_match is not None and d.last_match >= cutoff)
@@ -284,7 +284,7 @@ def battle(player_id: int, deck_id: int, kind: str, opp_id: int) -> Match:
 # --- ranking ---------------------------------------------------------------------------------------------
 
 def ranking(p: Player, top: int = 50) -> dict:
-    qs = Rating.objects.filter(player__playtester=False).select_related("player__user").order_by("-rating", "pk")
+    qs = Rating.objects.filter(player__playtester=False, player__user__is_active=True).select_related("player__user").order_by("-rating", "pk")
     rows = [{"pos": i + 1, "name": display_name(x.player), "title": AC.title_of(x.player), "founder": x.player.founder_since is not None,
              "rating": x.rating, "rank": ST.rank_name(x.rating),
              "wins": x.wins, "losses": x.losses, "me": x.player_id == p.pk} for i, x in enumerate(qs[:top])]
@@ -292,7 +292,7 @@ def ranking(p: Player, top: int = 50) -> dict:
     mine = None if p.playtester else Rating.objects.filter(player=p).first()
     me = None
     if mine:
-        ahead = Rating.objects.filter(player__playtester=False, rating__gt=mine.rating).count()
+        ahead = Rating.objects.filter(player__playtester=False, player__user__is_active=True, rating__gt=mine.rating).count()
         me = {"pos": ahead + 1, "rating": mine.rating, "rank": ST.rank_name(mine.rating), "wins": mine.wins,
               "losses": mine.losses, "defense_wins": mine.defense_wins, "defense_losses": mine.defense_losses}
     return {"top": rows, "me": me}

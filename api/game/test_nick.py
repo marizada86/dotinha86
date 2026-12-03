@@ -2,8 +2,10 @@
 import json
 import re
 from datetime import timedelta
+from io import StringIO
 
 from django.contrib.auth import get_user_model
+from django.core.management import CommandError, call_command
 from django.test import Client, SimpleTestCase, TestCase
 from django.utils import timezone
 
@@ -175,3 +177,29 @@ class BlockListTests(SimpleTestCase):
         names = [x.name for g in (cat.heroes, cat.pros, cat.teams, cat.items) for x in g.values()]
         self.assertEqual([n for n in names if blocked(re.sub(r"[^A-Za-z0-9_-]", "", n))], [])
 
+
+class RenameCommandTests(TestCase):
+    """manage.py rename_nick: moderação sem o admin exposto."""
+
+    def setUp(self):
+        self.p = federated(email="mod@example.com", sub="conta-mod")
+        N.set_nick(self.p, "Ruim86")
+
+    def run_cmd(self, *args):
+        call_command("rename_nick", *args, stdout=StringIO())
+        self.p.refresh_from_db()
+
+    def test_rename_and_clear(self):
+        self.run_cmd("ruim86", "Capitao86", "--note", "teste")
+        self.assertEqual((self.p.nick, self.p.nick_history[-1]["by"]), ("Capitao86", "moderacao"))
+        self.assertIsNone(N.next_change(self.p))                     # a pessoa pode trocar na hora
+        self.run_cmd("Capitao86", "--clear")
+        self.assertEqual((self.p.nick, self.p.nick_key), ("", ""))
+
+    def test_refuses_bad_or_taken(self):
+        N.set_nick(federated(email="o@example.com", sub="conta-o"), "Ocupado")
+        for args in (("Ruim86",), ("Ruim86", "Novo", "--clear"), ("Ruim86", "porra"), ("Ruim86", "ocupado"), ("ninguem", "Novo")):
+            with self.assertRaises(CommandError, msg=args):
+                self.run_cmd(*args)
+        self.p.refresh_from_db()
+        self.assertEqual(self.p.nick, "Ruim86")

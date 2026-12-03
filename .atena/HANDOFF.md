@@ -1,8 +1,43 @@
 Atena, vamos continuar o Dota86. Leia este contexto antes de qualquer ação.
 
+## Estado em 2026-12-03 (LEIA ESTE; tudo abaixo é histórico e pode estar vencido)
+
+**No ar** (`dota86-dev.marizverso.com`): `653d81d62338`, migrações até `0032` ([DEV-r12](evidence/DEV-r12.md)). O dono
+publica pela VPS; o log colado é a prova. Antes de voltar uma versão, conferir se houve migração (a `0029` renumera o
+avanço na Carreira).
+
+**No jogo:** partida por lutas com janela de batalha; Carreira de 25 etapas calibrada ([PVE-r10](evidence/PVE-r10.md));
+Ranked por índice 0–25 (escala 2,2, [RANK-INDICE-r1](evidence/RANK-INDICE-r1.md)); 346 cartas (35 times, 175
+pro-players); Avisos, Perfil, Coleção Colecionador × Combate; bloqueio de nicks; Pacote Fundador **ligado até
+2027-01-02**, só para contas playtester, que não recebem o pacote. O dono decidiu lançar assim e assumir os riscos
+jurídicos (PLAN-033 §10).
+
+**Git:** há `origin` privado (`marizada86/dotinha86`); push feito em 2026-12-03 a pedido. Commit, push, pacote e
+publicação continuam só com autorização, a cada vez.
+
+**Em aberto**
+- MMR (B-009): [revisão r2](specs/SPEC-DOTA86-019/revisao-r2.md) decidida em 2026-12-03 (faixa 8,0; **bot conta na
+  calibração, por enquanto**; construir com 5 defesas ativas ou mais; [MMR-r4](evidence/MMR-r4.md)). Não construído.
+  Pedido das faixas ao site não enviado.
+- Moderação: `ban_account` e `rename_nick` no código, ainda **fora do ar** (precisam de pacote). `delete_account` é só
+  reserva, para pedido da própria pessoa ([SPEC-044](specs/SPEC-DOTA86-044/spec.md)); o dono prefere banir.
+- Bônus do baú (B-011): [SPEC-042](specs/SPEC-DOTA86-042/spec.md) aprovada; simulação e construção não liberadas.
+- Playtest M1.4: nunca feito; adiado pelo dono ([roteiro](specs/SPEC-DOTA86-007/roteiro-playtest-2026-12.md)).
+- Roleta, Amigos, Chat: sem spec nova.
+- Painel de avisos de pagamento do Fundador e vínculo do Discord: dependem da conversa do site. Discord: ver
+  `evidence/DISCORD-r3.md` e o PLAN-034 r2 (trabalho de outra conversa).
+- Antes de lançamento aberto: fotos dos pro-players, nomes, logos, medalhas.
+
+**Cuidados**
+- Outras conversas às vezes editam a mesma árvore: conferir `git status` e commitar só o próprio trabalho.
+- `python -I tools/package_prod.py` exige árvore limpa; com arquivo alheio modificado, gerar numa `git worktree` do HEAD
+  (copiando `web/public/art/official/`).
+- A API local só migra ao reiniciar. Medições pesadas deixam o site local muito lento.
+- Comandos para o dono: `scp` em bloco PowerShell, sem `ssh`; comandos da VPS em bloco separado.
+
 ## Projeto
 - **Dota86**: jogo colecionável de combate do Marizverso, irmão do CS86 (o CS86 simula, o Dota86 compara: "super trunfo" em 3 fases). Fan game com nomes reais de heróis, itens e pros; arte própria. A revisão de propriedade intelectual fica para depois (decisão do dono).
-- Pasta: `d:\dev\marizverso\games\dota86` (git local, branch `main`, **sem remote**).
+- Pasta: `d:\dev\marizverso\games\dota86` (branch `main`, `origin` privado no GitHub).
 - Metodologia **ADD** em `.atena/`: `vault/canon/` (planos aprovados), `vault/drafts/`, `specs/`, `evidence/`, `generated/` (fora do git). Política em `.atena/add.yaml`: **commits, merge, publicação e dependências novas exigem aprovação explícita minha**; nunca dar push nem publicar sem eu pedir.
 - Eu costumo responder "recomendações aprovadas". Sempre feche com recomendações claras, marcando a recomendada.
 
@@ -17,7 +52,7 @@ Atena, vamos continuar o Dota86. Leia este contexto antes de qualquer ação.
 3. Specs: `SPEC-DOTA86-004` (M1), `-005` (circuito PvE), `-006` (conta e carteira + `handoff-para-conversa-do-site.md`), `-007` (roteiro do playtest M1.4, DRAFT)
 4. Evidências mais recentes: `M0-balance-r7`, `ECON-r4`, `PVE-r4`
 
-## Estado mais recente (2026-12-02, depois da publicação). Onde divergir dos blocos abaixo, vale este
+## Histórico (2026-12-02); vale o bloco de 2026-12-03 no topo
 - **Discord do Dotinha86 ([PLAN-DOTA86-034](vault/canon/PLAN-DOTA86-034-discord-dotinha86.md), aprovado, por lote):** B-001 feito e aprovado, em commit local aqui e no site, sem push ([DISCORD-r1](evidence/DISCORD-r1.md), SPEC-035): `discord/` aqui e `--config` na ferramenta do site (`marizverso.com/services/discord`). Nada criado no Discord. Ícone `D86`. B-002: o dono criou o servidor (`1577995172740988938`) e convidou o bot; estrutura **aplicada** no servidor (43 ações, 2º dry-run limpo, [DISCORD-r2](evidence/DISCORD-r2.md)). **r2 aprovada** ([r2](vault/canon/PLAN-DOTA86-034-r2-discord-estrutura-e-vinculo.md): estrutura do print, `Membro` por conta vinculada): B-A em commit local e **B-B feito**: a estrutura nova está no servidor e a antiga foi apagada ([DISCORD-r3](evidence/DISCORD-r3.md)). Categorias com sufixo `86` (`ajuda86` a `equipe86`). Falta a conferência do dono e o E9 (permissão do bot); B-C (vínculo no site): [passagem escrita](vault/drafts/PEDIDO-para-conversa-do-site-vinculo-discord-dotinha86.md), sem commit; a construção começa quando o dono a entregar à conversa do site.
 - **Janela da batalha (2026-12-03), aprovada pelo dono ("Aprovadissimo") e em commit local:** resultados dos combates à esquerda; à direita os dois times com inventário 3×2 e frags; painel de altura fixa ([PLAN-035](vault/canon/PLAN-DOTA86-035-batalha-altura-fixa.md), SPEC-036, [BATALHA-r3](evidence/BATALHA-r3.md)); média de 35 s em 1×.
 - **B-008c1 (só medição) feito, em commit local** ([PVE-r8](evidence/PVE-r8.md)): P3 falha com os bots provisórios; 1,4% das contas novas simuladas não montam deck (risco já aceito na ECON-r16; ver o adendo). c2 (calibrar) não liberado.

@@ -43,3 +43,20 @@ R2 muda uma regra que o dono fixou em 2026-12-02 ("sem contar como uma das 10 pa
 
 ## Pendência externa
 O `PEDIDO-para-conversa-do-site-faixas-de-mmr-dota86.md` consta como **não enviado**. Não conferido se o site já trata.
+
+## Depois da medição M-1 (MMR-r4, 2026-12-03)
+O ponto de partida "3,0" **estava errado**: 2,0 e 3,0 reprovam (o MMR não ordena os jogadores) e 4,0 só passa com 50 ou
+mais. **8,0 passa em todos os tamanhos.** Recomendações revistas, aguardando o dono:
+- R1: manter `MMR_INDEX_BAND = 8,0`.
+- R2: manter a regra atual (bot não conta na calibração): com 5 jogadores ativos, 95% calibram em 30 buscas.
+- R3: construir quando houver pelo menos 5 defesas ativas (era "cerca de 10").
+- R4: sem mudança (enviar o pedido ao site).
+
+## Decisão do dono sobre R2 (2026-12-03)
+"por enquanto, vamos colocar que partida contra bot conta nas calibrações". **Partida contra bot conta como uma das 10**
+(continua ±10, sem dobro). Muda a regra da SPEC-019 §2 de 2026-12-02. Provisória: rever quando houver mais jogadores.
+Construção do B-009 não liberada; o motor não mudou.
+
+## Demais decisões (2026-12-03, "o resto está aprovado com suas recomendações")
+R1: faixa de força **8,0** (o valor que já está no código). R3: construir quando houver **pelo menos 5 defesas ativas**.
+R4: **enviar já** o pedido das faixas ao site (quem envia é o dono; continua não enviado).

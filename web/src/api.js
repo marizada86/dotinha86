@@ -5,7 +5,7 @@ export function csrf() {
 
 // Códigos da API (conta, carteira) → texto para o jogador. Os erros de jogo já vêm em português.
 export const ERROR_TEXT = {
-  account_disabled: "Esta conta está desativada.",
+  account_disabled: "Esta conta está bloqueada.",
   identity_link_conflict: "Esta conta Marizverso já está ligada a outro jogador.",
   federation_session_revoked: "A sessão da conta Marizverso expirou. Saia e entre de novo.",
   federation_session_required: "Entre com a conta Marizverso para usar Marizetes.",

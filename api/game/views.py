@@ -100,6 +100,8 @@ def dev_login(request):
     if not username:
         return JsonResponse({"error": "informe username"}, status=400)
     user, _ = get_user_model().objects.get_or_create(username=username)
+    if not user.is_active:
+        return JsonResponse({"error": "Esta conta está bloqueada."}, status=403)
     login(request, user)
     S.ensure_player(user)
     return JsonResponse({"ok": True})
