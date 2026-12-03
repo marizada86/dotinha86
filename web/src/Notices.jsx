@@ -2,31 +2,31 @@ import { useEffect, useState } from "react";
 import { api } from "./api.js";
 import { Glyph } from "./Icons.jsx";
 import { fmtDate } from "./PatchNotes.jsx";
+import { FounderBanner } from "./Founder.jsx";
 import "./notices.css";
 
 // Avisos do dono (SPEC-DOTA86-039). O texto é sempre texto (o React escapa): nunca vira HTML.
 const KIND = { novidade: "Novidade", manutencao: "Manutenção", evento: "Evento", aviso: "Aviso" };
 const when = (n) => fmtDate(n.starts.slice(0, 10));
 
-function Body({ n, children }) {
+function Body({ n }) {
   return (
-    <>
+    <div className="notice-body">
       <p className="notice-head">
         <span className={`notice-kind ${n.kind}`}>{KIND[n.kind] ?? KIND.aviso}</span> <b>{n.title}</b>
         <span className="small muted"> · {when(n)}{n.ended ? " · encerrado" : ""}</span>
       </p>
       <p className="notice-text">{n.text}</p>
-      {children}
-    </>
+    </div>
   );
 }
 
-// Início: até 3 não lidos (o servidor escolhe). Sem aviso, ou com falha de rede, a seção não aparece.
-export default function HomeNotices() {
+// Início: o quadro de Avisos é sempre o primeiro campo abaixo do nome. O Pacote Fundador (se a conta o vê) fica fixado no
+// topo; depois, até 3 avisos não lidos (o servidor escolhe).
+export default function HomeNotices({ ctx }) {
   const [st, setSt] = useState(null);
   const [busy, setBusy] = useState(null);
   useEffect(() => { api("notices").then(setSt).catch(() => {}); }, []);
-  if (!st?.home.length) return null;
   const read = async (id) => {
     setBusy(id);
     try { setSt(await api("notices", { read: id })); } catch { /* tenta de novo no próximo clique */ }
@@ -35,14 +35,15 @@ export default function HomeNotices() {
   return (
     <section className="panel notices" aria-labelledby="notices-title">
       <h2 id="notices-title"><Glyph id="alert" size={16} /> Avisos</h2>
-      {st.home.map((n) => (
-        <article key={n.id} className="notice">
-          <Body n={n}>
-            <button type="button" className="small" disabled={busy === n.id} onClick={() => read(n.id)}
-              aria-label={`Entendi: ${n.title}`}>Entendi</button>
-          </Body>
+      <FounderBanner ctx={ctx} pinned />
+      {st?.home.map((n) => (
+        <article key={n.id} className="notice with-action">
+          <Body n={n} />
+          <button type="button" className="small" disabled={busy === n.id} onClick={() => read(n.id)}
+            aria-label={`Entendi: ${n.title}`}>Entendi</button>
         </article>
       ))}
+      {st && !st.home.length && !(ctx.me.founder?.offer && !ctx.touring) && <p className="small muted notices-empty">Nenhum aviso novo.</p>}
       <a className="small notices-all" href="#/avisos">Ver todos os avisos</a>
     </section>
   );

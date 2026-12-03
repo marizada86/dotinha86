@@ -33,6 +33,7 @@ import { NavDeckPower } from "./deckPower.jsx";
 import { NavChestDot, NavRating } from "./navMarks.jsx";
 import AccountCard from "./AccountCard.jsx";
 import { NoticesPage } from "./Notices.jsx";
+import Profile from "./pages/Profile.jsx";
 
 // Modos com a aba "Histórico" (PLAN-DOTA86-025 M2).
 const PveMode = withHistory(Pve, "pve", "Modo Carreira");
@@ -54,7 +55,8 @@ const PAGES = [...NAV, PLAYTEST_NAV].flatMap(([, items]) => items);
 // Apelidos das rotas (PLAN-DOTA86-025 §13, Q13): as rotas internas continuam #/pve e #/pvp.
 const ALIAS = { carreira: "pve", ranked: "pvp", novidades: "log" };
 // Rotas internas, fora do menu (guia vivo da bíblia visual, §12).
-const HIDDEN_PAGES = [["biblia", "Bíblia visual", Bible], ["partidas", "Partidas", OldMatches], ["avisos", "Avisos", NoticesPage]];
+const HIDDEN_PAGES = [["biblia", "Bíblia visual", Bible], ["partidas", "Partidas", OldMatches], ["avisos", "Avisos", NoticesPage],
+  ["perfil", "Perfil", Profile]];
 
 const DISCLAIMER = "Dota86 é um fan game sem afiliação com a Valve. Dota 2 é marca da Valve Corporation.";
 
@@ -249,7 +251,7 @@ function Shell() {
   const toggleGuide = () => { if (!guideOpen) guideWasOpen.current = "click"; setGuideOpen(!guideOpen); };
   // "Sim, tenho certeza": a janela de um grupo desligado já responde sim (o resultado sai no aviso de sempre)
   const ask = (opts) => (skips(me, opts.sure) ? Promise.resolve(true) : confirm(opts));
-  const ctx = { me, cat, refresh, notify, confirm: ask, guide: tour, touring: Boolean(guide.active), openNick: () => setNickOpen(true), go: (id) => (window.location.hash = `/${id}`),
+  const ctx = { me, cat, refresh, notify, confirm: ask, guide: tour, touring: Boolean(guide.active), openNick: () => setNickOpen(true), logout: async () => { await api("auth/logout", {}); setState("login"); }, go: (id) => (window.location.hash = `/${id}`),
     openGuide: () => { guideWasOpen.current = "click"; setGuideOpen(true); },
     openManual: (section) => { guideReturn.current = document.activeElement; guideWasOpen.current = "click"; setGuideView({ tab: "manual", section: section ?? null, nonce: Date.now() }); setGuideOpen(true); },
     setLeaveGuard: (fn) => { guardRef.current = fn; } };
@@ -264,7 +266,7 @@ function Shell() {
       )}
       <nav className="side" id="menu" aria-label="Menu principal" ref={sideRef}>
         <div className="brand">DOTA<span>86</span></div>
-        <AccountCard me={me} onNick={() => setNickOpen(true)} />
+        <AccountCard me={me} current={page === "perfil"} />
         {(me.playtester ? [...NAV, PLAYTEST_NAV] : NAV).map(([group, items]) => (
           <div key={group ?? "inicio"} className="nav-group">
             {group && <span className="nav-title">{group}</span>}
@@ -292,7 +294,7 @@ function Shell() {
             <summary>Créditos</summary>
             <p className="disclaimer">{DISCLAIMER}{cat.art === "official" ? ` ${OFFICIAL_NOTICE}` : ""}</p>
           </details>
-          <button className="ghost small" onClick={async () => { await api("auth/logout", {}); setState("login"); }}>Sair</button>
+          <button className="ghost small" onClick={ctx.logout}>Sair</button>
         </div>
       </nav>
       <button type="button" className="nav-backdrop" aria-label="Fechar menu" tabIndex={-1} onClick={() => setNavOpen(false)} />

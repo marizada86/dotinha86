@@ -47,3 +47,8 @@ revista na tela**.
 ## Ligado no local (2026-12-03, "sim, aplique, e ligue o anuncio dele")
 `.env` local (fora do git): `DOTA86_FOUNDER_ON=1`, `DOTA86_FOUNDER_UNTIL=2027-01-02`. Faixa vista no Início com conta
 playtester e a nota 2026-12-03.1. API 386 OK (1 pulado), motor 204 OK. **Não** ligado no dota86-dev.
+
+## Ligado no dota86-dev (2026-12-03, pelo dono)
+`DOTA86_FOUNDER_ON=1` e `DOTA86_FOUNDER_UNTIL=2027-01-02` em `secrets/api.env`; `printenv` no contêiner confirma. De
+fora: site e `/api/health` 200, QR publicado com 32728 bytes (o novo). **Não conferido** com conta logada: faixa, modal,
+QR no app do banco a partir do site e que conta comum não vê.

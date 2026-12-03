@@ -10,5 +10,9 @@
 .notice-kind.evento { color: var(--ouro); }
 .notice-kind.manutencao { color: var(--fragmento); }
 .notices button { min-height: 40px; }
+/* "Entendi" à direita do campo */
+.notice.with-action { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; }
+.notice.with-action .notice-body > :last-child { margin-bottom: 0; }
+.notices-empty { margin: 0; }
 .notices-all { display: inline-flex; align-items: center; min-height: 40px; justify-self: start; }
 .notices-page { max-width: 880px; }

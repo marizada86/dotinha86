@@ -55,7 +55,7 @@ export default function PatchNotes() {
         </summary>
         <Items patch={latest} />
         {st.unseen && (
-          <div className="row">
+          <div className="row patch-ack">
             <button type="button" className="primary small" disabled={busy} onClick={seen}>Entendi</button>
           </div>
         )}

@@ -3,12 +3,12 @@ import "./account.css";
 import { FounderSeal } from "./Founder.jsx";
 import { planOf } from "./account.js";
 
-// Cartão da conta no menu esquerdo (PLAN-DOTA86-022 N3, compacto desde o PLAN-DOTA86-032): nick (abre a troca) e plano na
+// Cartão da conta no menu esquerdo (PLAN-DOTA86-022 N3, compacto desde o PLAN-DOTA86-032): nick (abre o Perfil) e plano na
 // mesma linha. Assinante vê a validade; faltando 3 dias ou menos, o aviso e "Renovar". O convite para quem não assina é o
 // item DOTA86+ do menu. Ouro é o token da assinatura (bíblia §2); sem cor de raridade.
 const fmt = (d) => d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric" });
 
-export default function AccountCard({ me, onNick }) {
+export default function AccountCard({ me, current = false }) {
   const plan = planOf(me);
   const name = me.nick || me.username;
   const left = plan.days === 1 ? "falta 1 dia" : `faltam ${plan.days} dias`;
@@ -18,10 +18,10 @@ export default function AccountCard({ me, onNick }) {
         {me.needs_nick
           ? <span className="account-nick muted">Escolha seu nick</span>
           : (
-            <button type="button" className="account-nick" data-keeps-panel onClick={onNick} title="Trocar o nick (o nome que os outros jogadores veem)"
-              aria-label={`Nick ${name}. Trocar o nick`}>
+            <a className="account-nick" href="#/perfil" title="Abrir o seu Perfil" aria-label={`Nick ${name}. Abrir o Perfil`}
+              aria-current={current ? "page" : undefined}>
               <b>{name}</b>
-            </button>
+            </a>
           )}
         {plan.kind === "free"
           ? <span className="account-tag">Gratuito</span>

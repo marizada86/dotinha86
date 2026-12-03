@@ -25,6 +25,7 @@ from . import notices as NT
 from . import patch_notes as PN
 from . import pvp as P
 from . import playtest as PT
+from . import profile as PF
 from . import sandbox as SB
 from . import services as S
 from . import wallet as W
@@ -230,6 +231,13 @@ def notices_view(request, p):
     if request.method == "POST":
         return NT.mark_read(p, _body(request).get("read"))
     return NT.state(p)
+
+
+@require_GET
+@api
+def profile_view(request, p):
+    """O que só o dono da conta vê no Perfil (e-mail mascarado)."""
+    return PF.state(request.user)
 
 
 @require_POST

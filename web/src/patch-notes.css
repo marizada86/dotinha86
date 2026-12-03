@@ -9,6 +9,7 @@
 .patch-kind.new { color: var(--luz); }
 .patch-kind.tweak { color: var(--ouro); }
 .patch-kind.fix { color: var(--fragmento); }
+.patch-ack { justify-content: flex-end; }
 .patch-older { margin-top: 10px; border-top: 1px solid var(--pedra-600); padding-top: 8px; }
 .patch-older article { margin: 10px 0; }
 .patch-older h4 { margin: 0 0 4px; }

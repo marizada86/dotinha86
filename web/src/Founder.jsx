@@ -11,14 +11,15 @@ export function FounderSeal({ founder }) {
   return founder ? <span className="founder-seal">Fundador</span> : null;
 }
 
-export function FounderBanner({ ctx }) {
+// `pinned`: dentro do quadro de Avisos do Início, como aviso fixado (sem "Entendi": não se dispensa).
+export function FounderBanner({ ctx, pinned = false }) {
   const offer = ctx.me.founder?.offer;
   const [open, setOpen] = useState(false);
   if (!offer || ctx.touring) return null;
   return (
     <>
       <section className="founder-banner" aria-label="Pacote Fundador">
-        <p><b>Pacote Fundador</b> <span>R$ {offer.price} · até {day(offer.until)}</span></p>
+        <p>{pinned && <span className="notice-kind evento">Fixado</span>} <b>Pacote Fundador</b> <span>R$ {offer.price} · até {day(offer.until)}</span></p>
         <button type="button" className="primary" data-keeps-panel onClick={() => setOpen(true)}>Adquirir</button>
       </section>
       {open && <FounderDialog offer={offer} nick={ctx.me.nick || ctx.me.username} refresh={ctx.refresh} onClose={() => setOpen(false)} />}

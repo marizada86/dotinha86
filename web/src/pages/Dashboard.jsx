@@ -7,7 +7,6 @@ import { chapterOf, startIdFor, taskById } from "../guide/tasks.js";
 import { MatchChip } from "./Matches.jsx";
 import HomeNotices from "../Notices.jsx";
 import PatchNotes from "../PatchNotes.jsx";
-import { FounderBanner } from "../Founder.jsx";
 import { resetText } from "../resetText.js";
 import PerkLock from "./workshop/PerkLock.jsx";
 import Pending from "../Pending.jsx";
@@ -116,8 +115,7 @@ export default function Dashboard({ ctx }) {
         <button type="button" className="ghost small" data-keeps-panel onClick={ctx.openGuide}>Abrir o Guia</button>
       </div>
       {error && <div className="error">{error}</div>}
-      <HomeNotices />
-      <FounderBanner ctx={ctx} />
+      <HomeNotices ctx={ctx} />
       <PatchNotes />
       {me.requests?.unseen > 0 && (
         <div className="panel row" role="status" style={{ justifyContent: "space-between" }}>
