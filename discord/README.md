@@ -20,7 +20,7 @@ Isso só mostra o plano. Depois de conferir, o mesmo comando com `--apply` no fi
 
 ## Entrada
 
-Sem cargo, aparecem só `ademirs` e `dotinha`. O cargo `Membro` abre `comunidade` e `chats`. Enquanto a página de
+Sem cargo, aparecem só `ajuda86` e `dotinha86`. O cargo `Membro` abre `comunidade86` e `chats86`. Enquanto a página de
 vínculo do site não existe (B-C), a equipe dá o cargo à mão, e só a quem **já aceitou as regras**: dar cargo antes
 disso pula o aceite. Não peça o e-mail em canal.
 

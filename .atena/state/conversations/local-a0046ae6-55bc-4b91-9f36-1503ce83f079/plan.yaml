@@ -10,8 +10,8 @@ active_plan:
   status: "APPROVED"
   approval_mode: "per-batch"
 plan_cursor:
-  batch: "B-A"
+  batch: "B-B"
   spec: ".atena/specs/SPEC-DOTA86-037/spec.md"
-  checkpoint: "B-A feito (DISCORD-r3), sem commit; B-B nao liberado"
+  checkpoint: "B-B feito e em commit local (DISCORD-r3); falta a conferencia visual do dono e o E9; B-C nao liberado"
 suspension: null
 deferred_requests: []

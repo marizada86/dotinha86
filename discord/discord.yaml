@@ -1,5 +1,5 @@
 # Discord do Dotinha86 (PLAN-DOTA86-034 r2, SPEC-DOTA86-037).
-# Entrada: o cargo Membro abre `comunidade` e `chats`.
+# Entrada: o cargo Membro abre `comunidade86` e `chats86`.
 # Aplicado pela ferramenta do site (D:\dev\marizverso.com\services\discord). Ver README.md desta pasta.
 
 guild:
@@ -60,7 +60,7 @@ roles:
     color: "#95a5a6"
 
 categories:
-  - name: ademirs
+  - name: ajuda86
     access: public
     channels:
       - name: "🛡️-denúncias"
@@ -77,7 +77,7 @@ categories:
         access: membro-write
         tags: [aberto, corrigido, não reproduzido]
 
-  - name: dotinha
+  - name: dotinha86
     access: readonly
     channels:
       - name: "📢-avisos"
@@ -89,7 +89,7 @@ categories:
         topic: "Regras e como liberar os outros canais."
         messages: regras
 
-  - name: comunidade
+  - name: comunidade86
     access: membro
     channels:
       - name: "✨-cargos"
@@ -106,7 +106,7 @@ categories:
         topic: "Os melhores momentos da comunidade, escolhidos pela equipe."
         access: membro-readonly
 
-  - name: chats
+  - name: chats86
     access: membro
     channels:
       - name: "💬-papinho"
@@ -118,7 +118,7 @@ categories:
       - name: Lounge
         type: voice
 
-  - name: playtest
+  - name: playtest86
     access: playtester
     channels:
       - name: "🧭-como-testar"
@@ -132,7 +132,7 @@ categories:
       - name: Playtest ao vivo
         type: voice
 
-  - name: equipe
+  - name: equipe86
     access: staff
     channels:
       - name: equipe

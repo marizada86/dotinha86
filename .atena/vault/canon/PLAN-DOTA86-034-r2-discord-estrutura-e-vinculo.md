@@ -14,6 +14,9 @@ origem: pedido do dono com um print da barra de canais do cartinha (2026-12-03)
 
 # PLAN-DOTA86-034 r2
 
+> **Ajuste do dono (2026-12-03):** as categorias levam o sufixo `86` (`ajuda86`, no lugar de `ademirs`; `dotinha86`, `comunidade86`,
+> `chats86`, `playtest86`, `equipe86`). Os canais não mudam.
+
 ## 1. Pedido
 - Estrutura de canais usando o print como referência.
 - `comunidade` e `chats` só abrem depois da aprovação: aceitar as regras **e** informar o e-mail usado no jogo, para

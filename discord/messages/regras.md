@@ -23,7 +23,7 @@ Ao aceitar, você confirma que leu e concorda.
 <!-- split -->
 # Como liberar os outros canais
 
-Os canais **comunidade** e **chats** abrem para quem tem o cargo **Membro**:
+Os canais **comunidade86** e **chats86** abrem para quem tem o cargo **Membro**:
 
 1. Aceite as regras.
 2. Tenha uma conta Marizverso com o e-mail confirmado, a mesma que você usa no jogo.
