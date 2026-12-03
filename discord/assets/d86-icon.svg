@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <!-- Ícone do Discord do Dotinha86 (bíblia visual §1 e §2: pedra, brasa de marca, texto pergaminho; base: web/public/favicon.svg).
+       Fundo cheio e moldura dentro do círculo, porque o Discord recorta o ícone. -->
+  <rect width="512" height="512" fill="#14161a"/>
+  <path d="M104 78h304l36 36v284l-36 36H104l-36-36V114z" fill="none" stroke="#4a505a" stroke-width="12"/>
+  <text x="256" y="262" font-family="Georgia, serif" font-weight="700" font-size="176" textLength="326" lengthAdjust="spacingAndGlyphs" text-anchor="middle" dominant-baseline="central"><tspan fill="#ece4d4">D</tspan><tspan fill="#e8743b">86</tspan></text>
+</svg>

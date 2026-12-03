@@ -18,6 +18,7 @@ Atena, vamos continuar o Dota86. Leia este contexto antes de qualquer ação.
 4. Evidências mais recentes: `M0-balance-r7`, `ECON-r4`, `PVE-r4`
 
 ## Estado mais recente (2026-12-02, depois da publicação). Onde divergir dos blocos abaixo, vale este
+- **Discord do Dotinha86 ([PLAN-DOTA86-034](vault/canon/PLAN-DOTA86-034-discord-dotinha86.md), aprovado, por lote):** B-001 feito e aprovado, em commit local aqui e no site, sem push ([DISCORD-r1](evidence/DISCORD-r1.md), SPEC-035): `discord/` aqui e `--config` na ferramenta do site (`marizverso.com/services/discord`). Nada criado no Discord. Ícone `D86`. B-002 (dono cria o servidor) não liberado.
 - **B-008c1 (só medição) feito, em commit local** ([PVE-r8](evidence/PVE-r8.md)): P3 falha com os bots provisórios; 1,4% das contas novas simuladas não montam deck (risco já aceito na ECON-r16; ver o adendo). c2 (calibrar) não liberado.
 - **B-008b feito, em commit local** ([LUTAS-r5](evidence/LUTAS-r5.md), SPEC-033): escada de 25 etapas, bots **provisórios**, migração `0029` (depois da `0028` do Fundador). Falta o B-008c; nada de publicar.
 - **B-008a feito, em commit local** ([LUTAS-r4](evidence/LUTAS-r4.md), SPEC-032): 10 times sul-americanos (35 times, 175 pro-players), fora dos bots até o B-008b. API: 378 OK, 1 pulado, 1 falha do pacote Fundador (outra sessão). B-008b e c não liberados; a trava de publicação continua.

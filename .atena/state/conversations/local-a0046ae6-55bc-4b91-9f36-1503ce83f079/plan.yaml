@@ -1,0 +1,17 @@
+version: 2
+conversation:
+  key: "local-a0046ae6-55bc-4b91-9f36-1503ce83f079"
+  kind: "local"
+  evidence: "Pedido do plano do Discord do Dotinha86 neste chat (2026-12-03); chave derivada do id da sessao."
+active_plan:
+  id: "PLAN-DOTA86-034"
+  path: ".atena/vault/canon/PLAN-DOTA86-034-discord-dotinha86.md"
+  revision: "r1"
+  status: "APPROVED"
+  approval_mode: "per-batch"
+plan_cursor:
+  batch: "B-001"
+  spec: ".atena/specs/SPEC-DOTA86-035/spec.md"
+  checkpoint: "B-001 aprovado e em commit local nos dois repositorios (DISCORD-r1), sem push; B-002 nao liberado"
+suspension: null
+deferred_requests: []

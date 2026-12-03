@@ -1,0 +1,170 @@
+# Discord do Dotinha86 (PLAN-DOTA86-034, SPEC-DOTA86-035).
+# Aplicado pela ferramenta do site (D:\dev\marizverso.com\services\discord). Ver README.md desta pasta.
+
+guild:
+  name: Dotinha86                    # trava: a ferramenta recusa um servidor com outro nome
+  locale: pt-BR
+  icon: assets/d86-icon.png
+  verificationLevel: medium          # alta na abertura pública (B-004)
+  explicitContentFilter: all_members
+  defaultMessageNotifications: only_mentions
+  rulesChannel: "📜-regras"
+  updatesChannel: equipe             # avisos do Discord para a administração
+
+# Sem MentionEveryone de propósito.
+everyone:
+  permissions:
+    - ViewChannel
+    - SendMessages
+    - SendMessagesInThreads
+    - CreatePublicThreads
+    - ReadMessageHistory
+    - AddReactions
+    - EmbedLinks
+    - AttachFiles
+    - UseExternalEmojis
+    - Connect
+    - Speak
+    - UseVAD
+
+roles:
+  - name: Admin
+    color: "#e8743b"
+    hoist: true
+    permissions: [Administrator]
+  - name: Community Manager
+    color: "#e91e63"
+    hoist: true
+    staff: true
+    permissions:
+      - ManageMessages
+      - ManageThreads
+      - ManageNicknames
+      - KickMembers
+      - ModerateMembers
+      - MuteMembers
+      - MoveMembers
+      - ManageEvents
+      - ViewAuditLog
+  - name: Dev
+    color: "#1abc9c"
+    hoist: true
+    staff: true
+    permissions: [ManageThreads]
+  - name: Playtester
+    color: "#2ecc71"
+    hoist: true
+  - name: Membro
+    color: "#95a5a6"
+
+categories:
+  - name: "📌 COMECE AQUI"
+    access: readonly
+    channels:
+      - name: "👋-bem-vindo"
+        type: text
+        topic: "O que é o Dotinha86 e por onde começar."
+        messages: bem-vindo
+      - name: "📜-regras"
+        type: text
+        topic: "Regras do servidor."
+        messages: regras
+      - name: "❓-como-jogar"
+        type: text
+        topic: "O jogo em quatro passos."
+        messages: como-jogar
+
+  - name: "📣 NOVIDADES"
+    access: readonly
+    channels:
+      - name: "📣-anúncios"
+        type: text
+        topic: "Novidades do Dotinha86."
+      - name: "🧾-notas-de-patch"
+        type: text
+        topic: "O que mudou em cada versão."
+
+  - name: "💬 COMUNIDADE"
+    access: public
+    channels:
+      - name: "💬-geral"
+        type: text
+        topic: "Conversa geral sobre o jogo."
+      - name: "🃏-decks-e-táticas"
+        type: text
+        topic: "Mostre o seu deck, peça opinião, discuta táticas."
+      - name: "🎁-saiu-no-baú"
+        type: text
+        topic: "Capturas do que saiu nos seus baús."
+      - name: "🌀-off-topic"
+        type: text
+        topic: "Assuntos livres, dentro das regras."
+
+  - name: "🛠️ AJUDA"
+    access: public
+    channels:
+      - name: "🐞-bugs"
+        type: forum
+        topic: "Um post por problema: o que você fez, o que esperava, o que aconteceu, aparelho e navegador."
+        tags: [aberto, corrigido, não reproduzido]
+      - name: "💡-sugestões"
+        type: forum
+        topic: "Uma ideia por post. Carta que falta se pede dentro do jogo, em Pedir personagem."
+        tags: [nova, em análise, aceita, recusada]
+      - name: "🙋-dúvidas"
+        type: forum
+        topic: "Pergunte sobre o jogo. Marque como resolvida quando a resposta ajudar."
+        tags: [aberta, resolvida]
+      - name: "🛡️-denúncias"
+        type: text
+        topic: "Como denunciar em privado."
+        access: readonly
+        messages: denuncias
+
+  - name: "🧪 PLAYTEST"
+    access: playtester
+    channels:
+      - name: "🧭-como-testar"
+        type: text
+        topic: "Roteiro do playtest."
+        access: playtester-readonly
+        messages: como-testar
+      - name: "🗒️-feedback-do-teste"
+        type: text
+        topic: "O que travou, o que confundiu, o que você quis repetir."
+
+  - name: "🎙️ VOZ"
+    access: public
+    channels:
+      - name: Lounge
+        type: voice
+      - name: Playtest ao vivo
+        type: voice
+        access: playtester
+
+  - name: "🔒 EQUIPE"
+    access: staff
+    channels:
+      - name: equipe
+        type: text
+        topic: "Coordenação interna."
+      - name: denúncias-recebidas
+        type: text
+        topic: "Registro das denúncias. Não copiar para canais públicos."
+
+automod:
+  - name: "Dotinha86: spam"
+    type: spam
+  - name: "Dotinha86: menções em massa"
+    type: mention_spam
+    mentionLimit: 8
+
+screening:
+  description: "Leia e aceite as regras para participar."
+  rules:
+    - "Respeito acima de tudo: sem ofensas, assédio ou discriminação."
+    - "Sem conteúdo ilegal, sexual explícito ou violento gratuito."
+    - "Sem spam nem divulgação sem autorização da equipe."
+    - "Sem venda, troca ou empréstimo de conta."
+    - "Não publique dados pessoais nem de pagamento; a equipe nunca pede senha."
+    - "É preciso ter a idade mínima do Discord (13 anos)."
