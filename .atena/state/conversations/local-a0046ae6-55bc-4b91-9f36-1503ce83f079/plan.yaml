@@ -10,8 +10,8 @@ active_plan:
   status: "APPROVED"
   approval_mode: "per-batch"
 plan_cursor:
-  batch: "B-B"
-  spec: ".atena/specs/SPEC-DOTA86-037/spec.md"
-  checkpoint: "B-B feito e em commit local (DISCORD-r3); falta a conferencia visual do dono e o E9; B-C nao liberado"
+  batch: "B-C"
+  spec: null
+  checkpoint: "Passagem do B-C escrita (drafts/PEDIDO-para-conversa-do-site-vinculo-discord-dotinha86.md), sem commit; construcao fica com a conversa do site. Falta a conferencia visual do dono e o E9 do B-B"
 suspension: null
 deferred_requests: []
