@@ -75,6 +75,7 @@ ele for um valor de desenvolvimento ou se `DOTA86_PUBLIC_URL` não for `https://
 | `DOTA86_BUILD_ID` | | vazio | commit curto do pacote | opcional; sai como `build_id` no envelope (só `A-Z a-z 0-9 . _ -`, até 40 caracteres) |
 | `DOTA86_FOUNDER_ON` | | `0` | `0` | Pacote Fundador: `1` mostra o anúncio (exige também a data final). Não ligar antes dos portões G1 a G4 do PLAN-DOTA86-033 |
 | `DOTA86_FOUNDER_UNTIL` | | vazio | vazio | último dia da oferta, `AAAA-MM-DD` (horário de Brasília) |
+| `DOTA86_FOUNDER_AUDIENCE` | | `playtesters` | padrão | quem vê o anúncio: só contas playtester; `all` = qualquer conta logada. Na fase de teste, ao ligar, pôr `UNTIL` = dia da ativação + 30 |
 | `DOTA86_FOUNDER_PIX` | | Pix do dono, no código | padrão | código "copia e cola"; trocar aqui exige trocar também o QR `web/public/founder/pix-fundador.png` |
 | `DOTA86_FOUNDER_EMAIL` / `DOTA86_FOUNDER_RECEIVER` | | os do dono | padrão | e-mail do recibo e nome do recebedor mostrados na modal |
 

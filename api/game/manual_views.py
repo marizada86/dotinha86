@@ -1,6 +1,7 @@
 """Manual do jogo (PLAN-DOTA86-016, SPEC-DOTA86-014 MAN0): os números que o Manual cita, lidos do motor."""
 from __future__ import annotations
 
+from django.conf import settings
 from django.views.decorators.http import require_GET
 
 from dota86 import manual
@@ -13,6 +14,7 @@ from .views import api
 @api
 def manual_numbers(request, p):
     numbers = manual.numbers()
-    if founder.is_open():                      # PLAN-DOTA86-033: o parágrafo do Fundador só com o anúncio aberto
+    # PLAN-DOTA86-033: o parágrafo promete o pacote, então fica de fora enquanto só playtesters veem (eles não recebem)
+    if founder.sees(p) and settings.DOTA86_FOUNDER_AUDIENCE == "all":
         numbers.update(founder_on=1, founder_days=founder.VIP_DAYS)
     return {"numbers": numbers}

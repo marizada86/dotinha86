@@ -14,23 +14,37 @@ ON = {"DOTA86_FOUNDER_ON": True, "DOTA86_FOUNDER_UNTIL": "2099-01-31"}
 
 
 class FounderTests(TestCase):
+    def player(self, name):
+        p = make_player(name)
+        p.playtester = True
+        p.save(update_fields=["playtester"])
+        return p
+
     def me(self, p):
         c = Client()
         c.force_login(p.user)
         return c.get("/api/me").json()["founder"]
 
     def test_off_by_default_and_needs_end_date(self):
-        p = make_player("fund_off")
+        p = self.player("fund_off")
         self.assertEqual(self.me(p), {"is": False, "offer": None})
         with override_settings(DOTA86_FOUNDER_ON=True, DOTA86_FOUNDER_UNTIL=""):
             self.assertIsNone(self.me(p)["offer"])
 
     @override_settings(**ON)
     def test_offer_in_window(self):
-        offer = self.me(make_player("fund_on"))["offer"]
+        offer = self.me(self.player("fund_on"))["offer"]
+        self.assertTrue(offer["test"])
         self.assertEqual((offer["price"], offer["until"]), ("29,90", "2099-01-31"))
         self.assertIn("540529.90", offer["pix_code"])
         self.assertEqual(offer["email"], "marizada86@gmail.com")
+
+    @override_settings(**ON)
+    def test_only_playtesters_until_audience_is_all(self):
+        p = make_player("fund_common")
+        self.assertIsNone(self.me(p)["offer"])
+        with override_settings(DOTA86_FOUNDER_AUDIENCE="all"):
+            self.assertFalse(self.me(p)["offer"]["test"])
 
     @override_settings(DOTA86_FOUNDER_ON=True, DOTA86_FOUNDER_UNTIL="2027-01-31")
     def test_last_day_is_brasilia(self):

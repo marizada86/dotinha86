@@ -10,8 +10,9 @@ def forward(apps, schema_editor):
 
 def backward(apps, schema_editor):
     Player = apps.get_model("game", "Player")
-    Player.objects.filter(pve_cleared__gt=10).update(pve_cleared=F("pve_cleared") - 5)
+    # esta ordem importa: ao contrário, quem volta de 11–15 para 6–10 cairia para 5
     Player.objects.filter(pve_cleared__gt=5, pve_cleared__lte=10).update(pve_cleared=5)
+    Player.objects.filter(pve_cleared__gt=10).update(pve_cleared=F("pve_cleared") - 5)
 
 
 class Migration(migrations.Migration):

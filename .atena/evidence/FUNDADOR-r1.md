@@ -28,3 +28,18 @@ selo no cartão da conta e na Ranked, título, parágrafo no Manual só com o an
 - Vagas de deck ficam fora da "Bancada completa" (são repetíveis). Melhorias futuras não entram sozinhas.
 - O título Fundador não aparece na lista de títulos das Conquistas: quem trocar não volta a ele pela tela (o selo fica).
 - Antes de ligar seguem G1 a G4 do PLAN-033.
+
+## Pix novo (2026-12-03, sem commit)
+O dono mandou um código novo e o PDF do banco. Valor R$ 29,90, mesma chave e recebedor, identificador
+`Dotinha86fundador`; CRC `EE9F` confere (bytes em UTF-8). Trocados o padrão de `DOTA86_FOUNDER_PIX` e o QR (extraído do
+PDF). `game.test_founder`: 5 OK. **Falta** ler o QR e colar o código num app de banco; o texto do Pix tem acentos.
+Conferido pelo dono no mesmo dia: "testei o qrcode e o código do pix, tudo funcionando".
+
+## Só para playtesters na fase de teste (2026-12-03, sem commit; PLAN-033 §9)
+`game.test_founder` 6 OK, `test:manual` OK. No local, ligado só para a conferência e desligado em seguida: a 390 px a
+conta playtester vê a faixa (71 px) e a modal com a frase da fase de teste e o QR; sem rolagem lateral. A conta comum
+foi conferida só por teste automático.
+
+Depois, no mesmo dia: a promessa de manter o Fundador foi trocada pelo aviso de que contas playtester não recebem o
+pacote (pagamento só como ajuda ao lançamento); Manual sem o parágrafo nesta fase. A modal com o texto novo **não foi
+revista na tela**.

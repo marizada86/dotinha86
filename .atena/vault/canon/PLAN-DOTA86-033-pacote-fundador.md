@@ -108,3 +108,14 @@ Ordem recomendada: F-001 **depois do B-007** do PLAN-032 e antes do lançamento.
 
 **Pendências do plano**: BLOCKING para o F-001: P1 e P3. BLOCKING só para ligar: G1 a G4 e a data do lançamento.
 RESOLVABLE: textos finais. DEFERRED: verso exclusivo.
+
+## 9. Emenda de 2026-12-03: Fundador na fase de teste, para playtesters
+Pedido do dono: "o pacote fundador já vai ser implementado agora, para os playtesters também ajudarem"; sobre a proposta:
+"sim, pode preparar. Ignore os riscos, depois resolverei isso".
+- Quem vê: só contas playtester (`DOTA86_FOUNDER_AUDIENCE`; `all` no lançamento).
+- Prazo: 30 dias a partir do dia em que ligar.
+- **Revisado no mesmo dia** ("Coloque um aviso de que contas de playtester não receberão pacote fundador, caso comprar
+  será apenas para ajudar o lançamento do dotinha86"): a modal avisa isso no topo; saem a promessa de manter o
+  Fundador e a frase da liberação; o parágrafo do Manual fica de fora nesta fase. **Não rodar `grant_founder`** para
+  pagamento de conta playtester.
+- G1 e G2: **não resolvidos**; o dono assumiu o risco e vai tratar depois. G3: não se aplica a quem não recebe o pacote. Continua desligado até o dono mandar ligar.

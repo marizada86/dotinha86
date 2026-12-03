@@ -38,6 +38,11 @@ function FounderDialog({ offer, nick, onClose }) {
       onCancel={(e) => { e.preventDefault(); onClose(); }}>
       <h2 id="founder-title">Pacote Fundador · R$ {offer.price}</h2>
       <div className="modal-body">
+        {offer.test && (
+          <p className="founder-receipt"><b>Atenção: contas de playtester não recebem o Pacote Fundador.</b> Se você comprar,
+            será apenas para ajudar o lançamento do Dotinha86.</p>
+        )}
+        {offer.test && <p className="small muted">O que o pacote traz para as outras contas:</p>}
         <ul>
           <li>Selo e título <b>Fundador</b>, permanentes.</li>
           <li><b>DOTA86+ por {offer.vip_days} dias</b>.</li>
@@ -56,7 +61,7 @@ function FounderDialog({ offer, nick, onClose }) {
           <button type="button" className="small" onClick={() => copy("E-mail", offer.email)}>Copiar e-mail</button>
           <a href={`mailto:${offer.email}?subject=${subject}`}>Escrever o e-mail</a>
         </div>
-        <p className="small muted">A liberação é manual, em até 48 h. Reembolso em até 7 dias. Menor de idade só compra com o responsável.</p>
+        <p className="small muted">{offer.test ? "" : "A liberação é manual, em até 48 h. "}Reembolso em até 7 dias. Menor de idade só compra com o responsável.</p>
         <p className="small" role="status">{copied}</p>
       </div>
       <div className="modal-actions"><button type="button" onClick={onClose}>Fechar</button></div>

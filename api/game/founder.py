@@ -1,7 +1,7 @@
 """Pacote Fundador (PLAN-DOTA86-033): venda única por Pix, liberada à mão. Desligado por padrão.
 
 O anúncio só existe com DOTA86_FOUNDER_ON=1 **e** uma data de encerramento em DOTA86_FOUNDER_UNTIL (AAAA-MM-DD, último
-dia, horário de Brasília). O jogo não confirma pagamento: o dono confere o extrato e roda `grant_founder`.
+dia, horário de Brasília). Só contas playtester o veem, salvo com DOTA86_FOUNDER_AUDIENCE=all. O jogo não confirma pagamento: o dono confere o extrato e roda `grant_founder`.
 O código Pix e a imagem do QR (web/public/founder/pix-fundador.png) trocam juntos.
 """
 from __future__ import annotations
@@ -35,14 +35,20 @@ def is_open(now: datetime | None = None) -> bool:
     return bool(settings.DOTA86_FOUNDER_ON and last and (now or timezone.now()).astimezone(BRASILIA).date() <= last)
 
 
+def sees(p: Player) -> bool:
+    """O anúncio está aberto **para esta conta**: na janela e, enquanto for fase de teste, só playtester."""
+    return is_open() and (settings.DOTA86_FOUNDER_AUDIENCE == "all" or p.playtester)
+
+
 def state(p: Player) -> dict:
-    """Para GET /api/me. A oferta (com os dados do Pix) só vai a quem está logado, na janela e ainda não é Fundador."""
+    """Para GET /api/me. A oferta (com os dados do Pix) só vai a quem está logado, pode ver e ainda não é Fundador."""
     mine = p.founder_since is not None
     offer = None
-    if not mine and is_open():
+    if not mine and sees(p):
         offer = {"price": PRICE, "vip_days": VIP_DAYS, "until": until().isoformat(),
                  "pix_code": settings.DOTA86_FOUNDER_PIX, "email": settings.DOTA86_FOUNDER_EMAIL,
-                 "receiver": settings.DOTA86_FOUNDER_RECEIVER}
+                 "receiver": settings.DOTA86_FOUNDER_RECEIVER,
+                 "test": settings.DOTA86_FOUNDER_AUDIENCE != "all"}
     return {"is": mine, "offer": offer}
 
 
