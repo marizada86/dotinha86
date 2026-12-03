@@ -1,6 +1,18 @@
 {
   "patches": [
     {
+      "version": "2026-12-03.2",
+      "date": "2026-12-03",
+      "title": "Quadro de Avisos e Perfil",
+      "items": [
+        {"kind": "novidade", "text": "O Início ganhou um quadro de Avisos, logo abaixo do seu nome. Clique em \"Entendi\" para tirar um aviso de lá; todos continuam em \"Ver todos os avisos\"."},
+        {"kind": "novidade", "text": "Chegou o seu Perfil: clique no seu nick, no menu, para ver nick, título, plano e e-mail, trocar o nick ou sair da conta. Só você vê o Perfil."},
+        {"kind": "ajuste", "text": "Trocar o nick agora começa pelo Perfil."},
+        {"kind": "ajuste", "text": "Para quem vê o Pacote Fundador, ele agora fica fixado no quadro de Avisos."},
+        {"kind": "ajuste", "text": "O botão \"Entendi\" passou para a direita, nos avisos e nas notas de patch."}
+      ]
+    },
+    {
       "version": "2026-12-03.1",
       "date": "2026-12-03",
       "title": "Lutas, janela da batalha e escada de 25 etapas",
