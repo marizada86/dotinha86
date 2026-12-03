@@ -14,7 +14,7 @@ active_plan:
     checkpoint: PLAN
     status: APPROVED
 plan_cursor:
-  current: "S-006 Versão candidata: commit local feito; aguarda autorização do pacote"
+  current: "S-006 Versão candidata: b12c1b9ab9ac publicado no dev; aguarda conferência no uso e playtest"
   next: "S-007 Decisão de abertura, depois do playtest"
-suspension: null
+suspension: null  # DEV-001 (SPEC-DOTA86-048) feito em 2026-12-03, commit local, não publicado
 deferred_requests: []

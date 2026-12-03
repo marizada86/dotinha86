@@ -95,6 +95,8 @@
  "perks.repair_all.need": 10,
  "perks.replay_fast.fragments": 300,
  "perks.replay_fast.need": 20,
+ "perks.skip_open.fragments": 150,
+ "perks.skip_open.need": 10,
  "perks.sure.fragments": 150,
  "perks.sure.need": 50,
  "perks.train_all.fragments": 300,

@@ -1,6 +1,14 @@
 {
   "patches": [
     {
+      "version": "2026-12-03.5",
+      "date": "2026-12-03",
+      "title": "Pular abertura",
+      "items": [
+        {"kind": "ajuste", "text": "Pular a abertura de baú passou a ser uma Melhoria da Bancada: Pular abertura pede 10 baús abertos e custa 150 Fragmentos. Os baús que você já abriu contam. Fechar a janela e o pacote avulso continuam livres."}
+      ]
+    },
+    {
       "version": "2026-12-03.4",
       "date": "2026-12-03",
       "title": "Dotinha86 e Batalha rápida",

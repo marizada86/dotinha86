@@ -9,7 +9,8 @@ import "./opening.css";
 
 // Abertura de baú em sobreposição (PLAN-DOTA86-022 A3/U2; bíblia §8): o Altar ao fundo, o baú abre, as cartas viram uma
 // a uma (420 ms, 250 ms entre elas; Épica e Lendária param 600 ms antes). Vários baús viram uma FILA: um por vez, com
-// "Próximo baú" e Pular; "Abrir todos" é a Melhoria "Mãos extras" (PLAN-028 B-003). Tudo pulável; movimento reduzido mostra o resultado direto. Os baús já foram
+// "Próximo baú" e Pular; "Abrir todos" é a Melhoria "Mãos extras" (PLAN-028 B-003). Pular o baú é a Melhoria "Pular abertura"
+// (SPEC-DOTA86-048); o pacote avulso é sempre pulável. Movimento reduzido mostra o resultado direto. Os baús já foram
 // abertos no servidor: fechar a sobreposição nunca perde carta, só a revelação.
 // Três faixas (PLAN-DOTA86-028 B-001): título e ✕ em cima, cartas no meio (só o meio rola) e a barra de ação embaixo,
 // com UM botão principal sempre no mesmo lugar: Pular → Próximo baú → Continuar.
@@ -19,7 +20,7 @@ const slow = (c) => c.rarity === "epic" || c.rarity === "legendary";
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 const GUARD_MS = 400;     // depois que o botão principal muda de rótulo, cliques são ignorados (clique duplo)
 
-export default function OpeningOverlay({ cat, batches, isNew, forgeCount = 0, openAll = false, onClose, onSettled }) {
+export default function OpeningOverlay({ cat, batches, isNew, forgeCount = 0, openAll = false, skipChest = false, onClose, onSettled }) {
   const N = batches.length;
   const [i, setI] = useState(0);
   // movimento reduzido já nasce com o 1º resultado: sem troca de rótulo na montagem (a guarda não trava o 1º clique)
@@ -70,8 +71,9 @@ export default function OpeningOverlay({ cat, batches, isNew, forgeCount = 0, op
     lastLabel.current = label;
   }, [label]);
   const locked = () => Date.now() - lockedAt.current < GUARD_MS;   // sem `disabled`: o botão não perde o foco
-  const act = () => { if (locked()) return; if (mode === "close") onClose(); else if (mode === "next") next(); else skip(); };
-  // Esc e clique fora: pulam só o baú atual; entre um baú e outro não fazem nada; no fim, fecham
+  const skipLocked = mode === "skip" && batch.chest && !skipChest;
+  const act = () => { if (locked() || skipLocked) return; if (mode === "close") onClose(); else if (mode === "next") next(); else skip(); };
+  // Esc e clique fora: pulam só o baú atual (com a Melhoria); entre um baú e outro não fazem nada; no fim, fecham
   const leave = () => { if (mode !== "next") act(); };
   // ✕: fecha a qualquer momento; o argumento avisa que havia carta sem revelar
   const closeNow = () => { clear(); if (!settled) onSettled?.(); onClose(!settled); };
@@ -152,9 +154,11 @@ export default function OpeningOverlay({ cat, batches, isNew, forgeCount = 0, op
 
         <footer className="opening-bar">
           {/* um só elemento: muda o rótulo, nunca o lugar */}
-          <button ref={primary} type="button" className={`primary opening-main ${mode === "close" ? "opening-close" : ""}`}
-            data-guide={mode === "close" ? "loja.opening-close" : undefined} onClick={act}>
-            {mode === "next" && <Glyph id="chest" size={16} />} {label}
+          <button ref={primary} type="button" className={`opening-main ${skipLocked ? "opening-locked" : "primary"} ${mode === "close" ? "opening-close" : ""}`}
+            data-guide={mode === "close" ? "loja.opening-close" : undefined} aria-disabled={skipLocked || undefined} onClick={act}>
+            {skipLocked
+              ? <><span><Glyph id="lock" size={12} /> Pular</span><small>libere na Oficina › Bancada</small></>
+              : <>{mode === "next" && <Glyph id="chest" size={16} />} {label}</>}
           </button>
           {mode !== "close" && N > 1 && !isLast && (openAll
             ? <button type="button" className="ghost opening-side" onClick={toSummary}>Abrir todos</button>

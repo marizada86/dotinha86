@@ -140,6 +140,15 @@ PERKS = {
         "unit": "itens reparados (com a Bancada de reparo)",
         "fragments": 400,
     },
+    "skip_open": {                         # SPEC-DOTA86-048: trava o Pular da abertura de baú (só na tela)
+        "name": "Pular abertura",
+        "family": "Conforto",
+        "description": "Libera o Pular enquanto o baú abre e as cartas viram.",
+        "need": {"kind": "chests_opened", "count": 10},
+        "need_text": "abrir baús",
+        "unit": "baús abertos",
+        "fragments": 150,
+    },
     "replay_fast": {                       # SPEC-DOTA86-045: um só desbloqueio para os dois botões
         "name": "Batalha rápida",
         "family": "Conforto",
