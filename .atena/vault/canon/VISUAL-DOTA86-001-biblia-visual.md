@@ -1,7 +1,7 @@
 ---
 id: VISUAL-DOTA86-001
 title: Bíblia visual do Dota86
-status: APROVADO r10 (2026-12-02; r10: medalhas oficiais das patentes com chave, PLAN-DOTA86-029; r9: foto original dos pros só em testes, decisão do dono, CARD-r5; r2: ressalva da arte oficial com chave, PLAN-DOTA86-009; r3: universal, fundo do pro e barra de XP, CARD-r2; r4: Holofote e Balão de guia, PLAN-DOTA86-010; r5: §2.5 em matriz cor × fundo, UI-r7, COORD-DOTA86-001 D11; r6: Título da conta e Cartão de conquista, PLAN-DOTA86-013; r7: Lateral do Guia e Painel de trava, UI-guia-lateral-e-travas; r8: arte de pro e logo/cores originais de time, PLAN-DOTA86-015)
+status: APROVADO r11 (2026-12-02; r11: vitrine de produto, seletor de quantidade, aviso de esgotado e barra de ação da abertura, PLAN-DOTA86-028; r10: medalhas oficiais das patentes com chave, PLAN-DOTA86-029; r9: foto original dos pros só em testes, decisão do dono, CARD-r5; r2: ressalva da arte oficial com chave, PLAN-DOTA86-009; r3: universal, fundo do pro e barra de XP, CARD-r2; r4: Holofote e Balão de guia, PLAN-DOTA86-010; r5: §2.5 em matriz cor × fundo, UI-r7, COORD-DOTA86-001 D11; r6: Título da conta e Cartão de conquista, PLAN-DOTA86-013; r7: Lateral do Guia e Painel de trava, UI-guia-lateral-e-travas; r8: arte de pro e logo/cores originais de time, PLAN-DOTA86-015)
 date: 2026-12-01
 used_by: PLAN-DOTA86-008 (plano de UI/UX) e toda tela nova (M2, M3, M4)
 ---
@@ -284,6 +284,10 @@ procedural acima; a carta nunca quebra. Nunca copiar a moldura do cliente do Dot
 | **Cartão de conquista** (r6) | painel pedra-800 com borda pedra-600; desbloqueada: borda com 60% da cor da raridade e "Desbloqueada" em `--luz`; bloqueada: "Bloqueada" por extenso, sem esmaecer (a condição é texto ativo); barra de progresso 6 px em `--ouro` quando a meta passa de 1; rodapé com o título; secreta mostra "???" até desbloquear |
 | **Lateral do Guia** (r7) | painel pedra-900 à direita, borda esquerda pedra-600, 400 px (até 420 px ou a tela inteira quando cobre). Abre e fecha pelo botão "Guia" do topo (`aria-expanded`; contorno `--ouro` aberta); X e Esc fecham; foco no X ao abrir e de volta ao botão ao fechar. ≥ 1600 px empurra o conteúdo; abaixo cobre por cima com fundo pedra-950 a 70% que fecha ao clicar. Abaixo do holofote e dos toasts; começar um tutorial fecha a lateral |
 | **Painel de trava** (r7) | página trancada por conquista: Painel com borda `--ouro` a 40%, "⚠ Página trancada", a conquista que abre em negrito, barra 6 px em `--ouro` (passos feitos ÷ passos), lista de passos em pedra-800 (feito: escudo em `--luz` e texto `--texto-2`; o que falta: "0/5", "faltam N cartas" ou "falta"), o título que a conquista dá e as ações "Ver o caminho no Guia" (primário) e "Conquistas". O menu escreve "trancada" por extenso |
+| **Vitrine de produto** (r11) | painel de largura total; título "Nome · conteúdo · preço"; arte do produto; chances e preço visíveis antes da compra; um botão de compra. Só a vitrine principal tem borda em `--ouro` e botão primário |
+| **Seletor de quantidade** (r11) | números lado a lado (no celular, 4 por linha), alvo ≥ 44 px; escolhido com borda dupla em `--ouro`; indisponível tracejado, com o motivo em texto logo abaixo. Para faixas curtas, "− n +" |
+| **Aviso de esgotado** (r11) | no lugar dos botões: ícone de alerta, o motivo e quando volta; borda esquerda em `--ouro` |
+| **Barra de ação da abertura** (r11) | presa ao pé, um só botão principal no mesmo lugar e tamanho (Pular → Próximo baú → Continuar); ignora cliques por 0,4 s depois de mudar de rótulo; secundários ao lado (no celular, acima do principal) |
 
 ## 8. Movimento
 

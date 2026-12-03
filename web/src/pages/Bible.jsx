@@ -8,6 +8,8 @@ import { TitleTag } from "../Title.jsx";
 import { LockPanel } from "../Locked.jsx";
 import ChestOpening from "../ChestOpening.jsx";
 import { OWN, ownSet, ownUrl } from "../ownArt.js";
+import "../shop.css";
+import "../opening.css";
 
 const TOKENS = [
   ["pedra-950", "fundo"], ["pedra-900", "lateral, topo"], ["pedra-800", "painel"], ["pedra-700", "elevado, campo"],
@@ -200,6 +202,41 @@ function Foundation({ ctx }) {
   );
 }
 
+// Componentes da Loja e da abertura (bíblia §7, r11), com as classes reais e dados fictícios.
+function ShopParts() {
+  const [q, setQ] = useState(2);
+  return (
+    <div className="grid shop">
+      <section className="panel grid vitrine main-chest">
+        <h3>Vitrine de produto · 7 cartas · 100 Pontos</h3>
+        <div className="qty" role="group" aria-label="Seletor de quantidade (exemplo)">
+          {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
+            <button key={n} type="button" className={n === q ? "on" : ""} aria-pressed={n === q} disabled={n > 4} onClick={() => setQ(n)}>{n}</button>
+          ))}
+        </div>
+        <p className="small muted why-line">5 a 8: DOTA86+</p>
+        <div className="row buy-row">
+          <button type="button" className="primary buy"><Glyph id="coin" size={18} /> Comprar {q} · {q * 100} Pontos</button>
+        </div>
+      </section>
+      <section className="panel grid">
+        <h3>Aviso de esgotado</h3>
+        <div className="soldout">
+          <Glyph id="alert" size={18} />
+          <div><b>Os baús de hoje já foram comprados</b><p>Volta às 00:00.</p></div>
+        </div>
+      </section>
+      <section className="panel grid">
+        <h3>Barra de ação da abertura</h3>
+        <div className="opening-bar">
+          <button type="button" className="primary opening-main">Próximo baú · 2 de 5</button>
+          <button type="button" className="ghost opening-side">Abrir todos</button>
+        </div>
+      </section>
+    </div>
+  );
+}
+
 // Arte própria (PLAN-DOTA86-022 A2): abertura do baú ao vivo e as variantes aprovadas para teste, lado a lado (Q2).
 function OwnArt() {
   const [rarity, setRarity] = useState("common");
@@ -254,6 +291,7 @@ export default function Bible({ ctx }) {
 
       <Foundation ctx={ctx} />
       <OwnArt />
+      <ShopParts />
 
 
       {KINDS.map((kind) => (

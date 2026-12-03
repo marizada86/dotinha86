@@ -1,4 +1,4 @@
-# Rascunho de nota de patch — Mãos extras (aguarda aprovação do dono)
+# Rascunho de nota de patch — Mãos extras (APROVADO pelo dono em 2026-12-02)
 
 Para entrar em `data/patch_notes.json` no pacote publicado.
 

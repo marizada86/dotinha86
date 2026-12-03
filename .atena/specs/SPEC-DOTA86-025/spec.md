@@ -13,6 +13,7 @@ origem: PLAN-DOTA86-028 §5, §6, §7 (L4); PLAN-DOTA86-024 §1.11 (canon); PLAN
 - Playtester tem todas. Contas de dev existentes: `manage.py grant_perk open_all --dev-accounts`. Conta nova não tem.
 - Abertura: saem "Pular tudo" e "Ver resumo" grátis. Com a Melhoria, "Abrir todos"; sem ela, o botão travado diz onde
   liberar. O principal não muda de lugar. Vale para toda fila, inclusive a do pacote inicial. ✕ continua.
+  **Confirmado pelo dono (2026-12-02):** "abrir tudo é com a melhoria", também no pacote inicial.
 - Trava de conforto, não de segurança: as cartas já foram sorteadas.
 - Aba "Bancada" na Oficina; Manual; texto da nota de patch como rascunho.
 - Fora: Marizetes (sem carteira e produto, o botão não aparece), "resgatar todas as coleções" (F2), outras Melhorias,
