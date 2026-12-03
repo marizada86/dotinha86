@@ -41,3 +41,11 @@ fica entre 150 e 220 px.
 - Sem o balão, a 375x667 o painel passa da tela (termina em 720 px) e fica em parte atrás dos controles: é o layout
   normal, não mexido aqui.
 - Não testado: alturas abaixo de 667 px.
+
+## Batalha normal em telas baixas (2026-12-03, sem commit)
+Até 820 px de largura e 790 px de altura: minimapa entre 150 e 220 px, painel terminando acima dos controles e itens
+rolando quando não couberem. Nenhum controle some.
+- 375x667: painel 321–599 px, controles em 611 px; 4 heróis por time visíveis, o 5º rola.
+- 390x780: painel 374–712 px, controles em 724 px; os 5 heróis visíveis.
+- 390x844: igual a antes (painel 418–764 px).
+- Não testado: alturas abaixo de 667 px, aba "Times", tutorial repetido depois desta mudança.

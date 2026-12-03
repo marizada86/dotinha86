@@ -154,6 +154,13 @@ body:has(.guide-balloon.sheet) .bt-ov { bottom: 240px; }
   .bt-row { grid-template-columns: minmax(0, 1fr); gap: 0; }
 }
 
+/* telas baixas: minimapa e painel encolhem para terminar acima dos controles; os itens que não couberem rolam */
+@media (max-width: 820px) and (max-height: 790px) {
+  .bt-main { --bt-map: clamp(150px, 100dvh - 500px, 220px); --bt-h: calc(100dvh - 222px - var(--bt-map)); }
+  .bt-mapbox { max-width: var(--bt-map); }
+  .bt-items { overflow-y: auto; }
+}
+
 /* telas baixas com o balão do Guia: a reprodução está parada no tutorial, então vantagem, abas e controles
    saem de cena para o log de combate caber acima do balão */
 @media (max-width: 820px) and (max-height: 801px) {
