@@ -1,15 +1,20 @@
 """Nick público do jogador (PLAN-DOTA86-022 N1)."""
 import json
+import re
 from datetime import timedelta
 
 from django.contrib.auth import get_user_model
-from django.test import Client, TestCase
+from django.test import Client, SimpleTestCase, TestCase
 from django.utils import timezone
+
+from dota86 import load_catalog
 
 from . import nick as N
 from . import pvp as P
 from . import services as S
 from .models import FederatedIdentity, Player
+from .nick import blocked, validate
+from .services import GameError
 
 
 def federated(email="ana@example.com", sub="conta-ana"):
@@ -151,3 +156,22 @@ class DisplayNameTests(TestCase):
         self.assertEqual(P.display_name(p), "Ana86")
         dev = S.ensure_player(get_user_model().objects.create(username="dev_ana"))
         self.assertEqual(P.display_name(dev), "dev_ana")
+
+
+class BlockListTests(SimpleTestCase):
+    """Lista de bloqueio: pega os disfarces e não barra nome do catálogo."""
+
+    def test_disguises_are_blocked(self):
+        for nick in ("Porra86", "p0rra", "P_O_R_R_A", "porrra", "xX_Hitler_Xx", "n4z1", "Caralh0", "puta", "cu123", "b0st4"):
+            with self.assertRaises(GameError, msg=nick):
+                validate(nick)
+
+    def test_innocent_names_pass(self):
+        for nick in ("Documento", "Canal", "Curumim", "Paulo", "Aviador", "Therapist", "Capitao86", "Mariz"):
+            self.assertEqual(validate(nick), nick)
+
+    def test_catalog_names_are_not_blocked(self):
+        cat = load_catalog()
+        names = [x.name for g in (cat.heroes, cat.pros, cat.teams, cat.items) for x in g.values()]
+        self.assertEqual([n for n in names if blocked(re.sub(r"[^A-Za-z0-9_-]", "", n))], [])
+

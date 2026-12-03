@@ -18,6 +18,7 @@ Critérios (relatório):
     python -B tools/pve_sim.py                          # relatório com os bots gravados
     python -B tools/pve_sim.py --calibrate              # só mostra a calibração
     python -B tools/pve_sim.py --calibrate --apply      # grava data/seed/pve_bots.json
+    python -B tools/pve_sim.py --search 11-15 --jobs 6  # nível e itens, quando a semente não basta
     python -B tools/pve_sim.py --rev 1                  # grava .atena/evidence/PVE-r1.{md,json}
 """
 from __future__ import annotations
@@ -29,6 +30,7 @@ import random
 import statistics
 import sys
 from concurrent.futures import ProcessPoolExecutor
+from dataclasses import replace
 from datetime import date
 from functools import partial
 from pathlib import Path
@@ -157,6 +159,7 @@ def calibrate(cat, seed: int, jobs: int = 1) -> list[dict]:
     """Por circuito: avalia todos os candidatos e escolhe a sequência de bots (programação dinâmica)
     que minimiza o desvio dos alvos, com poder ≥ +2% a cada etapa e time diferente da etapa anterior."""
     rows, pools = [], {}
+    median_floor = 0.0                        # P1: a mediana de poder cresce de um circuito para o outro
     workers = ProcessPoolExecutor(jobs) if jobs > 1 else None
     for c in pve.CIRCUITS:
         first = next(n for n in range(1, pve.STAGE_COUNT + 1) if pve.stage_info(n)[0] is c)
@@ -177,11 +180,18 @@ def calibrate(cat, seed: int, jobs: int = 1) -> list[dict]:
             gap = abs(cand[3] - c.stages[idx].target)
             return max(0.0, gap - CLOSE) * 100 + gap      # fora da folga pesa muito; dentro, desempata
 
+        middle = len(c.stages) // 2               # com poder crescente no circuito, a etapa do meio é a mediana
+
+        def fits(idx, cd):
+            return idx != middle or cd[1] > median_floor
+
         def solve(strict: bool):
-            best = [{j: (cost(0, cd), None) for j, cd in enumerate(cands[0])}]
+            best = [{j: (cost(0, cd), None) for j, cd in enumerate(cands[0]) if fits(0, cd)}]
             for idx in range(1, len(cands)):
                 layer = {}
                 for j, cd in enumerate(cands[idx]):
+                    if not fits(idx, cd):
+                        continue
                     opts = [(tot + cost(idx, cd), i) for i, (tot, _) in best[-1].items()
                             if cd[1] >= cands[idx - 1][i][1] * (1 + pve.STAGE_MIN_STEP)
                             and not (strict and cd[2] and cd[2] == cands[idx - 1][i][2])]
@@ -200,6 +210,7 @@ def calibrate(cat, seed: int, jobs: int = 1) -> list[dict]:
         path = solve(True) or solve(False)
         if path is None:
             raise SystemExit(f"{c.name}: nenhuma sequência com poder crescente; ajuste as BotSpecs")
+        median_floor = statistics.median(cands[idx][j][1] for idx, j in enumerate(path))
         for idx, j in enumerate(path):
             s, pw, team, wr = cands[idx][j]
             spec = c.stages[idx]
@@ -210,6 +221,56 @@ def calibrate(cat, seed: int, jobs: int = 1) -> list[dict]:
     if workers:
         workers.shutdown()
     return rows
+
+
+# --- busca de nível e itens (E5-3: quando a semente não basta) -----------------
+
+SEARCH_LEVELS = (1, 3, 6, 9, 12, 15, 18, 20)
+SEARCH_COMPLETE = (0, 1, 2, 3, 4, 5, 6)
+SEARCH_INITIAL = (0, 2, 4)
+SEARCH_SEEDS = 3
+
+
+def _variant(seed: int, job: tuple) -> tuple:
+    """(etapa, nível, completos, iniciais, k) → (job, poder, vitória). Mesmas seeds e referência da calibração."""
+    global _WORKER_CAT
+    _WORKER_CAT = _WORKER_CAT or load_catalog()
+    cat = _WORKER_CAT
+    n, level, complete, initial, k = job
+    c, _, spec = pve.stage_info(n)
+    name = pve.stage_reference(n)
+    key = (name, seed + (c.id if name == c.reference else 50))
+    if key not in _POOLS:
+        _POOLS[key] = ref_pool(cat, *key)
+    bot = pve._team_bot(cat, random.Random(SEED_BASE + 100 * n + k),
+                        replace(spec, level=level, complete=complete, initial=initial))
+    return job, effective_power(cat, bot), win_rate(cat, _POOLS[key], bot, seed + n)
+
+
+_POOLS: dict = {}
+
+
+def search(stages: list[int], seed: int, jobs: int = 1, levels=SEARCH_LEVELS) -> None:
+    """Para cada etapa de time, mostra as configurações que chegam mais perto do alvo. Não grava nada: o dono escolhe,
+    muda as BotSpecs em engine/dota86/pve.py e roda `--calibrate`. Olhe o poder: ele cresce dentro do circuito (P1)."""
+    workers = ProcessPoolExecutor(jobs) if jobs > 1 else None
+    for n in stages:
+        spec = pve.stage_info(n)[2]
+        if spec.style != pve.T:
+            print(f"etapa {n}: bot sem time, fora da busca")
+            continue
+        grid = [(n, l, c, i, k) for l in levels for c in SEARCH_COMPLETE for i in SEARCH_INITIAL for k in range(SEARCH_SEEDS)]
+        one = partial(_variant, seed)
+        rows = list(workers.map(one, grid, chunksize=8) if workers else map(one, grid))
+        near = [r for r in rows if abs(r[2] - spec.target) <= CLOSE]
+        print(f"etapa {n} · alvo {spec.target:.0%} · hoje nível {spec.level}, {spec.initial} iniciais, "
+              f"{spec.complete} completos · {len(near)} variações a até {CLOSE:.0%}")
+        near.sort(key=lambda r: r[1])
+        shown = [near[int(q * (len(near) - 1))] for q in (0, 0.25, 0.5, 0.75, 1)] if near else             sorted(rows, key=lambda r: abs(r[2] - spec.target))[:3]
+        for job, power, wr in dict.fromkeys(shown):
+            print(f"    nível {job[1]:2d} · iniciais {job[3]} · completos {job[2]} · poder {power:7.1f} · vitória {wr:.0%}")
+    if workers:
+        workers.shutdown()
 
 
 # --- relatório ----------------------------------------------------------------
@@ -360,7 +421,16 @@ def main():
     ap.add_argument("--apply", action="store_true")
     ap.add_argument("--candidates", type=int, help="candidatos por etapa na calibração (padrão 80)")
     ap.add_argument("--jobs", type=int, default=1, help="processos na calibração (mesmo resultado)")
+    ap.add_argument("--search", help="etapas para buscar nível e itens, ex.: 11-15 ou 16,25 (não grava nada)")
+    ap.add_argument("--levels", help="níveis da busca, ex.: 1,6,12,20")
     a = ap.parse_args()
+    if a.search:
+        stages = []
+        for part in a.search.split(","):
+            lo, _, hi = part.partition("-")
+            stages += range(int(lo), int(hi or lo) + 1)
+        search(stages, a.seed, a.jobs, tuple(int(x) for x in a.levels.split(",")) if a.levels else SEARCH_LEVELS)
+        return 0
     cat = load_catalog()
     if a.candidates:
         global CANDIDATES_N

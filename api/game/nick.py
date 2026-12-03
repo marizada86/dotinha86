@@ -31,8 +31,50 @@ _SHAPE = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9_-]*[A-Za-z0-9])?$")
 RESERVED = {"admin", "administrador", "adm", "moderador", "mod", "gm", "suporte", "staff", "sistema", "system", "bot",
             "marizverso", "marizete", "marizetes", "dota", "dota86", "atena", "valve", "jogador", "player", "voce", "eu"}
 RESERVED_PREFIXES = ("mz_", "pvp_", "dev_", "e2e")
-# Lista de bloqueio de palavras ofensivas: o dono acrescenta aqui (comparação sem `_`, `-` e dígitos, por trecho).
-BLOCKED_SUBSTRINGS: tuple[str, ...] = ()
+# Lista de bloqueio de palavras ofensivas (aprovada pelo dono em 2026-12-03). O dono acrescenta ou tira aqui.
+# bloqueia em qualquer parte do nick (termos que quase não aparecem dentro de palavra inocente)
+BLOCKED_SUBSTRINGS = (
+    # ódio e discriminação
+    "nazi", "hitler", "heil", "kkk", "nigger", "nigga", "crioulo", "viado", "viadinho", "boiola", "sapatao", "traveco",
+    "faggot", "retardado", "mongoloide",
+    # violência sexual e crimes
+    "estupr", "pedofil", "pedofilia", "molester", "rapist", "suicid",
+    # sexual explícito
+    "porra", "caralho", "buceta", "boceta", "xoxota", "xereca", "piroca", "punheta", "siririca", "boquete", "foder",
+    "fodase", "fodido", "arrombad", "putaria", "porno", "penis", "vagina", "blowjob", "pussy", "fuck",
+    # insultos fortes
+    "filhodaputa", "filhadaputa", "fdp", "vagabund", "cuzao", "cuzinho", "babaca", "otario", "merda", "bosta",
+    "bitch", "asshole", "motherfuck",
+)
+# bloqueia só se o nick inteiro for isto (dentro de outra palavra seriam falsos positivos)
+BLOCKED_EXACT = ("cu", "cus", "puta", "puto", "pau", "rola", "anal", "gay", "sex", "sexo", "xxx", "kys", "rape", "cock", "dick",
+          "shit", "cum", "tits", "ass")
+
+_LEET = str.maketrans("013457@$!", "oieastasi")
+# palavras inocentes que contêm um trecho: são tiradas antes da comparação
+ALLOWED = ("therapist", "aviador", "ignazi", "heilig")
+
+
+def _readings(nick: str) -> set[str]:
+    """As leituras comparadas: sem dígitos e separadores (como hoje) e com os dígitos lidos como letras; cada uma
+    também com letras repetidas reduzidas a uma ou a duas ("porrra" → "porra")."""
+    low = nick.lower()
+    base = {re.sub(r"[\d_-]", "", low), re.sub(r"[_-]", "", low).translate(_LEET)}
+    todas = base | {re.sub(r"(.)\1+", r"\1", f) for f in base} | {re.sub(r"(.)\1{2,}", r"\1\1", f) for f in base}
+    for e in ALLOWED:
+        todas = {f.replace(e, " ") for f in todas}
+    return todas
+
+
+def blocked(nick: str) -> str | None:
+    f = _readings(nick)
+    for w in BLOCKED_SUBSTRINGS:
+        if any(w in x for x in f):
+            return w
+    for w in BLOCKED_EXACT:
+        if w in f:
+            return w
+    return None
 
 
 def normalize(raw) -> str:
@@ -57,7 +99,7 @@ def validate(raw) -> str:
     low, flat = nick.lower(), _flat(nick)
     if flat in RESERVED or low.startswith(RESERVED_PREFIXES) or re.fullmatch(r"jogador[\d_-]*", low):
         raise GameError("Esse nick é reservado. Escolha outro.")
-    if any(w and w in flat for w in BLOCKED_SUBSTRINGS):
+    if blocked(nick):
         raise GameError("Esse nick não é permitido. Escolha outro.")
     return nick
 
