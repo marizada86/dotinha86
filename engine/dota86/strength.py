@@ -19,7 +19,7 @@ from .model import Lineup
 INDEX_SEEDS = 20            # partidas por etapa (400 no total; ~0,25 s no Python local)
 INDEX_SEEDS_FIGHTS = 10     # partida por lutas: metade do custo, mesma previsão (LUTAS-r2)
 INDEX_SEED_BASE = 8_600_000
-LOGISTIC_SCALE = 0.52       # vitória esperada = 1 / (1 + exp(-(iA − iB) / escala)); ajustada na PVP-r2
+LOGISTIC_SCALE = 2.2        # vitória esperada = 1 / (1 + exp(-(iA − iB) / escala)); partida por lutas (SPEC-DOTA86-040)
 
 # Busca de oponente (SPEC-DOTA86-008 §10): faixa de índice que abre aos poucos; depois, bots do circuito.
 BAND_START = 1.5
