@@ -144,7 +144,16 @@ class TipsTests(unittest.TestCase):
     def test_without_money_points_to_free_chest_then_pve(self):
         cards = [c for c in full_collection() if not (c[0] == "pro" and CAT.pros[c[1]].position == 1)]
         self.assertEqual(K.tips(CAT, cards, **self.kw(points=0))[0]["tool"], "free_chest")
-        self.assertEqual(K.tips(CAT, cards, **self.kw(points=0, free_chest_left=False))[0]["tool"], "pve")
+        broke = self.kw(points=0, free_chest_left=False)
+        self.assertEqual(K.tips(CAT, cards, **broke)[0]["tool"], "wait")      # 4 pros: não dá para jogar
+        spare = next(c for c in full_collection() if c[0] == "pro" and CAT.pros[c[1]].position == 2)
+        self.assertEqual(K.tips(CAT, cards + [spare], **broke)[0]["tool"], "pve")
+
+    def test_with_points_and_no_single_left_says_to_wait(self):
+        cards = [c for c in full_collection() if not (c[0] == "pro" and CAT.pros[c[1]].position == 1)]
+        t = K.tips(CAT, cards, **self.kw(points=100, singles_left=0, chests_left=0, free_chest_left=False))[0]
+        self.assertEqual(t["tool"], "wait")
+        self.assertLessEqual(len(t["text"]), 160)
 
     def test_fuse_tip_for_pairs(self):
         cards = full_collection() + [("hero", "doom", "common", None)] * 2

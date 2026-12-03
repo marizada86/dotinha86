@@ -77,3 +77,16 @@ Verificação feita pelo mesmo assistente que mudou a ferramenta (não é revis�
   das dicas (32 sem herói, 10 sem pro); com mais 15 baús, nenhuma. As medições acima excluem esses casos. Não conferido
   na API nem investigada a causa.
 - Fora de ±10 p.p. do alvo: etapas 4 a 10, 12 a 14, 16, 24 e 25.
+
+## Adendo: causa da conta nova sem deck (investigação, mesmo dia)
+
+- É consequência de uma decisão registrada na [ECON-r16](ECON-r16.md): o pacote inicial só garante 3 pros e 3 heróis, e
+  há 2 pacotes avulsos por janela de 8 h. O dono aceitou que cerca de 10% completem o deck só depois da 1ª janela.
+- Medido agora: 20.000 contas no motor, 8,0% sem deck completo no dia 1 (`collector_sim.py`, 1.000 sementes: 7,8%).
+  Os 1,4% acima são o recorte que nem 5 pros e 5 heróis tem. Quase todas sobram com 100 Pontos e sem pacote na janela.
+- Lido no código, não reproduzido na API nem na tela: sem 5 posições o deck não salva, mas a dica de `collector.tips`
+  manda jogar o Amador "com o deck provisório".
+
+**Opção A (liberada: "Sim, faça a A").** Reproduzido na API (`StuckNewPlayerTipTests`): o deck não salva e a dica era
+`pve`. Agora `collector.tips` devolve `wait` quando há Pontos mas não há pacote na janela, ou quando não há 5 pros e 5
+heróis. Economia sem mudança. Tela não vista no navegador.

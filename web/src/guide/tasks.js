@@ -45,7 +45,7 @@ export const TIP_TASK = {
 };
 export const TIP_TOOL_LABEL = {
   forge: "Forja", single: "Pacote avulso", themed_position: "Baú de Posição", free_chest: "Baú grátis",
-  pve: "Circuito Amador", fuse: "Fusão", dismantle: "Desmontar",
+  pve: "Circuito Amador", fuse: "Fusão", dismantle: "Desmontar", wait: "Aguardar",
 };
 // "Completar o deck" abre o roteiro da ferramenta da 1ª dica; as outras tarefas abrem o próprio roteiro.
 export const startIdFor = (id, progress) =>

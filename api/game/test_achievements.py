@@ -4,6 +4,7 @@ import json
 from django.test import Client, TestCase
 
 from dota86 import achievements as A
+from dota86 import economy as E
 from dota86 import pve
 
 from . import achievements as AC
@@ -188,11 +189,31 @@ class GuideDeckTests(TestCase):
             self.assertTrue(deck["tips"])
             for t in deck["tips"]:
                 self.assertIn(t["tool"], ("forge", "single", "themed_position", "free_chest", "pve", "fuse",
-                                          "dismantle"))
+                                          "dismantle", "wait"))
                 self.assertLessEqual(len(t["text"]), 160)
         from .tests import fill_gaps
         fill_gaps(p)
         self.assertTrue(G.progress(p)["deck"]["complete"])
+
+
+class StuckNewPlayerTipTests(TestCase):
+    """Conta nova sem 5 pros, com Pontos, sem pacote na janela e sem baú grátis: não salva deck nem joga."""
+
+    def test_tip_says_to_wait_for_the_next_window(self):
+        from .tests import fill_gaps
+        p = open_pack(make_player(points=100), complete=False)
+        fill_gaps(p)
+        pros = list(p.cards.filter(kind="pro").values_list("pk", flat=True))
+        p.cards.filter(pk__in=pros[4:]).delete()
+        S._roll_day(p)
+        lim = E.limits(p.is_subscriber)
+        p.singles_bought, p.free_chests_claimed, p.points = lim["singles"], lim["free_chests"], 100
+        p.save()
+        f = S.autofill_deck(p)
+        with self.assertRaises(S.GameError):
+            S.save_deck(p.pk, "auto", f["tactic"], f["team_card"], f["slots"])
+        tips = [t for t in G.deck_tips(p)["tips"] if t["need"] != "rarity"]
+        self.assertEqual({t["tool"] for t in tips}, {"wait"})
 
 
 class PartialAutofillTests(TestCase):

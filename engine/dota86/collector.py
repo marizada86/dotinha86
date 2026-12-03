@@ -93,9 +93,19 @@ def tips(catalog: Catalog, cards: list[tuple], *, discovered: set[str], forges_l
     out: list[dict] = []
     pts, forges, singles = points, forges_left, singles_left
 
+    # jogar exige 5 pro-players e 5 heróis diferentes, mesmo fora de posição
+    can_play = (sum(c[0] == "pro" for c in cards) >= len(R.POSITIONS)
+                and len({c[1] for c in cards if c[0] == "hero"}) >= len(R.POSITIONS))
+
     def no_money(g):
         if free_chest_left:
             return {**g, "tool": "free_chest", "text": "Abra o baú grátis de hoje: ele pode trazer o que falta."}
+        if singles <= 0 and points >= E.SINGLE_CARD_PRICE:      # o que trava é o limite da janela, não o dinheiro
+            return {**g, "tool": "wait", "text": f"Os pacotes avulsos desta janela acabaram: novos liberam a cada "
+                                                 f"{E.SINGLES_RESET_HOURS} h (00h, 08h e 16h)."}
+        if not can_play:
+            return {**g, "tool": "wait", "text": "Sem 5 pro-players e 5 heróis ainda não dá para jogar: "
+                                                 "o baú grátis volta amanhã."}
         return {**g, "tool": "pve", "text": "Jogue o Circuito Amador com o deck provisório: as vitórias dão Pontos."}
 
     forgeable = sorted(i for i in discovered if i in catalog.items
