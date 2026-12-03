@@ -61,6 +61,9 @@ export default function Achievements({ ctx }) {
   const current = st.title?.id;
   const nameOf = (id) => items.find((a) => a.id === id)?.name ?? id;
 
+  // raridade do título escrita, não só na cor (C7); o leitor de tela já a ouve no próprio título
+  const rarity = (a) => <span className="ach-rar" aria-hidden="true">{RARITY_LABEL[a.title_rarity]}</span>;
+
   // bloqueada: condição, progresso com a unidade e o botão que leva ao lugar (ou o degrau que vem antes)
   const card = (a) => {
     const pg = a.progress;
@@ -70,7 +73,7 @@ export default function Achievements({ ctx }) {
     return (
       <article key={a.id} className={`ach r-${a.title_rarity} locked`}>
         <div className="ach-head">
-          <Glyph id="chest" size={18} />
+          <Glyph id="lock" size={18} />
           <b>{a.name}</b>
           <span className="ach-state">Bloqueada</span>
         </div>
@@ -86,7 +89,7 @@ export default function Achievements({ ctx }) {
         )}
         <div className="ach-foot">
           {a.title
-            ? <span className="small muted">Título: <TitleTag title={{ text: a.title, rarity: a.title_rarity }} small /></span>
+            ? <span className="small muted">Título: <TitleTag title={{ text: a.title, rarity: a.title_rarity }} small /> {rarity(a)}</span>
             : <span className="small muted">Título secreto · {RARITY_LABEL[a.title_rarity]}</span>}
           {wait
             ? <span className="small muted">Depois de {nameOf(wait)}</span>
@@ -100,9 +103,10 @@ export default function Achievements({ ctx }) {
 
   const row = (a) => (
     <li key={a.id} className={`ach-row r-${a.title_rarity}`}>
-      <Glyph id="throne" size={16} />
+      <Glyph id="trophy" size={16} />
       <span className="ach-row-name"><b>{a.name}</b>{isNew(a, since) && <span className="tag warn">Nova</span>}</span>
       <TitleTag title={{ text: a.title, rarity: a.title_rarity }} small />
+      {rarity(a)}
       {current === a.id && <span className="tag ok">em uso</span>}
       <time className="small muted" dateTime={a.unlocked_at}>{dateText(a.unlocked_at)}</time>
     </li>

@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from "react";
 import Card from "../../Card.jsx";
 import { RARITIES, RARITY_LABEL, api, cardInfo, levelCap, potential } from "../../api.js";
 import { EmptyState } from "../../ui.jsx";
@@ -28,10 +29,54 @@ export function fusionGain(cat, a, b) {
   return lines.join(" · ") || "Não muda o poder: o requisito já foi atingido";
 }
 
+// o mesmo ganho, com a durabilidade que de fato saiu no sorteio
+function madeGain(cat, { a, b, made }) {
+  if (a.kind !== "item") return fusionGain(cat, a, b);
+  const before = potential(a.rarity, cardInfo(cat, a).required, cat.rules);
+  const after = potential(made.rarity, cardInfo(cat, a).required, cat.rules);
+  const floor = Math.max(a.durability_max, b.durability_max);
+  const pot = after > before ? `Potencial ${Math.round(before * 100)}% → ${Math.round(after * 100)}% · ` : "";
+  return `${pot}Durabilidade máxima ${made.durability_max === floor ? `segue ${floor}` : `${floor} → ${made.durability_max}`}`;
+}
+
+// O momento do resultado (PLAN-DOTA86-031 O6): a carta nova vira com o brilho da raridade, como na abertura de baú.
+// Com movimento reduzido ela só aparece (regra global de animação).
+function FusionResult({ cat, results, onClose }) {
+  const ref = useRef(null);
+  // as cartas só entram com a janela já aberta: a foto precisa de tamanho para enquadrar o rosto ao carregar
+  const [open, setOpen] = useState(false);
+  useEffect(() => { if (!ref.current.open) ref.current.showModal(); setOpen(true); }, []);
+  const one = results.length === 1;
+  return (
+    <dialog ref={ref} className="modal fusion-result" aria-labelledby="fusion-result-title" onClose={onClose}>
+      <h2 id="fusion-result-title">{one ? "Fusão feita" : `${results.length} fusões feitas`}</h2>
+      <ul className="fusion-made">
+        {open && results.map((r) => (
+          <li key={r.made.id}>
+            <div className={`flip shown burst ${r.made.rarity}`}><Card cat={cat} card={r.made} /></div>
+            <span className="small">{madeGain(cat, r)}</span>
+          </li>
+        ))}
+      </ul>
+      <div className="modal-actions">
+        <button type="button" className="primary" onClick={() => ref.current.close()}>Continuar</button>
+      </div>
+    </dialog>
+  );
+}
+
 // Fusão: "2 × Comum → 1 Rara"; as cartas, lado a lado, ficam em "Mais".
 export default function Fusion({ ctx, pairs, run, places }) {
   const { me, cat, confirm } = ctx;
-  if (!pairs.length) return <section className="panel"><EmptyState icon="crystal" text="Nenhum par de cartas iguais fora dos decks. Duas cópias da mesma carta e raridade sobem um degrau." /></section>;
+  const [results, setResults] = useState(null);               // [{ a, b, made }] da última fusão
+  const reveal = results && <FusionResult cat={cat} results={results} onClose={() => setResults(null)} />;
+  // `call` devolve a(s) carta(s) criada(s), na ordem dos pares pedidos
+  const fuse = async (list, call, msg) => {
+    let made = null;
+    await run(async () => { made = [await call()].flat(); }, msg);
+    if (made) setResults(made.map((m, i) => ({ a: list[i][0], b: list[i][1], made: m })));
+  };
+  if (!pairs.length) return <>{reveal}<section className="panel"><EmptyState icon="crystal" text="Nenhum par de cartas iguais fora dos decks. Duas cópias da mesma carta e raridade sobem um degrau." /></section></>;
 
   // Fusão em lote (PLAN-019 S-002): todos os pares possíveis (4 cópias rendem 2 pares), do mais barato ao mais caro,
   // até o teto por pedido e até onde os Fragmentos chegam. O servidor valida tudo antes de cobrar.
@@ -60,7 +105,7 @@ export default function Fusion({ ctx, pairs, run, places }) {
         </>
       ),
     });
-    if (ok) await run(() => api("combat/fuse-batch", { pairs: batch.map(([a, b]) => [a.id, b.id]) }), `${batch.length} ${batch.length === 1 ? "fusão feita" : "fusões feitas"}`);
+    if (ok) await fuse(batch, () => api("combat/fuse-batch", { pairs: batch.map(([a, b]) => [a.id, b.id]) }), `${batch.length} ${batch.length === 1 ? "fusão feita" : "fusões feitas"}`);
   };
 
   // pares de uma carta que também está num deck vêm primeiro: é onde a raridade maior pesa
@@ -69,6 +114,7 @@ export default function Fusion({ ctx, pairs, run, places }) {
 
   return (
     <section className="panel grid wk">
+      {reveal}
       <p className="small muted" style={{ margin: 0 }}>Duas cópias iguais (mesma carta e raridade, fora de deck e sem trava) viram uma cópia da raridade seguinte.</p>
       {all.length > 1 && (
         <div className="wk-batch">
@@ -95,7 +141,7 @@ export default function Fusion({ ctx, pairs, run, places }) {
               action={(
                 <>
                   <button type="button" className="primary" data-guide="combate.fuse-action" disabled={me.fragments < price}
-                    onClick={() => run(() => api("combat/fuse", { a: a.id, b: b.id }), `${name} agora é ${RARITY_LABEL[to]}`)}>
+                    onClick={() => fuse([l], () => api("combat/fuse", { a: a.id, b: b.id }), `${name} agora é ${RARITY_LABEL[to]}`)}>
                     Fundir · <Frags value={price} />
                   </button>
                   {me.fragments < price && <span className="small muted">faltam {price - me.fragments} Fragmentos</span>}

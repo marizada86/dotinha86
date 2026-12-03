@@ -158,7 +158,7 @@ function Foundation({ ctx }) {
           </article>
           <article className="ach r-epic locked">
             <div className="ach-head">
-              <Glyph id="chest" size={18} /><b>Forja diária</b><span className="ach-state">Bloqueada</span>
+              <Glyph id="lock" size={18} /><b>Forja diária</b><span className="ach-state">Bloqueada</span>
             </div>
             <span className="small">Forjar em 30 dias diferentes.</span>
             <div className="ach-bar" role="progressbar" aria-valuemin={0} aria-valuemax={30} aria-valuenow={12} aria-label="Progresso (exemplo)">
@@ -168,7 +168,7 @@ function Foundation({ ctx }) {
             <div className="ach-foot"><span className="small muted">Título: <TitleTag small title={{ text: "Mestre da Forja", rarity: "epic" }} /></span></div>
           </article>
           <article className="ach r-legendary locked">
-            <div className="ach-head"><Glyph id="chest" size={18} /><b>???</b><span className="ach-state">Bloqueada</span></div>
+            <div className="ach-head"><Glyph id="lock" size={18} /><b>???</b><span className="ach-state">Bloqueada</span></div>
             <span className="small">Conquista secreta.</span>
             <div className="ach-foot"><span className="small muted">Título secreto · {RARITY_LABEL.legendary}</span></div>
           </article>

@@ -2,7 +2,7 @@
 id: PLAN-DOTA86-031
 title: Melhorias da Oficina e das Conquistas (jogo, interface e front)
 status: APROVADO r1 (2026-12-02, "aprovado por plano": D1 a D4 como recomendado; D5 = por plano, uma aprovação para os quatro lotes).
-  B-003 e B-001 implementados, em commit local (evidência OFICINA-CONQ-r1); B-002 implementado, sem commit (OFICINA-CONQ-r2); falta B-004. Nada publicado.
+  B-003 e B-001 implementados, em commit local (evidência OFICINA-CONQ-r1); B-002 em commit local (OFICINA-CONQ-r2); B-004 implementado e aprovado no navegador pelo dono (OFICINA-CONQ-r3); falta o playtest.
 base: PLAN-DOTA86-008 §2.5 (Oficina em abas, canon), PLAN-DOTA86-013 (conquistas, canon), PLAN-DOTA86-024 §1.11 (Melhorias,
   canon), PLAN-DOTA86-028 B-003 / SPEC-DOTA86-025 (aba Bancada, em implementação em outra conversa), VISUAL-DOTA86-001 r10
 papéis consultados (procedimentos lidos e aplicados em sequência pelo mesmo assistente; não é revisão independente): Atena

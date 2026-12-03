@@ -19,6 +19,7 @@
 .ach-head b { flex: 1; }
 .ach-state { font-size: 12px; display: inline-flex; align-items: center; gap: 4px; }
 .ach-state.ok { color: var(--luz); }
+.ach-rar { font: 600 12px/1.5 var(--fonte-numero); text-transform: uppercase; letter-spacing: .06em; color: var(--rc); }
 .ach-bar { height: 6px; border-radius: 3px; background: var(--pedra-700); overflow: hidden; }
 .ach-bar > span { display: block; height: 100%; background: var(--ouro); }
 .ach-foot { display: flex; gap: 8px; align-items: center; justify-content: space-between; flex-wrap: wrap; }

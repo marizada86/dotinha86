@@ -140,7 +140,7 @@ export const SECTIONS = [
     blocks: [
       "A Oficina abre na primeira aba com algo a fazer, e o número em cada aba conta só o que pede ação. Cartas de deck vêm primeiro, com o selo da posição; quando a carta está em vários decks, vale o editado por último. Cada linha tem a ação principal; as outras ficam em \"Mais\".",
       { list: [
-        "Fundir: {fusion_copies} cópias iguais da mesma raridade viram uma da raridade seguinte. Custa {fusion_cost.rare} Fragmentos para Rara, {fusion_cost.epic} para Épica e {fusion_cost.legendary} para Lendária.",
+        "Fundir: {fusion_copies} cópias iguais da mesma raridade viram uma da raridade seguinte, mostrada na hora com o que ela ganhou. Custa {fusion_cost.rare} Fragmentos para Rara, {fusion_cost.epic} para Épica e {fusion_cost.legendary} para Lendária.",
         "Fundir em lote: até {fuse_batch_max} pares de uma vez, pelo mesmo custo de cada fusão. Se um par falhar, nada é cobrado.",
         "Travar: uma carta travada não desmonta, não funde e não é queimada, e continua valendo no deck. Você trava e destrava no detalhe da carta, na Coleção.",
         "Desmontar: a carta vira Fragmentos. Comum {dismantle.common}, Rara {dismantle.rare}, Épica {dismantle.epic}, Lendária {dismantle.legendary}.",
