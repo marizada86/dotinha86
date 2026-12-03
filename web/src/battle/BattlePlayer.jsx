@@ -5,7 +5,7 @@ import MatchOutcome from "../MatchOutcome.jsx";
 import { useGuide } from "../guide/Guide.jsx";
 import BattleMap from "./BattleMap.jsx";
 import MatchStats from "./MatchStats.jsx";
-import { IN_LANE, PHASE_NAME, buildBeats, fmt, frame, heroName, myPurchases, reviewBeat, verdict } from "./timeline.js";
+import { IN_LANE, LANE_NAME, PHASE_NAME, buildBeats, fmt, frame, heroName, inventory, outcome, pastEntries, reviewBeat, score, verdict } from "./timeline.js";
 import "./battle.css";
 
 // Batalha ao vivo (SPEC-DOTA86-023): toca o replay versão 2 no minimapa e, no fim, mostra o resultado e a lista
@@ -49,32 +49,91 @@ function Team({ replay, side, name, fighting, dead }) {
   );
 }
 
-function Face({ replay, side, pos, image }) {
+// retrato pequeno; o nome vai no texto alternativo e na dica do mouse
+function Icon({ side, name, image, pos }) {
   return (
-    <span className={`bt-face ${side === "A" ? "you" : "them"}`}>
-      {image ? <img src={image} alt="" width="32" height="32" /> : <PosGlyph pos={pos} size={18} />}
-      <b>{heroName(replay, side, pos)}</b>
+    <span className={`bt-icon ${side === "A" ? "you" : side === "B" ? "them" : ""}`} title={name}>
+      {image ? <img src={image} alt={name} width="24" height="24" />
+        : <>{pos ? <PosGlyph pos={pos} size={14} /> : <i aria-hidden="true">{name.slice(0, 2)}</i>}<span className="sr-only">{name}</span></>}
     </span>
   );
 }
 
-// Quem matou quem, sobre o mapa, enquanto a luta acontece (PLAN-DOTA86-030). Uma faixa por luta em andamento.
-function KillBanner({ replay, kills, heroImage }) {
+const heroIcon = (replay, side, pos, heroImage) =>
+  <Icon key={`${side}${pos}`} side={side} pos={pos} name={heroName(replay, side, pos)} image={heroImage?.(side, pos)} />;
+
+const tone = (side) => (side === "A" ? "you" : side === "B" ? "them" : "");
+
+// Inventário como no Dota: seis espaços, três em cima e três embaixo. Com mais de seis, ficam os últimos comprados.
+const SLOTS = 6;
+
+function Inventory({ hero, bag, itemImage, onItem }) {
+  const hidden = Math.max(0, bag.items.length - SLOTS);
+  const shown = bag.items.slice(-SLOTS);
+  const firstNew = shown.length - bag.fresh;
   return (
-    <div className="bt-banner" aria-hidden="true">
-      {kills.filter((k) => k.killer).map((k) => (
-        <div key={`${k.seq}${k.side}${k.victim}`} className="bt-kill">
-          <Face replay={replay} side={k.side} pos={k.killer} image={heroImage?.(k.side, k.killer)} />
-          <Glyph id="swords" size={18} />
-          <Face replay={replay} side={other(k.side)} pos={k.victim} image={heroImage?.(other(k.side), k.victim)} />
-        </div>
-      ))}
-    </div>
+    <span className="bt-bag">
+      {Array.from({ length: SLOTS }, (_, i) => {
+        const name = shown[i];
+        if (!name) return <span key={i} className="bt-void" aria-hidden="true" />;
+        const label = `${hero}: ${name}${i >= firstNew ? " (novo)" : ""}`;
+        const show = () => onItem(`${hero}: ${name}`);
+        return (
+          <button key={i} type="button" className={`bt-itembtn ${i >= firstNew ? "new" : ""}`} title={name} aria-label={label}
+            onClick={show} onFocus={show} onMouseEnter={show}>
+            {itemImage?.(name) ? <img src={itemImage(name)} alt="" /> : <i aria-hidden="true">{name.slice(0, 2)}</i>}
+          </button>
+        );
+      })}
+      {hidden > 0 && <span className="sr-only">e mais {hidden}: {bag.items.slice(0, hidden).join(", ")}</span>}
+    </span>
   );
 }
 
-function BeatPanel({ replay, beat, view, opponent }) {
-  const fighting = (key) => new Set(view.fights.flatMap((f) => f[key]));
+// metade da direita: os dois times com itens e frags, cada herói sempre no mesmo lugar
+function TeamItems({ replay, side, fighting, dead, bags, frags, heroImage, itemImage, onItem }) {
+  return (
+    <ul className={`bt-half ${tone(side)}`} aria-label={side === "A" ? "Seus heróis, frags e itens" : "Heróis, frags e itens do adversário"}>
+      {replay.heroes[side].map((h) => {
+        const inFight = fighting.has(h.pos);
+        const down = dead.has(h.pos);
+        const { k, d } = frags[`${side}${h.pos}`];
+        return (
+          <li key={h.pos} className={`bt-row5 ${fighting.size && !inFight ? "out" : ""}`}>
+            <span className="bt-who">
+              <span className={`bt-hero ${inFight ? "in" : ""} ${down ? "down" : ""}`}>
+                {heroIcon(replay, side, h.pos, heroImage)}
+                {down && <span className="sr-only"> (morto)</span>}
+                {inFight && <span className="sr-only"> (nesta luta)</span>}
+              </span>
+              <span className="bt-kd" title={`${h.hero}: ${k} abates, ${d} mortes`}>
+                <b>{k}</b>/{d}<span className="sr-only"> (abates e mortes)</span>
+              </span>
+            </span>
+            <Inventory hero={h.hero} bag={bags[`${side}${h.pos}`]} itemImage={itemImage} onItem={onItem} />
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+// metade da esquerda: o resultado de cada combate, o mais recente em cima
+function FightCard({ replay, fight, live, heroImage }) {
+  const o = live ? null : outcome(fight);
+  const hero = (side, pos) => heroIcon(replay, side, pos, heroImage);
+  return (
+    <li className={`bt-card ${tone(o?.side)} ${live ? "live" : ""}`}>
+      <span className="bt-card-head">{Math.round(fight.t)} min · {LANE_NAME[fight.lane]}</span>
+      <span className="bt-icons">{fight.a.map((p) => hero("A", p))}<Glyph id="swords" size={11} />{fight.b.map((p) => hero("B", p))}</span>
+      <b>{live ? "Luta em andamento…" : o.side === "A" ? "Você venceu" : o.side === "B" ? "Adversário venceu" : "Ninguém venceu"}</b>
+      {o && <span className="muted">{o.detail}</span>}
+    </li>
+  );
+}
+
+function Now({ replay, beat, view, past, bags, frags, heroImage, itemImage }) {
+  const [tip, setTip] = useState("");
   let title = "O confronto";
   if (beat.kind === "shop") title = SHOP_TITLE[beat.shop] ?? "Loja";
   if (beat.kind === "end") title = "O trono caiu";
@@ -82,37 +141,48 @@ function BeatPanel({ replay, beat, view, opponent }) {
     const f = view.fights[0];
     title = beat.early ? "Rota contra rota" : `Luta ${f.a.length}x${f.b.length} ${IN_LANE[f.lane]}`;
   }
-  let status = "";
-  if (beat.kind === "end") status = replay.winner === "A" ? "Você derrubou o trono do adversário." : "O seu trono caiu.";
-  else if (beat.kind === "fight") {
-    status = !view.applied ? "Luta em andamento…"
-      : view.fights.map(verdict).join(" ");
-  }
-  const purchases = beat.kind === "shop" ? myPurchases(replay, beat.shop) : [];
+  useEffect(() => setTip(""), [title]);
+  const fighting = (key) => new Set(view.fights.flatMap((f) => f[key]));
+  const done = past.filter((e) => e.kind === "fight");
   return (
-    <div className="bt-side">
-      <h3>{title}</h3>
+    <section className="bt-now" aria-label="Log de combate">
+      <h3 aria-live="polite">{tip || title}</h3>
+      <div className="bt-field">
+        <ol className="bt-results" tabIndex={0} aria-label="Resultados dos combates">
+          {beat.kind === "end" && <li className="bt-verdict">{replay.winner === "A" ? "Você derrubou o trono do adversário." : "O seu trono caiu."}</li>}
+          {view.fights.map((f) => <FightCard key={f.seq} replay={replay} fight={f} live={!view.applied} heroImage={heroImage} />)}
+          {done.map((e) => <FightCard key={e.fight.seq} replay={replay} fight={e.fight} heroImage={heroImage} />)}
+          {!view.fights.length && !done.length && <li className="muted">Os resultados aparecem depois do primeiro combate.</li>}
+        </ol>
+        <div className="bt-items">
+          {[["A", "a"], ["B", "b"]].map(([side, key]) => (
+            <TeamItems key={side} replay={replay} side={side} fighting={fighting(key)} dead={view.dead[side]} bags={bags}
+              frags={frags} heroImage={heroImage} itemImage={itemImage} onItem={setTip} />
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+const TABS = [["now", "Combate"], ["teams", "Times"]];
+
+function BeatPanel({ replay, beat, view, past, bags, opponent, heroImage, itemImage }) {
+  const [tab, setTab] = useState("now");          // só no celular; a aba nunca muda sozinha
+  const fighting = (key) => new Set(view.fights.flatMap((f) => f[key]));
+  return (
+    <div className="bt-side" data-tab={tab}>
+      <div className="bt-tabs" role="group" aria-label="O que ver">
+        {TABS.map(([id, label]) => (
+          <button key={id} type="button" className={`small ${tab === id ? "on" : ""}`} aria-pressed={tab === id} onClick={() => setTab(id)}>{label}</button>
+        ))}
+      </div>
       <div className="bt-teams">
         <Team replay={replay} side="A" name="Você" fighting={fighting("a")} dead={view.dead.A} />
         <Team replay={replay} side="B" name={opponent} fighting={fighting("b")} dead={view.dead.B} />
       </div>
-      {beat.kind === "shop" && (
-        <ul className="bt-feed small">
-          {purchases.length ? purchases.map((s) => <li key={s.pos}><b>{s.hero}</b>: {s.bought.join(", ")}</li>)
-            : <li className="muted">Você não comprou nada nesta loja.</li>}
-        </ul>
-      )}
-      {beat.kind === "fight" && (
-        <ol className="bt-feed small">
-          {view.kills.map((k) => (
-            <li key={`${k.seq}${k.side}${k.victim}`} className={k.side === "A" ? "you" : "them"}>
-              <b>{k.killer ? heroName(replay, k.side, k.killer) : k.side === "A" ? "Você" : "Adversário"}</b> {k.killer ? "matou" : "mata"} <b>{heroName(replay, other(k.side), k.victim)}</b>
-              <span className="sr-only"> (abate {k.side === "A" ? "do seu time" : "do adversário"})</span>
-            </li>
-          ))}
-        </ol>
-      )}
-      <p className="bt-verdict" aria-live="polite">{status}</p>
+      <Now replay={replay} beat={beat} view={view} past={past} bags={bags} frags={score(replay, beat, view)}
+        heroImage={heroImage} itemImage={itemImage} />
     </div>
   );
 }
@@ -197,6 +267,12 @@ export default function BattlePlayer({ match, cat, onFinish, actions, extra, sta
   const beat = look === null ? beats[clock.i] : reviewBeat(look);
   const view = frame(replay, beat, look === null ? clock.ms / beats[clock.i].ms : 1);
   const playing = !done || replaying;
+  // revendo um confronto pela lista, a fila vai até ele
+  const at = look === null ? clock.i : beats.findIndex((x) => x.fights?.includes(look));
+  const past = pastEntries(replay, beats, at);
+  const bags = inventory(replay, beats, at);
+  const items = useMemo(() => new Map(Object.entries(cat?.item ?? {}).map(([id, def]) => [def.name, id])), [cat]);
+  const itemImage = cat && ((name) => (items.has(name) ? artFor(cat, { kind: "item", card_id: items.get(name) }).image?.src : null));
   // pelo histórico (summaryOnly) a tela abre no resumo; o mapa só aparece se o jogador pedir
   const showMap = !summaryOnly || replaying || look !== null;
   const heroImage = cat && ((side, pos) => {
@@ -224,9 +300,8 @@ export default function BattlePlayer({ match, cat, onFinish, actions, extra, sta
       <div className="bt-main" ref={mapBox}>
         <div className="bt-mapbox" data-guide="replay.map">
           <BattleMap structures={replay.structures} lanes={replay.lanes} view={view} heroImage={heroImage} />
-          {beat.kind === "fight" && <KillBanner replay={replay} kills={view.latest} heroImage={heroImage} />}
         </div>
-        <BeatPanel replay={replay} beat={beat} view={view} opponent={match.opponent} />
+        <BeatPanel replay={replay} beat={beat} view={view} past={past} bags={bags} opponent={match.opponent} heroImage={heroImage} itemImage={itemImage} />
       </div>
       </>)}
 

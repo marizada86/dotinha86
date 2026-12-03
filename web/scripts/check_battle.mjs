@@ -2,7 +2,7 @@
 // Uso: npm run test:battle   (amostras: python -B tools/battle_fixture.py)
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { MS, buildBeats, frame, hitStructure, isTeamfight, reviewBeat, totalMs, verdict } from "../src/battle/timeline.js";
+import { MS, buildBeats, frame, hitStructure, inventory, isTeamfight, outcome, pastEntries, reviewBeat, score, totalMs, verdict } from "../src/battle/timeline.js";
 
 const replays = JSON.parse(readFileSync(fileURLToPath(new URL("../../tests/fixtures/battle_sample.json", import.meta.url)), "utf8"));
 const fails = [];
@@ -68,6 +68,22 @@ replays.forEach((rp, n) => {
   check(same(frame(rp, reviewBeat(ev.length - 1), 1).hp, ev.at(-1).hp), `${at}: rever o último confronto`);
   check(verdict(ev.at(-1)).includes(loser === "A" ? "o seu trono" : "o trono do adversário"), `${at}: frase do trono: ${verdict(ev.at(-1))}`);
   for (const f of ev) check(!/undefined|NaN/.test(verdict(f)), `${at}: frase quebrada no confronto ${f.seq}`);
+  for (const f of ev) {
+    const o = outcome(f);
+    check(o.side === (f.push?.side ?? null) && !/undefined|NaN/.test(o.title + o.detail), `${at}: resultado do confronto ${f.seq}`);
+  }
+  // fila do log: o que já acabou, o mais recente primeiro, com todas as compras
+  const all = pastEntries(rp, beats, beats.length - 1);
+  check(same(all.filter((e) => e.kind === "fight").map((e) => e.fight.seq), ev.map((f) => f.seq).reverse()), `${at}: fila sem todos os confrontos`);
+  check(all.reduce((n, e) => n + (e.rows?.length ?? 0), 0) === rp.shops.filter((s) => s.bought.length).length, `${at}: fila sem todas as compras`);
+  check(pastEntries(rp, beats, 0).length === 0, `${at}: fila começa vazia`);
+  // itens em tempo real: começa vazio, só cresce e termina com tudo o que foi comprado, até 12 por herói
+  const count = (i) => Object.values(inventory(rp, beats, i)).reduce((n, s) => n + s.items.length, 0);
+  const end = score(rp, beats.at(-1), frame(rp, beats.at(-1), 1));
+  for (const side of ["A", "B"]) for (const r of rp.stats[side]) check(end[`${side}${r.pos}`].k === r.kills && end[`${side}${r.pos}`].d === r.deaths, `${at}: frags de ${side}${r.pos} não batem com a tabela`);
+  check(count(0) === 0 && beats.every((_, i) => i === 0 || count(i) >= count(i - 1)), `${at}: inventário encolhe`);
+  check(count(beats.length - 1) === rp.shops.reduce((n, s) => n + s.bought.length, 0), `${at}: inventário final não bate`);
+  check(Object.values(inventory(rp, beats, beats.length - 1)).every((s) => s.items.length <= 12), `${at}: mais de 12 itens num herói`);
 });
 
 if (fails.length) {

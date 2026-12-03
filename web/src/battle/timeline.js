@@ -1,6 +1,6 @@
 // Roteiro da batalha ao vivo (SPEC-DOTA86-023), sobre o replay versão 2 do motor. Sem React: dá para testar no Node
 // (npm run test:battle). Nada é recalculado: vida das torres, mortos e barra vêm prontos de cada confronto.
-export const MS = { intro: 4000, shop: 2000, round: 3000, break: 2500, skirmish: 1200, teamfight: 4000, end: 3000, kill: 800 };
+export const MS = { intro: 1200, shop: 1000, round: 1300, break: 1400, skirmish: 700, teamfight: 1600, end: 1600, kill: 320 };   // média de ~35 s em 1×
 export const LANE_NAME = { top: "rota de cima", mid: "meio", bot: "rota de baixo" };      // do seu ponto de vista
 export const IN_LANE = { top: "na rota de cima", mid: "no meio", bot: "na rota de baixo" };
 export const PHASE_NAME = { early: "Early", mid: "Mid", late: "Late" };
@@ -129,5 +129,59 @@ export function verdict(f) {
   return text;
 }
 
-/** Itens comprados por você numa loja: [{ pos, hero, bought }]. */
-export const myPurchases = (replay, shop) => replay.shops.filter((s) => s.side === "A" && s.shop === shop && s.bought.length);
+/** Quem ganhou o confronto e o que o avanço causou até a próxima luta: { side, title, detail }. */
+export function outcome(f) {
+  const where = IN_LANE[f.lane];
+  if (!f.push) return { side: null, title: `Ninguém venceu a luta ${where}`, detail: "Mesmo número de vivos: sem dano nas torres." };
+  const { side, damage } = f.push;
+  const title = `${side === "A" ? "Você venceu" : "O adversário venceu"} a luta ${where}`;
+  if (!damage) return { side, title, detail: "Sem dano nas torres: nenhuma ao alcance." };
+  let detail = `${fmt(damage)} de dano nas torres${IN_LANE[f.push.lane] === where ? "" : ` ${IN_LANE[f.push.lane]}`}.`;
+  if (f.fell.length) detail += ` Caiu ${f.fell.map(structureName).join(", ")}.`;
+  return { side, title, detail };
+}
+
+/** Fila do Log de combate: tudo o que já acabou antes da batida `at`, o mais recente primeiro. */
+export function pastEntries(replay, beats, at) {
+  const out = [];
+  for (const b of beats.slice(0, at)) {
+    if (b.kind === "shop") {
+      const rows = shopRows(replay, b.shop);
+      if (rows.length) out.push({ kind: "shop", shop: b.shop, rows });
+    }
+    for (const i of b.fights ?? []) out.push({ kind: "fight", fight: replay.events[i] });
+  }
+  return out.reverse();
+}
+
+/** Compras dos heróis dos dois times numa loja, o seu time primeiro. */
+export const shopRows = (replay, shop) => replay.shops.filter((s) => s.shop === shop && s.bought.length)
+  .sort((x, y) => x.side.localeCompare(y.side) || x.pos - y.pos);
+
+/** Itens de cada herói até a batida `at` (inclusive): { "A1": { items, fresh } }. `fresh` são os últimos,
+ *  comprados nesta batida de loja. Não há venda: o que foi comprado fica. */
+export function inventory(replay, beats, at) {
+  const out = {};
+  for (const side of SIDES) for (const h of replay.heroes[side]) out[`${side}${h.pos}`] = { items: [], fresh: 0 };
+  beats.slice(0, at + 1).forEach((b, i) => {
+    if (b.kind !== "shop") return;
+    for (const r of shopRows(replay, b.shop)) {
+      const slot = out[`${r.side}${r.pos}`];
+      slot.items.push(...r.bought);
+      if (i === at) slot.fresh = r.bought.length;
+    }
+  });
+  return out;
+}
+
+/** Abates e mortes de cada herói até o que a tela já mostrou: { "A1": { k, d } }. */
+export function score(replay, beat, view) {
+  const out = {};
+  for (const side of SIDES) for (const h of replay.heroes[side]) out[`${side}${h.pos}`] = { k: 0, d: 0 };
+  const done = replay.events.slice(0, beat.before).flatMap((f) => f.kills);
+  for (const k of [...done, ...view.kills]) {
+    if (k.killer) out[`${k.side}${k.killer}`].k += 1;
+    out[`${other(k.side)}${k.victim}`].d += 1;
+  }
+  return out;
+}

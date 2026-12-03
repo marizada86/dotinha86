@@ -26,18 +26,8 @@ body:has(.guide-balloon.sheet) .bt-ov { bottom: 240px; }
 .bt-adv-track b { position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; background: var(--texto); opacity: .6; }
 
 /* o mapa nunca passa da altura da janela: em telas baixas encolhe em vez de empurrar os controles para fora */
-.bt-main { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 16px; align-items: start; scroll-margin: 8px; }
-.bt-mapbox { width: 100%; max-width: min(560px, max(320px, 100dvh - 260px)); justify-self: center; }
-/* abaixo do mapa, para não cobrir lutas nem torres; a altura fica reservada para a tela não pular */
-.bt-banner { display: flex; flex-wrap: wrap; justify-content: center; align-content: start; gap: 4px; min-height: 46px; margin-top: 4px; }
-.bt-kill { display: flex; align-items: center; gap: 8px; max-width: 100%; padding: 4px 8px; background: color-mix(in srgb, var(--pedra-950) 92%, transparent); border: 1px solid var(--pedra-600); border-radius: var(--raio); animation: bt-in var(--lento) var(--curva); }
-.bt-face { display: flex; align-items: center; gap: 6px; min-width: 0; font-size: .9rem; }
-.bt-face img { object-fit: cover; border: 2px solid; border-radius: var(--raio); }
-.bt-face b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.bt-face.you { color: var(--luz); }
-.bt-face.them { color: var(--sombra); }
-.bt-face.them:last-child b { text-decoration: line-through; }
-.bt-face.you:last-child b { text-decoration: line-through; }
+.bt-main { --bt-h: clamp(500px, 100dvh - 260px, 600px); display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 16px; align-items: start; scroll-margin: 8px; }
+.bt-mapbox { width: 100%; max-width: min(560px, var(--bt-h)); justify-self: center; }
 .bt-killline { stroke-width: 5; stroke-linecap: round; }
 
 .bt-stats { display: grid; gap: 8px; }
@@ -66,20 +56,59 @@ body:has(.guide-balloon.sheet) .bt-ov { bottom: 240px; }
 .bt-hit { animation: bt-in var(--lento) var(--curva); }
 @keyframes bt-in { from { opacity: 0; } to { opacity: 1; } }
 
-.bt-side { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; align-content: start; }
-.bt-side h3 { margin: 0; }
-.bt-teams { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.bt-team > b { display: flex; align-items: center; gap: 4px; overflow-wrap: anywhere; }
+/* PLAN-DOTA86-035: nada muda de tamanho durante a partida; o conteúdo troca dentro de caixas fixas. */
+.bt-side { display: flex; flex-direction: column; gap: 6px; height: var(--bt-h); min-width: 0; overflow: hidden; }
+.bt-tabs { display: none; }
+.bt-teams { flex: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.bt-team > b { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: .9rem; line-height: 20px; }
 .bt-team.you > b { color: var(--luz); }
 .bt-team.them > b { color: var(--sombra); }
-.bt-team ul { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 2px; }
-.bt-team li { display: flex; align-items: center; gap: 4px; padding: 2px 6px; border: 1px solid transparent; border-radius: var(--raio); font-size: .9rem; }
+.bt-team ul { list-style: none; margin: 0; padding: 0; }
+.bt-team li { display: flex; align-items: center; gap: 4px; height: 21px; padding: 0 6px; border: 1px solid transparent; border-radius: var(--raio); font-size: .82rem; white-space: nowrap; overflow: hidden; }
 .bt-team li.in { border-color: var(--ouro); font-weight: 600; }
 .bt-team li.down { color: var(--texto-2); text-decoration: line-through; }
-.bt-feed { margin: 0; padding-left: 20px; min-height: 5.5em; }
-.bt-feed li.you::marker { color: var(--luz); }
-.bt-feed li.them::marker { color: var(--sombra); }
-.bt-verdict { margin: 0; min-height: 3em; font-weight: 600; }
+
+.bt-now { border: 1px solid var(--pedra-600); border-radius: var(--raio); background: var(--pedra-950); padding: 6px 8px; min-width: 0; }
+.bt-now { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; gap: 4px; }
+.bt-now h3, .bt-now p { margin: 0; }
+.bt-now h3 { flex: none; font-size: .9rem; line-height: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bt-results, .bt-half { list-style: none; margin: 0; padding: 0; }
+/* campo dividido: resultados à esquerda, itens dos dois times à direita */
+.bt-field { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: minmax(0, 1fr); gap: 8px; }
+.bt-results { overflow-y: auto; display: flex; flex-direction: column; gap: 6px; min-width: 0; padding-right: 4px; font-size: .8rem; }
+.bt-card { flex: none; display: grid; gap: 2px; padding: 3px 0 3px 8px; border-left: 3px solid var(--pedra-600); }
+.bt-card.you { border-left-color: var(--luz); }
+.bt-card.them { border-left-color: var(--sombra); }
+.bt-card.you > b { color: var(--luz); }
+.bt-card.them > b { color: var(--sombra); }
+.bt-card.live { border-left-color: var(--ouro); }
+.bt-card-head { color: var(--texto-2); }
+.bt-card .bt-icons { justify-content: flex-start; flex-wrap: wrap; margin: 0; }
+.bt-items { display: flex; gap: 8px; padding-left: 8px; border-left: 2px solid var(--pedra-600); }
+.bt-half { display: grid; gap: 6px; align-content: start; }
+.bt-half + .bt-half { padding-left: 8px; border-left: 1px solid var(--pedra-700); }
+.bt-row5 { display: flex; align-items: flex-start; gap: 4px; height: 46px; }
+.bt-who { display: grid; justify-items: center; width: 34px; flex: none; }
+.bt-row5.out .bt-hero { opacity: .45; }
+.bt-hero { position: relative; display: inline-flex; flex: none; border: 2px solid transparent; border-radius: var(--raio); }
+.bt-hero.in { border-color: var(--ouro); }
+.bt-row5 .bt-hero .bt-icon { width: 28px; height: 28px; }
+.bt-hero.down .bt-icon { filter: grayscale(1); }
+.bt-hero.down::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top right, transparent 45%, var(--sombra) 45% 55%, transparent 55%); }
+.bt-kd { font-size: .72rem; line-height: 12px; color: var(--texto-2); font-family: var(--fonte-numero); }
+.bt-kd b { color: var(--texto); }
+.bt-bag { display: grid; grid-template-columns: repeat(3, 28px); grid-template-rows: repeat(2, 21px); gap: 2px; }
+.bt-itembtn, .bt-void { width: 28px; height: 21px; min-width: 0; min-height: 0; padding: 0; overflow: hidden; justify-content: center; font-size: .6rem; border-radius: 2px; }
+.bt-void { display: block; background: var(--pedra-800); border: 1px solid var(--pedra-700); }
+.bt-itembtn.new { border-color: var(--ouro); box-shadow: inset 0 0 0 1px var(--ouro); }
+.bt-itembtn img { width: 100%; height: 100%; object-fit: cover; }
+.bt-verdict { margin: 0; font-weight: 600; }
+
+.bt-icons { display: flex; flex: none; justify-content: flex-end; align-items: center; gap: 2px; margin-left: auto; }
+.bt-icon { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 20px; height: 20px; border: 1px solid var(--pedra-600); border-radius: var(--raio); overflow: hidden; font-size: .65rem; }
+.bt-icon.you { border-color: var(--luz); }
+.bt-icon.them { border-color: var(--sombra); }
+.bt-icon img { width: 100%; height: 100%; object-fit: cover; }
 
 .bt-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .bt-controls button { min-height: 40px; }
@@ -96,18 +125,22 @@ body:has(.guide-balloon.sheet) .bt-ov { bottom: 240px; }
 @media (max-width: 820px) {
   .bt-ov { padding: 0; }
   .bt-body { padding: 8px 10px 12px; }
-  .bt-main { grid-template-columns: minmax(0, 1fr); }
-  .bt-mapbox { max-width: min(100%, max(280px, 100dvh - 450px)); }
-  /* no celular o que aconteceu vem antes das escalações */
-  .bt-side .bt-verdict { order: 1; min-height: 2.8em; }
-  .bt-side .bt-feed { order: 2; min-height: 0; }
-  .bt-side .bt-teams { order: 3; }
+  .bt-main { --bt-h: 346px; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .bt-mapbox { max-width: min(100%, max(220px, 100dvh - 580px)); }
+  /* no celular: um painel de altura fixa com três abas */
+  .bt-tabs { flex: none; display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px; }
+  .bt-tabs button { min-height: 36px; justify-content: center; }
+  .bt-tabs button.on { border-color: var(--ouro); color: var(--ouro); }
+  .bt-side[data-tab="now"] .bt-teams, .bt-side[data-tab="teams"] .bt-now { display: none; }
+  .bt-field { gap: 4px; }
+  .bt-items { gap: 4px; padding-left: 4px; }
+  .bt-half + .bt-half { padding-left: 4px; }
+  .bt-who { width: 28px; }
+  .bt-row5 .bt-hero .bt-icon { width: 22px; height: 22px; }
+  .bt-bag { grid-template-columns: repeat(3, 22px); grid-template-rows: repeat(2, 18px); gap: 1px; }
+  .bt-itembtn, .bt-void { width: 22px; height: 18px; }
   .bt-controls { position: sticky; bottom: -12px; background: var(--pedra-900); padding: 8px 0; z-index: 1; }
   .bt-seed { display: none; }
-  /* no celular a faixa leva só os retratos; os nomes estão na lista logo abaixo */
-  .bt-face img { width: 26px; height: 26px; }
-  .bt-face img + b { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .bt-kill { gap: 4px; padding: 3px 4px; }
   .bt-stats th:first-child { width: 34%; }
   .bt-stats img { display: none; }
   .bt-stats table { font-size: .82rem; }
