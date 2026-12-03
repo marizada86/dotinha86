@@ -30,6 +30,8 @@ urlpatterns = [
     path("requests/<int:rid>/vote", v.char_requests_vote),
     path("collections", v.collections_view),
     path("collections/claim", v.collections_claim),
+    path("perks", v.perks_view),
+    path("perks/buy", v.perks_buy),
     path("shop/chest", v.chest),
     path("shop/single", v.single),
     path("combat/fuse", v.fuse),

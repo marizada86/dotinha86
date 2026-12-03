@@ -118,6 +118,7 @@ export const SECTIONS = [
         "Baú grátis: {limits.free.free_chests} por dia, no topo da Loja.",
       ] },
       "Numa compra só dá para levar vários baús, comuns ou temáticos: até {limits.free.chests} (DOTA86+: até {limits.vip.chests}). Eles abrem um de cada vez. Se faltarem Pontos ou limite para a quantidade pedida, nada é cobrado. Compra de mais de um baú, baú temático e pacote avulso pedem confirmação.",
+      "Vários baús abrem um de cada vez. A Melhoria Mãos extras, na aba Bancada da Oficina, libera \"Abrir todos\": pede {perks.open_all.need} baús abertos e custa {perks.open_all.fragments} Fragmentos.",
       "No pacote avulso, \"Falta no seu deck\" abre a lista já filtrada no que falta para o deck completo.",
       "Chance de raridade de cada carta do baú: pro-players, heróis e times: Comum {rarity_odds.common|pct}, Rara {rarity_odds.rare|pct}, Épica {rarity_odds.epic|pct}, Lendária {rarity_odds.legendary|pct}. Itens: Comum {item_rarity_odds.common|pct}, Rara {item_rarity_odds.rare|pct}, Épica {item_rarity_odds.epic|pct}, Lendária {item_rarity_odds.legendary|pct}. Item forte vem sobretudo de carta avulsa e fusão. O pacote inicial não traz item Épico ou melhor, e a carta garantida da sorte acumulada nunca é item.",
       { h: "Sorte acumulada" },

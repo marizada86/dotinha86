@@ -23,6 +23,8 @@ body.opening-lock .toast-zone { top: 76px; bottom: auto; }
 .opening-bar { flex: none; display: grid; grid-template-columns: 1fr 240px 1fr; grid-template-areas: ". main side"; align-items: center; column-gap: 12px; padding: 12px 16px; border-top: 1px solid var(--pedra-600); }
 .opening-bar .opening-main { grid-area: main; width: 100%; height: 44px; justify-content: center; }
 .opening-bar .opening-side { grid-area: side; justify-self: start; height: 44px; }
+.opening-bar .opening-locked { flex-direction: column; gap: 2px; line-height: 1.1; color: var(--texto-2); cursor: default; }
+.opening-bar .opening-locked small { font-size: 12px; font-weight: 400; }
 .opening-ov .reveal { max-height: none; }
 .open-queue { justify-content: center; }
 .flip.shown.still { animation: none; }
@@ -30,8 +32,8 @@ body.opening-lock .toast-zone { top: 76px; bottom: auto; }
 @media (max-width: 640px) {
   .opening-ov { padding: 8px; }
   .opening-head, .opening-body { padding-left: 12px; padding-right: 12px; }
-  .opening-bar { grid-template-columns: 1fr; grid-template-rows: 40px 44px; grid-template-areas: "side" "main"; row-gap: 4px; padding: 8px 12px 12px; }
-  .opening-bar .opening-side { justify-self: center; height: 40px; }
+  .opening-bar { grid-template-columns: 1fr; grid-template-rows: 44px 44px; grid-template-areas: "side" "main"; row-gap: 4px; padding: 8px 12px 12px; }
+  .opening-bar .opening-side { justify-self: center; height: 44px; }
 }
 /* a folha do balão do Guia ocupa a parte de baixo: a abertura termina acima dela e a barra continua à vista */
 body:has(.guide-balloon.sheet) .opening-ov { bottom: 240px; }

@@ -60,6 +60,8 @@
  "limits.vip.training_xp": 750,
  "max_items": 6,
  "max_level": 20,
+ "perks.open_all.fragments": 200,
+ "perks.open_all.need": 20,
  "pity.epic": 40,
  "pity.legendary": 150,
  "points_loss": 10,

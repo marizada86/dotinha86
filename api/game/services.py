@@ -10,6 +10,7 @@ from django.db import transaction
 from django.utils import timezone
 
 from dota86 import chests
+from dota86 import perks as P
 from dota86 import durability as D
 from dota86 import economy as E
 from dota86 import pve
@@ -208,6 +209,44 @@ def open_chests(player_id: int, source: str, count: int, theme: str | None = Non
     if type(count) is not int or not 1 <= count <= most:
         raise GameError(f"Quantidade de baús inválida (de 1 a {most})")
     return [open_chest(player_id, source, theme, position) for _ in range(count)]
+
+
+# --- Melhorias (PLAN-DOTA86-028 B-003) --------------------------------------
+
+def chests_opened(p: Player) -> int:
+    """Baús já abertos pela conta: inicial, grátis, comprados, temáticos e os de circuito (contas antigas contam)."""
+    opened = Ledger.objects.filter(player=p, action__in=["chest_starter", "chest_free", "chest_paid", "chest_themed"]).count()
+    circuit = Ledger.objects.filter(player=p, action="pve_circuit_clear").values_list("detail", flat=True)
+    return opened + sum((d or {}).get("chests", 0) for d in circuit)
+
+
+def owned_perks(p: Player) -> list[str]:
+    """Playtester tem todas (PLAN-DOTA86-024 Q21)."""
+    return sorted(k for k in P.PERKS if p.playtester or k in (p.perks or []))
+
+
+def perks_state(p: Player) -> list[dict]:
+    owned, have = set(owned_perks(p)), {"chests_opened": chests_opened(p)}
+    return [{"id": k, "name": v["name"], "family": v["family"], "description": v["description"],
+             "fragments": v["fragments"], "owned": k in owned,
+             "need": {"text": v["need_text"], "count": v["need"]["count"],
+                      "have": min(have[v["need"]["kind"]], v["need"]["count"])}}
+            for k, v in P.PERKS.items()]
+
+
+@transaction.atomic
+def buy_perk(player_id: int, perk_id: str) -> None:
+    p = _locked(player_id)
+    perk = P.PERKS.get(perk_id) if isinstance(perk_id, str) else None
+    if not perk:
+        raise GameError("Melhoria inexistente")
+    if perk_id in owned_perks(p):
+        raise GameError("Você já tem esta Melhoria")
+    missing = perk["need"]["count"] - chests_opened(p)
+    if missing > 0:
+        raise GameError(f"Faltam {missing} baús abertos para liberar {perk['name']}")
+    p.perks = [*(p.perks or []), perk_id]
+    _move(p, "perk_buy", fragments=-perk["fragments"], perk=perk_id)
 
 
 @transaction.atomic

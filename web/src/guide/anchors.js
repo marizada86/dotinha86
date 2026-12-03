@@ -58,7 +58,7 @@ export const ANCHORS = {
   "loja.themed": "baús temáticos (Pro-players, Heróis, Itens, Posição)",
   // Oficina
   "combate.tabs": "abas da Oficina",
-  "combate.tabs.forja": "aba Forja", "combate.tabs.fusao": "aba Fusão", "combate.tabs.reparo": "aba Reparo", "combate.tabs.treino": "aba Treino",
+  "combate.tabs.forja": "aba Forja", "combate.tabs.fusao": "aba Fusão", "combate.tabs.reparo": "aba Reparo", "combate.tabs.treino": "aba Treino", "combate.tabs.bancada": "aba Bancada",
   "combate.forge-action": "botão Forjar (1º item forjável)",
   "combate.fuse-action": "botão Fundir (1º par)",
   "combate.fuse-batch": "botão Fundir em lote (só com 2 pares ou mais)",

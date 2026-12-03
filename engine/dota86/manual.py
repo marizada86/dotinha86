@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from . import charrequests as CR
 from . import economy as E
+from . import perks as P
 from . import pve
 from . import rules as R
 
@@ -77,6 +78,7 @@ def tree() -> dict:
         "rarity_odds": E.RARITY_ODDS,
         "item_rarity_odds": E.ITEM_RARITY_ODDS or E.RARITY_ODDS,
         "pity": E.PITY,
+        "perks": {k: {"need": v["need"]["count"], "fragments": v["fragments"]} for k, v in P.PERKS.items()},
         "request_limits": {"new_per_day": CR.NEW_PER_DAY, "open_max": CR.OPEN_MAX, "votes_per_day": CR.VOTES_PER_DAY},
         "set_reward": {"small": dict(zip(("points", "fragments"), E.set_reward(3))),
                        "team": dict(zip(("points", "fragments"), E.set_reward(6))),

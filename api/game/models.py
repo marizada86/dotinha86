@@ -46,6 +46,8 @@ class Player(models.Model):
     nick_history = models.JSONField(default=list, blank=True)       # últimas trocas ({nick, at}), para o admin
     # Último patch que o jogador marcou como visto no Início ("O que mudou", PLAN-DOTA86-024 F0): versão de data/seed/patch_notes.json.
     patch_seen = models.CharField(max_length=32, blank=True, default="")
+    # Melhorias liberadas (ids de engine/dota86/perks.py). Nulo = nenhuma; voltar a imagem antiga segue criando conta.
+    perks = models.JSONField(null=True, blank=True, default=list)
     created = models.DateTimeField(auto_now_add=True)
 
     class Meta:

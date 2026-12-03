@@ -9,7 +9,7 @@ import "./opening.css";
 
 // Abertura de baú em sobreposição (PLAN-DOTA86-022 A3/U2; bíblia §8): o Altar ao fundo, o baú abre, as cartas viram uma
 // a uma (420 ms, 250 ms entre elas; Épica e Lendária param 600 ms antes). Vários baús viram uma FILA: um por vez, com
-// "Próximo baú", "Ver resumo" e Pular. Tudo pulável; movimento reduzido mostra o resultado direto. Os baús já foram
+// "Próximo baú" e Pular; "Abrir todos" é a Melhoria "Mãos extras" (PLAN-028 B-003). Tudo pulável; movimento reduzido mostra o resultado direto. Os baús já foram
 // abertos no servidor: fechar a sobreposição nunca perde carta, só a revelação.
 // Três faixas (PLAN-DOTA86-028 B-001): título e ✕ em cima, cartas no meio (só o meio rola) e a barra de ação embaixo,
 // com UM botão principal sempre no mesmo lugar: Pular → Próximo baú → Continuar.
@@ -19,7 +19,7 @@ const slow = (c) => c.rarity === "epic" || c.rarity === "legendary";
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 const GUARD_MS = 400;     // depois que o botão principal muda de rótulo, cliques são ignorados (clique duplo)
 
-export default function OpeningOverlay({ cat, batches, isNew, forgeCount = 0, onClose, onSettled }) {
+export default function OpeningOverlay({ cat, batches, isNew, forgeCount = 0, openAll = false, onClose, onSettled }) {
   const N = batches.length;
   const [i, setI] = useState(0);
   // movimento reduzido já nasce com o 1º resultado: sem troca de rótulo na montagem (a guarda não trava o 1º clique)
@@ -152,8 +152,11 @@ export default function OpeningOverlay({ cat, batches, isNew, forgeCount = 0, on
             data-guide={mode === "close" ? "loja.opening-close" : undefined} onClick={act}>
             {mode === "next" && <Glyph id="chest" size={16} />} {label}
           </button>
-          {mode === "skip" && N > 1 && !isLast && <button type="button" className="ghost opening-side" onClick={toSummary}>Pular tudo</button>}
-          {mode === "next" && <button type="button" className="ghost opening-side" onClick={toSummary}>Ver resumo</button>}
+          {mode !== "close" && N > 1 && !isLast && (openAll
+            ? <button type="button" className="ghost opening-side" onClick={toSummary}>Abrir todos</button>
+            : <button type="button" className="ghost opening-side opening-locked" aria-disabled="true">
+                <span>Abrir todos</span><small>libere na Oficina › Bancada</small>
+              </button>)}
         </footer>
       </section>
     </div>

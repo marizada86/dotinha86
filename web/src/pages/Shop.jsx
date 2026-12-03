@@ -375,6 +375,7 @@ export default function Shop({ ctx }) {
 
       {opening && (
         <OpeningOverlay cat={cat} batches={opening.batches} isNew={opening.isNew} forgeCount={opening.forge}
+          openAll={!!me.perks?.includes("open_all")}
           onSettled={() => loadOwned().catch(() => {})}
           onClose={(pending) => { setOpening(null); if (pending === true) notify("As cartas já estão na sua Coleção"); }} />
       )}

@@ -179,6 +179,7 @@ def me(request, p):
             "pve": {"cleared": p.pve_cleared, "total": S.pve.STAGE_COUNT},
             "single_locks": S.pve.locked_singles(S.catalog(), p.pve_cleared),    # pro-player → etapa a vencer
             "playtester": p.playtester,
+            "perks": S.owned_perks(p),
             "starter": {"left": p.starter_chests_left, "total": E.STARTER_CHESTS,
                         "next": None if p.starter_chests_left <= 0
                         else E.STARTER_CHESTS - p.starter_chests_left + 1},
@@ -248,6 +249,20 @@ def deck_delete(request, p, deck_id):
     if request.method != "DELETE":
         raise S.GameError("Método não permitido")
     return S.delete_deck(p.pk, deck_id)
+
+
+@require_GET
+@api
+def perks_view(request, p):
+    return S.perks_state(p)
+
+
+@require_POST
+@api
+def perks_buy(request, p):
+    S.buy_perk(p.pk, _body(request).get("id"))
+    p.refresh_from_db()
+    return S.perks_state(p)
 
 
 @require_POST

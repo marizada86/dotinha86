@@ -28,7 +28,7 @@ if (nav.includes("data-guide={`nav.${id}`}")) {
 // abas: <Tabs guide="x"> marca cada aba como x.<id>; os ids conferidos aqui são os das constantes das páginas
 const TAB_IDS = {
   "colecao.tabs": ["all", "hero", "pro", "item", "team", "sets"],
-  "combate.tabs": ["forja", "fusao", "reparo", "treino"],
+  "combate.tabs": ["forja", "fusao", "reparo", "treino", "bancada"],
 };
 const tabGuides = new Set([...code.matchAll(/<Tabs[^>]*guide="([a-z0-9.-]+)"/g)].map((m) => m[1]));
 for (const [g, list] of Object.entries(TAB_IDS)) {
