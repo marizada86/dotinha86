@@ -2,7 +2,7 @@ Atena, vamos continuar o Dota86. Leia este contexto antes de qualquer ação.
 
 ## Estado em 2026-12-03 (LEIA ESTE; tudo abaixo é histórico e pode estar vencido)
 
-**No ar** (`dota86-dev.marizverso.com`): `653d81d62338`, migrações até `0032` ([DEV-r12](evidence/DEV-r12.md)). O dono
+**No ar** (`dota86-dev.marizverso.com`): `871b85ad1092`, migrações até `0032` ([DEV-r13](evidence/DEV-r13.md)). O dono
 publica pela VPS; o log colado é a prova. Antes de voltar uma versão, conferir se houve migração (a `0029` renumera o
 avanço na Carreira).
 
@@ -19,7 +19,7 @@ publicação continuam só com autorização, a cada vez.
 - MMR (B-009): [revisão r2](specs/SPEC-DOTA86-019/revisao-r2.md) decidida em 2026-12-03 (faixa 8,0; **bot conta na
   calibração, por enquanto**; construir com 5 defesas ativas ou mais; [MMR-r4](evidence/MMR-r4.md)). Não construído.
   Pedido das faixas ao site não enviado.
-- Moderação: `ban_account` e `rename_nick` no código, ainda **fora do ar** (precisam de pacote). `delete_account` é só
+- Moderação: `ban_account` e `rename_nick` **no ar** (ver DEPLOY.md). `delete_account` é só
   reserva, para pedido da própria pessoa ([SPEC-044](specs/SPEC-DOTA86-044/spec.md)); o dono prefere banir.
 - Bônus do baú (B-011): [SPEC-042](specs/SPEC-DOTA86-042/spec.md) aprovada; simulação e construção não liberadas.
 - Playtest M1.4: nunca feito; adiado pelo dono ([roteiro](specs/SPEC-DOTA86-007/roteiro-playtest-2026-12.md)).

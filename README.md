@@ -3,8 +3,8 @@
 Jogo colecionável de combate do Marizverso (nos textos para jogadores aparece também como "Dotinha86"), irmão do CS86.
 Fan game sem afiliação com a Valve.
 
-**Estado (2026-12-03):** no ar em `dota86-dev.marizverso.com` o pacote `653d81d62338`
-([DEV-r12](.atena/evidence/DEV-r12.md)), migrações até `0032`. É um ambiente de teste: os dados podem ser zerados.
+**Estado (2026-12-03):** no ar em `dota86-dev.marizverso.com` o pacote `871b85ad1092`
+([DEV-r13](.atena/evidence/DEV-r13.md)), migrações até `0032`. É um ambiente de teste: os dados podem ser zerados.
 
 O que o jogo tem:
 - coleção, baús e Loja, Forja, Oficina com Melhorias, decks;
