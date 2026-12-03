@@ -2,7 +2,7 @@ Atena, vamos continuar o Dotinha86. Leia este contexto antes de qualquer ação.
 
 ## Estado em 2026-12-03 (LEIA ESTE; tudo abaixo é histórico e pode estar vencido)
 
-**No ar** (`dota86-dev.marizverso.com`): `b12c1b9ab9ac`, migrações até `0033` ([DEV-r14](evidence/DEV-r14.md)). O dono
+**No ar** (`dota86-dev.marizverso.com`): `e34d465871b0`, migrações até `0034` ([DEV-r16](evidence/DEV-r16.md)). O dono
 publica pela VPS; o log colado é a prova. Antes de voltar uma versão, conferir se houve migração (a `0029` renumera o
 avanço na Carreira).
 
@@ -10,9 +10,9 @@ avanço na Carreira).
 
 **Plano de conclusão:** aprovado uma vez para continuidade local. B-001 e B-002 aceitos localmente. A migração 0033 passou em PostgreSQL isolado. **B-003 aceito localmente:** baú de 6 cartas + 20% da sétima; o dono ampliou a meta do E2 para 30–65 dias e adiou balanceamento. Commit local autorizado em 2026-12-03; `b12c1b9ab9ac` publicado no dev; falta a conferência no uso e o playtest (B-006). Consulte o [estado por lote](evidence/CONCLUSAO-r3.md) antes de empacotar.
 
-**Motor da roleta** (Melhoria, [SPEC-049](specs/SPEC-DOTA86-049/spec.md)): aceita localmente ([MOTOR-r1](evidence/MOTOR-r1.md)), sem commit. Inclui o conserto do Pular na Roleta; o pacote `6e91f2339bb4` ainda tem o erro.
+**Motor da roleta** (Melhoria, [SPEC-049](specs/SPEC-DOTA86-049/spec.md)): commit `e34d465`, publicada no dev ([MOTOR-r1](evidence/MOTOR-r1.md)), com o conserto do Pular na Roleta. Conferência no uso: o dono relatou tudo certo.
 
-**Pular abertura** (Melhoria, [SPEC-048](specs/SPEC-DOTA86-048/spec.md)): commit local autorizado, não publicada ([PULAR-r1](evidence/PULAR-r1.md)). Conferência no uso de `b12c1b9ab9ac`: o dono relatou tudo funcionando; playtest pendente.
+**Pular abertura** (Melhoria, [SPEC-048](specs/SPEC-DOTA86-048/spec.md)): publicada no dev ([PULAR-r1](evidence/PULAR-r1.md)). Conferência no uso de `b12c1b9ab9ac`: o dono relatou tudo funcionando; playtest pendente.
 
 **No jogo:** partida por lutas com janela de batalha; Carreira de 25 etapas calibrada ([PVE-r10](evidence/PVE-r10.md));
 Ranked por índice 0–25 (escala 2,2, [RANK-INDICE-r1](evidence/RANK-INDICE-r1.md)); 346 cartas (35 times, 175
