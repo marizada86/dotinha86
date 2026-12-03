@@ -42,7 +42,7 @@ def built_lineup(cat, rng) -> Lineup:
         taken.add(hero)
         items, starting = smart_slot_items(cat, hero)
         slots.append(Slot(pos, pro.id, hero, items, 10, starting))
-    return Lineup(slots, rng.choice(sorted(cat.teams)), rng.choice(sorted(R.TACTICS)), "build otimizada")
+    return Lineup(slots, rng.choice(sorted(cat.bot_teams())), rng.choice(sorted(R.TACTICS)), "build otimizada")
 
 
 def hero_win_rates(cat, matches: int, seed: int) -> dict:

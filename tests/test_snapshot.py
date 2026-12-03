@@ -18,7 +18,7 @@ CAT = load_catalog()
 
 class SnapshotTests(unittest.TestCase):
     def setUp(self):
-        self.lu = smart_lineup(CAT, sorted(CAT.teams)[1], random.Random(7), level=12)
+        self.lu = smart_lineup(CAT, sorted(CAT.bot_teams())[1], random.Random(7), level=12)
 
     def test_round_trip_is_identical(self):
         data = lineup_to_json(self.lu)

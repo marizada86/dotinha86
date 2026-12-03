@@ -94,7 +94,7 @@ def reference(cat, name: str, rng):
         return pve.collection_deck(cat, [tuple(c) for c in new_collection(cat, rng)])
     if name == "dia3":
         return pve.collection_deck(cat, [tuple(c) for c in new_collection(cat, rng, DAY3_CHESTS)])
-    team = rng.choice(sorted(cat.teams))
+    team = rng.choice(sorted(cat.bot_teams()))
     if name == "comum_nv1":
         return capped(cat, smart_lineup(cat, team, rng, level=1), "common")
     if name == "raro_nv10":

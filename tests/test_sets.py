@@ -15,12 +15,12 @@ BY = {s.id: s for s in SETS}
 
 
 class SetsTests(unittest.TestCase):
-    def test_the_41_sets_of_the_beta_catalog(self):
+    def test_the_51_sets_of_the_beta_catalog(self):
         groups = {g: [s for s in SETS if s.group == g] for g in SE.GROUPS}
         self.assertEqual({g: len(v) for g, v in groups.items()},
-                         {"team": 25, "edition": 2, "position": 5, "attr": 4, "shop": 5})
-        self.assertEqual(len(SETS), 41)
-        self.assertEqual(len({s.id for s in SETS}), 41)
+                         {"team": 35, "edition": 2, "position": 5, "attr": 4, "shop": 5})
+        self.assertEqual(len(SETS), 51)
+        self.assertEqual(len({s.id for s in SETS}), 51)
 
     def test_every_member_exists_and_has_no_duplicates(self):
         pools = {"hero": CAT.heroes, "pro": CAT.pros, "item": CAT.items, "team": CAT.teams}
@@ -70,8 +70,9 @@ class SetsTests(unittest.TestCase):
     def test_whole_catalog_pays_a_small_one_time_amount(self):
         points = sum(s.reward[0] for s in SETS)
         frags = sum(s.reward[1] for s in SETS)
-        # guarda-corpo (ECON-r14): com 25 times o catálogo paga 975; o critério de verdade é o E9a (≤ 5% dos Pontos de partidas até o dia 90)
-        self.assertLess(points, 1100)
+        # guarda-corpo provisório (SPEC-DOTA86-032): 35 times pagam 1118; o E9a será medido no B-008c
+        # (antes, ECON-r14) com 25 times o catálogo paga 975; o critério de verdade é o E9a (≤ 5% dos Pontos de partidas até o dia 90)
+        self.assertLess(points, 1200)
         self.assertLess(frags, 300)               # 236 com 25 times
 
     def test_card_value_follows_the_dismantle_ladder(self):

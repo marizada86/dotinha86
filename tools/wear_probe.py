@@ -35,7 +35,7 @@ def sim_expected(lineup) -> float:
 def probe(matches: int, seed: int, rarity: str | None) -> dict:
     cat = load_catalog()
     rng = random.Random(seed)
-    teams = sorted(cat.teams)
+    teams = sorted(cat.bot_teams())
     real, sim, ini, comp, owned, wins = [], [], [], [], [], 0
     for i in range(matches):
         a = smart_lineup(cat, rng.choice(teams), rng, rarity=rarity)

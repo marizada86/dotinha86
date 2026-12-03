@@ -20,9 +20,9 @@ def give_set(p, set_id, skip=()):
 
 
 class SetsStateTests(TestCase):
-    def test_new_account_has_41_incomplete_sets_and_no_value(self):
+    def test_new_account_has_51_incomplete_sets_and_no_value(self):
         st = S.sets_state(make_player())
-        self.assertEqual(len(st["sets"]), 41)
+        self.assertEqual(len(st["sets"]), 51)
         self.assertFalse(any(s["complete"] or s["claimed"] for s in st["sets"]))
         self.assertEqual(st["value"], 0)
         self.assertTrue(st["enabled"])
@@ -117,7 +117,7 @@ class SetAchievementTests(TestCase):
         self.assertFalse({"todas-as-posicoes", "todos-os-atributos", "arsenal", "dinastia", "completista"} & new)
         fx = AC.facts(p)
         self.assertEqual((fx["sets_position"], fx["sets_attr"], fx["sets_shop"], fx["sets_done"], fx["sets_total"]),
-                         (1, 1, 1, 3, 41))
+                         (1, 1, 1, 3, 51))
 
     def test_ti_edition_needs_every_historic_team_card(self):
         p = make_player()

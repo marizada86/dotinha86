@@ -47,12 +47,12 @@ def copy_seed():
 
 class CatalogTests(unittest.TestCase):
     def test_seed_counts(self):
-        self.assertEqual((len(CAT.heroes), len(CAT.items), len(CAT.pros), len(CAT.teams)), (60, 76, 125, 25))
+        self.assertEqual((len(CAT.heroes), len(CAT.items), len(CAT.pros), len(CAT.teams)), (60, 76, 175, 35))
         tiers = [it.tier for it in CAT.items.values()]
         self.assertEqual((tiers.count("complete"), tiers.count("initial")), (60, 16))
 
     def test_every_team_has_five_positions(self):
-        for t in CAT.teams:
+        for t in CAT.bot_teams():
             self.assertEqual(sorted(p.position for p in CAT.pros.values() if p.team == t), [1, 2, 3, 4, 5])
 
     def test_twelve_heroes_per_main_position(self):
@@ -444,7 +444,7 @@ class ForecastTests(unittest.TestCase):
 class BalanceSmokeTests(unittest.TestCase):
     def test_smart_beats_random_most_of_the_time(self):
         rng = random.Random(5)
-        wins = sum(play_match(CAT, smart_lineup(CAT, rng.choice(sorted(CAT.teams)), rng),
+        wins = sum(play_match(CAT, smart_lineup(CAT, rng.choice(sorted(CAT.bot_teams())), rng),
                               random_lineup(CAT, rng)).winner == "A" for _ in range(200))
         self.assertGreaterEqual(wins, 150)
 

@@ -37,6 +37,15 @@ class Catalog:
     def visible_teams(self) -> dict[str, Team]:
         return {k: t for k, t in self.teams.items() if t.circulation == "beta"}
 
+    # Sorteio de bots e line-ups prontos (SPEC-DOTA86-032): os times da Aberta e da Regional podem ter posição vaga e
+    # só entram na Carreira com a escada de 25 etapas (B-008b). Enquanto isso ficam fora, e os bots não mudam.
+    def bot_teams(self) -> dict[str, Team]:
+        return {k: t for k, t in self.teams.items() if t.level not in ("aberta", "regional")}
+
+    def bot_pros(self) -> dict[str, Pro]:
+        teams = self.bot_teams()
+        return {k: p for k, p in self.pros.items() if p.team in teams}
+
     def validate_lineup(self, lineup: Lineup) -> None:
         positions = sorted(s.position for s in lineup.slots)
         if positions != list(R.POSITIONS):

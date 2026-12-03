@@ -55,7 +55,7 @@ def random_lineup(catalog: Catalog, rng: random.Random, level: int = 10,
     slots = []
     taken = set()                       # um herói por time
     for pos in R.POSITIONS:
-        pro = rng.choice(sorted(p.id for p in catalog.pros.values() if p.position == pos))
+        pro = rng.choice(sorted(p.id for p in catalog.bot_pros().values() if p.position == pos))
         hero = rng.choice(sorted(h.id for h in catalog.heroes.values() if pos in h.positions and h.id not in taken))
         taken.add(hero)
         items = [fresh(catalog, i, random_rarity(rng, catalog.items[i].required_rarity))
@@ -64,7 +64,7 @@ def random_lineup(catalog: Catalog, rng: random.Random, level: int = 10,
                     for i in rng.sample(initial, RANDOM_STARTING)]
         slots.append(Slot(pos, pro, hero, items, level, starting))
     if team_id == "random":
-        team_id = rng.choice(sorted(catalog.teams))
+        team_id = rng.choice(sorted(catalog.bot_teams()))
     return Lineup(slots, team_id, tactic or rng.choice(sorted(R.TACTICS)), "aleatório")
 
 

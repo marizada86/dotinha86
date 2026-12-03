@@ -17,18 +17,18 @@ CAT = load_catalog()
 
 class StrengthIndexTests(unittest.TestCase):
     def test_deterministic(self):
-        lu = smart_lineup(CAT, sorted(CAT.teams)[0], random.Random(1), level=10)
+        lu = smart_lineup(CAT, sorted(CAT.bot_teams())[0], random.Random(1), level=10)
         self.assertEqual(strength_index(CAT, lu, seeds=4), strength_index(CAT, lu, seeds=4))
 
     def test_range_and_shape(self):
-        lu = smart_lineup(CAT, sorted(CAT.teams)[0], random.Random(2), level=10)
+        lu = smart_lineup(CAT, sorted(CAT.bot_teams())[0], random.Random(2), level=10)
         rates = stage_win_rates(CAT, lu, seeds=4)
         self.assertEqual(len(rates), pve.STAGE_COUNT)
         self.assertTrue(all(0.0 <= r <= 1.0 for r in rates))
         self.assertAlmostEqual(strength_index(CAT, lu, seeds=4), round(sum(rates), 2))
 
     def test_full_deck_beats_new_player(self):
-        full = smart_lineup(CAT, sorted(CAT.teams)[0], random.Random(3), level=20)
+        full = smart_lineup(CAT, sorted(CAT.bot_teams())[0], random.Random(3), level=20)
         bot1 = pve.stage_bot(CAT, 1)            # deck de jogador novo, etapa 1
         self.assertGreater(strength_index(CAT, full, seeds=4), strength_index(CAT, bot1, seeds=4) + 5)
 
@@ -57,7 +57,7 @@ class FindOpponentsTests(unittest.TestCase):
         self.assertEqual((empty["opponents"], empty["bots"]), ([], ST.LIST_SIZE))
 
     def test_new_player_never_meets_full_deck(self):
-        full = smart_lineup(CAT, sorted(CAT.teams)[0], random.Random(3), level=20)
+        full = smart_lineup(CAT, sorted(CAT.bot_teams())[0], random.Random(3), level=20)
         novo = pve.stage_bot(CAT, 1)
         out = ST.find_opponents(strength_index(CAT, novo, seeds=4), [("full", strength_index(CAT, full, seeds=4))],
                                 random.Random(1))

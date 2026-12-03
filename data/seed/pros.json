@@ -2128,5 +2128,755 @@
   "art_key": "respect",
   "photo": "RESPECT",
   "photo_focus": 0.24
+ },
+ {
+  "id": "tearsfallconstantly_rebeldes_2026",
+  "name": "tearsfallconstantly",
+  "team": "rebeldes_2026",
+  "position": 1,
+  "signature_pool": [
+   "faceless_void",
+   "nature_s_prophet",
+   "templar_assassin"
+  ],
+  "edition": "current",
+  "required_rarity": "common",
+  "circulation": "beta",
+  "position_source": "curado"
+ },
+ {
+  "id": "mandy_rebeldes_2026",
+  "name": "Mandy",
+  "team": "rebeldes_2026",
+  "position": 2,
+  "signature_pool": [
+   "timbersaw",
+   "tiny",
+   "queen_of_pain"
+  ],
+  "edition": "current",
+  "required_rarity": "common",
+  "circulation": "beta",
+  "position_source": "curado"
+ },
+ {
+  "id": "tavo_rebeldes_2026",
+  "name": "tavo",
+  "team": "rebeldes_2026",
+  "position": 3,
+  "signature_pool": [
+   "mars",
+   "nature_s_prophet",
+   "clockwerk"
+  ],
+  "edition": "current",
+  "required_rarity": "common",
+  "circulation": "beta",
+  "position_source": "curado"
+ },
+ {
+  "id": "gamer123_rebeldes_2026",
+  "name": "gamer123",
+  "team": "rebeldes_2026",
+  "position": 4,
+  "signature_pool": [
+   "bounty_hunter",
+   "enchantress",
+   "rubick"
+  ],
+  "edition": "current",
+  "required_rarity": "common",
+  "circulation": "beta",
+  "position_source": "curado"
+ },
+ {
+  "id": "fill_the_void_in_my_heart_rebeldes_2026",
+  "name": "fill the void in my heart",
+  "team": "rebeldes_2026",
+  "position": 5,
+  "signature_pool": [
+   "earthshaker",
+   "mirana",
+   "rubick"
+  ],
+  "edition": "current",
+  "required_rarity": "common",
+  "circulation": "beta",
+  "position_source": "curado"
+ },
+ {
+  "id": "xiaojinji_team_dk_2026",
+  "name": "小禁忌",
+  "team": "team_dk_2026",
+  "position": 1,
+  "signature_pool": [
+   "juggernaut",
+   "shadow_fiend",
+   "luna"
+  ],
+  "edition": "current",
+  "required_rarity": "common",
+  "circulation": "beta",
+  "position_source": "curado"
+ },
+ {
+  "id": "chris_luck_team_dk_2026",
+  "name": "Chris Luck",
+  "team": "team_dk_2026",
+  "position": 2,
+  "signature_pool": [
+   "gyrocopter",
+   "templar_assassin",
+   "sand_king"
+  ],
+  "edition": "current",
+  "required_rarity": "common",
+  "circulation": "beta",
+  "position_source": "curado"
+ },
+ {
+  "id": "takecaremia_team_dk_2026",
+  "name": "TakecareMia",
+  "team": "team_dk_2026",
+  "position": 3,
+  "signature_pool": [
+   "mars",
+   "sand_king",
+   "largo"
+  ],
+  "edition": "current",
+  "required_rarity": "common",
+  "circulation": "beta",
+  "position_source": "curado"
+ },
+ {
+  "id": "zxca_team_dk_2026",
+  "name": "Zxca",
+  "team": "team_dk_2026",
+  "position": 4,
+  "signature_pool": [
+   "crystal_maiden",
+   "lich",
+   "rubick"
+  ],
+  "edition": "current",
+  "required_rarity": "common",
+  "circulation": "beta",
+  "position_source": "curado"
+ },
+ {
+  "id": "sexyeyogye_team_dk_2026",
+  "name": "SexyeYogye",
+  "team": "team_dk_2026",
+  "position": 5,
+  "signature_pool": [
+   "rubick",
+   "hoodwink",
+   "crystal_maiden"
+  ],
+  "edition": "current",
+  "required_rarity": "common",
+  "circulation": "beta",
+  "position_source": "curado"
+ },
+ {
+  "id": "dcmc_rising_rage_2026",
+  "name": "DCMC",
+  "team": "rising_rage_2026",
+  "position": 1,
+  "signature_pool": [
+   "shadow_fiend",
+   "drow_ranger",
+   "luna"
+  ],
+  "edition": "current",
+  "required_rarity": "common",
+  "circulation": "beta",
+  "position_source": "curado"
+ },
+ {
+  "id": "jam3s_rising_rage_2026",
+  "name": "Jam3s",
+  "team": "rising_rage_2026",
+  "position": 2,
+  "signature_pool": [
+   "pudge",
+   "lina",
+   "medusa"
+  ],
+  "edition": "current",
+  "required_rarity": "common",
+  "circulation": "beta",
+  "position_source": "curado"
+ },
+ {
+  "id": "hermit_rising_rage_2026",
+  "name": "Hermit",
+  "team": "rising_rage_2026",
+  "position": 2,
+  "signature_pool": [
+   "pudge",
+   "gyrocopter",
+   "pangolier"
+  ],
+  "edition": "current",
+  "required_rarity": "common",
+  "circulation": "beta",
+  "position_source": "curado"
+ },
+ {
+  "id": "kiri_rising_rage_2026",
+  "name": "Kiri",
+  "team": "rising_rage_2026",
+  "position": 4,
+  "signature_pool": [
+   "largo",
+   "lina",
+   "mars"
+  ],
+  "edition": "current",
+  "required_rarity": "common",
+  "circulation": "beta",
+  "position_source": "curado"
+ },
+ {
+  "id": "chaaannn_rising_rage_2026",
+  "name": "CHAAANNN",
+  "team": "rising_rage_2026",
+  "position": 5,
+  "signature_pool": [
+   "earthshaker",
+   "winter_wyvern",
+   "chen"
+  ],
+  "edition": "current",
+  "required_rarity": "common",
+  "circulation": "beta",
+  "position_source": "curado"
+ },
+ {
+  "id": "daad_lindorfitos_2026",
+  "name": "DaaD-",
+  "team": "lindorfitos_2026",
+  "position": 1,
+  "signature_pool": [
+   "drow_ranger",
+   "luna",
+   "kez"
+  ],
+  "edition": "current",
+  "required_rarity": "common",
+  "circulation": "beta",
+  "position_source": "curado"
+ },
+ {
+  "id": "alone_lindorfitos_2026",
+  "name": "Alone",
+  "team": "lindorfitos_2026",
+  "position": 2,
+  "signature_pool": [
+   "shadow_fiend",
+   "tinker",
+   "pudge"
+  ],
+  "edition": "current",
+  "required_rarity": "common",
+  "circulation": "beta",
+  "position_source": "curado"
+ },
+ {
+  "id": "adrian_lindorfitos_2026",
+  "name": "Adrian",
+  "team": "lindorfitos_2026",
+  "position": 3,
+  "signature_pool": [
+   "primal_beast",
+   "clockwerk",
+   "largo"
+  ],
+  "edition": "current",
+  "required_rarity": "common",
+  "circulation": "beta",
+  "position_source": "curado"
+ },
+ {
+  "id": "monhty_lindorfitos_2026",
+  "name": "MonHty",
+  "team": "lindorfitos_2026",
+  "position": 4,
+  "signature_pool": [
+   "hoodwink",
+   "lina",
+   "jakiro"
+  ],
+  "edition": "current",
+  "required_rarity": "common",
+  "circulation": "beta",
+  "position_source": "curado"
+ },
+ {
+  "id": "stinger_lindorfitos_2026",
+  "name": "StingeR",
+  "team": "lindorfitos_2026",
+  "position": 4,
+  "signature_pool": [
+   "chen",
+   "clockwerk",
+   "lich"
+  ],
+  "edition": "current",
+  "required_rarity": "common",
+  "circulation": "beta",
+  "position_source": "curado"
+ },
+ {
+  "id": "kotaro_red_hot_chilli_pibble_2026",
+  "name": "Kotaro",
+  "team": "red_hot_chilli_pibble_2026",
+  "position": 1,
+  "signature_pool": [
+   "templar_assassin",
+   "terrorblade",
+   "anti_mage"
+  ],
+  "edition": "current",
+  "required_rarity": "common",
+  "circulation": "beta",
+  "position_source": "curado"
+ },
+ {
+  "id": "lalatronii_red_hot_chilli_pibble_2026",
+  "name": "lalatronii",
+  "team": "red_hot_chilli_pibble_2026",
+  "position": 2,
+  "signature_pool": [
+   "primal_beast",
+   "invoker",
+   "pudge"
+  ],
+  "edition": "current",
+  "required_rarity": "common",
+  "circulation": "beta",
+  "position_source": "curado"
+ },
+ {
+  "id": "ryu_red_hot_chilli_pibble_2026",
+  "name": "Ryu",
+  "team": "red_hot_chilli_pibble_2026",
+  "position": 3,
+  "signature_pool": [
+   "centaur_warrunner",
+   "timbersaw",
+   "lone_druid"
+  ],
+  "edition": "current",
+  "required_rarity": "common",
+  "circulation": "beta",
+  "position_source": "curado"
+ },
+ {
+  "id": "mjz_red_hot_chilli_pibble_2026",
+  "name": "Mjz",
+  "team": "red_hot_chilli_pibble_2026",
+  "position": 5,
+  "signature_pool": [
+   "rubick",
+   "winter_wyvern",
+   "mirana"
+  ],
+  "edition": "current",
+  "required_rarity": "common",
+  "circulation": "beta",
+  "position_source": "curado"
+ },
+ {
+  "id": "prada_red_hot_chilli_pibble_2026",
+  "name": "Prada",
+  "team": "red_hot_chilli_pibble_2026",
+  "position": 5,
+  "signature_pool": [
+   "enchantress",
+   "mirana",
+   "lich"
+  ],
+  "edition": "current",
+  "required_rarity": "common",
+  "circulation": "beta",
+  "position_source": "curado"
+ },
+ {
+  "id": "vitaly_hokori_2026",
+  "name": "Vitaly",
+  "team": "hokori_2026",
+  "position": 1,
+  "signature_pool": [
+   "medusa",
+   "ember_spirit",
+   "kez"
+  ],
+  "edition": "current",
+  "required_rarity": "common",
+  "circulation": "beta",
+  "position_source": "curado"
+ },
+ {
+  "id": "benjimon_hokori_2026",
+  "name": "Benjimon",
+  "team": "hokori_2026",
+  "position": 2,
+  "signature_pool": [
+   "sand_king",
+   "gyrocopter",
+   "templar_assassin"
+  ],
+  "edition": "current",
+  "required_rarity": "common",
+  "circulation": "beta",
+  "position_source": "curado"
+ },
+ {
+  "id": "lumiere_hokori_2026",
+  "name": "Lumière",
+  "team": "hokori_2026",
+  "position": 3,
+  "signature_pool": [
+   "doom",
+   "spectre",
+   "pangolier"
+  ],
+  "edition": "current",
+  "required_rarity": "common",
+  "circulation": "beta",
+  "position_source": "curado"
+ },
+ {
+  "id": "asao_hokori_2026",
+  "name": "Asao",
+  "team": "hokori_2026",
+  "position": 4,
+  "signature_pool": [
+   "jakiro",
+   "shadow_shaman",
+   "mars"
+  ],
+  "edition": "current",
+  "required_rarity": "common",
+  "circulation": "beta",
+  "position_source": "curado"
+ },
+ {
+  "id": "gardick_hokori_2026",
+  "name": "Gardick",
+  "team": "hokori_2026",
+  "position": 5,
+  "signature_pool": [
+   "earthshaker",
+   "lion",
+   "hoodwink"
+  ],
+  "edition": "current",
+  "required_rarity": "common",
+  "circulation": "beta",
+  "position_source": "curado"
+ },
+ {
+  "id": "k1_amaru_2026",
+  "name": "K1",
+  "team": "amaru_2026",
+  "position": 1,
+  "signature_pool": [
+   "anti_mage",
+   "kez",
+   "gyrocopter"
+  ],
+  "edition": "current",
+  "required_rarity": "common",
+  "circulation": "beta",
+  "position_source": "curado"
+ },
+ {
+  "id": "pipi_amaru_2026",
+  "name": "PiPi",
+  "team": "amaru_2026",
+  "position": 2,
+  "signature_pool": [
+   "medusa",
+   "invoker",
+   "primal_beast"
+  ],
+  "edition": "current",
+  "required_rarity": "common",
+  "circulation": "beta",
+  "position_source": "curado"
+ },
+ {
+  "id": "oscar_amaru_2026",
+  "name": "Oscar",
+  "team": "amaru_2026",
+  "position": 3,
+  "signature_pool": [
+   "timbersaw",
+   "pangolier",
+   "clockwerk"
+  ],
+  "edition": "current",
+  "required_rarity": "common",
+  "circulation": "beta",
+  "position_source": "curado"
+ },
+ {
+  "id": "genek_amaru_2026",
+  "name": "Genek",
+  "team": "amaru_2026",
+  "position": 4,
+  "signature_pool": [
+   "pudge",
+   "nature_s_prophet",
+   "earth_spirit"
+  ],
+  "edition": "current",
+  "required_rarity": "common",
+  "circulation": "beta",
+  "position_source": "curado"
+ },
+ {
+  "id": "pandaboo_amaru_2026",
+  "name": "Pandaboo",
+  "team": "amaru_2026",
+  "position": 5,
+  "signature_pool": [
+   "earthshaker",
+   "lion",
+   "shadow_shaman"
+  ],
+  "edition": "current",
+  "required_rarity": "common",
+  "circulation": "beta",
+  "position_source": "curado"
+ },
+ {
+  "id": "parker_estar_backs_2026",
+  "name": "Parker",
+  "team": "estar_backs_2026",
+  "position": 1,
+  "signature_pool": [
+   "lone_druid",
+   "templar_assassin",
+   "medusa"
+  ],
+  "edition": "current",
+  "required_rarity": "common",
+  "circulation": "beta",
+  "position_source": "curado"
+ },
+ {
+  "id": "snufy_estar_backs_2026",
+  "name": "Snufy",
+  "team": "estar_backs_2026",
+  "position": 1,
+  "signature_pool": [
+   "anti_mage",
+   "gyrocopter",
+   "spectre"
+  ],
+  "edition": "current",
+  "required_rarity": "common",
+  "circulation": "beta",
+  "position_source": "curado"
+ },
+ {
+  "id": "sadk1d_estar_backs_2026",
+  "name": "Sadk1D",
+  "team": "estar_backs_2026",
+  "position": 3,
+  "signature_pool": [
+   "pangolier",
+   "timbersaw",
+   "nature_s_prophet"
+  ],
+  "edition": "current",
+  "required_rarity": "common",
+  "circulation": "beta",
+  "position_source": "curado"
+ },
+ {
+  "id": "michael_estar_backs_2026",
+  "name": "Michael-",
+  "team": "estar_backs_2026",
+  "position": 4,
+  "signature_pool": [
+   "tiny",
+   "enchantress",
+   "windranger"
+  ],
+  "edition": "current",
+  "required_rarity": "common",
+  "circulation": "beta",
+  "position_source": "curado"
+ },
+ {
+  "id": "accel_estar_backs_2026",
+  "name": "Accel",
+  "team": "estar_backs_2026",
+  "position": 5,
+  "signature_pool": [
+   "ancient_apparition",
+   "enchantress",
+   "io"
+  ],
+  "edition": "current",
+  "required_rarity": "common",
+  "circulation": "beta",
+  "position_source": "curado"
+ },
+ {
+  "id": "wits_playtime_2026",
+  "name": "Wits",
+  "team": "playtime_2026",
+  "position": 1,
+  "signature_pool": [
+   "anti_mage",
+   "drow_ranger",
+   "faceless_void"
+  ],
+  "edition": "current",
+  "required_rarity": "common",
+  "circulation": "beta",
+  "position_source": "curado"
+ },
+ {
+  "id": "darkmago_playtime_2026",
+  "name": "Darkmago",
+  "team": "playtime_2026",
+  "position": 2,
+  "signature_pool": [
+   "puck",
+   "tinker",
+   "windranger"
+  ],
+  "edition": "current",
+  "required_rarity": "common",
+  "circulation": "beta",
+  "position_source": "curado"
+ },
+ {
+  "id": "frank_playtime_2026",
+  "name": "Frank",
+  "team": "playtime_2026",
+  "position": 3,
+  "signature_pool": [
+   "pangolier",
+   "earth_spirit",
+   "nature_s_prophet"
+  ],
+  "edition": "current",
+  "required_rarity": "common",
+  "circulation": "beta",
+  "position_source": "curado"
+ },
+ {
+  "id": "elmisho_playtime_2026",
+  "name": "elmisho",
+  "team": "playtime_2026",
+  "position": 4,
+  "signature_pool": [
+   "mars",
+   "enchantress",
+   "earthshaker"
+  ],
+  "edition": "current",
+  "required_rarity": "common",
+  "circulation": "beta",
+  "position_source": "curado"
+ },
+ {
+  "id": "scofield_playtime_2026",
+  "name": "Scofield",
+  "team": "playtime_2026",
+  "position": 5,
+  "signature_pool": [
+   "enchantress",
+   "lich",
+   "lion"
+  ],
+  "edition": "current",
+  "required_rarity": "common",
+  "circulation": "beta",
+  "position_source": "curado"
+ },
+ {
+  "id": "ribau_x5gaming_2026",
+  "name": "Ribau",
+  "team": "x5gaming_2026",
+  "position": 1,
+  "signature_pool": [
+   "luna",
+   "gyrocopter",
+   "templar_assassin"
+  ],
+  "edition": "current",
+  "required_rarity": "common",
+  "circulation": "beta",
+  "position_source": "curado"
+ },
+ {
+  "id": "mini_x5gaming_2026",
+  "name": "mini",
+  "team": "x5gaming_2026",
+  "position": 2,
+  "signature_pool": [
+   "medusa",
+   "ember_spirit",
+   "primal_beast"
+  ],
+  "edition": "current",
+  "required_rarity": "common",
+  "circulation": "beta",
+  "position_source": "curado"
+ },
+ {
+  "id": "arkano_x5gaming_2026",
+  "name": "Arkano",
+  "team": "x5gaming_2026",
+  "position": 3,
+  "signature_pool": [
+   "pudge",
+   "doom",
+   "timbersaw"
+  ],
+  "edition": "current",
+  "required_rarity": "common",
+  "circulation": "beta",
+  "position_source": "curado"
+ },
+ {
+  "id": "fer_x5gaming_2026",
+  "name": "Fer",
+  "team": "x5gaming_2026",
+  "position": 4,
+  "signature_pool": [
+   "earthshaker",
+   "tusk",
+   "lion"
+  ],
+  "edition": "current",
+  "required_rarity": "common",
+  "circulation": "beta",
+  "position_source": "curado"
+ },
+ {
+  "id": "bas_x5gaming_2026",
+  "name": "Bas",
+  "team": "x5gaming_2026",
+  "position": 5,
+  "signature_pool": [
+   "shadow_shaman",
+   "crystal_maiden",
+   "earthshaker"
+  ],
+  "edition": "current",
+  "required_rarity": "common",
+  "circulation": "beta",
+  "position_source": "curado"
  }
 ]

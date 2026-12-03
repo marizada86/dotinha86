@@ -307,5 +307,105 @@
   "circulation": "beta",
   "level": "ti",
   "region": "EU"
+ },
+ {
+  "id": "rebeldes_2026",
+  "name": "Rebeldes",
+  "edition": "Atual 2026",
+  "signature_tactic": "balanced",
+  "required_rarity": "common",
+  "circulation": "beta",
+  "level": "aberta",
+  "region": "SA"
+ },
+ {
+  "id": "team_dk_2026",
+  "name": "Team DK",
+  "edition": "Atual 2026",
+  "signature_tactic": "balanced",
+  "required_rarity": "common",
+  "circulation": "beta",
+  "level": "aberta",
+  "region": "SA"
+ },
+ {
+  "id": "rising_rage_2026",
+  "name": "Rising Rage",
+  "edition": "Atual 2026",
+  "signature_tactic": "balanced",
+  "required_rarity": "common",
+  "circulation": "beta",
+  "level": "aberta",
+  "region": "SA"
+ },
+ {
+  "id": "lindorfitos_2026",
+  "name": "Lindorfitos",
+  "edition": "Atual 2026",
+  "signature_tactic": "balanced",
+  "required_rarity": "common",
+  "circulation": "beta",
+  "level": "aberta",
+  "region": "SA"
+ },
+ {
+  "id": "red_hot_chilli_pibble_2026",
+  "name": "Red Hot Chilli Pibble",
+  "edition": "Atual 2026",
+  "signature_tactic": "balanced",
+  "required_rarity": "common",
+  "circulation": "beta",
+  "level": "aberta",
+  "region": "SA"
+ },
+ {
+  "id": "hokori_2026",
+  "name": "Hokori",
+  "edition": "Atual 2026",
+  "signature_tactic": "balanced",
+  "required_rarity": "common",
+  "circulation": "beta",
+  "level": "regional",
+  "region": "SA"
+ },
+ {
+  "id": "amaru_2026",
+  "name": "Amaru Gaming",
+  "edition": "Atual 2026",
+  "signature_tactic": "balanced",
+  "required_rarity": "common",
+  "circulation": "beta",
+  "level": "regional",
+  "region": "SA"
+ },
+ {
+  "id": "estar_backs_2026",
+  "name": "Estar Backs",
+  "edition": "Atual 2026",
+  "signature_tactic": "balanced",
+  "required_rarity": "common",
+  "circulation": "beta",
+  "level": "regional",
+  "region": "SA"
+ },
+ {
+  "id": "playtime_2026",
+  "name": "PlayTime",
+  "edition": "Atual 2026",
+  "signature_tactic": "balanced",
+  "required_rarity": "common",
+  "circulation": "beta",
+  "level": "regional",
+  "region": "SA"
+ },
+ {
+  "id": "x5gaming_2026",
+  "name": "x5Gaming",
+  "edition": "Atual 2026",
+  "signature_tactic": "balanced",
+  "required_rarity": "common",
+  "circulation": "beta",
+  "level": "regional",
+  "region": "SA"
  }
 ]

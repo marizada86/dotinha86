@@ -90,7 +90,7 @@ def make_deck(cat, rng) -> dict:
         lu, p = pve.collection_deck(cat, [tuple(c) for c in new_collection(cat, rng, extra)], tactic), extra / 80
     else:
         p = rng.random()
-        team = rng.choice(sorted(cat.teams))
+        team = rng.choice(sorted(cat.bot_teams()))
         lu = degrade(cat, smart_lineup(cat, team, rng, level=1,
                                        tactic=None if rng.random() < 0.5 else tactic), p, rng)
     return {"kind": kind, "p": round(p, 3), "lineup": lu, "full": kind == "time" and p >= 0.95}

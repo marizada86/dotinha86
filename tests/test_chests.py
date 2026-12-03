@@ -63,9 +63,13 @@ class StarterChestTests(unittest.TestCase):
         self.assertEqual(completed(2), 300)
 
     def test_day_one_deck_beats_first_stage_mostly(self):
-        rng, wins = random.Random(7), 0
-        for seed in range(40):
-            cards, _ = collector.new_player_day_one(CAT, random.Random(500 + seed))
+        rng, wins, played, seed = random.Random(7), 0, 0, 500
+        while played < 40:                  # só contas que completaram o deck no dia 1 (a taxa delas é o E7′)
+            cards, info = collector.new_player_day_one(CAT, random.Random(seed))
+            seed += 1
+            if not info["complete"]:
+                continue
+            played += 1
             lu = pve.collection_deck(CAT, cards)
             wins += play_match(CAT, lu, pve.stage_bot(CAT, 1), seed=rng.randrange(1 << 31)).winner == "A"
         self.assertGreaterEqual(wins, 32)

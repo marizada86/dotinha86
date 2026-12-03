@@ -134,19 +134,19 @@ def _starter_bot(catalog: Catalog, rng: random.Random, spec: BotSpec) -> Lineup:
     initial, complete = _cheap_pools(catalog)
     slots, heroes = [], set()
     for pos in R.POSITIONS:
-        pro = rng.choice(sorted(x.id for x in catalog.pros.values() if x.position == pos))
+        pro = rng.choice(sorted(x.id for x in catalog.bot_pros().values() if x.position == pos))
         hero = rng.choice(sorted(h.id for h in catalog.heroes.values() if pos in h.positions and h.id not in heroes))
         heroes.add(hero)
         st = [fresh(catalog, i, spec.rarity) for i in rng.sample(initial, spec.initial)]
         it = [fresh(catalog, i, spec.rarity) for i in rng.sample(complete, spec.complete)]
         slots.append(Slot(pos, pro, hero, it, spec.level, st, spec.rarity, spec.rarity))
-    team = rng.choice(sorted(catalog.teams)) if spec.team_card else None
+    team = rng.choice(sorted(catalog.bot_teams())) if spec.team_card else None
     return Lineup(slots, team, rng.choice(sorted(R.TACTICS)), "bot", spec.rarity)
 
 
 def _team_bot(catalog: Catalog, rng: random.Random, spec: BotSpec) -> Lineup:
     """Line-up de um time com herói do pool assinatura e itens de melhor valor, cortada pela spec."""
-    team = rng.choice(sorted(catalog.teams))
+    team = rng.choice(sorted(catalog.bot_teams()))
     cap = R.RARITIES.index(spec.rarity)
 
     def capped(req: str) -> str:

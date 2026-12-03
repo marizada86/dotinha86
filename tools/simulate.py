@@ -52,7 +52,7 @@ def run(matches: int, seed: int) -> dict:
     global CAT
     CAT = cat = load_catalog()
     rng = random.Random(seed)
-    teams_sorted = sorted(cat.teams)
+    teams_sorted = sorted(cat.bot_teams())
     tactics_sorted = sorted(R.TACTICS)
     n_side = max(2000, matches // 4)
 

@@ -124,7 +124,7 @@ def required(cat, kind, cid) -> int:
 
 def target_entries(cat, rng):
     """Lista de (chave, requisito) do deck-alvo, com multiplicidade."""
-    lu = smart_lineup(cat, rng.choice(sorted(cat.teams)), rng)
+    lu = smart_lineup(cat, rng.choice(sorted(cat.bot_teams())), rng)
     ent = [(("team", lu.team_id), required(cat, "team", lu.team_id))]
     for s in lu.slots:
         ent.append((("pro", s.pro_id), required(cat, "pro", s.pro_id)))

@@ -1,0 +1,15 @@
+{
+ "source": "R0d/R0e (rdy.gg, 2026-12-02); posições lidas pela ordem Safe→Hard e aceitas pelo dono em 2026-12-03 (R0f)",
+ "teams": [
+  {"id": "rebeldes", "name": "Rebeldes", "level": "aberta", "players": [["tearsfallconstantly",1],["Mandy",2],["tavo",3],["gamer123",4],["fill the void in my heart",5]]},
+  {"id": "team_dk", "name": "Team DK", "level": "aberta", "players": [["小禁忌",1,"xiaojinji"],["Chris Luck",2],["TakecareMia",3],["Zxca",4],["SexyeYogye",5]]},
+  {"id": "rising_rage", "name": "Rising Rage", "level": "aberta", "players": [["DCMC",1],["Jam3s",2],["Hermit",2],["Kiri",4],["CHAAANNN",5]]},
+  {"id": "lindorfitos", "name": "Lindorfitos", "level": "aberta", "players": [["DaaD-",1],["Alone",2],["Adrian",3],["MonHty",4],["StingeR",4]]},
+  {"id": "red_hot_chilli_pibble", "name": "Red Hot Chilli Pibble", "level": "aberta", "players": [["Kotaro",1],["lalatronii",2],["Ryu",3],["Mjz",5],["Prada",5]]},
+  {"id": "hokori", "name": "Hokori", "level": "regional", "players": [["Vitaly",1],["Benjimon",2],["Lumière",3,"lumiere"],["Asao",4],["Gardick",5]]},
+  {"id": "amaru", "name": "Amaru Gaming", "level": "regional", "players": [["K1",1],["PiPi",2],["Oscar",3],["Genek",4],["Pandaboo",5]]},
+  {"id": "estar_backs", "name": "Estar Backs", "level": "regional", "players": [["Parker",1],["Snufy",1],["Sadk1D",3],["Michael-",4],["Accel",5]]},
+  {"id": "playtime", "name": "PlayTime", "level": "regional", "players": [["Wits",1],["Darkmago",2],["Frank",3],["elmisho",4],["Scofield",5]]},
+  {"id": "x5gaming", "name": "x5Gaming", "level": "regional", "players": [["Ribau",1],["mini",2],["Arkano",3],["Fer",4],["Bas",5]]}
+ ]
+}

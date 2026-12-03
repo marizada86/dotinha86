@@ -18,7 +18,7 @@ from dota86.fights import play_fight_match  # noqa: E402
 def sample(cat, seed: int):
     """Dois times e seus decks sorteados pela seed: ((time A, deck A), (time B, deck B))."""
     rng = random.Random(seed)
-    teams = sorted(t for t in cat.teams if sum(1 for p in cat.pros.values() if p.team == t) >= 5)
+    teams = sorted(t for t in cat.bot_teams() if sum(1 for p in cat.pros.values() if p.team == t) >= 5)
     decks = []
     for team in rng.sample(teams, len(teams)):
         try:

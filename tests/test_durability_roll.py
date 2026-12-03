@@ -60,7 +60,7 @@ class RulesTests(unittest.TestCase):
         self.assertEqual(baixo.durability, 2)
 
     def test_dr3_catalogo_valida_o_maximo(self):
-        lu = smart_lineup(CAT, sorted(CAT.teams)[0], random.Random(3), level=5)
+        lu = smart_lineup(CAT, sorted(CAT.bot_teams())[0], random.Random(3), level=5)
         CAT.validate_lineup(lu)
         inst = (lu.slots[0].items + lu.slots[0].starting)[0]
         lo, hi = R.RARITY_DURABILITY_RANGE[inst.rarity]
@@ -75,7 +75,7 @@ class RulesTests(unittest.TestCase):
             CAT.validate_lineup(lu)
 
     def test_dr3_desgaste_nao_mexe_no_maximo(self):
-        lu = smart_lineup(CAT, sorted(CAT.teams)[2], random.Random(4), level=5)
+        lu = smart_lineup(CAT, sorted(CAT.bot_teams())[2], random.Random(4), level=5)
         before = [(i.max_durability) for s in lu.slots for i in s.items + s.starting]
         res = play_match(CAT, lu, pve.stage_bot(CAT, 3), seed=9)
         consume_after_match(lu, res.bought["A"])
@@ -86,7 +86,7 @@ class RulesTests(unittest.TestCase):
 
 class SnapshotV2Tests(unittest.TestCase):
     def setUp(self):
-        self.lu = smart_lineup(CAT, sorted(CAT.teams)[1], random.Random(7), level=12)
+        self.lu = smart_lineup(CAT, sorted(CAT.bot_teams())[1], random.Random(7), level=12)
         inst = self.lu.slots[0].items[0]
         inst.max_durability = R.RARITY_DURABILITY_RANGE[inst.rarity][1]
 

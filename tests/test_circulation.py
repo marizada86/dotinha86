@@ -21,10 +21,16 @@ class CirculationTests(unittest.TestCase):
             self.assertEqual(p.circulation, self.cat.teams[p.team].circulation, p.id)
 
     def test_visible_only_beta_while_all_stays_complete(self):
-        self.assertEqual(len(self.cat.visible_teams()), 16)
-        self.assertEqual(len(self.cat.visible_pros()), 80)
-        self.assertEqual(len(self.cat.teams), 25)
-        self.assertEqual(len(self.cat.pros), 125)
+        self.assertEqual(len(self.cat.visible_teams()), 26)
+        self.assertEqual(len(self.cat.visible_pros()), 130)
+        self.assertEqual(len(self.cat.teams), 35)
+        self.assertEqual(len(self.cat.pros), 175)
+
+    def test_south_american_teams_stay_out_of_bots(self):
+        sa = {k for k, t in self.cat.teams.items() if t.level in ("aberta", "regional")}
+        self.assertEqual(len(sa), 10)
+        self.assertEqual(sum(1 for p in self.cat.pros.values() if p.team in sa), 50)
+        self.assertEqual((len(self.cat.bot_teams()), len(self.cat.bot_pros())), (25, 125))
 
     def _broken(self, file, field, value):
         tmp = Path(tempfile.mkdtemp())
