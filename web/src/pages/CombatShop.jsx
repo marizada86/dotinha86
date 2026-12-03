@@ -99,7 +99,7 @@ export default function CombatShop({ ctx }) {
         {tab === "forja" && <Forge {...shared} cards={cards} forge={forge} left={forge.cap - forge.today} />}
         {tab === "fusao" && <Fusion {...shared} pairs={pairs} />}
         {tab === "reparo" && <Repair {...shared} cards={cards} worn={worn} forge={forge} />}
-        {tab === "treino" && <Training {...shared} pros={pros} />}
+        {tab === "treino" && <Training {...shared} pros={pros} decks={data.decks} />}
         {tab === "bancada" && <Bench ctx={ctx} run={run} />}
       </div>
     </div>

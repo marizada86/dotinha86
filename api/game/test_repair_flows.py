@@ -16,6 +16,7 @@ def post(c, path, body):
 class RepairFlowsBase(TestCase):
     def setUp(self):
         self.p = open_pack(make_player("reparo", fragments=500))
+        Player.objects.filter(pk=self.p.pk).update(perks=["repair_all", "forge_repair", "triage"])
         self.c = Client()
         self.c.force_login(self.p.user)
         self.items = list(Card.objects.filter(owner=self.p, kind="item").order_by("pk"))

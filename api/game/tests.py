@@ -375,7 +375,7 @@ class CombatShopTests(TestCase):
         self.assertFalse(theirs.locked)
 
     def test_lock_and_batch_endpoints(self):
-        p = make_player(fragments=100)
+        p = make_player(fragments=100, perks=["fuse_batch"])
         a1, a2 = give(p, "hero", "lion"), give(p, "hero", "lion")
         c = Client()
         c.force_login(p.user)

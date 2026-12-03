@@ -21,14 +21,14 @@ export default function Bench({ ctx, run }) {
       {perks.map((x) => {
         const left = x.need.count - x.need.have;
         const short = x.fragments - me.fragments;
-        const why = left > 0 ? `faltam ${left} baús abertos` : short > 0 ? `faltam ${short} Fragmentos` : "";
+        const why = left > 0 ? `faltam ${left} ${x.need.unit}` : short > 0 ? `faltam ${short} Fragmentos` : "";
         return (
           <div className="grid" key={x.id} style={{ gap: 6 }}>
             <h3 style={{ margin: 0 }}>{x.name}</h3>
             <p style={{ margin: 0 }}>{x.description}</p>
             {x.owned ? <p className="ok" style={{ margin: 0 }}><Glyph id="shield-ok" size={16} /> Liberada</p> : (
               <>
-                <label className="small">Baús abertos: {x.need.have} de {x.need.count}
+                <label className="small" style={{ textTransform: "none" }}>{x.need.unit}: {x.need.have} de {x.need.count}
                   <progress value={x.need.have} max={x.need.count} style={{ display: "block", width: "min(320px, 100%)" }} />
                 </label>
                 <div className="row">

@@ -7,8 +7,8 @@ from django.test import Client, TestCase
 from dota86 import perks as P
 
 from . import services as S
-from .models import Ledger
-from .tests import make_player
+from .models import Card, Ledger
+from .tests import make_player, open_pack
 
 NEED, COST = P.PERKS["open_all"]["need"]["count"], P.PERKS["open_all"]["fragments"]
 
@@ -49,7 +49,7 @@ class PerksTest(TestCase):
         self.assertEqual((p.fragments, p.perks), (COST - 1, []))
 
     def test_playtester_and_grant_command(self):
-        self.assertEqual(S.owned_perks(make_player("pt", playtester=True)), ["open_all"])
+        self.assertEqual(S.owned_perks(make_player("pt", playtester=True)), sorted(P.PERKS))
         p = make_player("dev")
         call_command("grant_perk", "open_all", "dev", stdout=open("/dev/null", "w"))
         p.refresh_from_db()
@@ -65,3 +65,56 @@ class PerksTest(TestCase):
         r = c.post("/api/perks/buy", json.dumps({"id": "open_all"}), content_type="application/json")
         self.assertTrue(r.json()[0]["owned"])
         self.assertEqual(c.get("/api/me").json()["perks"], ["open_all"])
+
+
+LOCKED = {
+    "/api/decks/0/auto-repair": ("repair_all", {"expected_cost": 0}),
+    "/api/combat/repair-batch": ("repair_all", {"cards": [], "expected_cost": 0}),
+    "/api/combat/fuse-batch": ("fuse_batch", {"pairs": []}),
+    "/api/combat/burn-batch": ("triage", {"pairs": []}),
+    "/api/combat/forge-repair": ("forge_repair", {"target": 0}),
+    "/api/combat/train-batch": ("train_all", {"deck": 0, "fragments": 10, "expected_cost": 10}),
+}
+
+
+class BatchLocksTest(TestCase):
+    def test_each_endpoint_needs_its_perk(self):
+        p = make_player()
+        c = Client()
+        c.force_login(p.user)
+        for url, (perk, body) in LOCKED.items():
+            send = lambda: c.post(url, json.dumps(body), content_type="application/json")
+            p.perks = []
+            p.save(update_fields=["perks"])
+            r = send()
+            self.assertEqual(r.status_code, 400, url)
+            self.assertIn(P.PERKS[perk]["name"], r.content.decode("unicode_escape"), url)
+            p.perks = [perk]
+            p.save(update_fields=["perks"])
+            self.assertNotIn("Libere a Melhoria", send().content.decode("unicode_escape"), url)
+
+    def test_progress_counts_past_use(self):
+        p = make_player()
+        for action, detail in (("repair", {"card_id": "a"}), ("repair", {"cards": [1, 2]}), ("fuse", {}),
+                               ("fuse_batch", {"pairs": ["a", "b"]}), ("dismantle", {"cards": ["a", "b", "c"]}),
+                               ("forge", {}), ("train", {})):
+            Ledger.objects.create(player=p, action=action, points_after=0, fragments_after=0, detail=detail)
+        self.assertEqual(S.perk_progress(p), {"chests_opened": 0, "items_repaired": 3, "pairs_fused": 3,
+                                              "cards_dismantled": 3, "forges": 1, "trainings": 1})
+
+
+class TrainBatchTest(TestCase):
+    def test_trains_every_pro_of_the_deck_once_and_checks_the_quote(self):
+        p = open_pack(make_player("tg", fragments=500))
+        d = S.autofill_deck(p, "balanced")
+        deck = S.save_deck(p.pk, "um", "balanced", d.get("team_card"), d["slots"], None)
+        pros = Card.objects.filter(owner=p, kind="pro", pk__in=deck.card_ids())
+        n = pros.count()
+        with self.assertRaisesMessage(S.GameError, "custo mudou"):
+            S.train_batch(p.pk, deck.pk, 10, 1)
+        self.assertEqual(S.train_batch(p.pk, deck.pk, 10, 10 * n), {"trained": n, "cost": 10 * n})
+        p.refresh_from_db()
+        self.assertEqual(p.fragments, 500 - 10 * n)
+        self.assertEqual(Ledger.objects.filter(player=p, action="train").count(), n)
+        with self.assertRaisesMessage(S.GameError, "Deck inexistente"):
+            S.train_batch(make_player("outro").pk, deck.pk, 10, 10 * n)

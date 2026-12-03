@@ -7,6 +7,7 @@ import { chapterOf, startIdFor, taskById } from "../guide/tasks.js";
 import { MatchChip } from "./Matches.jsx";
 import PatchNotes from "../PatchNotes.jsx";
 import { resetText } from "../resetText.js";
+import PerkLock from "./workshop/PerkLock.jsx";
 import "../home.css";
 
 // Início (PLAN-DOTA86-008 §2.2): o que fazer agora. Próximo desafio, tarefas do dia, últimas partidas e decks.
@@ -52,9 +53,10 @@ function NextChallenge({ circuits, power, go, wear }) {
         <div className="home-next-wear" role="status">
           <span className="bad"><Glyph id="gear-broken" size={14} /> {wear.count} {wear.count === 1 ? "item do deck está desgastado" : "itens do deck estão desgastados"}</span>
           <span className="row">
-            <button type="button" className="small" disabled={wear.cost > wear.fragments} onClick={wear.onRepair}>Reparar tudo · {wear.cost} Fragmentos</button>
+            <button type="button" className="small" disabled={!wear.owned || wear.cost > wear.fragments} onClick={wear.onRepair}>Reparar tudo · {wear.cost} Fragmentos</button>
             <a className="small" href="#/combate?reparo">Outras formas de reparar</a>
           </span>
+          {!wear.owned && <PerkLock names={["Bancada de reparo"]} />}
         </div>
       )}
     </div>
@@ -99,7 +101,7 @@ export default function Dashboard({ ctx }) {
   // desgaste do deck mais forte (o que o próximo desafio vai usar): o aviso fica ao lado do botão Desafiar
   const bestDeck = (decks ?? []).slice().sort((a, b) => (previews[b.id]?.potenciais.poder_efetivo ?? 0) - (previews[a.id]?.potenciais.poder_efetivo ?? 0))[0];
   const bestWear = bestDeck && previews[bestDeck.id]?.reparo;
-  const wear = bestWear?.cost > 0 ? { count: bestWear.cards.length, cost: bestWear.cost, fragments: me.fragments, onRepair: () => autoRepair(bestDeck) } : null;
+  const wear = bestWear?.cost > 0 ? { count: bestWear.cards.length, cost: bestWear.cost, fragments: me.fragments, onRepair: () => autoRepair(bestDeck), owned: !!me.perks?.includes("repair_all") } : null;
   const wins = (matches ?? []).filter((m) => m.won).length;
   const plusHint = (key) => (me.vip ? undefined : `Com DOTA86+: ${me.vip_offer.limits[key]} por dia`);
   return (
@@ -172,7 +174,8 @@ export default function Dashboard({ ctx }) {
                     {!pv ? "…" : cost ? <><Glyph id="gear-broken" size={14} /> {pv.reparo.cards.length} itens desgastados · {cost} Fragmentos</> : "itens em dia"}
                   </span>
                   <div className="row">
-                    {cost > 0 && <button className="small" onClick={() => autoRepair(d)} disabled={me.fragments < cost}>Reparar tudo</button>}
+                    {cost > 0 && <button className="small" onClick={() => autoRepair(d)} disabled={!me.perks?.includes("repair_all") || me.fragments < cost}
+                      title={me.perks?.includes("repair_all") ? undefined : "Pede a Melhoria Bancada de reparo"}>Reparar tudo</button>}
                     <button className="small" onClick={() => go(`decks?${d.id}`)}>Editar</button>
                   </div>
                 </div>

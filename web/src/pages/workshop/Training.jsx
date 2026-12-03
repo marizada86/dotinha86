@@ -1,12 +1,51 @@
+import { useState } from "react";
 import { api, cardInfo, levelCap } from "../../api.js";
 import { Glyph } from "../../Icons.jsx";
 import { EmptyState } from "../../ui.jsx";
 import { TRAIN_STEPS, levelFromXp, xpToNext } from "./plan.js";
+import PerkLock from "./PerkLock.jsx";
 import { DeckTag, WorkRow } from "./Row.jsx";
 
 // Treino: 10 / 50 / 100 Fragmentos com a prévia "+300 XP → nv 7 (teto 15)", barra até o próximo nível e o motivo de
 // cada opção desligada escrito na linha (PLAN-DOTA86-031 O5). Pro-player de deck vem primeiro.
-export default function Training({ ctx, pros, run, places }) {
+// Treino em grupo (SPEC-DOTA86-027): os pros de um deck de uma vez; quem passaria do limite do dia fica de fora.
+function GroupTraining({ ctx, pros, decks, run }) {
+  const { me, confirm } = ctx;
+  const [deckId, setDeckId] = useState(null);
+  const owned = !!me.perks?.includes("train_all");
+  const deck = decks.find((d) => d.id === deckId) ?? decks[0];
+  if (!deck) return null;
+  const ids = new Set((deck.slots ?? []).map((s) => s.pro));
+  const team = pros.filter((c) => ids.has(c.id));
+  const fit = (f) => team.filter((c) => (c.trained_today ?? 0) + f * me.prices.training_xp_per_fragment <= me.prices.daily_training_xp).length;
+  const train = async (f, n) => {
+    const ok = await confirm({ title: "Treinar o deck", confirmLabel: `Treinar por ${f * n} Fragmentos`,
+      body: <p>{n} pro-players de <b>{deck.name}</b> ganham {f * me.prices.training_xp_per_fragment} XP cada. Custa <b>{f * n} Fragmentos</b>.</p> });
+    if (ok) await run(() => api("combat/train-batch", { deck: deck.id, fragments: f, expected_cost: f * n }), `${n} pro-players treinados`);
+  };
+  return (
+    <div className="wk-batch">
+      {decks.length > 1 ? (
+        <label className="small">Treinar o deck{" "}
+          <select value={deck.id} onChange={(e) => setDeckId(Number(e.target.value))}>
+            {decks.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
+          </select>
+        </label>
+      ) : <span className="small">Treinar o deck <b>{deck.name}</b></span>}
+      {TRAIN_STEPS.map((f) => {
+        const n = fit(f);
+        return (
+          <button key={f} type="button" disabled={!owned || !n || me.fragments < f * n} onClick={() => train(f, n)}>
+            {n || 0} × {f} <Glyph id="crystal" size={14} /><span className="sr-only"> Fragmentos</span>
+          </button>
+        );
+      })}
+      {!owned && <PerkLock names={["Treino em grupo"]} />}
+    </div>
+  );
+}
+
+export default function Training({ ctx, pros, run, places, decks }) {
   const { me, cat } = ctx;
   const step = cat.rules.xp_per_level_step;
   const max = cat.rules.max_level;
@@ -20,6 +59,7 @@ export default function Training({ ctx, pros, run, places }) {
       <p className="small muted" style={{ margin: 0 }}>
         1 Fragmento = {perFrag} XP, até {daily} XP por pro-player por dia. O nível usado no combate respeita o teto da raridade.
       </p>
+      <GroupTraining ctx={ctx} pros={pros} decks={decks} run={run} />
       <ul className="wk-list">
         {ordered.map((c) => {
           const name = cardInfo(cat, c).name;

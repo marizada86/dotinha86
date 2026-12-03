@@ -220,16 +220,39 @@ def chests_opened(p: Player) -> int:
     return opened + sum((d or {}).get("chests", 0) for d in circuit)
 
 
+def perk_progress(p: Player) -> dict:
+    """Quanto a conta já fez de cada uso que as Melhorias pedem, lido do Ledger (usos antigos contam)."""
+    have = dict.fromkeys(("items_repaired", "pairs_fused", "cards_dismantled", "forges", "trainings"), 0)
+    rows = Ledger.objects.filter(player=p, action__in=["repair", "fuse", "fuse_batch", "dismantle", "forge", "train"])
+    for action, detail in rows.values_list("action", "detail"):
+        d = detail or {}
+        if action == "repair":
+            have["items_repaired"] += len(d.get("cards") or [None])
+        elif action in ("fuse", "fuse_batch"):
+            have["pairs_fused"] += len(d.get("pairs") or [None])
+        elif action == "dismantle":
+            have["cards_dismantled"] += len(d.get("cards") or [])
+        else:
+            have["forges" if action == "forge" else "trainings"] += 1
+    return {"chests_opened": chests_opened(p), **have}
+
+
+def require_perk(p: Player, perk_id: str) -> None:
+    """Trava das ações em lote (SPEC-DOTA86-027). Vale na API; as regras internas seguem chamando os serviços."""
+    if perk_id not in owned_perks(p):
+        raise GameError(f"Libere a Melhoria {P.PERKS[perk_id]['name']} na aba Bancada da Oficina")
+
+
 def owned_perks(p: Player) -> list[str]:
     """Playtester tem todas (PLAN-DOTA86-024 Q21)."""
     return sorted(k for k in P.PERKS if p.playtester or k in (p.perks or []))
 
 
 def perks_state(p: Player) -> list[dict]:
-    owned, have = set(owned_perks(p)), {"chests_opened": chests_opened(p)}
+    owned, have = set(owned_perks(p)), perk_progress(p)
     return [{"id": k, "name": v["name"], "family": v["family"], "description": v["description"],
              "fragments": v["fragments"], "owned": k in owned,
-             "need": {"text": v["need_text"], "count": v["need"]["count"],
+             "need": {"text": v["need_text"], "unit": v["unit"], "count": v["need"]["count"],
                       "have": min(have[v["need"]["kind"]], v["need"]["count"])}}
             for k, v in P.PERKS.items()]
 
@@ -242,9 +265,9 @@ def buy_perk(player_id: int, perk_id: str) -> None:
         raise GameError("Melhoria inexistente")
     if perk_id in owned_perks(p):
         raise GameError("Você já tem esta Melhoria")
-    missing = perk["need"]["count"] - chests_opened(p)
+    missing = perk["need"]["count"] - perk_progress(p)[perk["need"]["kind"]]
     if missing > 0:
-        raise GameError(f"Faltam {missing} baús abertos para liberar {perk['name']}")
+        raise GameError(f"Faltam {missing} {perk['unit']} para liberar {perk['name']}")
     p.perks = [*(p.perks or []), perk_id]
     _move(p, "perk_buy", fragments=-perk["fragments"], perk=perk_id)
 
@@ -886,6 +909,28 @@ def train(player_id: int, card_pk: int, fragments: int) -> dict:
     c.save(update_fields=["trained_day", "trained_today"])
     _add_xp(c, xp)
     return {"xp": c.xp, "level": c.level}
+
+
+@transaction.atomic
+def train_batch(player_id: int, deck_id: int, fragments: int, expected_cost: int) -> dict:
+    """Treina de uma vez os pro-players de um deck (Treino em grupo): mesmo custo e limite de `train`; quem passaria
+    do limite do dia fica de fora. Tudo ou nada, com o orçamento confirmado."""
+    p = _locked(player_id)
+    deck = Deck.objects.filter(owner=p, pk=deck_id).first()
+    if deck is None:
+        raise GameError("Deck inexistente")
+    if fragments <= 0:
+        raise GameError("Informe quantos Fragmentos gastar")
+    today, xp, cap = timezone.localdate(), fragments * E.TRAINING_XP_PER_FRAGMENT, E.limits(p.is_subscriber)["training_xp"]
+    fit = [c.pk for c in Card.objects.filter(owner=p, kind="pro", pk__in=deck.card_ids()).order_by("pk")
+           if (c.trained_today if c.trained_day == today else 0) + xp <= cap]
+    if not fit:
+        raise GameError("Nenhum pro-player deste deck pode treinar essa quantia hoje")
+    if fragments * len(fit) != expected_cost:
+        raise GameError("O custo mudou; confira o novo orçamento")
+    for pk in fit:
+        train(player_id, pk, fragments)
+    return {"trained": len(fit), "cost": expected_cost}
 
 
 def deck_power(p: Player, deck: Deck) -> float:

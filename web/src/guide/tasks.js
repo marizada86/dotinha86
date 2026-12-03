@@ -25,7 +25,7 @@ const FUSE_STEPS = [
   { target: "combate.tabs.fusao", advance: { click: true },
     text: "Abra a aba Fusão." },
   { target: "combate.fuse-batch", advance: "next", title: "Fundir em lote",
-    text: "Com 2 ou mais pares, Fundir em lote faz vários de uma vez, pelo mesmo custo de cada um. O jogo mostra o total e pede confirmação." },
+    text: "Com 2 ou mais pares, Fundir em lote faz vários de uma vez, pelo mesmo custo de cada um. O jogo mostra o total e pede confirmação. Pede a Prensa." },
   { target: "combate.fuse-action", advance: { click: true },
     text: "Duas cópias iguais e Fragmentos viram uma carta da raridade acima. O custo está no botão. Clique para fundir." },
   { advance: "next", title: "Fusão",

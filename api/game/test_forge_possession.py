@@ -14,7 +14,7 @@ def post(c, path, body):
 
 class ForgePossessionTests(TestCase):
     def setUp(self):
-        self.p = make_player("posse", fragments=100)
+        self.p = make_player("posse", fragments=100, perks=["forge_repair"])
         cat = S.catalog()
         self.item, self.other = [i for i in sorted(cat.items) if S.forge_price(i) is not None][:2]
         self.real = give(self.p, "item", self.item)                   # a conta de teste começa sem cartas

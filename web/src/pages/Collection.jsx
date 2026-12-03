@@ -185,7 +185,8 @@ export default function Collection({ ctx }) {
       {mode === "dismantle" && (
         <p className="small muted" style={{ margin: 0 }}>
           Modo seleção: clique nas cópias para selecionar e desmonte na barra de baixo. Cartas em deck e cópias da Forja não se desmontam.{" "}
-          <button type="button" className="ghost small" onClick={() => setSel(new Set(duplicates([...new Set(tiles.map((t) => t.e))])))}>Selecionar as repetidas visíveis</button>
+          <button type="button" className="ghost small" disabled={!me.perks?.includes("triage")} onClick={() => setSel(new Set(duplicates([...new Set(tiles.map((t) => t.e))])))}>Selecionar as repetidas visíveis</button>
+          {!me.perks?.includes("triage") && <>{" "}Pede a Melhoria Triagem. <a href="#/combate?bancada">Ver na Bancada</a></>}
         </p>
       )}
 

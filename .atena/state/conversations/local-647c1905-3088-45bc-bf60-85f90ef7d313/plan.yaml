@@ -10,8 +10,8 @@ active_plan:
   status: "APPROVED"
   approval_mode: "per-batch"
 plan_cursor:
-  batch: "B-002"
-  spec: ".atena/specs/SPEC-DOTA86-026/spec.md"
-  checkpoint: "B-002 liberado (2026-12-02, 'Libero o lote 2'): commits locais, nota de patch e pacote; a publicacao fica num plano do marizverso, junto do novo painel admin; feito: pacote ed771a973d31 (DEV-r6) e passagem escrita"
+  batch: "B-004"
+  spec: ".atena/specs/SPEC-DOTA86-027/spec.md"
+  checkpoint: "B-004 implementado e verificado (MELHORIAS-r1), reparo do deck trancado e commit local; pacote ed771a973d31 nao o inclui; B-005 aguarda aprovacao"
 suspension: null
 deferred_requests: []

@@ -301,6 +301,7 @@ def fuse(request, p):
 @require_POST
 @api
 def fuse_batch(request, p):
+    S.require_perk(p, "fuse_batch")
     pairs = [[int(i) for i in pair] for pair in _body(request)["pairs"]]
     return [card_json(c) for c in S.fuse_batch(p.pk, pairs)]
 
@@ -328,6 +329,7 @@ def burn(request, p):
 @require_POST
 @api
 def repair_batch(request, p):
+    S.require_perk(p, "repair_all")
     b = _body(request)
     return {"cost": S.repair_batch(p.pk, [int(i) for i in b["cards"]], int(b["expected_cost"]))}
 
@@ -335,12 +337,14 @@ def repair_batch(request, p):
 @require_POST
 @api
 def forge_repair(request, p):
+    S.require_perk(p, "forge_repair")
     return S.forge_repair(p.pk, int(_body(request)["target"]))
 
 
 @require_POST
 @api
 def burn_batch(request, p):
+    S.require_perk(p, "triage")
     return {"repaired": S.burn_batch(p.pk, [[int(i) for i in x] for x in _body(request)["pairs"]])}
 
 
@@ -388,6 +392,14 @@ def train(request, p):
     return S.train(p.pk, int(b["card"]), int(b["fragments"]))
 
 
+@require_POST
+@api
+def train_batch(request, p):
+    S.require_perk(p, "train_all")
+    b = _body(request)
+    return S.train_batch(p.pk, int(b["deck"]), int(b["fragments"]), int(b["expected_cost"]))
+
+
 @api
 def forge(request, p):
     if request.method == "POST":
@@ -426,6 +438,7 @@ def deck_preview(request, p, deck_id):
 @require_POST
 @api
 def auto_repair(request, p, deck_id):
+    S.require_perk(p, "repair_all")
     return {"cost": S.auto_repair(p.pk, deck_id, int(_body(request)["expected_cost"]))}
 
 

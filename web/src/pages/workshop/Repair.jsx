@@ -4,6 +4,7 @@ import { Glyph } from "../../Icons.jsx";
 import { CardPicker, EmptyState } from "../../ui.jsx";
 import { resetText } from "../../resetText.js";
 import { missing, repairOrder } from "./plan.js";
+import PerkLock from "./PerkLock.jsx";
 import { DeckSections, DeckTag, Frags, WorkRow } from "./Row.jsx";
 
 // Reparo (PLAN-DOTA86-022 U3): Reparar tudo e Reparar o que couber (lote, um só débito), Forja grátis do dia (forja a
@@ -16,6 +17,8 @@ export default function Repair({ ctx, cards, worn: wornRaw, forge, run, places }
   const { me, cat, confirm } = ctx;
   const [target, setTarget] = useState(null);
   const per = me.prices.repair_per_point;
+  const has = (id) => !!me.perks?.includes(id);
+  const [bulk, smith, triage] = [has("repair_all"), has("forge_repair"), has("triage")];
   const cost = (c) => missing(c) * per;
   const worn = repairOrder(wornRaw);
   if (!worn.length) return <section className="panel"><EmptyState icon="shield-ok" text="Nenhum item desgastado." /></section>;
@@ -103,10 +106,11 @@ export default function Repair({ ctx, cards, worn: wornRaw, forge, run, places }
       more={(
         <>
           {canForge && !c.forged && (
-            <button type="button" onClick={() => forgeRepair(c)} title="Forja uma cópia Comum, grátis, e a queima neste item">
+            <button type="button" disabled={!smith} onClick={() => forgeRepair(c)} title="Forja uma cópia Comum, grátis, e a queima neste item">
               <Glyph id="anvil" size={14} /> Forja grátis · +{forgeGain(c)}
             </button>
           )}
+          {canForge && !c.forged && !smith && <PerkLock names={["Fornalha"]} />}
           {forgeable && forgeLeft <= 0 && !c.forged && <span className="small muted">Forja grátis volta {resetText(me.today.resets_at)}.</span>}
           <button type="button" data-guide="combate.burn-action" onClick={() => setTarget(c)}>Queimar outra carta</button>
         </>
@@ -123,27 +127,28 @@ export default function Repair({ ctx, cards, worn: wornRaw, forge, run, places }
           <b>{total} Fragmentos</b> <span className="muted small">({per} por ponto)</span>.{worn.length > real.length ? ` ${worn.length - real.length} cópia(s) forjada(s) ficam de fora: servem para queimar.` : ""}
         </p>
         <div className="wk-batch">
-          <button type="button" className="primary" data-guide="combate.repair-all" disabled={me.fragments < total || total === 0} onClick={() => repairMany(batch, "Reparar tudo")}>
+          <button type="button" className="primary" data-guide="combate.repair-all" disabled={!bulk || me.fragments < total || total === 0} onClick={() => repairMany(batch, "Reparar tudo")}>
             Reparar tudo · <Frags value={total} />
           </button>
           {me.fragments < total && fit.length > 0 && (
-            <button type="button" data-guide="combate.repair-fit" onClick={() => repairMany(fit, "Reparar o que couber")}>
+            <button type="button" data-guide="combate.repair-fit" disabled={!bulk} onClick={() => repairMany(fit, "Reparar o que couber")}>
               Reparar o que couber · {fit.length} {fit.length === 1 ? "item" : "itens"} · <Frags value={spent} />
             </button>
           )}
           {canForge && firstTarget && (
-            <button type="button" data-guide="combate.forge-repair-top" onClick={() => forgeRepair(firstTarget)}
+            <button type="button" data-guide="combate.forge-repair-top" disabled={!smith} onClick={() => forgeRepair(firstTarget)}
               title="Forja uma cópia Comum, grátis, e a queima no item mais gasto (usa uma Forja do dia)">
               <Glyph id="anvil" size={14} /> Forja grátis no mais gasto · +{forgeGain(firstTarget)}
             </button>
           )}
           {plan.length > 0 && (
-            <button type="button" data-guide="combate.burn-suggested" onClick={burnSuggested}>
+            <button type="button" data-guide="combate.burn-suggested" disabled={!triage} onClick={burnSuggested}>
               Queimar sugeridas · {plan.length} {plan.length === 1 ? "cópia" : "cópias"} · +{gain}
             </button>
           )}
         </div>
-        {me.fragments < total && <p className="small muted" style={{ margin: 0 }}>Para reparar tudo faltam {total - me.fragments} Fragmentos.</p>}
+        <PerkLock names={[!bulk && "Bancada de reparo", !smith && canForge && firstTarget && "Fornalha", !triage && plan.length > 0 && "Triagem"].filter(Boolean)} />
+        {bulk && me.fragments < total && <p className="small muted" style={{ margin: 0 }}>Para reparar tudo faltam {total - me.fragments} Fragmentos.</p>}
         <p className="small muted" style={{ margin: 0 }}>
           Forja grátis hoje: {forgeLeft}/{forge.cap}{forgeLeft <= 0 ? ` (volta ${resetText(me.today.resets_at)})` : ""}. Em "Mais", cada item tem a Forja grátis e Queimar outra carta.
         </p>
