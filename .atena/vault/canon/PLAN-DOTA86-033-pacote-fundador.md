@@ -119,3 +119,8 @@ Pedido do dono: "o pacote fundador já vai ser implementado agora, para os playt
   Fundador e a frase da liberação; o parágrafo do Manual fica de fora nesta fase. **Não rodar `grant_founder`** para
   pagamento de conta playtester.
 - G1 e G2: **não resolvidos**; o dono assumiu o risco e vai tratar depois. G3: não se aplica a quem não recebe o pacote. Continua desligado até o dono mandar ligar.
+
+## 10. Decisão de 2026-12-03: lançar como está
+Dono, depois de usar o ambiente no ar: "O fundador vai lançar desse jeito mesmo, vou assumir os riscos". Vale o que está
+publicado (só playtesters, com o aviso de que não recebem o pacote; até 2027-01-02). G1 e G2 seguem **sem solução**, por
+conta e risco do dono; a recomendação do assistente de consultar a área jurídica ou contábil antes foi ouvida.
