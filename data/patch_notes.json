@@ -1,6 +1,17 @@
 {
   "patches": [
     {
+      "version": "2026-12-03.3",
+      "date": "2026-12-03",
+      "title": "Coleção: Colecionador e Combate",
+      "items": [
+        {"kind": "novidade", "text": "A Coleção ganhou o modo Combate: só o que você tem, por posição, com o poder de cada carta no early, no mid e no late."},
+        {"kind": "novidade", "text": "No modo Combate, \"Usar no deck\" coloca a carta no seu deck. Confira e salve em Decks."},
+        {"kind": "ajuste", "text": "O modo Colecionador agora abre nas coleções, com as miniaturas das cartas de cada uma. O álbum de antes está na aba \"Todas as cartas\"."},
+        {"kind": "ajuste", "text": "A Coleção lembra o modo que você usou por último neste aparelho."}
+      ]
+    },
+    {
       "version": "2026-12-03.2",
       "date": "2026-12-03",
       "title": "Quadro de Avisos e Perfil",

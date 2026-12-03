@@ -25,3 +25,6 @@ Miniaturas esticadas; "Usar no deck" não aplicava (carga dupla do React) e o en
 ## Não verificado
 O ajuste final da largura da miniatura a 390 px (nome encostava nela); coleções e álbum a 390 px; teclado, leitor de
 tela, desmontar e travar depois da mudança; conta com muitas cartas (tempo da rota).
+
+Depois (antes do pacote): a 390 px a miniatura não encosta mais no nome (14 px de folga); Coleções e "Todas as cartas"
+sem rolagem lateral.
