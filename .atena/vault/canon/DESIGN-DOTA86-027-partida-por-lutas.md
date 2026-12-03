@@ -3,6 +3,7 @@ id: DESIGN-DOTA86-027
 title: Partida por lutas em três trilhas, até um trono cair
 status: APROVADO r2 (2026-12-02, "Aprovo e libero": L1 a L6 como recomendado). Motor liberado, desligado por chave (SPEC-DOTA86-022).
   A r1 (frentes por trilha, soma no fim) foi substituída.
+  MECÂNICA CONFERIDA em 2026-12-02: "aprovado", dito pelo dono depois da página de conferência. Não autoriza ligar a chave.
 altera: PLAN-DOTA86-026 (Q1, Q2 e Q3), SPEC-DOTA86-020 (a cadência passa a depender do replay novo) e, no canon,
   PLAN-DOTA86-001 §5 (fases, barra e vitória)
 papéis consultados (execução sequencial no mesmo assistente, não revisão independente): Atena, Miyazaki

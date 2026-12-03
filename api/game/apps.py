@@ -19,6 +19,12 @@ class GameConfig(AppConfig):
     verbose_name = "Dota86"
 
     def ready(self):
+        from django.conf import settings
+
+        if settings.DOTA86_MATCH_ENGINE in ("duels", "fights"):   # só com DEBUG (settings.py)
+            from dota86 import rules
+            rules.MATCH_ENGINE = settings.DOTA86_MATCH_ENGINE
+
         if not _serving():
             return
 

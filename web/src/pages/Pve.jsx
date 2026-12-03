@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import Card from "../Card.jsx";
 import Replay from "../Replay.jsx";
+import BattleOverlay from "../battle/BattleOverlay.jsx";
 import { RARITY_LABEL, api } from "../api.js";
 import { Glyph } from "../Icons.jsx";
 import { Coin, Skeleton } from "../ui.jsx";
@@ -84,6 +85,8 @@ export default function Pve({ ctx }) {
   const [error, setError] = useState("");
   const [shown, setShown] = useState(0);
   const [replayDone, setReplayDone] = useState(false);
+  const [battleView, setBattleView] = useState(null);           // janela da batalha: null | "live" | "result"
+  const pending = useRef(null);                                 // o que só atualiza quando a batalha termina
   const [expanded, setExpanded] = useState(() => new Set());     // circuitos concluídos que o jogador abriu
   const timer = useRef(null);
   const replayRef = useRef(null);
@@ -111,6 +114,10 @@ export default function Pve({ ctx }) {
     return () => clearInterval(timer.current);
   }, []);
 
+  // Nada na página revela o resultado antes de a batalha terminar, ser pulada, fechada ou abandonada (SPEC-023).
+  const reveal = () => { const f = pending.current; pending.current = null; f?.(); };
+  useEffect(() => reveal, []);                                  // saiu da tela no meio da batalha
+
   const play = async () => {
     setBusy(true);
     setError("");
@@ -119,11 +126,18 @@ export default function Pve({ ctx }) {
       clearInterval(timer.current);
       setShown(0);
       setReplayDone(false);
+      reveal();
       setMatch(m);
-      const c = await loadCircuits();
-      if (m.rewards.first_clear) setStage(Math.min(c.cleared + 1, c.total));
-      await refresh();
-    } catch (e) { setError(e.message); }
+      const update = async () => {
+        const c = await loadCircuits();
+        if (m.rewards.first_clear) setStage(Math.min(c.cleared + 1, c.total));
+        await refresh();
+      };
+      if (m.replay?.version === 2) {                            // partida por lutas: abre a janela
+        pending.current = () => update().catch((e) => setError(e.message));
+        setBattleView("live");
+      } else await update();
+    } catch (e) { setError(e.message); setBattleView(null); }
     setBusy(false);
   };
 
@@ -136,12 +150,41 @@ export default function Pve({ ctx }) {
     return () => clearInterval(timer.current);
   }, [replayDone, match]);
   useEffect(() => {
-    if (match) replayRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (match && match.replay?.version !== 2) replayRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   }, [match]);
 
   const myPower = powers[deck];
   const current = data?.circuits.flatMap((c) => c.stages).find((s) => s.stage === stage);
   const circuit = data?.circuits.find((c) => c.stages.some((s) => s.stage === stage));
+  const battle = match?.replay?.version === 2;
+  const endBattle = () => { setReplayDone(true); reveal(); };
+  const closeBattle = () => { setBattleView(null); endBattle(); };
+  const actions = match && (
+    <>
+      {current && current.status !== "locked" && (
+        <button className="primary" disabled={busy} onClick={play}>
+          <Glyph id="swords" size={16} />{" "}
+          {match.rewards.first_clear ? `Desafiar a próxima etapa (${current.index}/${current.of})` : match.won ? "Jogar de novo" : "Tentar de novo"}
+        </button>
+      )}
+      {!match.won && <a className="small" href="#/decks">Ajustar o deck</a>}
+      {match.casual && !battle && <a className="small" href={`#/pve?partida=${match.id}`}>Abrir no console</a>}
+      <button className="ghost small" onClick={() => { if (battle) closeBattle(); matchupRef.current?.scrollIntoView({ behavior: "smooth" }); }}>Ver o circuito</button>
+    </>
+  );
+  const chests = replayDone && match?.chest_cards?.length > 0 && (
+    <>
+      <h3>Baús do circuito</h3>
+      <div className="reveal" data-guide="pve.chests">
+        {match.chest_cards.map((c, i) => (
+          <div key={c.id} className={`flip ${i < shown ? "shown" : ""}`}><Card cat={cat} card={c} /></div>
+        ))}
+      </div>
+      {shown < match.chest_cards.length && (
+        <button onClick={() => { clearInterval(timer.current); setShown(match.chest_cards.length); }}>Mostrar todas</button>
+      )}
+    </>
+  );
   return (
     <div className="grid">
       <div className="row page-head"><h1 style={{ margin: 0 }}>Modo Carreira</h1><HelpLink ctx={ctx} place="pve" /></div>
@@ -166,35 +209,21 @@ export default function Pve({ ctx }) {
           <li className="muted">Repetir etapas vencidas rende a recompensa normal, com o limite diário.</li>
         </ul>
       )}
-      {match && (
+      {match && !battle && (
         <div className="panel" ref={replayRef} data-guide="pve.result">
-          <Replay key={match.id} match={match} onDone={() => setReplayDone(true)} actions={(
-            <>
-              {current && current.status !== "locked" && (
-                <button className="primary" disabled={busy} onClick={play}>
-                  <Glyph id="swords" size={16} />{" "}
-                  {match.rewards.first_clear ? `Desafiar a próxima etapa (${current.index}/${current.of})` : match.won ? "Jogar de novo" : "Tentar de novo"}
-                </button>
-              )}
-              {!match.won && <a className="small" href="#/decks">Ajustar o deck</a>}
-              {match.casual && <a className="small" href={`#/pve?partida=${match.id}`}>Abrir no console</a>}
-              <button className="ghost small" onClick={() => matchupRef.current?.scrollIntoView({ behavior: "smooth" })}>Ver o circuito</button>
-            </>
-          )} />
-          {replayDone && match.chest_cards?.length > 0 && (
-            <>
-              <h3>Baús do circuito</h3>
-              <div className="reveal" data-guide="pve.chests">
-                {match.chest_cards.map((c, i) => (
-                  <div key={c.id} className={`flip ${i < shown ? "shown" : ""}`}><Card cat={cat} card={c} /></div>
-                ))}
-              </div>
-              {shown < match.chest_cards.length && (
-                <button onClick={() => { clearInterval(timer.current); setShown(match.chest_cards.length); }}>Mostrar todas</button>
-              )}
-            </>
-          )}
+          <Replay key={match.id} match={match} onDone={() => setReplayDone(true)} actions={actions} />
+          {chests}
         </div>
+      )}
+      {battle && (
+        <div className="panel row" data-guide="pve.result" style={{ justifyContent: "space-between" }}>
+          <span>Última batalha contra <b>{match.opponent}</b></span>
+          <button type="button" onClick={() => setBattleView("result")}>Ver resultado</button>
+        </div>
+      )}
+      {battle && battleView && (
+        <BattleOverlay match={match} cat={cat} startAtEnd={battleView === "result"} onFinish={endBattle} onClose={closeBattle}
+          actions={actions} extra={chests} />
       )}
       {data?.circuits.map((c) => (c.cleared && !expanded.has(c.id) && !c.stages.some((s) => s.stage === stage)) ? (
         <div className="panel row" key={c.id} style={{ justifyContent: "space-between" }}>

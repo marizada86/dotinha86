@@ -35,13 +35,15 @@ class FightResult(MatchResult):
     minutes: float = 0.0
     fights: list = field(default_factory=list)
     heroes: dict = field(default_factory=dict)
+    stats: dict = field(default_factory=dict)
 
     def replay(self) -> dict:
         """Replay versão 2: só dados do que aconteceu; o front não recalcula nada."""
         return {"version": 2, "winner": self.winner, "reason": self.reason, "ended_phase": self.ended_phase,
                 "minutes": round(self.minutes, 2), "bar": _r1(self.bar),
                 "structures": {"towers": list(R.FIGHT_TOWER_HP), "throne": R.FIGHT_THRONE_HP},
-                "lanes": list(R.FIGHT_LANES), "heroes": self.heroes, "events": self.fights, "shops": self.shops}
+                "lanes": list(R.FIGHT_LANES), "heroes": self.heroes, "events": self.fights, "shops": self.shops,
+                "stats": self.stats}
 
 
 class _Game:
@@ -64,6 +66,8 @@ class _Game:
         self.bar_after_phase: dict = {}
         self.tr: list = []
         self._power: dict = {}                                     # só muda quando há loja
+        self.stats = {s: {p: {"kills": 0, "deaths": 0, "assists": 0, "hero_damage": 0.0, "tower_damage": 0.0}
+                          for p in R.POSITIONS} for s in SIDES}
 
     # --- apoio ------------------------------------------------------------
     def emit(self, kind, phase, summary, detail):
@@ -148,7 +152,7 @@ class _Game:
     # --- luta e push ------------------------------------------------------
     def fight(self, lane, pos, phase, no_retreat):
         """Abate a abate: o lado com mais poder vivo tende a matar; quem tem menos poder morre mais; o lado em
-        desvantagem numérica pode fugir. Devolve [(lado que matou, posição de quem morreu)]."""
+        desvantagem numérica pode fugir. Devolve [(lado que matou, posição de quem morreu, quem matou, assistências)]."""
         up = {s: list(pos[s]) for s in SIDES}
         pw = {s: {p: max(self.power(s, p, phase).pw, 1e-9) for p in up[s]} for s in SIDES}
         kills = []
@@ -160,14 +164,45 @@ class _Game:
             victim = self.rng.choices(up[loser], [1 / pw[loser][p] for p in up[loser]])[0]
             up[loser].remove(victim)
             self.dead_until[loser][victim] = self.t + R.FIGHT_RESPAWN_BASE + self.t * R.FIGHT_RESPAWN_PER_MIN
-            kills.append((killer, victim))
-            taker = self.rng.choice(up[killer])
+            # quem mata é sorteado com peso pelo poder (PLAN-030 E1): o carry forte mata mais e leva o ouro
+            taker = self.rng.choices(up[killer], [pw[killer][p] for p in up[killer]])[0]
+            helpers = [p for p in up[killer] if p != taker]
+            kills.append((killer, victim, taker, helpers))
+            self.count_kill(killer, victim, taker, helpers, pw[killer])
             if phase in R.FARM_PHASES:
                 bonus = R.TACTICS[self.state[killer].lineup.tactic]["mid_gold_bonus"] if lane == "mid" else 0.0
                 self.state[killer].add_gold(taker, R.FIGHT_KILL_GOLD * (1 + bonus))
             if not no_retreat and up[loser] and len(up[loser]) < len(up[killer]) and self.rng.random() < R.FIGHT_RETREAT:
                 break
+        self.chip_damage(up, pw)
         return kills
+
+    # --- estatísticas (só apresentação; não sorteiam nada) -----------------
+    def hero_hp(self) -> float:
+        return R.FIGHT_HERO_HP + R.FIGHT_HERO_HP_PER_MIN * self.t
+
+    def deal(self, side, positions, amount, weight):
+        """Divide `amount` de dano em heróis entre `positions`, pelo peso de cada um."""
+        total = sum(weight[p] for p in positions)
+        for p in positions:
+            self.stats[side][p]["hero_damage"] += amount * weight[p] / total
+
+    def count_kill(self, side, victim, taker, helpers, weight):
+        self.stats[side][taker]["kills"] += 1
+        self.stats[OTHER[side]][victim]["deaths"] += 1
+        for p in helpers:
+            self.stats[side][p]["assists"] += 1
+        hp = self.hero_hp()
+        share = R.FIGHT_KILLER_SHARE if helpers else 1.0
+        self.deal(side, [taker], hp * share, weight)
+        if helpers:
+            self.deal(side, helpers, hp * (1 - share), weight)
+
+    def chip_damage(self, up, pw):
+        """Quem sobrou de cada lado também feriu quem sobrou do outro."""
+        for side in SIDES:
+            if up[side] and up[OTHER[side]]:
+                self.deal(side, up[side], self.hero_hp() * R.FIGHT_CHIP_DAMAGE * len(up[OTHER[side]]), pw[side])
 
     def open_lane(self, side) -> str:
         """Trilha em que o inimigo de `side` tem menos vida de torre."""
@@ -234,6 +269,11 @@ class _Game:
             target = self.open_lane(side) if phase != "early" and (ace or adv >= 3) else lane
             limit = {"early": 1, "mid": 4 if ace else 3, "late": 4}[phase]
             dealt, down = self.push(side, target, amount, ace, limit)
+            share = {p: max(self.power(side, p, phase).push, 0.0) for p in pos[side]}
+            if not sum(share.values()):
+                share = {p: 1.0 for p in pos[side]}
+            for p, v in share.items():
+                self.stats[side][p]["tower_damage"] += dealt * v / sum(share.values())
             push = {"side": side, "lane": target, "damage": _r1(dealt), "ace": ace}
             fell = [{"side": OTHER[side], "lane": target, "structure": s} for s in down]
             if tactic["tower_gold"] and phase in R.FARM_PHASES:
@@ -245,7 +285,7 @@ class _Game:
     def record(self, lane, pos, phase, pw, kills, alive, push, fell, factors):
         bar = self.bar()
         heroes = {s: " + ".join(self.hero(s, p) for p in pos[s]) for s in SIDES}
-        count = {s: sum(k == s for k, _ in kills) for s in SIDES}
+        count = {s: sum(k == s for k, *_ in kills) for s in SIDES}
         if push is None:
             who = "ninguém avança"
         elif push["damage"] > 0:
@@ -263,7 +303,8 @@ class _Game:
         self.events.append(line)
         entry = {"seq": len(self.fights) + 1, "t": round(self.t, 2), "phase": phase, "lane": lane,
                  "a": pos["A"], "b": pos["B"], "pw_a": _r1(pw["A"]), "pw_b": _r1(pw["B"]),
-                 "kills": [{"side": k, "victim": v} for k, v in kills], "alive": dict(alive),
+                 "kills": [{"side": k, "victim": v, "killer": by, "assists": h} for k, v, by, h in kills],
+                 "alive": dict(alive),
                  "dead": {s: [p for p in R.POSITIONS if self.dead_until[s][p] > self.t] for s in SIDES},
                  "push": push, "fell": fell, "hp": self.snapshot(), "bar": _r1(bar)}
         self.fights.append(entry)
@@ -315,10 +356,14 @@ class _Game:
                   for s in SIDES}
         heroes = {s: [{"pos": slot.position, "id": slot.hero_id, "hero": self.cat.heroes[slot.hero_id].name}
                       for slot in self.state[s].lineup.slots] for s in SIDES}
+        stats = {s: [{"pos": p, "kills": x["kills"], "deaths": x["deaths"], "assists": x["assists"],
+                      "hero_damage": round(x["hero_damage"]), "tower_damage": _r1(x["tower_damage"]),
+                      "gold": round(self.state[s].earned[p])}
+                     for p, x in self.stats[s].items()] for s in SIDES}
         return FightResult(self.winner, THRONE, phase, bar, self.pw_total, [], self.events, bought,
                            {s: dict(self.state[s].earned) for s in SIDES}, self.bar_after_phase, self.shops_done,
                            self.seed, self.shop_log, self.tr,
-                           minutes=self.t, fights=self.fights, heroes=heroes)
+                           minutes=self.t, fights=self.fights, heroes=heroes, stats=stats)
 
 
 def play_fight_match(catalog: Catalog, a: Lineup, b: Lineup, seed: int | None = None,

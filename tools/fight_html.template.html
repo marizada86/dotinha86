@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dota86: como está a mecânica da partida</title>
+<style>
+:root {
+  --bg: #f4f2ee; --panel: #ffffff; --ink: #1c1d22; --muted: #62646e; --line: #dcd8d0;
+  --a: #0f7a5a; --b: #b23b2e; --gold: #a66b00; --map: #dfe5d6; --lane: #c4b89a; --river: #b9d3dc;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #101216; --panel: #181b22; --ink: #e8e6e1; --muted: #989ba8; --line: #2b2f39;
+    --a: #3fc99a; --b: #f0705f; --gold: #e3ac45; --map: #1c261f; --lane: #4a4434; --river: #1d3440;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 system-ui, "Segoe UI", sans-serif; }
+main { max-width: 1160px; margin: 0 auto; padding: 24px 20px 64px; }
+h1 { font-size: 26px; margin: 0 0 4px; }
+h2 { font-size: 19px; margin: 36px 0 12px; }
+h3 { font-size: 15px; margin: 0 0 6px; }
+p { margin: 0 0 8px; }
+.muted { color: var(--muted); }
+.small { font-size: 13px; }
+.a { color: var(--a); } .b { color: var(--b); }
+.badge { display: inline-block; border: 1px solid var(--gold); color: var(--gold); border-radius: 99px; padding: 1px 10px; font-size: 13px; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+button, select { font: inherit; color: inherit; background: var(--panel); border: 1px solid var(--line); border-radius: 7px; padding: 5px 12px; cursor: pointer; }
+button:hover, select:hover { border-color: var(--muted); }
+button[aria-pressed="true"] { border-color: var(--gold); color: var(--gold); }
+button:focus-visible, select:focus-visible, input:focus-visible, tr:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.stage { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 16px; margin-top: 12px; }
+@media (max-width: 880px) { .stage { grid-template-columns: minmax(0, 1fr); } }
+svg { width: 100%; height: auto; display: block; border-radius: 8px; }
+input[type=range] { width: 100%; accent-color: var(--gold); }
+.bar { position: relative; height: 12px; border-radius: 6px; background: var(--line); overflow: hidden; margin: 4px 0 2px; }
+.bar i { position: absolute; top: 0; bottom: 0; transition: all .3s; }
+.bar b { position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: var(--ink); opacity: .5; }
+.heroes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0; }
+.hero { display: flex; gap: 6px; align-items: baseline; padding: 3px 8px; border-radius: 6px; border: 1px solid transparent; font-size: 14px; }
+.hero small { color: var(--muted); }
+.hero.in { border-color: var(--line); background: color-mix(in srgb, var(--ink) 6%, transparent); font-weight: 600; }
+.hero.dead { opacity: .42; text-decoration: line-through; }
+.kills { min-height: 74px; margin: 0; padding-left: 20px; font-size: 14px; }
+.verdict { min-height: 44px; font-weight: 600; margin-top: 8px; }
+.scroll { overflow: auto; max-height: 420px; }
+table { border-collapse: collapse; width: 100%; font-size: 13.5px; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 5px 9px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th { color: var(--muted); font-weight: 600; position: sticky; top: 0; background: var(--panel); }
+tbody tr[data-i] { cursor: pointer; }
+tbody tr[data-i]:hover { background: color-mix(in srgb, var(--ink) 6%, transparent); }
+tr.now { background: color-mix(in srgb, var(--gold) 18%, transparent); }
+tr.note td { color: var(--muted); font-style: italic; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
+.cards ul { margin: 0; padding-left: 18px; }
+code.f { display: block; background: color-mix(in srgb, var(--ink) 7%, transparent); border-radius: 6px; padding: 8px 10px; font-size: 13px; margin: 6px 0; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Como está a mecânica da partida</h1>
+  <p><span class="badge" id="status"></span></p>
+  <p class="muted">Partidas reais do motor novo, e os números lidos das regras em <span id="date"></span>. Isto é uma página de conferência, não a tela do jogo. <b>A</b> é o seu lado (embaixo, à esquerda); <b>B</b> é o adversário.</p>
+
+  <h2>Veja uma partida</h2>
+  <div class="row">
+    <label for="match">Exemplo</label>
+    <select id="match"></select>
+    <span id="teams" class="small"></span>
+  </div>
+
+  <div class="stage">
+    <div class="panel">
+      <svg id="map" viewBox="0 0 600 600" role="img" aria-label="Minimapa com as três trilhas"></svg>
+      <input id="slider" type="range" min="0" value="0" aria-label="Confronto">
+      <div class="row">
+        <button id="prev">Anterior</button>
+        <button id="play">Tocar</button>
+        <button id="next">Próximo</button>
+        <span class="muted small">velocidade</span>
+        <button data-speed="1">1×</button><button data-speed="2">2×</button><button data-speed="4">4×</button>
+      </div>
+      <p class="muted small">O motor não tem posição no mapa: o ponto da luta é desenhado entre as torres de pé da trilha. Em 1×, uma escaramuça dura cerca de 1,2 s e uma teamfight, cerca de 4 s.</p>
+    </div>
+    <div class="panel">
+      <div class="row" style="justify-content: space-between">
+        <h3 id="title"></h3>
+        <span id="clock" class="muted small"></span>
+      </div>
+      <div class="small muted">Vantagem em dano de estruturas</div>
+      <div class="bar"><i id="barfill"></i><b></b></div>
+      <div class="small" id="bartext"></div>
+      <div class="heroes"><div id="ha"></div><div id="hb"></div></div>
+      <h3>Abates, na ordem</h3>
+      <ol class="kills" id="kills"></ol>
+      <div class="verdict" id="verdict" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <h2>Todos os confrontos desta partida</h2>
+  <div class="panel scroll" id="feedbox">
+    <table>
+      <thead><tr><th>#</th><th>Min</th><th>Fase</th><th>Trilha</th><th>Luta</th><th>Abates A × B</th><th>Vivos A × B</th><th>Resultado</th></tr></thead>
+      <tbody id="feed"></tbody>
+    </table>
+  </div>
+
+  <h2>As regras</h2>
+  <div class="cards" id="rules"></div>
+
+  <h2>As táticas</h2>
+  <div class="panel scroll">
+    <table>
+      <thead><tr><th>Tática</th><th>Poder early / mid / late</th><th>Push early / mid / late</th><th>Push no meio</th><th>Farm early / mid</th><th>Ouro por torre</th><th>Abate no meio</th></tr></thead>
+      <tbody id="tactics"></tbody>
+    </table>
+  </div>
+
+  <h2>Em volume</h2>
+  <div class="panel scroll"><table><tbody id="volume"></tbody></table>
+  <p class="muted small" style="margin-top:8px">Só mostra que funciona. Não há meta de equilíbrio: os números são chutes iniciais, sem calibração.</p></div>
+
+  <h2>O que falta antes de ligar</h2>
+  <div class="panel">
+    <ul>
+      <li>As telas, o console do playtester e três testes da API ainda esperam o formato antigo. A tela atual mostraria a partida só como texto.</li>
+      <li>O índice de força fica cerca de 6 vezes mais lento e muda de escala; falta medir no servidor. Matchmaking, MMR e a dificuldade da Carreira mudam.</li>
+      <li>O trono quase nunca cai antes do late, o que afeta os Fragmentos extras. Conquista de virada, Manual, Guia e métricas ainda pensam em duelos.</li>
+      <li>Não há loja nova no late longo: a última compra é no começo do late.</li>
+    </ul>
+    <p class="muted small">Registro completo: .atena/evidence/LUTAS-r1.md. Para regenerar esta página: python -B tools/fight_html.py</p>
+  </div>
+</main>
+
+<script type="application/json" id="data">__DATA__</script>
+<script>
+const D = JSON.parse(document.getElementById("data").textContent);
+const R = D.rules;
+const $ = (id) => document.getElementById(id);
+const num = (x, d = 0) => Number(x).toLocaleString("pt-BR", { minimumFractionDigits: d, maximumFractionDigits: d });
+const other = (s) => (s === "A" ? "B" : "A");
+const LANE = { top: "cima", mid: "meio", bot: "baixo" };
+const IN_LANE = { top: "na rota de cima", mid: "no meio", bot: "na rota de baixo" };
+const PHASE = { early: "Early", mid: "Mid", late: "Late" };
+
+// ---- mapa ---------------------------------------------------------------
+const PATHS = {                       // sempre da base de A para a base de B
+  top: [[80, 520], [66, 480], [66, 120], [84, 84], [120, 66], [480, 66], [520, 80]],
+  mid: [[80, 520], [520, 80]],
+  bot: [[80, 520], [120, 534], [480, 534], [516, 516], [534, 480], [534, 120], [520, 80]],
+};
+const AT = { A: [0.40, 0.27, 0.14], B: [0.60, 0.73, 0.86] };   // T1, T2, T3 ao longo da trilha
+function point(lane, s) {
+  const p = PATHS[lane];
+  const seg = p.slice(1).map((q, i) => Math.hypot(q[0] - p[i][0], q[1] - p[i][1]));
+  let left = s * seg.reduce((x, y) => x + y, 0);
+  for (let i = 0; i < seg.length; i++) {
+    if (left <= seg[i]) {
+      const f = left / seg[i];
+      return [p[i][0] + (p[i + 1][0] - p[i][0]) * f, p[i][1] + (p[i + 1][1] - p[i][1]) * f];
+    }
+    left -= seg[i];
+  }
+  return p[p.length - 1];
+}
+function front(hp, side, lane) {
+  const i = hp[side][lane].findIndex((x) => x > 0);
+  return i < 0 ? (side === "A" ? 0.08 : 0.92) : AT[side][i];
+}
+function freshHp() {
+  const one = () => ({ top: [...R.FIGHT_TOWER_HP], mid: [...R.FIGHT_TOWER_HP], bot: [...R.FIGHT_TOWER_HP], throne: R.FIGHT_THRONE_HP });
+  return { A: one(), B: one() };
+}
+function drawMap(ev, hp, dead, showPush) {
+  let s = `<rect width="600" height="600" fill="var(--map)"/>`;
+  s += `<path d="M40 40 L560 560" stroke="var(--river)" stroke-width="46" fill="none" stroke-linecap="round"/>`;
+  for (const lane of Object.keys(PATHS)) {
+    s += `<polyline points="${PATHS[lane].join(" ")}" fill="none" stroke="var(--lane)" stroke-width="18" stroke-linejoin="round" stroke-linecap="round"/>`;
+  }
+  s += `<text x="300" y="38" text-anchor="middle" fill="var(--muted)" font-size="13">rota de cima</text>`;
+  s += `<text x="300" y="576" text-anchor="middle" fill="var(--muted)" font-size="13">rota de baixo</text>`;
+  for (const side of ["A", "B"]) {
+    const color = `var(--${side.toLowerCase()})`;
+    for (const lane of Object.keys(PATHS)) {
+      hp[side][lane].forEach((v, i) => {
+        const [x, y] = point(lane, AT[side][i]);
+        const pct = v / R.FIGHT_TOWER_HP[i];
+        if (v <= 0) {
+          s += `<path d="M${x - 7} ${y - 7}l14 14M${x + 7} ${y - 7}l-14 14" stroke="${color}" stroke-width="3" opacity=".45"/>`;
+          return;
+        }
+        s += `<g><title>${side} T${i + 1} ${LANE[lane]}: ${num(v, 1)} de ${num(R.FIGHT_TOWER_HP[i])}</title>`;
+        s += `<rect x="${x - 10}" y="${y - 10}" width="20" height="20" rx="3" fill="var(--panel)" stroke="${color}" stroke-width="2.5"/>`;
+        s += `<rect x="${x - 7}" y="${y + 7 - 14 * pct}" width="14" height="${14 * pct}" fill="${color}"/></g>`;
+      });
+    }
+    const [tx, ty] = side === "A" ? [80, 520] : [520, 80];
+    const v = hp[side].throne;
+    s += `<g><title>Trono de ${side}: ${num(v, 1)} de ${num(R.FIGHT_THRONE_HP)}</title><circle cx="${tx}" cy="${ty}" r="30" fill="var(--panel)" stroke="${color}" stroke-width="4"/>`;
+    s += `<circle cx="${tx}" cy="${ty}" r="${24 * Math.sqrt(Math.max(0, v) / R.FIGHT_THRONE_HP)}" fill="${color}" opacity=".8"/>`;
+    s += `<text x="${tx}" y="${ty + 6}" text-anchor="middle" font-size="18" font-weight="700" fill="var(--ink)">${side}</text></g>`;
+  }
+  if (ev) {
+    const sA = front(hp, "A", ev.lane), sB = front(hp, "B", ev.lane);
+    const [x, y] = point(ev.lane, (sA + sB) / 2);
+    s += `<circle cx="${x}" cy="${y}" r="34" fill="var(--gold)" opacity=".18" stroke="var(--gold)" stroke-width="2"/>`;
+    for (const [side, list, dx] of [["A", ev.a, -1], ["B", ev.b, 1]]) {
+      list.forEach((pos, i) => {
+        const off = (i - (list.length - 1) / 2) * 19;
+        const hx = x + dx * 17 + off * 0.7, hy = y - dx * 17 + off * 0.7;
+        const down = dead[side].has(pos);
+        s += `<circle cx="${hx}" cy="${hy}" r="9.5" fill="${down ? "var(--panel)" : `var(--${side.toLowerCase()})`}" stroke="var(--${side.toLowerCase()})" stroke-width="2"/>`;
+        s += `<text x="${hx}" y="${hy + 4}" text-anchor="middle" font-size="11" font-weight="700" fill="${down ? "var(--muted)" : "var(--panel)"}">${down ? "✕" : pos}</text>`;
+      });
+    }
+    if (showPush && ev.push) {
+      const foe = other(ev.push.side);
+      const target = front(hp, foe, ev.push.lane);
+      const [px, py] = point(ev.push.lane, target);
+      const color = `var(--${ev.push.side.toLowerCase()})`;
+      s += `<circle cx="${px}" cy="${py}" r="22" fill="none" stroke="${color}" stroke-width="3" stroke-dasharray="6 4"/>`;
+      if (ev.push.damage > 0) {
+        const lx = Math.min(540, Math.max(60, px)), ly = py < 90 ? py + 44 : py - 30;
+        s += `<text x="${lx}" y="${ly}" text-anchor="middle" font-size="19" font-weight="800" fill="${color}" stroke="var(--panel)" stroke-width="4" paint-order="stroke">−${num(ev.push.damage, 1)}</text>`;
+      }
+    }
+  }
+  $("map").innerHTML = s;
+}
+
+// ---- partida ------------------------------------------------------------
+let M, index = 0, shown = 0, applied = true, playing = false, speed = 1, timers = [];
+const heroName = (side, pos) => M.heroes[side].find((h) => h.pos === pos).hero;
+const stop = () => { timers.forEach(clearTimeout); timers = []; };
+
+function outcome(ev) {
+  if (!ev.push) return "Empate em vivos: ninguém avança.";
+  const who = `${ev.push.side} tem mais gente viva`;
+  const where = `${IN_LANE[ev.push.lane]}${ev.push.lane !== ev.lane ? " (trocou para a trilha mais aberta)" : ""}`;
+  if (!ev.push.damage) return `${who}, mas não há estrutura ao alcance nesta fase.`;
+  const fell = ev.fell.map((f) => (f.structure === "throne" ? `o trono de ${f.side}` : `a ${f.structure} de ${f.side}`)).join(" e ");
+  return `${who}: ${num(ev.push.damage, 1)} de dano ${where}${ev.push.ace ? ", time inimigo inteiro morto" : ""}.` + (fell ? ` Caiu ${fell}.` : "");
+}
+
+function render() {
+  const ev = M.events[index];
+  const before = index ? M.events[index - 1] : null;
+  const hp = applied ? ev.hp : before ? before.hp : freshHp();
+  const bar = applied ? ev.bar : before ? before.bar : 0;
+  // quem já estava morto ao começar a luta, mais os abates mostrados até agora
+  const dead = { A: new Set(), B: new Set() };
+  for (const side of ["A", "B"]) {
+    const dying = ev.kills.filter((k) => other(k.side) === side).map((k) => k.victim);
+    ev.dead[side].filter((p) => !dying.includes(p)).forEach((p) => dead[side].add(p));
+  }
+  ev.kills.slice(0, shown).forEach((k) => dead[other(k.side)].add(k.victim));
+  drawMap(ev, hp, dead, applied);
+
+  $("title").textContent = `Confronto ${index + 1} de ${M.events.length}: ${ev.a.length}x${ev.b.length}, ${ev.lane === "mid" ? "meio" : "rota de " + LANE[ev.lane]}`;
+  $("clock").textContent = `${PHASE[ev.phase]} · min ${num(ev.t)}`;
+  $("slider").value = index;
+  const w = Math.abs(bar) / 2;
+  Object.assign($("barfill").style, { left: bar >= 0 ? "50%" : `${50 - w}%`, width: `${w}%`, background: `var(--${bar >= 0 ? "a" : "b"})` });
+  $("bartext").innerHTML = bar === 0 ? "equilibrado" : `<span class="${bar > 0 ? "a" : "b"}">${bar > 0 ? "A" : "B"} na frente, ${num(Math.abs(bar))} de 100</span>`;
+  for (const [side, id, key, pw] of [["A", "ha", "a", ev.pw_a], ["B", "hb", "b", ev.pw_b]]) {
+    const cls = side.toLowerCase();
+    $(id).innerHTML = `<div class="${cls}"><b>${side} · ${M.teams[side]}</b><div class="small muted">poder na luta ${num(pw)}</div></div>` +
+      M.heroes[side].map((h) => `<div class="hero ${ev[key].includes(h.pos) ? "in" : ""} ${dead[side].has(h.pos) ? "dead" : ""}"><small>${h.pos}</small>${h.hero}</div>`).join("");
+  }
+  $("kills").innerHTML = ev.kills.slice(0, shown).map((k) =>
+    `<li><span class="${k.side.toLowerCase()}">${k.side}</span> mata ${heroName(other(k.side), k.victim)}</li>`).join("");
+  $("verdict").textContent = applied
+    ? outcome(ev) + (index === M.events.length - 1 ? ` ${M.winner} vence aos ${num(M.minutes)} min.` : "")
+    : "Luta em andamento…";
+  $("play").textContent = playing ? "Pausar" : "Tocar";
+  document.querySelectorAll("#feed tr[data-i]").forEach((tr) => tr.classList.toggle("now", Number(tr.dataset.i) === index));
+  const now = document.querySelector("#feed tr.now");
+  if (now) {
+    const box = $("feedbox");
+    if (now.offsetTop < box.scrollTop + 40 || now.offsetTop > box.scrollTop + box.clientHeight - 50) box.scrollTop = now.offsetTop - box.clientHeight / 2;
+  }
+}
+
+function animate() {           // abates um a um, depois o push
+  stop();
+  const ev = M.events[index];
+  shown = 0; applied = false; render();
+  const total = (Math.max(ev.a.length, ev.b.length) >= 4 ? 4000 : 1200) / speed;
+  const step = total / (ev.kills.length + 2);
+  ev.kills.forEach((_, i) => timers.push(setTimeout(() => { shown = i + 1; render(); }, step * (i + 1))));
+  timers.push(setTimeout(() => { applied = true; render(); }, step * (ev.kills.length + 1)));
+  timers.push(setTimeout(() => {
+    if (index < M.events.length - 1) { index += 1; animate(); } else { playing = false; render(); }
+  }, total + 250 / speed));
+}
+function show(i) {             // um confronto já resolvido
+  stop(); playing = false;
+  index = Math.max(0, Math.min(M.events.length - 1, i));
+  shown = M.events[index].kills.length; applied = true; render();
+}
+
+function buildFeed() {
+  const rows = [];
+  const shop = (name, label) => {
+    const list = M.shops.filter((x) => x.shop === name);
+    if (!list.length) return;
+    const n = (s) => list.filter((x) => x.side === s).reduce((t, x) => t + x.bought.length, 0);
+    rows.push(`<tr class="note"><td></td><td colspan="7">${label}: A compra ${n("A")} itens, B compra ${n("B")}</td></tr>`);
+  };
+  shop("inicial", "Loja inicial");
+  let last = "early";
+  M.events.forEach((ev, i) => {
+    if (last === "early" && ev.phase !== "early") shop("fim do early", "Farm do early e loja");
+    if (ev.phase === "late" && last !== "late") shop("late", "Farm do mid e loja do late (itens completos)");
+    last = ev.phase;
+    const k = (s) => ev.kills.filter((x) => x.side === s).length;
+    let result = "ninguém avança";
+    if (ev.push) {
+      const fell = ev.fell.map((f) => (f.structure === "throne" ? "TRONO" : f.structure)).join(", ");
+      result = `<span class="${ev.push.side.toLowerCase()}">${ev.push.side} ${ev.push.damage ? "empurra " + num(ev.push.damage, 1) + " " + IN_LANE[ev.push.lane] : "sem alcance"}</span>` + (fell ? ` · cai ${fell}` : "");
+    }
+    rows.push(`<tr data-i="${i}" tabindex="0"><td>${i + 1}</td><td>${num(ev.t)}</td><td>${PHASE[ev.phase]}</td><td>${LANE[ev.lane]}</td><td>${ev.a.length}x${ev.b.length}</td><td>${k("A")} × ${k("B")}</td><td>${ev.alive.A} × ${ev.alive.B}</td><td>${result}</td></tr>`);
+  });
+  $("feed").innerHTML = rows.join("");
+}
+
+function load(i) {
+  M = D.matches[i];
+  $("teams").innerHTML = `<span class="a">A ${M.teams.A}</span> (${M.tactics.A}) contra <span class="b">B ${M.teams.B}</span> (${M.tactics.B}) · seed ${M.seed}`;
+  $("slider").max = M.events.length - 1;
+  buildFeed();
+  show(0);
+}
+
+$("match").innerHTML = D.matches.map((m, i) => `<option value="${i}">${m.label}: ${m.winner} vence aos ${num(m.minutes)} min</option>`).join("");
+$("match").onchange = (e) => load(Number(e.target.value));
+$("slider").oninput = (e) => show(Number(e.target.value));
+$("prev").onclick = () => show(index - 1);
+$("next").onclick = () => show(index + 1);
+$("play").onclick = () => {
+  if (playing) return show(index);
+  if (index === M.events.length - 1) index = 0;
+  playing = true; animate();
+};
+const setSpeed = (v) => {
+  speed = v;
+  document.querySelectorAll("[data-speed]").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.speed) === v)));
+};
+document.querySelectorAll("[data-speed]").forEach((b) => (b.onclick = () => setSpeed(Number(b.dataset.speed))));
+$("feed").onclick = (e) => { const tr = e.target.closest("tr[data-i]"); if (tr) show(Number(tr.dataset.i)); };
+$("feed").onkeydown = (e) => { if (e.key === "Enter" && e.target.dataset.i) show(Number(e.target.dataset.i)); };
+
+// ---- regras -------------------------------------------------------------
+$("status").textContent = R.MATCH_ENGINE === "fights" ? "Motor por lutas LIGADO" : "Motor por lutas pronto e DESLIGADO: o jogo ainda usa o motor de duelos";
+$("date").textContent = D.date.split("-").reverse().join("/");
+const sizes = (p) => R.FIGHT_SIZES[p].map(([n, w]) => `${n}x${n} ${w}%`).join(" · ");
+const respawn = (t) => num(R.FIGHT_RESPAWN_BASE + t * R.FIGHT_RESPAWN_PER_MIN, 1);
+const k = R.FIGHT_POWER_K;
+const edge = Math.round((100 * 1.1 ** k) / (1.1 ** k + 1));
+const card = (title, html) => `<div class="panel"><h3>${title}</h3>${html}</div>`;
+$("rules").innerHTML = [
+  card("1. Quem vence", `<p>Quem derruba o trono inimigo. Não há vitória por pontos nem por tempo.</p>`),
+  card("2. Fases", `<ul><li><b>Early (0 a ${R.FIGHT_EARLY_END} min):</b> ${R.FIGHT_EARLY_ROUNDS} rodadas de rota contra rota. Meio 2 × 2; nas pontas, posições 1 e 5 contra 3 e 4.</li><li><b>Mid (até ${R.FIGHT_MID_END} min):</b> um confronto a cada ${num(R.FIGHT_STEP.mid, 1)} min. Tamanho: ${sizes("mid")}.</li><li><b>Late:</b> um a cada ${num(R.FIGHT_STEP.late, 1)} min. Tamanho: ${sizes("late")}.</li></ul><p class="small muted">Os heróis e a trilha de cada luta são sorteados entre os vivos.</p>`),
+  card("3. A luta, abate a abate", `<p>Cada abate sorteia o lado pelo poder somado de quem ainda está de pé:</p><code class="f">chance de A = poderA^${k} / (poderA^${k} + poderB^${k})</code><ul><li>10% a mais de poder dá cerca de ${edge}% de chance no abate.</li><li>Quem tem menos poder tende a morrer primeiro.</li><li>O lado com menos gente de pé foge em ${Math.round(R.FIGHT_RETREAT * 100)}% das vezes, depois de cada abate.</li><li>Quem morre volta depois de um tempo: ${respawn(10)} min no minuto 10, ${respawn(30)} no 30, ${respawn(50)} no 50.</li></ul>`),
+  card("4. O push", `<p>Depois da luta, quem tem <b>mais heróis vivos</b> empurra. Conta o time inteiro; no early, só a rota.</p><code class="f">dano = diferença de vivos
+ × (1 + push médio dos que lutaram / 10 × ${num(R.PUSH_STAT_SCALE, 1)})
+ × tática (e o peso do meio, se a luta foi lá)
+ × ${num(R.FIGHT_ACE_MULT)} se o time inimigo está todo morto
+ × aceleração depois do minuto ${R.FIGHT_ESCALATE_AT}</code><p>Normalmente bate na trilha da luta. Com 3 ou mais de vantagem, ou time morto, vai para a trilha mais aberta (menos no early).</p>`),
+  card("5. As estruturas", `<ul><li>Cada lado tem, por trilha, T1 (${R.FIGHT_TOWER_HP[0]}), T2 (${R.FIGHT_TOWER_HP[1]}) e T3 (${R.FIGHT_TOWER_HP[2]}) de vida, e um trono (${R.FIGHT_THRONE_HP}).</li><li>A vida não se recupera.</li><li>O dano que sobra só passa adiante com o time inimigo todo morto.</li><li>Early: só a T1. Mid: o trono só com o time morto. Late: o trono pode cair.</li><li>O trono exige as três torres daquela trilha no chão.</li></ul>`),
+  card("6. O fim é garantido", `<ul><li>Depois do minuto ${R.FIGHT_ESCALATE_AT}, o dano cresce 100% a cada ${R.FIGHT_ESCALATE_SPAN} min.</li><li>Depois do minuto ${R.FIGHT_FORCE_AT}, só lutas completas e sem fuga.</li></ul>`),
+  card("7. Ouro e itens", `<ul><li>Poder por fase, pros, sinergia, táticas, farm e durabilidade são os do motor atual.</li><li>Cada abate dá ${num(R.FIGHT_KILL_GOLD)} de ouro, no early e no mid.</li><li>Lojas: antes do early, depois do early e no começo do late.</li><li>O lado atrás no fim de cada fase ganha um pouco mais no farm.</li></ul>`),
+].join("");
+const trio = (o) => ["early", "mid", "late"].map((p) => "×" + num(o[p], 2)).join(" / ");
+$("tactics").innerHTML = R.tactics.map((t) => `<tr><td>${t.label}</td><td>${trio(t.power)}</td><td>${trio(t.push)}</td><td>×${num(t.mid_lane, 1)}</td><td>×${num(t.farm.early, 2)} / ×${num(t.farm.mid, 2)}</td><td>${t.tower_gold || "não"}</td><td>${t.mid_gold ? "+" + Math.round(t.mid_gold * 100) + "%" : "não"}</td></tr>`).join("");
+const V = D.volume;
+const spread = (v, unit) => `10%: ${v[0]}${unit} · metade: ${v[1]}${unit} · 90%: ${v[2]}${unit} · máximo: ${v[3]}${unit}`;
+$("volume").innerHTML = [
+  ["Partidas simuladas", `${num(V.n)}, todas com um trono derrubado`],
+  ["Confrontos por partida", spread(V.fights, "")],
+  ["Duração no relógio da partida", spread(V.minutes, " min")],
+  ["Fase em que o trono caiu", `mid ${num(V.ended.mid, 1)}% · late ${num(V.ended.late, 1)}%`],
+  ["Deck de maior poder vence", `${V.stronger}% das vezes`],
+].map(([a, b]) => `<tr><td>${a}</td><td>${b}</td></tr>`).join("");
+
+setSpeed(1);
+load(0);
+</script>
+</body>
+</html>

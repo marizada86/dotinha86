@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { api } from "../api.js";
 import { Glyph } from "../Icons.jsx";
 import { ReplayConsole } from "../MatchConsole.jsx";
@@ -8,7 +8,8 @@ import "../home.css";
 import HelpLink from "../guide/HelpLink.jsx";
 
 // Histórico de partidas (PLAN-DOTA86-008 §2.9; PLAN-DOTA86-025 M2): não há mais a página "Partidas"; cada modo tem a sua
-// aba "Histórico" (#/pve?aba=historico, #/pvp?aba=historico) e o replay abre em #/<modo>?partida=<id>.
+// aba "Histórico" (#/pve?aba=historico, #/pvp?aba=historico). Clicar numa partida a abre ali mesmo, embaixo da linha;
+// o link #/<modo>?partida=<id> (de fora do histórico) leva à lista com essa partida já aberta.
 // Partida casual da conta playtester (PLAN-DOTA86-011 §1, SPEC-012 PT3c): selo Teste, filtro Reais/Teste, sem
 // moedas na ficha e, ao abrir, o replay com o console de eventos.
 const REASON = { throne: "por trono", bar: "por pontos", pw: "no poder", tie_default: "no desempate" };
@@ -26,10 +27,11 @@ export function ago(iso) {
 /** Rota do modo de uma partida (as de teste do playtester ficam no Modo playtester). */
 export const modeRoute = (mode) => (mode === "pvp" ? "pvp" : mode === "playtest" ? "playtest" : "pve");
 
-export function MatchChip({ m, compact = false }) {
+export function MatchChip({ m, compact = false, expanded, onToggle }) {
   return (
     <a className={`mchip ${m.won ? "won" : "lost"}`} href={`#/${modeRoute(m.mode)}?partida=${m.id}`}
-      title={new Date(m.created).toLocaleString("pt-BR")}>
+      title={new Date(m.created).toLocaleString("pt-BR")} aria-expanded={onToggle ? expanded : undefined}
+      onClick={onToggle && ((e) => { e.preventDefault(); onToggle(m.id); })}>
       <Glyph id={m.won ? "shield-ok" : "shield-broken"} size={18} />
       <span className="mchip-main">
         <span><b>{m.won ? "Vitória" : "Derrota"}</b> <span className="muted small">{REASON[m.reason] ?? ""} · {PHASE[m.ended_phase] ?? m.ended_phase}</span></span>
@@ -110,34 +112,45 @@ function History({ ctx, mode, title }) {
   }, []);
   useEffect(() => {
     setOpen(null);
+    setError("");
     if (openId) api(`matches/${openId}`).then(setOpen).catch((e) => setError(e.message));
   }, [openId]);
+  // chegando por um link de fora, a partida pedida pode estar no meio da lista: rola até ela
+  const linked = useRef(wantedId());
+  const detail = useRef(null);
+  useEffect(() => {
+    if (open && list && linked.current === open.id) { linked.current = null; detail.current?.scrollIntoView({ block: "nearest" }); }
+  }, [open, list]);
+  const toggle = (id) => setOpenId((v) => (v === id ? null : id));
 
-  if (openId) {
-    return (
-      <div className="grid">
-        <div className="row">
-          <a className="button-like small" href={`#/${mode}${mode === "playtest" ? "" : "?aba=historico"}`}>← Histórico</a>
-          <h1 style={{ margin: 0 }}>Replay</h1>
-          <HelpLink ctx={ctx} place="replay" />
-        </div>
-        {error && <div className="error">{error}</div>}
-        {!open ? !error && <Skeleton lines={6} />
-          : open.casual && open.trace?.length ? <ReplayConsole match={open} cat={ctx.cat} />
-            : <div className="panel"><Replay key={open.id} match={open} /></div>}
-      </div>
-    );
-  }
+  const panel = openId && (
+    <div className="grid mopen" ref={detail}>
+      {error && <div className="error">{error}</div>}
+      {!open || open.id !== openId ? !error && <Skeleton lines={6} />
+        : (
+          <>
+            <div className="row" style={{ justifyContent: "space-between" }}>
+              <h2 style={{ margin: 0 }}>{open.replay?.version === 2 ? "Resumo da partida" : "Replay"}</h2>
+              <HelpLink ctx={ctx} place="replay" />
+            </div>
+            {open.casual && open.trace?.length && open.replay?.version !== 2 ? <ReplayConsole match={open} cat={ctx.cat} />
+              : <div className="panel"><Replay key={open.id} match={open} cat={ctx.cat} summary /></div>}
+          </>
+        )}
+    </div>
+  );
 
   const hasTest = (list ?? []).some((m) => m.casual);
   const ofKind = (list ?? []).filter((m) => kind === "all" || (kind === "test") === !!m.casual);
   const shown = ofKind.filter((m) => filter === "all" || (filter === "won") === m.won);
   const wins = ofKind.filter((m) => m.won).length;
   const tests = (list ?? []).filter((m) => m.casual).length;
+  const listed = shown.some((m) => m.id === openId);          // link para partida antiga ou fora do filtro
   return (
     <div className="grid">
       <div className="row page-head"><h1 style={{ margin: 0 }}>{title}</h1><HelpLink ctx={ctx} place="partidas" /></div>
-      {error && <div className="error">{error}</div>}
+      {error && !openId && <div className="error">{error}</div>}
+      {list && !listed && panel}
       {!list && !error ? <Skeleton lines={5} /> : list.length === 0 ? (
         <EmptyState icon="swords" text="Nenhuma partida ainda." action={mode === "playtest" ? undefined : { label: "Jogar agora", onClick: () => (window.location.hash = `/${mode}`) }} />
       ) : (
@@ -157,7 +170,14 @@ function History({ ctx, mode, title }) {
             </div>
             <span className="small muted">Últimas {list.length} partidas</span>
           </div>
-          <div className="mlist">{shown.map((m) => <MatchChip key={m.id} m={m} />)}</div>
+          <div className="mlist">
+            {shown.map((m) => (
+              <Fragment key={m.id}>
+                <MatchChip m={m} expanded={m.id === openId} onToggle={toggle} />
+                {m.id === openId && panel}
+              </Fragment>
+            ))}
+          </div>
         </>
       )}
     </div>

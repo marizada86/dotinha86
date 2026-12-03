@@ -1,0 +1,62 @@
+import { useEffect, useRef } from "react";
+import { Glyph } from "../Icons.jsx";
+import BattlePlayer from "./BattlePlayer.jsx";
+
+// Janela da batalha (SPEC-DOTA86-023), no padrão da abertura de baú: sobreposição com foco preso, sem
+// <dialog showModal> (cobriria o holofote do Guia). Clicar fora não fecha. Esc: vai ao resultado; de novo, fecha.
+// Com o balão do Guia na tela, o teclado é dele.
+export default function BattleOverlay({ match, cat, onFinish, onClose, actions, extra, startAtEnd }) {
+  const root = useRef(null);
+  const control = useRef(null);
+
+  useEffect(() => {
+    const back = document.activeElement;
+    document.body.classList.add("battle-lock");
+    if (!document.querySelector(".guide-balloon")) root.current?.focus({ preventScroll: true });
+    return () => {
+      document.body.classList.remove("battle-lock");
+      // o botão que abriu fica desabilitado enquanto a partida é jogada e perde o foco: volta ao botão principal
+      setTimeout(() => {
+        const target = back && back !== document.body && back.isConnected ? back : document.querySelector("main button.primary:not([disabled])");
+        target?.focus({ preventScroll: true });
+      }, 0);
+    };
+  }, []);
+  // outra partida na mesma janela ("Jogar de novo"): o foco volta para a janela
+  useEffect(() => {
+    if (!document.querySelector(".guide-balloon")) root.current?.focus({ preventScroll: true });
+    if (root.current) root.current.querySelector(".bt-body").scrollTop = 0;
+  }, [match.id]);
+
+  const onKey = (e) => {
+    if (document.querySelector(".guide-layer")) return;
+    if (e.key === "Escape") {
+      e.preventDefault();
+      e.stopPropagation();
+      if (e.repeat) return;
+      if (control.current && !control.current.done) control.current.skip(); else onClose();
+      return;
+    }
+    if (e.key !== "Tab") return;
+    const f = [...root.current.querySelectorAll("button:not([disabled]), [href], summary, select, input")].filter((n) => n.offsetParent);
+    if (!f.length) return;
+    const first = f[0], end = f[f.length - 1];
+    if (e.shiftKey && (document.activeElement === first || document.activeElement === root.current)) { e.preventDefault(); end.focus(); }
+    else if (!e.shiftKey && document.activeElement === end) { e.preventDefault(); first.focus(); }
+  };
+
+  return (
+    <div ref={root} className="bt-ov" role="dialog" aria-modal="true" aria-label={`Batalha contra ${match.opponent}`} tabIndex={-1} onKeyDown={onKey}>
+      <section className="panel bt-panel">
+        <header className="bt-head">
+          <h3>Batalha</h3>
+          <button type="button" className="ghost bt-x" onClick={onClose} aria-label="Fechar"><Glyph id="close" size={18} /></button>
+        </header>
+        <div className="bt-body">
+          <BattlePlayer key={match.id} match={match} cat={cat} onFinish={onFinish} actions={actions} extra={extra}
+            startAtEnd={startAtEnd} controlRef={control} />
+        </div>
+      </section>
+    </div>
+  );
+}

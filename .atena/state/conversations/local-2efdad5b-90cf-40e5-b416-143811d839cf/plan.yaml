@@ -11,9 +11,9 @@ active_plan:
   approval_mode: "per-batch"
   batches: ["B-001", "B-002", "B-003", "B-004"]
 plan_cursor:
-  batch: "motor-por-lutas (DESIGN-027, passo 1 de L5)"
-  spec: ".atena/specs/SPEC-DOTA86-022/spec.md"
-  checkpoint: "implementado e desligado, commit local (evidence/LUTAS-r1.md); proximo passo (janela + minimapa sobre o replay 2) aguarda liberacao"
+  batch: "janela-e-minimapa (DESIGN-027, passo 2 de L5)"
+  spec: ".atena/specs/SPEC-DOTA86-023/spec.md"
+  checkpoint: "SPEC-023 aprovada e construida (BATALHA-r1), sem commit; W6 aprovado; PLAN-030 construido (BATALHA-r2), sem commit; motor novo segue desligado"
 suspension: null
 plan_change_request:
   draft: ".atena/vault/canon/DESIGN-DOTA86-027-partida-por-lutas.md"

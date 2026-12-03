@@ -73,6 +73,7 @@ for (const t of [...CHAPTERS.flatMap((c) => c.tasks), DEMO_TASK]) {
     if (s.target && !ANCHORS[s.target]) fails.push(`${where}: alvo fora do catálogo: ${s.target}`);
     if (!s.text) fails.push(`${where}: sem texto`);
     else if (s.text.length > MAX_TEXT) fails.push(`${where}: texto com ${s.text.length} caracteres (máx. ${MAX_TEXT})`);
+    if (s.fights?.text?.length > MAX_TEXT) fails.push(`${where}: texto da partida por lutas com ${s.fights.text.length} caracteres`);
     const ok = s.advance === "next" || s.advance?.click === true || typeof s.advance?.route === "string";
     if (!ok) fails.push(`${where}: advance inválido`);
     if (s.advance?.click && !s.target) fails.push(`${where}: passo de clique sem alvo`);

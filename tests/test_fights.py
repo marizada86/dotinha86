@@ -38,6 +38,42 @@ def fresh_hp():
             for s in "AB"}
 
 
+class StatsTest(unittest.TestCase):
+    def test_stats_match_the_kills(self):
+        """PLAN-DOTA86-030: todo abate tem assassino e vítima, e os totais batem com eles."""
+        for res in matches(40):
+            rp = res.replay()
+            kills = {(s, p): 0 for s in "AB" for p in R.POSITIONS}
+            deaths, assists = dict(kills), dict(kills)
+            for f in rp["events"]:
+                for k in f["kills"]:
+                    side, foe = k["side"], "B" if k["side"] == "A" else "A"
+                    team = f["a"] if side == "A" else f["b"]
+                    self.assertIn(k["killer"], team)
+                    self.assertNotIn(k["killer"], k["assists"])
+                    self.assertTrue(set(k["assists"]) <= set(team))
+                    kills[side, k["killer"]] += 1
+                    deaths[foe, k["victim"]] += 1
+                    for p in k["assists"]:
+                        assists[side, p] += 1
+            for s in "AB":
+                for row in rp["stats"][s]:
+                    key = s, row["pos"]
+                    self.assertEqual((row["kills"], row["deaths"], row["assists"]),
+                                     (kills[key], deaths[key], assists[key]))
+                    self.assertGreaterEqual(row["hero_damage"], 0)
+                    self.assertGreaterEqual(row["gold"], R.STARTING_GOLD)
+            dealt = sum(f["push"]["damage"] for f in rp["events"] if f["push"])
+            self.assertAlmostEqual(sum(r["tower_damage"] for s in "AB" for r in rp["stats"][s]), dealt, delta=3.0)
+
+    def test_damage_does_not_change_the_result(self):
+        _, a, b = next(pairs(1))
+        base = play_fight_match(CAT, a, b, seed=3).replay()
+        with mock.patch.object(R, "FIGHT_HERO_HP", 9.0), mock.patch.object(R, "FIGHT_CHIP_DAMAGE", 0.0):
+            other = play_fight_match(CAT, a, b, seed=3).replay()
+        self.assertEqual(base["events"], other["events"])
+
+
 class SwitchTest(unittest.TestCase):
     def test_f1_switch_is_off_by_default(self):
         self.assertEqual(R.MATCH_ENGINE, "duels")

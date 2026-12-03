@@ -25,6 +25,7 @@ services:
       PYTHONPATH: /app/engine
       PYTHONDONTWRITEBYTECODE: "1"
       DOTA86_ART: ${DOTA86_ART:-official}   # dev: imagens oficiais ligadas (PLAN-009 C3); DOTA86_ART=procedural desliga
+      DOTA86_MATCH_ENGINE: ${DOTA86_MATCH_ENGINE:-}   # dev: "fights" liga a partida por lutas (SPEC-023 J3)
     volumes:
       - .:/app
     env_file:                       # conta Marizverso e carteira (PLAN-DOTA86-004); fora do git

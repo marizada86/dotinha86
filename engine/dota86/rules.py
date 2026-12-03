@@ -133,6 +133,11 @@ FIGHT_ESCALATE_AT = 45.0           # depois disso o push cresce (+100% a cada FI
 FIGHT_ESCALATE_SPAN = 10.0
 FIGHT_FORCE_AT = 70.0              # depois disso só lutas completas, sem fuga
 FIGHT_KILL_GOLD = 200.0
+# estatística de apresentação (PLAN-DOTA86-030): não muda o resultado da luta
+FIGHT_HERO_HP = 1000.0             # "vida" de um herói: base + por minuto de partida
+FIGHT_HERO_HP_PER_MIN = 40.0
+FIGHT_KILLER_SHARE = 0.6           # parte do dano de um abate que fica com quem matou (o resto: assistências)
+FIGHT_CHIP_DAMAGE = 0.25           # dano nos sobreviventes do outro lado, em fração da vida de cada um
 
 # --- Ouro da partida (PLAN-DOTA86-002) -----------------------------------
 FARM_PHASES = ("early", "mid")      # fases que geram ouro

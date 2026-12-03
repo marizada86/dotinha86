@@ -9,11 +9,12 @@ import hashlib
 from functools import lru_cache
 from pathlib import Path
 
+from . import rules as R
 from .catalog import DEFAULT_SEED as CAT_DIR
 
 
-def _digest(files) -> str:
-    h = hashlib.sha256()
+def _digest(files, extra: str = "") -> str:
+    h = hashlib.sha256(extra.encode())
     for f in sorted(files):
         h.update(f.name.encode())
         h.update(f.read_bytes())
@@ -23,4 +24,5 @@ def _digest(files) -> str:
 @lru_cache(maxsize=1)
 def versions() -> dict:
     """{"engine": hash do código do motor, "catalog": hash dos JSON do catálogo (inclui os bots do circuito)}."""
-    return {"engine": _digest(Path(__file__).resolve().parent.glob("*.py")), "catalog": _digest(CAT_DIR.glob("*.json"))}
+    key = "" if R.MATCH_ENGINE == "duels" else R.MATCH_ENGINE        # motor trocado sem mudar o código
+    return {"engine": _digest(Path(__file__).resolve().parent.glob("*.py"), key), "catalog": _digest(CAT_DIR.glob("*.json"))}

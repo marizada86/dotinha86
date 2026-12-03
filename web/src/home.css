@@ -95,3 +95,7 @@
   padding-top: var(--esp-2); border-top: 1px solid var(--pedra-600); font-size: 14px; }
 .deck-wear { border-left: 3px solid var(--sombra); }
 .repair-bar { padding-bottom: var(--esp-3); border-bottom: 1px solid var(--pedra-600); }
+
+/* partida aberta embaixo da linha do histórico */
+.mopen { grid-template-columns: minmax(0, 1fr); scroll-margin: 72px; }
+.mchip[aria-expanded="true"] { border-color: var(--ouro); }

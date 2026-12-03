@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import Replay from "../Replay.jsx";
+import BattleOverlay from "../battle/BattleOverlay.jsx";
 import { api } from "../api.js";
 import { Glyph } from "../Icons.jsx";
 import RankMedal from "../RankMedal.jsx";
@@ -163,6 +164,10 @@ function Arena({ ctx }) {
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
   const replayRef = useRef(null);
+  const [battleView, setBattleView] = useState(null);           // janela da batalha: null | "live" | "result"
+  const pending = useRef(null);                                 // topo e ranking só atualizam no fim da batalha
+  const reveal = () => { const f = pending.current; pending.current = null; f?.(); };
+  useEffect(() => reveal, []);                                  // saiu da tela no meio da batalha
   const test = !!ctx.me.playtester;     // PLAN-011 / PT5: todo desafio do playtester é casual
 
   const loadRank = () => api("pvp/ranking").then(setRank);
@@ -176,7 +181,7 @@ function Arena({ ctx }) {
       if (o.opponents) setOffer(o);
     })().catch((e) => setError(e.message));
   }, []);
-  useEffect(() => { if (match) replayRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }); }, [match]);
+  useEffect(() => { if (match && match.replay?.version !== 2) replayRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }); }, [match]);
 
   const run = async (label, fn) => {
     setBusy(label);
@@ -192,8 +197,14 @@ function Arena({ ctx }) {
     setOffer(await api(`pvp/opponents?deck=${deck}${refreshList ? "&refresh=1" : ""}`));
   });
   const play = (o) => run("battle", async () => {
-    setMatch(await api("pvp/battle", { deck: Number(deck), opponent: { kind: o.kind, id: o.id } }));
-    await Promise.all([refresh(), loadRank()]);
+    const m = await api("pvp/battle", { deck: Number(deck), opponent: { kind: o.kind, id: o.id } });
+    reveal();
+    setMatch(m);
+    const update = () => Promise.all([refresh(), loadRank()]);
+    if (m.replay?.version === 2) {                              // partida por lutas: abre a janela
+      pending.current = () => update().catch((e) => setError(e.message));
+      setBattleView("live");
+    } else await update();
   });
 
   const next = offer?.next_refresh ? new Date(offer.next_refresh) : null;
@@ -251,11 +262,22 @@ function Arena({ ctx }) {
             )}
           </section>
 
-          {match && (
+          {match && match.replay?.version !== 2 && (
             <div className="panel" ref={replayRef} data-guide="pvp.result">
               <Replay key={match.id} match={match} actions={match.casual
                 ? <a className="small" href={`#/pvp?partida=${match.id}`}>Abrir no console</a> : null} />
             </div>
+          )}
+          {match?.replay?.version === 2 && (
+            <div className="panel row" data-guide="pvp.result" style={{ justifyContent: "space-between" }}>
+              <span>Última batalha contra <b>{match.opponent}</b></span>
+              <button type="button" onClick={() => setBattleView("result")}>Ver resultado</button>
+            </div>
+          )}
+          {match?.replay?.version === 2 && battleView && (
+            <BattleOverlay match={match} cat={cat} startAtEnd={battleView === "result"} onFinish={reveal}
+              onClose={() => { setBattleView(null); reveal(); }}
+              actions={<button type="button" className="primary" onClick={() => { setBattleView(null); reveal(); }}>Voltar à Ranked</button>} />
           )}
 
           {/* U4: o ranking começa recolhido até a 1ª partida contra outro jogador */}

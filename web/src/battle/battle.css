@@ -1,0 +1,123 @@
+/* Batalha ao vivo (SPEC-DOTA86-023). A janela fica por baixo do Guia (z-index 60), como a abertura de baú. */
+body.battle-lock { overflow: hidden; }
+body.battle-lock .toast-zone { top: 76px; bottom: auto; }
+.bt-ov { position: fixed; inset: 0; z-index: 50; display: flex; justify-content: center; padding: 16px; background: color-mix(in srgb, var(--pedra-950) 86%, transparent); }
+.bt-ov:focus { outline: none; }
+.bt-panel { display: flex; flex-direction: column; width: min(1080px, 100%); height: 100%; padding: 0; background: var(--pedra-900); }
+.bt-head { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 52px; padding: 6px 16px; border-bottom: 1px solid var(--pedra-600); }
+.bt-head h3 { margin: 0; }
+.bt-x { flex: none; width: 40px; height: 40px; padding: 0; justify-content: center; }
+.bt-body { flex: 1; min-height: 0; overflow-y: auto; padding: 12px 16px 16px; }
+body:has(.guide-balloon.sheet) .bt-ov { bottom: 240px; }
+
+.bt { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.bt-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 12px; }
+.bt-vs { font-size: 1.1rem; overflow-wrap: anywhere; }
+.bt-clock { font-family: var(--fonte-numero); font-size: 1.15rem; color: var(--ouro); }
+.bt-result { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
+.bt-result:focus { outline: none; }
+.bt-result:focus-visible { outline: 2px solid var(--ouro); }
+
+.bt-adv { display: grid; gap: 2px; }
+.bt-adv-track { position: relative; height: 12px; background: var(--pedra-700); border-radius: var(--raio); overflow: hidden; }
+.bt-adv-track i { position: absolute; top: 0; bottom: 0; transition: left var(--lento) var(--curva), width var(--lento) var(--curva); }
+.bt-adv-track i.you { background: var(--luz); }
+.bt-adv-track i.them { background: var(--sombra); }
+.bt-adv-track b { position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; background: var(--texto); opacity: .6; }
+
+/* o mapa nunca passa da altura da janela: em telas baixas encolhe em vez de empurrar os controles para fora */
+.bt-main { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 16px; align-items: start; scroll-margin: 8px; }
+.bt-mapbox { width: 100%; max-width: min(560px, max(320px, 100dvh - 260px)); justify-self: center; }
+/* abaixo do mapa, para não cobrir lutas nem torres; a altura fica reservada para a tela não pular */
+.bt-banner { display: flex; flex-wrap: wrap; justify-content: center; align-content: start; gap: 4px; min-height: 46px; margin-top: 4px; }
+.bt-kill { display: flex; align-items: center; gap: 8px; max-width: 100%; padding: 4px 8px; background: color-mix(in srgb, var(--pedra-950) 92%, transparent); border: 1px solid var(--pedra-600); border-radius: var(--raio); animation: bt-in var(--lento) var(--curva); }
+.bt-face { display: flex; align-items: center; gap: 6px; min-width: 0; font-size: .9rem; }
+.bt-face img { object-fit: cover; border: 2px solid; border-radius: var(--raio); }
+.bt-face b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bt-face.you { color: var(--luz); }
+.bt-face.them { color: var(--sombra); }
+.bt-face.them:last-child b { text-decoration: line-through; }
+.bt-face.you:last-child b { text-decoration: line-through; }
+.bt-killline { stroke-width: 5; stroke-linecap: round; }
+
+.bt-stats { display: grid; gap: 8px; }
+.bt-stats h3, .bt-stats p { margin: 0; }
+.bt-stats table { display: table; min-width: 0; width: 100%; table-layout: fixed; border-collapse: collapse; font-size: .9rem; }
+.bt-stats th:first-child { width: 36%; }
+.bt-stats td:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bt-stats th, .bt-stats td { padding: 4px 6px; text-align: right; border-bottom: 1px solid var(--pedra-700); }
+.bt-stats th:first-child, .bt-stats td:first-child { text-align: left; }
+.bt-stats caption { text-align: left; font-weight: 700; padding: 4px 0; }
+.bt-stats tr.bt-best td { background: color-mix(in srgb, var(--ouro) 14%, transparent); }
+.bt-stats img { vertical-align: middle; margin-right: 6px; object-fit: cover; border-radius: var(--raio); }
+.bt-falls { margin: 0; padding-left: 20px; }
+
+.bt-map { display: block; width: 100%; height: auto; border: 1px solid var(--pedra-600); border-radius: var(--raio); }
+.bt-ground { fill: var(--pedra-800); }
+.bt-river { fill: none; stroke: color-mix(in srgb, var(--inteligencia) 22%, var(--pedra-800)); stroke-width: 46; stroke-linecap: round; }
+.bt-lane { fill: none; stroke: var(--pedra-600); stroke-width: 20; stroke-linecap: round; stroke-linejoin: round; }
+.bt-lane-label { fill: var(--texto-2); font-size: 15px; }
+.bt-tower { fill: var(--pedra-950); stroke-width: 2.5; }
+.bt-ruin { stroke-width: 3; opacity: .45; fill: none; }
+.bt-throne-label { fill: var(--texto); font-size: 15px; font-weight: 700; paint-order: stroke; stroke: var(--pedra-950); stroke-width: 3px; }
+.bt-marker-pos { fill: var(--pedra-950); font-size: 15px; font-weight: 700; }
+.bt-fight { fill: color-mix(in srgb, var(--ouro) 16%, transparent); stroke: var(--ouro); stroke-width: 2; }
+.bt-damage { font-size: 22px; font-weight: 800; paint-order: stroke; stroke: var(--pedra-950); stroke-width: 5px; }
+.bt-hit { animation: bt-in var(--lento) var(--curva); }
+@keyframes bt-in { from { opacity: 0; } to { opacity: 1; } }
+
+.bt-side { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; align-content: start; }
+.bt-side h3 { margin: 0; }
+.bt-teams { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.bt-team > b { display: flex; align-items: center; gap: 4px; overflow-wrap: anywhere; }
+.bt-team.you > b { color: var(--luz); }
+.bt-team.them > b { color: var(--sombra); }
+.bt-team ul { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 2px; }
+.bt-team li { display: flex; align-items: center; gap: 4px; padding: 2px 6px; border: 1px solid transparent; border-radius: var(--raio); font-size: .9rem; }
+.bt-team li.in { border-color: var(--ouro); font-weight: 600; }
+.bt-team li.down { color: var(--texto-2); text-decoration: line-through; }
+.bt-feed { margin: 0; padding-left: 20px; min-height: 5.5em; }
+.bt-feed li.you::marker { color: var(--luz); }
+.bt-feed li.them::marker { color: var(--sombra); }
+.bt-verdict { margin: 0; min-height: 3em; font-weight: 600; }
+
+.bt-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.bt-controls button { min-height: 40px; }
+.bt-speed { display: flex; gap: 4px; }
+.bt-speed button { min-width: 44px; justify-content: center; }
+.bt-speed button.on { border-color: var(--ouro); color: var(--ouro); }
+.bt-seed { margin-left: auto; }
+
+.bt-list summary { cursor: pointer; min-height: 40px; display: flex; align-items: center; }
+.bt-list ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.bt-row { width: 100%; min-height: 40px; display: grid; grid-template-columns: 110px 220px minmax(0, 1fr); gap: 8px; text-align: left; align-items: center; font-size: .9rem; white-space: normal; }
+.bt-row.on { border-color: var(--ouro); }
+
+@media (max-width: 820px) {
+  .bt-ov { padding: 0; }
+  .bt-body { padding: 8px 10px 12px; }
+  .bt-main { grid-template-columns: minmax(0, 1fr); }
+  .bt-mapbox { max-width: min(100%, max(280px, 100dvh - 450px)); }
+  /* no celular o que aconteceu vem antes das escalações */
+  .bt-side .bt-verdict { order: 1; min-height: 2.8em; }
+  .bt-side .bt-feed { order: 2; min-height: 0; }
+  .bt-side .bt-teams { order: 3; }
+  .bt-controls { position: sticky; bottom: -12px; background: var(--pedra-900); padding: 8px 0; z-index: 1; }
+  .bt-seed { display: none; }
+  /* no celular a faixa leva só os retratos; os nomes estão na lista logo abaixo */
+  .bt-face img { width: 26px; height: 26px; }
+  .bt-face img + b { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .bt-kill { gap: 4px; padding: 3px 4px; }
+  .bt-stats th:first-child { width: 34%; }
+  .bt-stats img { display: none; }
+  .bt-stats table { font-size: .82rem; }
+  .bt-stats th, .bt-stats td { padding: 4px 3px; }
+  /* balão do Guia em folha: o mapa encolhe para caber acima dele */
+  body:has(.guide-balloon.sheet) .bt-mapbox { max-width: max(220px, 100dvh - 540px); }
+  .bt-row { grid-template-columns: minmax(0, 1fr); gap: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bt-adv-track i { transition: none; }
+  .bt-hit { animation: none; }
+}

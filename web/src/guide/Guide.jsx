@@ -210,7 +210,9 @@ function Coachmark({ task, i, move, stop }) {
   const pos = placeBalloon(hole, size, sheet, step.placement);
   const showBalloon = Boolean(hole) || waited;
   const lost = !el && waited && step.target;
-  const title = step.title ?? task.title;
+  // a partida por lutas tem textos próprios (step.fights), usados quando a batalha está na tela
+  const shown = step.fights && document.querySelector('[data-guide-engine="fights"]') ? { ...step, ...step.fights } : step;
+  const title = shown.title ?? task.title;
 
   return (
     <div className="guide-layer" data-guide-run={task.id} data-guide-step={i} data-guide-target={step.target ?? ""} data-guide-via={via ?? ""}>
@@ -228,7 +230,7 @@ function Coachmark({ task, i, move, stop }) {
           </header>
           <div aria-live="polite">
             {via === "menu" && <p className="guide-via small"><Glyph id="menu" size={14} /> No celular, abra o menu primeiro.</p>}
-            <p id="guide-text" className="guide-text">{step.text}</p>
+            <p id="guide-text" className="guide-text">{shown.text}</p>
             {lost && <p className="small muted">Este elemento não está na tela agora. Use Próximo para seguir.</p>}
             {disabled && isClick(step) && <p className="small muted">O botão está desativado agora; use Próximo para seguir.</p>}
           </div>

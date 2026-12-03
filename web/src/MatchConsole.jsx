@@ -247,6 +247,15 @@ export function ReplayConsole({ match, cat, intro, actions }) {
   const fromReplay = (key) => { const ev = events.find((e) => e.type === "duelo" && duelKey(e) === key); setSel(ev ? ev.seq : null); };
   const pt = match.replay?.playtest;
   const shown = pt ? { ...match, opponent: pt.b_name, seed: pt.no_variance ? "— (sem variação)" : match.seed } : match;
+  if (match.replay?.version === 2) {          // o console ainda não lê a partida por lutas: só o minimapa
+    return (
+      <div className="grid">
+        {intro}
+        <div className="panel"><Replay key={match.id} match={shown} cat={cat} actions={actions} /></div>
+        <p className="small muted">O console de eventos ainda não lê a partida por lutas.</p>
+      </div>
+    );
+  }
   return (
     <div className="pt-result">
       <div className="pt-replay">
