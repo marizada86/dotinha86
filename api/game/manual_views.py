@@ -7,6 +7,7 @@ from django.views.decorators.http import require_GET
 from dota86 import manual
 
 from . import founder
+from . import wheel as WH
 from .views import api
 
 
@@ -17,4 +18,6 @@ def manual_numbers(request, p):
     # PLAN-DOTA86-033: o parágrafo promete o pacote, então fica de fora enquanto só playtesters veem (eles não recebem)
     if founder.sees(p) and settings.DOTA86_FOUNDER_AUDIENCE == "all":
         numbers.update(founder_on=1, founder_days=founder.VIP_DAYS)
+    if WH.enabled():                       # a seção da Roleta só entra com ela ligada
+        numbers["wheel_on"] = 1
     return {"numbers": numbers}

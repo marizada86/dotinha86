@@ -8,7 +8,7 @@ from django.utils import timezone
 
 from dota86 import charrequests as CR
 
-from .models import Card, CharacterRequest, Deck, DefenseDeck, Ledger, Match, Notice, Player, Rating
+from .models import Card, CharacterRequest, Deck, DefenseDeck, Ledger, Match, Notice, Player, Rating, WheelPool
 
 
 @admin.register(Player)
@@ -138,3 +138,9 @@ class CharacterRequestAdmin(admin.ModelAdmin):
 class NoticeAdmin(admin.ModelAdmin):
     list_display = ("title", "kind", "audience", "starts", "ends", "pinned")
     list_filter = ("kind", "audience", "pinned")
+
+
+@admin.register(WheelPool)
+class WheelPoolAdmin(admin.ModelAdmin):
+    list_display = ("week", "cards")
+    ordering = ("-week",)

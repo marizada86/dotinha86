@@ -1,0 +1,28 @@
+/* Roleta (SPEC-DOTA86-047). Só tokens da bíblia visual. */
+.wheel-stage { justify-items: center; gap: 10px; text-align: center; }
+.wheel-art { position: relative; width: min(340px, 100%); aspect-ratio: 1; }
+.wheel-art svg { display: block; width: 100%; height: 100%; }
+.wheel-pointer { position: absolute; z-index: 1; top: -4px; left: 50%; width: 22px; height: 26px; transform: translateX(-50%);
+  background: var(--texto); clip-path: polygon(0 0, 100% 0, 50% 100%); filter: drop-shadow(0 2px 2px var(--pedra-950)); }
+.wheel-disc { transform-origin: 0 0; }
+.wheel-disc.spinning { transition: transform var(--wheel-ms) cubic-bezier(.15, .75, .15, 1); }
+.wheel-slice path { stroke: var(--pedra-950); stroke-width: 1; fill: color-mix(in srgb, var(--tom) 34%, var(--pedra-800)); }
+.wheel-slice.odd path { fill: color-mix(in srgb, var(--tom) 22%, var(--pedra-800)); }
+.wheel-slice text { fill: var(--texto); font: 700 10px var(--fonte-numero); text-anchor: middle; dominant-baseline: middle; }
+.wheel-slice.frag { --tom: var(--fragmento); }
+.wheel-slice.pack { --tom: var(--rara); }
+.wheel-slice.chest { --tom: var(--ouro); }
+.wheel-slice.week { --tom: var(--epica); }
+.wheel-slice.vip { --tom: var(--lendaria); }
+.wheel-rim { fill: none; stroke: var(--ouro); stroke-width: 2.5; }
+.wheel-hub { fill: var(--pedra-900); stroke: var(--ouro); stroke-width: 2; }
+.wheel-hub-text { fill: var(--ouro); font: 700 15px var(--fonte-titulo); text-anchor: middle; }
+.wheel-result { margin: 0; min-height: 24px; }
+button.wheel-go { min-height: 48px; width: min(340px, 100%); font-size: 16px; }
+.wheel-when { margin: 0; }
+.wheel-pool { justify-content: center; }
+.wheel-odds { width: 100%; max-width: 440px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.wheel-odds th, .wheel-odds td { padding: 6px 8px; border-bottom: 1px solid var(--pedra-600); text-align: left; }
+.wheel-odds th { color: var(--texto-2); font-size: 13px; font-weight: 600; }
+.wheel-odds th:last-child, .wheel-odds td:last-child { text-align: right; }
+@media (prefers-reduced-motion: reduce) { .wheel-disc.spinning { transition: none; } }

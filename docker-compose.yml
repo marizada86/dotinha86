@@ -25,6 +25,7 @@ services:
       PYTHONPATH: /app/engine
       PYTHONDONTWRITEBYTECODE: "1"
       DOTA86_ART: ${DOTA86_ART:-official}   # dev: imagens oficiais ligadas (PLAN-009 C3); DOTA86_ART=procedural desliga
+      DOTA86_WHEEL_ON: ${DOTA86_WHEEL_ON:-}                # Roleta (SPEC-047): desligada por padrão
       DOTA86_FOUNDER_ON: ${DOTA86_FOUNDER_ON:-}            # Pacote Fundador (PLAN-033): desligado por padrão
       DOTA86_FOUNDER_UNTIL: ${DOTA86_FOUNDER_UNTIL:-}
       DOTA86_FOUNDER_AUDIENCE: ${DOTA86_FOUNDER_AUDIENCE:-}

@@ -277,9 +277,33 @@ function fightSection(s) {
 // Pacote Fundador (PLAN-DOTA86-033): o parágrafo só existe com o anúncio aberto no servidor.
 const FOUNDER_TEXT = "Pacote Fundador: compra única por Pix, com selo e título permanentes, Dotinha+ por {founder_days} dias e as Melhorias da Bancada, sem vantagem de combate. A liberação é manual, depois do recibo.";
 const founderSection = (s) => (s.id === "dotaplus" ? { ...s, blocks: [...s.blocks, FOUNDER_TEXT] } : s);
+// --- Roleta (SPEC-DOTA86-047) ------------------------------------------------------------------------------------
+// A seção só existe com a Roleta ligada (`wheel_on`).
+const WHEEL_SECTION = {
+  id: "roleta", title: "Roleta",
+  words: "roleta giro girar prêmio chance pool semana pacote baú dotinha",
+  blocks: [
+    "Giros grátis: {wheel.spins} a cada {wheel.window_hours} horas, contadas a partir da meia-noite de Brasília, guardando até {wheel.cap}. Giro não se compra, e a assinatura não dá giro a mais. A Roleta abre depois do pacote inicial.",
+    { h: "Chances por giro" },
+    { list: [
+      "Fragmentos: o menor prêmio {wheel.odds.fragments_1|chance}, o médio {wheel.odds.fragments_3|chance}, o maior {wheel.odds.fragments_10|chance}.",
+      "Pacote de um tema: Pro-players {wheel.odds.pack_pros|chance}, Heróis {wheel.odds.pack_heroes|chance}, Itens {wheel.odds.pack_items|chance}, Posição {wheel.odds.pack_position|chance}. A posição do pacote é sorteada.",
+      "Carta do pool da semana: {wheel.odds.weekly|chance}.",
+      "Um baú: {wheel.odds.chest_1|chance}. Dois baús: {wheel.odds.chest_2|chance}.",
+      "Um mês de Dotinha+: {wheel.odds.vip|chance}.",
+    ] },
+    "Baús e pacotes da Roleta abrem na hora, não gastam o limite diário de baús e não contam na sorte acumulada.",
+    { h: "Pool da semana" },
+    "São {wheel.pool_cards} cartas, trocadas toda segunda. A carta ganha sai Rara ({wheel.weekly.rare|pct}), Épica ({wheel.weekly.epic|pct}) ou Lendária ({wheel.weekly.legendary|pct}); item sai sempre Rara.",
+    { h: "Dotinha+ na Roleta" },
+    "Só para quem fechou o Circuito Amador. São {wheel.vip_days} dias, somados ao que restar, no máximo uma vez a cada {wheel.vip_cooldown_days} dias. Quando você não pode ganhá-lo, a chance dele vai para o maior prêmio em Fragmentos.",
+  ],
+};
+
 export const sectionsFor = (n) => {
   const base = n?.fights_on ? SECTIONS.map(fightSection) : SECTIONS;
-  return n?.founder_on ? base.map(founderSection) : base;
+  const sections = n?.founder_on ? base.map(founderSection) : base;
+  return n?.wheel_on ? [...sections, WHEEL_SECTION] : sections;
 };
 export const glossaryFor = (n) => (n?.fights_on
   ? GLOSSARY.map((g) => (g[0] in FIGHT_TERMS ? FIGHT_TERMS[g[0]] : g)).filter(Boolean)
@@ -324,12 +348,13 @@ const nf = (v, max = 2) => v.toLocaleString("pt-BR", { maximumFractionDigits: ma
 /** Formata um número do motor conforme o filtro do marcador. */
 export function fmt(v, filter) {
   if (filter === "pct") return `${nf(v * 100, 1)}%`;
+  if (filter === "chance") return `${nf(v * 100, 2)}%`;       // chances pequenas da Roleta
   if (filter === "delta") { const d = (v - 1) * 100; return `${d >= 0 ? "+" : "−"}${nf(Math.abs(d), 1)}%`; }
   if (filter === "x") return `×${nf(v)}`;
   return nf(v);
 }
 
-export const MARK = /\{([a-z0-9_.]+)(?:\|(pct|delta|x))?\}/g;
+export const MARK = /\{([a-z0-9_.]+)(?:\|(pct|chance|delta|x))?\}/g;
 
 /** Números derivados para o exemplo do duelo (contas feitas aqui a partir dos números do motor). */
 export function withExample(n) {

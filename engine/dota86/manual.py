@@ -10,6 +10,7 @@ from . import charrequests as CR
 from . import economy as E
 from . import perks as P
 from . import pve
+from . import wheel as W
 from . import rules as R
 
 
@@ -117,6 +118,12 @@ def tree() -> dict:
         "pvp_ranked_per_defender": E.PVP_RANKED_PER_DEFENDER,
         "pvp_offer_hours": E.PVP_OFFER_HOURS,
         "pvp_idle_days": E.PVP_IDLE_DAYS,
+        # Roleta (SPEC-DOTA86-047)
+        "wheel": {"spins": W.SPINS_PER_WINDOW, "cap": W.SPINS_CAP, "window_hours": W.WINDOW_HOURS,
+                  "vip_days": W.VIP_DAYS, "vip_cooldown_days": W.VIP_COOLDOWN_DAYS,
+                  "pool_cards": sum(n for _, n in W.WEEKLY_POOL),
+                  "odds": {k: v / W.WEIGHT_TOTAL for k, v in W.PRIZES.items()},
+                  "weekly": W.WEEKLY_RARITY_ODDS},
         # DOTA86+
         "vip_reward_mult": E.VIP_REWARD_MULT,
         "vip_first_clear_mult": E.VIP_FIRST_CLEAR_MULT,

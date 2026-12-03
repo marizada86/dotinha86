@@ -21,3 +21,13 @@ export function NavChestDot({ me }) {
     </>
   );
 }
+
+/** Giros disponíveis na Roleta (SPEC-DOTA86-047). */
+export function NavWheelSpins({ wheel }) {
+  if (!wheel?.spins) return null;
+  return (
+    <span className="nav-num" title="Giros disponíveis na Roleta">
+      <span className="sr-only">: giros disponíveis: </span>{wheel.spins}
+    </span>
+  );
+}

@@ -13,7 +13,7 @@ const check = (where, cond, extra = "") => { if (!cond) fails.push(`${where} ${e
 
 // Algarismos permitidos fora de marcador: posições, formatos de luta, "1ª", "n+1" e o nome DOTA86.
 const ALLOWED = [/posiç(?:ão|ões) [\d, e]+/g, /\b\dv\d\b/g, /\b5 posições\b/g, /1ª/g, /\bn\+1\b/g, /DOTA86/g];
-const fights = { ...n, fights_on: 1, founder_on: 1, founder_days: 90 };
+const fights = { ...n, fights_on: 1, founder_on: 1, founder_days: 90, wheel_on: 1 };
 const duels = { ...n, fights_on: 0 };
 const texts = [duels, fights].flatMap((m) => [
   ...sectionsFor(m).flatMap((s) => sectionText(s).map((t) => [s.id, t])),
@@ -47,6 +47,10 @@ for (const id of ["partida", "duelo", "cartas", "deck", "moedas", "oficina", "pr
 check("ids únicos", new Set(ids).size === ids.length);
 for (const [term, sec] of GLOSSARY) check(`glossário ${term}`, ids.includes(sec), `→ ${sec}`);
 check("glossário em ordem alfabética", GLOSSARY.map((g) => g[0]).join("|") === [...GLOSSARY.map((g) => g[0])].sort((a, b) => a.localeCompare(b, "pt-BR")).join("|"));
+
+// SPEC-DOTA86-047: a seção da Roleta só aparece com ela ligada
+check("Roleta desligada", !sectionsFor(duels).some((s) => s.id === "roleta"));
+check("Roleta ligada", sectionsFor(fights).some((s) => s.id === "roleta"));
 
 // MN4: busca com e sem acento
 for (const [q, want] of [["Forja", "oficina"], ["trono", "partida"], ["potencial", "cartas"], ["limite", "moedas"],

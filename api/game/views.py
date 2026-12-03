@@ -31,6 +31,7 @@ from . import sandbox as SB
 from . import services as S
 from . import wallet as W
 from . import weekly as WK
+from . import wheel as WH
 from .models import Card, CharacterRequest, Deck, Match, Rating
 
 
@@ -197,6 +198,7 @@ def me(request, p):
             "requests": CRQ.summary(p),
             "title": AC.title_of(p),
             "founder": FD.state(p),
+            "wheel": WH.summary(p),                          # None com a Roleta desligada
             "arena": AC.has_arena(p),
             # pontuação da Ranked para o menu (SPEC-DOTA86-026); só leitura, sem criar o registro
             "rating": Rating.objects.filter(player=p).values_list("rating", flat=True).first()

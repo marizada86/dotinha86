@@ -30,10 +30,11 @@ import { TitleTag } from "./Title.jsx";
 import LockedPage from "./Locked.jsx";
 import NickDialog from "./NickDialog.jsx";
 import { NavDeckPower } from "./deckPower.jsx";
-import { NavChestDot, NavRating } from "./navMarks.jsx";
+import { NavChestDot, NavRating, NavWheelSpins } from "./navMarks.jsx";
 import AccountCard from "./AccountCard.jsx";
 import { NoticesPage } from "./Notices.jsx";
 import Profile from "./pages/Profile.jsx";
+import Wheel from "./pages/Wheel.jsx";
 
 // Modos com a aba "Histórico" (PLAN-DOTA86-025 M2).
 const PveMode = withHistory(Pve, "pve", "Modo Carreira");
@@ -46,7 +47,7 @@ const NAV = [
   [null, [["inicio", "Início", Dashboard]]],
   ["Jogar", [["pve", "Modo Carreira", PveMode], ["pvp", "Ranked", PvpMode]]],
   ["Meu time", [["decks", "Decks", Decks], ["colecao", "Coleção", Collection], ["combate", "Oficina", CombatShop]]],
-  ["Loja", [["loja", "Loja", Shop], ["marizetes", "Dotinha+", Marizetes, "crown-plus"]]],
+  ["Loja", [["loja", "Loja", Shop], ["roleta", "Roleta", Wheel], ["marizetes", "Dotinha+", Marizetes, "crown-plus"]]],
   ["Mais", [["conquistas", "Conquistas", Achievements], ["pedidos", "Pedir personagem", Requests], ["log", "Log", Log]]],
 ];
 // Modo playtester (PLAN-DOTA86-011, SPEC-012 PT3): grupo do menu só para contas com a permissão.
@@ -270,12 +271,13 @@ function Shell() {
         {(me.playtester ? [...NAV, PLAYTEST_NAV] : NAV).map(([group, items]) => (
           <div key={group ?? "inicio"} className="nav-group">
             {group && <span className="nav-title">{group}</span>}
-            {items.map(([id, label, , icon]) => (
+            {items.filter(([id]) => id !== "roleta" || me.wheel).map(([id, label, , icon]) => (
               <a key={id} data-guide={`nav.${id}`} className={`nav ${page === id ? "on" : ""}`} href={`#/${id}`} aria-current={page === id ? "page" : undefined}>
                 <span>{label}</span>{icon && <Glyph id={icon} size={16} className="nav-ico" />}
                 {id === "pve" && !me.locks?.pve && <NavDeckPower version={me} />}
                 {id === "pvp" && !me.locks?.pvp && <NavRating value={me.rating} />}
                 {id === "loja" && <NavChestDot me={me} />}
+                {id === "roleta" && <NavWheelSpins wheel={me.wheel} />}
                 {me.locks?.[id] && <span className="nav-lock">trancada<span className="sr-only">: precisa da conquista {me.locks[id].name}</span></span>}
               </a>
             ))}

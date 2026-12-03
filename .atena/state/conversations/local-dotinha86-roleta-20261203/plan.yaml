@@ -1,0 +1,24 @@
+version: 2
+conversation:
+  key: "local-dotinha86-roleta-20261203"
+  kind: "local"
+  evidence: "Pedido de 2026-12-03: plano da Roleta em página nova no menu. Dono acrescentou 1 e 2 baús, aprovou o resto e aprovou por plano. Chave local."
+active_plan:
+  id: SPEC-DOTA86-047
+  spec_id: SPEC-DOTA86-047
+  current_step: B-004
+  total_steps: 4
+  status: ACTIVE
+  approval:
+    mode: per-plan
+    checkpoint: PLAN
+    status: APPROVED
+plan_cursor:
+  current: "B-004 Ligar a Roleta: espera decisão do dono"
+  next: "Medir a economia (quando o dono mandar), aviso nas notas de patch e pacote"
+completed:
+  - "B-001 Motor e números (evidence/ROLETA-r1.md)"
+  - "B-002 API, migração 0034 e interruptor (evidence/ROLETA-r2.md)"
+  - "B-003 Página, menu e Manual (evidence/ROLETA-r2.md)"
+suspension: null
+deferred_requests: []

@@ -145,6 +145,9 @@ LOGGING = {
 }
 
 # Pacote Fundador (PLAN-DOTA86-033): desligado por padrão; precisa de ON=1 e da data de encerramento (AAAA-MM-DD).
+# Roleta (SPEC-DOTA86-047): desligada por padrão; sem ela não há menu e as rotas respondem 404.
+DOTA86_WHEEL_ON = os.environ.get("DOTA86_WHEEL_ON") == "1"
+
 DOTA86_FOUNDER_ON = os.environ.get("DOTA86_FOUNDER_ON") == "1"
 DOTA86_FOUNDER_UNTIL = os.environ.get("DOTA86_FOUNDER_UNTIL", "")
 DOTA86_FOUNDER_AUDIENCE = os.environ.get("DOTA86_FOUNDER_AUDIENCE") or "playtesters"   # "all" = qualquer conta

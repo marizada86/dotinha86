@@ -2,6 +2,7 @@
 import uuid
 
 from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.db import models
 from django.db.models import Q
 from django.utils import timezone
@@ -72,6 +73,39 @@ class Player(models.Model):
 
     def __str__(self):
         return f"{self.user} ({self.points} Pontos, {self.fragments} Fragmentos)"
+
+
+class WheelState(models.Model):
+    """Roleta (SPEC-DOTA86-047): saldo de giros na última janela usada e a data do último Dotinha+ ganho."""
+    player = models.OneToOneField(Player, on_delete=models.CASCADE, related_name="wheel")
+    spins = models.PositiveSmallIntegerField(default=0)
+    window = models.PositiveIntegerField(null=True, blank=True)       # dota86.wheel.window_index
+    vip_won_at = models.DateTimeField(null=True, blank=True)
+
+
+class WheelPool(models.Model):
+    """Troca manual do pool de uma semana; sem registro, vale o automático do motor."""
+    week = models.DateField(unique=True, help_text="Segunda-feira da semana.")
+    cards = models.JSONField(help_text='Lista de [tipo, id], p. ex. [["pro", "id"], ["hero", "id"]]. '
+                                       "Tipos: pro, hero, team, item (só item completo).")
+
+    def clean(self):
+        from dota86 import wheel as W
+
+        from .services import catalog
+        if self.week:
+            self.week = W.week_start(self.week)
+        cat = catalog()
+        known = {"pro": set(cat.pros), "hero": set(cat.heroes), "team": set(cat.teams),
+                 "item": {i for i, item in cat.items.items() if item.tier == "complete"}}
+        ok = isinstance(self.cards, list) and bool(self.cards) and all(
+            isinstance(c, list) and len(c) == 2 and all(isinstance(x, str) for x in c)
+            and c[1] in known.get(c[0], ()) for c in self.cards)
+        if not ok:
+            raise ValidationError({"cards": "Use uma lista de [tipo, id] com cartas que existem no catálogo."})
+
+    def __str__(self):
+        return f"Pool de {self.week}"
 
 
 class Card(models.Model):
