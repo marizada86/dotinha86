@@ -173,3 +173,7 @@ body:has(.guide-balloon.sheet) .bt-ov { bottom: 240px; }
   .bt-adv-track i { transition: none; }
   .bt-hit { animation: none; }
 }
+
+/* Batalha rápida (SPEC-DOTA86-045): botões trancados continuam à vista e explicam o que falta */
+.bt-controls button.bt-locked { display: inline-flex; align-items: center; gap: 6px; opacity: .65; border-style: dashed; }
+.bt-ask { flex-basis: 100%; margin: 0; }

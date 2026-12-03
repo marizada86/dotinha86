@@ -1,3 +1,4 @@
+import { api } from "../api.js";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { artFor } from "../art.js";
 import { Glyph, PosGlyph } from "../Icons.jsx";
@@ -5,7 +6,7 @@ import MatchOutcome from "../MatchOutcome.jsx";
 import { useGuide } from "../guide/Guide.jsx";
 import BattleMap from "./BattleMap.jsx";
 import MatchStats from "./MatchStats.jsx";
-import { IN_LANE, LANE_NAME, PHASE_NAME, buildBeats, fmt, frame, heroName, inventory, outcome, pastEntries, reviewBeat, score, verdict } from "./timeline.js";
+import { IN_LANE, LANE_NAME, PHASE_NAME, buildBeats, fmt, frame, heroName, inventory, outcome, pastEntries, reviewBeat, score, verdict, shortBeats } from "./timeline.js";
 import "./battle.css";
 
 // Batalha ao vivo (SPEC-DOTA86-023): toca o replay versão 2 no minimapa e, no fim, mostra o resultado e a lista
@@ -209,11 +210,17 @@ function FightList({ replay, current, onPick }) {
   );
 }
 
-export default function BattlePlayer({ match, cat, onFinish, actions, extra, startAtEnd = false, summaryOnly = false, controlRef }) {
+export default function BattlePlayer({ match, cat, onFinish, actions, extra, startAtEnd = false, summaryOnly = false, controlRef,
+  locked = false, short = false, onWatched }) {
   const replay = match.replay;
-  const beats = useMemo(() => buildBeats(replay), [replay]);
+  const fullBeats = useMemo(() => buildBeats(replay), [replay]);
+  const cut = useMemo(() => shortBeats(replay), [replay]);
+  const [full, setFull] = useState(!short || startAtEnd);       // a versão curta só vale na 1ª exibição
+  const beats = full ? fullBeats : cut;
   const last = beats.length - 1;
-  const [clock, setClock] = useState(() => (startAtEnd ? { i: last, ms: beats[last].ms } : { i: 0, ms: 0 }));
+  const fullEnd = { i: fullBeats.length - 1, ms: fullBeats[fullBeats.length - 1].ms };
+  const [clock, setClock] = useState(() => (startAtEnd ? fullEnd : { i: 0, ms: 0 }));
+  const [ask, setAsk] = useState(null);                          // explicação da Melhoria, ao tocar num botão trancado
   const [done, setDone] = useState(startAtEnd);
   const [paused, setPaused] = useState(false);
   const [speed, setSpeed] = useState(1);
@@ -250,12 +257,23 @@ export default function BattlePlayer({ match, cat, onFinish, actions, extra, sta
   const finish = () => {
     setDone(true);
     setReplaying(false);
-    setClock({ i: last, ms: beats[last].ms });
+    setFull(true);
+    setClock(fullEnd);
     if (!told.current) { told.current = true; onFinish?.(); }
   };
-  useEffect(() => { if (clock.i === last && clock.ms >= beats[last].ms && (!done || replaying)) finish(); }, [clock]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (clock.i === last && clock.ms >= beats[last].ms && (!done || replaying)) {
+      if (!done) onWatched?.();                                   // tocou até o fim sozinha, na 1ª exibição
+      finish();
+    }
+  }, [clock]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (done && !replaying && !startAtEnd) result.current?.focus({ preventScroll: false }); }, [done, replaying]); // eslint-disable-line react-hooks/exhaustive-deps
-  if (controlRef) controlRef.current = { done, skip: finish };
+  const blocked = locked && !done;                               // rever é sempre livre
+  if (controlRef) controlRef.current = { done, skip: finish, blocked };
+  const explain = () => {
+    setAsk({});
+    api("perks").then((list) => setAsk(list.find((x) => x.id === "replay_fast") ?? {})).catch(() => {});
+  };
 
   const again = () => { setLook(null); setPaused(false); setReplaying(true); setClock({ i: 0, ms: 0 }); };
   const pick = (i) => {
@@ -310,16 +328,26 @@ export default function BattlePlayer({ match, cat, onFinish, actions, extra, sta
           <>
             <button type="button" className="small" onClick={() => setPaused((p) => !p)}>{paused ? "Continuar" : "Pausar"}</button>
             <div className="bt-speed" role="group" aria-label="Velocidade">
-              {[1, 2].map((v) => (
-                <button key={v} type="button" className={`small ${speed === v ? "on" : ""}`} aria-pressed={speed === v} onClick={() => setSpeed(v)}>{v}×</button>
+              {[1, 2].map((v) => (v === 2 && blocked
+                ? <button key={v} type="button" className="small bt-locked" onClick={explain} aria-label="2×, bloqueado: Melhoria Batalha rápida"><Glyph id="lock" size={12} /> 2×</button>
+                : <button key={v} type="button" className={`small ${speed === v ? "on" : ""}`} aria-pressed={speed === v} onClick={() => setSpeed(v)}>{v}×</button>
               ))}
             </div>
-            <button type="button" className="small bt-skip" data-guide="replay.skip" onClick={finish}>Ir para o resultado</button>
+            <button type="button" className={`small bt-skip ${blocked ? "bt-locked" : ""}`} data-guide="replay.skip" onClick={blocked ? explain : finish}
+              aria-label={blocked ? "Ir para o resultado, bloqueado: Melhoria Batalha rápida" : undefined}>
+              {blocked && <Glyph id="lock" size={12} />} Ir para o resultado</button>
           </>
         ) : (
           <button type="button" className="small" onClick={again}>{summaryOnly ? "Ver a batalha" : "Ver a batalha de novo"}</button>
         )}
+        {!full && <span className="small muted">versão curta</span>}
         <span className="small muted bt-seed">seed {match.seed}</span>
+        {blocked && ask && (
+          <p className="small bt-ask" role="status">
+            <b>Batalha rápida</b>: {ask.need ? <>assista {ask.need.count} batalhas até o fim (você tem {ask.need.have}) e pague {ask.fragments} Fragmentos. </> : "carregando… "}
+            <a href="#/combate?bancada">Ver na Bancada</a>
+          </p>
+        )}
       </div>
 
       {done && !replaying && <FightList replay={replay} current={look} onPick={pick} />}

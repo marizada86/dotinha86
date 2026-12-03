@@ -1,11 +1,13 @@
 import { useEffect, useRef } from "react";
+import { api } from "../api.js";
 import { Glyph } from "../Icons.jsx";
 import BattlePlayer from "./BattlePlayer.jsx";
 
 // Janela da batalha (SPEC-DOTA86-023), no padrão da abertura de baú: sobreposição com foco preso, sem
 // <dialog showModal> (cobriria o holofote do Guia). Clicar fora não fecha. Esc: vai ao resultado; de novo, fecha.
 // Com o balão do Guia na tela, o teclado é dele.
-export default function BattleOverlay({ match, cat, onFinish, onClose, actions, extra, startAtEnd }) {
+// `quick`: o jogador tem a Melhoria Batalha rápida; `short`: etapa já vencida (SPEC-DOTA86-045).
+export default function BattleOverlay({ match, cat, onFinish, onClose, actions, extra, startAtEnd, quick = false, short = false }) {
   const root = useRef(null);
   const control = useRef(null);
 
@@ -34,7 +36,8 @@ export default function BattleOverlay({ match, cat, onFinish, onClose, actions, 
       e.preventDefault();
       e.stopPropagation();
       if (e.repeat) return;
-      if (control.current && !control.current.done) control.current.skip(); else onClose();
+      // sem a Melhoria, Esc não pula: fecha (fechar sempre pode, e o resultado aparece na página)
+      if (control.current && !control.current.done && !control.current.blocked) control.current.skip(); else onClose();
       return;
     }
     if (e.key !== "Tab") return;
@@ -54,7 +57,8 @@ export default function BattleOverlay({ match, cat, onFinish, onClose, actions, 
         </header>
         <div className="bt-body">
           <BattlePlayer key={match.id} match={match} cat={cat} onFinish={onFinish} actions={actions} extra={extra}
-            startAtEnd={startAtEnd} controlRef={control} />
+            startAtEnd={startAtEnd} controlRef={control} locked={!quick} short={short}
+            onWatched={() => api(`matches/${match.id}/watched`, {}).catch(() => {})} />
         </div>
       </section>
     </div>

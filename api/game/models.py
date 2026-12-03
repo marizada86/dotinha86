@@ -194,6 +194,7 @@ class Match(models.Model):
     log = models.JSONField(default=list)
     replay = models.JSONField(default=dict, blank=True)   # resumo estruturado (MatchResult.replay); {} em partidas antigas
     casual = models.BooleanField(default=False)            # partida de teste (PLAN-011): não paga nem gasta nada
+    watched = models.BooleanField(default=False, db_default=False)   # tocou até o fim na janela (SPEC-DOTA86-045)
     trace = models.JSONField(default=list, blank=True)     # eventos estruturados do motor; só em partidas casuais
     rewards = models.JSONField(default=dict)
     created = models.DateTimeField(auto_now_add=True)

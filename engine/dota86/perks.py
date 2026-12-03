@@ -140,6 +140,15 @@ PERKS = {
         "unit": "itens reparados (com a Bancada de reparo)",
         "fragments": 400,
     },
+    "replay_fast": {                       # SPEC-DOTA86-045: um só desbloqueio para os dois botões
+        "name": "Batalha rápida",
+        "family": "Conforto",
+        "description": "Na batalha nova, libera o 2× e o Ir para o resultado. Rever uma batalha já é livre.",
+        "need": {"kind": "battles_watched", "count": 20},
+        "need_text": "assistir batalhas até o fim",
+        "unit": "batalhas assistidas",
+        "fragments": 300,
+    },
     "deck_slots": {
         "name": "Novo deck",
         "family": "Capacidade",

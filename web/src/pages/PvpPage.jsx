@@ -277,6 +277,7 @@ function Arena({ ctx }) {
           )}
           {match?.replay?.version === 2 && battleView && (
             <BattleOverlay match={match} cat={cat} startAtEnd={battleView === "result"} onFinish={reveal}
+              quick={!!ctx.me.perks?.includes("replay_fast")}
               onClose={() => { setBattleView(null); reveal(); }}
               actions={<button type="button" className="primary" onClick={() => { setBattleView(null); reveal(); }}>Voltar à Ranked</button>} />
           )}

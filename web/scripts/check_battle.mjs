@@ -2,7 +2,7 @@
 // Uso: npm run test:battle   (amostras: python -B tools/battle_fixture.py)
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { MS, buildBeats, frame, hitStructure, inventory, isTeamfight, outcome, pastEntries, reviewBeat, score, totalMs, verdict } from "../src/battle/timeline.js";
+import { MS, buildBeats, frame, hitStructure, inventory, isTeamfight, outcome, pastEntries, reviewBeat, score, SHORT_MS, shortBeats, totalMs, verdict } from "../src/battle/timeline.js";
 
 const replays = JSON.parse(readFileSync(fileURLToPath(new URL("../../tests/fixtures/battle_sample.json", import.meta.url)), "utf8"));
 const fails = [];
@@ -62,6 +62,11 @@ replays.forEach((rp, n) => {
     const kills = ev.reduce((n, f) => n + f.kills.filter((k) => k.side === side).length, 0);
     check(sum(side, "kills") === kills && sum(foe, "deaths") === kills, `${at}: abates de ${side} não batem`);
   }
+  const short = shortBeats(rp);                                                // versão curta (SPEC-DOTA86-045)
+  check(totalMs(short) <= SHORT_MS && short.at(-1).kind === "end" && short[0].kind === "intro", `${at}: curta fora do tempo ou sem fim`);
+  check(short.some((b) => b.fights?.includes(ev.length - 1)), `${at}: curta sem a luta final`);
+  check(short.filter((b) => b.kind === "shop").length === beats.filter((b) => b.kind === "shop").length, `${at}: curta perdeu uma loja`);
+  check(same(inventory(rp, short, short.length - 1), inventory(rp, beats, beats.length - 1)).valueOf(), `${at}: inventário da curta`);
   const done = frame(rp, beats.at(-1), 1);
   const loser = rp.winner === "A" ? "B" : "A";
   check(done.hp[loser].throne === 0 && done.bar === rp.bar, `${at}: trono do perdedor no chão ao fim`);

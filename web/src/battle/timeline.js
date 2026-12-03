@@ -39,6 +39,19 @@ export function buildBeats(replay) {
 
 export const totalMs = (beats) => beats.reduce((n, b) => n + b.ms, 0);
 
+export const SHORT_MS = 15000;
+/** Versão curta (etapa já vencida, SPEC-DOTA86-045): abertura, lojas, as últimas lutas grandes, a luta final e o fim,
+ *  tudo em até SHORT_MS. As lojas ficam todas, para os inventários continuarem certos. */
+export function shortBeats(replay) {
+  const all = buildBeats(replay);
+  const fights = all.filter((b) => b.kind === "fight");
+  const big = fights.filter((b) => b.fights.some((i) => isTeamfight(replay.events[i]))).slice(-3);
+  const keep = new Set([...big, ...fights.slice(big.length ? -1 : -3)]);
+  const beats = all.filter((b) => b.kind !== "fight" || keep.has(b));
+  const factor = Math.min(1, SHORT_MS / totalMs(beats));
+  return beats.map((b) => ({ ...b, ms: Math.floor(b.ms * factor) }));
+}
+
 /** Batida de um confronto só, já resolvido: usada para rever um confronto pela lista. */
 export const reviewBeat = (index) => ({ kind: "fight", fights: [index], ms: 0, before: index });
 

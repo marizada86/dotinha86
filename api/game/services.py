@@ -245,11 +245,19 @@ def perk_progress(p: Player) -> dict:
     return {"chests_opened": chests_opened(p), "has_repair_all": int("repair_all" in owned),
             "has_dashboard": int("dashboard" in owned), "free_chest_days": len(days), "decks_saved": p.decks_saved,
             "items_for_auto": have["items_repaired"] if "repair_all" in owned else 0,
-            "has_deck": int(p.decks.exists()), **have}
+            "has_deck": int(p.decks.exists()), "battles_watched": p.matches.filter(watched=True).count(), **have}
 
 
 def deck_slots(p: Player) -> int:
     return P.DECK_SLOTS_MAX if p.playtester else (p.deck_slots or 1)
+
+
+def mark_watched(p: Player, match_id: int) -> dict:
+    """A janela avisa que a batalha tocou até o fim (conta para a Melhoria Batalha rápida). Cada partida conta uma vez."""
+    done = Match.objects.filter(pk=match_id, owner=p, mode__in=["pve", "pvp"]).update(watched=True)
+    if not done:
+        raise GameError("Partida inexistente")
+    return {"watched": p.matches.filter(watched=True).count()}
 
 
 def require_perk(p: Player, perk_id: str) -> None:
@@ -882,6 +890,7 @@ def battle_pve(player_id: int, deck_id: int, stage: int) -> Match:
     pay = _payout(p, won, res)
     vip, full, points, frags, xp = pay["vip"], pay["full_reward"], pay["points"], pay["fragments"], pay["pro_xp"]
     first = won and stage == p.pve_cleared + 1
+    repeat = stage <= p.pve_cleared        # etapa já vencida: a janela toca a versão curta (SPEC-DOTA86-045)
     fm = E.VIP_FIRST_CLEAR_MULT if vip else 1.0
     first_clear = dict(zip(("points", "fragments"), (round(x * fm) for x in E.PVE_FIRST_CLEAR[circuit.id]))) if first else None
 
@@ -894,7 +903,7 @@ def battle_pve(player_id: int, deck_id: int, stage: int) -> Match:
             would["circuit_clear"] = {"circuit": circuit.name, "chests": chests, "fragments": cf}
         # valores reais zerados (o fim de partida atual lê estas chaves); a PT3 mostra o "teria ganho"
         rewards = {"casual": True, "would_get": would, "points": 0, "fragments": 0, "pro_xp": 0,
-                   "full_reward": False, "worn_cards": [], "vip": vip}
+                   "full_reward": False, "worn_cards": [], "vip": vip, **({"repeat": True} if repeat else {})}
         Ledger.objects.create(player=p, action="playtest_match", points_after=p.points, fragments_after=p.fragments,
                               detail={"seed": seed, "won": won, "stage": stage})
         return Match.objects.create(owner=p, deck=deck, mode="pve", stage=stage, opponent=name[:80], seed=seed,
@@ -904,6 +913,8 @@ def battle_pve(player_id: int, deck_id: int, stage: int) -> Match:
     # desgaste: só itens comprados (PLAN-002 Q5); o tutorial pode não gastar (R.PVE_NO_WEAR_CIRCUITS)
     worn = _wear(res, mapping) if circuit.id not in R.PVE_NO_WEAR_CIRCUITS else []
     rewards = _apply_payout(p, deck, pay, worn, "match_reward", seed=seed, won=won, stage=stage)
+    if repeat:
+        rewards["repeat"] = True
     if repaired:
         rewards["auto_repair"] = repaired
 

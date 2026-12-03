@@ -550,6 +550,12 @@ def matches(request, p):
     return [{k: v for k, v in match_json(m).items() if k not in ("log", "replay", "trace")} for m in qs[:20]]
 
 
+@require_POST
+@api
+def match_watched(request, p, match_id):
+    return S.mark_watched(p, match_id)
+
+
 @require_GET
 @api
 def match_detail(request, p, match_id):

@@ -223,6 +223,7 @@ export default function Pve({ ctx }) {
       )}
       {battle && battleView && (
         <BattleOverlay match={match} cat={cat} startAtEnd={battleView === "result"} onFinish={endBattle} onClose={closeBattle}
+          quick={!!ctx.me.perks?.includes("replay_fast")} short={!!match.rewards?.repeat}
           actions={actions} extra={chests} />
       )}
       {data?.circuits.map((c) => (c.cleared && !expanded.has(c.id) && !c.stages.some((s) => s.stage === stage)) ? (

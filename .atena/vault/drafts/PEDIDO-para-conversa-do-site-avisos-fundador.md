@@ -30,3 +30,10 @@ base: SPEC-DOTA86-041
 ## No lado do jogo, para ligar
 Pacote com a migração `0030` e `DOTA86_FOUNDER_TOKEN` (≥ 32 bytes) no `env_file`; conferir se o compose do site repassa a
 variável e as `DOTA86_FOUNDER_*`.
+
+---
+
+# Pedido 2: doar qualquer valor por Pix e receber Marizetes (já feito, não refazer)
+
+Implementado em 2026-12-03 na Central, branch `feat/deposito-pix` do repositório do site, desligado, no commit local `cc3bc7d2`.
+Registro: `SPEC-DEPOSITO-PIX-20261203` (emenda de valor livre). Nada a fazer a partir deste arquivo.
