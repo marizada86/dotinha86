@@ -29,6 +29,7 @@ urlpatterns = [
     path("nick/check", v.nick_check),
     path("catalog", v.catalog_view),
     path("collection", v.collection),
+    path("collection/combat", v.collection_combat),
     path("requests", v.char_requests_list),
     path("requests/create", v.char_requests_create),
     path("requests/search", v.char_requests_search),

@@ -1,5 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Card from "../Card.jsx";
+import CardArt from "../CardArt.jsx";
+import CombatView from "../CombatView.jsx";
+import "../combat-view.css";
 import { RARITIES, RARITY_LABEL, api, cardInfo } from "../api.js";
 import { KINDS, buildAlbum, cardPower, combos, duplicates, fusePairsOfStack, loadSeen, lockReason, markSeen, matches, progress } from "../album.js";
 import { ATTR_LABEL } from "../cardStats.js";
@@ -10,7 +13,7 @@ import { HoldButton, QuickRepair, useQuick } from "../quick.jsx";
 
 // Coleção como álbum (PLAN-DOTA86-008 §2.3, SPEC-DOTA86-009 fase 4): pilhas por carta e raridade, cartas não
 // descobertas em silhueta, progresso, abas e chips, detalhe da carta (C4 do PLAN-009) e modo desmontar explícito.
-const TAB_LABEL = { all: "Todas", hero: "Heróis", pro: "Pros", item: "Itens", team: "Times" };
+const TAB_LABEL = { all: "Todas as cartas", hero: "Heróis", pro: "Pros", item: "Itens", team: "Times" };
 const SORTS = {
   power: ["Raridade e poder", (cat) => (a, b) =>
     RARITIES.indexOf(b.rarity) - RARITIES.indexOf(a.rarity) || KINDS.indexOf(a.kind) - KINDS.indexOf(b.kind) ||
@@ -37,8 +40,13 @@ export default function Collection({ ctx }) {
   const { cat, me, refresh, notify, confirm } = ctx;
   const [cards, setCards] = useState(null);       // null = carregando
   const [found, setFound] = useState(new Set());  // itens descobertos (registro permanente da Forja)
-  // "#/colecao?sets" abre direto em Coleções (Conquistas, PLAN-DOTA86-031 B-003)
-  const [tab, setTab] = useState(() => (window.location.hash.split("?")[1] === "sets" ? "sets" : "all"));
+  // Dois modos (SPEC-DOTA86-039): Colecionador (padrão, abre nas coleções) e Combate. A escolha fica no aparelho.
+  const modeKey = `dota86.colmode.${me.player}`;
+  const [view, setView] = useState(() => (localStorage.getItem(modeKey) === "combat" && !ctx.touring ? "combat" : "collector"));
+  const chooseView = (v) => { localStorage.setItem(modeKey, v); setView(v); };
+  // "#/colecao?sets" abre em Coleções; no tutorial abre no álbum, onde ficam as marcas do Guia
+  const [tab, setTab] = useState(() => (ctx.touring && window.location.hash.split("?")[1] !== "sets" ? "all" : "sets"));
+  useEffect(() => { if (ctx.touring) { setView("collector"); } }, [ctx.touring]);
   const [f, setF] = useState({ rarity: null, attr: null, pos: null, state: null, q: "" });
   const [sort, setSort] = useState("power");
   const [showFilters, setShowFilters] = useState(false);   // chips escondidos atrás do botão Filtros (pedido do dono)
@@ -160,9 +168,18 @@ export default function Collection({ ctx }) {
         </div>
       )}
 
+      <div className="chips col-mode" role="group" aria-label="Modo da Coleção">
+        {[["collector", "Colecionador"], ["combat", "Combate"]].map(([v, l]) => (
+          <button key={v} type="button" className={`chip ${view === v ? "on" : ""}`} aria-pressed={view === v} onClick={() => chooseView(v)}>{l}</button>
+        ))}
+      </div>
+
+      {view === "combat" && <CombatView ctx={ctx} />}
+
+      {view === "collector" && (<>
       <Tabs label="Tipo de carta" guide="colecao.tabs" value={tab} onChange={(v) => { setTab(v); setFilter({ attr: null, pos: null }); }}
-        tabs={[...["all", ...KINDS].map((k) => ({ id: k, label: TAB_LABEL[k], count: `${prog[k].found}/${prog[k].total}` })),
-          { id: "sets", label: "Coleções", count: `${sets.sets.filter((s) => s.complete).length}/${sets.sets.length}` }]} />
+        tabs={[{ id: "sets", label: "Coleções", count: `${sets.sets.filter((s) => s.complete).length}/${sets.sets.length}` },
+          ...["all", ...KINDS].map((k) => ({ id: k, label: TAB_LABEL[k], count: `${prog[k].found}/${prog[k].total}` }))]} />
 
       {tab === "sets" && <SetsPanel ctx={ctx} data={sets} reload={async () => { await load(); await refresh(); }} setError={setError} />}
 
@@ -232,6 +249,7 @@ export default function Collection({ ctx }) {
         </div>
       )}
       </>)}
+      </>)}
 
       <Detail ctx={ctx} reload={load} cat={cat} entry={detailEntry} cards={cards} onClose={() => setDetail(null)} go={ctx.go} onLock={lock} />
     </div>
@@ -286,6 +304,13 @@ function SetsPanel({ ctx, data, reload, setError }) {
                 <button type="button" className="primary" disabled={busy} onClick={() => claim(s)}>Resgatar</button>
               )}
             </div>
+            <ul className="set-thumbs" aria-hidden="true">
+              {s.members.map((m) => (
+                <li key={`${m.kind}:${m.id}`} className={m.have ? "" : "missing"} title={cardInfo(cat, { kind: m.kind, card_id: m.id }).name}>
+                  <span className="thumb small-thumb"><CardArt cat={cat} card={{ kind: m.kind, card_id: m.id, rarity: "common" }} width={44} height={32} /></span>
+                </li>
+              ))}
+            </ul>
             {missing.length > 0 && (
               <details>
                 <summary className="small">Faltam {missing.length}</summary>

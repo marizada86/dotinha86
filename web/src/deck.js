@@ -36,6 +36,28 @@ export function usedIds(deck, keep) {
 
 const rarityRank = (c) => RARITIES.indexOf(c.rarity);
 
+/** Onde a Coleção deixa a carta escolhida para a tela de Decks pegar: { id, pos }. */
+export const USE_CARD_KEY = "dota86.use-card";
+
+/**
+ * "Usar no deck" (Coleção, modo Combate): coloca a carta na posição, tirando-a de onde estivesse. Não salva.
+ * Devolve { deck } ou { error } quando a lista de itens já está cheia.
+ */
+export function placeCard(cat, deck, card, position, max = 6) {
+  if (card.kind === "team") return { deck: { ...deck, team_card: card.id } };
+  const without = (list) => list.filter((x) => x !== card.id);
+  const slots = deck.slots.map((s) => ({ ...s, pro: s.pro === card.id ? null : s.pro, hero: s.hero === card.id ? null : s.hero,
+    starting: without(s.starting), items: without(s.items) }));
+  const slot = slots.find((s) => s.position === position);
+  if (!slot) return { error: "Posição inválida" };
+  if (card.kind === "item") {
+    const list = cat.item[card.card_id]?.tier === "initial" ? "starting" : "items";
+    if (slot[list].length >= max) return { error: `A posição ${position} já tem ${max} itens nessa lista: tire um antes` };
+    slot[list] = [...slot[list], card.id];
+  } else slot[card.kind] = card.id;
+  return { deck: { ...deck, slots } };
+}
+
 /**
  * Candidatas para um lugar do deck, ordenadas pelo sinal, cada uma com o motivo.
  * place: { kind: "pro" | "hero" | "team" | "item", position?, tier? }. Devolve [{ card, reason }].

@@ -17,6 +17,7 @@ from dota86.export import catalog_json
 
 from . import achievements as AC
 from . import char_requests as CRQ
+from . import combat as CBT
 from . import federation as F
 from . import founder as FD
 from . import guide as G
@@ -265,6 +266,12 @@ def catalog_view(request, p):
 def collection(request, p):
     in_decks = S._in_decks(p)
     return [{**card_json(c), "in_deck": c.pk in in_decks} for c in p.cards.order_by("kind", "card_id", "-rarity")]
+
+
+@api
+def collection_combat(request, p):
+    """Modo Combate da Coleção (SPEC-DOTA86-039)."""
+    return CBT.state(p, card_json)
 
 
 @api

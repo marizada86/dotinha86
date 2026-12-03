@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Card from "../Card.jsx";
 import { api } from "../api.js";
 import Lane from "../DeckLanes.jsx";
-import { candidates, emptySlots, tacticText } from "../deck.js";
+import { candidates, emptySlots, tacticText, placeCard, USE_CARD_KEY } from "../deck.js";
 import { Glyph } from "../Icons.jsx";
 import { GUIDE_CHANGED, useGuideProgress } from "../guide/Guide.jsx";
 import DeckTips from "../guide/DeckTips.jsx";
@@ -42,13 +42,32 @@ export default function Decks({ ctx }) {
     setDeck(full);
     setSaved(snap(full));
   };
+  // "Usar no deck" da Coleção (USE_CARD_KEY): aplicado uma vez no rascunho aberto, sem salvar. Fora do endereço, para
+  // recarregar ou voltar não repetir a troca.
+  const pending = useRef(null);
+  if (pending.current === null) pending.current = JSON.parse(sessionStorage.getItem(USE_CARD_KEY) ?? "false");
+  const loadSeq = useRef(0);                  // só a carga mais nova vale (o React monta duas vezes no desenvolvimento)
   const load = useCallback(async (selectId) => {
+    const seq = ++loadSeq.current;
     const [cs, ds] = await Promise.all([api("collection"), api("decks")]);
+    if (seq !== loadSeq.current) return;
     setCards(cs);
     setDecks(ds);
     const wanted = selectId ?? Number(window.location.hash.split("?")[1]);
     const d = ds.find((x) => x.id === wanted) ?? (wanted ? null : ds[0]);
     if (d) open(d);
+    const use = pending.current;
+    if (!use) return;
+    pending.current = false;
+    sessionStorage.removeItem(USE_CARD_KEY);
+    const card = cs.find((c) => c.id === use.id);
+    if (!card) return;
+    setDeck((cur) => {
+      const r = placeCard(cat, cur, card, use.pos);
+      if (r.error) { setError(r.error); return cur; }
+      return r.deck;
+    });
+    notify("Carta colocada no deck: confira e salve");
   }, []);
   useEffect(() => { load().catch((e) => setError(e.message)); }, [load]);
 
