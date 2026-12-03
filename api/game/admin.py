@@ -8,7 +8,7 @@ from django.utils import timezone
 
 from dota86 import charrequests as CR
 
-from .models import Card, CharacterRequest, Deck, DefenseDeck, Ledger, Match, Player, Rating
+from .models import Card, CharacterRequest, Deck, DefenseDeck, Ledger, Match, Notice, Player, Rating
 
 
 @admin.register(Player)
@@ -132,3 +132,9 @@ class CharacterRequestAdmin(admin.ModelAdmin):
     def mark_added(self, request, queryset):
         n = self._set(request, queryset.filter(status="approved"), "added")
         self.message_user(request, f"{n} pedido(s) marcado(s) como adicionado(s).")
+
+
+@admin.register(Notice)
+class NoticeAdmin(admin.ModelAdmin):
+    list_display = ("title", "kind", "audience", "starts", "ends", "pinned")
+    list_filter = ("kind", "audience", "pinned")

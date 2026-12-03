@@ -19,7 +19,7 @@ export default function Log() {
     <div className="grid log-page">
       <div>
         <h1>Log</h1>
-        <p className="muted" style={{ margin: 0 }}>O que mudou no Dota86, do patch mais novo para o mais antigo.</p>
+        <p className="muted" style={{ margin: 0 }}>O que mudou no Dota86, do patch mais novo para o mais antigo. <a href="#/avisos">Ver os avisos</a></p>
       </div>
       {error && (
         <div className="error row" role="alert">

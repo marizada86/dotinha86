@@ -1,0 +1,14 @@
+/* Avisos do dono (SPEC-DOTA86-039) */
+.notices { border-left: 3px solid var(--ouro); display: grid; gap: 10px; }
+.notices h2 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 1.05rem; }
+.notice { min-width: 0; }
+.notices .notice + .notice { border-top: 1px solid var(--pedra-600); padding-top: 10px; }
+.notice-head, .notice-text { margin: 0 0 6px; overflow-wrap: anywhere; }
+.notice-text { white-space: pre-line; font-size: 14px; }
+.notice-kind { font: 700 12px var(--fonte-titulo); letter-spacing: .06em; text-transform: uppercase; color: var(--texto-2); padding: 0 6px; border-radius: var(--raio); background: var(--pedra-950); }
+.notice-kind.novidade { color: var(--luz); }
+.notice-kind.evento { color: var(--ouro); }
+.notice-kind.manutencao { color: var(--fragmento); }
+.notices button { min-height: 40px; }
+.notices-all { display: inline-flex; align-items: center; min-height: 40px; justify-self: start; }
+.notices-page { max-width: 880px; }

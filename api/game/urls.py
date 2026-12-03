@@ -24,6 +24,7 @@ urlpatterns = [
     path("me", v.me),
     path("nick", v.nick_set),
     path("patch-notes", v.patch_notes_view),
+    path("notices", v.notices_view),
     path("nick/check", v.nick_check),
     path("catalog", v.catalog_view),
     path("collection", v.collection),

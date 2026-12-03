@@ -40,6 +40,7 @@ docker build -t dota86-web:<commit> -f Dockerfile.web .
 |---|---|
 | Migrações (contêiner avulso, antes de subir a API) | `python manage.py migrate --noinput` |
 | Conferência | `python manage.py check --deploy` (sem avisos; W004/W008 silenciados: HSTS e https ficam no Traefik) |
+| Avisos do Início | `python manage.py notice add "Título" "Texto" [--kind novidade\|manutencao\|evento\|aviso] [--days N] [--pin] [--vip]` · `notice list` · `notice end <id>` |
 | Saúde | `GET /api/health` → `200 {"ok": true}`, sem login e sem banco; aceita `Host: api` |
 | Worker da carteira | `python manage.py reconcile_wallet --every 5` — **só** com `DOTA86_WALLET_ENABLED=1` (rc6b) |
 

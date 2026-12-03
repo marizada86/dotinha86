@@ -347,3 +347,34 @@ class WalletDelivery(models.Model):
     intent = models.ForeignKey(WalletIntent, on_delete=models.PROTECT, related_name="deliveries")
     state = models.CharField(max_length=10)          # applied | void
     created = models.DateTimeField(auto_now_add=True)
+
+
+class Notice(models.Model):
+    """Aviso do dono no Início (SPEC-DOTA86-039)."""
+    KINDS = [("novidade", "Novidade"), ("manutencao", "Manutenção"), ("evento", "Evento"), ("aviso", "Aviso")]
+    AUDIENCES = [("all", "Todos"), ("vip", "DOTA86+")]
+
+    title = models.CharField("título", max_length=80)
+    text = models.CharField("texto", max_length=400)
+    kind = models.CharField("tipo", max_length=12, choices=KINDS, default="aviso")
+    audience = models.CharField("público", max_length=3, choices=AUDIENCES, default="all")
+    starts = models.DateTimeField("início", default=timezone.now)
+    ends = models.DateTimeField("fim", null=True, blank=True)
+    pinned = models.BooleanField("fixo", default=False)
+
+    class Meta:
+        verbose_name = "aviso"
+        verbose_name_plural = "avisos"
+
+    def __str__(self):
+        return self.title
+
+
+class NoticeRead(models.Model):
+    """O "Entendi" de um jogador num aviso."""
+    player = models.ForeignKey(Player, on_delete=models.CASCADE, related_name="notice_reads")
+    notice = models.ForeignKey(Notice, on_delete=models.CASCADE, related_name="reads")
+    created = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["player", "notice"], name="unique_notice_read")]

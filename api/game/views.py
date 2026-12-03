@@ -21,6 +21,7 @@ from . import federation as F
 from . import founder as FD
 from . import guide as G
 from . import nick as N
+from . import notices as NT
 from . import patch_notes as PN
 from . import pvp as P
 from . import playtest as PT
@@ -221,6 +222,14 @@ def patch_notes_view(request, p):
     if request.method == "POST":
         return PN.mark_seen(p, _body(request).get("seen"))
     return PN.state(p)
+
+
+@api
+def notices_view(request, p):
+    """GET: avisos do Início e histórico; POST {read: id}: "Entendi" (SPEC-DOTA86-039)."""
+    if request.method == "POST":
+        return NT.mark_read(p, _body(request).get("read"))
+    return NT.state(p)
 
 
 @require_POST

@@ -32,6 +32,7 @@ import NickDialog from "./NickDialog.jsx";
 import { NavDeckPower } from "./deckPower.jsx";
 import { NavChestDot, NavRating } from "./navMarks.jsx";
 import AccountCard from "./AccountCard.jsx";
+import { NoticesPage } from "./Notices.jsx";
 
 // Modos com a aba "Histórico" (PLAN-DOTA86-025 M2).
 const PveMode = withHistory(Pve, "pve", "Modo Carreira");
@@ -51,9 +52,9 @@ const NAV = [
 const PLAYTEST_NAV = ["Teste", [["playtest", "Modo playtester", PlaytestMode]]];
 const PAGES = [...NAV, PLAYTEST_NAV].flatMap(([, items]) => items);
 // Apelidos das rotas (PLAN-DOTA86-025 §13, Q13): as rotas internas continuam #/pve e #/pvp.
-const ALIAS = { carreira: "pve", ranked: "pvp" };
+const ALIAS = { carreira: "pve", ranked: "pvp", novidades: "log" };
 // Rotas internas, fora do menu (guia vivo da bíblia visual, §12).
-const HIDDEN_PAGES = [["biblia", "Bíblia visual", Bible], ["partidas", "Partidas", OldMatches]];
+const HIDDEN_PAGES = [["biblia", "Bíblia visual", Bible], ["partidas", "Partidas", OldMatches], ["avisos", "Avisos", NoticesPage]];
 
 const DISCLAIMER = "Dota86 é um fan game sem afiliação com a Valve. Dota 2 é marca da Valve Corporation.";
 

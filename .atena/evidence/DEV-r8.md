@@ -13,3 +13,9 @@ modificado na árvore principal). Feito pelo mesmo assistente que implementou. *
 
 Não coberto: subir o pacote inteiro com `docker-compose.prod.yml`, abrir as telas servidas pela imagem web, banco com
 dados, imagem antiga depois de desfazer, `npm run test:*` repetidos todos neste commit.
+
+## Publicado pelo dono (2026-12-03, log colado na conversa)
+`bce42e6b7dc0` → `9a8b0335d3de` no dota86-dev: backup feito e restaurado em teste, migrações até `0031` (o trecho mostra
+de `0026` em diante), contêineres saudáveis, sondas públicas OK. Backup:
+`/root/marizverso-backups/dota86-dev-daily/dota86_dev-20261203T172456Z.dump`. O log não mostra as variáveis
+`DOTA86_FOUNDER_*`: o anúncio no ar **não está conferido**. Assistente não acessou o servidor.
