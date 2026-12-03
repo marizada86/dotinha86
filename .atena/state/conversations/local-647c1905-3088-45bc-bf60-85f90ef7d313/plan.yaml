@@ -12,6 +12,6 @@ active_plan:
 plan_cursor:
   batch: "B-002"
   spec: ".atena/specs/SPEC-DOTA86-026/spec.md"
-  checkpoint: "B-002 liberado (2026-12-02, 'Libero o lote 2'): commits locais, nota de patch e pacote; a publicacao fica num plano do marizverso, junto do novo painel admin"
+  checkpoint: "B-002 liberado (2026-12-02, 'Libero o lote 2'): commits locais, nota de patch e pacote; a publicacao fica num plano do marizverso, junto do novo painel admin; feito: pacote ed771a973d31 (DEV-r6) e passagem escrita"
 suspension: null
 deferred_requests: []
