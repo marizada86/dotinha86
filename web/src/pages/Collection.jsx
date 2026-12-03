@@ -36,7 +36,8 @@ export default function Collection({ ctx }) {
   const { cat, me, refresh, notify, confirm } = ctx;
   const [cards, setCards] = useState(null);       // null = carregando
   const [found, setFound] = useState(new Set());  // itens descobertos (registro permanente da Forja)
-  const [tab, setTab] = useState("all");
+  // "#/colecao?sets" abre direto em Coleções (Conquistas, PLAN-DOTA86-031 B-003)
+  const [tab, setTab] = useState(() => (window.location.hash.split("?")[1] === "sets" ? "sets" : "all"));
   const [f, setF] = useState({ rarity: null, attr: null, pos: null, state: null, q: "" });
   const [sort, setSort] = useState("power");
   const [showFilters, setShowFilters] = useState(false);   // chips escondidos atrás do botão Filtros (pedido do dono)

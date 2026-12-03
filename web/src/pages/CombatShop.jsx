@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Card from "../Card.jsx";
 import { RARITIES, RARITY_LABEL, api, cardInfo, levelCap } from "../api.js";
 import { fusionGroups } from "../album.js";
@@ -6,11 +6,19 @@ import { Glyph } from "../Icons.jsx";
 import { CardPicker, Coin, EmptyState, Skeleton, Tabs } from "../ui.jsx";
 import HelpLink from "../guide/HelpLink.jsx";
 import { OWN, ownSet } from "../ownArt.js";
+import { resetText } from "../resetText.js";
 
 // Oficina (Fragmentos), antiga Loja de combate (PLAN-DOTA86-008 §2.5, SPEC-DOTA86-009 fase 5): abas Forja · Fusão ·
 // Reparo · Treino, cada uma com o contador no rótulo e a prévia do resultado antes de gastar.
 const TABS = ["forja", "fusao", "reparo", "treino", "bancada"];
 const next = (r) => RARITIES[RARITIES.indexOf(r) + 1];
+// Trava contra clique repetido (PLAN-DOTA86-031 X1): tempo mínimo entre duas ações, mesmo com a API rápida.
+const ACTION_GAP_MS = 600;
+// aba pedida no endereço ("#/combate?reparo"), ou null
+const tabInHash = () => {
+  const [route, tab] = window.location.hash.replace(/^#\/?/, "").split("?");
+  return route === "combate" && TABS.includes(tab) ? tab : null;
+};
 
 // Nível alcançado com o XP total (mesma regra de engine/dota86/economy.level_from_xp; passo vem de cat.rules).
 export function levelFromXp(xp, step, max) {
@@ -21,8 +29,8 @@ export function levelFromXp(xp, step, max) {
 
 export default function CombatShop({ ctx }) {
   const { me, cat, refresh, notify } = ctx;
-  const initial = window.location.hash.split("?")[1];
-  const [tab, setTab] = useState(TABS.includes(initial) ? initial : "forja");
+  const [tab, setTab] = useState(() => tabInHash() ?? "forja");
+  const busy = useRef(false);
   const [cards, setCards] = useState(null);
   const [forge, setForge] = useState(null);
   const [error, setError] = useState("");
@@ -32,10 +40,22 @@ export default function CombatShop({ ctx }) {
     setForge(fs);
   };
   useEffect(() => { load().catch((e) => setError(e.message)); }, []);
+  // um link para outra aba com a Oficina já aberta (X3)
+  useEffect(() => {
+    const on = () => { const t = tabInHash(); if (t) setTab(t); };
+    window.addEventListener("hashchange", on);
+    return () => window.removeEventListener("hashchange", on);
+  }, []);
 
+  // Toda ação que gasta passa por aqui: enquanto uma está no ar, o segundo clique é ignorado (X1).
   const run = async (fn, msg) => {
+    if (busy.current) return;
+    busy.current = true;
+    const gap = new Promise((done) => setTimeout(done, ACTION_GAP_MS));
     setError("");
     try { await fn(); notify(msg); await load(); await refresh(); } catch (e) { setError(e.message); }
+    await gap;
+    busy.current = false;
   };
 
   // grupos fundíveis: mesma carta e raridade, fora de deck, não forjada, não travada, não Lendária (album.fusionGroups)
@@ -60,7 +80,7 @@ export default function CombatShop({ ctx }) {
         <div className="row page-head"><img className="own-img head-art" {...ownSet(OWN.crystal.prism)} alt="" aria-hidden="true" draggable={false} /><h1 style={{ margin: 0 }}>Oficina</h1><HelpLink ctx={ctx} place="combate" /></div>
         <span className="small muted">Gasta Fragmentos (vêm de desmontar cartas e de vitórias) · você tem <Coin kind="fragments" value={me.fragments} /></span>
       </div>
-      {error && <div className="error" role="alert"><Glyph id="alert" size={16} /> {error}</div>}
+      {error && <div className="error work-error" role="alert"><Glyph id="alert" size={16} /> {error}</div>}
       <Tabs label="Oficina" guide="combate.tabs" value={tab} onChange={(v) => { setTab(v); window.history.replaceState(null, "", `#/combate?${v}`); }}
         tabs={TABS.map((id) => ({ id, ...labels[id] }))} />
       {tab === "forja" && <Forge ctx={ctx} cards={cards} forge={forge} left={forgeLeft} run={run} />}
@@ -140,6 +160,11 @@ function Forge({ ctx, cards, forge, left, run }) {
   const priceLine = prices.length === 1 ? `Preço: ${priceText(prices[0])}` : "Preço no botão de cada item";
   return (
     <section className="panel grid">
+      {left <= 0 && (
+        <p className="forge-used" role="status">
+          <Glyph id="anvil" size={16} /> <b>Forja de hoje usada.</b> Volta {resetText(ctx.me.today.resets_at)}.
+        </p>
+      )}
       <p className="small muted" style={{ margin: 0 }}>
         Fabrica uma cópia Comum de um item que você <b>tem na coleção agora</b> ({heldCount} {heldCount === 1 ? "item serve" : "itens servem"} hoje). {priceLine}; {forge.cap} por dia.
         Cópia da Forja não conta como posse, e quem desmonta ou queima a última cópia de um item perde o direito de forjá-lo até ganhá-lo de novo.
@@ -338,7 +363,7 @@ function Repair({ ctx, cards, worn: wornRaw, forge, run }) {
           )}
         </div>
         <p className="small muted" style={{ margin: 0 }}>
-          Forja grátis hoje: {forgeLeft}/{forge.cap}. Queimar outra carta: ela doa a durabilidade que ainda tem (fora de deck).
+          Forja grátis hoje: {forgeLeft}/{forge.cap}{forgeLeft <= 0 ? ` (volta ${resetText(me.today.resets_at)})` : ""}. Queimar outra carta: ela doa a durabilidade que ainda tem (fora de deck).
         </p>
       </div>
       <div className="work-list">
@@ -398,7 +423,7 @@ function Training({ ctx, pros, run }) {
                   return (
                     <button key={f} disabled={!!blocked} title={blocked || undefined}
                       onClick={() => run(() => api("combat/train", { card: c.id, fragments: f }), `+${xp} XP · ${cardInfo(cat, c).name}`)}>
-                      <span>Gastar {f}</span>
+                      <span>Gastar {f} Fragmentos</span>
                       <small>+{xp} XP → nv {lv}{lv > cap ? ` (teto ${cap})` : ""}</small>
                     </button>
                   );

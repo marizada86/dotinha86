@@ -279,7 +279,7 @@ export function search(q, n) {
 /** Onde fica o "?" em cada tela → seção do Manual que ele abre. */
 export const HELP_PLACES = {
   replay: "partida", partidas: "partida", decks: "deck", colecao: "cartas", loja: "moedas", combate: "oficina",
-  pve: "progressao", pvp: "arena", marizetes: "dotaplus", pedidos: "progressao",
+  pve: "progressao", pvp: "arena", marizetes: "dotaplus", pedidos: "progressao", conquistas: "progressao",
 };
 
 /** Tarefa do Guia → seção do "Saiba mais". Tarefa fora daqui não mostra o link. */

@@ -6,6 +6,7 @@ import { useGuideProgress } from "../guide/Guide.jsx";
 import { chapterOf, startIdFor, taskById } from "../guide/tasks.js";
 import { MatchChip } from "./Matches.jsx";
 import PatchNotes from "../PatchNotes.jsx";
+import { resetText } from "../resetText.js";
 import "../home.css";
 
 // Início (PLAN-DOTA86-008 §2.2): o que fazer agora. Próximo desafio, tarefas do dia, últimas partidas e decks.
@@ -58,13 +59,6 @@ function NextChallenge({ circuits, power, go, wear }) {
       )}
     </div>
   );
-}
-
-// "em 5 h 12 min" até os contadores do dia reiniciarem (me.today.resets_at, meia-noite no fuso do jogo)
-function resetText(iso) {
-  if (!iso) return "todo dia à meia-noite";
-  const min = Math.max(0, Math.round((new Date(iso) - new Date()) / 60000));
-  return min >= 60 ? `em ${Math.floor(min / 60)} h ${String(min % 60).padStart(2, "0")} min` : `em ${min} min`;
 }
 
 export default function Dashboard({ ctx }) {

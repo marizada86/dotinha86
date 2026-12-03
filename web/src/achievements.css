@@ -22,6 +22,21 @@
 .ach-bar { height: 6px; border-radius: 3px; background: var(--pedra-700); overflow: hidden; }
 .ach-bar > span { display: block; height: 100%; background: var(--ouro); }
 .ach-foot { display: flex; gap: 8px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.ach-go, .ach-more { min-height: 40px; }
+.ach-more { justify-self: start; }
+.ach-title { margin: 0; font-size: 18px; }
+.ach-titles > summary { min-height: 40px; display: flex; align-items: center; gap: 6px; cursor: pointer; font-weight: 600; }
+.ach-titles > summary::before { content: "▸"; color: var(--ouro); }
+.ach-titles[open] > summary::before { content: "▾"; }
+.ach-titles > p { margin: 8px 0 0; }
+.ach-top { gap: 10px; }
+.ach-total { display: grid; gap: 6px; max-width: 420px; }
+.ach-rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.ach-row {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 8px 12px; border-radius: 6px;
+  background: var(--pedra-800); border: 1px solid color-mix(in srgb, var(--rc) 45%, var(--pedra-600));
+}
+.ach-row-name { flex: 1 1 180px; display: inline-flex; align-items: center; gap: 8px; }
 
 .deck-tips { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .deck-tips li {

@@ -3,23 +3,39 @@ import { RARITY_LABEL, api } from "../api.js";
 import { Glyph } from "../Icons.jsx";
 import { TitleTag } from "../Title.jsx";
 import { Skeleton } from "../ui.jsx";
+import HelpLink from "../guide/HelpLink.jsx";
+import { GO_LABEL, PLAN, isNew, progressText, unlockedIds, upcoming, waitingFor } from "../achievementsPlan.js";
 
 // Conquistas e títulos (PLAN-DOTA86-013 §3, D8–D11). Conquista dá só título e nunca se perde; secreta mostra
-// "???" até ser desbloqueada. O título escolhido aparece ao lado do nome na Arena e no topo.
-// U4 (PLAN-DOTA86-022): filtro Todas · Próximas · Desbloqueadas e o bloco "Mais perto de desbloquear" (maior progresso primeiro).
-const ratio = (a) => (a.progress && a.progress.target > 0 ? Math.min(1, a.progress.value / a.progress.target) : 0);
-const VIEWS = [["all", "Todas"], ["next", "Próximas"], ["done", "Desbloqueadas"]];
+// "???" até ser desbloqueada. O título escolhido aparece ao lado do nome na Ranked e no topo.
+// PLAN-DOTA86-031 B-003: a tela abre no próximo passo ("Próximas", com o botão que leva até lá), o título se troca
+// no alto, as feitas ficam em linha compacta com a data e as categorias viram filtro com contagem.
+const NEXT_SHOWN = 6;
+const WEEK = 7 * 24 * 60 * 60 * 1000;
+const dateText = (iso) => new Date(iso).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric" });
+
+// Última visita à tela, por conta, neste navegador: marca "Nova" no que foi desbloqueado depois dela.
+const visitKey = (user) => `dota86:conquistas-vistas:${user}`;
+function lastVisit(user) {
+  try { return Number(window.localStorage.getItem(visitKey(user))) || Date.now() - WEEK; } catch { return Date.now() - WEEK; }
+}
 
 export default function Achievements({ ctx }) {
   const [st, setSt] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [view, setView] = useState("all");
+  const [view, setView] = useState("next");
+  const [allNext, setAllNext] = useState(false);
+  const [since] = useState(() => lastVisit(ctx.me.username));
   const load = () => api("achievements").then(setSt).catch((e) => setError(e.message));
   useEffect(() => {
     load();
     api("achievements", { seen: "all" }).then(() => ctx.refresh(), () => {});    // avisos vistos
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (!st) return;
+    try { window.localStorage.setItem(visitKey(ctx.me.username), String(Date.now())); } catch { /* sem armazenamento */ }
+  }, [st]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const choose = async (id) => {
     setBusy(true);
@@ -32,91 +48,143 @@ export default function Achievements({ ctx }) {
     setBusy(false);
   };
 
-  const near = useMemo(() => (st ? st.categories.flatMap((c) => c.items)
-    .filter((a) => !a.unlocked_at && a.progress && a.progress.target > 1 && a.progress.value > 0)
-    .sort((x, y) => ratio(y) - ratio(x)).slice(0, 4) : []), [st]);
+  const items = useMemo(() => (st ? st.categories.flatMap((c) => c.items) : []), [st]);
+  const next = useMemo(() => upcoming(items), [items]);
+  const done = useMemo(() => unlockedIds(items), [items]);
+  const earned = useMemo(() => items.filter((a) => a.unlocked_at)
+    .sort((x, y) => Date.parse(y.unlocked_at) - Date.parse(x.unlocked_at)), [items]);
 
-  if (!st) return <div className="grid"><h1>Conquistas</h1>{error ? <div className="error">{error}</div> : <Skeleton lines={8} />}</div>;
+  const header = (
+    <div className="row page-head"><h1 style={{ margin: 0 }}>Conquistas</h1><HelpLink ctx={ctx} place="conquistas" /></div>
+  );
+  if (!st) return <div className="grid">{header}{error ? <div className="error">{error}</div> : <Skeleton lines={8} />}</div>;
   const current = st.title?.id;
+  const nameOf = (id) => items.find((a) => a.id === id)?.name ?? id;
 
-  const article = (a) => {
-    const done = Boolean(a.unlocked_at);
+  // bloqueada: condição, progresso com a unidade e o botão que leva ao lugar (ou o degrau que vem antes)
+  const card = (a) => {
     const pg = a.progress;
+    const text = progressText(a);
+    const wait = waitingFor(a, done);
+    const to = a.secret ? null : PLAN[a.id]?.to;
     return (
-      <article key={a.id} className={`ach r-${a.title_rarity} ${done ? "done" : "locked"}`}>
+      <article key={a.id} className={`ach r-${a.title_rarity} locked`}>
         <div className="ach-head">
-          <Glyph id={done ? "throne" : "chest"} size={18} />
+          <Glyph id="chest" size={18} />
           <b>{a.name}</b>
-          <span className={`ach-state ${done ? "ok" : ""}`}>
-            {done ? <><Glyph id="shield-ok" size={12} /> Desbloqueada</> : "Bloqueada"}
-          </span>
+          <span className="ach-state">Bloqueada</span>
         </div>
         <span className="small">{a.condition}</span>
-        {!done && pg && pg.target > 1 && (
+        {text && (
           <>
-            <div className="ach-bar" role="progressbar" aria-valuemin={0} aria-valuemax={pg.target} aria-valuenow={pg.value}
-              aria-label={`Progresso de ${a.name}`}>
+            <div className="ach-bar" role="progressbar" aria-valuemin={0} aria-valuemax={pg.target} aria-valuenow={Math.floor(pg.value)}
+              aria-valuetext={text} aria-label={`Progresso de ${a.name}`}>
               <span style={{ width: `${Math.min(100, (100 * pg.value) / pg.target)}%` }} />
             </div>
-            <span className="small muted">{Math.floor(pg.value)}/{pg.target}</span>
+            <span className="small muted">{text}</span>
           </>
         )}
         <div className="ach-foot">
           {a.title
             ? <span className="small muted">Título: <TitleTag title={{ text: a.title, rarity: a.title_rarity }} small /></span>
             : <span className="small muted">Título secreto · {RARITY_LABEL[a.title_rarity]}</span>}
-          {done && (current === a.id
-            ? <span className="tag">em uso</span>
-            : <button type="button" className="small" disabled={busy} onClick={() => choose(a.id)}>Usar título</button>)}
+          {wait
+            ? <span className="small muted">Depois de {nameOf(wait)}</span>
+            : to && <button type="button" className="ach-go" aria-label={`${GO_LABEL[to]}: ${a.name}`} onClick={() => ctx.go(to)}>
+                {GO_LABEL[to]} →
+              </button>}
         </div>
       </article>
     );
   };
 
-  // categorias já filtradas; em "Próximas" as bloqueadas vêm do maior progresso para o menor
-  const cats = st.categories.map((c) => {
-    let items = c.items;
-    if (view === "next") items = items.filter((a) => !a.unlocked_at).sort((x, y) => ratio(y) - ratio(x));
-    if (view === "done") items = items.filter((a) => a.unlocked_at);
-    return { ...c, items };
-  }).filter((c) => c.items.length);
+  const row = (a) => (
+    <li key={a.id} className={`ach-row r-${a.title_rarity}`}>
+      <Glyph id="throne" size={16} />
+      <span className="ach-row-name"><b>{a.name}</b>{isNew(a, since) && <span className="tag warn">Nova</span>}</span>
+      <TitleTag title={{ text: a.title, rarity: a.title_rarity }} small />
+      {current === a.id && <span className="tag ok">em uso</span>}
+      <time className="small muted" dateTime={a.unlocked_at}>{dateText(a.unlocked_at)}</time>
+    </li>
+  );
+
+  const section = (c) => {
+    const open = c.items.filter((a) => !a.unlocked_at);
+    const closed = c.items.filter((a) => a.unlocked_at);
+    return (
+      <section key={c.id} className="grid" style={{ gap: 8 }}>
+        <h2 className="ach-title">{c.label} <span className="muted small">{closed.length}/{c.items.length}</span></h2>
+        {closed.length > 0 && <ul className="ach-rows">{closed.map(row)}</ul>}
+        {open.length > 0 && <div className="ach-grid">{open.map(card)}</div>}
+      </section>
+    );
+  };
+
+  const chips = [
+    ["next", "Próximas", null],
+    ["done", "Desbloqueadas", st.count.done],
+    ["all", "Todas", st.count.total],
+    ...st.categories.map((c) => [c.id, c.label, `${c.items.filter((a) => a.unlocked_at).length}/${c.items.length}`]),
+  ];
+  const category = st.categories.find((c) => c.id === view);
+  const shownNext = allNext ? next : next.slice(0, NEXT_SHOWN);
 
   return (
     <div className="grid">
-      <div className="row" style={{ justifyContent: "space-between" }}>
-        <h1 style={{ margin: 0 }}>Conquistas</h1>
-        <span className="seal ghost">{st.count.done}/{st.count.total} desbloqueadas</span>
-      </div>
-      <section className="panel row" data-guide="conquistas.title" style={{ gap: 10 }}>
-        <span className="small muted">Título em uso:</span>
-        {st.title ? <TitleTag title={st.title} /> : <span className="small">nenhum</span>}
-        <span className="spacer" />
-        {st.title && <button type="button" className="ghost small" disabled={busy} onClick={() => choose(null)}>Tirar título</button>}
+      {header}
+      <section className="panel grid ach-top" data-guide="conquistas.title">
+        <div className="ach-total">
+          <b>{st.count.done} de {st.count.total} desbloqueadas</b>
+          <div className="ach-bar" role="progressbar" aria-valuemin={0} aria-valuemax={st.count.total} aria-valuenow={st.count.done}
+            aria-label="Conquistas desbloqueadas">
+            <span style={{ width: `${(100 * st.count.done) / st.count.total}%` }} />
+          </div>
+        </div>
+        <p style={{ margin: 0 }}>
+          <span className="small muted">Como o seu nome aparece na Ranked: </span>
+          <b>{ctx.me.username || "seu nome"}</b> {st.title ? <TitleTag title={st.title} /> : <span className="small muted">(sem título)</span>}
+        </p>
+        {earned.length === 0
+          ? <span className="small muted">Desbloqueie uma conquista para ganhar o primeiro título.</span>
+          : <details className="ach-titles">
+              <summary>Trocar título ({earned.length})</summary>
+              <div className="chips" role="group" aria-label="Escolher o título em uso">
+                <button type="button" className={`chip ${!current ? "on" : ""}`} aria-pressed={!current} disabled={busy}
+                  onClick={() => current && choose(null)}>Sem título</button>
+                {earned.map((a) => (
+                  <button key={a.id} type="button" className={`chip ${current === a.id ? "on" : ""}`} aria-pressed={current === a.id}
+                    disabled={busy} title={a.name} onClick={() => current !== a.id && choose(a.id)}>
+                    <TitleTag title={{ text: a.title, rarity: a.title_rarity }} small />
+                  </button>
+                ))}
+              </div>
+              <p className="small muted">Cada conquista dá um título. Conquistas nunca se perdem e não dão moedas.</p>
+            </details>}
       </section>
-      <p className="muted" style={{ margin: 0 }}>
-        Cada conquista dá um título para usar na conta. Ele aparece ao lado do seu nome na Ranked. Conquistas nunca se
-        perdem e não dão moedas.
-      </p>
       {error && <div className="error" role="alert"><Glyph id="alert" size={16} /> {error}</div>}
       <div className="chips" role="group" aria-label="Mostrar conquistas">
-        {VIEWS.map(([v, l]) => (
-          <button key={v} type="button" className={`chip ${view === v ? "on" : ""}`} aria-pressed={view === v} onClick={() => setView(v)}>{l}</button>
+        {chips.map(([v, label, count]) => (
+          <button key={v} type="button" className={`chip ${view === v ? "on" : ""}`} aria-pressed={view === v} onClick={() => setView(v)}>
+            {label}{count != null && <span className="muted"> {count}</span>}
+          </button>
         ))}
       </div>
-      {view === "all" && near.length > 0 && (
-        <section className="grid" style={{ gap: 8 }} data-guide="conquistas.near">
-          <h2 style={{ margin: 0, fontSize: 18 }}>Mais perto de desbloquear</h2>
-          <div className="ach-grid">{near.map(article)}</div>
-        </section>
-      )}
       <div className="grid" data-guide="conquistas.list">
-        {cats.length === 0 && <p className="muted">{view === "done" ? "Nenhuma conquista desbloqueada ainda." : "Nenhuma conquista a desbloquear: você pegou todas."}</p>}
-        {cats.map((c) => (
-          <section key={c.id} className="grid" style={{ gap: 8 }}>
-            <h2 style={{ margin: 0, fontSize: 18 }}>{c.label}</h2>
-            <div className="ach-grid">{c.items.map(article)}</div>
-          </section>
-        ))}
+        {view === "next" && (next.length === 0
+          ? <p className="muted">Nenhuma conquista a buscar agora: veja em Todas o que falta.</p>
+          : <>
+              <div className="ach-grid">{shownNext.map(card)}</div>
+              {next.length > NEXT_SHOWN && (
+                <button type="button" className="ach-more" aria-expanded={allNext} onClick={() => setAllNext(!allNext)}>
+                  {allNext ? "Mostrar menos" : `Ver as outras ${next.length - NEXT_SHOWN}`}
+                </button>
+              )}
+            </>)}
+        {view === "done" && (earned.length === 0
+          ? <p className="muted">Nenhuma conquista desbloqueada ainda.</p>
+          : <ul className="ach-rows">{earned.map(row)}</ul>)}
+        {view === "all" && st.categories.map(section)}
+        {category && section(category)}
       </div>
     </div>
   );

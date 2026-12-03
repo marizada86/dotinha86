@@ -543,6 +543,11 @@ a.chip { display: inline-flex; align-items: center; min-height: 34px; border: 1p
 
 /* Oficina em abas (SPEC-DOTA86-009 fase 5) */
 .work-list { display: flex; flex-direction: column; gap: 8px; }
+/* erro da Oficina fica à vista numa lista longa (PLAN-DOTA86-031 X5); o fundo opaco não deixa a lista aparecer atrás */
+.error.work-error { position: sticky; top: 0; z-index: 5; box-shadow: 0 6px 16px var(--pedra-950);
+  background: color-mix(in srgb, var(--sombra) 14%, var(--pedra-800)); }
+.forge-used { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px 12px;
+  border: 1px solid var(--ouro); border-radius: var(--raio); }
 .work { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
 .work > .card.s { width: 300px; flex: none; }
 .work .segs { display: flex; gap: 2px; width: 80px; }
