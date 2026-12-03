@@ -1,3 +1,5 @@
+> **SUBSTITUÍDA** por `PASSAGEM-DOTA86-para-plano-do-site-pacote-30cc81c.md`. Não usar.
+
 # Passagem para o plano do marizverso: publicar o Dota86 `ed771a973d31` junto do novo painel admin
 
 Rascunho para o dono colar na conversa do site. **Nada foi enviado nem publicado.** Pedido do dono (2026-12-02): a publicação do
