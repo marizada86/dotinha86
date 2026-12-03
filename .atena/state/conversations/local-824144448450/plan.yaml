@@ -10,9 +10,9 @@ active_plan:
   status: "APPROVED"
   approval_mode: "per-batch"
 plan_cursor:
-  batch: "B-007a"
-  spec: ".atena/specs/SPEC-DOTA86-030/spec.md"
-  checkpoint: "B-007a feito, em commit local (LUTAS-r2); B-007b aguarda decisao do dono"
+  batch: "B-007b"
+  spec: ".atena/specs/SPEC-DOTA86-031/spec.md"
+  checkpoint: "B-007b feito, em commit local (LUTAS-r3); nao publicar antes do B-008"
 approved:
   - id: "PLAN-DOTA86-033"
     path: ".atena/vault/canon/PLAN-DOTA86-033-pacote-fundador.md"

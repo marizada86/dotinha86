@@ -124,6 +124,18 @@ def defense_json(d: DefenseDeck | None) -> dict | None:
             **_summary(lineup_from_json(d.snapshot))}
 
 
+def reindex_defenses() -> int:
+    """Recalcula o índice das defesas gravadas (retrato congelado) e descarta as listas de oponentes, que guardam o
+    índice antigo. Usado quando o motor muda a escala (SPEC-DOTA86-031)."""
+    cat, n = S.catalog(), 0
+    for d in DefenseDeck.objects.all().iterator():
+        DefenseDeck.objects.filter(pk=d.pk).update(                      # update: não mexe em `updated` (inatividade)
+            index=ST.strength_index(cat, lineup_from_json(d.snapshot)))
+        n += 1
+    Rating.objects.update(offer={}, offer_at=None)
+    return n
+
+
 # --- lista de oponentes ----------------------------------------------------------------------------------
 
 def _candidates(p: Player) -> list[tuple[int, float]]:

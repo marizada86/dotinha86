@@ -5,6 +5,7 @@ import shutil
 import sys
 import tempfile
 import unittest
+from unittest import mock
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -250,6 +251,7 @@ class PowerTests(unittest.TestCase):
             self.assertEqual(costs, sorted(costs))
 
 
+@mock.patch.object(R, "MATCH_ENGINE", "duels")      # motor de duelos (anterior ao B-007b)
 class MatchTests(unittest.TestCase):
     def test_deterministic(self):
         rng = random.Random(7)

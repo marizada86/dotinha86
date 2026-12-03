@@ -3,6 +3,7 @@ import json
 import random
 import sys
 import unittest
+from unittest import mock
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -13,6 +14,7 @@ from dota86 import rules as R  # noqa: E402
 from dota86.builders import random_lineup  # noqa: E402
 
 
+@mock.patch.object(R, "MATCH_ENGINE", "duels")      # motor de duelos (anterior ao B-007b)
 class ReplayTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

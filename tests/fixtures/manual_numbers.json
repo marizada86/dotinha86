@@ -34,7 +34,7 @@
  "fight_early_end": 10.0,
  "fight_early_rounds": 3,
  "fight_mid_end": 25.0,
- "fights_on": 0,
+ "fights_on": 1,
  "forge_price.common": 0,
  "forge_price.initial": 0,
  "forge_price.rare": 0,

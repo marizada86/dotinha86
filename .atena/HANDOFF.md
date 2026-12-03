@@ -18,7 +18,8 @@ Atena, vamos continuar o Dota86. Leia este contexto antes de qualquer ação.
 4. Evidências mais recentes: `M0-balance-r7`, `ECON-r4`, `PVE-r4`
 
 ## Estado mais recente (2026-12-02, depois da publicação). Onde divergir dos blocos abaixo, vale este
-- **B-007a feito, em commit local** ([LUTAS-r2](evidence/LUTAS-r2.md), SPEC-030): motor por lutas segue desligado. Índice em duelos não prevê as lutas; Carreira fica mais difícil. **B-007b espera decisão do dono.**
+- **B-007b feito, em commit local** ([LUTAS-r3](evidence/LUTAS-r3.md), SPEC-031): partida por lutas **ligada** na `main`, migração `0027`. **Não publicar nem gerar pacote antes do B-008.**
+- **B-007a feito, em commit local** ([LUTAS-r2](evidence/LUTAS-r2.md), SPEC-030): naquele lote o motor seguia desligado. Índice em duelos não prevê as lutas; Carreira fica mais difícil. 
 - **Pacote Fundador:** [PLAN-DOTA86-033](vault/canon/PLAN-DOTA86-033-pacote-fundador.md) aprovado (P1 a P7); F-001 não liberado; sem data de lançamento.
 - **Remote:** existe `origin` (GitHub privado `marizada86/dotinha86`), com push até `698a154`; os textos "sem remote" abaixo estão velhos.
 - **Pacote atual: `30cc81c6a6df`** ([DEV-r7](evidence/DEV-r7.md), [passagem](vault/drafts/PASSAGEM-DOTA86-para-plano-do-site-pacote-30cc81c.md)), com os lotes B-001 a B-006; substitui o `ed771a973d31`. Publicação no plano do marizverso. Próximo lote: **B-007** (partida por lutas ligada), com aprovação.

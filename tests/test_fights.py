@@ -47,9 +47,9 @@ class ComebackAndManualTests(unittest.TestCase):
 
     def test_manual_says_which_engine_is_on(self):
         from dota86 import manual
-        self.assertEqual(manual.numbers()["fights_on"], 0)
-        with mock.patch.object(R, "MATCH_ENGINE", "fights"):
-            self.assertEqual(manual.numbers()["fights_on"], 1)
+        self.assertEqual(manual.numbers()["fights_on"], 1)
+        with mock.patch.object(R, "MATCH_ENGINE", "duels"):
+            self.assertEqual(manual.numbers()["fights_on"], 0)
 
 
 def fresh_hp():
@@ -94,8 +94,13 @@ class StatsTest(unittest.TestCase):
 
 
 class SwitchTest(unittest.TestCase):
-    def test_f1_switch_is_off_by_default(self):
-        self.assertEqual(R.MATCH_ENGINE, "duels")
+    def test_fights_is_the_default(self):
+        self.assertEqual(R.MATCH_ENGINE, "fights")
+        _, a, b = next(pairs(1))
+        self.assertEqual(play_match(CAT, a, b, seed=1).replay()["version"], 2)
+
+    @mock.patch.object(R, "MATCH_ENGINE", "duels")
+    def test_duels_still_work(self):
         _, a, b = next(pairs(1))
         res = play_match(CAT, a, b, seed=1)
         self.assertEqual(res.replay()["version"], 1)

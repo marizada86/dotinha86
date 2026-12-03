@@ -11,11 +11,13 @@ import math
 
 from . import economy as E
 from . import pve
+from . import rules as R
 from .catalog import Catalog
 from .match import play_match
 from .model import Lineup
 
 INDEX_SEEDS = 20            # partidas por etapa (400 no total; ~0,25 s no Python local)
+INDEX_SEEDS_FIGHTS = 10     # partida por lutas: metade do custo, mesma previsão (LUTAS-r2)
 INDEX_SEED_BASE = 8_600_000
 LOGISTIC_SCALE = 0.52       # vitória esperada = 1 / (1 + exp(-(iA − iB) / escala)); ajustada na PVP-r2
 
@@ -33,9 +35,11 @@ RANKS = ((0, "Arauto"), (900, "Guardião"), (1000, "Cruzado"), (1100, "Arconte")
          (1200, "Lenda"), (1300, "Ancestral"), (1400, "Divino"), (1500, "Imortal"))
 
 
-def stage_win_rates(catalog: Catalog, lineup: Lineup, seeds: int = INDEX_SEEDS,
+def stage_win_rates(catalog: Catalog, lineup: Lineup, seeds: int | None = None,
                     seed_base: int = INDEX_SEED_BASE) -> list[float]:
     """Taxa de vitória do deck contra cada etapa 1..20 (seeds fixas por etapa)."""
+    if seeds is None:
+        seeds = INDEX_SEEDS_FIGHTS if R.MATCH_ENGINE == "fights" else INDEX_SEEDS
     out = []
     for n in range(1, pve.STAGE_COUNT + 1):
         bot = pve.stage_bot(catalog, n)
@@ -45,7 +49,7 @@ def stage_win_rates(catalog: Catalog, lineup: Lineup, seeds: int = INDEX_SEEDS,
     return out
 
 
-def strength_index(catalog: Catalog, lineup: Lineup, seeds: int = INDEX_SEEDS,
+def strength_index(catalog: Catalog, lineup: Lineup, seeds: int | None = None,
                    seed_base: int = INDEX_SEED_BASE) -> float:
     return round(sum(stage_win_rates(catalog, lineup, seeds, seed_base)), 2)
 

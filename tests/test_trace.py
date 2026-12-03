@@ -4,6 +4,7 @@ import json
 import random
 import sys
 import unittest
+from unittest import mock
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -22,6 +23,7 @@ def pairs(n=60):
     return [(random_lineup(CAT, rng), random_lineup(CAT, rng)) for _ in range(n)]
 
 
+@mock.patch.object(R, "MATCH_ENGINE", "duels")      # motor de duelos (anterior ao B-007b)
 class TraceTest(unittest.TestCase):
     def test_t1_trace_does_not_change_the_match(self):
         """T1: com trace, mesma seed → mesmo vencedor, motivo, barra, compras, log e replay."""
@@ -81,6 +83,7 @@ if __name__ == "__main__":
     unittest.main()
 
 
+@mock.patch.object(R, "MATCH_ENGINE", "duels")      # motor de duelos (anterior ao B-007b)
 class TraceFixtureTest(unittest.TestCase):
     """O console do front (web/src/trace.js) é conferido contra tests/fixtures/trace_sample.json (SPEC-012 PT3b)."""
 

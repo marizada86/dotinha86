@@ -1,6 +1,17 @@
 {
   "patches": [
     {
+      "version": "2026-12-02.4",
+      "date": "2026-12-02",
+      "title": "A partida agora é por lutas",
+      "items": [
+        {"kind": "novidade", "text": "A partida passou a ser disputada em lutas nas três trilhas, com torres e trono: vence quem derrubar o trono do adversário."},
+        {"kind": "novidade", "text": "A batalha abre numa janela com o mapa, os abates e um resumo da partida."},
+        {"kind": "ajuste", "text": "O índice de força da Ranked mudou de escala. As defesas foram recalculadas e a lista de oponentes é refeita."},
+        {"kind": "ajuste", "text": "O Manual e o Guia explicam a partida nova. Partidas antigas continuam no histórico."}
+      ]
+    },
+    {
       "version": "2026-12-02.3",
       "date": "2026-12-02",
       "title": "Menu novo, Melhorias, Oficina, Loja e Conquistas",
