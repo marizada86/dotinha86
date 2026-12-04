@@ -16,6 +16,8 @@
 .notices-empty { margin: 0; }
 .notices-all { display: inline-flex; align-items: center; min-height: 40px; justify-self: start; }
 .notice-link { display: inline-flex; align-items: center; min-height: 40px; font-weight: 700; }
+.notice-discord { width: 18px; height: 18px; margin-right: 6px; flex: none; background: #fff;
+  mask: url(/discord/discord.svg) center / contain no-repeat; }
 .notices-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; }
 .notices-sign { margin: 0; }
 .notices-page { max-width: 880px; }

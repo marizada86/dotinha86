@@ -19,7 +19,10 @@ function Body({ n, fixed = false }) {
       <p className="notice-text">{n.text}</p>
       {n.link && !n.ended && (
         <a className="notice-link" href={n.link} data-keeps-panel
-          {...(n.link.startsWith("#") ? {} : { target: "_blank", rel: "noopener noreferrer" })}>{n.link_label}</a>
+          {...(n.link.startsWith("#") ? {} : { target: "_blank", rel: "noopener noreferrer" })}>
+          {/discord/i.test(n.link) && <span className="notice-discord" aria-hidden="true" />}
+          {n.link_label}
+        </a>
       )}
     </div>
   );
