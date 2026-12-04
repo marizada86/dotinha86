@@ -41,7 +41,8 @@ def touch(user_id: int, now, action: bool) -> None:
                 return
             row, created = DailyActivity.objects.select_for_update().get_or_create(
                 player_id=player_id, day=day,
-                defaults={"first_at": now, "last_at": now, "actions": 1 if action else 0})
+                defaults={"first_at": now, "last_at": now, "actions": 1 if action else 0,
+                          "last_action_at": now if action else None})
             if created:
                 return
         else:
@@ -53,7 +54,9 @@ def touch(user_id: int, now, action: bool) -> None:
             row.active_seconds += int(min(gap, ACTIVE_CAP))
         row.last_at = max(row.last_at, now)
         row.actions += 1 if action else 0
-        row.save(update_fields=["last_at", "actions", "sessions", "active_seconds"])
+        if action:
+            row.last_action_at = max(row.last_action_at or now, now)
+        row.save(update_fields=["last_at", "last_action_at", "actions", "sessions", "active_seconds"])
 
 
 class ActivityMiddleware:

@@ -318,6 +318,7 @@ class DailyActivity(models.Model):
     day = models.DateField()
     first_at = models.DateTimeField()
     last_at = models.DateTimeField()
+    last_action_at = models.DateTimeField(null=True, blank=True)   # última ação (não leitura): métrica players_24h
     actions = models.PositiveIntegerField(default=0)           # requisições que mudam o jogo (POST/DELETE com sucesso)
     sessions = models.PositiveSmallIntegerField(default=1)
     active_seconds = models.PositiveIntegerField(default=0)

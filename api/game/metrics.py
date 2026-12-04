@@ -159,6 +159,15 @@ def active_ids(d0: date, d1: date, first_day: date | None) -> set[int]:
     return ids
 
 
+def players_24h(day: date, now: datetime) -> int | None:
+    """Contas distintas (sem playtester) com qualquer ação de jogador (`activity.is_action`) nas 24 h antes de `now`.
+    Janela corrida: só existe para o dia corrente; num dia fechado é null."""
+    if day != timezone.localdate(now):
+        return None
+    return (DailyActivity.objects.filter(last_action_at__gt=now - timedelta(hours=24), last_action_at__lte=now,
+                                         player__playtester=False).values("player_id").distinct().count())
+
+
 def layer0(day: date, first_day: date | None) -> dict:
     start, end = day_bounds(day)
     out = {
@@ -356,6 +365,7 @@ def compute_metrics(day: date, now: datetime | None = None) -> dict:
     first_day = first_activity_day()
     m: dict = {}
     m.update(layer0(day, first_day))
+    m["players_24h"] = players_24h(day, now)
     m.update(funnel(day, first_day))
     m.update(combat(day))
     m.update(economy(day))

@@ -22,7 +22,7 @@ SEGMENT_KEYS = {"pve_stage_matches", "pve_stage_wins", "matches_ended_phase", "m
 DAY = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 ISO = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$")
 EXPECTED_KEYS = {
-    "dau", "wau", "mau", "new_accounts", "sessions", "session_minutes_p50", "errors", "funnel",
+    "dau", "players_24h", "wau", "mau", "new_accounts", "sessions", "session_minutes_p50", "errors", "funnel",
     "time_to_first_pve_win_p50", "time_to_first_pve_win_active_p50", "guide_done", "matches", "pve_win_rate",
     "pve_stage_matches", "pve_stage_wins", "matches_ended_phase", "matches_reason", "decks_by_tactic",
     "points_created", "points_spent", "fragments_created", "fragments_spent", "economy_by_action_points",

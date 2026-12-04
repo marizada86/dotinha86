@@ -1,0 +1,17 @@
+conversation:
+  key: local-admin-painel-20261203
+  binding: "conversa Claude Code que elaborou o plano de novos admins e dos números do painel em 2026-12-03"
+plan:
+  id: PLAN-MZ-ADMIN-PAINEL-20261203
+  revision: r1
+  path: .atena/vault/drafts/PLAN-MZ-ADMIN-PAINEL-20261203-r1.md
+approval:
+  mode: per-batch
+  checkpoints:
+    - { id: B-001, status: approved, approved_by: "usuário", approved_at: "2026-12-03", quote: "o resto está aprovado com suas recomendações" }
+    - { id: B-002, status: approved, approved_by: "usuário", approved_at: "2026-12-03", quote: "Autorizo os dois" }
+batches:
+  B-001: { status: done-committed-local, commit: 490db1d6, branch: release/rc6i, evidence: .atena/evidence/MZ-ADMIN-PAINEL-B001.md }
+  B-002: { status: done-local-uncommitted, evidence: .atena/evidence/MZ-ADMIN-PAINEL-B002.md }
+  B-003: { status: pending }
+cursor: aguardando commit do B-002 e B-003
