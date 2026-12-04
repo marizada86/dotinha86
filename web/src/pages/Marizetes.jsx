@@ -143,7 +143,7 @@ export default function Marizetes({ ctx }) {
             ? <p><b className="ok">Dotinha+ ativo</b>{data.subscriber_until && <> até <b>{date(data.subscriber_until)}</b></>}</p>
             : <p className="muted">Você não é assinante.</p>}
           <p className="small muted">
-            Marizetes vêm de doações ao Marizverso e nunca compram Pontos, Fragmentos ou cartas avulsas: o Dotinha+ compra ritmo.
+            Marizetes vêm de doações ao Marizverso e nunca compram Pontos, Fragmentos ou cartas avulsas: o Dotinha+ compra ritmo, e as Melhorias da Bancada, conveniência.
           </p>
           {!data.enabled && <p className="small muted">A compra do Dotinha+ com Marizetes ainda não está disponível neste ambiente.</p>}
         </div>

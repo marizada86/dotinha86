@@ -24,7 +24,7 @@ from django.db import IntegrityError, transaction
 from .models import FederatedIdentity, FederatedSession
 
 SCOPES = "openid profile email wallet:read dota86:purchase"
-RETURN_TARGETS = {"marizetes"}       # para onde o callback pode devolver o jogador depois de "Renovar" (SPEC-DOTA86-018)
+RETURN_TARGETS = {"marizetes", "bancada"}      # para onde o callback pode devolver o jogador depois de "Renovar" (SPEC-DOTA86-018)
 
 
 class FederationError(Exception):

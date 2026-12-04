@@ -144,7 +144,8 @@ def federation_callback(request):
     try:
         user = F.configured().finish(request)
         S.ensure_player(user)                  # 1º login: cria o jogador com os baús iniciais
-        suffix = "#/marizetes" if getattr(request, "dota86_return_to", None) == "marizetes" else "#/?conta=conectada"
+        back = {"marizetes": "#/marizetes", "bancada": "#/combate?bancada"}
+        suffix = back.get(getattr(request, "dota86_return_to", None), "#/?conta=conectada")
     except F.FederationError as e:
         suffix = "#/?conta_erro=" + (e.code if e.code in {"account_disabled", "identity_link_conflict",
                                                            "federation_session_revoked"} else "federation_failed")

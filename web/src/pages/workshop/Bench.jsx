@@ -1,10 +1,13 @@
 import { useEffect, useState } from "react";
 import { api } from "../../api.js";
+import { MarizeteIcon } from "../../Marizete.jsx";
+import PaidPerk, { usePaidPerk } from "./PaidPerk.jsx";
 import { Glyph } from "../../Icons.jsx";
 import { Skeleton } from "../../ui.jsx";
 import { SURE_GROUPS, setSureOff, sureOff } from "../../sure.js";
 
-// Bancada (PLAN-DOTA86-028 B-003): Melhorias de conveniência. Pede uso (feito à mão) e custa Fragmentos; permanente.
+// Bancada (PLAN-DOTA86-028 B-003): Melhorias de conveniência, permanentes. Dois caminhos (PLAN-DOTA86-038): uso
+// (feito à mão) e Fragmentos, ou 1 Marizete.
 // Quais rotinas o jogador quer sem confirmação. Começa tudo desligado.
 function SureOptions({ player }) {
   const [off, setOff] = useState(() => sureOff(player));
@@ -58,6 +61,7 @@ export default function Bench({ ctx, run }) {
   const [perks, setPerks] = useState(null);
   const [error, setError] = useState("");
   useEffect(() => { api("perks").then(setPerks, (e) => setError(e.message)); }, []);
+  const paid = usePaidPerk(ctx, setPerks);
   const buy = async (x) => {
     const ok = await confirm({ title: `Liberar ${x.name}`, confirmLabel: `Liberar por ${x.fragments} Fragmentos`,
       body: <p>{x.description} Custa <b>{x.fragments} Fragmentos</b> e vale para sempre nesta conta.</p> });
@@ -66,7 +70,8 @@ export default function Bench({ ctx, run }) {
   if (!perks) return <section className="panel">{error ? <div className="error" role="alert">{error}</div> : <Skeleton lines={3} />}</section>;
   return (
     <section className="panel grid">
-      <p className="small muted" style={{ margin: 0 }}>Melhorias facilitam a rotina e nunca dão poder de combate. Cada uma pede uso e custa Fragmentos.</p>
+      <p className="small muted" style={{ margin: 0 }}>Melhorias facilitam a rotina e nunca dão poder de combate. Cada uma pede uso e custa Fragmentos
+        {me.account === "marizverso" && perks.some((x) => x.marizetes) ? <>; se preferir, <MarizeteIcon size={14} /> 1 Marizete libera na hora.</> : "."}</p>
       {perks.map((x) => {
         const left = x.need.count - x.need.have;
         const short = x.fragments - me.fragments;
@@ -87,6 +92,7 @@ export default function Bench({ ctx, run }) {
                   </button>
                   {why && <span className="small muted">{why}</span>}
                 </div>
+                {me.account === "marizverso" && x.marizetes && <PaidPerk perk={x} paid={paid} />}
               </>
             )}
             {x.owned && x.id === "sure" && <SureOptions player={me.player} />}

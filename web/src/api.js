@@ -15,6 +15,9 @@ export const ERROR_TEXT = {
   insufficient_balance: "Marizetes insuficientes.",
   intent_expired: "O orçamento expirou. Peça outro.",
   wallet_unavailable: "A carteira Marizverso está indisponível agora.",
+  perk_unavailable: "Esta Melhoria não está à venda por Marizetes agora.",
+  perk_owned: "Você já tem esta Melhoria.",
+  purchase_pending: "Há uma compra com Marizetes em andamento. Espere a entrega.",
 };
 export const errorText = (code) => ERROR_TEXT[code] ?? code;
 
@@ -45,7 +48,7 @@ export async function api(path, body, method = "POST") {
 }
 
 // Renova a conexão com a conta Marizverso sem sair do jogo: refaz o login na Central e volta para `returnTo`
-// (só destinos conhecidos pelo servidor; hoje "marizetes"). SPEC-DOTA86-018.
+// (só destinos conhecidos pelo servidor; "marizetes" e "bancada"). SPEC-DOTA86-018 e 051.
 export async function renewAccount(returnTo) {
   const { authorization_url } = await api("auth/federation/begin", { return_to: returnTo });
   window.location.assign(authorization_url);

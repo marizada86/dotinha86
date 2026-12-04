@@ -252,6 +252,7 @@ MMR_MEDALS = ((0, "Arauto", 154), (770, "Guardião", 154), (1540, "Cruzado", 154
 
 # --- Produtos com Marizetes (PLAN-DOTA86-004) ------------------------------
 # Marizetes nunca compram Pontos, Fragmentos, cartas, raridade ou vantagem de combate (PLAN-003 §4.4).
+# Aqui só a assinatura; as Melhorias por Marizete (PLAN-DOTA86-038) têm os produtos em perks.py.
 # O preço que vale é o do central (carteira); este é o preço esperado, mostrado antes do orçamento.
 # Pacotes (PLAN-DOTA86-014 e emenda PLAN-DOTA86-023, decisão do dono em 2026-12-02): mês de 30 dias a 5 Marizetes;
 # pacotes de 1, 3 e 6 meses SEM desconto (15 e 30), só para pagar de uma vez; soma ao que restar, sem reembolso nem

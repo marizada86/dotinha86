@@ -22,8 +22,10 @@ from django.db import transaction
 from django.utils import timezone
 
 from dota86 import economy as E
+from dota86 import perks as P
 
 from . import federation
+from . import services as S
 from .models import Ledger, Player, WalletDelivery, WalletIntent
 
 WALLET_PATH = "/api/internal/dota86-wallet/v1"
@@ -124,8 +126,16 @@ def registration(intent: WalletIntent) -> dict:
             "expiresAt": int(intent.expires_at.timestamp() * 1000)}
 
 
+def product_info(product: str) -> dict:
+    """Rótulo e preço esperado de qualquer produto que o jogo entrega: assinatura ou Melhoria."""
+    perk_id = P.perk_of(product)
+    if perk_id:
+        return {"label": "Melhoria: " + P.PERKS[perk_id]["name"], "price": P.MARIZETE_PRICE}
+    return E.MARIZETE_PRODUCTS[product]
+
+
 def envelope(intent: WalletIntent) -> dict:
-    product = E.MARIZETE_PRODUCTS[intent.product]
+    product = product_info(intent.product)
     return {"id": str(intent.pk), "product": intent.product, "label": product["label"], "quantity": intent.quantity,
             "price": intent.price if intent.price is not None else product["price"], "currency": "Marizetes",
             "expires_at": intent.expires_at.isoformat(), "state": intent.state,
@@ -141,12 +151,25 @@ def products() -> dict:
             for k, v in E.MARIZETE_PRODUCTS.items() if on or not v["bundle"]}
 
 
+def check_perk(player: Player, perk_id: str) -> None:
+    """Recusa antes de cobrar (PLAN-DOTA86-038 §3.1). `player` já vem travado."""
+    if not settings.WALLET_PERKS_ENABLED or not S.perk_visible(perk_id):
+        raise WalletError("perk_unavailable")
+    if S.perk_taken(player, perk_id):
+        raise WalletError("perk_owned", 409)
+    if S.perk_purchase_pending(player, perk_id):
+        raise WalletError("purchase_pending", 409)
+
+
 def prepare(request, player: Player, product: str) -> dict:
-    if product not in products():
+    perk_id = P.perk_of(product)
+    if not perk_id and product not in products():
         raise WalletError("invalid_product")
     subject, _ = delegated(request)
     with transaction.atomic():
-        Player.objects.select_for_update().get(pk=player.pk)
+        locked = Player.objects.select_for_update().get(pk=player.pk)
+        if perk_id:
+            check_perk(locked, perk_id)
         intent = (WalletIntent.objects.filter(player=player, product=product, state="registered",
                                               expires_at__gt=timezone.now()).order_by("-created").first())
         if intent and intent.subject != subject:
@@ -169,7 +192,7 @@ def confirm(request, player: Player, intent_id: str, key: str) -> tuple[dict, in
     key = str(uuid.UUID(str(key)))
     subject, token = delegated(request)
     with transaction.atomic():
-        Player.objects.select_for_update().get(pk=player.pk)
+        locked = Player.objects.select_for_update().get(pk=player.pk)
         intent = WalletIntent.objects.select_for_update().filter(pk=uuid.UUID(str(intent_id)), player=player,
                                                                  subject=subject).first()
         if not intent:
@@ -177,6 +200,8 @@ def confirm(request, player: Player, intent_id: str, key: str) -> tuple[dict, in
         if intent.state == "registered":
             if intent.expires_at <= timezone.now():
                 raise WalletError("intent_expired", 409)
+            if P.perk_of(intent.product):          # a conta pode ter ganho a Melhoria depois do orçamento
+                check_perk(locked, P.perk_of(intent.product))
             intent.state = "confirming"
             intent.save(update_fields=["state", "updated"])
         if intent.state in ("void", "compensated", "delivered"):
@@ -263,9 +288,19 @@ def project(event) -> str:
             raise WalletError("projection_revision_conflict", 409)
         player = Player.objects.select_for_update().get(pk=intent.player_id)
         void = event["action"] == "void"
+        perk_id = P.perk_of(intent.product)
+        if perk_id and not void and S.perk_taken(player, perk_id):
+            # paga por algo que a conta já tem: nada é aplicado; `deliver` pede o estorno e o void volta pela fila
+            intent.central_purchase_id = purchase_id
+            intent.state = "pending_delivery"
+            intent.save(update_fields=["central_purchase_id", "state", "updated"])
+            return "refund"
         WalletDelivery.objects.create(event_id=event_id, purchase_id=purchase_id, intent=intent,
                                       state="void" if void else "applied")
-        if not void:
+        if perk_id:
+            if not void:
+                S.grant_bought_perk(player, perk_id)
+        elif not void:
             days = E.MARIZETE_PRODUCTS[intent.product]["days"] * intent.quantity
             start = max(timezone.now(), player.subscriber_until or timezone.now())
             player.subscriber_until = start + timedelta(days=days)
@@ -276,6 +311,7 @@ def project(event) -> str:
         Ledger.objects.create(player=player, action="marizetes_void" if void else "marizetes_delivery",
                               points_after=player.points, fragments_after=player.fragments,
                               detail={"product": intent.product, "purchase": str(purchase_id),
+                                      **({"perk": perk_id} if perk_id else {}),
                                       "subscriber_until": player.subscriber_until.isoformat()
                                       if player.subscriber_until else None})
         return "void" if void else "applied"
@@ -283,6 +319,9 @@ def project(event) -> str:
 
 def deliver(client: CentralWallet, event: dict) -> str:
     state = project(event)          # grava a entrega local antes de confirmar pela rede
+    if state == "refund":
+        client.call("/purchases/" + event["purchaseId"] + "/void", data={})
+        return state
     receipt = {"purchaseId": event["purchaseId"], "quantity": event["quantity"], "fingerprint": event["fingerprint"]}
     path = "/purchases/" + event["purchaseId"] + "/void-ack" if state == "void" else "/projections/" + event["eventId"] + "/ack"
     result = client.call(path, data=receipt)

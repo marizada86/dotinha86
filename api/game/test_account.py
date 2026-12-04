@@ -218,7 +218,7 @@ class FederationTests(TestCase):
             r = c.post("/api/auth/federation/begin", "isto não é json", content_type="application/json")   # corpo ruim não vira 500
             self.assertEqual(r.status_code, 200)
             self.assertEqual(begin.call_args.args[1:], (None,))
-        self.assertEqual(F.RETURN_TARGETS, {"marizetes"})
+        self.assertEqual(F.RETURN_TARGETS, {"marizetes", "bancada"})
 
     def test_callback_returns_to_marizetes_after_renewal(self):
         user = get_user_model().objects.create(username="mz_renovou")

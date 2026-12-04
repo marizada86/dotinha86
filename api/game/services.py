@@ -8,6 +8,7 @@ from datetime import timedelta
 
 from django.conf import settings
 from django.db import transaction
+from django.db.models import Q
 from django.utils import timezone
 
 from dota86 import chests
@@ -281,24 +282,54 @@ def owned_perks(p: Player) -> list[str]:
     return sorted(k for k in P.PERKS if p.playtester or k in (p.perks or []))
 
 
+def perk_visible(perk_id: str) -> bool:
+    return perk_id in P.PERKS and (perk_id != "wheel_multi" or settings.DOTA86_WHEEL_ON)
+
+
+def perk_taken(p: Player, perk_id: str) -> bool:
+    """Não há mais o que comprar: já tem (playtester tem todas) ou, nas vagas de deck, chegou ao máximo."""
+    return deck_slots(p) >= P.DECK_SLOTS_MAX if perk_id == "deck_slots" else perk_id in owned_perks(p)
+
+
+def perk_purchase_pending(p: Player, perk_id: str) -> bool:
+    """Compra com Marizetes em andamento: paga e não entregue, ou confirmação sem resposta ainda na validade."""
+    return p.wallet_intents.filter(
+        Q(state="pending_delivery") | Q(state="confirming", expires_at__gt=timezone.now()),
+        product=P.product_id(perk_id)).exists()
+
+
+def grant_bought_perk(p: Player, perk_id: str) -> None:
+    """Entrega de uma Melhoria paga; quem chama já travou a conta e conferiu `perk_taken`."""
+    if perk_id == "deck_slots":
+        p.deck_slots = deck_slots(p) + 1
+        p.save(update_fields=["deck_slots"])
+    else:
+        p.perks = [*(p.perks or []), perk_id]
+        p.save(update_fields=["perks"])
+
+
 def perks_state(p: Player) -> list[dict]:
     owned, have = set(owned_perks(p)), perk_progress(p)
     slots = deck_slots(p)
     owned = (owned - {"deck_slots"}) | ({"deck_slots"} if slots >= P.DECK_SLOTS_MAX else set())
+    paid = settings.WALLET_ENABLED and settings.WALLET_PERKS_ENABLED and not p.playtester
     return [{"id": k, "name": v["name"], "family": v["family"], "description": v["description"],
+             "marizetes": P.MARIZETE_PRICE if paid and k not in owned else None, "product": P.product_id(k),
              "fragments": P.deck_slot_price(slots) if k == "deck_slots" else v["fragments"], "owned": k in owned,
              **({"slots": slots, "slots_max": P.DECK_SLOTS_MAX} if k == "deck_slots" else {}),
              "need": {"text": v["need_text"], "unit": v["unit"], "count": v["need"]["count"],
                       "have": min(have[v["need"]["kind"]], v["need"]["count"])}}
-            for k, v in P.PERKS.items() if k != "wheel_multi" or settings.DOTA86_WHEEL_ON]
+            for k, v in P.PERKS.items() if perk_visible(k)]
 
 
 @transaction.atomic
 def buy_perk(player_id: int, perk_id: str) -> None:
     p = _locked(player_id)
     perk = P.PERKS.get(perk_id) if isinstance(perk_id, str) else None
-    if not perk or (perk_id == "wheel_multi" and not settings.DOTA86_WHEEL_ON):
+    if not perk or not perk_visible(perk_id):
         raise GameError("Melhoria inexistente")
+    if perk_purchase_pending(p, perk_id):
+        raise GameError("Há uma compra desta Melhoria com Marizetes em andamento")
     if perk_id == "deck_slots":                       # repetível: cada compra é uma vaga
         if deck_slots(p) >= P.DECK_SLOTS_MAX:
             raise GameError("Você já tem todas as vagas de deck")

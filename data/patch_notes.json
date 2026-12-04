@@ -1,6 +1,14 @@
 {
   "patches": [
     {
+      "version": "2026-12-03.8",
+      "date": "2026-12-03",
+      "title": "Melhorias por Marizete",
+      "items": [
+        {"kind": "novidade", "text": "Na Bancada, cada Melhoria ganhou um segundo caminho: 1 Marizete libera na hora, sem o uso e sem Fragmentos. Liberar jogando continua igual. Vale para contas Marizverso."}
+      ]
+    },
+    {
       "version": "2026-12-03.7",
       "date": "2026-12-03",
       "title": "Motor da roleta",

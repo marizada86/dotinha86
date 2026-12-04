@@ -179,6 +179,22 @@ PERKS = {
 }
 
 # Vagas de deck (Q33): começa com 1; o preço é o da vaga que se compra (2ª, 3ª, 4ª; dali em diante o último).
+# Segundo caminho (PLAN-DOTA86-038): 1 Marizete libera na hora, sem uso e sem Fragmentos. Cada Melhoria é um produto
+# da carteira; o preço que vale é o da Central.
+MARIZETE_PRICE = 1
+PRODUCT_PREFIX = "dota86_perk_"
+
+
+def product_id(perk_id: str) -> str:
+    return PRODUCT_PREFIX + perk_id
+
+
+def perk_of(product: str) -> str | None:
+    """Id da Melhoria de um produto da carteira; None se o produto não for de Melhoria."""
+    perk_id = product.removeprefix(PRODUCT_PREFIX)
+    return perk_id if product.startswith(PRODUCT_PREFIX) and perk_id in PERKS else None
+
+
 DECK_SLOTS_MAX = 10
 DECK_SLOT_PRICES = (300, 600, 1000, 1500)
 
