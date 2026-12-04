@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { api } from "./api.js";
-import { Glyph } from "./Icons.jsx";
 import { fmtDate } from "./PatchNotes.jsx";
 import { FounderBanner } from "./Founder.jsx";
 import "./notices.css";
@@ -9,20 +8,25 @@ import "./notices.css";
 const KIND = { novidade: "Novidade", manutencao: "Manutenção", evento: "Evento", aviso: "Aviso" };
 const when = (n) => fmtDate(n.starts.slice(0, 10));
 
-function Body({ n }) {
+function Body({ n, fixed = false }) {
   return (
     <div className="notice-body">
       <p className="notice-head">
+        {fixed && <span className="notice-kind evento">Fixado</span>}
         <span className={`notice-kind ${n.kind}`}>{KIND[n.kind] ?? KIND.aviso}</span> <b>{n.title}</b>
         <span className="small muted"> · {when(n)}{n.ended ? " · encerrado" : ""}</span>
       </p>
       <p className="notice-text">{n.text}</p>
+      {n.link && !n.ended && (
+        <a className="notice-link" href={n.link} data-keeps-panel
+          {...(n.link.startsWith("#") ? {} : { target: "_blank", rel: "noopener noreferrer" })}>{n.link_label}</a>
+      )}
     </div>
   );
 }
 
 // Início: o quadro de Avisos é sempre o primeiro campo abaixo do nome. O Pacote Fundador (se a conta o vê) fica fixado no
-// topo; depois, até 3 avisos não lidos (o servidor escolhe).
+// topo; depois, os avisos fixados (sem "Entendi") e até 3 não lidos (o servidor escolhe). SPEC-DOTA86-050.
 export default function HomeNotices({ ctx }) {
   const [st, setSt] = useState(null);
   const [busy, setBusy] = useState(null);
@@ -34,17 +38,26 @@ export default function HomeNotices({ ctx }) {
   };
   return (
     <section className="panel notices" aria-labelledby="notices-title">
-      <h2 id="notices-title"><Glyph id="alert" size={16} /> Avisos</h2>
+      <h2 id="notices-title">
+        <img src="/marizverso/symbol-1x.png" width="28" height="28" alt=""
+          srcSet="/marizverso/symbol-1x.png 1x, /marizverso/symbol-2x.png 2x, /marizverso/symbol-4x.png 4x" />
+        Avisos
+      </h2>
       <FounderBanner ctx={ctx} pinned />
       {st?.home.map((n) => (
-        <article key={n.id} className="notice with-action">
-          <Body n={n} />
-          <button type="button" className="small" disabled={busy === n.id} onClick={() => read(n.id)}
-            aria-label={`Entendi: ${n.title}`}>Entendi</button>
+        <article key={n.id} className={n.pinned ? "notice" : "notice with-action"}>
+          <Body n={n} fixed={n.pinned} />
+          {!n.pinned && (
+            <button type="button" className="small" disabled={busy === n.id} onClick={() => read(n.id)}
+              aria-label={`Entendi: ${n.title}`}>Entendi</button>
+          )}
         </article>
       ))}
-      {st && !st.home.length && !(ctx.me.founder?.offer && !ctx.touring) && <p className="small muted notices-empty">Nenhum aviso novo.</p>}
-      <a className="small notices-all" href="#/avisos">Ver todos os avisos</a>
+      {st && !st.home.length && !ctx.me.founder?.offer && <p className="small muted notices-empty">Nenhum aviso novo.</p>}
+      <div className="notices-foot">
+        <a className="small notices-all" href="#/avisos">Ver todos os avisos</a>
+        <p className="small muted notices-sign">Atenciosamente, equipe Marizverso.</p>
+      </div>
     </section>
   );
 }

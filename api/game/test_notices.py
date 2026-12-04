@@ -6,7 +6,7 @@ from django.core.management import CommandError, call_command
 from django.test import Client, TestCase
 from django.utils import timezone
 
-from .models import Notice
+from .models import Notice, NoticeRead
 from .tests import make_player
 
 
@@ -25,13 +25,30 @@ class NoticeTests(TestCase):
     def make(self, title, days_ago=0, **kw):
         return Notice.objects.create(title=title, text="x", starts=timezone.now() - timedelta(days=days_ago), **kw)
 
-    def test_home_has_three_pinned_first(self):
+    def test_home_keeps_pinned_outside_the_limit(self):
         self.make("velho fixo", 9, pinned=True)
         for i in range(4):
             self.make(f"n{i}", 4 - i)
         out = self.get()
-        self.assertEqual([n["title"] for n in out["home"]], ["velho fixo", "n3", "n2"])
+        self.assertEqual([n["title"] for n in out["home"]], ["velho fixo", "n3", "n2", "n1"])
         self.assertEqual(len(out["history"]), 5)
+
+    def test_pinned_cannot_be_dismissed(self):
+        old = self.make("guia", 2, pinned=True)
+        new = self.make("discord", 1, pinned=True)
+        NoticeRead.objects.create(player=self.p, notice=old)       # "Entendi" dado na versão anterior
+        self.assertEqual(self.read(new.pk).status_code, 400)
+        self.assertEqual([n["title"] for n in self.get()["home"]], ["guia", "discord"])
+
+    def test_command_link_is_restricted(self):
+        for link in ("https://exemplo.com/x", "javascript:alert(1)", "https://marizverso.com.evil.com/", "#/ok\n"):
+            with self.assertRaises(CommandError):
+                call_command("notice", "add", "t", "x", "--link", link, "--link-label", "Ir", stdout=StringIO())
+        with self.assertRaises(CommandError):
+            call_command("notice", "add", "t", "x", "--link", "#/guia", stdout=StringIO())
+        for link in ("#/guia", "https://marizverso.com/discord/dotinha"):
+            call_command("notice", "add", "t", "x", "--pin", "--link", link, "--link-label", "Ir", stdout=StringIO())
+        self.assertEqual([n["link"] for n in self.get()["home"]], ["#/guia", "https://marizverso.com/discord/dotinha"])
 
     def test_read_leaves_home_and_stays_in_history(self):
         n = self.make("um")

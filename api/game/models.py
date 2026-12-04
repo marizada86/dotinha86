@@ -3,6 +3,7 @@ import uuid
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
+from django.core.validators import RegexValidator
 from django.db import models
 from django.db.models import Q
 from django.utils import timezone
@@ -396,10 +397,19 @@ class Notice(models.Model):
     starts = models.DateTimeField("início", default=timezone.now)
     ends = models.DateTimeField("fim", null=True, blank=True)
     pinned = models.BooleanField("fixo", default=False)
+    # botão opcional (SPEC-DOTA86-050): só o jogo (#/...) ou o próprio marizverso.com; o texto continua puro
+    link = models.CharField("link", max_length=200, blank=True,
+                            validators=[RegexValidator(r"\A(#/[A-Za-z0-9/_-]*|https://marizverso\.com(/[A-Za-z0-9/_-]*)?)\Z",
+                                                       "Use #/... ou https://marizverso.com/...")])
+    link_label = models.CharField("rótulo do link", max_length=30, blank=True)
 
     class Meta:
         verbose_name = "aviso"
         verbose_name_plural = "avisos"
+
+    def clean(self):
+        if bool(self.link) != bool(self.link_label):
+            raise ValidationError({"link_label": "Link e rótulo vão juntos"})
 
     def __str__(self):
         return self.title

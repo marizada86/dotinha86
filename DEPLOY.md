@@ -40,7 +40,7 @@ docker build -t dota86-web:<commit> -f Dockerfile.web .
 |---|---|
 | Migrações (contêiner avulso, antes de subir a API) | `python manage.py migrate --noinput` |
 | Conferência | `python manage.py check --deploy` (sem avisos; W004/W008 silenciados: HSTS e https ficam no Traefik) |
-| Avisos do Início | `python manage.py notice add "Título" "Texto" [--kind novidade\|manutencao\|evento\|aviso] [--days N] [--pin] [--vip]` · `notice list` · `notice end <id>` |
+| Avisos do Início | `python manage.py notice add "Título" "Texto" [--kind novidade\|manutencao\|evento\|aviso] [--days N] [--pin] [--vip] [--link "#/…" ou "https://marizverso.com/…" --link-label "Texto"]` · `notice list` · `notice end <id>` (`--pin` fica no Início até encerrar ou vencer; o jogador não dispensa) |
 | Moderar nick | `python manage.py rename_nick <atual> <novo>` ou `rename_nick <atual> --clear` (a pessoa escolhe outro) `--note "motivo"` |
 | Bloquear conta (tem volta) | `python manage.py ban_account <nick>` (ou `--id N`) `--note "motivo"`; `--unban` desfaz |
 | Excluir conta (não tem volta; só a pedido da própria pessoa) | `python manage.py delete_account <nick>` mostra; `--confirm <nick>` apaga. Fazer backup antes e repetir a exclusão se restaurar um backup antigo |

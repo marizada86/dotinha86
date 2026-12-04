@@ -1,6 +1,7 @@
 """Escreve, lista e encerra avisos do Início (SPEC-DOTA86-039). No servidor o admin do Django não fica exposto.
 
     python manage.py notice add "Título" "Texto" --kind manutencao --days 3 --pin --vip
+    python manage.py notice add "Título" "Texto" --pin --link "#/guia" --link-label "Abrir o Guia"
     python manage.py notice list
     python manage.py notice end <id>
 """
@@ -24,6 +25,8 @@ class Command(BaseCommand):
         add.add_argument("--kind", default="aviso", choices=[k for k, _ in Notice.KINDS])
         add.add_argument("--days", type=int, help="some do Início depois de N dias (sem isto, fica até `end`)")
         add.add_argument("--pin", action="store_true")
+        add.add_argument("--link", default="", help="#/... ou https://marizverso.com/...")
+        add.add_argument("--link-label", default="")
         add.add_argument("--vip", action="store_true", help="só para Dotinha+")
         sub.add_parser("list")
         sub.add_parser("end").add_argument("id", type=int)
@@ -34,6 +37,7 @@ class Command(BaseCommand):
             if o["days"] is not None and o["days"] < 1:
                 raise CommandError("--days precisa ser 1 ou mais")
             n = Notice(title=o["title"].strip(), text=o["text"].strip(), kind=o["kind"], pinned=o["pin"],
+                       link=o["link"], link_label=o["link_label"].strip(),
                        audience="vip" if o["vip"] else "all", starts=now,
                        ends=now + timedelta(days=o["days"]) if o["days"] else None)
             try:

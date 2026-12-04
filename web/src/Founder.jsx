@@ -15,7 +15,7 @@ export function FounderSeal({ founder }) {
 export function FounderBanner({ ctx, pinned = false }) {
   const offer = ctx.me.founder?.offer;
   const [open, setOpen] = useState(false);
-  if (!offer || ctx.touring) return null;
+  if (!offer || (ctx.touring && !pinned)) return null;    // fixado não some nem no tour (SPEC-DOTA86-050)
   return (
     <>
       <section className="founder-banner" aria-label="Pacote Fundador">
