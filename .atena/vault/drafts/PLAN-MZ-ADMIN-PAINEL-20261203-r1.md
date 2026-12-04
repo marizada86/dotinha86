@@ -1,7 +1,7 @@
 ---
 id: PLAN-MZ-ADMIN-PAINEL-20261203
 revision: r1
-status: APROVADO POR LOTE (B-001 liberado); D2 alterada pelo dono
+status: CONCLUÍDO (B-001 a B-003 publicados e conferidos pelo dono); D2 alterada pelo dono
 date: 2026-12-03
 approval: { mode: per-batch, approved: [B-001], by: usuário, at: 2026-12-03 }
 base: Central release/rc6h (eee55b48, em produção) e Dotinha86 main (94b795c)
