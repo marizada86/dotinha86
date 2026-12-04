@@ -2,7 +2,7 @@
 id: PLAN-DOTA86-038
 title: Melhorias da Bancada por 1 Marizete
 revision: r1
-status: APROVADO em 2026-12-03 (D1 a D7); nenhum lote liberado; nada implementado
+status: APROVADO (D1 a D7) e CONCLUÍDO em 2026-12-03 (B-001 a B-004)
 date: 2026-12-03
 approval_mode: per-batch
 base: PLAN-DOTA86-024 §1.11 e Q17, Q19, Q20, Q33 (canon); PLAN-DOTA86-004 (carteira); SPEC-DOTA86-027 a 029, 045, 048, 049

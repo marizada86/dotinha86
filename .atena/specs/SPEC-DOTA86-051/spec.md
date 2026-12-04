@@ -1,7 +1,7 @@
 ---
 id: SPEC-DOTA86-051
 title: "Melhorias por 1 Marizete"
-status: B-001 a B-003 feitos; Central rc6j em produção (2026-12-04 01:26 UTC); B-004 em andamento, falta o jogo, a chave e a compra real
+status: CONCLUÍDA em 2026-12-03 (B-001 a B-004; compra real relatada pelo dono)
 base: PLAN-DOTA86-038 (canon), SPEC-DOTA86-006 (carteira)
 papéis consultados (sequencial, mesmo assistente): Atena (coordenação), Stanley (contrato)
 ---

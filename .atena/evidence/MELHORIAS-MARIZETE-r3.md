@@ -64,3 +64,27 @@ O trecho "Pacote não montado" acima foi superado.
 
 ## Testes antes do commit (2026-12-03, sobre `d5276aa`; "Autorizo o commit")
 Motor e `tests/`: 217 passed. API: 447 OK (1 pulado), PostgreSQL descartável, sem migração nova. Web: 12 `test:*` OK e build OK.
+
+## Pacote do jogo `725d141c8f86` (2026-12-03, "Monte o pacote"), ainda não publicado
+Montado de um clone limpo no scratchpad (a árvore de trabalho tem arquivo de outra conversa modificado). Sem migração
+nova (`0036`).
+- `.atena/generated/pacotes/725d141/Dota86-725d141c8f86.tar` · `8842b3b56f42f2668b6aeccaed1cb327d9026f074d80d57d2fd10f7d0223f43b`
+- Arte: a mesma já publicada, `.atena/generated/pacotes/Dota86-art-20261204.tar` ·
+  `d535a896f463c55ea1b70ffd4c1c87b567ae78dba70cb5d94d3228eba1fb081a` (a regerada tem os mesmos 273 arquivos; só o tar
+  difere).
+- Imagens construídas a partir do pacote; na da API a chave sai desligada e há 19 Melhorias a 1 Marizete. Kit:
+  `sha256sum -c` OK.
+- Não feito: subir o pacote localmente, ensaio de atualização sobre `03a71ba`.
+
+Voltar: imagens `03a71ba518bf`, sem compra de Melhoria pendente.
+
+## Publicação no dev e chave ligada (2026-12-03, pelo dono)
+- `perks on`: `PASS Melhorias por Marizete: on` (log colado na conversa). O log da atualização não foi colado.
+- Conferido de fora: `/api/health` 200; o `index-BBB6dd4g.js` servido tem o mesmo sha256 do MANIFEST de
+  `725d141c8f86` e traz o texto "1 Marizete"; `/api/perks` sem login responde 401.
+- Falta: a compra real (aceite 1 e 6 do plano).
+
+## Compra real (2026-12-03)
+O dono respondeu "Deu tudo certo" ao pedido de comprar uma Melhoria por 1 Marizete e conferir liberação, saldo,
+Pontos/Fragmentos e extrato. Sem print ou log; não conferi por dentro. Estorno automático não exercitado na VPS.
+**B-004 concluído; PLAN-DOTA86-038 concluído** (D4, "Bancada completa", segue adiado).

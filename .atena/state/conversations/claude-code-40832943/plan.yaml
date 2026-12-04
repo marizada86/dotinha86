@@ -1,0 +1,24 @@
+conversation:
+  key: claude-code-40832943
+  binding: "conversa Claude Code que elaborou o plano de pendências do Marizverso em 2026-12-03"
+plan:
+  id: PLAN-MZ-PENDENCIAS-20261203
+  revision: r1
+  path: .atena/vault/drafts/PLAN-MZ-PENDENCIAS-20261203-r1.md
+approval:
+  mode: per-batch
+  checkpoints:
+    - id: B-001
+      status: approved
+      approved_by: "usuário"
+      approved_at: "2026-12-03"
+      quote: "Aprovo por lote e B-001"
+batches:
+  B-001: { status: done-with-owner-pending, evidence: .atena/evidence/MZ-PENDENCIAS-B001.md, pending: "dono copiar o zip para fora do PC" }
+  B-002: { status: done, approved: "Aprovo o B-002", evidence: .atena/evidence/MZ-PENDENCIAS-B002.md }
+  B-003: { status: published-tests-deferred, evidence: .atena/evidence/MZ-PENDENCIAS-B003.md, pending: "testes com playtesters ao fim; link em regras.md" }
+  B-004: { status: done, evidence: .atena/evidence/MZ-PENDENCIAS-B004.md }
+  B-005: { status: done, approved: "Aprovo o B-005", evidence: .atena/evidence/MZ-PENDENCIAS-B005.md }
+  B-006: { status: done, approved: "a: Aprovo o B-006a; b: commit local; push e pacote: Sim, enviar e montar", evidence: .atena/evidence/MZ-PENDENCIAS-B006b.md }
+  B-007: { status: partial, approved: "Aprovo essa parte (preparação do site antigo)", evidence: .atena/evidence/MZ-PENDENCIAS-B007-site-antigo.md, pending: "dono copiar para fora do PC; demais itens sem aprovação" }
+cursor: B-007
