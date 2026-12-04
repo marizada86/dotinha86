@@ -311,7 +311,7 @@ class Ledger(models.Model):
 
 class DailyActivity(models.Model):
     """Atividade de um jogador num dia civil (America/Sao_Paulo), para as métricas agregadas (D1, `game/activity.py`).
-    Nunca sai do servidor por jogador: o endpoint de métricas só devolve contagens e medianas.
+    O endpoint de métricas só devolve contagens e medianas. O menu usa a janela de acesso e exibe só o nick público.
     `sessions`: uma sessão nova quando o intervalo entre duas requisições passa de `activity.SESSION_GAP`;
     `active_seconds`: soma dos intervalos, cada um limitado a `activity.ACTIVE_CAP`."""
     player = models.ForeignKey(Player, on_delete=models.CASCADE, related_name="activity")

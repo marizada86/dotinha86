@@ -6,8 +6,10 @@ no máximo ACTIVE_CAP (quem deixa a aba aberta sem mexer não infla o tempo)."""
 from __future__ import annotations
 
 import logging
+from datetime import timedelta
 
 from django.db import transaction
+from django.db.models import Max
 from django.utils import timezone
 
 from .models import DailyActivity, Player
@@ -21,8 +23,26 @@ WRITE_EVERY = 60               # leituras seguidas dentro deste intervalo não g
 # Requisições que mudam o jogo mas não são "ação de jogador" para o DAU: login/saída, guia, nick, título, modo
 # playtester, carteira (Marizetes) e o aviso de patch.
 NOT_ACTIONS = ("auth/", "guide", "nick", "title", "playtest/", "wallet/", "patch-notes")
-SKIP = ("health", "internal/")
+SKIP = ("health", "internal/", "recent-players")
 MUTATING = {"POST", "PUT", "PATCH", "DELETE"}
+
+
+def recent_players() -> list[str]:
+    now = timezone.now()
+    cutoff = now - timedelta(hours=24)
+    return list(
+        DailyActivity.objects.filter(
+            day__range=(timezone.localdate(cutoff), timezone.localdate(now)),
+            last_at__gt=cutoff,
+            last_at__lte=now,
+            player__user__is_active=True,
+        )
+        .exclude(player__nick="")
+        .values("player_id", "player__nick")
+        .annotate(last_seen=Max("last_at"))
+        .order_by("-last_seen", "player_id")
+        .values_list("player__nick", flat=True)
+    )
 
 
 def is_action(method: str, subpath: str, status: int) -> bool:

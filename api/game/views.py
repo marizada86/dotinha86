@@ -8,6 +8,7 @@ from django.conf import settings
 from django.contrib.auth import get_user_model, login, logout
 from django.http import HttpResponseRedirect, JsonResponse
 from django.utils import timezone
+from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import ensure_csrf_cookie
 from django.views.decorators.http import require_GET, require_POST
 
@@ -16,6 +17,7 @@ from dota86 import rules as R
 from dota86.export import catalog_json
 
 from . import achievements as AC
+from . import activity as A
 from . import char_requests as CRQ
 from . import combat as CBT
 from . import federation as F
@@ -62,6 +64,13 @@ def api(view):
         except (KeyError, TypeError, ValueError) as e:
             return JsonResponse({"error": f"requisição inválida: {e}"}, status=400)
     return wrapper
+
+
+@never_cache
+@require_GET
+@api
+def recent_players_view(request, p):
+    return {"nicks": A.recent_players()}
 
 
 def card_json(c: Card) -> dict:

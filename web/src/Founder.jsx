@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { api } from "./api.js";
 import "./founder.css";
 
-// Pacote Fundador (PLAN-DOTA86-033): faixa fixa no Início e na Loja e a modal do Pix. Só aparece quando o servidor manda
+// Pacote Fundador (PLAN-DOTA86-033): faixa da oferta e modal do Pix. Só aparece quando o servidor manda
 // `me.founder.offer` (janela aberta, ainda não é Fundador). O jogo não confirma pagamento: "Informar pagamento" só
 // avisa o dono (SPEC-DOTA86-041).
 const day = (iso) => iso.split("-").reverse().slice(0, 2).join("/");
@@ -11,7 +11,7 @@ export function FounderSeal({ founder }) {
   return founder ? <span className="founder-seal">Fundador</span> : null;
 }
 
-// `pinned`: dentro do quadro de Avisos do Início, como aviso fixado (sem "Entendi": não se dispensa).
+// `pinned`: aviso fixado no Início ou na página de Avisos, sem botão "Entendi".
 export function FounderBanner({ ctx, pinned = false }) {
   const offer = ctx.me.founder?.offer;
   const [open, setOpen] = useState(false);

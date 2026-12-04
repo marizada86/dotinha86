@@ -33,6 +33,7 @@ import { NavDeckPower } from "./deckPower.jsx";
 import { NavChestDot, NavRating, NavWheelSpins } from "./navMarks.jsx";
 import AccountCard from "./AccountCard.jsx";
 import { NoticesPage } from "./Notices.jsx";
+import RecentPlayers from "./RecentPlayers.jsx";
 import Profile from "./pages/Profile.jsx";
 import Wheel from "./pages/Wheel.jsx";
 
@@ -291,6 +292,7 @@ function Shell() {
           <MarizeteBalance version={me} />
         </div>
         <div className="nav-foot">
+          <RecentPlayers page={page} navOpen={navOpen} />
           <p className="disclaimer">Fan game sem afiliação com a Valve.</p>
           <details className="nav-credits">
             <summary>Créditos</summary>

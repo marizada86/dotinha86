@@ -2,6 +2,7 @@ import { MarizeteIcon } from "../Marizete.jsx";
 import { useEffect, useRef, useState } from "react";
 import { api, errorText, renewAccount } from "../api.js";
 import { Glyph } from "../Icons.jsx";
+import { FounderBanner } from "../Founder.jsx";
 import "../home.css";
 import HelpLink from "../guide/HelpLink.jsx";
 
@@ -78,7 +79,9 @@ export default function Marizetes({ ctx }) {
     setBusy(false);
   };
 
-  if (!data) return <div className="grid"><h1>Dotinha+ e Marizetes</h1>{error && <div className="error">{error}</div>}</div>;
+  const heading = <div className="row page-head"><h1 style={{ margin: 0 }}>Dotinha+ e Marizetes</h1><HelpLink ctx={ctx} place="marizetes" /></div>;
+  const founder = <FounderBanner ctx={ctx} />;
+  if (!data) return <div className="grid">{heading}{founder}{error && <div className="error">{error}</div>}</div>;
   const plus = data.products.dota86_vip;
   // os três planos aparecem sempre (PLAN-DOTA86-024 F0); o botão só compra o que a Central já vende (`available`)
   const plans = data.plans ?? Object.fromEntries(Object.entries(data.products).map(([k, v]) => [k, { ...v, available: true }]));
@@ -103,7 +106,8 @@ export default function Marizetes({ ctx }) {
   const central = me.account === "marizverso";
   return (
     <div className="grid">
-      <div className="row page-head"><h1 style={{ margin: 0 }}>Dotinha+ e Marizetes</h1><HelpLink ctx={ctx} place="marizetes" /></div>
+      {heading}
+      {founder}
       <div className="panel">
         <h3>Gratuito × Dotinha+</h3>
         <p className="small muted">O Dotinha+ progride cerca de 1,5× mais rápido. A partida é a mesma para todos: o Dotinha+ chega antes a cartas melhores.</p>

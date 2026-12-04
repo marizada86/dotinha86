@@ -26,6 +26,7 @@ urlpatterns = [
     path("wallet/intents", v.wallet_prepare),
     path("wallet/intents/<uuid:intent_id>", v.wallet_intent),
     path("me", v.me),
+    path("recent-players", v.recent_players_view),
     path("nick", v.nick_set),
     path("patch-notes", v.patch_notes_view),
     path("notices", v.notices_view),

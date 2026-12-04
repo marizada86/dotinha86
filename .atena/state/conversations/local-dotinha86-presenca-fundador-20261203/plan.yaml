@@ -1,0 +1,20 @@
+version: 2
+conversation:
+  key: "local-dotinha86-presenca-fundador-20261203"
+  kind: "local"
+  evidence: "O dono pediu a lista no menu, imediatamente acima do aviso de afiliação, e aprovou o restante por plano nesta conversa. PLAN-DOTA86-039 r2."
+active_plan:
+  id: PLAN-DOTA86-039
+  spec_id: SPEC-DOTA86-053
+  current_step: S-003
+  total_steps: 3
+  status: ACTIVE
+  approval:
+    mode: per-plan
+    checkpoint: PLAN
+    status: APPROVED
+plan_cursor:
+  current: "S-003 Commit e publicação no dev autorizados pelo dono"
+  next: null
+suspension: null
+deferred_requests: []

@@ -66,16 +66,17 @@ export default function HomeNotices({ ctx }) {
 }
 
 // #/avisos: tudo o que já começou, do mais novo para o mais antigo. Só leitura.
-export function NoticesPage() {
+export function NoticesPage({ ctx }) {
   const [list, setList] = useState(null);
   const [error, setError] = useState("");
   useEffect(() => { api("notices").then((st) => setList(st.history)).catch((e) => setError(e.message)); }, []);
   return (
     <div className="grid notices-page">
       <h1 style={{ margin: 0 }}>Avisos</h1>
+      <FounderBanner ctx={ctx} pinned />
       {error && <div className="error">{error}</div>}
       {!list && !error && <p className="muted">Carregando…</p>}
-      {list?.length === 0 && <p className="muted">Ainda não há aviso.</p>}
+      {list?.length === 0 && !ctx.me.founder?.offer && <p className="muted">Ainda não há aviso.</p>}
       {list?.map((n) => <article key={n.id} className="panel notice"><Body n={n} /></article>)}
       <a className="small notices-all" href="#/log">Ver o Log de patches</a>
     </div>

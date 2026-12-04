@@ -7,6 +7,12 @@
 .nav .nav-dot { width: 8px; height: 8px; flex: none; margin-left: auto; border-radius: 50%; background: var(--ouro); }
 .nav-foot { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; column-gap: 8px; margin: 0 4px; }
 .nav-foot > .disclaimer { width: 100%; margin: 8px 4px 0; }
+.nav-presence { flex: 0 0 100%; min-width: 0; padding: 8px 4px 0; color: var(--texto-2); font-size: 12px; }
+.nav-presence h2 { margin: 0 0 4px; font: inherit; font-weight: 700; }
+.nav-presence p { margin: 0; }
+.nav-presence ul { display: flex; flex-wrap: wrap; gap: 2px 8px; list-style: none; margin: 0; padding: 0; }
+.nav-presence li { overflow-wrap: anywhere; }
+.nav-presence summary { cursor: pointer; text-decoration: underline; padding-block: 4px; }
 .nav-credits { flex: 1; min-width: 0; padding: 0 4px; font-size: 12px; color: var(--texto-2); }
 .nav-credits summary { display: flex; align-items: center; min-height: 30px; cursor: pointer; text-decoration: underline; }
 .nav-credits[open] { flex-basis: 100%; order: 1; }
