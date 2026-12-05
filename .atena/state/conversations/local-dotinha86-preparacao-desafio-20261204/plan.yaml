@@ -1,0 +1,26 @@
+version: 2
+conversation:
+  key: local-dotinha86-preparacao-desafio-20261204
+  kind: local
+  evidence: "Pedido neste chat em 2026-12-04 para planejar a tela que abre ao clicar em Desafiar e permite selecionar ou editar o deck com foco na build por fase. Chave local."
+active_plan:
+  id: PLAN-DOTA86-055
+  spec_id: SPEC-DOTA86-055
+  current_step: S-006
+  total_steps: 6
+  status: SUSPENDED
+  approval:
+    mode: per-batch
+    checkpoint: B-006
+    status: PENDING
+    
+plan_cursor:
+  current: "PLAN-DOTA86-055 r2 · S-006/B-006 validação integrada em navegador/playtest, aguardando autorização; evidência: .atena/evidence/PREPARACAO-DESAFIO-B005.md."
+  next: "Último lote aprovado B-005. Registrar resultado desktop/celular e avaliação do jogador."
+suspension:
+  request_id: DEV-001
+  mode: RETURN_AFTER_EXECUTION
+  saved_cursor:
+    current: "PLAN-DOTA86-055 r2 · S-006/B-006 validação integrada em navegador/playtest, aguardando autorização; evidência: .atena/evidence/PREPARACAO-DESAFIO-B005.md."
+    next: "Último lote aprovado B-005. Registrar resultado desktop/celular e avaliação do jogador."
+deferred_requests: []

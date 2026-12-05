@@ -14,7 +14,7 @@ active_plan:
     checkpoint: PLAN
     status: APPROVED
 plan_cursor:
-  current: "S-003 Commit e publicação no dev autorizados pelo dono"
+  current: "S-003 Publicado no dev em 59c140588f00; aguarda aceite autenticado (evidence/DEV-r19.md)"
   next: null
 suspension: null
 deferred_requests: []

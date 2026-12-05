@@ -13,6 +13,15 @@
 .wk-how p { margin: 4px 0 0; }
 .wk-batch { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .wk-batch button { min-height: 40px; }
+.repair-select { gap: 10px; padding: 12px; border: 1px solid var(--pedra-600); border-radius: var(--raio); }
+.repair-select h3, .repair-select p { margin: 0; }
+.repair-select-head, .repair-select-submit { justify-content: space-between; gap: 8px; }
+.repair-select-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 6px; max-height: 300px; overflow: auto; list-style: none; margin: 0; padding: 0; }
+.repair-select-option { display: flex; align-items: flex-start; gap: 8px; min-width: 0; min-height: 44px; padding: 6px; background: var(--pedra-700); border: 1px solid var(--pedra-600); border-radius: var(--raio); cursor: pointer; }
+.repair-select-option input { margin-top: 3px; flex: none; }
+.repair-select-option span { display: grid; min-width: 0; }
+.repair-select-option b, .repair-select-option small { overflow-wrap: anywhere; }
+.repair-select-submit { flex-wrap: wrap; }
 .wk-cost { display: inline-flex; align-items: center; gap: 3px; vertical-align: bottom; }
 .wk-group h2 { margin: 0 0 4px; font-size: 16px; }
 .wk-group summary { font-weight: 600; }

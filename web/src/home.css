@@ -99,3 +99,9 @@
 /* partida aberta embaixo da linha do histórico */
 .mopen { grid-template-columns: minmax(0, 1fr); scroll-margin: 72px; }
 .mchip[aria-expanded="true"] { border-color: var(--ouro); }
+.mission-list { display: grid; gap: 6px; padding: 0; margin: 0; list-style: none; }
+.mission-list li { display: flex; justify-content: space-between; flex-wrap: wrap; align-items: center; gap: 6px; padding-block: 6px; }
+.mission-rewards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 10px; }
+.mission-period { display: grid; gap: 8px; padding: 12px; background: var(--pedra-900); border-radius: var(--raio); }
+.mission-period .grid { gap: 6px; }
+.mission-period button { justify-self: start; }

@@ -252,6 +252,9 @@
      "int": 2,
      "str": 10
     },
+    "build_lists": [
+     "items"
+    ],
     "category": "str",
     "cost": 4050,
     "id": "black_king_bar",
@@ -272,6 +275,9 @@
      "int": 3,
      "str": 3
     },
+    "build_lists": [
+     "items"
+    ],
     "category": "universal",
     "cost": 3000,
     "id": "aeon_disk",
@@ -309,6 +315,7 @@
    "legendary"
   ],
   "rules": {
+   "max_items": 6,
    "max_level": 20,
    "potential_step": 0.15,
    "pro_level_bonus": 0.01,

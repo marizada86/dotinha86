@@ -1,0 +1,56 @@
+version: 2
+conversation:
+  key: local-dotinha86-roadmap-20261205
+  kind: local
+  evidence: "Pedido do resumão do site com Pro Net, seis regiões, TI, Combatente, Colecionador, Dotinha+ por 3, Decks, Trocas, Leilão e Chat. Revisão pedida pelo usuário inclui Forja, avulsas, álbum expansível, detalhe, abertura manual, 5 s por baú e Roleta."
+active_plan:
+  id: PLAN-DOTA86-060
+  spec_id: SPEC-DOTA86-060
+  revision: 3
+  current_step: S-005
+  total_steps: 9
+  status: ACTIVE
+  approval:
+    mode: per-batch
+    checkpoint: B-005
+    status: APPROVED
+    scope_approval: "plano aprovado por lote"
+    checkpoint_approval: "autorizado"
+plan_cursor:
+  current: "B-005 com aceite técnico local. Chat, moderação e operação conferidos no navegador, com worker em execução no Compose com PostgreSQL."
+  next: "Candidata isolada do B-005 preparada sobre 59c140588f00. Revisar o patch em árvore separada antes de congelar e empacotar pelo atualizador oficial."
+completed:
+  - id: B-001
+    approval_evidence: "autorizado"
+    evidence: ".atena/evidence/PRONET-060-B001.md"
+    status: implemented-playtest-pending
+  - id: B-002
+    approval_evidence: "aprovado"
+    evidence: ".atena/evidence/DECKS-060-B002.md"
+    status: implemented-playtest-pending
+  - id: B-003
+    approval_evidence: "vamos lá"
+    evidence: ".atena/evidence/CARREIRA-060-B003-CALIBRACAO.md"
+    status: implemented-playtest-pending
+milestones:
+  - id: B-003
+    approval_evidence: "autorizado"
+    evidence: ".atena/evidence/CARREIRA-060-B003-POVOAMENTO-2026.md"
+    status: population-validated
+  - id: B-004
+    approval_evidence: "b-004 aprovado"
+    evidence: ".atena/evidence/MISSOES-060-B004.md"
+    status: local-implementation-ready-central-pending
+  - id: B-005
+    approval_evidence: "autorizado"
+    evidence: ".atena/evidence/PILOTO-SOCIAL-060-B005.md"
+    status: local-technical-validation-passed-operational-acceptance-pending
+suspension: null
+deferred_requests: []
+proposed_revision:
+  revision: 3
+  status: APPROVED
+  classification: PLAN_CHANGE_REQUEST
+  checkpoint: B-003
+  proposal: ".atena/specs/SPEC-DOTA86-060/revisao-3-povoamento.md"
+  decision: "Cobrir todas as equipes dos campeonatos escolhidos para a campanha de 2026 e priorizar o povoamento antes do B-002."

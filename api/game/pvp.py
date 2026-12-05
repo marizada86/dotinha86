@@ -34,6 +34,7 @@ from dota86.snapshot import lineup_from_json, lineup_to_json, snapshot_hash
 from . import achievements as AC
 from . import playtest
 from . import services as S
+from . import social
 from .models import DefenseDeck, Deck, Ledger, Match, Player, Rating
 
 GameError = S.GameError
@@ -111,7 +112,8 @@ def set_defense(player_id: int, deck_id: int) -> DefenseDeck:
     snap = lineup_to_json(lu)
     index = ST.strength_index(S.catalog(), lu)
     d, _ = DefenseDeck.objects.update_or_create(player=p, defaults={
-        "deck": deck, "snapshot": snap, "snapshot_hash": snapshot_hash(snap), "index": index})
+        "deck": deck, "snapshot": snap, "snapshot_hash": snapshot_hash(snap), "index": index,
+        "market_card_ids": sorted(card_id for card_id in deck.card_ids() if card_id is not None)})
     Ledger.objects.create(player=p, action="pvp_defense_set", points_after=p.points, fragments_after=p.fragments,
                           detail={"deck": deck.pk, "index": index, "hash": d.snapshot_hash})
     return d
@@ -285,9 +287,16 @@ def battle(player_id: int, deck_id: int, kind: str, opp_id: int) -> Match:
 
 def ranking(p: Player, top: int = 50) -> dict:
     qs = Rating.objects.filter(player__playtester=False, player__user__is_active=True).select_related("player__user").order_by("-rating", "pk")
-    rows = [{"pos": i + 1, "name": display_name(x.player), "title": AC.title_of(x.player), "founder": x.player.founder_since is not None,
-             "rating": x.rating, "rank": ST.rank_name(x.rating),
-             "wins": x.wins, "losses": x.losses, "me": x.player_id == p.pk} for i, x in enumerate(qs[:top])]
+    leaders = list(qs[:top])
+    visible = set(social.visible_to(p, Player.objects.filter(pk__in=[x.player_id for x in leaders])).values_list("pk", flat=True))
+    rows = []
+    for i, x in enumerate(leaders, start=1):
+        if x.player_id not in visible:
+            rows.append({"pos": i, "name": "Perfil reservado", "hidden": True, "me": False})
+            continue
+        rows.append({"pos": i, "name": display_name(x.player), "title": AC.title_of(x.player),
+                     "founder": x.player.founder_since is not None, "rating": x.rating, "rank": ST.rank_name(x.rating),
+                     "wins": x.wins, "losses": x.losses, "me": x.player_id == p.pk, "profile_nick": x.player.nick or None})
     # playtester fica fora do ranking (PLAN-011 / PT5): sem posição, mesmo com um registro de Rating
     mine = None if p.playtester else Rating.objects.filter(player=p).first()
     me = None

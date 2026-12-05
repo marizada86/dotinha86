@@ -1,0 +1,4330 @@
+{
+ "version": 1,
+ "source_evidence": ".atena/evidence/CARREIRA-B001-TIMES-TABELA.md",
+ "coverage_note": "Snapshots iniciais dos 35 times recomendados, não inventário anual completo.",
+ "bot_snapshots": {
+  "rebeldes_2026": "rebeldes_2026_ti2026_sa_oq1",
+  "team_dk_2026": "team_dk_2026_ti2026_sa_oq2",
+  "rising_rage_2026": "rising_rage_2026_ti2026_sa_qualifier",
+  "lindorfitos_2026": "lindorfitos_2026_ti2026_sa_qualifier",
+  "red_hot_chilli_pibble_2026": "red_hot_chilli_pibble_2026_ti2026_sa_qualifier",
+  "x5gaming_2026": "x5gaming_2026_ti2026_sa_qualifier",
+  "hokori_2026": "hokori_2026_ti2026_sa_qualifier",
+  "estar_backs_2026": "estar_backs_2026_ti2026_sa_qualifier",
+  "amaru_2026": "amaru_2026_ti2026_sa_qualifier",
+  "playtime_2026": "playtime_2026_ti2026_sa_qualifier",
+  "resilience_2026": "resilience_2026_ti2026_cn_qualifier",
+  "vici_2026": "vici_2026_ti2026_cn_qualifier",
+  "gamerlegion_2026": "gamerlegion_2026_ti2026_na_qualifier",
+  "aurora_2026": "aurora_2026_ti2026_invite",
+  "lgd_2026": "lgd_2026_ti2026_main",
+  "liquid_2026": "liquid_2026_ti2026_invite",
+  "betboom_2026": "betboom_2026_ti2026_invite",
+  "yandex_2026": "yandex_2026_ti2026_invite",
+  "parivision_2026": "parivision_2026_ti2026_eu_qualifier",
+  "spirit_2026": "spirit_2026_ti2026_eu_qualifier"
+ },
+ "snapshots": [
+  {
+   "id": "navi_ti1_ti2011",
+   "team_id": "navi_ti1",
+   "event": "TI 2011",
+   "source": "https://www.gosugamers.net/dota2/features/69297-navi-the-international-1-champions-where-are-they-now",
+   "players": [
+    {
+     "name": "XBOCT",
+     "position": null,
+     "pro_id": null
+    },
+    {
+     "name": "Dendi",
+     "position": null,
+     "pro_id": null
+    },
+    {
+     "name": "ArtStyle",
+     "position": null,
+     "pro_id": null
+    },
+    {
+     "name": "Puppey",
+     "position": null,
+     "pro_id": null
+    },
+    {
+     "name": "LighTofHeaveN",
+     "position": null,
+     "pro_id": null
+    }
+   ]
+  },
+  {
+   "id": "liquid_ti7_ti2017",
+   "team_id": "liquid_ti7",
+   "event": "TI 2017",
+   "source": "https://liquipedia.net/dota2/The_International/2017",
+   "players": [
+    {
+     "name": "MATUMBAMAN",
+     "position": 1,
+     "pro_id": "snapshot_liquid_ti7_matumbaman_liquid_ti7_ti2017"
+    },
+    {
+     "name": "Miracle-",
+     "position": 2,
+     "pro_id": "snapshot_liquid_ti7_miracle_liquid_ti7_ti2017"
+    },
+    {
+     "name": "MinD_ContRoL",
+     "position": 3,
+     "pro_id": "snapshot_liquid_ti7_mind_control_liquid_ti7_ti2017"
+    },
+    {
+     "name": "GH",
+     "position": 4,
+     "pro_id": "snapshot_liquid_ti7_gh_liquid_ti7_ti2017"
+    },
+    {
+     "name": "KuroKy",
+     "position": 5,
+     "pro_id": "snapshot_liquid_ti7_kuroky_liquid_ti7_ti2017"
+    }
+   ]
+  },
+  {
+   "id": "og_ti8_ti2018",
+   "team_id": "og_ti8",
+   "event": "TI 2018",
+   "source": "https://liquipedia.net/dota2/The_International/2018/Europe",
+   "players": [
+    {
+     "name": "ana",
+     "position": 1,
+     "pro_id": "snapshot_og_ti8_ana_og_ti8_ti2018"
+    },
+    {
+     "name": "Topson",
+     "position": 2,
+     "pro_id": "snapshot_og_ti8_topson_og_ti8_ti2018"
+    },
+    {
+     "name": "Ceb",
+     "position": 3,
+     "pro_id": "snapshot_og_ti8_ceb_og_ti8_ti2018"
+    },
+    {
+     "name": "JerAx",
+     "position": 4,
+     "pro_id": "snapshot_og_ti8_jerax_og_ti8_ti2018"
+    },
+    {
+     "name": "N0tail",
+     "position": 5,
+     "pro_id": "snapshot_og_ti8_n0tail_og_ti8_ti2018"
+    }
+   ]
+  },
+  {
+   "id": "spirit_ti10_ti2021",
+   "team_id": "spirit_ti10",
+   "event": "TI 2021",
+   "source": "https://liquipedia.net/dota2/The_International/2021/Eastern_Europe",
+   "players": [
+    {
+     "name": "Yatoro",
+     "position": 1,
+     "pro_id": "snapshot_spirit_ti10_yatoro_spirit_ti10_ti2021"
+    },
+    {
+     "name": "TORONTOTOKYO",
+     "position": 2,
+     "pro_id": "snapshot_spirit_ti10_torontotokyo_spirit_ti10_ti2021"
+    },
+    {
+     "name": "Collapse",
+     "position": 3,
+     "pro_id": "snapshot_spirit_ti10_collapse_spirit_ti10_ti2021"
+    },
+    {
+     "name": "Mira",
+     "position": 4,
+     "pro_id": "snapshot_spirit_ti10_mira_spirit_ti10_ti2021"
+    },
+    {
+     "name": "Miposhka",
+     "position": 5,
+     "pro_id": "snapshot_spirit_ti10_miposhka_spirit_ti10_ti2021"
+    }
+   ]
+  },
+  {
+   "id": "tundra_ti11_ti2022",
+   "team_id": "tundra_ti11",
+   "event": "TI 2022",
+   "source": "https://liquipedia.net/dota2/Tundra_Esports",
+   "players": [
+    {
+     "name": "skiter",
+     "position": 1,
+     "pro_id": "snapshot_tundra_ti11_skiter_tundra_ti11_ti2022"
+    },
+    {
+     "name": "Nine",
+     "position": 2,
+     "pro_id": "snapshot_tundra_ti11_nine_tundra_ti11_ti2022"
+    },
+    {
+     "name": "33",
+     "position": 3,
+     "pro_id": "snapshot_tundra_ti11_33_tundra_ti11_ti2022"
+    },
+    {
+     "name": "Saksa",
+     "position": 4,
+     "pro_id": "snapshot_tundra_ti11_saksa_tundra_ti11_ti2022"
+    },
+    {
+     "name": "Sneyking",
+     "position": 5,
+     "pro_id": "snapshot_tundra_ti11_sneyking_tundra_ti11_ti2022"
+    }
+   ]
+  },
+  {
+   "id": "liquid_ti13_ti2024",
+   "team_id": "liquid_ti13",
+   "event": "TI 2024",
+   "source": "https://teamliquid.com/articles/team-liquids-ti13-win-by-the-numbers",
+   "players": [
+    {
+     "name": "miCKe",
+     "position": 1,
+     "pro_id": "snapshot_liquid_ti13_micke_liquid_ti13_ti2024"
+    },
+    {
+     "name": "Nisha",
+     "position": 2,
+     "pro_id": "snapshot_liquid_ti13_nisha_liquid_ti13_ti2024"
+    },
+    {
+     "name": "33",
+     "position": 3,
+     "pro_id": "snapshot_liquid_ti13_33_liquid_ti13_ti2024"
+    },
+    {
+     "name": "Boxi",
+     "position": 4,
+     "pro_id": "snapshot_liquid_ti13_boxi_liquid_ti13_ti2024"
+    },
+    {
+     "name": "Insania",
+     "position": 5,
+     "pro_id": "snapshot_liquid_ti13_insania_liquid_ti13_ti2024"
+    }
+   ]
+  },
+  {
+   "id": "ig_ti2_ti2012",
+   "team_id": "ig_ti2",
+   "event": "TI 2012",
+   "source": "https://liquipedia.net/dota2/The_International/2012/Rosters",
+   "players": [
+    {
+     "name": "Zhou",
+     "position": 1,
+     "pro_id": "snapshot_ig_ti2_zhou_ig_ti2_ti2012"
+    },
+    {
+     "name": "Ferrari_430",
+     "position": 2,
+     "pro_id": "snapshot_ig_ti2_ferrari_430_ig_ti2_ti2012"
+    },
+    {
+     "name": "YYF",
+     "position": 3,
+     "pro_id": "snapshot_ig_ti2_yyf_ig_ti2_ti2012"
+    },
+    {
+     "name": "ChuaN",
+     "position": 4,
+     "pro_id": "snapshot_ig_ti2_chuan_ig_ti2_ti2012"
+    },
+    {
+     "name": "Faith",
+     "position": 5,
+     "pro_id": "snapshot_ig_ti2_faith_ig_ti2_ti2012"
+    }
+   ]
+  },
+  {
+   "id": "alliance_ti3_ti2013",
+   "team_id": "alliance_ti3",
+   "event": "TI 2013",
+   "source": "https://liquipedia.net/dota2/The_International/2013",
+   "players": [
+    {
+     "name": "Loda",
+     "position": 1,
+     "pro_id": "snapshot_alliance_ti3_loda_alliance_ti3_ti2013"
+    },
+    {
+     "name": "s4",
+     "position": 2,
+     "pro_id": "snapshot_alliance_ti3_s4_alliance_ti3_ti2013"
+    },
+    {
+     "name": "AdmiralBulldog",
+     "position": 3,
+     "pro_id": "snapshot_alliance_ti3_admiralbulldog_alliance_ti3_ti2013"
+    },
+    {
+     "name": "EGM",
+     "position": 4,
+     "pro_id": "snapshot_alliance_ti3_egm_alliance_ti3_ti2013"
+    },
+    {
+     "name": "Akke",
+     "position": 5,
+     "pro_id": "snapshot_alliance_ti3_akke_alliance_ti3_ti2013"
+    }
+   ]
+  },
+  {
+   "id": "eg_ti5_ti2015",
+   "team_id": "eg_ti5",
+   "event": "TI 2015",
+   "source": "https://liquipedia.net/dota2/The_International/2015",
+   "players": [
+    {
+     "name": "Fear",
+     "position": 1,
+     "pro_id": "snapshot_eg_ti5_fear_eg_ti5_ti2015"
+    },
+    {
+     "name": "SumaiL",
+     "position": 2,
+     "pro_id": "snapshot_eg_ti5_sumail_eg_ti5_ti2015"
+    },
+    {
+     "name": "UNiVeRsE",
+     "position": 3,
+     "pro_id": "snapshot_eg_ti5_universe_eg_ti5_ti2015"
+    },
+    {
+     "name": "Aui_2000",
+     "position": 4,
+     "pro_id": "snapshot_eg_ti5_aui_2000_eg_ti5_ti2015"
+    },
+    {
+     "name": "ppd",
+     "position": 5,
+     "pro_id": "snapshot_eg_ti5_ppd_eg_ti5_ti2015"
+    }
+   ]
+  },
+  {
+   "id": "spirit_2026_ti2026_eu_qualifier",
+   "team_id": "spirit_2026",
+   "event": "TI 2026: qualificatória europeia",
+   "source": "https://liquipedia.net/dota2/The_International/2026/Europe",
+   "players": [
+    {
+     "name": "Yatoro",
+     "position": 1,
+     "pro_id": "snapshot_spirit_2026_yatoro_spirit_2026_ti2026_eu_qualifier"
+    },
+    {
+     "name": "Larl",
+     "position": 2,
+     "pro_id": "snapshot_spirit_2026_larl_spirit_2026_ti2026_eu_qualifier"
+    },
+    {
+     "name": "Collapse",
+     "position": 3,
+     "pro_id": "snapshot_spirit_2026_collapse_spirit_2026_ti2026_eu_qualifier"
+    },
+    {
+     "name": "not me",
+     "position": 4,
+     "pro_id": "snapshot_spirit_2026_not_me_spirit_2026_ti2026_eu_qualifier"
+    },
+    {
+     "name": "rue",
+     "position": 5,
+     "pro_id": "snapshot_spirit_2026_rue_spirit_2026_ti2026_eu_qualifier"
+    }
+   ]
+  },
+  {
+   "id": "yandex_2026_ti2026_invite",
+   "team_id": "yandex_2026",
+   "event": "TI 2026: convite direto",
+   "source": "https://store.steampowered.com/news/posts/?appgroupname=Valve&appids=570&feed=steam_community_announcements",
+   "players": [
+    {
+     "name": "watson",
+     "position": 1,
+     "pro_id": "snapshot_yandex_2026_watson_yandex_2026_ti2026_invite"
+    },
+    {
+     "name": "CHIRA_JUNIOR",
+     "position": 2,
+     "pro_id": "snapshot_yandex_2026_chira_junior_yandex_2026_ti2026_invite"
+    },
+    {
+     "name": "DM",
+     "position": 3,
+     "pro_id": "snapshot_yandex_2026_dm_yandex_2026_ti2026_invite"
+    },
+    {
+     "name": "Saksa",
+     "position": 4,
+     "pro_id": "snapshot_yandex_2026_saksa_yandex_2026_ti2026_invite"
+    },
+    {
+     "name": "Malady",
+     "position": 5,
+     "pro_id": "snapshot_yandex_2026_malady_yandex_2026_ti2026_invite"
+    }
+   ]
+  },
+  {
+   "id": "aurora_2026_ti2026_invite",
+   "team_id": "aurora_2026",
+   "event": "TI 2026: convite direto",
+   "source": "https://store.steampowered.com/news/posts/?appgroupname=Valve&appids=570&feed=steam_community_announcements",
+   "players": [
+    {
+     "name": "Nightfall",
+     "position": 1,
+     "pro_id": "snapshot_aurora_2026_nightfall_aurora_2026_ti2026_invite"
+    },
+    {
+     "name": "Mikoto",
+     "position": 2,
+     "pro_id": "snapshot_aurora_2026_mikoto_aurora_2026_ti2026_invite"
+    },
+    {
+     "name": "Ws",
+     "position": 3,
+     "pro_id": "snapshot_aurora_2026_ws_aurora_2026_ti2026_invite"
+    },
+    {
+     "name": "Mira",
+     "position": 4,
+     "pro_id": "snapshot_aurora_2026_mira_aurora_2026_ti2026_invite"
+    },
+    {
+     "name": "kaori",
+     "position": 5,
+     "pro_id": "snapshot_aurora_2026_kaori_aurora_2026_ti2026_invite"
+    }
+   ]
+  },
+  {
+   "id": "parivision_2026_ti2026_eu_qualifier",
+   "team_id": "parivision_2026",
+   "event": "TI 2026: qualificatória europeia",
+   "source": "https://liquipedia.net/dota2/The_International/2026/Europe",
+   "players": [
+    {
+     "name": "Satanic",
+     "position": 1,
+     "pro_id": "snapshot_parivision_2026_satanic_parivision_2026_ti2026_eu_qualifier"
+    },
+    {
+     "name": "No[o]ne-",
+     "position": 2,
+     "pro_id": "snapshot_parivision_2026_no_o_ne_parivision_2026_ti2026_eu_qualifier"
+    },
+    {
+     "name": "Noticed",
+     "position": 3,
+     "pro_id": "snapshot_parivision_2026_noticed_parivision_2026_ti2026_eu_qualifier"
+    },
+    {
+     "name": "9Class",
+     "position": 4,
+     "pro_id": "snapshot_parivision_2026_9class_parivision_2026_ti2026_eu_qualifier"
+    },
+    {
+     "name": "Dukalis",
+     "position": 5,
+     "pro_id": "snapshot_parivision_2026_dukalis_parivision_2026_ti2026_eu_qualifier"
+    }
+   ]
+  },
+  {
+   "id": "nigma_2026_ti2026_eu_qualifier",
+   "team_id": "nigma_2026",
+   "event": "TI 2026: qualificatória europeia",
+   "source": "https://liquipedia.net/dota2/The_International/2026/Europe",
+   "players": [
+    {
+     "name": "SumaiL",
+     "position": 1,
+     "pro_id": "snapshot_nigma_2026_sumail_nigma_2026_ti2026_eu_qualifier"
+    },
+    {
+     "name": "lorenof",
+     "position": 2,
+     "pro_id": "snapshot_nigma_2026_lorenof_nigma_2026_ti2026_eu_qualifier"
+    },
+    {
+     "name": "Davai",
+     "position": 3,
+     "pro_id": "snapshot_nigma_2026_davai_nigma_2026_ti2026_eu_qualifier"
+    },
+    {
+     "name": "OmaR",
+     "position": 4,
+     "pro_id": "snapshot_nigma_2026_omar_nigma_2026_ti2026_eu_qualifier"
+    },
+    {
+     "name": "GH",
+     "position": 5,
+     "pro_id": "snapshot_nigma_2026_gh_nigma_2026_ti2026_eu_qualifier"
+    }
+   ]
+  },
+  {
+   "id": "betboom_2026_ti2026_invite",
+   "team_id": "betboom_2026",
+   "event": "TI 2026: convite direto",
+   "source": "https://store.steampowered.com/news/posts/?appgroupname=Valve&appids=570&feed=steam_community_announcements",
+   "players": [
+    {
+     "name": "Kiritych~",
+     "position": 1,
+     "pro_id": "snapshot_betboom_2026_kiritych_betboom_2026_ti2026_invite"
+    },
+    {
+     "name": "gpk~",
+     "position": 2,
+     "pro_id": "snapshot_betboom_2026_gpk_betboom_2026_ti2026_invite"
+    },
+    {
+     "name": "MieRo",
+     "position": 3,
+     "pro_id": "snapshot_betboom_2026_miero_betboom_2026_ti2026_invite"
+    },
+    {
+     "name": "Save-",
+     "position": 4,
+     "pro_id": "snapshot_betboom_2026_save_betboom_2026_ti2026_invite"
+    },
+    {
+     "name": "Kataomi",
+     "position": 5,
+     "pro_id": "snapshot_betboom_2026_kataomi_betboom_2026_ti2026_invite"
+    }
+   ]
+  },
+  {
+   "id": "liquid_2026_ti2026_invite",
+   "team_id": "liquid_2026",
+   "event": "TI 2026: convite direto",
+   "source": "https://store.steampowered.com/news/posts/?appgroupname=Valve&appids=570&feed=steam_community_announcements",
+   "players": [
+    {
+     "name": "miCKe",
+     "position": 1,
+     "pro_id": "snapshot_liquid_2026_micke_liquid_2026_ti2026_invite"
+    },
+    {
+     "name": "Nisha",
+     "position": 2,
+     "pro_id": "snapshot_liquid_2026_nisha_liquid_2026_ti2026_invite"
+    },
+    {
+     "name": "Ace",
+     "position": 3,
+     "pro_id": "snapshot_liquid_2026_ace_liquid_2026_ti2026_invite"
+    },
+    {
+     "name": "Boxi",
+     "position": 4,
+     "pro_id": "snapshot_liquid_2026_boxi_liquid_2026_ti2026_invite"
+    },
+    {
+     "name": "tOfu",
+     "position": 5,
+     "pro_id": "snapshot_liquid_2026_tofu_liquid_2026_ti2026_invite"
+    }
+   ]
+  },
+  {
+   "id": "falcons_2026_ti2026_invite",
+   "team_id": "falcons_2026",
+   "event": "TI 2026: convite direto",
+   "source": "https://store.steampowered.com/news/posts/?appgroupname=Valve&appids=570&feed=steam_community_announcements",
+   "players": [
+    {
+     "name": "skiter",
+     "position": 1,
+     "pro_id": "snapshot_falcons_2026_skiter_falcons_2026_ti2026_invite"
+    },
+    {
+     "name": "Malr1ne",
+     "position": 2,
+     "pro_id": "snapshot_falcons_2026_malr1ne_falcons_2026_ti2026_invite"
+    },
+    {
+     "name": "ATF",
+     "position": 3,
+     "pro_id": "snapshot_falcons_2026_atf_falcons_2026_ti2026_invite"
+    },
+    {
+     "name": "Cr1t-",
+     "position": 4,
+     "pro_id": "snapshot_falcons_2026_cr1t_falcons_2026_ti2026_invite"
+    },
+    {
+     "name": "Sneyking",
+     "position": 5,
+     "pro_id": "snapshot_falcons_2026_sneyking_falcons_2026_ti2026_invite"
+    }
+   ]
+  },
+  {
+   "id": "1win_2026_ti2026_invite",
+   "team_id": "1win_2026",
+   "event": "TI 2026: convite direto",
+   "source": "https://store.steampowered.com/news/posts/?appgroupname=Valve&appids=570&feed=steam_community_announcements",
+   "players": [
+    {
+     "name": "Pure",
+     "position": 1,
+     "pro_id": "snapshot_1win_2026_pure_1win_2026_ti2026_invite"
+    },
+    {
+     "name": "bzm",
+     "position": 2,
+     "pro_id": "snapshot_1win_2026_bzm_1win_2026_ti2026_invite"
+    },
+    {
+     "name": "33",
+     "position": 3,
+     "pro_id": "snapshot_1win_2026_33_1win_2026_ti2026_invite"
+    },
+    {
+     "name": "Ari",
+     "position": 4,
+     "pro_id": "snapshot_1win_2026_ari_1win_2026_ti2026_invite"
+    },
+    {
+     "name": "Whitemon",
+     "position": 5,
+     "pro_id": "snapshot_1win_2026_whitemon_1win_2026_ti2026_invite"
+    }
+   ]
+  },
+  {
+   "id": "resilience_2026_ti2026_cn_qualifier",
+   "team_id": "resilience_2026",
+   "event": "TI 2026: qualifier China",
+   "source": "https://dotesports.com/dota-2/news/ti-2026-china-qualifier-schedule-results",
+   "players": [
+    {
+     "name": "Erika/YSR-04E",
+     "position": 1,
+     "pro_id": "snapshot_resilience_2026_erika_ysr_04e_resilience_2026_ti2026_cn_qualifier"
+    },
+    {
+     "name": "Echo/Echozz",
+     "position": 2,
+     "pro_id": "snapshot_resilience_2026_echo_echozz_resilience_2026_ti2026_cn_qualifier"
+    },
+    {
+     "name": "niu",
+     "position": 3,
+     "pro_id": "snapshot_resilience_2026_niu_resilience_2026_ti2026_cn_qualifier"
+    },
+    {
+     "name": "planet",
+     "position": 4,
+     "pro_id": "snapshot_resilience_2026_planet_resilience_2026_ti2026_cn_qualifier"
+    },
+    {
+     "name": "zzq",
+     "position": 5,
+     "pro_id": "snapshot_resilience_2026_zzq_resilience_2026_ti2026_cn_qualifier"
+    }
+   ]
+  },
+  {
+   "id": "lgd_2026_ti2026_sa_qualifier",
+   "team_id": "lgd_2026",
+   "event": "TI 2026: qualifier SA; TI main event — Qualifier",
+   "source": "https://dotesports.com/dota-2/news/ti-2026-south-america-qualifier-schedule-results",
+   "players": [
+    {
+     "name": "Yuma",
+     "position": 1,
+     "pro_id": "snapshot_lgd_2026_yuma_lgd_2026_ti2026_sa_qualifier"
+    },
+    {
+     "name": "TaiLung",
+     "position": 2,
+     "pro_id": "snapshot_lgd_2026_tailung_lgd_2026_ti2026_sa_qualifier"
+    },
+    {
+     "name": "Wisper",
+     "position": 3,
+     "pro_id": "snapshot_lgd_2026_wisper_lgd_2026_ti2026_sa_qualifier"
+    },
+    {
+     "name": "Thiolicor",
+     "position": 4,
+     "pro_id": "snapshot_lgd_2026_thiolicor_lgd_2026_ti2026_sa_qualifier"
+    },
+    {
+     "name": "KJ",
+     "position": 5,
+     "pro_id": "snapshot_lgd_2026_kj_lgd_2026_ti2026_sa_qualifier"
+    }
+   ]
+  },
+  {
+   "id": "lgd_2026_ti2026_main",
+   "team_id": "lgd_2026",
+   "event": "TI 2026: qualifier SA; TI main event — Main event",
+   "source": "https://liquipedia.net/dota2/The_International/2026",
+   "players": [
+    {
+     "name": "Yuma",
+     "position": 1,
+     "pro_id": "snapshot_lgd_2026_yuma_lgd_2026_ti2026_main"
+    },
+    {
+     "name": "Topson",
+     "position": 2,
+     "pro_id": "snapshot_lgd_2026_topson_lgd_2026_ti2026_main"
+    },
+    {
+     "name": "Wisper",
+     "position": 3,
+     "pro_id": "snapshot_lgd_2026_wisper_lgd_2026_ti2026_main"
+    },
+    {
+     "name": "Thiolicor",
+     "position": 4,
+     "pro_id": "snapshot_lgd_2026_thiolicor_lgd_2026_ti2026_main"
+    },
+    {
+     "name": "KJ",
+     "position": 5,
+     "pro_id": "snapshot_lgd_2026_kj_lgd_2026_ti2026_main"
+    }
+   ]
+  },
+  {
+   "id": "og_2026_ti2026_sea_qualifier",
+   "team_id": "og_2026",
+   "event": "TI 2026: qualifier SEA",
+   "source": "https://liquipedia.net/dota2/The_International/2026/South_East_Asia",
+   "players": [
+    {
+     "name": "Natsumi",
+     "position": 1,
+     "pro_id": "snapshot_og_2026_natsumi_og_2026_ti2026_sea_qualifier"
+    },
+    {
+     "name": "Yopaj-",
+     "position": 2,
+     "pro_id": "snapshot_og_2026_yopaj_og_2026_ti2026_sea_qualifier"
+    },
+    {
+     "name": "Raven",
+     "position": 3,
+     "pro_id": "snapshot_og_2026_raven_og_2026_ti2026_sea_qualifier"
+    },
+    {
+     "name": "TIMS",
+     "position": 4,
+     "pro_id": "snapshot_og_2026_tims_og_2026_ti2026_sea_qualifier"
+    },
+    {
+     "name": "skem",
+     "position": 5,
+     "pro_id": "snapshot_og_2026_skem_og_2026_ti2026_sea_qualifier"
+    }
+   ]
+  },
+  {
+   "id": "vici_2026_ti2026_cn_qualifier",
+   "team_id": "vici_2026",
+   "event": "TI 2026: qualifier China",
+   "source": "https://dotesports.com/dota-2/news/ti-2026-china-qualifier-schedule-results",
+   "players": [
+    {
+     "name": "shiro",
+     "position": 1,
+     "pro_id": "snapshot_vici_2026_shiro_vici_2026_ti2026_cn_qualifier"
+    },
+    {
+     "name": "Xm",
+     "position": 2,
+     "pro_id": "snapshot_vici_2026_xm_vici_2026_ti2026_cn_qualifier"
+    },
+    {
+     "name": "Bach",
+     "position": 3,
+     "pro_id": "snapshot_vici_2026_bach_vici_2026_ti2026_cn_qualifier"
+    },
+    {
+     "name": "XinQ",
+     "position": 4,
+     "pro_id": "snapshot_vici_2026_xinq_vici_2026_ti2026_cn_qualifier"
+    },
+    {
+     "name": "y'",
+     "position": 5,
+     "pro_id": "snapshot_vici_2026_y_vici_2026_ti2026_cn_qualifier"
+    }
+   ]
+  },
+  {
+   "id": "gamerlegion_2026_ti2026_na_qualifier",
+   "team_id": "gamerlegion_2026",
+   "event": "TI 2026: qualifier NA",
+   "source": "https://liquipedia.net/dota2/The_International/2026/North_America",
+   "players": [
+    {
+     "name": "Ghost",
+     "position": 1,
+     "pro_id": "snapshot_gamerlegion_2026_ghost_gamerlegion_2026_ti2026_na_qualifier"
+    },
+    {
+     "name": "RCY",
+     "position": 2,
+     "pro_id": "snapshot_gamerlegion_2026_rcy_gamerlegion_2026_ti2026_na_qualifier"
+    },
+    {
+     "name": "Fayde",
+     "position": 3,
+     "pro_id": "snapshot_gamerlegion_2026_fayde_gamerlegion_2026_ti2026_na_qualifier"
+    },
+    {
+     "name": "Bignum",
+     "position": 4,
+     "pro_id": "snapshot_gamerlegion_2026_bignum_gamerlegion_2026_ti2026_na_qualifier"
+    },
+    {
+     "name": "Speeed",
+     "position": 5,
+     "pro_id": "snapshot_gamerlegion_2026_speeed_gamerlegion_2026_ti2026_na_qualifier"
+    }
+   ]
+  },
+  {
+   "id": "xtreme_2026_ti2026_invite",
+   "team_id": "xtreme_2026",
+   "event": "TI 2026: convite direto",
+   "source": "https://store.steampowered.com/news/posts/?appgroupname=Valve&appids=570&feed=steam_community_announcements",
+   "players": [
+    {
+     "name": "Ame",
+     "position": 1,
+     "pro_id": "snapshot_xtreme_2026_ame_xtreme_2026_ti2026_invite"
+    },
+    {
+     "name": "NothingToSay",
+     "position": 2,
+     "pro_id": "snapshot_xtreme_2026_nothingtosay_xtreme_2026_ti2026_invite"
+    },
+    {
+     "name": "Xxs",
+     "position": 3,
+     "pro_id": "snapshot_xtreme_2026_xxs_xtreme_2026_ti2026_invite"
+    },
+    {
+     "name": "fy",
+     "position": 4,
+     "pro_id": "snapshot_xtreme_2026_fy_xtreme_2026_ti2026_invite"
+    },
+    {
+     "name": "xNova",
+     "position": 5,
+     "pro_id": "snapshot_xtreme_2026_xnova_xtreme_2026_ti2026_invite"
+    }
+   ]
+  },
+  {
+   "id": "l1_2026_ti2026_eu_qualifier",
+   "team_id": "l1_2026",
+   "event": "TI 2026: qualificatória; evento principal — Qualifier",
+   "source": "https://liquipedia.net/dota2/The_International/2026/Europe",
+   "players": [
+    {
+     "name": "ssnovv1",
+     "position": 1,
+     "pro_id": "snapshot_l1_2026_ssnovv1_l1_2026_ti2026_eu_qualifier"
+    },
+    {
+     "name": "Mirage`",
+     "position": 2,
+     "pro_id": "snapshot_l1_2026_mirage_l1_2026_ti2026_eu_qualifier"
+    },
+    {
+     "name": "Vazya",
+     "position": 3,
+     "pro_id": "snapshot_l1_2026_vazya_l1_2026_ti2026_eu_qualifier"
+    },
+    {
+     "name": "sayuw",
+     "position": 4,
+     "pro_id": "snapshot_l1_2026_sayuw_l1_2026_ti2026_eu_qualifier"
+    },
+    {
+     "name": "RESPECT",
+     "position": 5,
+     "pro_id": "snapshot_l1_2026_respect_l1_2026_ti2026_eu_qualifier"
+    }
+   ]
+  },
+  {
+   "id": "l1_2026_ti2026_main",
+   "team_id": "l1_2026",
+   "event": "TI 2026: qualificatória; evento principal — Main event",
+   "source": "https://liquipedia.net/dota2/The_International/2026",
+   "players": [
+    {
+     "name": "ssnovv1",
+     "position": 1,
+     "pro_id": "snapshot_l1_2026_ssnovv1_l1_2026_ti2026_main"
+    },
+    {
+     "name": "Mirage`",
+     "position": 2,
+     "pro_id": "snapshot_l1_2026_mirage_l1_2026_ti2026_main"
+    },
+    {
+     "name": "Corrupted",
+     "position": 3,
+     "pro_id": "snapshot_l1_2026_corrupted_l1_2026_ti2026_main"
+    },
+    {
+     "name": "sayuw",
+     "position": 4,
+     "pro_id": "snapshot_l1_2026_sayuw_l1_2026_ti2026_main"
+    },
+    {
+     "name": "RESPECT",
+     "position": 5,
+     "pro_id": "snapshot_l1_2026_respect_l1_2026_ti2026_main"
+    }
+   ]
+  },
+  {
+   "id": "amaru_2026_ti2026_sa_qualifier",
+   "team_id": "amaru_2026",
+   "event": "TI 2026: qualifier SA",
+   "source": "https://dotesports.com/dota-2/news/ti-2026-south-america-qualifier-schedule-results",
+   "players": [
+    {
+     "name": "K1",
+     "position": 1,
+     "pro_id": "snapshot_amaru_2026_k1_amaru_2026_ti2026_sa_qualifier"
+    },
+    {
+     "name": "PiPi",
+     "position": 2,
+     "pro_id": "snapshot_amaru_2026_pipi_amaru_2026_ti2026_sa_qualifier"
+    },
+    {
+     "name": "Oscar",
+     "position": 3,
+     "pro_id": "snapshot_amaru_2026_oscar_amaru_2026_ti2026_sa_qualifier"
+    },
+    {
+     "name": "Genek",
+     "position": 4,
+     "pro_id": "snapshot_amaru_2026_genek_amaru_2026_ti2026_sa_qualifier"
+    },
+    {
+     "name": "Panda",
+     "position": 5,
+     "pro_id": "snapshot_amaru_2026_panda_amaru_2026_ti2026_sa_qualifier"
+    }
+   ]
+  },
+  {
+   "id": "estar_backs_2026_ti2026_sa_qualifier",
+   "team_id": "estar_backs_2026",
+   "event": "TI 2026: qualifier SA",
+   "source": "https://dotesports.com/dota-2/news/ti-2026-south-america-qualifier-schedule-results",
+   "players": [
+    {
+     "name": "Parker",
+     "position": 1,
+     "pro_id": "snapshot_estar_backs_2026_parker_estar_backs_2026_ti2026_sa_qualifier"
+    },
+    {
+     "name": "S1RENM",
+     "position": 2,
+     "pro_id": "snapshot_estar_backs_2026_s1renm_estar_backs_2026_ti2026_sa_qualifier"
+    },
+    {
+     "name": "Snufy",
+     "position": 3,
+     "pro_id": "snapshot_estar_backs_2026_snufy_estar_backs_2026_ti2026_sa_qualifier"
+    },
+    {
+     "name": "Michael",
+     "position": 4,
+     "pro_id": "snapshot_estar_backs_2026_michael_estar_backs_2026_ti2026_sa_qualifier"
+    },
+    {
+     "name": "Accel",
+     "position": 5,
+     "pro_id": "snapshot_estar_backs_2026_accel_estar_backs_2026_ti2026_sa_qualifier"
+    }
+   ]
+  },
+  {
+   "id": "hokori_2026_ti2026_sa_qualifier",
+   "team_id": "hokori_2026",
+   "event": "TI 2026: qualifier SA",
+   "source": "https://dotesports.com/dota-2/news/ti-2026-south-america-qualifier-schedule-results",
+   "players": [
+    {
+     "name": "Lumière",
+     "position": 1,
+     "pro_id": "snapshot_hokori_2026_lumiere_hokori_2026_ti2026_sa_qualifier"
+    },
+    {
+     "name": "Benjimon",
+     "position": 2,
+     "pro_id": "snapshot_hokori_2026_benjimon_hokori_2026_ti2026_sa_qualifier"
+    },
+    {
+     "name": "Vitaly",
+     "position": 3,
+     "pro_id": "snapshot_hokori_2026_vitaly_hokori_2026_ti2026_sa_qualifier"
+    },
+    {
+     "name": "Asao",
+     "position": 4,
+     "pro_id": "snapshot_hokori_2026_asao_hokori_2026_ti2026_sa_qualifier"
+    },
+    {
+     "name": "Gardick",
+     "position": 5,
+     "pro_id": "snapshot_hokori_2026_gardick_hokori_2026_ti2026_sa_qualifier"
+    }
+   ]
+  },
+  {
+   "id": "lindorfitos_2026_ti2026_sa_qualifier",
+   "team_id": "lindorfitos_2026",
+   "event": "TI 2026: qualifier SA",
+   "source": "https://dotesports.com/dota-2/news/ti-2026-south-america-qualifier-schedule-results",
+   "players": [
+    {
+     "name": "DaaD-",
+     "position": 1,
+     "pro_id": "snapshot_lindorfitos_2026_daad_lindorfitos_2026_ti2026_sa_qualifier"
+    },
+    {
+     "name": "Alone",
+     "position": 2,
+     "pro_id": "snapshot_lindorfitos_2026_alone_lindorfitos_2026_ti2026_sa_qualifier"
+    },
+    {
+     "name": "Adrian",
+     "position": 3,
+     "pro_id": "snapshot_lindorfitos_2026_adrian_lindorfitos_2026_ti2026_sa_qualifier"
+    },
+    {
+     "name": "Monhty",
+     "position": 4,
+     "pro_id": "snapshot_lindorfitos_2026_monhty_lindorfitos_2026_ti2026_sa_qualifier"
+    },
+    {
+     "name": "Stinger",
+     "position": 5,
+     "pro_id": "snapshot_lindorfitos_2026_stinger_lindorfitos_2026_ti2026_sa_qualifier"
+    }
+   ]
+  },
+  {
+   "id": "playtime_2026_ti2026_sa_qualifier",
+   "team_id": "playtime_2026",
+   "event": "TI 2026: qualifier SA",
+   "source": "https://dotesports.com/dota-2/news/ti-2026-south-america-qualifier-schedule-results",
+   "players": [
+    {
+     "name": "Wits",
+     "position": 1,
+     "pro_id": "snapshot_playtime_2026_wits_playtime_2026_ti2026_sa_qualifier"
+    },
+    {
+     "name": "DarkMago",
+     "position": 2,
+     "pro_id": "snapshot_playtime_2026_darkmago_playtime_2026_ti2026_sa_qualifier"
+    },
+    {
+     "name": "Frank",
+     "position": 3,
+     "pro_id": "snapshot_playtime_2026_frank_playtime_2026_ti2026_sa_qualifier"
+    },
+    {
+     "name": "Scofield",
+     "position": 4,
+     "pro_id": "snapshot_playtime_2026_scofield_playtime_2026_ti2026_sa_qualifier"
+    },
+    {
+     "name": "Elmisho",
+     "position": 5,
+     "pro_id": "snapshot_playtime_2026_elmisho_playtime_2026_ti2026_sa_qualifier"
+    }
+   ]
+  },
+  {
+   "id": "red_hot_chilli_pibble_2026_ti2026_sa_qualifier",
+   "team_id": "red_hot_chilli_pibble_2026",
+   "event": "TI 2026: qualifier SA",
+   "source": "https://dotesports.com/dota-2/news/ti-2026-south-america-qualifier-schedule-results",
+   "players": [
+    {
+     "name": "Kotaro",
+     "position": 1,
+     "pro_id": "snapshot_red_hot_chilli_pibble_2026_kotaro_red_hot_chilli_pibble_2026_ti2026_sa_qualifier"
+    },
+    {
+     "name": "lalatronii",
+     "position": 2,
+     "pro_id": "snapshot_red_hot_chilli_pibble_2026_lalatronii_red_hot_chilli_pibble_2026_ti2026_sa_qualifier"
+    },
+    {
+     "name": "Ryu",
+     "position": 3,
+     "pro_id": "snapshot_red_hot_chilli_pibble_2026_ryu_red_hot_chilli_pibble_2026_ti2026_sa_qualifier"
+    },
+    {
+     "name": "Mjz",
+     "position": 4,
+     "pro_id": "snapshot_red_hot_chilli_pibble_2026_mjz_red_hot_chilli_pibble_2026_ti2026_sa_qualifier"
+    },
+    {
+     "name": "Prada",
+     "position": 5,
+     "pro_id": "snapshot_red_hot_chilli_pibble_2026_prada_red_hot_chilli_pibble_2026_ti2026_sa_qualifier"
+    }
+   ]
+  },
+  {
+   "id": "rising_rage_2026_ti2026_sa_qualifier",
+   "team_id": "rising_rage_2026",
+   "event": "TI 2026: qualifier SA",
+   "source": "https://dotesports.com/dota-2/news/ti-2026-south-america-qualifier-schedule-results",
+   "players": [
+    {
+     "name": "DCMC",
+     "position": 1,
+     "pro_id": "snapshot_rising_rage_2026_dcmc_rising_rage_2026_ti2026_sa_qualifier"
+    },
+    {
+     "name": "jAM3S",
+     "position": 2,
+     "pro_id": "snapshot_rising_rage_2026_jam3s_rising_rage_2026_ti2026_sa_qualifier"
+    },
+    {
+     "name": "Hermit",
+     "position": 3,
+     "pro_id": "snapshot_rising_rage_2026_hermit_rising_rage_2026_ti2026_sa_qualifier"
+    },
+    {
+     "name": "Kiri",
+     "position": 4,
+     "pro_id": "snapshot_rising_rage_2026_kiri_rising_rage_2026_ti2026_sa_qualifier"
+    },
+    {
+     "name": "CHAAANNN",
+     "position": 5,
+     "pro_id": "snapshot_rising_rage_2026_chaaannn_rising_rage_2026_ti2026_sa_qualifier"
+    }
+   ]
+  },
+  {
+   "id": "x5gaming_2026_ti2026_sa_qualifier",
+   "team_id": "x5gaming_2026",
+   "event": "TI 2026: qualifier SA",
+   "source": "https://dotesports.com/dota-2/news/ti-2026-south-america-qualifier-schedule-results",
+   "players": [
+    {
+     "name": "Ribau",
+     "position": 1,
+     "pro_id": "snapshot_x5gaming_2026_ribau_x5gaming_2026_ti2026_sa_qualifier"
+    },
+    {
+     "name": "mini",
+     "position": 2,
+     "pro_id": "snapshot_x5gaming_2026_mini_x5gaming_2026_ti2026_sa_qualifier"
+    },
+    {
+     "name": "Arkano",
+     "position": 3,
+     "pro_id": "snapshot_x5gaming_2026_arkano_x5gaming_2026_ti2026_sa_qualifier"
+    },
+    {
+     "name": "Fer",
+     "position": 4,
+     "pro_id": "snapshot_x5gaming_2026_fer_x5gaming_2026_ti2026_sa_qualifier"
+    },
+    {
+     "name": "Bastian",
+     "position": 5,
+     "pro_id": "snapshot_x5gaming_2026_bastian_x5gaming_2026_ti2026_sa_qualifier"
+    }
+   ]
+  },
+  {
+   "id": "rebeldes_2026_ti2026_sa_oq1",
+   "team_id": "rebeldes_2026",
+   "event": "TI 2026 SA OQ1; roster tardio de 2026, associado à janela da Nexus Series II — OQ1",
+   "source": "https://liquipedia.net/dota2/The_International/2026/South_America/Open_Qualifier_1",
+   "players": [
+    {
+     "name": "pro123",
+     "position": 1,
+     "pro_id": "snapshot_rebeldes_2026_pro123_rebeldes_2026_ti2026_sa_oq1"
+    },
+    {
+     "name": "Mandy",
+     "position": 2,
+     "pro_id": "snapshot_rebeldes_2026_mandy_rebeldes_2026_ti2026_sa_oq1"
+    },
+    {
+     "name": "tavo",
+     "position": 3,
+     "pro_id": "snapshot_rebeldes_2026_tavo_rebeldes_2026_ti2026_sa_oq1"
+    },
+    {
+     "name": "oldR",
+     "position": 4,
+     "pro_id": "snapshot_rebeldes_2026_oldr_rebeldes_2026_ti2026_sa_oq1"
+    },
+    {
+     "name": "secret",
+     "position": 5,
+     "pro_id": "snapshot_rebeldes_2026_secret_rebeldes_2026_ti2026_sa_oq1"
+    }
+   ]
+  },
+  {
+   "id": "team_dk_2026_ti2026_sa_oq2",
+   "team_id": "team_dk_2026",
+   "event": "TI 2026 SA OQ2 (junho)",
+   "source": "https://liquipedia.net/dota2/The_International/2026/South_America/Open_Qualifier_2",
+   "players": [
+    {
+     "name": "fYoung",
+     "position": 1,
+     "pro_id": "snapshot_team_dk_2026_fyoung_team_dk_2026_ti2026_sa_oq2"
+    },
+    {
+     "name": "Chris Luck",
+     "position": 2,
+     "pro_id": "snapshot_team_dk_2026_chris_luck_team_dk_2026_ti2026_sa_oq2"
+    },
+    {
+     "name": "TakeCareMia",
+     "position": 3,
+     "pro_id": "snapshot_team_dk_2026_takecaremia_team_dk_2026_ti2026_sa_oq2"
+    },
+    {
+     "name": "Zxca",
+     "position": 4,
+     "pro_id": "snapshot_team_dk_2026_zxca_team_dk_2026_ti2026_sa_oq2"
+    },
+    {
+     "name": "SexyeYogye",
+     "position": 5,
+     "pro_id": "snapshot_team_dk_2026_sexyeyogye_team_dk_2026_ti2026_sa_oq2"
+    }
+   ]
+  },
+  {
+   "id": "roar_gaming_2026_ti26_cn_rq",
+   "team_id": "roar_gaming_2026",
+   "event_id": "ti26_cn_rq",
+   "event": "TI 2026 · Classificatória da China",
+   "participant": "Roar Gaming",
+   "source": "https://dotesports.com/dota-2/news/ti-2026-china-qualifier-schedule-results",
+   "players": [
+    {
+     "name": "ukiyo",
+     "position": 1,
+     "pro_id": "roar_gaming_2026_ti26_cn_rq_p1_ukiyo"
+    },
+    {
+     "name": "ButterflyEffect",
+     "position": 2,
+     "pro_id": "roar_gaming_2026_ti26_cn_rq_p2_butterflyeffect"
+    },
+    {
+     "name": "生死",
+     "position": 3,
+     "pro_id": "roar_gaming_2026_ti26_cn_rq_p3_player"
+    },
+    {
+     "name": "CatYou",
+     "position": 4,
+     "pro_id": "roar_gaming_2026_ti26_cn_rq_p4_catyou"
+    },
+    {
+     "name": "LOyd",
+     "position": 5,
+     "pro_id": "roar_gaming_2026_ti26_cn_rq_p5_loyd"
+    }
+   ]
+  },
+  {
+   "id": "grey_track_2026_ti26_cn_rq",
+   "team_id": "grey_track_2026",
+   "event_id": "ti26_cn_rq",
+   "event": "TI 2026 · Classificatória da China",
+   "participant": "Grey Track",
+   "source": "https://dotesports.com/dota-2/news/ti-2026-china-qualifier-schedule-results",
+   "players": [
+    {
+     "name": "RA1NCLOUD",
+     "position": 1,
+     "pro_id": "grey_track_2026_ti26_cn_rq_p1_ra1ncloud"
+    },
+    {
+     "name": "Dust",
+     "position": 2,
+     "pro_id": "grey_track_2026_ti26_cn_rq_p2_dust"
+    },
+    {
+     "name": "Beyond",
+     "position": 3,
+     "pro_id": "grey_track_2026_ti26_cn_rq_p3_beyond"
+    },
+    {
+     "name": "Rico",
+     "position": 4,
+     "pro_id": "grey_track_2026_ti26_cn_rq_p4_rico"
+    },
+    {
+     "name": "Undyne",
+     "position": 5,
+     "pro_id": "grey_track_2026_ti26_cn_rq_p5_undyne"
+    }
+   ]
+  },
+  {
+   "id": "cloud_rising_2026_ti26_cn_rq",
+   "team_id": "cloud_rising_2026",
+   "event_id": "ti26_cn_rq",
+   "event": "TI 2026 · Classificatória da China",
+   "participant": "Cloud Rising",
+   "source": "https://dotesports.com/dota-2/news/ti-2026-china-qualifier-schedule-results",
+   "players": [
+    {
+     "name": "Yume",
+     "position": 1,
+     "pro_id": "cloud_rising_2026_ti26_cn_rq_p1_yume"
+    },
+    {
+     "name": "Q7",
+     "position": 2,
+     "pro_id": "cloud_rising_2026_ti26_cn_rq_p2_q7"
+    },
+    {
+     "name": "Ice Coke",
+     "position": 3,
+     "pro_id": "cloud_rising_2026_ti26_cn_rq_p3_ice_coke"
+    },
+    {
+     "name": "sheep",
+     "position": 4,
+     "pro_id": "cloud_rising_2026_ti26_cn_rq_p4_sheep"
+    },
+    {
+     "name": "谢乐zzz张泽中",
+     "position": 5,
+     "pro_id": "cloud_rising_2026_ti26_cn_rq_p5_zzz"
+    }
+   ]
+  },
+  {
+   "id": "game_master_2026_ti26_cn_rq",
+   "team_id": "game_master_2026",
+   "event_id": "ti26_cn_rq",
+   "event": "TI 2026 · Classificatória da China",
+   "participant": "Game Master",
+   "source": "https://dotesports.com/dota-2/news/ti-2026-china-qualifier-schedule-results",
+   "players": [
+    {
+     "name": "flyfly",
+     "position": 1,
+     "pro_id": "game_master_2026_ti26_cn_rq_p1_flyfly"
+    },
+    {
+     "name": "MooN",
+     "position": 2,
+     "pro_id": "game_master_2026_ti26_cn_rq_p2_moon"
+    },
+    {
+     "name": "JT-",
+     "position": 3,
+     "pro_id": "game_master_2026_ti26_cn_rq_p3_jt"
+    },
+    {
+     "name": "Pyw",
+     "position": 4,
+     "pro_id": "game_master_2026_ti26_cn_rq_p4_pyw"
+    },
+    {
+     "name": "TK",
+     "position": 5,
+     "pro_id": "game_master_2026_ti26_cn_rq_p5_tk"
+    }
+   ]
+  },
+  {
+   "id": "team_refuser_2026_ti26_cn_rq",
+   "team_id": "team_refuser_2026",
+   "event_id": "ti26_cn_rq",
+   "event": "TI 2026 · Classificatória da China",
+   "participant": "Team Refuser",
+   "source": "https://dotesports.com/dota-2/news/ti-2026-china-qualifier-schedule-results",
+   "players": [
+    {
+     "name": "Monet",
+     "position": 1,
+     "pro_id": "team_refuser_2026_ti26_cn_rq_p1_monet"
+    },
+    {
+     "name": "Paparazi",
+     "position": 2,
+     "pro_id": "team_refuser_2026_ti26_cn_rq_p2_paparazi"
+    },
+    {
+     "name": "Yang",
+     "position": 3,
+     "pro_id": "team_refuser_2026_ti26_cn_rq_p3_yang"
+    },
+    {
+     "name": "BoBoKa",
+     "position": 4,
+     "pro_id": "team_refuser_2026_ti26_cn_rq_p4_boboka"
+    },
+    {
+     "name": "poloson",
+     "position": 5,
+     "pro_id": "team_refuser_2026_ti26_cn_rq_p5_poloson"
+    }
+   ]
+  },
+  {
+   "id": "yakult_brothers_2026_ti26_cn_rq",
+   "team_id": "yakult_brothers_2026",
+   "event_id": "ti26_cn_rq",
+   "event": "TI 2026 · Classificatória da China",
+   "participant": "Yakult Brothers",
+   "source": "https://dotesports.com/dota-2/news/ti-2026-china-qualifier-schedule-results",
+   "players": [
+    {
+     "name": "Lou",
+     "position": 1,
+     "pro_id": "yakult_brothers_2026_ti26_cn_rq_p1_lou"
+    },
+    {
+     "name": "Setsu",
+     "position": 2,
+     "pro_id": "yakult_brothers_2026_ti26_cn_rq_p2_setsu"
+    },
+    {
+     "name": "项羽",
+     "position": 3,
+     "pro_id": "yakult_brothers_2026_ti26_cn_rq_p3_player"
+    },
+    {
+     "name": "kaka",
+     "position": 4,
+     "pro_id": "yakult_brothers_2026_ti26_cn_rq_p4_kaka"
+    },
+    {
+     "name": "天命",
+     "position": 5,
+     "pro_id": "yakult_brothers_2026_ti26_cn_rq_p5_player"
+    }
+   ]
+  },
+  {
+   "id": "vici_2026_ti26_cn_rq",
+   "team_id": "vici_2026",
+   "event_id": "ti26_cn_rq",
+   "event": "TI 2026 · Classificatória da China",
+   "participant": "Vici Gaming",
+   "source": "https://dotesports.com/dota-2/news/ti-2026-china-qualifier-schedule-results",
+   "players": [
+    {
+     "name": "shiro",
+     "position": 1,
+     "pro_id": "shiro_vici_2026"
+    },
+    {
+     "name": "Xm",
+     "position": 2,
+     "pro_id": "xm_vici_2026"
+    },
+    {
+     "name": "Bach",
+     "position": 3,
+     "pro_id": "bach_vici_2026"
+    },
+    {
+     "name": "XinQ",
+     "position": 4,
+     "pro_id": "xinq_vici_2026"
+    },
+    {
+     "name": "y`",
+     "position": 5,
+     "pro_id": "y_vici_2026"
+    }
+   ]
+  },
+  {
+   "id": "resilience_2026_ti26_cn_rq",
+   "team_id": "resilience_2026",
+   "event_id": "ti26_cn_rq",
+   "event": "TI 2026 · Classificatória da China",
+   "participant": "Team Resilience",
+   "source": "https://dotesports.com/dota-2/news/ti-2026-china-qualifier-schedule-results",
+   "players": [
+    {
+     "name": "YSR-04E",
+     "position": 1,
+     "pro_id": "ysr_04e_resilience_2026"
+    },
+    {
+     "name": "Echozz",
+     "position": 2,
+     "pro_id": "echo_resilience_2026"
+    },
+    {
+     "name": "niu",
+     "position": 3,
+     "pro_id": "niu_resilience_2026"
+    },
+    {
+     "name": "planet",
+     "position": 4,
+     "pro_id": "planet_resilience_2026"
+    },
+    {
+     "name": "zzq",
+     "position": 5,
+     "pro_id": "zzq_resilience_2026"
+    }
+   ]
+  },
+  {
+   "id": "rising_rage_2026_ti26_sa_rq",
+   "team_id": "rising_rage_2026",
+   "event_id": "ti26_sa_rq",
+   "event": "TI 2026 · Classificatória da América do Sul",
+   "participant": "RisingRage",
+   "source": "https://dotesports.com/dota-2/news/ti-2026-south-america-qualifier-schedule-results",
+   "players": [
+    {
+     "name": "DCMC",
+     "position": 1,
+     "pro_id": "dcmc_rising_rage_2026"
+    },
+    {
+     "name": "Jam3s",
+     "position": 2,
+     "pro_id": "jam3s_rising_rage_2026"
+    },
+    {
+     "name": "Hermit",
+     "position": 3,
+     "pro_id": "snapshot_rising_rage_2026_hermit_rising_rage_2026_ti2026_sa_qualifier"
+    },
+    {
+     "name": "Kiri",
+     "position": 4,
+     "pro_id": "kiri_rising_rage_2026"
+    },
+    {
+     "name": "CHAAANNN",
+     "position": 5,
+     "pro_id": "chaaannn_rising_rage_2026"
+    }
+   ]
+  },
+  {
+   "id": "x5gaming_2026_ti26_sa_rq",
+   "team_id": "x5gaming_2026",
+   "event_id": "ti26_sa_rq",
+   "event": "TI 2026 · Classificatória da América do Sul",
+   "participant": "x5 Gaming",
+   "source": "https://dotesports.com/dota-2/news/ti-2026-south-america-qualifier-schedule-results",
+   "players": [
+    {
+     "name": "Ribau",
+     "position": 1,
+     "pro_id": "ribau_x5gaming_2026"
+    },
+    {
+     "name": "mini",
+     "position": 2,
+     "pro_id": "mini_x5gaming_2026"
+    },
+    {
+     "name": "Arkano",
+     "position": 3,
+     "pro_id": "arkano_x5gaming_2026"
+    },
+    {
+     "name": "Fer",
+     "position": 4,
+     "pro_id": "fer_x5gaming_2026"
+    },
+    {
+     "name": "Bastian",
+     "position": 5,
+     "pro_id": "snapshot_x5gaming_2026_bastian_x5gaming_2026_ti2026_sa_qualifier"
+    }
+   ]
+  },
+  {
+   "id": "lindorfitos_2026_ti26_sa_rq",
+   "team_id": "lindorfitos_2026",
+   "event_id": "ti26_sa_rq",
+   "event": "TI 2026 · Classificatória da América do Sul",
+   "participant": "Lindorfitos",
+   "source": "https://dotesports.com/dota-2/news/ti-2026-south-america-qualifier-schedule-results",
+   "players": [
+    {
+     "name": "DaaD-",
+     "position": 1,
+     "pro_id": "daad_lindorfitos_2026"
+    },
+    {
+     "name": "Alone",
+     "position": 2,
+     "pro_id": "alone_lindorfitos_2026"
+    },
+    {
+     "name": "Adrian",
+     "position": 3,
+     "pro_id": "adrian_lindorfitos_2026"
+    },
+    {
+     "name": "Monhty",
+     "position": 4,
+     "pro_id": "monhty_lindorfitos_2026"
+    },
+    {
+     "name": "Stinger",
+     "position": 5,
+     "pro_id": "snapshot_lindorfitos_2026_stinger_lindorfitos_2026_ti2026_sa_qualifier"
+    }
+   ]
+  },
+  {
+   "id": "hokori_2026_ti26_sa_rq",
+   "team_id": "hokori_2026",
+   "event_id": "ti26_sa_rq",
+   "event": "TI 2026 · Classificatória da América do Sul",
+   "participant": "Hokori",
+   "source": "https://dotesports.com/dota-2/news/ti-2026-south-america-qualifier-schedule-results",
+   "players": [
+    {
+     "name": "Lumière",
+     "position": 1,
+     "pro_id": "snapshot_hokori_2026_lumiere_hokori_2026_ti2026_sa_qualifier"
+    },
+    {
+     "name": "Benjimon",
+     "position": 2,
+     "pro_id": "benjimon_hokori_2026"
+    },
+    {
+     "name": "Vitaly",
+     "position": 3,
+     "pro_id": "snapshot_hokori_2026_vitaly_hokori_2026_ti2026_sa_qualifier"
+    },
+    {
+     "name": "Asao",
+     "position": 4,
+     "pro_id": "asao_hokori_2026"
+    },
+    {
+     "name": "Gardick",
+     "position": 5,
+     "pro_id": "gardick_hokori_2026"
+    }
+   ]
+  },
+  {
+   "id": "estar_backs_2026_ti26_sa_rq",
+   "team_id": "estar_backs_2026",
+   "event_id": "ti26_sa_rq",
+   "event": "TI 2026 · Classificatória da América do Sul",
+   "participant": "Estar Backs",
+   "source": "https://dotesports.com/dota-2/news/ti-2026-south-america-qualifier-schedule-results",
+   "players": [
+    {
+     "name": "Parker",
+     "position": 1,
+     "pro_id": "parker_estar_backs_2026"
+    },
+    {
+     "name": "S1RENM",
+     "position": 2,
+     "pro_id": "snapshot_estar_backs_2026_s1renm_estar_backs_2026_ti2026_sa_qualifier"
+    },
+    {
+     "name": "Snufy",
+     "position": 3,
+     "pro_id": "snapshot_estar_backs_2026_snufy_estar_backs_2026_ti2026_sa_qualifier"
+    },
+    {
+     "name": "Michael-",
+     "position": 4,
+     "pro_id": "michael_estar_backs_2026"
+    },
+    {
+     "name": "Accel",
+     "position": 5,
+     "pro_id": "accel_estar_backs_2026"
+    }
+   ]
+  },
+  {
+   "id": "red_hot_chilli_pibble_2026_ti26_sa_rq",
+   "team_id": "red_hot_chilli_pibble_2026",
+   "event_id": "ti26_sa_rq",
+   "event": "TI 2026 · Classificatória da América do Sul",
+   "participant": "Red Hot Chili Pibble",
+   "source": "https://dotesports.com/dota-2/news/ti-2026-south-america-qualifier-schedule-results",
+   "players": [
+    {
+     "name": "Kotaro",
+     "position": 1,
+     "pro_id": "kotaro_red_hot_chilli_pibble_2026"
+    },
+    {
+     "name": "lalatronii",
+     "position": 2,
+     "pro_id": "lalatronii_red_hot_chilli_pibble_2026"
+    },
+    {
+     "name": "Ryu",
+     "position": 3,
+     "pro_id": "ryu_red_hot_chilli_pibble_2026"
+    },
+    {
+     "name": "Mjz",
+     "position": 4,
+     "pro_id": "snapshot_red_hot_chilli_pibble_2026_mjz_red_hot_chilli_pibble_2026_ti2026_sa_qualifier"
+    },
+    {
+     "name": "Prada",
+     "position": 5,
+     "pro_id": "prada_red_hot_chilli_pibble_2026"
+    }
+   ]
+  },
+  {
+   "id": "team_nemesis_2026_ti26_sa_rq",
+   "team_id": "team_nemesis_2026",
+   "event_id": "ti26_sa_rq",
+   "event": "TI 2026 · Classificatória da América do Sul",
+   "participant": "Team Nemesis",
+   "source": "https://dotesports.com/dota-2/news/ti-2026-south-america-qualifier-schedule-results",
+   "players": [
+    {
+     "name": "rubikon155",
+     "position": 1,
+     "pro_id": "team_nemesis_2026_ti26_sa_rq_p1_rubikon155"
+    },
+    {
+     "name": "4nalog",
+     "position": 2,
+     "pro_id": "team_nemesis_2026_ti26_sa_rq_p2_4nalog"
+    },
+    {
+     "name": "Jabz",
+     "position": 3,
+     "pro_id": "team_nemesis_2026_ti26_sa_rq_p3_jabz"
+    },
+    {
+     "name": "Lelis",
+     "position": 4,
+     "pro_id": "team_nemesis_2026_ti26_sa_rq_p4_lelis"
+    },
+    {
+     "name": "Yamsun",
+     "position": 5,
+     "pro_id": "team_nemesis_2026_ti26_sa_rq_p5_yamsun"
+    }
+   ]
+  },
+  {
+   "id": "amaru_2026_ti26_sa_rq",
+   "team_id": "amaru_2026",
+   "event_id": "ti26_sa_rq",
+   "event": "TI 2026 · Classificatória da América do Sul",
+   "participant": "Amaru Gaming",
+   "source": "https://dotesports.com/dota-2/news/ti-2026-south-america-qualifier-schedule-results",
+   "players": [
+    {
+     "name": "K1",
+     "position": 1,
+     "pro_id": "k1_amaru_2026"
+    },
+    {
+     "name": "PiPi",
+     "position": 2,
+     "pro_id": "pipi_amaru_2026"
+    },
+    {
+     "name": "Oscar",
+     "position": 3,
+     "pro_id": "oscar_amaru_2026"
+    },
+    {
+     "name": "Genek",
+     "position": 4,
+     "pro_id": "genek_amaru_2026"
+    },
+    {
+     "name": "Panda",
+     "position": 5,
+     "pro_id": "snapshot_amaru_2026_panda_amaru_2026_ti2026_sa_qualifier"
+    }
+   ]
+  },
+  {
+   "id": "playtime_2026_ti26_sa_rq",
+   "team_id": "playtime_2026",
+   "event_id": "ti26_sa_rq",
+   "event": "TI 2026 · Classificatória da América do Sul",
+   "participant": "PlayTime",
+   "source": "https://dotesports.com/dota-2/news/ti-2026-south-america-qualifier-schedule-results",
+   "players": [
+    {
+     "name": "Wits",
+     "position": 1,
+     "pro_id": "wits_playtime_2026"
+    },
+    {
+     "name": "DarkMago",
+     "position": 2,
+     "pro_id": "darkmago_playtime_2026"
+    },
+    {
+     "name": "Frank",
+     "position": 3,
+     "pro_id": "frank_playtime_2026"
+    },
+    {
+     "name": "Scofield",
+     "position": 4,
+     "pro_id": "snapshot_playtime_2026_scofield_playtime_2026_ti2026_sa_qualifier"
+    },
+    {
+     "name": "Elmisho",
+     "position": 5,
+     "pro_id": "snapshot_playtime_2026_elmisho_playtime_2026_ti2026_sa_qualifier"
+    }
+   ]
+  },
+  {
+   "id": "lgd_2026_ti26_sa_rq",
+   "team_id": "lgd_2026",
+   "event_id": "ti26_sa_rq",
+   "event": "TI 2026 · Classificatória da América do Sul",
+   "participant": "LGD Gaming",
+   "source": "https://dotesports.com/dota-2/news/ti-2026-south-america-qualifier-schedule-results",
+   "players": [
+    {
+     "name": "Yuma",
+     "position": 1,
+     "pro_id": "yuma_lgd_2026"
+    },
+    {
+     "name": "TaiLung",
+     "position": 2,
+     "pro_id": "snapshot_lgd_2026_tailung_lgd_2026_ti2026_sa_qualifier"
+    },
+    {
+     "name": "Wisper",
+     "position": 3,
+     "pro_id": "wisper_lgd_2026"
+    },
+    {
+     "name": "Thiolicor",
+     "position": 4,
+     "pro_id": "thiolicor_lgd_2026"
+    },
+    {
+     "name": "KJ",
+     "position": 5,
+     "pro_id": "kj_lgd_2026"
+    }
+   ]
+  },
+  {
+   "id": "mentality_monsters_2026_ti26_sea_rq",
+   "team_id": "mentality_monsters_2026",
+   "event_id": "ti26_sea_rq",
+   "event": "TI 2026 · Classificatória do Sudeste Asiático",
+   "participant": "Mentality Monsters",
+   "source": "https://dotesports.com/dota-2/guides/ti-2026-sea-qualifier-schedule-results",
+   "players": [
+    {
+     "name": "Cije",
+     "position": 1,
+     "pro_id": "mentality_monsters_2026_ti26_sea_rq_p1_cije"
+    },
+    {
+     "name": "GaN-",
+     "position": 2,
+     "pro_id": "mentality_monsters_2026_ti26_sea_rq_p2_gan"
+    },
+    {
+     "name": "egxrdemxn",
+     "position": 3,
+     "pro_id": "mentality_monsters_2026_ti26_sea_rq_p3_egxrdemxn"
+    },
+    {
+     "name": "OneJey",
+     "position": 4,
+     "pro_id": "mentality_monsters_2026_ti26_sea_rq_p4_onejey"
+    },
+    {
+     "name": "Juju",
+     "position": 5,
+     "pro_id": "mentality_monsters_2026_ti26_sea_rq_p5_juju"
+    }
+   ]
+  },
+  {
+   "id": "yangon_galacticos_2026_ti26_sea_rq",
+   "team_id": "yangon_galacticos_2026",
+   "event_id": "ti26_sea_rq",
+   "event": "TI 2026 · Classificatória do Sudeste Asiático",
+   "participant": "Yangon Galacticos",
+   "source": "https://dotesports.com/dota-2/guides/ti-2026-sea-qualifier-schedule-results",
+   "players": [
+    {
+     "name": "Ksh",
+     "position": 1,
+     "pro_id": "yangon_galacticos_2026_ti26_sea_rq_p1_ksh"
+    },
+    {
+     "name": "Young PH",
+     "position": 2,
+     "pro_id": "yangon_galacticos_2026_ti26_sea_rq_p2_young_ph"
+    },
+    {
+     "name": "Rupido",
+     "position": 3,
+     "pro_id": "yangon_galacticos_2026_ti26_sea_rq_p3_rupido"
+    },
+    {
+     "name": "Dric",
+     "position": 4,
+     "pro_id": "yangon_galacticos_2026_ti26_sea_rq_p4_dric"
+    },
+    {
+     "name": "Teehee",
+     "position": 5,
+     "pro_id": "yangon_galacticos_2026_ti26_sea_rq_p5_teehee"
+    }
+   ]
+  },
+  {
+   "id": "interactive_philippines_2026_ti26_sea_rq",
+   "team_id": "interactive_philippines_2026",
+   "event_id": "ti26_sea_rq",
+   "event": "TI 2026 · Classificatória do Sudeste Asiático",
+   "participant": "InterActive Philippines",
+   "source": "https://dotesports.com/dota-2/guides/ti-2026-sea-qualifier-schedule-results",
+   "players": [
+    {
+     "name": "jedd",
+     "position": 1,
+     "pro_id": "interactive_philippines_2026_ti26_sea_rq_p1_jedd"
+    },
+    {
+     "name": "lewis",
+     "position": 2,
+     "pro_id": "interactive_philippines_2026_ti26_sea_rq_p2_lewis"
+    },
+    {
+     "name": "V",
+     "position": 3,
+     "pro_id": "interactive_philippines_2026_ti26_sea_rq_p3_v"
+    },
+    {
+     "name": "Erice",
+     "position": 4,
+     "pro_id": "interactive_philippines_2026_ti26_sea_rq_p4_erice"
+    },
+    {
+     "name": "Grimz",
+     "position": 5,
+     "pro_id": "interactive_philippines_2026_ti26_sea_rq_p5_grimz"
+    }
+   ]
+  },
+  {
+   "id": "direborn_2026_ti26_sea_rq",
+   "team_id": "direborn_2026",
+   "event_id": "ti26_sea_rq",
+   "event": "TI 2026 · Classificatória do Sudeste Asiático",
+   "participant": "Direborn",
+   "source": "https://dotesports.com/dota-2/guides/ti-2026-sea-qualifier-schedule-results",
+   "players": [
+    {
+     "name": "db-",
+     "position": 1,
+     "pro_id": "direborn_2026_ti26_sea_rq_p1_db"
+    },
+    {
+     "name": "Pota2",
+     "position": 2,
+     "pro_id": "direborn_2026_ti26_sea_rq_p2_pota2"
+    },
+    {
+     "name": "womy",
+     "position": 3,
+     "pro_id": "direborn_2026_ti26_sea_rq_p3_womy"
+    },
+    {
+     "name": "deko",
+     "position": 4,
+     "pro_id": "direborn_2026_ti26_sea_rq_p4_deko"
+    },
+    {
+     "name": "PlayHard",
+     "position": 5,
+     "pro_id": "direborn_2026_ti26_sea_rq_p5_playhard"
+    }
+   ]
+  },
+  {
+   "id": "carstensz_2026_ti26_sea_rq",
+   "team_id": "carstensz_2026",
+   "event_id": "ti26_sea_rq",
+   "event": "TI 2026 · Classificatória do Sudeste Asiático",
+   "participant": "Carstensz Esports",
+   "source": "https://dotesports.com/dota-2/guides/ti-2026-sea-qualifier-schedule-results",
+   "players": [
+    {
+     "name": "Dreamocel",
+     "position": 1,
+     "pro_id": "carstensz_2026_ti26_sea_rq_p1_dreamocel"
+    },
+    {
+     "name": "salamat1",
+     "position": 2,
+     "pro_id": "carstensz_2026_ti26_sea_rq_p2_salamat1"
+    },
+    {
+     "name": "seimei",
+     "position": 3,
+     "pro_id": "carstensz_2026_ti26_sea_rq_p3_seimei"
+    },
+    {
+     "name": "Ahyad",
+     "position": 4,
+     "pro_id": "carstensz_2026_ti26_sea_rq_p4_ahyad"
+    },
+    {
+     "name": "Ace12",
+     "position": 5,
+     "pro_id": "carstensz_2026_ti26_sea_rq_p5_ace12"
+    }
+   ]
+  },
+  {
+   "id": "execration_2026_ti26_sea_rq",
+   "team_id": "execration_2026",
+   "event_id": "ti26_sea_rq",
+   "event": "TI 2026 · Classificatória do Sudeste Asiático",
+   "participant": "Execration",
+   "source": "https://dotesports.com/dota-2/guides/ti-2026-sea-qualifier-schedule-results",
+   "players": [
+    {
+     "name": "Akashi",
+     "position": 1,
+     "pro_id": "execration_2026_ti26_sea_rq_p1_akashi"
+    },
+    {
+     "name": "Bob",
+     "position": 2,
+     "pro_id": "execration_2026_ti26_sea_rq_p2_bob"
+    },
+    {
+     "name": "Tino",
+     "position": 3,
+     "pro_id": "execration_2026_ti26_sea_rq_p3_tino"
+    },
+    {
+     "name": "Shanks",
+     "position": 4,
+     "pro_id": "execration_2026_ti26_sea_rq_p4_shanks"
+    },
+    {
+     "name": "cml",
+     "position": 5,
+     "pro_id": "execration_2026_ti26_sea_rq_p5_cml"
+    }
+   ]
+  },
+  {
+   "id": "glyph_2026_ti26_sea_rq",
+   "team_id": "glyph_2026",
+   "event_id": "ti26_sea_rq",
+   "event": "TI 2026 · Classificatória do Sudeste Asiático",
+   "participant": "GLYPH",
+   "source": "https://dotesports.com/dota-2/guides/ti-2026-sea-qualifier-schedule-results",
+   "players": [
+    {
+     "name": "JaCkky",
+     "position": 1,
+     "pro_id": "glyph_2026_ti26_sea_rq_p1_jackky"
+    },
+    {
+     "name": "Emo",
+     "position": 2,
+     "pro_id": "glyph_2026_ti26_sea_rq_p2_emo"
+    },
+    {
+     "name": "zeal",
+     "position": 3,
+     "pro_id": "glyph_2026_ti26_sea_rq_p3_zeal"
+    },
+    {
+     "name": "Jhocam",
+     "position": 4,
+     "pro_id": "glyph_2026_ti26_sea_rq_p4_jhocam"
+    },
+    {
+     "name": "NARMAN",
+     "position": 5,
+     "pro_id": "glyph_2026_ti26_sea_rq_p5_narman"
+    }
+   ]
+  },
+  {
+   "id": "rekonix_2026_ti26_sea_rq",
+   "team_id": "rekonix_2026",
+   "event_id": "ti26_sea_rq",
+   "event": "TI 2026 · Classificatória do Sudeste Asiático",
+   "participant": "REKONIX",
+   "source": "https://dotesports.com/dota-2/guides/ti-2026-sea-qualifier-schedule-results",
+   "players": [
+    {
+     "name": "Jikroy",
+     "position": 1,
+     "pro_id": "rekonix_2026_ti26_sea_rq_p1_jikroy"
+    },
+    {
+     "name": "inYourdreaM",
+     "position": 2,
+     "pro_id": "rekonix_2026_ti26_sea_rq_p2_inyourdream"
+    },
+    {
+     "name": "Fbz",
+     "position": 3,
+     "pro_id": "rekonix_2026_ti26_sea_rq_p3_fbz"
+    },
+    {
+     "name": "dalul",
+     "position": 4,
+     "pro_id": "rekonix_2026_ti26_sea_rq_p4_dalul"
+    },
+    {
+     "name": "Varizh",
+     "position": 5,
+     "pro_id": "rekonix_2026_ti26_sea_rq_p5_varizh"
+    }
+   ]
+  },
+  {
+   "id": "grind_back_2026_ti26_sea_rq",
+   "team_id": "grind_back_2026",
+   "event_id": "ti26_sea_rq",
+   "event": "TI 2026 · Classificatória do Sudeste Asiático",
+   "participant": "Grind Back",
+   "source": "https://dotesports.com/dota-2/guides/ti-2026-sea-qualifier-schedule-results",
+   "players": [
+    {
+     "name": "23savage",
+     "position": 1,
+     "pro_id": "grind_back_2026_ti26_sea_rq_p1_23savage"
+    },
+    {
+     "name": "Ken",
+     "position": 2,
+     "pro_id": "grind_back_2026_ti26_sea_rq_p2_ken"
+    },
+    {
+     "name": "Nikko",
+     "position": 3,
+     "pro_id": "grind_back_2026_ti26_sea_rq_p3_nikko"
+    },
+    {
+     "name": "Q",
+     "position": 4,
+     "pro_id": "grind_back_2026_ti26_sea_rq_p4_q"
+    },
+    {
+     "name": "Oli",
+     "position": 5,
+     "pro_id": "grind_back_2026_ti26_sea_rq_p5_oli"
+    }
+   ]
+  },
+  {
+   "id": "og_2026_ti26_sea_rq",
+   "team_id": "og_2026",
+   "event_id": "ti26_sea_rq",
+   "event": "TI 2026 · Classificatória do Sudeste Asiático",
+   "participant": "OG",
+   "source": "https://dotesports.com/dota-2/guides/ti-2026-sea-qualifier-schedule-results",
+   "players": [
+    {
+     "name": "Natsumi",
+     "position": 1,
+     "pro_id": "natsumi_og_2026"
+    },
+    {
+     "name": "Yopaj-",
+     "position": 2,
+     "pro_id": "yopaj_og_2026"
+    },
+    {
+     "name": "Raven",
+     "position": 3,
+     "pro_id": "raven_og_2026"
+    },
+    {
+     "name": "TIMS",
+     "position": 4,
+     "pro_id": "tims_og_2026"
+    },
+    {
+     "name": "skem",
+     "position": 5,
+     "pro_id": "skem_og_2026"
+    }
+   ]
+  },
+  {
+   "id": "gg_boom_2026_ti26_na_rq",
+   "team_id": "gg_boom_2026",
+   "event_id": "ti26_na_rq",
+   "event": "TI 2026 · Classificatória da América do Norte",
+   "participant": "GG Boom",
+   "source": "https://dotesports.com/dota-2/guides/ti-2026-north-america-qualifier-schedule-results",
+   "players": [
+    {
+     "name": "GG BOND",
+     "position": 1,
+     "pro_id": "gg_boom_2026_ti26_na_rq_p1_gg_bond"
+    },
+    {
+     "name": "lamperouge",
+     "position": 2,
+     "pro_id": "gg_boom_2026_ti26_na_rq_p2_lamperouge"
+    },
+    {
+     "name": "Loon",
+     "position": 3,
+     "pro_id": "gg_boom_2026_ti26_na_rq_p3_loon"
+    },
+    {
+     "name": "历飞雨",
+     "position": 4,
+     "pro_id": "gg_boom_2026_ti26_na_rq_p4_player"
+    },
+    {
+     "name": "Dr. Strangelove",
+     "position": 5,
+     "pro_id": "gg_boom_2026_ti26_na_rq_p5_dr_strangelove"
+    }
+   ]
+  },
+  {
+   "id": "the_bug_2026_ti26_na_rq",
+   "team_id": "the_bug_2026",
+   "event_id": "ti26_na_rq",
+   "event": "TI 2026 · Classificatória da América do Norte",
+   "participant": "The Bug",
+   "source": "https://dotesports.com/dota-2/guides/ti-2026-north-america-qualifier-schedule-results",
+   "players": [
+    {
+     "name": "boris",
+     "position": 1,
+     "pro_id": "the_bug_2026_ti26_na_rq_p1_boris"
+    },
+    {
+     "name": "iAnnihilate",
+     "position": 2,
+     "pro_id": "the_bug_2026_ti26_na_rq_p2_iannihilate"
+    },
+    {
+     "name": "monkeys-forever",
+     "position": 3,
+     "pro_id": "the_bug_2026_ti26_na_rq_p3_monkeys_forever"
+    },
+    {
+     "name": "Newsham",
+     "position": 4,
+     "pro_id": "the_bug_2026_ti26_na_rq_p4_newsham"
+    },
+    {
+     "name": "empyreaN",
+     "position": 5,
+     "pro_id": "the_bug_2026_ti26_na_rq_p5_empyrean"
+    }
+   ]
+  },
+  {
+   "id": "4_anchors_2026_ti26_na_rq",
+   "team_id": "4_anchors_2026",
+   "event_id": "ti26_na_rq",
+   "event": "TI 2026 · Classificatória da América do Norte",
+   "participant": "4 Anchors and Ilmeria",
+   "source": "https://dotesports.com/dota-2/guides/ti-2026-north-america-qualifier-schedule-results",
+   "players": [
+    {
+     "name": "dnm",
+     "position": 1,
+     "pro_id": "4_anchors_2026_ti26_na_rq_p1_dnm"
+    },
+    {
+     "name": "Ilmeria",
+     "position": 2,
+     "pro_id": "4_anchors_2026_ti26_na_rq_p2_ilmeria"
+    },
+    {
+     "name": "King Potato",
+     "position": 3,
+     "pro_id": "4_anchors_2026_ti26_na_rq_p3_king_potato"
+    },
+    {
+     "name": "bigfatbee",
+     "position": 4,
+     "pro_id": "4_anchors_2026_ti26_na_rq_p4_bigfatbee"
+    },
+    {
+     "name": "Yanbura",
+     "position": 5,
+     "pro_id": "4_anchors_2026_ti26_na_rq_p5_yanbura"
+    }
+   ]
+  },
+  {
+   "id": "gamerlegion_2026_ti26_na_rq",
+   "team_id": "gamerlegion_2026",
+   "event_id": "ti26_na_rq",
+   "event": "TI 2026 · Classificatória da América do Norte",
+   "participant": "GamerLegion",
+   "source": "https://dotesports.com/dota-2/guides/ti-2026-north-america-qualifier-schedule-results",
+   "players": [
+    {
+     "name": "Ghost",
+     "position": 1,
+     "pro_id": "ghost_gamerlegion_2026"
+    },
+    {
+     "name": "RCY",
+     "position": 2,
+     "pro_id": "rcy_gamerlegion_2026"
+    },
+    {
+     "name": "Fayde",
+     "position": 3,
+     "pro_id": "fayde_gamerlegion_2026"
+    },
+    {
+     "name": "Bignum",
+     "position": 4,
+     "pro_id": "snapshot_gamerlegion_2026_bignum_gamerlegion_2026_ti2026_na_qualifier"
+    },
+    {
+     "name": "Speeed",
+     "position": 5,
+     "pro_id": "snapshot_gamerlegion_2026_speeed_gamerlegion_2026_ti2026_na_qualifier"
+    }
+   ]
+  },
+  {
+   "id": "vp_prodigy_2026_ti26_eu_rq",
+   "team_id": "vp_prodigy_2026",
+   "event_id": "ti26_eu_rq",
+   "event": "TI 2026 · Classificatória Europeia",
+   "participant": "VP.Prodigy",
+   "source": "https://dotesports.com/dota-2/guides/ti-2026-europe-qualifier-schedule-results",
+   "players": [
+    {
+     "name": "cutie",
+     "position": 1,
+     "pro_id": "vp_prodigy_2026_ti26_eu_rq_p1_cutie"
+    },
+    {
+     "name": "Serenada",
+     "position": 2,
+     "pro_id": "vp_prodigy_2026_ti26_eu_rq_p2_serenada"
+    },
+    {
+     "name": "Miyaoo",
+     "position": 3,
+     "pro_id": "vp_prodigy_2026_ti26_eu_rq_p3_miyaoo"
+    },
+    {
+     "name": "raregods",
+     "position": 4,
+     "pro_id": "vp_prodigy_2026_ti26_eu_rq_p4_raregods"
+    },
+    {
+     "name": "JANTER",
+     "position": 5,
+     "pro_id": "vp_prodigy_2026_ti26_eu_rq_p5_janter"
+    }
+   ]
+  },
+  {
+   "id": "rune_eaters_2026_ti26_eu_rq",
+   "team_id": "rune_eaters_2026",
+   "event_id": "ti26_eu_rq",
+   "event": "TI 2026 · Classificatória Europeia",
+   "participant": "Rune Eaters",
+   "source": "https://dotesports.com/dota-2/guides/ti-2026-europe-qualifier-schedule-results",
+   "players": [
+    {
+     "name": "Darklord^",
+     "position": 1,
+     "pro_id": "rune_eaters_2026_ti26_eu_rq_p1_darklord"
+    },
+    {
+     "name": "Copy",
+     "position": 2,
+     "pro_id": "rune_eaters_2026_ti26_eu_rq_p2_copy"
+    },
+    {
+     "name": "Malik",
+     "position": 3,
+     "pro_id": "rune_eaters_2026_ti26_eu_rq_p3_malik"
+    },
+    {
+     "name": "Ekki",
+     "position": 4,
+     "pro_id": "rune_eaters_2026_ti26_eu_rq_p4_ekki"
+    },
+    {
+     "name": "aik",
+     "position": 5,
+     "pro_id": "rune_eaters_2026_ti26_eu_rq_p5_aik"
+    }
+   ]
+  },
+  {
+   "id": "ic_insanity_2026_ti26_eu_rq",
+   "team_id": "ic_insanity_2026",
+   "event_id": "ti26_eu_rq",
+   "event": "TI 2026 · Classificatória Europeia",
+   "participant": "IC x Insanity",
+   "source": "https://dotesports.com/dota-2/guides/ti-2026-europe-qualifier-schedule-results",
+   "players": [
+    {
+     "name": "423",
+     "position": 1,
+     "pro_id": "ic_insanity_2026_ti26_eu_rq_p1_423"
+    },
+    {
+     "name": "Stojkov",
+     "position": 2,
+     "pro_id": "ic_insanity_2026_ti26_eu_rq_p2_stojkov"
+    },
+    {
+     "name": "laise",
+     "position": 3,
+     "pro_id": "ic_insanity_2026_ti26_eu_rq_p3_laise"
+    },
+    {
+     "name": "Fernans",
+     "position": 4,
+     "pro_id": "ic_insanity_2026_ti26_eu_rq_p4_fernans"
+    },
+    {
+     "name": "Se",
+     "position": 5,
+     "pro_id": "ic_insanity_2026_ti26_eu_rq_p5_se"
+    }
+   ]
+  },
+  {
+   "id": "4ikibamboni_2026_ti26_eu_rq",
+   "team_id": "4ikibamboni_2026",
+   "event_id": "ti26_eu_rq",
+   "event": "TI 2026 · Classificatória Europeia",
+   "participant": "4ikibamboni",
+   "source": "https://dotesports.com/dota-2/guides/ti-2026-europe-qualifier-schedule-results",
+   "players": [
+    {
+     "name": "yowaai",
+     "position": 1,
+     "pro_id": "4ikibamboni_2026_ti26_eu_rq_p1_yowaai"
+    },
+    {
+     "name": "Ethereal",
+     "position": 2,
+     "pro_id": "4ikibamboni_2026_ti26_eu_rq_p2_ethereal"
+    },
+    {
+     "name": "Ankou",
+     "position": 3,
+     "pro_id": "4ikibamboni_2026_ti26_eu_rq_p3_ankou"
+    },
+    {
+     "name": "ani-san",
+     "position": 4,
+     "pro_id": "4ikibamboni_2026_ti26_eu_rq_p4_ani_san"
+    },
+    {
+     "name": "waveformn",
+     "position": 5,
+     "pro_id": "4ikibamboni_2026_ti26_eu_rq_p5_waveformn"
+    }
+   ]
+  },
+  {
+   "id": "modus_2026_ti26_eu_rq",
+   "team_id": "modus_2026",
+   "event_id": "ti26_eu_rq",
+   "event": "TI 2026 · Classificatória Europeia",
+   "participant": "MODUS",
+   "source": "https://dotesports.com/dota-2/guides/ti-2026-europe-qualifier-schedule-results",
+   "players": [
+    {
+     "name": "bottega",
+     "position": 1,
+     "pro_id": "modus_2026_ti26_eu_rq_p1_bottega"
+    },
+    {
+     "name": "Mirele",
+     "position": 2,
+     "pro_id": "modus_2026_ti26_eu_rq_p2_mirele"
+    },
+    {
+     "name": "seraphicyy",
+     "position": 3,
+     "pro_id": "modus_2026_ti26_eu_rq_p3_seraphicyy"
+    },
+    {
+     "name": "prblms",
+     "position": 4,
+     "pro_id": "modus_2026_ti26_eu_rq_p4_prblms"
+    },
+    {
+     "name": "kasane",
+     "position": 5,
+     "pro_id": "modus_2026_ti26_eu_rq_p5_kasane"
+    }
+   ]
+  },
+  {
+   "id": "team_bald_2026_ti26_eu_rq",
+   "team_id": "team_bald_2026",
+   "event_id": "ti26_eu_rq",
+   "event": "TI 2026 · Classificatória Europeia",
+   "participant": "Team Bald",
+   "source": "https://dotesports.com/dota-2/guides/ti-2026-europe-qualifier-schedule-results",
+   "players": [
+    {
+     "name": "Shad",
+     "position": 1,
+     "pro_id": "team_bald_2026_ti26_eu_rq_p1_shad"
+    },
+    {
+     "name": "sanctity-",
+     "position": 2,
+     "pro_id": "team_bald_2026_ti26_eu_rq_p2_sanctity"
+    },
+    {
+     "name": "Xibbe",
+     "position": 3,
+     "pro_id": "team_bald_2026_ti26_eu_rq_p3_xibbe"
+    },
+    {
+     "name": "mrls",
+     "position": 4,
+     "pro_id": "team_bald_2026_ti26_eu_rq_p4_mrls"
+    },
+    {
+     "name": "Bengan",
+     "position": 5,
+     "pro_id": "team_bald_2026_ti26_eu_rq_p5_bengan"
+    }
+   ]
+  },
+  {
+   "id": "mouz_2026_ti26_eu_rq",
+   "team_id": "mouz_2026",
+   "event_id": "ti26_eu_rq",
+   "event": "TI 2026 · Classificatória Europeia",
+   "participant": "MOUZ",
+   "source": "https://dotesports.com/dota-2/guides/ti-2026-europe-qualifier-schedule-results",
+   "players": [
+    {
+     "name": "Crystallis",
+     "position": 1,
+     "pro_id": "mouz_2026_ti26_eu_rq_p1_crystallis"
+    },
+    {
+     "name": "MidOne",
+     "position": 2,
+     "pro_id": "mouz_2026_ti26_eu_rq_p2_midone"
+    },
+    {
+     "name": "BOOM",
+     "position": 3,
+     "pro_id": "mouz_2026_ti26_eu_rq_p3_boom"
+    },
+    {
+     "name": "yamich",
+     "position": 4,
+     "pro_id": "mouz_2026_ti26_eu_rq_p4_yamich"
+    },
+    {
+     "name": "panto",
+     "position": 5,
+     "pro_id": "mouz_2026_ti26_eu_rq_p5_panto"
+    }
+   ]
+  },
+  {
+   "id": "enjoy_2026_ti26_eu_rq",
+   "team_id": "enjoy_2026",
+   "event_id": "ti26_eu_rq",
+   "event": "TI 2026 · Classificatória Europeia",
+   "participant": "Enjoy",
+   "source": "https://dotesports.com/dota-2/guides/ti-2026-europe-qualifier-schedule-results",
+   "players": [
+    {
+     "name": "v1olent`",
+     "position": 1,
+     "pro_id": "enjoy_2026_ti26_eu_rq_p1_v1olent"
+    },
+    {
+     "name": "squad1x",
+     "position": 2,
+     "pro_id": "enjoy_2026_ti26_eu_rq_p2_squad1x"
+    },
+    {
+     "name": "мистер мораль",
+     "position": 3,
+     "pro_id": "enjoy_2026_ti26_eu_rq_p3_player"
+    },
+    {
+     "name": "swedenstrong",
+     "position": 4,
+     "pro_id": "enjoy_2026_ti26_eu_rq_p4_swedenstrong"
+    },
+    {
+     "name": "Rein",
+     "position": 5,
+     "pro_id": "enjoy_2026_ti26_eu_rq_p5_rein"
+    }
+   ]
+  },
+  {
+   "id": "power_rangers_2026_ti26_eu_rq",
+   "team_id": "power_rangers_2026",
+   "event_id": "ti26_eu_rq",
+   "event": "TI 2026 · Classificatória Europeia",
+   "participant": "Power Rangers",
+   "source": "https://dotesports.com/dota-2/guides/ti-2026-europe-qualifier-schedule-results",
+   "players": [
+    {
+     "name": "TA2000",
+     "position": 1,
+     "pro_id": "power_rangers_2026_ti26_eu_rq_p1_ta2000"
+    },
+    {
+     "name": "Nicky`Cool",
+     "position": 2,
+     "pro_id": "power_rangers_2026_ti26_eu_rq_p2_nicky_cool"
+    },
+    {
+     "name": "alberkaaa",
+     "position": 3,
+     "pro_id": "power_rangers_2026_ti26_eu_rq_p3_alberkaaa"
+    },
+    {
+     "name": "Immersion",
+     "position": 4,
+     "pro_id": "power_rangers_2026_ti26_eu_rq_p4_immersion"
+    },
+    {
+     "name": "Hduo",
+     "position": 5,
+     "pro_id": "power_rangers_2026_ti26_eu_rq_p5_hduo"
+    }
+   ]
+  },
+  {
+   "id": "navi_2026_ti26_eu_rq",
+   "team_id": "navi_2026",
+   "event_id": "ti26_eu_rq",
+   "event": "TI 2026 · Classificatória Europeia",
+   "participant": "Natus Vincere",
+   "source": "https://dotesports.com/dota-2/guides/ti-2026-europe-qualifier-schedule-results",
+   "players": [
+    {
+     "name": "gotthejuice",
+     "position": 1,
+     "pro_id": "navi_2026_ti26_eu_rq_p1_gotthejuice"
+    },
+    {
+     "name": "Niku",
+     "position": 2,
+     "pro_id": "navi_2026_ti26_eu_rq_p2_niku"
+    },
+    {
+     "name": "pma",
+     "position": 3,
+     "pro_id": "navi_2026_ti26_eu_rq_p3_pma"
+    },
+    {
+     "name": "daze",
+     "position": 4,
+     "pro_id": "navi_2026_ti26_eu_rq_p4_daze"
+    },
+    {
+     "name": "Riddys",
+     "position": 5,
+     "pro_id": "navi_2026_ti26_eu_rq_p5_riddys"
+    }
+   ]
+  },
+  {
+   "id": "yellow_submarine_2026_ti26_eu_rq",
+   "team_id": "yellow_submarine_2026",
+   "event_id": "ti26_eu_rq",
+   "event": "TI 2026 · Classificatória Europeia",
+   "participant": "Yellow Submarine",
+   "source": "https://dotesports.com/dota-2/guides/ti-2026-europe-qualifier-schedule-results",
+   "players": [
+    {
+     "name": "shigetsu",
+     "position": 1,
+     "pro_id": "yellow_submarine_2026_ti26_eu_rq_p1_shigetsu"
+    },
+    {
+     "name": "Rain",
+     "position": 2,
+     "pro_id": "yellow_submarine_2026_ti26_eu_rq_p2_rain"
+    },
+    {
+     "name": "Batyuk",
+     "position": 3,
+     "pro_id": "yellow_submarine_2026_ti26_eu_rq_p3_batyuk"
+    },
+    {
+     "name": "ryota",
+     "position": 4,
+     "pro_id": "yellow_submarine_2026_ti26_eu_rq_p4_ryota"
+    },
+    {
+     "name": "Xakoda",
+     "position": 5,
+     "pro_id": "yellow_submarine_2026_ti26_eu_rq_p5_xakoda"
+    }
+   ]
+  },
+  {
+   "id": "virtus_pro_2026_ti26_eu_rq",
+   "team_id": "virtus_pro_2026",
+   "event_id": "ti26_eu_rq",
+   "event": "TI 2026 · Classificatória Europeia",
+   "participant": "Virtus.pro",
+   "source": "https://dotesports.com/dota-2/guides/ti-2026-europe-qualifier-schedule-results",
+   "players": [
+    {
+     "name": "Timado",
+     "position": 1,
+     "pro_id": "virtus_pro_2026_ti26_eu_rq_p1_timado"
+    },
+    {
+     "name": "Abed",
+     "position": 2,
+     "pro_id": "virtus_pro_2026_ti26_eu_rq_p2_abed"
+    },
+    {
+     "name": "SaberLight",
+     "position": 3,
+     "pro_id": "virtus_pro_2026_ti26_eu_rq_p3_saberlight"
+    },
+    {
+     "name": "Hellscream",
+     "position": 4,
+     "pro_id": "virtus_pro_2026_ti26_eu_rq_p4_hellscream"
+    },
+    {
+     "name": "Fly",
+     "position": 5,
+     "pro_id": "virtus_pro_2026_ti26_eu_rq_p5_fly"
+    }
+   ]
+  },
+  {
+   "id": "l1_2026_ti26_eu_rq",
+   "team_id": "l1_2026",
+   "event_id": "ti26_eu_rq",
+   "event": "TI 2026 · Classificatória Europeia",
+   "participant": "HULIGANI",
+   "source": "https://dotesports.com/dota-2/guides/ti-2026-europe-qualifier-schedule-results",
+   "players": [
+    {
+     "name": "ssnovv1",
+     "position": 1,
+     "pro_id": "ssnovv1_l1_2026"
+    },
+    {
+     "name": "Mirage`",
+     "position": 2,
+     "pro_id": "mirage_l1_2026"
+    },
+    {
+     "name": "Vazya",
+     "position": 3,
+     "pro_id": "vazya_l1_2026"
+    },
+    {
+     "name": "sayuw",
+     "position": 4,
+     "pro_id": "sayuw_l1_2026"
+    },
+    {
+     "name": "RESPECT",
+     "position": 5,
+     "pro_id": "respect_l1_2026"
+    }
+   ]
+  },
+  {
+   "id": "nigma_2026_ti26_eu_rq",
+   "team_id": "nigma_2026",
+   "event_id": "ti26_eu_rq",
+   "event": "TI 2026 · Classificatória Europeia",
+   "participant": "Nigma Galaxy",
+   "source": "https://dotesports.com/dota-2/guides/ti-2026-europe-qualifier-schedule-results",
+   "players": [
+    {
+     "name": "SumaiL",
+     "position": 1,
+     "pro_id": "sumail_nigma_2026"
+    },
+    {
+     "name": "lorenof",
+     "position": 2,
+     "pro_id": "lorenof_nigma_2026"
+    },
+    {
+     "name": "Davai",
+     "position": 3,
+     "pro_id": "davai_nigma_2026"
+    },
+    {
+     "name": "OmaR",
+     "position": 4,
+     "pro_id": "snapshot_nigma_2026_omar_nigma_2026_ti2026_eu_qualifier"
+    },
+    {
+     "name": "GH",
+     "position": 5,
+     "pro_id": "snapshot_nigma_2026_gh_nigma_2026_ti2026_eu_qualifier"
+    }
+   ]
+  },
+  {
+   "id": "parivision_2026_ti26_eu_rq",
+   "team_id": "parivision_2026",
+   "event_id": "ti26_eu_rq",
+   "event": "TI 2026 · Classificatória Europeia",
+   "participant": "TEAM VISION",
+   "source": "https://dotesports.com/dota-2/guides/ti-2026-europe-qualifier-schedule-results",
+   "players": [
+    {
+     "name": "Satanic",
+     "position": 1,
+     "pro_id": "satanic_parivision_2026"
+    },
+    {
+     "name": "No[o]ne-",
+     "position": 2,
+     "pro_id": "noone_parivision_2026"
+    },
+    {
+     "name": "Noticed",
+     "position": 3,
+     "pro_id": "noticed_parivision_2026"
+    },
+    {
+     "name": "9Class",
+     "position": 4,
+     "pro_id": "9class_parivision_2026"
+    },
+    {
+     "name": "Dukalis",
+     "position": 5,
+     "pro_id": "dukalis_parivision_2026"
+    }
+   ]
+  },
+  {
+   "id": "spirit_2026_ti26_eu_rq",
+   "team_id": "spirit_2026",
+   "event_id": "ti26_eu_rq",
+   "event": "TI 2026 · Classificatória Europeia",
+   "participant": "Team Spirit",
+   "source": "https://dotesports.com/dota-2/guides/ti-2026-europe-qualifier-schedule-results",
+   "players": [
+    {
+     "name": "Yatoro",
+     "position": 1,
+     "pro_id": "yatoro_spirit_2026"
+    },
+    {
+     "name": "Larl",
+     "position": 2,
+     "pro_id": "larl_spirit_2026"
+    },
+    {
+     "name": "Collapse",
+     "position": 3,
+     "pro_id": "snapshot_spirit_2026_collapse_spirit_2026_ti2026_eu_qualifier"
+    },
+    {
+     "name": "not me",
+     "position": 4,
+     "pro_id": "snapshot_spirit_2026_not_me_spirit_2026_ti2026_eu_qualifier"
+    },
+    {
+     "name": "rue",
+     "position": 5,
+     "pro_id": "snapshot_spirit_2026_rue_spirit_2026_ti2026_eu_qualifier"
+    }
+   ]
+  },
+  {
+   "id": "l1_2026_ti26_tournament",
+   "team_id": "l1_2026",
+   "event_id": "ti26_tournament",
+   "event": "The International 2026",
+   "participant": "HULIGANI",
+   "source": "https://dotesports.com/dota-2/news/dota-2-ti-2026-schedule-results",
+   "players": [
+    {
+     "name": "ssnovv1",
+     "position": 1,
+     "pro_id": "ssnovv1_l1_2026"
+    },
+    {
+     "name": "Mirage`",
+     "position": 2,
+     "pro_id": "mirage_l1_2026"
+    },
+    {
+     "name": "Corrupted",
+     "position": 3,
+     "pro_id": "snapshot_l1_2026_corrupted_l1_2026_ti2026_main"
+    },
+    {
+     "name": "sayuw",
+     "position": 4,
+     "pro_id": "sayuw_l1_2026"
+    },
+    {
+     "name": "RESPECT",
+     "position": 5,
+     "pro_id": "respect_l1_2026"
+    }
+   ]
+  },
+  {
+   "id": "og_2026_ti26_tournament",
+   "team_id": "og_2026",
+   "event_id": "ti26_tournament",
+   "event": "The International 2026",
+   "participant": "OG",
+   "source": "https://dotesports.com/dota-2/news/dota-2-ti-2026-schedule-results",
+   "players": [
+    {
+     "name": "Natsumi",
+     "position": 1,
+     "pro_id": "natsumi_og_2026"
+    },
+    {
+     "name": "Yopaj-",
+     "position": 2,
+     "pro_id": "yopaj_og_2026"
+    },
+    {
+     "name": "Raven",
+     "position": 3,
+     "pro_id": "raven_og_2026"
+    },
+    {
+     "name": "TIMS",
+     "position": 4,
+     "pro_id": "tims_og_2026"
+    },
+    {
+     "name": "skem",
+     "position": 5,
+     "pro_id": "skem_og_2026"
+    }
+   ]
+  },
+  {
+   "id": "xtreme_2026_ti26_tournament",
+   "team_id": "xtreme_2026",
+   "event_id": "ti26_tournament",
+   "event": "The International 2026",
+   "participant": "Xtreme Gaming",
+   "source": "https://dotesports.com/dota-2/news/dota-2-ti-2026-schedule-results",
+   "players": [
+    {
+     "name": "Ame",
+     "position": 1,
+     "pro_id": "ame_xtreme_2026"
+    },
+    {
+     "name": "NothingToSay",
+     "position": 2,
+     "pro_id": "nothingtosay_xtreme_2026"
+    },
+    {
+     "name": "Xxs",
+     "position": 3,
+     "pro_id": "xxs_xtreme_2026"
+    },
+    {
+     "name": "fy",
+     "position": 4,
+     "pro_id": "fy_xtreme_2026"
+    },
+    {
+     "name": "xNova",
+     "position": 5,
+     "pro_id": "xnova_xtreme_2026"
+    }
+   ]
+  },
+  {
+   "id": "lgd_2026_ti26_tournament",
+   "team_id": "lgd_2026",
+   "event_id": "ti26_tournament",
+   "event": "The International 2026",
+   "participant": "LGD Gaming",
+   "source": "https://dotesports.com/dota-2/news/dota-2-ti-2026-schedule-results",
+   "players": [
+    {
+     "name": "Yuma",
+     "position": 1,
+     "pro_id": "yuma_lgd_2026"
+    },
+    {
+     "name": "Topson",
+     "position": 2,
+     "pro_id": "topson_lgd_2026"
+    },
+    {
+     "name": "Wisper",
+     "position": 3,
+     "pro_id": "wisper_lgd_2026"
+    },
+    {
+     "name": "Thiolicor",
+     "position": 4,
+     "pro_id": "thiolicor_lgd_2026"
+    },
+    {
+     "name": "KJ",
+     "position": 5,
+     "pro_id": "kj_lgd_2026"
+    }
+   ]
+  },
+  {
+   "id": "gamerlegion_2026_ti26_tournament",
+   "team_id": "gamerlegion_2026",
+   "event_id": "ti26_tournament",
+   "event": "The International 2026",
+   "participant": "GamerLegion",
+   "source": "https://dotesports.com/dota-2/news/dota-2-ti-2026-schedule-results",
+   "players": [
+    {
+     "name": "Ghost",
+     "position": 1,
+     "pro_id": "ghost_gamerlegion_2026"
+    },
+    {
+     "name": "RCY",
+     "position": 2,
+     "pro_id": "rcy_gamerlegion_2026"
+    },
+    {
+     "name": "Fayde",
+     "position": 3,
+     "pro_id": "fayde_gamerlegion_2026"
+    },
+    {
+     "name": "Bignum",
+     "position": 4,
+     "pro_id": "snapshot_gamerlegion_2026_bignum_gamerlegion_2026_ti2026_na_qualifier"
+    },
+    {
+     "name": "Speeed",
+     "position": 5,
+     "pro_id": "snapshot_gamerlegion_2026_speeed_gamerlegion_2026_ti2026_na_qualifier"
+    }
+   ]
+  },
+  {
+   "id": "resilience_2026_ti26_tournament",
+   "team_id": "resilience_2026",
+   "event_id": "ti26_tournament",
+   "event": "The International 2026",
+   "participant": "Team Resilience",
+   "source": "https://dotesports.com/dota-2/news/dota-2-ti-2026-schedule-results",
+   "players": [
+    {
+     "name": "YSR-04E",
+     "position": 1,
+     "pro_id": "ysr_04e_resilience_2026"
+    },
+    {
+     "name": "Echozz",
+     "position": 2,
+     "pro_id": "echo_resilience_2026"
+    },
+    {
+     "name": "niu",
+     "position": 3,
+     "pro_id": "niu_resilience_2026"
+    },
+    {
+     "name": "planet",
+     "position": 4,
+     "pro_id": "planet_resilience_2026"
+    },
+    {
+     "name": "zzq",
+     "position": 5,
+     "pro_id": "zzq_resilience_2026"
+    }
+   ]
+  },
+  {
+   "id": "aurora_2026_ti26_tournament",
+   "team_id": "aurora_2026",
+   "event_id": "ti26_tournament",
+   "event": "The International 2026",
+   "participant": "Aurora Gaming",
+   "source": "https://dotesports.com/dota-2/news/dota-2-ti-2026-schedule-results",
+   "players": [
+    {
+     "name": "Nightfall",
+     "position": 1,
+     "pro_id": "snapshot_aurora_2026_nightfall_aurora_2026_ti2026_invite"
+    },
+    {
+     "name": "Mikoto",
+     "position": 2,
+     "pro_id": "mikoto_aurora_2026"
+    },
+    {
+     "name": "Ws",
+     "position": 3,
+     "pro_id": "ws_aurora_2026"
+    },
+    {
+     "name": "Mira",
+     "position": 4,
+     "pro_id": "mira_aurora_2026"
+    },
+    {
+     "name": "kaori",
+     "position": 5,
+     "pro_id": "kaori_aurora_2026"
+    }
+   ]
+  },
+  {
+   "id": "vici_2026_ti26_tournament",
+   "team_id": "vici_2026",
+   "event_id": "ti26_tournament",
+   "event": "The International 2026",
+   "participant": "Vici Gaming",
+   "source": "https://dotesports.com/dota-2/news/dota-2-ti-2026-schedule-results",
+   "players": [
+    {
+     "name": "shiro",
+     "position": 1,
+     "pro_id": "shiro_vici_2026"
+    },
+    {
+     "name": "Xm",
+     "position": 2,
+     "pro_id": "xm_vici_2026"
+    },
+    {
+     "name": "Bach",
+     "position": 3,
+     "pro_id": "bach_vici_2026"
+    },
+    {
+     "name": "XinQ",
+     "position": 4,
+     "pro_id": "xinq_vici_2026"
+    },
+    {
+     "name": "y`",
+     "position": 5,
+     "pro_id": "y_vici_2026"
+    }
+   ]
+  },
+  {
+   "id": "falcons_2026_ti26_tournament",
+   "team_id": "falcons_2026",
+   "event_id": "ti26_tournament",
+   "event": "The International 2026",
+   "participant": "Team Falcons",
+   "source": "https://dotesports.com/dota-2/news/dota-2-ti-2026-schedule-results",
+   "players": [
+    {
+     "name": "skiter",
+     "position": 1,
+     "pro_id": "skiter_falcons_2026"
+    },
+    {
+     "name": "Malr1ne",
+     "position": 2,
+     "pro_id": "malr1ne_falcons_2026"
+    },
+    {
+     "name": "ATF",
+     "position": 3,
+     "pro_id": "atf_falcons_2026"
+    },
+    {
+     "name": "Cr1t-",
+     "position": 4,
+     "pro_id": "cr1t_falcons_2026"
+    },
+    {
+     "name": "Sneyking",
+     "position": 5,
+     "pro_id": "sneyking_falcons_2026"
+    }
+   ]
+  },
+  {
+   "id": "1win_2026_ti26_tournament",
+   "team_id": "1win_2026",
+   "event_id": "ti26_tournament",
+   "event": "The International 2026",
+   "participant": "Iron Wing",
+   "source": "https://dotesports.com/dota-2/news/dota-2-ti-2026-schedule-results",
+   "players": [
+    {
+     "name": "Pure",
+     "position": 1,
+     "pro_id": "pure_1win_2026"
+    },
+    {
+     "name": "bzm",
+     "position": 2,
+     "pro_id": "bzm_1win_2026"
+    },
+    {
+     "name": "33",
+     "position": 3,
+     "pro_id": "33_1win_2026"
+    },
+    {
+     "name": "Ari",
+     "position": 4,
+     "pro_id": "ari_1win_2026"
+    },
+    {
+     "name": "Whitemon",
+     "position": 5,
+     "pro_id": "whitemon_1win_2026"
+    }
+   ]
+  },
+  {
+   "id": "nigma_2026_ti26_tournament",
+   "team_id": "nigma_2026",
+   "event_id": "ti26_tournament",
+   "event": "The International 2026",
+   "participant": "Nigma Galaxy",
+   "source": "https://dotesports.com/dota-2/news/dota-2-ti-2026-schedule-results",
+   "players": [
+    {
+     "name": "SumaiL",
+     "position": 1,
+     "pro_id": "sumail_nigma_2026"
+    },
+    {
+     "name": "lorenof",
+     "position": 2,
+     "pro_id": "lorenof_nigma_2026"
+    },
+    {
+     "name": "Davai",
+     "position": 3,
+     "pro_id": "davai_nigma_2026"
+    },
+    {
+     "name": "OmaR",
+     "position": 4,
+     "pro_id": "snapshot_nigma_2026_omar_nigma_2026_ti2026_eu_qualifier"
+    },
+    {
+     "name": "GH",
+     "position": 5,
+     "pro_id": "snapshot_nigma_2026_gh_nigma_2026_ti2026_eu_qualifier"
+    }
+   ]
+  },
+  {
+   "id": "liquid_2026_ti26_tournament",
+   "team_id": "liquid_2026",
+   "event_id": "ti26_tournament",
+   "event": "The International 2026",
+   "participant": "Team Liquid",
+   "source": "https://dotesports.com/dota-2/news/dota-2-ti-2026-schedule-results",
+   "players": [
+    {
+     "name": "m1CKe",
+     "position": 1,
+     "pro_id": "m1cke_liquid_2026"
+    },
+    {
+     "name": "Nisha",
+     "position": 2,
+     "pro_id": "nisha_liquid_2026"
+    },
+    {
+     "name": "Ace",
+     "position": 3,
+     "pro_id": "ace_liquid_2026"
+    },
+    {
+     "name": "Boxi",
+     "position": 4,
+     "pro_id": "boxi_liquid_2026"
+    },
+    {
+     "name": "tOfu",
+     "position": 5,
+     "pro_id": "tofu_liquid_2026"
+    }
+   ]
+  },
+  {
+   "id": "betboom_2026_ti26_tournament",
+   "team_id": "betboom_2026",
+   "event_id": "ti26_tournament",
+   "event": "The International 2026",
+   "participant": "BoomBoys",
+   "source": "https://dotesports.com/dota-2/news/dota-2-ti-2026-schedule-results",
+   "players": [
+    {
+     "name": "Kiritych~",
+     "position": 1,
+     "pro_id": "kiritych_betboom_2026"
+    },
+    {
+     "name": "gpk~",
+     "position": 2,
+     "pro_id": "gpk_betboom_2026"
+    },
+    {
+     "name": "MieRo`",
+     "position": 3,
+     "pro_id": "miero_betboom_2026"
+    },
+    {
+     "name": "Save-",
+     "position": 4,
+     "pro_id": "save_betboom_2026"
+    },
+    {
+     "name": "Kataomi",
+     "position": 5,
+     "pro_id": "kataomi_betboom_2026"
+    }
+   ]
+  },
+  {
+   "id": "yandex_2026_ti26_tournament",
+   "team_id": "yandex_2026",
+   "event_id": "ti26_tournament",
+   "event": "The International 2026",
+   "participant": "Team Yandex",
+   "source": "https://dotesports.com/dota-2/news/dota-2-ti-2026-schedule-results",
+   "players": [
+    {
+     "name": "watson",
+     "position": 1,
+     "pro_id": "watson_yandex_2026"
+    },
+    {
+     "name": "CHIRA_JUNIOR",
+     "position": 2,
+     "pro_id": "chira_junior_yandex_2026"
+    },
+    {
+     "name": "DM",
+     "position": 3,
+     "pro_id": "dm_yandex_2026"
+    },
+    {
+     "name": "Saksa",
+     "position": 4,
+     "pro_id": "saksa_yandex_2026"
+    },
+    {
+     "name": "Malady",
+     "position": 5,
+     "pro_id": "snapshot_yandex_2026_malady_yandex_2026_ti2026_invite"
+    }
+   ]
+  },
+  {
+   "id": "parivision_2026_ti26_tournament",
+   "team_id": "parivision_2026",
+   "event_id": "ti26_tournament",
+   "event": "The International 2026",
+   "participant": "TEAM VISION",
+   "source": "https://dotesports.com/dota-2/news/dota-2-ti-2026-schedule-results",
+   "players": [
+    {
+     "name": "Satanic",
+     "position": 1,
+     "pro_id": "satanic_parivision_2026"
+    },
+    {
+     "name": "No[o]ne-",
+     "position": 2,
+     "pro_id": "noone_parivision_2026"
+    },
+    {
+     "name": "Noticed",
+     "position": 3,
+     "pro_id": "noticed_parivision_2026"
+    },
+    {
+     "name": "9Class",
+     "position": 4,
+     "pro_id": "9class_parivision_2026"
+    },
+    {
+     "name": "Dukalis",
+     "position": 5,
+     "pro_id": "dukalis_parivision_2026"
+    }
+   ]
+  },
+  {
+   "id": "spirit_2026_ti26_tournament",
+   "team_id": "spirit_2026",
+   "event_id": "ti26_tournament",
+   "event": "The International 2026",
+   "participant": "Team Spirit",
+   "source": "https://dotesports.com/dota-2/news/dota-2-ti-2026-schedule-results",
+   "players": [
+    {
+     "name": "Yatoro",
+     "position": 1,
+     "pro_id": "yatoro_spirit_2026"
+    },
+    {
+     "name": "Larl",
+     "position": 2,
+     "pro_id": "larl_spirit_2026"
+    },
+    {
+     "name": "Collapse",
+     "position": 3,
+     "pro_id": "snapshot_spirit_2026_collapse_spirit_2026_ti2026_eu_qualifier"
+    },
+    {
+     "name": "not me",
+     "position": 4,
+     "pro_id": "snapshot_spirit_2026_not_me_spirit_2026_ti2026_eu_qualifier"
+    },
+    {
+     "name": "rue",
+     "position": 5,
+     "pro_id": "snapshot_spirit_2026_rue_spirit_2026_ti2026_eu_qualifier"
+    }
+   ]
+  },
+  {
+   "id": "ic_insanity_2026_ewc26_tournament",
+   "team_id": "ic_insanity_2026",
+   "event_id": "ewc26_tournament",
+   "event": "Esports World Cup 2026",
+   "participant": "IC x Insanity",
+   "source": "https://dotesports.com/dota-2/guides/dota-2-ewc-2026-schedule-results",
+   "players": [
+    {
+     "name": "423",
+     "position": 1,
+     "pro_id": "ic_insanity_2026_ti26_eu_rq_p1_423"
+    },
+    {
+     "name": "Stojkov",
+     "position": 2,
+     "pro_id": "ic_insanity_2026_ti26_eu_rq_p2_stojkov"
+    },
+    {
+     "name": "laise",
+     "position": 3,
+     "pro_id": "ic_insanity_2026_ti26_eu_rq_p3_laise"
+    },
+    {
+     "name": "Fernans",
+     "position": 4,
+     "pro_id": "ic_insanity_2026_ti26_eu_rq_p4_fernans"
+    },
+    {
+     "name": "Se",
+     "position": 5,
+     "pro_id": "ic_insanity_2026_ti26_eu_rq_p5_se"
+    }
+   ]
+  },
+  {
+   "id": "team_nemesis_2026_ewc26_tournament",
+   "team_id": "team_nemesis_2026",
+   "event_id": "ewc26_tournament",
+   "event": "Esports World Cup 2026",
+   "participant": "Team Nemesis",
+   "source": "https://dotesports.com/dota-2/guides/dota-2-ewc-2026-schedule-results",
+   "players": [
+    {
+     "name": "rubikon155",
+     "position": 1,
+     "pro_id": "team_nemesis_2026_ti26_sa_rq_p1_rubikon155"
+    },
+    {
+     "name": "4nalog",
+     "position": 2,
+     "pro_id": "team_nemesis_2026_ti26_sa_rq_p2_4nalog"
+    },
+    {
+     "name": "Jabz",
+     "position": 3,
+     "pro_id": "team_nemesis_2026_ti26_sa_rq_p3_jabz"
+    },
+    {
+     "name": "Lelis",
+     "position": 4,
+     "pro_id": "team_nemesis_2026_ti26_sa_rq_p4_lelis"
+    },
+    {
+     "name": "Yamsun",
+     "position": 5,
+     "pro_id": "team_nemesis_2026_ti26_sa_rq_p5_yamsun"
+    }
+   ]
+  },
+  {
+   "id": "l1_2026_ewc26_tournament",
+   "team_id": "l1_2026",
+   "event_id": "ewc26_tournament",
+   "event": "Esports World Cup 2026",
+   "participant": "L1GA Team",
+   "source": "https://dotesports.com/dota-2/guides/dota-2-ewc-2026-schedule-results",
+   "players": [
+    {
+     "name": "ssnovv1",
+     "position": 1,
+     "pro_id": "ssnovv1_l1_2026"
+    },
+    {
+     "name": "Mirage`",
+     "position": 2,
+     "pro_id": "mirage_l1_2026"
+    },
+    {
+     "name": "Vazya",
+     "position": 3,
+     "pro_id": "vazya_l1_2026"
+    },
+    {
+     "name": "Zayac",
+     "position": 4,
+     "pro_id": "l1_2026_ewc26_tournament_p4_zayac"
+    },
+    {
+     "name": "RESPECT",
+     "position": 5,
+     "pro_id": "respect_l1_2026"
+    }
+   ]
+  },
+  {
+   "id": "power_rangers_2026_ewc26_tournament",
+   "team_id": "power_rangers_2026",
+   "event_id": "ewc26_tournament",
+   "event": "Esports World Cup 2026",
+   "participant": "Poor Rangers",
+   "source": "https://dotesports.com/dota-2/guides/dota-2-ewc-2026-schedule-results",
+   "players": [
+    {
+     "name": "TA2000",
+     "position": 1,
+     "pro_id": "power_rangers_2026_ti26_eu_rq_p1_ta2000"
+    },
+    {
+     "name": "Nicky`Cool",
+     "position": 2,
+     "pro_id": "power_rangers_2026_ti26_eu_rq_p2_nicky_cool"
+    },
+    {
+     "name": "alberkaaa",
+     "position": 3,
+     "pro_id": "power_rangers_2026_ti26_eu_rq_p3_alberkaaa"
+    },
+    {
+     "name": "Immersion",
+     "position": 4,
+     "pro_id": "power_rangers_2026_ti26_eu_rq_p4_immersion"
+    },
+    {
+     "name": "Hduo",
+     "position": 5,
+     "pro_id": "power_rangers_2026_ti26_eu_rq_p5_hduo"
+    }
+   ]
+  },
+  {
+   "id": "og_2026_ewc26_tournament",
+   "team_id": "og_2026",
+   "event_id": "ewc26_tournament",
+   "event": "Esports World Cup 2026",
+   "participant": "OG",
+   "source": "https://dotesports.com/dota-2/guides/dota-2-ewc-2026-schedule-results",
+   "players": [
+    {
+     "name": "Natsumi",
+     "position": 1,
+     "pro_id": "natsumi_og_2026"
+    },
+    {
+     "name": "Yopaj-",
+     "position": 2,
+     "pro_id": "yopaj_og_2026"
+    },
+    {
+     "name": "Raven",
+     "position": 3,
+     "pro_id": "raven_og_2026"
+    },
+    {
+     "name": "TIMS",
+     "position": 4,
+     "pro_id": "tims_og_2026"
+    },
+    {
+     "name": "skem",
+     "position": 5,
+     "pro_id": "skem_og_2026"
+    }
+   ]
+  },
+  {
+   "id": "rekonix_2026_ewc26_tournament",
+   "team_id": "rekonix_2026",
+   "event_id": "ewc26_tournament",
+   "event": "Esports World Cup 2026",
+   "participant": "REKONIX",
+   "source": "https://dotesports.com/dota-2/guides/dota-2-ewc-2026-schedule-results",
+   "players": [
+    {
+     "name": "Jikroy",
+     "position": 1,
+     "pro_id": "rekonix_2026_ti26_sea_rq_p1_jikroy"
+    },
+    {
+     "name": "inYourdreaM",
+     "position": 2,
+     "pro_id": "rekonix_2026_ti26_sea_rq_p2_inyourdream"
+    },
+    {
+     "name": "Fbz",
+     "position": 3,
+     "pro_id": "rekonix_2026_ti26_sea_rq_p3_fbz"
+    },
+    {
+     "name": "dalul",
+     "position": 4,
+     "pro_id": "rekonix_2026_ti26_sea_rq_p4_dalul"
+    },
+    {
+     "name": "Varizh",
+     "position": 5,
+     "pro_id": "rekonix_2026_ti26_sea_rq_p5_varizh"
+    }
+   ]
+  },
+  {
+   "id": "level_up_2026_ewc26_tournament",
+   "team_id": "level_up_2026",
+   "event_id": "ewc26_tournament",
+   "event": "Esports World Cup 2026",
+   "participant": "Level UP",
+   "source": "https://dotesports.com/dota-2/guides/dota-2-ewc-2026-schedule-results",
+   "players": [
+    {
+     "name": "WoE",
+     "position": 1,
+     "pro_id": "level_up_2026_ewc26_tournament_p1_woe"
+    },
+    {
+     "name": "Ainkrad",
+     "position": 2,
+     "pro_id": "level_up_2026_ewc26_tournament_p2_ainkrad"
+    },
+    {
+     "name": "bb3px",
+     "position": 3,
+     "pro_id": "level_up_2026_ewc26_tournament_p3_bb3px"
+    },
+    {
+     "name": "queezy",
+     "position": 4,
+     "pro_id": "level_up_2026_ewc26_tournament_p4_queezy"
+    },
+    {
+     "name": "Htrd",
+     "position": 5,
+     "pro_id": "level_up_2026_ewc26_tournament_p5_htrd"
+    }
+   ]
+  },
+  {
+   "id": "gamerlegion_2026_ewc26_tournament",
+   "team_id": "gamerlegion_2026",
+   "event_id": "ewc26_tournament",
+   "event": "Esports World Cup 2026",
+   "participant": "GamerLegion",
+   "source": "https://dotesports.com/dota-2/guides/dota-2-ewc-2026-schedule-results",
+   "players": [
+    {
+     "name": "Ghost",
+     "position": 1,
+     "pro_id": "ghost_gamerlegion_2026"
+    },
+    {
+     "name": "RCY",
+     "position": 2,
+     "pro_id": "rcy_gamerlegion_2026"
+    },
+    {
+     "name": "Fayde",
+     "position": 3,
+     "pro_id": "fayde_gamerlegion_2026"
+    },
+    {
+     "name": "Bignum",
+     "position": 4,
+     "pro_id": "snapshot_gamerlegion_2026_bignum_gamerlegion_2026_ti2026_na_qualifier"
+    },
+    {
+     "name": "Speeed",
+     "position": 5,
+     "pro_id": "snapshot_gamerlegion_2026_speeed_gamerlegion_2026_ti2026_na_qualifier"
+    }
+   ]
+  },
+  {
+   "id": "playtime_2026_ewc26_tournament",
+   "team_id": "playtime_2026",
+   "event_id": "ewc26_tournament",
+   "event": "Esports World Cup 2026",
+   "participant": "PlayTime",
+   "source": "https://dotesports.com/dota-2/guides/dota-2-ewc-2026-schedule-results",
+   "players": [
+    {
+     "name": "Wits",
+     "position": 1,
+     "pro_id": "wits_playtime_2026"
+    },
+    {
+     "name": "DarkMago",
+     "position": 2,
+     "pro_id": "darkmago_playtime_2026"
+    },
+    {
+     "name": "Frank",
+     "position": 3,
+     "pro_id": "frank_playtime_2026"
+    },
+    {
+     "name": "Scofield",
+     "position": 4,
+     "pro_id": "snapshot_playtime_2026_scofield_playtime_2026_ti2026_sa_qualifier"
+    },
+    {
+     "name": "Elmisho",
+     "position": 5,
+     "pro_id": "snapshot_playtime_2026_elmisho_playtime_2026_ti2026_sa_qualifier"
+    }
+   ]
+  },
+  {
+   "id": "virtus_pro_2026_ewc26_tournament",
+   "team_id": "virtus_pro_2026",
+   "event_id": "ewc26_tournament",
+   "event": "Esports World Cup 2026",
+   "participant": "Virtus.pro",
+   "source": "https://dotesports.com/dota-2/guides/dota-2-ewc-2026-schedule-results",
+   "players": [
+    {
+     "name": "Timado",
+     "position": 1,
+     "pro_id": "virtus_pro_2026_ti26_eu_rq_p1_timado"
+    },
+    {
+     "name": "Abed",
+     "position": 2,
+     "pro_id": "virtus_pro_2026_ti26_eu_rq_p2_abed"
+    },
+    {
+     "name": "SaberLight",
+     "position": 3,
+     "pro_id": "virtus_pro_2026_ti26_eu_rq_p3_saberlight"
+    },
+    {
+     "name": "Hellscream",
+     "position": 4,
+     "pro_id": "virtus_pro_2026_ti26_eu_rq_p4_hellscream"
+    },
+    {
+     "name": "Fly",
+     "position": 5,
+     "pro_id": "virtus_pro_2026_ti26_eu_rq_p5_fly"
+    }
+   ]
+  },
+  {
+   "id": "xtreme_2026_ewc26_tournament",
+   "team_id": "xtreme_2026",
+   "event_id": "ewc26_tournament",
+   "event": "Esports World Cup 2026",
+   "participant": "Xtreme Gaming",
+   "source": "https://dotesports.com/dota-2/guides/dota-2-ewc-2026-schedule-results",
+   "players": [
+    {
+     "name": "Ame",
+     "position": 1,
+     "pro_id": "ame_xtreme_2026"
+    },
+    {
+     "name": "NothingToSay",
+     "position": 2,
+     "pro_id": "nothingtosay_xtreme_2026"
+    },
+    {
+     "name": "Xxs",
+     "position": 3,
+     "pro_id": "xxs_xtreme_2026"
+    },
+    {
+     "name": "fy",
+     "position": 4,
+     "pro_id": "fy_xtreme_2026"
+    },
+    {
+     "name": "xNova",
+     "position": 5,
+     "pro_id": "xnova_xtreme_2026"
+    }
+   ]
+  },
+  {
+   "id": "lgd_2026_ewc26_tournament",
+   "team_id": "lgd_2026",
+   "event_id": "ewc26_tournament",
+   "event": "Esports World Cup 2026",
+   "participant": "LGD Gaming",
+   "source": "https://dotesports.com/dota-2/guides/dota-2-ewc-2026-schedule-results",
+   "players": [
+    {
+     "name": "Yuma",
+     "position": 1,
+     "pro_id": "yuma_lgd_2026"
+    },
+    {
+     "name": "TaiLung",
+     "position": 2,
+     "pro_id": "snapshot_lgd_2026_tailung_lgd_2026_ti2026_sa_qualifier"
+    },
+    {
+     "name": "Wisper",
+     "position": 3,
+     "pro_id": "wisper_lgd_2026"
+    },
+    {
+     "name": "Thiolicor",
+     "position": 4,
+     "pro_id": "thiolicor_lgd_2026"
+    },
+    {
+     "name": "KJ",
+     "position": 5,
+     "pro_id": "kj_lgd_2026"
+    }
+   ]
+  },
+  {
+   "id": "mouz_2026_ewc26_tournament",
+   "team_id": "mouz_2026",
+   "event_id": "ewc26_tournament",
+   "event": "Esports World Cup 2026",
+   "participant": "MOUZ",
+   "source": "https://dotesports.com/dota-2/guides/dota-2-ewc-2026-schedule-results",
+   "players": [
+    {
+     "name": "Crystallis",
+     "position": 1,
+     "pro_id": "mouz_2026_ti26_eu_rq_p1_crystallis"
+    },
+    {
+     "name": "MidOne",
+     "position": 2,
+     "pro_id": "mouz_2026_ti26_eu_rq_p2_midone"
+    },
+    {
+     "name": "BOOM",
+     "position": 3,
+     "pro_id": "mouz_2026_ti26_eu_rq_p3_boom"
+    },
+    {
+     "name": "yamich",
+     "position": 4,
+     "pro_id": "mouz_2026_ti26_eu_rq_p4_yamich"
+    },
+    {
+     "name": "panto",
+     "position": 5,
+     "pro_id": "mouz_2026_ti26_eu_rq_p5_panto"
+    }
+   ]
+  },
+  {
+   "id": "aurora_2026_ewc26_tournament",
+   "team_id": "aurora_2026",
+   "event_id": "ewc26_tournament",
+   "event": "Esports World Cup 2026",
+   "participant": "Aurora Gaming",
+   "source": "https://dotesports.com/dota-2/guides/dota-2-ewc-2026-schedule-results",
+   "players": [
+    {
+     "name": "Nightfall",
+     "position": 1,
+     "pro_id": "snapshot_aurora_2026_nightfall_aurora_2026_ti2026_invite"
+    },
+    {
+     "name": "Mikoto",
+     "position": 2,
+     "pro_id": "mikoto_aurora_2026"
+    },
+    {
+     "name": "Ws",
+     "position": 3,
+     "pro_id": "ws_aurora_2026"
+    },
+    {
+     "name": "Mira",
+     "position": 4,
+     "pro_id": "mira_aurora_2026"
+    },
+    {
+     "name": "kaori",
+     "position": 5,
+     "pro_id": "kaori_aurora_2026"
+    }
+   ]
+  },
+  {
+   "id": "liquid_2026_ewc26_tournament",
+   "team_id": "liquid_2026",
+   "event_id": "ewc26_tournament",
+   "event": "Esports World Cup 2026",
+   "participant": "Team Liquid",
+   "source": "https://dotesports.com/dota-2/guides/dota-2-ewc-2026-schedule-results",
+   "players": [
+    {
+     "name": "m1CKe",
+     "position": 1,
+     "pro_id": "m1cke_liquid_2026"
+    },
+    {
+     "name": "Nisha",
+     "position": 2,
+     "pro_id": "nisha_liquid_2026"
+    },
+    {
+     "name": "Ace",
+     "position": 3,
+     "pro_id": "ace_liquid_2026"
+    },
+    {
+     "name": "Boxi",
+     "position": 4,
+     "pro_id": "boxi_liquid_2026"
+    },
+    {
+     "name": "tOfu",
+     "position": 5,
+     "pro_id": "tofu_liquid_2026"
+    }
+   ]
+  },
+  {
+   "id": "1win_2026_ewc26_tournament",
+   "team_id": "1win_2026",
+   "event_id": "ewc26_tournament",
+   "event": "Esports World Cup 2026",
+   "participant": "1w Team",
+   "source": "https://dotesports.com/dota-2/guides/dota-2-ewc-2026-schedule-results",
+   "players": [
+    {
+     "name": "Pure",
+     "position": 1,
+     "pro_id": "pure_1win_2026"
+    },
+    {
+     "name": "bzm",
+     "position": 2,
+     "pro_id": "bzm_1win_2026"
+    },
+    {
+     "name": "33",
+     "position": 3,
+     "pro_id": "33_1win_2026"
+    },
+    {
+     "name": "Ari",
+     "position": 4,
+     "pro_id": "ari_1win_2026"
+    },
+    {
+     "name": "Whitemon",
+     "position": 5,
+     "pro_id": "whitemon_1win_2026"
+    }
+   ]
+  },
+  {
+   "id": "rune_eaters_2026_ewc26_tournament",
+   "team_id": "rune_eaters_2026",
+   "event_id": "ewc26_tournament",
+   "event": "Esports World Cup 2026",
+   "participant": "Rune Eaters",
+   "source": "https://dotesports.com/dota-2/guides/dota-2-ewc-2026-schedule-results",
+   "players": [
+    {
+     "name": "Darklord^",
+     "position": 1,
+     "pro_id": "rune_eaters_2026_ti26_eu_rq_p1_darklord"
+    },
+    {
+     "name": "Copy",
+     "position": 2,
+     "pro_id": "rune_eaters_2026_ti26_eu_rq_p2_copy"
+    },
+    {
+     "name": "Malik",
+     "position": 3,
+     "pro_id": "rune_eaters_2026_ti26_eu_rq_p3_malik"
+    },
+    {
+     "name": "Eikki",
+     "position": 4,
+     "pro_id": "rune_eaters_2026_ewc26_tournament_p4_eikki"
+    },
+    {
+     "name": "aik",
+     "position": 5,
+     "pro_id": "rune_eaters_2026_ti26_eu_rq_p5_aik"
+    }
+   ]
+  },
+  {
+   "id": "spirit_2026_ewc26_tournament",
+   "team_id": "spirit_2026",
+   "event_id": "ewc26_tournament",
+   "event": "Esports World Cup 2026",
+   "participant": "Team Spirit",
+   "source": "https://dotesports.com/dota-2/guides/dota-2-ewc-2026-schedule-results",
+   "players": [
+    {
+     "name": "Yatoro",
+     "position": 1,
+     "pro_id": "yatoro_spirit_2026"
+    },
+    {
+     "name": "Larl",
+     "position": 2,
+     "pro_id": "larl_spirit_2026"
+    },
+    {
+     "name": "Collapse",
+     "position": 3,
+     "pro_id": "snapshot_spirit_2026_collapse_spirit_2026_ti2026_eu_qualifier"
+    },
+    {
+     "name": "not me",
+     "position": 4,
+     "pro_id": "snapshot_spirit_2026_not_me_spirit_2026_ti2026_eu_qualifier"
+    },
+    {
+     "name": "rue",
+     "position": 5,
+     "pro_id": "snapshot_spirit_2026_rue_spirit_2026_ti2026_eu_qualifier"
+    }
+   ]
+  },
+  {
+   "id": "falcons_2026_ewc26_tournament",
+   "team_id": "falcons_2026",
+   "event_id": "ewc26_tournament",
+   "event": "Esports World Cup 2026",
+   "participant": "Team Falcons",
+   "source": "https://dotesports.com/dota-2/guides/dota-2-ewc-2026-schedule-results",
+   "players": [
+    {
+     "name": "skiter",
+     "position": 1,
+     "pro_id": "skiter_falcons_2026"
+    },
+    {
+     "name": "Malr1ne",
+     "position": 2,
+     "pro_id": "malr1ne_falcons_2026"
+    },
+    {
+     "name": "ATF",
+     "position": 3,
+     "pro_id": "atf_falcons_2026"
+    },
+    {
+     "name": "Cr1t-",
+     "position": 4,
+     "pro_id": "cr1t_falcons_2026"
+    },
+    {
+     "name": "Sneyking",
+     "position": 5,
+     "pro_id": "sneyking_falcons_2026"
+    }
+   ]
+  },
+  {
+   "id": "nigma_2026_ewc26_tournament",
+   "team_id": "nigma_2026",
+   "event_id": "ewc26_tournament",
+   "event": "Esports World Cup 2026",
+   "participant": "Nigma Galaxy",
+   "source": "https://dotesports.com/dota-2/guides/dota-2-ewc-2026-schedule-results",
+   "players": [
+    {
+     "name": "SumaiL",
+     "position": 1,
+     "pro_id": "sumail_nigma_2026"
+    },
+    {
+     "name": "lorenof",
+     "position": 2,
+     "pro_id": "lorenof_nigma_2026"
+    },
+    {
+     "name": "Davai",
+     "position": 3,
+     "pro_id": "davai_nigma_2026"
+    },
+    {
+     "name": "OmaR",
+     "position": 4,
+     "pro_id": "snapshot_nigma_2026_omar_nigma_2026_ti2026_eu_qualifier"
+    },
+    {
+     "name": "GH",
+     "position": 5,
+     "pro_id": "snapshot_nigma_2026_gh_nigma_2026_ti2026_eu_qualifier"
+    }
+   ]
+  },
+  {
+   "id": "vici_2026_ewc26_tournament",
+   "team_id": "vici_2026",
+   "event_id": "ewc26_tournament",
+   "event": "Esports World Cup 2026",
+   "participant": "Vici Gaming",
+   "source": "https://dotesports.com/dota-2/guides/dota-2-ewc-2026-schedule-results",
+   "players": [
+    {
+     "name": "shiro",
+     "position": 1,
+     "pro_id": "shiro_vici_2026"
+    },
+    {
+     "name": "Xm",
+     "position": 2,
+     "pro_id": "xm_vici_2026"
+    },
+    {
+     "name": "Bach",
+     "position": 3,
+     "pro_id": "bach_vici_2026"
+    },
+    {
+     "name": "XinQ",
+     "position": 4,
+     "pro_id": "xinq_vici_2026"
+    },
+    {
+     "name": "y`",
+     "position": 5,
+     "pro_id": "y_vici_2026"
+    }
+   ]
+  },
+  {
+   "id": "yandex_2026_ewc26_tournament",
+   "team_id": "yandex_2026",
+   "event_id": "ewc26_tournament",
+   "event": "Esports World Cup 2026",
+   "participant": "Team Yandex",
+   "source": "https://dotesports.com/dota-2/guides/dota-2-ewc-2026-schedule-results",
+   "players": [
+    {
+     "name": "watson",
+     "position": 1,
+     "pro_id": "watson_yandex_2026"
+    },
+    {
+     "name": "CHIRA_JUNIOR",
+     "position": 2,
+     "pro_id": "chira_junior_yandex_2026"
+    },
+    {
+     "name": "DM",
+     "position": 3,
+     "pro_id": "dm_yandex_2026"
+    },
+    {
+     "name": "Saksa",
+     "position": 4,
+     "pro_id": "saksa_yandex_2026"
+    },
+    {
+     "name": "Malady",
+     "position": 5,
+     "pro_id": "snapshot_yandex_2026_malady_yandex_2026_ti2026_invite"
+    }
+   ]
+  },
+  {
+   "id": "betboom_2026_ewc26_tournament",
+   "team_id": "betboom_2026",
+   "event_id": "ewc26_tournament",
+   "event": "Esports World Cup 2026",
+   "participant": "BB Team",
+   "source": "https://dotesports.com/dota-2/guides/dota-2-ewc-2026-schedule-results",
+   "players": [
+    {
+     "name": "Kiritych~",
+     "position": 1,
+     "pro_id": "kiritych_betboom_2026"
+    },
+    {
+     "name": "gpk~",
+     "position": 2,
+     "pro_id": "gpk_betboom_2026"
+    },
+    {
+     "name": "MieRo`",
+     "position": 3,
+     "pro_id": "miero_betboom_2026"
+    },
+    {
+     "name": "Save-",
+     "position": 4,
+     "pro_id": "save_betboom_2026"
+    },
+    {
+     "name": "Kataomi",
+     "position": 5,
+     "pro_id": "kataomi_betboom_2026"
+    }
+   ]
+  },
+  {
+   "id": "parivision_2026_ewc26_tournament",
+   "team_id": "parivision_2026",
+   "event_id": "ewc26_tournament",
+   "event": "Esports World Cup 2026",
+   "participant": "PVISION",
+   "source": "https://dotesports.com/dota-2/guides/dota-2-ewc-2026-schedule-results",
+   "players": [
+    {
+     "name": "Satanic",
+     "position": 1,
+     "pro_id": "satanic_parivision_2026"
+    },
+    {
+     "name": "No[o]ne-",
+     "position": 2,
+     "pro_id": "noone_parivision_2026"
+    },
+    {
+     "name": "Noticed",
+     "position": 3,
+     "pro_id": "noticed_parivision_2026"
+    },
+    {
+     "name": "9Class",
+     "position": 4,
+     "pro_id": "9class_parivision_2026"
+    },
+    {
+     "name": "Dukalis",
+     "position": 5,
+     "pro_id": "dukalis_parivision_2026"
+    }
+   ]
+  }
+ ]
+}

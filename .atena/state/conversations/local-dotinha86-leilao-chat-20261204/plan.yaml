@@ -1,0 +1,20 @@
+version: 2
+conversation:
+  key: local-dotinha86-leilao-chat-20261204
+  kind: local
+  evidence: "PLAN-DOTA86-054 r3. B-001 a B-003 executados por lote. B-004 a B-006 aprovados nesta conversa em 2026-12-04 com a mensagem 'aprovar o resto do plano por plano'."
+active_plan:
+  id: PLAN-DOTA86-054
+  spec_id: SPEC-DOTA86-054
+  current_step: S-006
+  total_steps: 6
+  status: ACTIVE
+  approval:
+    mode: per-plan
+    checkpoint: PLAN
+    status: APPROVED
+plan_cursor:
+  current: "S-006 Trocas, Leilão e canais implementados localmente. Aceitação do piloto aguarda migrações e teste concorrente em PostgreSQL, configuração e autorização do ambiente."
+  next: null
+suspension: null
+deferred_requests: []

@@ -149,6 +149,9 @@ SHOPS = (
     ("fim do early", "early", "initial"),
     ("late", "mid", "complete"),
 )
+BUILD_LISTS = ("starting", "mid_items", "items")
+SHOP_QUEUES = {"inicial": ("starting",), "fim do early": ("mid_items", "starting"), "late": ("items",)}
+MID_COMPLETE_ITEMS = frozenset({"drum_of_endurance", "vanguard"})
 POSITION_GOLD = {                   # renda base por posição e fase (prioridade de farm)
     1: {"early": 4500, "mid": 15400},
     2: {"early": 4000, "mid": 13300},

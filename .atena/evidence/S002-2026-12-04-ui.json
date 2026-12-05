@@ -1,0 +1,24 @@
+{
+  "user": "b006integrated_360",
+  "suggestion_previewed": true,
+  "suggestion_rows": [
+    "Pos 1: Ace · Medusa",
+    "Pos 2: Nisha · Gyrocopter",
+    "Pos 3: MinD_ContRoL · Spectre",
+    "Pos 4: Kiri · Largo",
+    "Pos 5: RESPECT · Mirana"
+  ],
+  "cancel_kept_draft_unchanged": true,
+  "draft_changed_only_after_explicit_choice": true,
+  "saved_deck_unchanged_without_save": true,
+  "owned_candidates_in_late_queue": 1,
+  "strength_filter_results": 1,
+  "filtered_items_are_from_owned_candidates": true,
+  "late_queue_contains_owned_heart": true,
+  "initial_queue_excludes_late_heart": true,
+  "owned_pro_candidates_for_position_2": 5,
+  "position_2_filter_results": 1,
+  "position_filter_is_subset_of_owned_candidates": true,
+  "filter_result_preview": "Heart of Tarrasque\nFOR +8\n+8,4 FOR · 5.000 de ouro",
+  "phase_picker_title": "Item de late game"
+}

@@ -1,0 +1,229 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+import { api } from "../api.js";
+import DeckBuild, { BuildThumbnail } from "../DeckBuild.jsx";
+import { CardSlot } from "../DeckLanes.jsx";
+import { Glyph, PosGlyph } from "../Icons.jsx";
+import { candidates, normalizeDeck, placeCard, POS_NAME, tacticText } from "../deck.js";
+import { GUIDE_CHANGED } from "../guide/Guide.jsx";
+import { CardPicker, Skeleton } from "../ui.jsx";
+import ChallengeModal from "./ChallengeModal.jsx";
+
+const format = (number) => Math.round(number).toLocaleString("pt-BR");
+
+export default function Challenge({ ctx, decks, selected, mode, opponent, opponentDetails, opponentHeroes = [], opponentPower, career, training, tip, onCancel, onSaved, onStart }) {
+  const { cat, confirm, setLeaveGuard, notify } = ctx;
+  const [saved, setSaved] = useState(() => normalizeDeck(decks.find((deck) => String(deck.id) === selected) ?? decks[0]));
+  const [draft, setDraft] = useState(saved);
+  const [cards, setCards] = useState(null);
+  const [cardError, setCardError] = useState("");
+  const [position, setPosition] = useState(1);
+  const [lineup, setLineup] = useState(false);
+  const [picker, setPicker] = useState(null);
+  const [result, setResult] = useState(null);
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState("");
+  const [showSavePrompt, setShowSavePrompt] = useState(false);
+  const saveButton = useRef(null);
+  const lock = useRef(false);
+  const dirty = JSON.stringify(draft) !== JSON.stringify(saved);
+  const provisional = draft.id === training?.deck.id;
+  const guarded = useRef(dirty);
+  guarded.current = dirty;
+  const preview = result?.draft === draft ? result.preview : null;
+  const previewError = result?.draft === draft ? result.error : null;
+  const forecast = previewError ? null : result?.preview?.build;
+  const slot = draft.slots.find((entry) => entry.position === position) ?? draft.slots[0];
+  const available = useMemo(() => provisional && cards ? [...cards, ...training.loans] : cards, [cards, provisional, training]);
+  const byId = useMemo(() => Object.fromEntries((available ?? []).map((card) => [card.id, card])), [available]);
+  const choices = picker && available ? candidates(cat, available, draft, picker, picker.keep) : [];
+  const reasons = new Map(choices.map(({ card, reason }) => [card.id, card.loan ? `Empréstimo · ${reason}` : reason]));
+
+  useEffect(() => {
+    setLeaveGuard(() => guarded.current);
+    return () => setLeaveGuard(null);
+  }, [setLeaveGuard]);
+  useEffect(() => {
+    let active = true;
+    api("collection").then((collection) => { if (active) setCards(collection); }, (failure) => { if (active) setCardError(failure.message); });
+    return () => { active = false; };
+  }, []);
+  useEffect(() => {
+    if (!cards) return undefined;
+    let active = true;
+    const timer = setTimeout(() => {
+      const { tactic, team_card, slots } = draft;
+      api(provisional ? training.path : "decks/preview", { tactic, team_card, slots }).then(
+        (next) => { if (active) setResult({ draft, preview: next }); },
+        (failure) => { if (active) setResult({ draft, error: failure.message }); },
+      );
+    }, 250);
+    return () => { active = false; clearTimeout(timer); };
+  }, [draft, cards, provisional, training]);
+
+  const updateSlot = (patch) => setDraft((deck) => ({ ...deck, slots: deck.slots.map((entry) => entry.position === slot.position ? { ...entry, ...patch } : entry) }));
+  const mayDiscard = () => !dirty || confirm({ title: "Descartar alterações?", confirmLabel: "Descartar alterações", danger: true,
+    body: <p>As alterações em <b>{saved.name}</b> serão descartadas.</p> });
+  const resetDraft = (deck) => {
+    setSaved(deck);
+    setDraft(deck);
+    setShowSavePrompt(false);
+    setError("");
+  };
+  const switchDeck = async (id) => {
+    const next = decks.find((deck) => String(deck.id) === id);
+    if (next && !lock.current && await mayDiscard()) resetDraft(normalizeDeck(next));
+  };
+  const cancel = async () => {
+    if (!lock.current && await mayDiscard()) {
+      guarded.current = false;
+      onCancel();
+    }
+  };
+  const run = async (action, fn) => {
+    if (lock.current) return;
+    lock.current = true;
+    setBusy(action);
+    setError("");
+    try { await fn(); } catch (failure) { setError(failure.message); }
+    finally { lock.current = false; setBusy(""); }
+  };
+  const save = () => run("save", async () => {
+    const deck = normalizeDeck(await api("decks", draft));
+    resetDraft(deck);
+    onSaved(deck, preview?.potenciais?.poder_efetivo);
+    notify("Deck salvo");
+    window.dispatchEvent(new Event(GUIDE_CHANGED));
+  });
+  const start = () => {
+    if (provisional) run("start", () => onStart(draft, true));
+    else if (dirty) {
+      setShowSavePrompt(true);
+      saveButton.current?.focus();
+    } else run("start", () => onStart(saved));
+  };
+  const pick = (card) => {
+    const result = placeCard(cat, draft, card, picker.position, undefined, picker.queue);
+    if (result.error) setError(result.error);
+    else setDraft(result.deck);
+  };
+  const editCard = (kind, label, card) => setPicker({ kind, title: label, position: slot.position, keep: card });
+
+  return (
+    <ChallengeModal titleId="challenge-title" onClose={cancel}>
+    <div className="challenge">
+      <header className="challenge-bar row">
+        <div>
+          <span className="small muted">{mode}</span>
+          <h2 id="challenge-title">Preparar desafio</h2>
+        </div>
+        <button type="button" className="ghost icon" aria-label="Fechar preparação" disabled={!!busy} onClick={cancel}>
+          <Glyph id="close" size={18} />
+        </button>
+      </header>
+      <div className="grid challenge-scroll">
+      <header className="panel challenge-head">
+        <div className="grid">
+          <label className="challenge-select">Seu deck
+            <select value={saved.id} disabled={!!busy} onChange={(event) => switchDeck(event.target.value)}>
+              {decks.map((deck) => <option key={deck.id} value={deck.id}>{deck.name}</option>)}
+            </select>
+          </label>
+          {provisional && <button type="button" disabled={!!busy} onClick={() => run("draw", async () => {
+            if (await mayDiscard()) resetDraft(normalizeDeck((await api(training.path)).deck));
+          })}>Sortear formação</button>}
+          {provisional && <span className="small muted">Cartas emprestadas só jogam no Pro Net e não recebem XP.</span>}
+          {tip && <span className="small muted">{tip}</span>}
+          {preview?.completo && <span className="small challenge-power challenge-power-you">
+            <span>Power Deck</span> <b>{format(preview.potenciais.poder_efetivo)}</b>
+          </span>}
+        </div>
+        <div className="challenge-opponent">
+          <span className="small muted">Adversário</span>
+          <h2>{opponent}</h2>
+          <div className="small muted">{opponentDetails}</div>
+          {opponentPower != null && <span className="small challenge-power challenge-power-opponent">
+            <span>Power Deck adversário</span> <b>{format(opponentPower)}</b>
+          </span>}
+          {opponentHeroes.length > 0 && <div className="challenge-opponent-heroes" role="list" aria-label="Heróis do adversário">
+            {opponentHeroes.map((heroId, index) => {
+              const name = cat.hero[heroId]?.name ?? heroId;
+              return <div className="challenge-opponent-hero" role="listitem" key={`${heroId}-${index}`} title={`${POS_NAME[index + 1] ?? `Posição ${index + 1}`} · ${name}`}>
+                <BuildThumbnail cat={cat} card={{ kind: "hero", card_id: heroId }} width={54} height={42} />
+                <span className="challenge-opponent-hero-name"><small>Pos {index + 1}</small><b>{name}</b></span>
+              </div>;
+            })}
+          </div>}
+        </div>
+      </header>
+
+      {cardError && <p className="error" role="alert">Não foi possível carregar a coleção. {cardError}</p>}
+      {!cards && !cardError && <Skeleton lines={4} />}
+      {cards && (
+        <fieldset className="challenge-editor grid" disabled={!!busy}>
+          <legend className="sr-only">Editor de build</legend>
+          <div className="challenge-build-head row">
+            <h2>Build por herói</h2>
+            <button type="button" aria-expanded={lineup} aria-controls="challenge-lineup" onClick={() => setLineup(!lineup)}>Editar time e tática</button>
+          </div>
+          <div className="challenge-positions" aria-label="Posições do time" role="group">
+            {draft.slots.map((entry) => {
+              const hero = byId[entry.hero];
+              return (
+                <button type="button" key={entry.position} aria-pressed={entry.position === slot.position} onClick={() => setPosition(entry.position)}>
+                  {hero && <BuildThumbnail cat={cat} card={hero} width={48} height={38} />}
+                  <span className="challenge-position-name"><small><PosGlyph pos={entry.position} size={12} /> {POS_NAME[entry.position]}</small>
+                    <b>{cat.hero[hero?.card_id]?.name ?? "Escolher herói"}</b></span>
+                </button>
+              );
+            })}
+          </div>
+          {byId[slot.hero] && (
+            <div className="row challenge-selected-hero">
+              <BuildThumbnail cat={cat} card={byId[slot.hero]} width={96} height={54} />
+              <b>{cat.hero[byId[slot.hero].card_id]?.name}</b>
+            </div>
+          )}
+          <section className="panel grid" id="challenge-lineup" hidden={!lineup}>
+            <div className="row">
+              <CardSlot cat={cat} card={byId[slot.pro]} label="Escolher pro-player" onPick={() => editCard("pro", "Escolher pro-player", slot.pro)} />
+              <CardSlot cat={cat} card={byId[slot.hero]} label="Escolher herói" onPick={() => editCard("hero", "Escolher herói", slot.hero)} />
+              {(byId[slot.pro]?.loan || byId[slot.hero]?.loan) && <small className="muted">
+                {byId[slot.pro]?.loan && byId[slot.hero]?.loan ? "Pro e herói emprestados" : byId[slot.pro]?.loan ? "Pro emprestado" : "Herói emprestado"}
+              </small>}
+              <CardSlot cat={cat} card={byId[draft.team_card]} label="Escolher time" onPick={() => editCard("team", "Escolher time", draft.team_card)} />
+              {draft.team_card && <button type="button" onClick={() => setDraft({ ...draft, team_card: null })}>Remover time</button>}
+            </div>
+            <label className="challenge-select">Tática
+              <select value={draft.tactic} onChange={(event) => setDraft({ ...draft, tactic: event.target.value })}>
+                {Object.entries(cat.tactics).map(([id, name]) => <option key={id} value={id}>{name}</option>)}
+              </select>
+            </label>
+            <span className="small muted">{tacticText(cat.rules, draft.tactic)}</span>
+          </section>
+          {previewError && <p className="error" role="status">Prévia indisponível. {previewError}</p>}
+          <DeckBuild key={slot.position} cat={cat} slot={slot} byId={byId} forecast={forecast?.[slot.position]} onSlot={updateSlot}
+            updating={result?.draft !== draft} forecastSlot={result?.draft.slots.find((entry) => entry.position === slot.position)}
+            onAdd={(queue, title) => setPicker({ kind: "item", queue, title, position: slot.position })} />
+        </fieldset>
+      )}
+      </div>
+
+      <footer className="panel challenge-footer">
+        {error && <p className="error" role="alert">{error}</p>}
+        {showSavePrompt && dirty && <p role="status">Salve ou descarte as alterações antes de iniciar a partida.</p>}
+        <div className="row challenge-footer-actions">
+          <button type="button" disabled={!!busy} onClick={cancel}>Voltar</button>
+          {dirty && <button type="button" disabled={!!busy} onClick={async () => { if (await mayDiscard()) resetDraft(saved); }}>Descartar alterações</button>}
+          {dirty && !provisional && <button type="button" ref={saveButton} disabled={!!busy} onClick={save}>{busy === "save" ? "Salvando…" : "Salvar alterações"}</button>}
+          <button type="button" className="primary" {...(career ? { "data-guide": "pve.start" } : {})} disabled={!!busy || (provisional && !preview?.completo)} onClick={start}>
+            <Glyph id="swords" size={16} /> {busy === "start" ? "Iniciando…" : "Iniciar partida"}
+          </button>
+        </div>
+      </footer>
+      <CardPicker open={!!picker} onClose={() => setPicker(null)} cat={cat} title={picker?.title}
+        cards={choices.map(({ card }) => card)} reason={(card) => reasons.get(card.id)} onPick={pick}
+        attributeFilter={picker?.kind === "item"} positionFilter={["pro", "hero"].includes(picker?.kind)} positionContext={picker?.position} />
+    </div>
+    </ChallengeModal>
+  );
+}

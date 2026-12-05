@@ -56,7 +56,7 @@ def weekly_pool(day) -> list[tuple[str, str]]:
 
 def _vip(p: Player, state: WheelState | None, today) -> dict:
     won = timezone.localdate(state.vip_won_at) if state and state.vip_won_at else None
-    closed = p.pve_cleared >= AMATEUR_STAGES
+    closed = p.pve_cleared >= AMATEUR_STAGES or (p.career_progress or {}).get("amateur_complete", False)
     ok = W.vip_allowed(closed, won, today)
     reason = None if ok else "amateur" if not closed else "cooldown"
     return {"eligible": ok, "reason": reason, "days": W.VIP_DAYS, "cooldown_days": W.VIP_COOLDOWN_DAYS,
@@ -75,7 +75,7 @@ def summary(p: Player) -> dict | None:
 
 def _last(p: Player) -> dict | None:
     """O último prêmio, para a tela (sem a chave do pedido nem os ids das cartas)."""
-    entry = Ledger.objects.filter(player=p, action=ACTION).order_by("-pk").first()
+    entry = Ledger.progress(p).filter(action=ACTION).order_by("-pk").first()
     if not entry:
         return None
     detail = {k: v for k, v in entry.detail.items() if k not in ("request", "cards", "chests", "batch")}
@@ -116,7 +116,7 @@ def spin(player_id: int, request_id, batch: str | None = None) -> dict:
     if not isinstance(request_id, str) or not REQUEST_ID.match(request_id):
         raise S.GameError("Pedido de giro inválido")
     p = S._locked(player_id)                      # a linha travada serializa os giros da conta
-    done = Ledger.objects.filter(player=p, action=ACTION, detail__request=request_id).first()
+    done = Ledger.progress(p).filter(action=ACTION, detail__request=request_id).first()
     if done:
         return done.detail
     if _locked_out(p):
@@ -162,7 +162,7 @@ def spin_all(player_id: int, request_id) -> list[dict]:
     if not isinstance(request_id, str) or not REQUEST_ID.match(request_id) or len(request_id) > 60:
         raise S.GameError("Pedido de giro inválido")
     p = S._locked(player_id)
-    done = list(Ledger.objects.filter(player=p, action=ACTION, detail__batch=request_id).order_by("pk"))
+    done = list(Ledger.progress(p).filter(action=ACTION, detail__batch=request_id).order_by("pk"))
     if done:
         return [entry.detail for entry in done]
     S.require_perk(p, "wheel_multi")

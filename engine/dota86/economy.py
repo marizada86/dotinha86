@@ -7,7 +7,7 @@ Valores calibrados pelo simulador de economia (ECON-r1, 2026-11-30).
 
 # --- Pontos (loja de colecionáveis) --------------------------------------
 # --- VIP (PLAN-DOTA86-007, aprovado em 2026-11-30) ------------------------
-# O VIP (5 Marizetes por mês) é a única forma de pay-to-win: progride ~1,5× o gratuito. Só progressão:
+# O VIP (3 Marizetes por mês) acelera a progressão em relação ao plano gratuito:
 # a fórmula de combate é a mesma para todos. Valores calibrados no simulador de economia (ECON-r4).
 SINGLES_RESET_HOURS = 8      # o limite de pacotes avulsos vale por janela: 00h, 08h e 16h no fuso do jogo
 DAILY_LIMITS = {
@@ -254,11 +254,11 @@ MMR_MEDALS = ((0, "Arauto", 154), (770, "Guardião", 154), (1540, "Cruzado", 154
 # Marizetes nunca compram Pontos, Fragmentos, cartas, raridade ou vantagem de combate (PLAN-003 §4.4).
 # Aqui só a assinatura; as Melhorias por Marizete (PLAN-DOTA86-038) têm os produtos em perks.py.
 # O preço que vale é o do central (carteira); este é o preço esperado, mostrado antes do orçamento.
-# Pacotes (PLAN-DOTA86-014 e emenda PLAN-DOTA86-023, decisão do dono em 2026-12-02): mês de 30 dias a 5 Marizetes;
+# Pacotes (PLAN-DOTA86-060 B-004): mês de 30 dias a 3 Marizetes;
 # pacotes de 1, 3 e 6 meses SEM desconto (15 e 30), só para pagar de uma vez; soma ao que restar, sem reembolso nem
 # renovação automática. O central precisa ter os mesmos produtos e preços (passagem S2); até lá os pacotes ficam
 # escondidos (settings.WALLET_BUNDLES_ENABLED). O pacote de 12 meses deixou de existir.
-VIP_MONTH_PRICE = 5
+VIP_MONTH_PRICE = 3
 VIP_MONTH_DAYS = 30
 VIP_BUNDLE_DISCOUNT = {1: 0.0, 3: 0.0, 6: 0.0}
 

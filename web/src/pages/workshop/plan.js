@@ -1,6 +1,7 @@
 // Regras de tela da Oficina (PLAN-DOTA86-031 §4.1), sem React: onde cada carta está nos decks, a ordem das linhas, os
 // contadores das abas e a aba que abre sozinha. Nada aqui decide preço ou limite: isso vem da API.
 // Confere: npm run test:workshop
+import { itemIds } from "../../deck.js";
 
 export const TRAIN_STEPS = [10, 50, 100];
 
@@ -11,7 +12,7 @@ export function deckPlaces(decks, cards) {
   const put = (id, deck, pos) => { if (id != null && !byCard.has(id)) byCard.set(id, { deck, pos }); };
   for (const d of decks ?? []) {
     for (const s of d.slots ?? []) {
-      for (const id of [s.pro, s.hero, ...(s.starting ?? []), ...(s.items ?? [])]) put(id, d.name, s.position);
+      for (const id of [s.pro, s.hero, ...itemIds(s)]) put(id, d.name, s.position);
     }
     put(d.team_card, d.name, null);
   }

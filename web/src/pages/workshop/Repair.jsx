@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { RARITIES, RARITY_LABEL, api, cardInfo } from "../../api.js";
 import { Glyph } from "../../Icons.jsx";
 import { CardPicker, EmptyState } from "../../ui.jsx";
@@ -16,12 +16,12 @@ const REPAIR_BATCH_MAX = 60;
 export default function Repair({ ctx, cards, worn: wornRaw, forge, run, places }) {
   const { me, cat, confirm } = ctx;
   const [target, setTarget] = useState(null);
+  const [selectedIds, setSelectedIds] = useState([]);
   const per = me.prices.repair_per_point;
   const has = (id) => !!me.perks?.includes(id);
   const [bulk, smith, triage] = [has("repair_all"), has("forge_repair"), has("triage")];
   const cost = (c) => missing(c) * per;
   const worn = repairOrder(wornRaw);
-  if (!worn.length) return <section className="panel"><EmptyState icon="shield-ok" text="Nenhum item desgastado." /></section>;
 
   const forgeLeft = forge.cap - forge.today;
   // a Forja exige a posse de um item que ela aceite (PLAN-DOTA86-022): sem ele, o atalho de reparo não aparece
@@ -32,6 +32,17 @@ export default function Repair({ ctx, cards, worn: wornRaw, forge, run, places }
   // cópias forjadas são material de queima: não entram no "Reparar tudo" (pagar para reparar o que vai ser queimado seria perda)
   const real = worn.filter((c) => !c.forged);
   const batch = real.slice(0, REPAIR_BATCH_MAX);
+  const batchKey = batch.map((c) => c.id).join(",");
+  const selected = batch.filter((c) => selectedIds.includes(c.id));
+  const selectedCost = selected.reduce((sum, c) => sum + cost(c), 0);
+  useEffect(() => {
+    const visible = new Set(batch.map((c) => c.id));
+    setSelectedIds((ids) => {
+      const next = ids.filter((id) => visible.has(id));
+      return next.length === ids.length ? ids : next;
+    });
+  }, [batchKey]);
+  if (!worn.length) return <section className="panel"><EmptyState icon="shield-ok" text="Nenhum item desgastado." /></section>;
   const total = batch.reduce((s, c) => s + cost(c), 0);
   const fit = [];
   let spent = 0;
@@ -60,8 +71,11 @@ export default function Repair({ ctx, cards, worn: wornRaw, forge, run, places }
     const sum = list.reduce((s, c) => s + cost(c), 0);
     const inDeck = list.filter((c) => c.in_deck).length;
     const ok = await confirm({ sure: "reparos", title, confirmLabel: `Reparar por ${sum} Fragmentos`,
-      body: <p>{list.length} {list.length === 1 ? "item volta" : "itens voltam"} à durabilidade máxima{inDeck ? `, ${inDeck} deles em decks` : ""}.
-        Custa <b>{sum} Fragmentos</b> (você tem {me.fragments}).{real.length > batch.length ? ` Cada pedido repara até ${REPAIR_BATCH_MAX} itens.` : ""}</p> });
+      body: <>
+        <p>{list.length} {list.length === 1 ? "item volta" : "itens voltam"} à durabilidade máxima{inDeck ? `, ${inDeck} deles em decks` : ""}.
+          Custa <b>{sum} Fragmentos</b> (você tem {me.fragments}).{real.length > batch.length ? ` Cada pedido repara até ${REPAIR_BATCH_MAX} itens.` : ""}</p>
+        <ul>{list.map((c) => <li key={c.id}>{name(c)} · {c.durability}/{c.durability_max} → {c.durability_max}/{c.durability_max} · {cost(c)} Fragmentos</li>)}</ul>
+      </> });
     if (ok) await run(() => api("combat/repair-batch", { cards: list.map((c) => c.id), expected_cost: sum }), `${list.length} ${list.length === 1 ? "item reparado" : "itens reparados"}`);
   };
   const forgeRepair = (c) => run(() => api("combat/forge-repair", { target: c.id }), `${name(c)}: reparado com a Forja`);
@@ -153,6 +167,43 @@ export default function Repair({ ctx, cards, worn: wornRaw, forge, run, places }
           Forja grátis hoje: {forgeLeft}/{forge.cap}{forgeLeft <= 0 ? ` (volta ${resetText(me.today.resets_at)})` : ""}. Em "Mais", cada item tem a Forja grátis e Queimar outra carta.
         </p>
       </div>
+      {bulk && (
+        <section className="repair-select grid" aria-labelledby="repair-select-title">
+          <div className="row repair-select-head">
+            <div>
+              <h3 id="repair-select-title">Escolher itens para reparar</h3>
+              <p className="small muted">Marque só os itens deste lote. A confirmação mostra cada item e o custo; cancelar não altera nada. Até {REPAIR_BATCH_MAX} por vez.</p>
+            </div>
+            <div className="row">
+              <button type="button" onClick={() => setSelectedIds(batch.map((c) => c.id))}>Selecionar os {batch.length} listados</button>
+              <button type="button" className="ghost" disabled={!selectedIds.length} onClick={() => setSelectedIds([])}>Limpar seleção</button>
+            </div>
+          </div>
+          <ul className="repair-select-list">
+            {batch.map((c) => {
+              const checked = selectedIds.includes(c.id);
+              return <li key={c.id}>
+                <label className="repair-select-option">
+                  <input type="checkbox" checked={checked} disabled={!checked && selectedIds.length >= REPAIR_BATCH_MAX}
+                    onChange={(event) => setSelectedIds((ids) => event.target.checked ? [...ids, c.id] : ids.filter((id) => id !== c.id))} />
+                  <span><b>{name(c)}</b><small>{c.durability}/{c.durability_max} · {cost(c)} Fragmentos{c.in_deck ? " · em deck" : ""}</small></span>
+                </label>
+              </li>;
+            })}
+          </ul>
+          <div className="row repair-select-submit">
+            <span className={`small ${selectedCost > me.fragments ? "bad" : "muted"}`} aria-live="polite">
+              {selected.length} {selected.length === 1 ? "item" : "itens"} · {selectedCost} Fragmentos selecionados
+              {selectedCost > me.fragments ? ` · faltam ${selectedCost - me.fragments}` : ` · saldo ${me.fragments}`}
+            </span>
+            <button type="button" className="primary" disabled={!selected.length || selectedCost > me.fragments}
+              onClick={() => repairMany(selected, "Reparar itens escolhidos")}>
+              Reparar seleção · <Frags value={selectedCost} />
+            </button>
+          </div>
+          {real.length > batch.length && <p className="small muted">Há mais itens desgastados; este lote mostra os primeiros {REPAIR_BATCH_MAX} na ordem de reparo.</p>}
+        </section>
+      )}
       <DeckSections mine={mine} rest={rest} render={row} restOpen={!mine.length} />
       <CardPicker open={!!target} onClose={() => setTarget(null)} cat={cat} cards={fodder}
         title={target ? `Queimar para reparar ${name(target)}` : ""}

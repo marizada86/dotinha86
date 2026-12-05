@@ -1,12 +1,8 @@
-"""Circuito PvE em escada (SPEC-DOTA86-005, M1.3).
+"""Bots da escada legada e da Carreira baseada em manifesto.
 
-Cinco circuitos de cinco etapas (SPEC-DOTA86-033); da 6ª etapa em diante o time é fixo. Cada etapa tem um deck-bot **fixo**, para o jogador ver o
-adversário antes e tentar de novo contra o mesmo deck. A forma do bot vem da BotSpec; a seed que
-escolhe time, heróis e tática vem de data/seed/pve_bots.json, gravado pela calibração
-(`tools/pve_sim.py --calibrate --apply`): a taxa de vitória do deck de referência do circuito fica
-perto do alvo da etapa e o poder efetivo cresce etapa a etapa dentro do circuito.
-
-As recompensas de progressão ficam em economy.py; aqui só a forma dos bots e a coleção inicial.
+`CIRCUITS`/`pve_bots.json` continuam para compatibilidade, simulações e saves antigos. A progressão nova
+usa `career_manifest.json`; seus bots são determinísticos por desafio, separados do processo de calibração.
+As recompensas continuam em `economy.py` e na camada de serviços.
 """
 from __future__ import annotations
 
@@ -14,11 +10,12 @@ import copy
 import json
 import random
 from dataclasses import dataclass
+from functools import lru_cache
 from pathlib import Path
 
 from . import rules as R
 from .builders import best_items, best_starting, fresh
-from .catalog import Catalog
+from .catalog import Catalog, item_fits_build_list
 from .collector import _hero_matching, usable_item
 from .model import ItemInstance, Lineup, Slot
 from .power import effective_power, item_attr_value
@@ -52,11 +49,11 @@ class Circuit:
 S, T = "starter", "team"
 CIRCUITS: tuple[Circuit, ...] = (
     Circuit(1, "Circuito Amador", "novo", (               # vencível com a coleção inicial (meta < 15 min)
-        BotSpec(S, "common", 1, 1, 0, False, 0.95),     # tutorial: alvos altos protegem os decks
-        BotSpec(S, "common", 1, 1, 1, False, 0.93),     # iniciais mais fracos (P2 olha o P90)
-        BotSpec(S, "common", 1, 2, 1, False, 0.90),
-        BotSpec(S, "common", 1, 2, 2, False, 0.88),
-        BotSpec(S, "common", 1, 3, 2, False, 0.85),
+        BotSpec(S, "common", 1, 1, 0, True, 0.95),      # amadores agora exibem carta de time
+        BotSpec(S, "common", 1, 1, 1, True, 0.93),
+        BotSpec(S, "common", 1, 2, 1, True, 0.90),
+        BotSpec(S, "common", 1, 2, 2, True, 0.88),
+        BotSpec(S, "common", 1, 3, 2, True, 0.85),
     )),
     # Alvos, níveis e itens da calibração do B-008c2 (CANON-DOTA86-B008c2-alvos; PVE-r10).
     Circuit(2, "Qualificatória Aberta", "comum_nv1", (
@@ -94,6 +91,42 @@ STAGE_COUNT = len(STAGES)          # etapas numeradas de 1 a STAGE_COUNT, em ord
 ITEMS_PER_LIST = 3                 # "Preencher com a coleção": até 3 iniciais e 3 completos por herói
 STAGE_MIN_STEP = 0.02              # poder efetivo de cada bot ≥ 2% acima do anterior no circuito (P1)
 BOTS_FILE = Path(__file__).resolve().parents[2] / "data" / "seed" / "pve_bots.json"
+CAREER_ROSTERS_FILE = Path(__file__).resolve().parents[2] / "data" / "seed" / "career_rosters.json"
+CAREER_MANIFEST_FILE = Path(__file__).resolve().parents[2] / "data" / "seed" / "career_manifest.json"
+CAREER_BALANCE_FILE = CAREER_MANIFEST_FILE.with_name("career_balance.json")
+CAREER_ROUTE_START = 11000
+CAREER_ROUTE_SPAN = 100
+
+
+@lru_cache(maxsize=1)
+def career_manifest() -> dict:
+    return json.loads(CAREER_MANIFEST_FILE.read_text(encoding="utf-8"))
+
+
+def career_routes(manifest: dict | None = None) -> dict[int, dict]:
+    manifest = career_manifest() if manifest is None else manifest
+    numbered = {route.get("stage_group", index): route
+                for index, route in enumerate(manifest["tracks"] + manifest.get("finals", []))}
+    return dict(sorted(numbered.items()))
+
+
+def career_stage_number(group: int, local: int) -> int:
+    return CAREER_ROUTE_START + group * CAREER_ROUTE_SPAN + local
+
+
+@lru_cache(maxsize=1)
+def _career_bot_rosters() -> tuple[dict[str, str], dict[str, dict[int, str]]]:
+    """Mapeia time→snapshot e posição→carta para montar cada bot com o roster do evento."""
+    data = json.loads(CAREER_ROSTERS_FILE.read_text(encoding="utf-8"))
+    snapshots = {}
+    for snapshot in data.get("snapshots", []):
+        players = {
+            int(player["position"]): player["pro_id"]
+            for player in snapshot.get("players", [])
+            if player.get("position") is not None and player.get("pro_id")
+        }
+        snapshots[snapshot["id"]] = players
+    return data.get("bot_snapshots", {}), snapshots
 
 
 def stage_info(n: int) -> tuple[Circuit, int, BotSpec]:
@@ -153,6 +186,135 @@ def _starter_bot(catalog: Catalog, rng: random.Random, spec: BotSpec) -> Lineup:
     return Lineup(slots, team, rng.choice(sorted(R.TACTICS)), "bot", spec.rarity)
 
 
+def career_pronet_bot(catalog: Catalog, stage: int) -> Lineup:
+    """Adversário determinístico do Pro Net; a fase define itens, funções e alinhamento de pros."""
+    if not 1 <= stage <= 40:
+        raise ValueError(f"desafio Pro Net {stage} inexistente")
+    phase = (stage - 1) // 10
+    within = (stage - 1) % 10 + 1
+    phase_spec = career_manifest()["pro_net"]["phases"][phase]
+    rng = random.Random(0xD086000 + stage)
+    all_pros = sorted(catalog.bot_pros().values(), key=lambda x: x.id)
+    if not all_pros:
+        raise ValueError("catálogo sem pros para o Pro Net")
+    heroes = sorted(catalog.heroes.values(), key=lambda x: x.id)
+    initial_pool, complete_pool = _cheap_pools(catalog)
+    uses_items = phase_spec["items"]
+    mid_pool = [item for item in complete_pool if item_fits_build_list(catalog.items[item], "mid_items")]
+    late_pool = [item for item in complete_pool if item_fits_build_list(catalog.items[item], "items")]
+    slots, used_heroes, used_teams = [], set(), set()
+
+    for pos in R.POSITIONS:
+        candidates = [p for p in all_pros if p.team not in used_teams
+                      and (not phase_spec["pro_positions"] or p.position == pos)]
+        if not candidates:
+            candidates = [p for p in all_pros if not phase_spec["pro_positions"] or p.position == pos]
+        if not candidates:
+            raise ValueError(f"catálogo sem pro na posição {pos}")
+        early = phase == 0 and within <= 3
+        pro = rng.choice(([p for p in candidates if p.position != pos] if early else []) or candidates)
+        used_teams.add(pro.team)
+
+        if phase_spec["hero_roles"]:
+            role_heroes = [h for h in heroes if pos in h.positions and h.id not in used_heroes]
+        else:
+            role_heroes = [h for h in heroes if h.id not in used_heroes]
+            if early:
+                role_heroes = [h for h in role_heroes if pos not in h.positions] or role_heroes
+        if not role_heroes:
+            raise ValueError("catálogo sem cinco heróis distintos para o Pro Net")
+        if phase_spec["hero_roles"] and phase_spec["pro_positions"]:
+            signature = [catalog.heroes[h] for h in pro.signature_pool if h in catalog.heroes
+                         and pos in catalog.heroes[h].positions and h not in used_heroes]
+            hero = rng.choice(signature or role_heroes)
+        else:
+            hero = rng.choice(role_heroes)
+        used_heroes.add(hero.id)
+
+        starting = [fresh(catalog, rng.choice(initial_pool), "common")] if uses_items else []
+        mid = [fresh(catalog, rng.choice(mid_pool), "common")] if uses_items and within >= 4 and mid_pool else []
+        late = [fresh(catalog, rng.choice(late_pool), "common")] if uses_items and within >= 7 and late_pool else []
+        slots.append(Slot(pos, pro.id, hero.id, items=late, starting=starting, mid_items=mid,
+                          pro_rarity="common", hero_rarity="common"))
+
+    return Lineup(slots, None, rng.choice(sorted(R.TACTICS)),
+                  f"Pro Net · {phase_spec['name']} · {within}/10", "common")
+
+
+@lru_cache(maxsize=1)
+def _career_roster_data() -> dict:
+    return json.loads(CAREER_ROSTERS_FILE.read_text(encoding="utf-8"))
+
+
+@lru_cache(maxsize=256)
+def career_team_snapshot(team_id: str, preferred_id: str | None = None) -> dict:
+    data = _career_roster_data()
+    preferred = preferred_id or data.get("bot_snapshots", {}).get(team_id)
+    snapshots = [s for s in data.get("snapshots", []) if s.get("team_id") == team_id]
+    if preferred_id:
+        snapshots = [s for s in snapshots if s.get("id") == preferred_id]
+    elif preferred:
+        snapshots.sort(key=lambda s: s.get("id") != preferred)
+    return next((s for s in snapshots if {
+        int(p["position"]) for p in s.get("players", [])
+        if p.get("position") is not None and p.get("pro_id")
+    } == set(R.POSITIONS)), {})
+
+
+@dataclass(frozen=True)
+class CareerBuild:
+    level: int = 1
+    rarity: str = "legendary"
+    initial: int = 2
+    complete: int = 2
+
+
+def career_team_bot(catalog: Catalog, team_id: str, seed: int, snapshot_id: str | None = None,
+                    *, build: CareerBuild = CareerBuild()) -> Lineup:
+    """Bot de carreira de roster por evento, com carta de time e jogadores nas posições registradas."""
+    snapshot = career_team_snapshot(team_id, snapshot_id)
+    if not snapshot:
+        raise ValueError(f"time {team_id} não tem snapshot posicional completo")
+    by_position = {int(p["position"]): p["pro_id"] for p in snapshot["players"]
+                   if p.get("position") is not None and p.get("pro_id")}
+    rng = random.Random(seed)
+    slots, used = [], set()
+    tier = R.RARITIES.index(build.rarity)
+
+    def capped(rarity):
+        return R.RARITIES[min(tier, R.RARITIES.index(rarity))]
+
+    for pos in R.POSITIONS:
+        pro = catalog.pro(by_position[pos])
+        if pro.team != team_id or pro.position != pos:
+            raise ValueError(f"snapshot {snapshot['id']} diverge do catálogo em {team_id}/{pos}")
+        pool = [h for h in pro.signature_pool if h in catalog.heroes and pos in catalog.heroes[h].positions and h not in used]
+        pool = pool or [h.id for h in catalog.heroes.values() if pos in h.positions and h.id not in used]
+        hero_id = rng.choice(sorted(pool))
+        used.add(hero_id)
+        starting = [fresh(catalog, i, capped(catalog.items[i].required_rarity))
+                    for i in best_starting(catalog, hero_id)[:build.initial]]
+        complete = [fresh(catalog, i, capped(catalog.items[i].required_rarity))
+                    for i in best_items(catalog, hero_id, build.complete)]
+        slots.append(Slot(pos, pro.id, hero_id, complete, build.level, starting,
+                          capped(pro.required_rarity), capped(catalog.heroes[hero_id].required_rarity)))
+    team = catalog.teams[team_id]
+    return Lineup(slots, team_id, team.signature_tactic, "bot", capped(team.required_rarity))
+
+
+@lru_cache(maxsize=1)
+def career_balance() -> dict:
+    return json.loads(CAREER_BALANCE_FILE.read_text(encoding="utf-8"))
+
+
+def career_route_bot(catalog: Catalog, team_id: str, stage: int, snapshot_id: str | None = None) -> Lineup:
+    settings = career_balance()["stages"].get(str(stage))
+    if settings and (settings["team_id"], settings["snapshot_id"]) == (team_id, snapshot_id):
+        build = CareerBuild(**settings["build"])
+        return career_team_bot(catalog, team_id, stage, snapshot_id, build=build)
+    return career_team_bot(catalog, team_id, stage, snapshot_id)
+
+
 def _team_bot(catalog: Catalog, rng: random.Random, spec: BotSpec) -> Lineup:
     """Line-up de um time com herói do pool assinatura e itens de melhor valor, cortada pela spec."""
     team = spec.team
@@ -161,11 +323,20 @@ def _team_bot(catalog: Catalog, rng: random.Random, spec: BotSpec) -> Lineup:
     def capped(req: str) -> str:
         return R.RARITIES[min(R.RARITIES.index(req), cap)]
 
+    bot_rosters, snapshots = _career_bot_rosters()
+    snapshot_id = bot_rosters.get(team)
+    snapshot = snapshots.get(snapshot_id, {}) if snapshot_id else {}
     slots, taken = [], set()
     for pos in R.POSITIONS:
-        # posição repetida: joga o primeiro por id; posição vaga: "Reserva" anônima (E3)
-        mine = sorted(p.id for p in catalog.pros.values() if p.team == team and p.position == pos)
-        pro = catalog.pro(mine[0] if mine else f"reserva_{pos}")
+        roster_pro_id = snapshot.get(pos)
+        if roster_pro_id:
+            pro = catalog.pro(roster_pro_id)
+            if pro.team != team or pro.position != pos:
+                raise ValueError(f"roster {snapshot_id}: carta {roster_pro_id} não corresponde ao time/posição {team}/{pos}")
+        else:
+            # Posição vaga: Reserva anônima (E3); sem snapshot, mantém o primeiro registro existente.
+            mine = sorted(p.id for p in catalog.pros.values() if p.team == team and p.position == pos)
+            pro = catalog.pro(mine[0] if mine else f"reserva_{pos}")
         pool = [h for h in pro.signature_pool if pos in catalog.heroes[h].positions and h not in taken] \
             or [h.id for h in catalog.heroes.values() if pos in h.positions and h.id not in taken]
         hero = rng.choice(sorted(pool))

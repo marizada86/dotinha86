@@ -1,0 +1,135 @@
+{
+  "season": 2026,
+  "phases": [
+    {
+      "id": "ti26_cn_rq", "name": "TI 2026 · Classificatória da China", "region": "CN", "route": "CN", "expected": 8,
+      "source": "https://dotesports.com/dota-2/news/ti-2026-china-qualifier-schedule-results",
+      "teams": [
+        ["roar_gaming_2026", "Roar Gaming", ["ukiyo", "ButterflyEffect", "生死", "CatYou", "LOyd"]],
+        ["grey_track_2026", "Grey Track", ["RA1NCLOUD", "Dust", "Beyond", "Rico", "Undyne"]],
+        ["cloud_rising_2026", "Cloud Rising", ["Yume", "Q7", "Ice Coke", "sheep", "谢乐zzz张泽中"]],
+        ["game_master_2026", "Game Master", ["flyfly", "MooN", "JT-", "Pyw", "TK"]],
+        ["team_refuser_2026", "Team Refuser", ["Monet", "Paparazi", "Yang", "BoBoKa", "poloson"]],
+        ["yakult_brothers_2026", "Yakult Brothers", ["Lou", "Setsu", "项羽", "kaka", "天命"]],
+        ["vici_2026", "Vici Gaming", ["shiro", "Xm", "Bach", "XinQ", "y`"]],
+        ["resilience_2026", "Team Resilience", ["YSR-04E", "Echozz", "niu", "planet", "zzq"]]
+      ]
+    },
+    {
+      "id": "ti26_sa_rq", "name": "TI 2026 · Classificatória da América do Sul", "region": "SA", "route": "SA", "expected": 10,
+      "source": "https://dotesports.com/dota-2/news/ti-2026-south-america-qualifier-schedule-results",
+      "teams": [
+        ["rising_rage_2026", "RisingRage", ["DCMC", "Jam3s", "Hermit", "Kiri", "CHAAANNN"]],
+        ["x5gaming_2026", "x5 Gaming", ["Ribau", "mini", "Arkano", "Fer", "Bastian"]],
+        ["lindorfitos_2026", "Lindorfitos", ["DaaD-", "Alone", "Adrian", "Monhty", "Stinger"]],
+        ["hokori_2026", "Hokori", ["Lumière", "Benjimon", "Vitaly", "Asao", "Gardick"]],
+        ["estar_backs_2026", "Estar Backs", ["Parker", "S1RENM", "Snufy", "Michael-", "Accel"]],
+        ["red_hot_chilli_pibble_2026", "Red Hot Chili Pibble", ["Kotaro", "lalatronii", "Ryu", "Mjz", "Prada"]],
+        ["team_nemesis_2026", "Team Nemesis", ["rubikon155", "4nalog", "Jabz", "Lelis", "Yamsun"]],
+        ["amaru_2026", "Amaru Gaming", ["K1", "PiPi", "Oscar", "Genek", "Panda"]],
+        ["playtime_2026", "PlayTime", ["Wits", "DarkMago", "Frank", "Scofield", "Elmisho"]],
+        ["lgd_2026", "LGD Gaming", ["Yuma", "TaiLung", "Wisper", "Thiolicor", "KJ"]]
+      ]
+    },
+    {
+      "id": "ti26_sea_rq", "name": "TI 2026 · Classificatória do Sudeste Asiático", "region": "SEA", "route": "SEA", "expected": 10,
+      "source": "https://dotesports.com/dota-2/guides/ti-2026-sea-qualifier-schedule-results",
+      "teams": [
+        ["mentality_monsters_2026", "Mentality Monsters", ["Cije", "GaN-", "egxrdemxn", "OneJey", "Juju"]],
+        ["yangon_galacticos_2026", "Yangon Galacticos", ["Ksh", "Young PH", "Rupido", "Dric", "Teehee"]],
+        ["interactive_philippines_2026", "InterActive Philippines", ["jedd", "lewis", "V", "Erice", "Grimz"]],
+        ["direborn_2026", "Direborn", ["db-", "Pota2", "womy", "deko", "PlayHard"]],
+        ["carstensz_2026", "Carstensz Esports", ["Dreamocel", "salamat1", "seimei", "Ahyad", "Ace12"]],
+        ["execration_2026", "Execration", ["Akashi", "Bob", "Tino", "Shanks", "cml"]],
+        ["glyph_2026", "GLYPH", ["JaCkky", "Emo", "zeal", "Jhocam", "NARMAN"]],
+        ["rekonix_2026", "REKONIX", ["Jikroy", "inYourdreaM", "Fbz", "dalul", "Varizh"]],
+        ["grind_back_2026", "Grind Back", ["23savage", "Ken", "Nikko", "Q", "Oli"]],
+        ["og_2026", "OG", ["Natsumi", "Yopaj-", "Raven", "TIMS", "skem"]]
+      ]
+    },
+    {
+      "id": "ti26_na_rq", "name": "TI 2026 · Classificatória da América do Norte", "region": "NA", "route": "NA", "expected": 4,
+      "source": "https://dotesports.com/dota-2/guides/ti-2026-north-america-qualifier-schedule-results",
+      "teams": [
+        ["gg_boom_2026", "GG Boom", ["GG BOND", "lamperouge", "Loon", "历飞雨", "Dr. Strangelove"]],
+        ["the_bug_2026", "The Bug", ["boris", "iAnnihilate", "monkeys-forever", "Newsham", "empyreaN"]],
+        ["4_anchors_2026", "4 Anchors and Ilmeria", ["dnm", "Ilmeria", "King Potato", "bigfatbee", "Yanbura"]],
+        ["gamerlegion_2026", "GamerLegion", ["Ghost", "RCY", "Fayde", "Bignum", "Speeed"]]
+      ]
+    },
+    {
+      "id": "ti26_eu_rq", "name": "TI 2026 · Classificatória Europeia", "region": "EU", "route": "EU", "expected": 16,
+      "source": "https://dotesports.com/dota-2/guides/ti-2026-europe-qualifier-schedule-results",
+      "teams": [
+        ["vp_prodigy_2026", "VP.Prodigy", ["cutie", "Serenada", "Miyaoo", "raregods", "JANTER"]],
+        ["rune_eaters_2026", "Rune Eaters", ["Darklord^", "Copy", "Malik", "Ekki", "aik"]],
+        ["ic_insanity_2026", "IC x Insanity", ["423", "Stojkov", "laise", "Fernans", "Se"]],
+        ["4ikibamboni_2026", "4ikibamboni", ["yowaai", "Ethereal", "Ankou", "ani-san", "waveformn"]],
+        ["modus_2026", "MODUS", ["bottega", "Mirele", "seraphicyy", "prblms", "kasane"]],
+        ["team_bald_2026", "Team Bald", ["Shad", "sanctity-", "Xibbe", "mrls", "Bengan"]],
+        ["mouz_2026", "MOUZ", ["Crystallis", "MidOne", "BOOM", "yamich", "panto"]],
+        ["enjoy_2026", "Enjoy", ["v1olent`", "squad1x", "мистер мораль", "swedenstrong", "Rein"]],
+        ["power_rangers_2026", "Power Rangers", ["TA2000", "Nicky`Cool", "alberkaaa", "Immersion", "Hduo"]],
+        ["navi_2026", "Natus Vincere", ["gotthejuice", "Niku", "pma", "daze", "Riddys"]],
+        ["yellow_submarine_2026", "Yellow Submarine", ["shigetsu", "Rain", "Batyuk", "ryota", "Xakoda"]],
+        ["virtus_pro_2026", "Virtus.pro", ["Timado", "Abed", "SaberLight", "Hellscream", "Fly"]],
+        ["l1_2026", "HULIGANI", ["ssnovv1", "Mirage`", "Vazya", "sayuw", "RESPECT"]],
+        ["nigma_2026", "Nigma Galaxy", ["SumaiL", "lorenof", "Davai", "OmaR", "GH"]],
+        ["parivision_2026", "TEAM VISION", ["Satanic", "No[o]ne-", "Noticed", "9Class", "Dukalis"]],
+        ["spirit_2026", "Team Spirit", ["Yatoro", "Larl", "Collapse", "not me", "rue"]]
+      ]
+    },
+    {
+      "id": "ewc26_tournament", "name": "Esports World Cup 2026", "region": "WORLD", "route": "EWC2026", "expected": 24,
+      "source": "https://dotesports.com/dota-2/guides/dota-2-ewc-2026-schedule-results",
+      "teams": [
+        ["ic_insanity_2026", "IC x Insanity", ["423", "Stojkov", "laise", "Fernans", "Se"]],
+        ["team_nemesis_2026", "Team Nemesis", ["rubikon155", "4nalog", "Jabz", "Lelis", "Yamsun"]],
+        ["l1_2026", "L1GA Team", ["ssnovv1", "Mirage`", "Vazya", "Zayac", "RESPECT"]],
+        ["power_rangers_2026", "Poor Rangers", ["TA2000", "Nicky`Cool", "alberkaaa", "Immersion", "Hduo"]],
+        ["og_2026", "OG", ["Natsumi", "Yopaj-", "Raven", "TIMS", "skem"]],
+        ["rekonix_2026", "REKONIX", ["Jikroy", "inYourdreaM", "Fbz", "dalul", "Varizh"]],
+        ["level_up_2026", "Level UP", ["WoE", "Ainkrad", "bb3px", "queezy", "Htrd"]],
+        ["gamerlegion_2026", "GamerLegion", ["Ghost", "RCY", "Fayde", "Bignum", "Speeed"]],
+        ["playtime_2026", "PlayTime", ["Wits", "DarkMago", "Frank", "Scofield", "Elmisho"]],
+        ["virtus_pro_2026", "Virtus.pro", ["Timado", "Abed", "SaberLight", "Hellscream", "Fly"]],
+        ["xtreme_2026", "Xtreme Gaming", ["Ame", "NothingToSay", "Xxs", "fy", "xNova"]],
+        ["lgd_2026", "LGD Gaming", ["Yuma", "TaiLung", "Wisper", "Thiolicor", "KJ"]],
+        ["mouz_2026", "MOUZ", ["Crystallis", "MidOne", "BOOM", "yamich", "panto"]],
+        ["aurora_2026", "Aurora Gaming", ["Nightfall", "Mikoto", "Ws", "Mira", "kaori"]],
+        ["liquid_2026", "Team Liquid", ["m1CKe", "Nisha", "Ace", "Boxi", "tOfu"]],
+        ["1win_2026", "1w Team", ["Pure", "bzm", "33", "Ari", "Whitemon"]],
+        ["rune_eaters_2026", "Rune Eaters", ["Darklord^", "Copy", "Malik", "Eikki", "aik"]],
+        ["spirit_2026", "Team Spirit", ["Yatoro", "Larl", "Collapse", "not me", "rue"]],
+        ["falcons_2026", "Team Falcons", ["skiter", "Malr1ne", "ATF", "Cr1t-", "Sneyking"]],
+        ["nigma_2026", "Nigma Galaxy", ["SumaiL", "lorenof", "Davai", "OmaR", "GH"]],
+        ["vici_2026", "Vici Gaming", ["shiro", "Xm", "Bach", "XinQ", "y`"]],
+        ["yandex_2026", "Team Yandex", ["watson", "CHIRA_JUNIOR", "DM", "Saksa", "Malady"]],
+        ["betboom_2026", "BB Team", ["Kiritych~", "gpk~", "MieRo`", "Save-", "Kataomi"]],
+        ["parivision_2026", "PVISION", ["Satanic", "No[o]ne-", "Noticed", "9Class", "Dukalis"]]
+      ]
+    },
+    {
+      "id": "ti26_tournament", "name": "The International 2026", "region": "WORLD", "route": "TI2026", "expected": 16,
+      "source": "https://dotesports.com/dota-2/news/dota-2-ti-2026-schedule-results",
+      "teams": [
+        ["l1_2026", "HULIGANI", ["ssnovv1", "Mirage`", "Corrupted", "sayuw", "RESPECT"]],
+        ["og_2026", "OG", ["Natsumi", "Yopaj-", "Raven", "TIMS", "skem"]],
+        ["xtreme_2026", "Xtreme Gaming", ["Ame", "NothingToSay", "Xxs", "fy", "xNova"]],
+        ["lgd_2026", "LGD Gaming", ["Yuma", "Topson", "Wisper", "Thiolicor", "KJ"]],
+        ["gamerlegion_2026", "GamerLegion", ["Ghost", "RCY", "Fayde", "Bignum", "Speeed"]],
+        ["resilience_2026", "Team Resilience", ["YSR-04E", "Echozz", "niu", "planet", "zzq"]],
+        ["aurora_2026", "Aurora Gaming", ["Nightfall", "Mikoto", "Ws", "Mira", "kaori"]],
+        ["vici_2026", "Vici Gaming", ["shiro", "Xm", "Bach", "XinQ", "y`"]],
+        ["falcons_2026", "Team Falcons", ["skiter", "Malr1ne", "ATF", "Cr1t-", "Sneyking"]],
+        ["1win_2026", "Iron Wing", ["Pure", "bzm", "33", "Ari", "Whitemon"]],
+        ["nigma_2026", "Nigma Galaxy", ["SumaiL", "lorenof", "Davai", "OmaR", "GH"]],
+        ["liquid_2026", "Team Liquid", ["m1CKe", "Nisha", "Ace", "Boxi", "tOfu"]],
+        ["betboom_2026", "BoomBoys", ["Kiritych~", "gpk~", "MieRo`", "Save-", "Kataomi"]],
+        ["yandex_2026", "Team Yandex", ["watson", "CHIRA_JUNIOR", "DM", "Saksa", "Malady"]],
+        ["parivision_2026", "TEAM VISION", ["Satanic", "No[o]ne-", "Noticed", "9Class", "Dukalis"]],
+        ["spirit_2026", "Team Spirit", ["Yatoro", "Larl", "Collapse", "not me", "rue"]]
+      ]
+    }
+  ]
+}

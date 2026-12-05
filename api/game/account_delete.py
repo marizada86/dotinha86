@@ -8,8 +8,11 @@ from __future__ import annotations
 from django.db import transaction
 from django.db.models import Q
 
-from .models import (Achievement, CharacterRequest, DailyActivity, Deck, DefenseDeck, FederatedIdentity, ItemDiscovery,
-                     Match, NoticeRead, Player, PlaytestBatch, Rating, RequestVote, SandboxDeck, SetClaim)
+from . import auctions
+from .models import (Achievement, Auction, AuctionBid, CharacterRequest, DailyActivity, Deck, DefenseDeck, FederatedIdentity, ItemDiscovery,
+                     ChatMember, ChatMention, ChatMessage, ChatMute, ChatReport, Friendship, Match, NoticeRead,
+                     Player, PlayerBlock, PlaytestBatch, ProfilePreference, Rating,
+                     RequestVote, SandboxDeck, SetClaim, Trade)
 
 REMOVED = "Jogador removido"
 MONEY_ACTIONS = Q(action__startswith="founder_") | Q(action__startswith="marizetes_")
@@ -42,6 +45,8 @@ def preview(p: Player) -> dict:
 
 @transaction.atomic
 def delete(player_id: int) -> dict:
+    auctions.lock_room()
+    auctions.close_for_account(player_id)
     p = Player.objects.select_for_update().get(pk=player_id)
     done = preview(p)
     _faced(p).update(opponent=REMOVED)
@@ -57,6 +62,19 @@ def delete(player_id: int) -> dict:
                          (ItemDiscovery, "player"), (SetClaim, "player"), (RequestVote, "player"),
                          (CharacterRequest, "requester"), (NoticeRead, "player"), (DailyActivity, "player")):
         model.objects.filter(**{field: p}).delete()
+    Friendship.objects.filter(Q(first=p) | Q(second=p)).delete()
+    PlayerBlock.objects.filter(Q(blocker=p) | Q(blocked=p)).delete()
+    ProfilePreference.objects.filter(player=p).delete()
+    ChatMessage.objects.filter(author=p).delete()
+    ChatMember.objects.filter(player=p).delete()
+    ChatMention.objects.filter(recipient=p).delete()
+    ChatMute.objects.filter(target=p).delete()
+    ChatReport.objects.filter(reporter=p).update(reporter=None)
+    Trade.objects.filter(sender=p).update(sender=None)
+    Trade.objects.filter(recipient=p).update(recipient=None)
+    Auction.objects.filter(seller=p).update(seller=None)
+    Auction.objects.filter(leader=p).update(leader=None)
+    AuctionBid.objects.filter(bidder=p).update(bidder=None)
     p.cards.all().delete()
     p.ledger.exclude(MONEY_ACTIONS).delete()
     FederatedIdentity.objects.filter(user=user).delete()

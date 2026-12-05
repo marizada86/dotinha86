@@ -11,6 +11,7 @@ import { LockPanel } from "../Locked.jsx";
 import { EmptyState, Skeleton } from "../ui.jsx";
 import "../play.css";
 import HelpLink from "../guide/HelpLink.jsx";
+import Challenge from "./Challenge.jsx";
 
 // Arena PvP (SPEC-DOTA86-008 M2.3). Bíblia §1.1: você à esquerda em verde, adversário à direita em vermelho;
 // nenhum estado só por cor (ícone e texto junto, U2). O índice de força vai de 0 a 25 (vitórias contra os 25 bots).
@@ -23,7 +24,6 @@ function Lineup({ cat, o }) {
   return (
     <>
       <span className="small">{team} · {cat.tactics[o.tactic] ?? o.tactic}</span>
-      <span className="small muted pve-heroes">{o.heroes.map((h) => cat.hero[h]?.name ?? h).join(" · ")}</span>
     </>
   );
 }
@@ -92,7 +92,7 @@ function Defense({ cat, decks, defense, busy, onSet, test }) {
 
 function Opponent({ cat, o, myIndex, busy, onPlay, test }) {
   const share = 100 * o.expected;
-  const tag = o.kind === "bot" ? "bot do circuito · sem ranking" : test ? "jogador · teste, sem ranking" : "jogador · vale ranking";
+  const tag = o.kind === "bot" ? "bot do circuito · sem ranking" : test ? "jogador · teste, sem ranking" : "jogador · pode valer ranking";
   return (
     <li className="panel pvp-opp">
       <div className="pvp-opp-head">
@@ -109,7 +109,7 @@ function Opponent({ cat, o, myIndex, busy, onPlay, test }) {
         <span className="bad">{fmt(o.index)}</span>
       </div>
       <span className="small muted">Chance estimada de vitória: <b>{pct(o.expected)}</b></span>
-      <button className="primary" disabled={busy} onClick={() => onPlay(o)}><Glyph id="swords" size={16} /> Desafiar</button>
+      <button id={`ranked-challenge-${o.kind}-${o.id}`} className="primary" disabled={busy} onClick={() => onPlay(o)}><Glyph id="swords" size={16} /> Desafiar</button>
     </li>
   );
 }
@@ -124,8 +124,13 @@ function Ranking({ cat, data }) {
       <tbody>
         {data.top.map((r) => (
           <tr key={r.pos} className={r.me ? "me" : ""} aria-current={r.me ? "true" : undefined}>
-            <td>{r.pos}</td><td>{r.name} <FounderSeal founder={r.founder} /> <TitleTag title={r.title} small />{r.me && <span className="tag">você</span>}</td><td><span className="pvp-medal"><RankMedal cat={cat} rank={r.rank} size={32} />{r.rank}</span></td>
-            <td className="num">{fmt(r.rating, 0)}</td><td className="num">{r.wins}–{r.losses}</td>
+            <td>{r.pos}</td>
+            <td>{r.profile_nick ? <a href={`#/perfil/${encodeURIComponent(r.profile_nick)}`}>{r.name}</a> : r.name}
+              {" "}<FounderSeal founder={r.founder} /> <TitleTag title={r.title} small />{r.me && <span className="tag">você</span>}</td>
+            {r.hidden ? <td colSpan={3}>—</td> : <>
+              <td><span className="pvp-medal"><RankMedal cat={cat} rank={r.rank} size={32} />{r.rank}</span></td>
+              <td className="num">{fmt(r.rating, 0)}</td><td className="num">{r.wins}–{r.losses}</td>
+            </>}
           </tr>
         ))}
       </tbody>
@@ -160,6 +165,7 @@ function Arena({ ctx }) {
   const [deck, setDeck] = useState("");
   const [defense, setDefense] = useState(null);
   const [offer, setOffer] = useState(null);
+  const [opponent, setOpponent] = useState(null);
   const [rank, setRank] = useState(null);
   const [match, setMatch] = useState(null);
   const [busy, setBusy] = useState("");
@@ -197,21 +203,36 @@ function Arena({ ctx }) {
   const search = (refreshList) => run("search", async () => {
     setOffer(await api(`pvp/opponents?deck=${deck}${refreshList ? "&refresh=1" : ""}`));
   });
-  const play = (o) => run("battle", async () => {
-    const m = await api("pvp/battle", { deck: Number(deck), opponent: { kind: o.kind, id: o.id } });
+  const play = async (chosen, o) => {
+    const m = await api("pvp/battle", { deck: chosen.id, opponent: { kind: o.kind, id: o.id } });
+    setDeck(String(chosen.id));
+    setOpponent(null);
+    setError("");
     reveal();
     setMatch(m);
     const update = () => Promise.all([refresh(), loadRank()]);
     if (m.replay?.version === 2) {                              // partida por lutas: abre a janela
       pending.current = () => update().catch((e) => setError(e.message));
       setBattleView("live");
-    } else await update();
-  });
+    } else update().catch((e) => setError(e.message));
+  };
 
   const next = offer?.next_refresh ? new Date(offer.next_refresh) : null;
   const canRefresh = next && next <= new Date();
+  const challenge = opponent && (
+    <Challenge ctx={ctx} decks={decks} selected={deck} mode={test ? "Ranked · Modo playtester" : "Ranked"} opponent={opponent.name}
+      opponentHeroes={opponent.heroes ?? []}
+      opponentDetails={<><Lineup cat={cat} o={opponent} /> <p className="small">
+        {test ? "Partida de teste, sem gastos ou recompensas." : opponent.kind === "bot" ? "Bot do circuito. Esta partida não vale ranking."
+          : "Mudar a build ou o deck pode afetar se esta partida vale ranking. O jogo usa a força do deck final."}
+      </p></>}
+      onCancel={() => setOpponent(null)}
+      onSaved={(saved) => setDecks((list) => list.map((d) => d.id === saved.id ? saved : d))}
+      onStart={(chosen) => play(chosen, opponent)} />
+  );
   return (
     <div className="grid">
+      {challenge}
       <div className="row page-head"><h1 style={{ margin: 0 }}>Ranked</h1><HelpLink ctx={ctx} place="pvp" /></div>
       {error && <div className="error" role="alert"><Glyph id="alert" size={16} /> {error}</div>}
       {!decks ? <Skeleton lines={6} /> : decks.length === 0 ? (
@@ -256,7 +277,7 @@ function Arena({ ctx }) {
                 </p>
                 <ol className="pvp-opps">
                   {offer.opponents.map((o) => (
-                    <Opponent key={`${o.kind}:${o.id}`} cat={cat} o={o} myIndex={offer.index} busy={!!busy} onPlay={play} test={test} />
+                    <Opponent key={`${o.kind}:${o.id}`} cat={cat} o={o} myIndex={offer.index} busy={!!busy} onPlay={setOpponent} test={test} />
                   ))}
                 </ol>
               </>

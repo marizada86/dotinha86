@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Card from "../Card.jsx";
 import Lane from "../DeckLanes.jsx";
 import { RARITIES, RARITY_LABEL, api } from "../api.js";
-import { candidates, tacticText } from "../deck.js";
+import { candidates, ITEM_QUEUES, placeCard, tacticText } from "../deck.js";
 import { Glyph } from "../Icons.jsx";
 import {
   catalogCards, durRange, fromSnapshot, missingOf, placeCopy, prune, retune, setAllRarity, toSnapshot,
@@ -21,7 +21,7 @@ const blank = (cat, name = "Novo deck") => fromSnapshot(cat, {
   v: 1, name, tactic: "balanced", team: null, team_rarity: "common", slots: [],
 });
 // Assinatura do rascunho para "alterações não salvas" (funciona com deck incompleto).
-const sig = (deck, pool) => JSON.stringify([deck.name, deck.tactic, ...[deck.team_card, ...deck.slots.flatMap((s) => [s.pro, s.hero, "|", ...s.starting, "|", ...s.items, "/"])]
+const sig = (deck, pool) => JSON.stringify([deck.name, deck.tactic, ...[deck.team_card, ...deck.slots.flatMap((s) => [s.pro, s.hero, ...ITEM_QUEUES.flatMap((queue) => ["|", ...s[queue]]), "/"])]
   .map((id) => { const c = id && pool[id]; return c ? [c.kind, c.card_id, c.rarity, c.level ?? 0, c.durability ?? 0] : id; })]);
 const slug = (s) => (s || "deck").toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
@@ -96,18 +96,9 @@ export default function Playtest({ ctx }) {
   const reasons = useMemo(() => new Map(cands.map((x) => [x.card.id, x.reason])), [cands]);
   const pick = (card) => {
     const c = placeCopy(card);
-    const p = picker;
-    setCur((cu) => {
-      const d = cu.deck;
-      let nd;
-      if (p.kind === "team") nd = { ...d, team_card: c.id };
-      else if (p.kind === "pro" || p.kind === "hero") nd = { ...d, slots: d.slots.map((s) => (s.position === p.position ? { ...s, [p.kind]: c.id } : s)) };
-      else {
-        const lst = p.tier === "initial" ? "starting" : "items";
-        nd = { ...d, slots: d.slots.map((s) => (s.position === p.position ? { ...s, [lst]: [...s[lst], c.id] } : s)) };
-      }
-      return { ...cu, deck: nd, pool: prune(nd, { ...cu.pool, [c.id]: c }) };
-    });
+    const next = placeCard(cat, deck, c, picker.position, undefined, picker.queue);
+    if (next.error) setError(next.error);
+    else setCur((cu) => ({ ...cu, deck: next.deck, pool: prune(next.deck, { ...cu.pool, [c.id]: c }) }));
   };
 
   const switchTo = async (next) => {

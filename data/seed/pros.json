@@ -2878,5 +2878,4955 @@
   "required_rarity": "common",
   "circulation": "beta",
   "position_source": "curado"
+ },
+ {
+  "id": "snapshot_liquid_ti7_matumbaman_liquid_ti7_ti2017",
+  "name": "MATUMBAMAN",
+  "team": "liquid_ti7",
+  "position": 1,
+  "signature_pool": [
+   "anti_mage",
+   "juggernaut",
+   "luna"
+  ],
+  "edition": "historic",
+  "required_rarity": "epic",
+  "circulation": "lenda",
+  "position_source": "curado",
+  "art_key": "matumbaman",
+  "photo": "MATUMBAMAN",
+  "photo_focus": 0.4
+ },
+ {
+  "id": "snapshot_liquid_ti7_miracle_liquid_ti7_ti2017",
+  "name": "Miracle-",
+  "team": "liquid_ti7",
+  "position": 2,
+  "signature_pool": [
+   "invoker",
+   "shadow_fiend",
+   "storm_spirit"
+  ],
+  "edition": "historic",
+  "required_rarity": "epic",
+  "circulation": "lenda",
+  "position_source": "curado",
+  "art_key": "miracle",
+  "photo": "Miracle-",
+  "photo_focus": 0.35
+ },
+ {
+  "id": "snapshot_liquid_ti7_mind_control_liquid_ti7_ti2017",
+  "name": "MinD_ContRoL",
+  "team": "liquid_ti7",
+  "position": 3,
+  "signature_pool": [
+   "nature_s_prophet",
+   "timbersaw",
+   "axe"
+  ],
+  "edition": "historic",
+  "required_rarity": "epic",
+  "circulation": "lenda",
+  "position_source": "curado",
+  "art_key": "mind_control",
+  "photo": "MinD ContRoL",
+  "photo_focus": 0.35
+ },
+ {
+  "id": "snapshot_liquid_ti7_gh_liquid_ti7_ti2017",
+  "name": "GH",
+  "team": "liquid_ti7",
+  "position": 4,
+  "signature_pool": [
+   "earth_spirit",
+   "earthshaker",
+   "rubick"
+  ],
+  "edition": "historic",
+  "required_rarity": "epic",
+  "circulation": "lenda",
+  "position_source": "curado",
+  "art_key": "gh",
+  "photo": "GH",
+  "photo_focus": 0.35
+ },
+ {
+  "id": "snapshot_liquid_ti7_kuroky_liquid_ti7_ti2017",
+  "name": "KuroKy",
+  "team": "liquid_ti7",
+  "position": 5,
+  "signature_pool": [
+   "crystal_maiden",
+   "jakiro",
+   "lich"
+  ],
+  "edition": "historic",
+  "required_rarity": "epic",
+  "circulation": "lenda",
+  "position_source": "curado",
+  "art_key": "kuroky",
+  "photo": "KuroKy",
+  "photo_focus": 0.2
+ },
+ {
+  "id": "snapshot_og_ti8_ana_og_ti8_ti2018",
+  "name": "ana",
+  "team": "og_ti8",
+  "position": 1,
+  "signature_pool": [
+   "juggernaut",
+   "spectre",
+   "phantom_assassin"
+  ],
+  "edition": "historic",
+  "required_rarity": "epic",
+  "circulation": "lenda",
+  "position_source": "curado",
+  "art_key": "ana",
+  "photo": "ana",
+  "photo_focus": 0.35
+ },
+ {
+  "id": "snapshot_og_ti8_topson_og_ti8_ti2018",
+  "name": "Topson",
+  "team": "og_ti8",
+  "position": 2,
+  "signature_pool": [
+   "invoker",
+   "puck",
+   "storm_spirit"
+  ],
+  "edition": "historic",
+  "required_rarity": "epic",
+  "circulation": "lenda",
+  "position_source": "curado",
+  "art_key": "topson",
+  "photo": "Topson",
+  "photo_focus": 0.3
+ },
+ {
+  "id": "snapshot_og_ti8_ceb_og_ti8_ti2018",
+  "name": "Ceb",
+  "team": "og_ti8",
+  "position": 3,
+  "signature_pool": [
+   "axe",
+   "mars",
+   "tidehunter"
+  ],
+  "edition": "historic",
+  "required_rarity": "epic",
+  "circulation": "lenda",
+  "position_source": "curado",
+  "art_key": "ceb",
+  "photo": "Ceb",
+  "photo_focus": 0.2
+ },
+ {
+  "id": "snapshot_og_ti8_jerax_og_ti8_ti2018",
+  "name": "JerAx",
+  "team": "og_ti8",
+  "position": 4,
+  "signature_pool": [
+   "earth_spirit",
+   "tusk",
+   "earthshaker"
+  ],
+  "edition": "historic",
+  "required_rarity": "epic",
+  "circulation": "lenda",
+  "position_source": "curado",
+  "art_key": "jerax",
+  "photo": "JerAx",
+  "photo_focus": 0.3
+ },
+ {
+  "id": "snapshot_og_ti8_n0tail_og_ti8_ti2018",
+  "name": "N0tail",
+  "team": "og_ti8",
+  "position": 5,
+  "signature_pool": [
+   "dazzle",
+   "warlock",
+   "lion"
+  ],
+  "edition": "historic",
+  "required_rarity": "epic",
+  "circulation": "lenda",
+  "position_source": "curado",
+  "art_key": "n0tail",
+  "photo": "N0tail",
+  "photo_focus": 0.3
+ },
+ {
+  "id": "snapshot_spirit_ti10_yatoro_spirit_ti10_ti2021",
+  "name": "Yatoro",
+  "team": "spirit_ti10",
+  "position": 1,
+  "signature_pool": [
+   "faceless_void",
+   "medusa",
+   "phantom_assassin"
+  ],
+  "edition": "historic",
+  "required_rarity": "epic",
+  "circulation": "lenda",
+  "position_source": "curado",
+  "art_key": "yatoro",
+  "photo": "Yatoro",
+  "photo_focus": 0.18
+ },
+ {
+  "id": "snapshot_spirit_ti10_torontotokyo_spirit_ti10_ti2021",
+  "name": "TORONTOTOKYO",
+  "team": "spirit_ti10",
+  "position": 2,
+  "signature_pool": [
+   "storm_spirit",
+   "ember_spirit",
+   "shadow_fiend"
+  ],
+  "edition": "historic",
+  "required_rarity": "epic",
+  "circulation": "lenda",
+  "position_source": "curado",
+  "art_key": "torontotokyo",
+  "photo": "TORONTOTOKYO",
+  "photo_focus": 0.15
+ },
+ {
+  "id": "snapshot_spirit_ti10_collapse_spirit_ti10_ti2021",
+  "name": "Collapse",
+  "team": "spirit_ti10",
+  "position": 3,
+  "signature_pool": [
+   "mars",
+   "tidehunter",
+   "underlord"
+  ],
+  "edition": "historic",
+  "required_rarity": "epic",
+  "circulation": "lenda",
+  "position_source": "curado",
+  "art_key": "collapse",
+  "photo": "Collapse",
+  "photo_focus": 0.12
+ },
+ {
+  "id": "snapshot_spirit_ti10_mira_spirit_ti10_ti2021",
+  "name": "Mira",
+  "team": "spirit_ti10",
+  "position": 4,
+  "signature_pool": [
+   "rubick",
+   "clockwerk",
+   "earth_spirit"
+  ],
+  "edition": "historic",
+  "required_rarity": "epic",
+  "circulation": "lenda",
+  "position_source": "curado",
+  "art_key": "mira",
+  "photo": "Mira",
+  "photo_focus": 0.15
+ },
+ {
+  "id": "snapshot_spirit_ti10_miposhka_spirit_ti10_ti2021",
+  "name": "Miposhka",
+  "team": "spirit_ti10",
+  "position": 5,
+  "signature_pool": [
+   "lich",
+   "warlock",
+   "ancient_apparition"
+  ],
+  "edition": "historic",
+  "required_rarity": "epic",
+  "circulation": "lenda",
+  "position_source": "curado",
+  "art_key": "miposhka",
+  "photo": "Miposhka",
+  "photo_focus": 0.12
+ },
+ {
+  "id": "snapshot_tundra_ti11_skiter_tundra_ti11_ti2022",
+  "name": "skiter",
+  "team": "tundra_ti11",
+  "position": 1,
+  "signature_pool": [
+   "medusa",
+   "spectre",
+   "drow_ranger"
+  ],
+  "edition": "historic",
+  "required_rarity": "epic",
+  "circulation": "lenda",
+  "position_source": "curado",
+  "art_key": "skiter",
+  "photo": "skiter",
+  "photo_focus": 0.3
+ },
+ {
+  "id": "snapshot_tundra_ti11_nine_tundra_ti11_ti2022",
+  "name": "Nine",
+  "team": "tundra_ti11",
+  "position": 2,
+  "signature_pool": [
+   "queen_of_pain",
+   "templar_assassin",
+   "ember_spirit"
+  ],
+  "edition": "historic",
+  "required_rarity": "epic",
+  "circulation": "lenda",
+  "position_source": "curado",
+  "art_key": "nine",
+  "photo": "Nine",
+  "photo_focus": 0.3
+ },
+ {
+  "id": "snapshot_tundra_ti11_33_tundra_ti11_ti2022",
+  "name": "33",
+  "team": "tundra_ti11",
+  "position": 3,
+  "signature_pool": [
+   "dark_seer",
+   "underlord",
+   "centaur_warrunner"
+  ],
+  "edition": "historic",
+  "required_rarity": "epic",
+  "circulation": "lenda",
+  "position_source": "curado",
+  "art_key": "33",
+  "photo": "33",
+  "photo_focus": 0.17
+ },
+ {
+  "id": "snapshot_tundra_ti11_saksa_tundra_ti11_ti2022",
+  "name": "Saksa",
+  "team": "tundra_ti11",
+  "position": 4,
+  "signature_pool": [
+   "tusk",
+   "clockwerk",
+   "pudge"
+  ],
+  "edition": "historic",
+  "required_rarity": "epic",
+  "circulation": "lenda",
+  "position_source": "curado",
+  "art_key": "saksa",
+  "photo": "Saksa",
+  "photo_focus": 0.3
+ },
+ {
+  "id": "snapshot_tundra_ti11_sneyking_tundra_ti11_ti2022",
+  "name": "Sneyking",
+  "team": "tundra_ti11",
+  "position": 5,
+  "signature_pool": [
+   "dazzle",
+   "jakiro",
+   "crystal_maiden"
+  ],
+  "edition": "historic",
+  "required_rarity": "epic",
+  "circulation": "lenda",
+  "position_source": "curado",
+  "art_key": "sneyking",
+  "photo": "Sneyking",
+  "photo_focus": 0.12
+ },
+ {
+  "id": "snapshot_liquid_ti13_micke_liquid_ti13_ti2024",
+  "name": "miCKe",
+  "team": "liquid_ti13",
+  "position": 1,
+  "signature_pool": [
+   "faceless_void",
+   "luna",
+   "drow_ranger"
+  ],
+  "edition": "historic",
+  "required_rarity": "epic",
+  "circulation": "lenda",
+  "position_source": "curado",
+  "art_key": "micke",
+  "photo": "miCKe",
+  "photo_focus": 0.35
+ },
+ {
+  "id": "snapshot_liquid_ti13_nisha_liquid_ti13_ti2024",
+  "name": "Nisha",
+  "team": "liquid_ti13",
+  "position": 2,
+  "signature_pool": [
+   "tinker",
+   "templar_assassin",
+   "storm_spirit"
+  ],
+  "edition": "historic",
+  "required_rarity": "epic",
+  "circulation": "lenda",
+  "position_source": "curado",
+  "art_key": "nisha",
+  "photo": "Nisha",
+  "photo_focus": 0.3
+ },
+ {
+  "id": "snapshot_liquid_ti13_33_liquid_ti13_ti2024",
+  "name": "33",
+  "team": "liquid_ti13",
+  "position": 3,
+  "signature_pool": [],
+  "edition": "historic",
+  "required_rarity": "epic",
+  "circulation": "lenda",
+  "position_source": "curado"
+ },
+ {
+  "id": "snapshot_liquid_ti13_boxi_liquid_ti13_ti2024",
+  "name": "Boxi",
+  "team": "liquid_ti13",
+  "position": 4,
+  "signature_pool": [
+   "mirana",
+   "shadow_shaman",
+   "earthshaker"
+  ],
+  "edition": "historic",
+  "required_rarity": "epic",
+  "circulation": "lenda",
+  "position_source": "curado",
+  "art_key": "boxi",
+  "photo": "Boxi",
+  "photo_focus": 0.25
+ },
+ {
+  "id": "snapshot_liquid_ti13_insania_liquid_ti13_ti2024",
+  "name": "Insania",
+  "team": "liquid_ti13",
+  "position": 5,
+  "signature_pool": [
+   "ancient_apparition",
+   "witch_doctor",
+   "dazzle"
+  ],
+  "edition": "historic",
+  "required_rarity": "epic",
+  "circulation": "lenda",
+  "position_source": "curado",
+  "art_key": "insania",
+  "photo": "Insania",
+  "photo_focus": 0.35
+ },
+ {
+  "id": "snapshot_ig_ti2_zhou_ig_ti2_ti2012",
+  "name": "Zhou",
+  "team": "ig_ti2",
+  "position": 1,
+  "signature_pool": [
+   "lone_druid",
+   "luna",
+   "anti_mage"
+  ],
+  "edition": "historic",
+  "required_rarity": "epic",
+  "circulation": "lenda",
+  "position_source": "curado",
+  "art_key": "zhou",
+  "photo": "Zhou",
+  "photo_focus": 0.45
+ },
+ {
+  "id": "snapshot_ig_ti2_ferrari_430_ig_ti2_ti2012",
+  "name": "Ferrari_430",
+  "team": "ig_ti2",
+  "position": 2,
+  "signature_pool": [
+   "templar_assassin",
+   "tinker",
+   "queen_of_pain"
+  ],
+  "edition": "historic",
+  "required_rarity": "epic",
+  "circulation": "lenda",
+  "position_source": "curado",
+  "art_key": "ferrari_430",
+  "photo": "Ferrari 430",
+  "photo_focus": 0.3
+ },
+ {
+  "id": "snapshot_ig_ti2_yyf_ig_ti2_ti2012",
+  "name": "YYF",
+  "team": "ig_ti2",
+  "position": 3,
+  "signature_pool": [
+   "dark_seer",
+   "nature_s_prophet",
+   "tidehunter"
+  ],
+  "edition": "historic",
+  "required_rarity": "epic",
+  "circulation": "lenda",
+  "position_source": "curado",
+  "art_key": "yyf",
+  "photo": "YYF",
+  "photo_focus": 0.35
+ },
+ {
+  "id": "snapshot_ig_ti2_chuan_ig_ti2_ti2012",
+  "name": "ChuaN",
+  "team": "ig_ti2",
+  "position": 4,
+  "signature_pool": [
+   "shadow_shaman",
+   "crystal_maiden",
+   "lina"
+  ],
+  "edition": "historic",
+  "required_rarity": "epic",
+  "circulation": "lenda",
+  "position_source": "curado",
+  "art_key": "chuan",
+  "photo": "ChuaN",
+  "photo_focus": 0.35
+ },
+ {
+  "id": "snapshot_ig_ti2_faith_ig_ti2_ti2012",
+  "name": "Faith",
+  "team": "ig_ti2",
+  "position": 5,
+  "signature_pool": [
+   "enchantress",
+   "rubick",
+   "chen"
+  ],
+  "edition": "historic",
+  "required_rarity": "epic",
+  "circulation": "lenda",
+  "position_source": "curado",
+  "art_key": "faith",
+  "photo": "Faith",
+  "photo_focus": 0.15
+ },
+ {
+  "id": "snapshot_alliance_ti3_loda_alliance_ti3_ti2013",
+  "name": "Loda",
+  "team": "alliance_ti3",
+  "position": 1,
+  "signature_pool": [
+   "gyrocopter",
+   "spectre",
+   "juggernaut"
+  ],
+  "edition": "historic",
+  "required_rarity": "epic",
+  "circulation": "lenda",
+  "position_source": "curado",
+  "art_key": "loda",
+  "photo": "Loda",
+  "photo_focus": 0.35
+ },
+ {
+  "id": "snapshot_alliance_ti3_s4_alliance_ti3_ti2013",
+  "name": "s4",
+  "team": "alliance_ti3",
+  "position": 2,
+  "signature_pool": [
+   "puck",
+   "timbersaw",
+   "templar_assassin"
+  ],
+  "edition": "historic",
+  "required_rarity": "epic",
+  "circulation": "lenda",
+  "position_source": "curado",
+  "art_key": "s4",
+  "photo": "s4",
+  "photo_focus": 0.3
+ },
+ {
+  "id": "snapshot_alliance_ti3_admiralbulldog_alliance_ti3_ti2013",
+  "name": "AdmiralBulldog",
+  "team": "alliance_ti3",
+  "position": 3,
+  "signature_pool": [
+   "nature_s_prophet",
+   "lone_druid",
+   "doom"
+  ],
+  "edition": "historic",
+  "required_rarity": "epic",
+  "circulation": "lenda",
+  "position_source": "curado",
+  "art_key": "admiralbulldog",
+  "photo": "AdmiralBulldog",
+  "photo_focus": 0.3
+ },
+ {
+  "id": "snapshot_alliance_ti3_egm_alliance_ti3_ti2013",
+  "name": "EGM",
+  "team": "alliance_ti3",
+  "position": 4,
+  "signature_pool": [
+   "io",
+   "rubick",
+   "lina"
+  ],
+  "edition": "historic",
+  "required_rarity": "epic",
+  "circulation": "lenda",
+  "position_source": "curado",
+  "art_key": "egm",
+  "photo": "EGM",
+  "photo_focus": 0.4
+ },
+ {
+  "id": "snapshot_alliance_ti3_akke_alliance_ti3_ti2013",
+  "name": "Akke",
+  "team": "alliance_ti3",
+  "position": 5,
+  "signature_pool": [
+   "chen",
+   "crystal_maiden",
+   "enchantress"
+  ],
+  "edition": "historic",
+  "required_rarity": "epic",
+  "circulation": "lenda",
+  "position_source": "curado",
+  "art_key": "akke",
+  "photo": "Akke",
+  "photo_focus": 0.25
+ },
+ {
+  "id": "snapshot_eg_ti5_fear_eg_ti5_ti2015",
+  "name": "Fear",
+  "team": "eg_ti5",
+  "position": 1,
+  "signature_pool": [
+   "gyrocopter",
+   "anti_mage",
+   "ember_spirit"
+  ],
+  "edition": "historic",
+  "required_rarity": "epic",
+  "circulation": "lenda",
+  "position_source": "curado",
+  "art_key": "fear",
+  "photo": "Fear (Clinton Loomis)",
+  "photo_focus": 0.3
+ },
+ {
+  "id": "snapshot_eg_ti5_sumail_eg_ti5_ti2015",
+  "name": "SumaiL",
+  "team": "eg_ti5",
+  "position": 2,
+  "signature_pool": [
+   "storm_spirit",
+   "lina",
+   "queen_of_pain"
+  ],
+  "edition": "historic",
+  "required_rarity": "epic",
+  "circulation": "lenda",
+  "position_source": "curado",
+  "art_key": "sumail",
+  "photo": "SumaiL",
+  "photo_focus": 0.35
+ },
+ {
+  "id": "snapshot_eg_ti5_universe_eg_ti5_ti2015",
+  "name": "UNiVeRsE",
+  "team": "eg_ti5",
+  "position": 3,
+  "signature_pool": [
+   "clockwerk",
+   "sand_king",
+   "dark_seer"
+  ],
+  "edition": "historic",
+  "required_rarity": "epic",
+  "circulation": "lenda",
+  "position_source": "curado",
+  "art_key": "universe",
+  "photo": "Universe",
+  "photo_focus": 0.25
+ },
+ {
+  "id": "snapshot_eg_ti5_aui_2000_eg_ti5_ti2015",
+  "name": "Aui_2000",
+  "team": "eg_ti5",
+  "position": 4,
+  "signature_pool": [
+   "bounty_hunter",
+   "lina",
+   "winter_wyvern"
+  ],
+  "edition": "historic",
+  "required_rarity": "epic",
+  "circulation": "lenda",
+  "position_source": "curado",
+  "art_key": "aui_2000",
+  "photo": "Aui 2000",
+  "photo_focus": 0.3
+ },
+ {
+  "id": "snapshot_eg_ti5_ppd_eg_ti5_ti2015",
+  "name": "ppd",
+  "team": "eg_ti5",
+  "position": 5,
+  "signature_pool": [
+   "dazzle",
+   "crystal_maiden",
+   "winter_wyvern"
+  ],
+  "edition": "historic",
+  "required_rarity": "epic",
+  "circulation": "lenda",
+  "position_source": "curado",
+  "art_key": "ppd",
+  "photo": "ppd",
+  "photo_focus": 0.3
+ },
+ {
+  "id": "snapshot_spirit_2026_yatoro_spirit_2026_ti2026_eu_qualifier",
+  "name": "Yatoro",
+  "team": "spirit_2026",
+  "position": 1,
+  "signature_pool": [
+   "kez",
+   "shadow_fiend",
+   "terrorblade"
+  ],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "art_key": "yatoro",
+  "photo": "Yatoro",
+  "photo_focus": 0.18
+ },
+ {
+  "id": "snapshot_spirit_2026_larl_spirit_2026_ti2026_eu_qualifier",
+  "name": "Larl",
+  "team": "spirit_2026",
+  "position": 2,
+  "signature_pool": [
+   "sand_king",
+   "storm_spirit",
+   "pangolier"
+  ],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "art_key": "larl",
+  "photo": "Larl",
+  "photo_focus": 0.12
+ },
+ {
+  "id": "snapshot_spirit_2026_collapse_spirit_2026_ti2026_eu_qualifier",
+  "name": "Collapse",
+  "team": "spirit_2026",
+  "position": 3,
+  "signature_pool": [
+   "mars",
+   "tidehunter",
+   "underlord"
+  ],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "art_key": "collapse",
+  "photo": "Collapse",
+  "photo_focus": 0.12
+ },
+ {
+  "id": "snapshot_spirit_2026_not_me_spirit_2026_ti2026_eu_qualifier",
+  "name": "not me",
+  "team": "spirit_2026",
+  "position": 4,
+  "signature_pool": [
+   "hoodwink",
+   "dark_willow",
+   "rubick"
+  ],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "art_key": "not_me",
+  "photo": "not me",
+  "photo_focus": 0.35
+ },
+ {
+  "id": "snapshot_spirit_2026_rue_spirit_2026_ti2026_eu_qualifier",
+  "name": "rue",
+  "team": "spirit_2026",
+  "position": 5,
+  "signature_pool": [
+   "hoodwink",
+   "witch_doctor",
+   "tusk"
+  ],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "art_key": "rue",
+  "photo": "rue",
+  "photo_focus": 0.18
+ },
+ {
+  "id": "snapshot_yandex_2026_watson_yandex_2026_ti2026_invite",
+  "name": "watson",
+  "team": "yandex_2026",
+  "position": 1,
+  "signature_pool": [
+   "kez",
+   "templar_assassin",
+   "shadow_fiend"
+  ],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "art_key": "watson",
+  "photo": "watson",
+  "photo_focus": 0.35
+ },
+ {
+  "id": "snapshot_yandex_2026_chira_junior_yandex_2026_ti2026_invite",
+  "name": "CHIRA_JUNIOR",
+  "team": "yandex_2026",
+  "position": 2,
+  "signature_pool": [
+   "invoker",
+   "ember_spirit",
+   "puck"
+  ],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "art_key": "chira_junior",
+  "photo": "CHIRA JUNIOR",
+  "photo_focus": 0.25
+ },
+ {
+  "id": "snapshot_yandex_2026_dm_yandex_2026_ti2026_invite",
+  "name": "DM",
+  "team": "yandex_2026",
+  "position": 3,
+  "signature_pool": [
+   "centaur_warrunner",
+   "doom",
+   "dark_seer"
+  ],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "art_key": "dm",
+  "photo": "DM",
+  "photo_focus": 0.3
+ },
+ {
+  "id": "snapshot_yandex_2026_saksa_yandex_2026_ti2026_invite",
+  "name": "Saksa",
+  "team": "yandex_2026",
+  "position": 4,
+  "signature_pool": [
+   "windranger",
+   "hoodwink",
+   "shadow_shaman"
+  ],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "art_key": "saksa",
+  "photo": "Saksa",
+  "photo_focus": 0.3
+ },
+ {
+  "id": "snapshot_yandex_2026_malady_yandex_2026_ti2026_invite",
+  "name": "Malady",
+  "team": "yandex_2026",
+  "position": 5,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado"
+ },
+ {
+  "id": "snapshot_aurora_2026_nightfall_aurora_2026_ti2026_invite",
+  "name": "Nightfall",
+  "team": "aurora_2026",
+  "position": 1,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado"
+ },
+ {
+  "id": "snapshot_aurora_2026_mikoto_aurora_2026_ti2026_invite",
+  "name": "Mikoto",
+  "team": "aurora_2026",
+  "position": 2,
+  "signature_pool": [
+   "puck",
+   "ember_spirit",
+   "storm_spirit"
+  ],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "art_key": "mikoto",
+  "photo": "Mikoto",
+  "photo_focus": 0.15
+ },
+ {
+  "id": "snapshot_aurora_2026_ws_aurora_2026_ti2026_invite",
+  "name": "Ws",
+  "team": "aurora_2026",
+  "position": 3,
+  "signature_pool": [
+   "timbersaw",
+   "mars",
+   "largo"
+  ],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "art_key": "ws",
+  "photo": "Ws",
+  "photo_focus": 0.4
+ },
+ {
+  "id": "snapshot_aurora_2026_mira_aurora_2026_ti2026_invite",
+  "name": "Mira",
+  "team": "aurora_2026",
+  "position": 4,
+  "signature_pool": [
+   "hoodwink",
+   "lion",
+   "dark_willow"
+  ],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "art_key": "mira",
+  "photo": "Mira",
+  "photo_focus": 0.15
+ },
+ {
+  "id": "snapshot_aurora_2026_kaori_aurora_2026_ti2026_invite",
+  "name": "kaori",
+  "team": "aurora_2026",
+  "position": 5,
+  "signature_pool": [
+   "jakiro",
+   "warlock",
+   "winter_wyvern"
+  ],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "art_key": "kaori",
+  "photo": "kaori",
+  "photo_focus": 0.3
+ },
+ {
+  "id": "snapshot_parivision_2026_satanic_parivision_2026_ti2026_eu_qualifier",
+  "name": "Satanic",
+  "team": "parivision_2026",
+  "position": 1,
+  "signature_pool": [
+   "nature_s_prophet",
+   "shadow_fiend",
+   "lone_druid"
+  ],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "art_key": "satanic",
+  "photo": "Satanic (Russian player)",
+  "photo_focus": 0.14
+ },
+ {
+  "id": "snapshot_parivision_2026_no_o_ne_parivision_2026_ti2026_eu_qualifier",
+  "name": "No[o]ne-",
+  "team": "parivision_2026",
+  "position": 2,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado"
+ },
+ {
+  "id": "snapshot_parivision_2026_noticed_parivision_2026_ti2026_eu_qualifier",
+  "name": "Noticed",
+  "team": "parivision_2026",
+  "position": 3,
+  "signature_pool": [
+   "doom",
+   "timbersaw",
+   "centaur_warrunner"
+  ],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "art_key": "noticed",
+  "photo": "Noticed",
+  "photo_focus": 0.15
+ },
+ {
+  "id": "snapshot_parivision_2026_9class_parivision_2026_ti2026_eu_qualifier",
+  "name": "9Class",
+  "team": "parivision_2026",
+  "position": 4,
+  "signature_pool": [
+   "dark_willow",
+   "rubick",
+   "bounty_hunter"
+  ],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "art_key": "9class",
+  "photo": "9Class",
+  "photo_focus": 0.15
+ },
+ {
+  "id": "snapshot_parivision_2026_dukalis_parivision_2026_ti2026_eu_qualifier",
+  "name": "Dukalis",
+  "team": "parivision_2026",
+  "position": 5,
+  "signature_pool": [
+   "enchantress",
+   "mirana",
+   "lion"
+  ],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "art_key": "dukalis",
+  "photo": "Dukalis",
+  "photo_focus": 0.15
+ },
+ {
+  "id": "snapshot_nigma_2026_sumail_nigma_2026_ti2026_eu_qualifier",
+  "name": "SumaiL",
+  "team": "nigma_2026",
+  "position": 1,
+  "signature_pool": [
+   "windranger",
+   "shadow_fiend",
+   "anti_mage"
+  ],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "art_key": "sumail",
+  "photo": "SumaiL",
+  "photo_focus": 0.35
+ },
+ {
+  "id": "snapshot_nigma_2026_lorenof_nigma_2026_ti2026_eu_qualifier",
+  "name": "lorenof",
+  "team": "nigma_2026",
+  "position": 2,
+  "signature_pool": [
+   "ember_spirit",
+   "nature_s_prophet",
+   "storm_spirit"
+  ],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "art_key": "lorenof",
+  "photo": "Lorenof",
+  "photo_focus": 0.25
+ },
+ {
+  "id": "snapshot_nigma_2026_davai_nigma_2026_ti2026_eu_qualifier",
+  "name": "Davai",
+  "team": "nigma_2026",
+  "position": 3,
+  "signature_pool": [
+   "largo",
+   "dark_seer",
+   "pangolier"
+  ],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "art_key": "davai",
+  "photo": "Davai",
+  "photo_focus": 0.23
+ },
+ {
+  "id": "snapshot_nigma_2026_omar_nigma_2026_ti2026_eu_qualifier",
+  "name": "OmaR",
+  "team": "nigma_2026",
+  "position": 4,
+  "signature_pool": [
+   "clockwerk",
+   "shadow_shaman",
+   "hoodwink"
+  ],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "art_key": "omar",
+  "photo": "OmaR",
+  "photo_focus": 0.36
+ },
+ {
+  "id": "snapshot_nigma_2026_gh_nigma_2026_ti2026_eu_qualifier",
+  "name": "GH",
+  "team": "nigma_2026",
+  "position": 5,
+  "signature_pool": [
+   "mirana",
+   "dazzle",
+   "winter_wyvern"
+  ],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "art_key": "gh",
+  "photo": "GH",
+  "photo_focus": 0.35
+ },
+ {
+  "id": "snapshot_betboom_2026_kiritych_betboom_2026_ti2026_invite",
+  "name": "Kiritych~",
+  "team": "betboom_2026",
+  "position": 1,
+  "signature_pool": [
+   "kez",
+   "lone_druid",
+   "nature_s_prophet"
+  ],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "art_key": "kiritych",
+  "photo": "Kiritych",
+  "photo_focus": 0.15
+ },
+ {
+  "id": "snapshot_betboom_2026_gpk_betboom_2026_ti2026_invite",
+  "name": "gpk~",
+  "team": "betboom_2026",
+  "position": 2,
+  "signature_pool": [
+   "puck",
+   "lina",
+   "timbersaw"
+  ],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "art_key": "gpk",
+  "photo": "Gpk",
+  "photo_focus": 0.15
+ },
+ {
+  "id": "snapshot_betboom_2026_miero_betboom_2026_ti2026_invite",
+  "name": "MieRo",
+  "team": "betboom_2026",
+  "position": 3,
+  "signature_pool": [
+   "largo",
+   "underlord",
+   "centaur_warrunner"
+  ],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "art_key": "miero",
+  "photo": "MieRo",
+  "photo_focus": 0.17
+ },
+ {
+  "id": "snapshot_betboom_2026_save_betboom_2026_ti2026_invite",
+  "name": "Save-",
+  "team": "betboom_2026",
+  "position": 4,
+  "signature_pool": [
+   "mirana",
+   "dark_willow",
+   "rubick"
+  ],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "art_key": "save",
+  "photo": "Save-",
+  "photo_focus": 0.17
+ },
+ {
+  "id": "snapshot_betboom_2026_kataomi_betboom_2026_ti2026_invite",
+  "name": "Kataomi",
+  "team": "betboom_2026",
+  "position": 5,
+  "signature_pool": [
+   "winter_wyvern",
+   "shadow_shaman",
+   "rubick"
+  ],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "art_key": "kataomi",
+  "photo": "Kataomi",
+  "photo_focus": 0.15
+ },
+ {
+  "id": "snapshot_liquid_2026_micke_liquid_2026_ti2026_invite",
+  "name": "miCKe",
+  "team": "liquid_2026",
+  "position": 1,
+  "signature_pool": [
+   "faceless_void",
+   "luna",
+   "drow_ranger"
+  ],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "art_key": "micke",
+  "photo": "miCKe",
+  "photo_focus": 0.35
+ },
+ {
+  "id": "snapshot_liquid_2026_nisha_liquid_2026_ti2026_invite",
+  "name": "Nisha",
+  "team": "liquid_2026",
+  "position": 2,
+  "signature_pool": [
+   "earth_spirit",
+   "lina",
+   "invoker"
+  ],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "art_key": "nisha",
+  "photo": "Nisha",
+  "photo_focus": 0.3
+ },
+ {
+  "id": "snapshot_liquid_2026_ace_liquid_2026_ti2026_invite",
+  "name": "Ace",
+  "team": "liquid_2026",
+  "position": 3,
+  "signature_pool": [
+   "underlord",
+   "tidehunter",
+   "centaur_warrunner"
+  ],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "art_key": "ace",
+  "photo": "Ace",
+  "photo_focus": 0.23
+ },
+ {
+  "id": "snapshot_liquid_2026_boxi_liquid_2026_ti2026_invite",
+  "name": "Boxi",
+  "team": "liquid_2026",
+  "position": 4,
+  "signature_pool": [
+   "windranger",
+   "tusk",
+   "clockwerk"
+  ],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "art_key": "boxi",
+  "photo": "Boxi",
+  "photo_focus": 0.25
+ },
+ {
+  "id": "snapshot_liquid_2026_tofu_liquid_2026_ti2026_invite",
+  "name": "tOfu",
+  "team": "liquid_2026",
+  "position": 5,
+  "signature_pool": [
+   "hoodwink",
+   "mirana",
+   "winter_wyvern"
+  ],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "art_key": "tofu",
+  "photo": "TOfu",
+  "photo_focus": 0.25
+ },
+ {
+  "id": "snapshot_falcons_2026_skiter_falcons_2026_ti2026_invite",
+  "name": "skiter",
+  "team": "falcons_2026",
+  "position": 1,
+  "signature_pool": [
+   "tiny",
+   "lone_druid",
+   "anti_mage"
+  ],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "art_key": "skiter",
+  "photo": "skiter",
+  "photo_focus": 0.3
+ },
+ {
+  "id": "snapshot_falcons_2026_malr1ne_falcons_2026_ti2026_invite",
+  "name": "Malr1ne",
+  "team": "falcons_2026",
+  "position": 2,
+  "signature_pool": [
+   "lina",
+   "centaur_warrunner",
+   "pangolier"
+  ],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "art_key": "malr1ne",
+  "photo": "Malr1ne",
+  "photo_focus": 0.2
+ },
+ {
+  "id": "snapshot_falcons_2026_atf_falcons_2026_ti2026_invite",
+  "name": "ATF",
+  "team": "falcons_2026",
+  "position": 3,
+  "signature_pool": [
+   "centaur_warrunner",
+   "doom",
+   "timbersaw"
+  ],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "art_key": "atf",
+  "photo": "ATF",
+  "photo_focus": 0.2
+ },
+ {
+  "id": "snapshot_falcons_2026_cr1t_falcons_2026_ti2026_invite",
+  "name": "Cr1t-",
+  "team": "falcons_2026",
+  "position": 4,
+  "signature_pool": [
+   "clockwerk",
+   "lion",
+   "enchantress"
+  ],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "art_key": "cr1t",
+  "photo": "Cr1t-",
+  "photo_focus": 0.28
+ },
+ {
+  "id": "snapshot_falcons_2026_sneyking_falcons_2026_ti2026_invite",
+  "name": "Sneyking",
+  "team": "falcons_2026",
+  "position": 5,
+  "signature_pool": [
+   "mirana",
+   "crystal_maiden",
+   "enchantress"
+  ],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "art_key": "sneyking",
+  "photo": "Sneyking",
+  "photo_focus": 0.12
+ },
+ {
+  "id": "snapshot_1win_2026_pure_1win_2026_ti2026_invite",
+  "name": "Pure",
+  "team": "1win_2026",
+  "position": 1,
+  "signature_pool": [
+   "kez",
+   "io",
+   "faceless_void"
+  ],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "art_key": "pure",
+  "photo": "Pure (Russian player)",
+  "photo_focus": 0.15
+ },
+ {
+  "id": "snapshot_1win_2026_bzm_1win_2026_ti2026_invite",
+  "name": "bzm",
+  "team": "1win_2026",
+  "position": 2,
+  "signature_pool": [
+   "lina",
+   "earth_spirit",
+   "ember_spirit"
+  ],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "art_key": "bzm",
+  "photo": "Bzm",
+  "photo_focus": 0.16
+ },
+ {
+  "id": "snapshot_1win_2026_33_1win_2026_ti2026_invite",
+  "name": "33",
+  "team": "1win_2026",
+  "position": 3,
+  "signature_pool": [
+   "centaur_warrunner",
+   "doom",
+   "dark_seer"
+  ],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "art_key": "33",
+  "photo": "33",
+  "photo_focus": 0.17
+ },
+ {
+  "id": "snapshot_1win_2026_ari_1win_2026_ti2026_invite",
+  "name": "Ari",
+  "team": "1win_2026",
+  "position": 4,
+  "signature_pool": [
+   "hoodwink",
+   "lion",
+   "dark_willow"
+  ],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "art_key": "ari",
+  "photo": "Ari",
+  "photo_focus": 0.13
+ },
+ {
+  "id": "snapshot_1win_2026_whitemon_1win_2026_ti2026_invite",
+  "name": "Whitemon",
+  "team": "1win_2026",
+  "position": 5,
+  "signature_pool": [
+   "tusk",
+   "mirana",
+   "rubick"
+  ],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "art_key": "whitemon",
+  "photo": "Whitemon",
+  "photo_focus": 0.15
+ },
+ {
+  "id": "snapshot_resilience_2026_erika_ysr_04e_resilience_2026_ti2026_cn_qualifier",
+  "name": "Erika/YSR-04E",
+  "team": "resilience_2026",
+  "position": 1,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado"
+ },
+ {
+  "id": "snapshot_resilience_2026_echo_echozz_resilience_2026_ti2026_cn_qualifier",
+  "name": "Echo/Echozz",
+  "team": "resilience_2026",
+  "position": 2,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado"
+ },
+ {
+  "id": "snapshot_resilience_2026_niu_resilience_2026_ti2026_cn_qualifier",
+  "name": "niu",
+  "team": "resilience_2026",
+  "position": 3,
+  "signature_pool": [
+   "axe",
+   "centaur_warrunner",
+   "timbersaw"
+  ],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "art_key": "niu",
+  "photo": "Niu",
+  "photo_focus": 0.18
+ },
+ {
+  "id": "snapshot_resilience_2026_planet_resilience_2026_ti2026_cn_qualifier",
+  "name": "planet",
+  "team": "resilience_2026",
+  "position": 4,
+  "signature_pool": [
+   "rubick",
+   "mirana",
+   "hoodwink"
+  ],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "art_key": "planet",
+  "photo": "Planet",
+  "photo_focus": 0.14
+ },
+ {
+  "id": "snapshot_resilience_2026_zzq_resilience_2026_ti2026_cn_qualifier",
+  "name": "zzq",
+  "team": "resilience_2026",
+  "position": 5,
+  "signature_pool": [
+   "winter_wyvern",
+   "mirana",
+   "dazzle"
+  ],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "art_key": "zzq",
+  "photo": "Zzq",
+  "photo_focus": 0.17
+ },
+ {
+  "id": "snapshot_lgd_2026_yuma_lgd_2026_ti2026_sa_qualifier",
+  "name": "Yuma",
+  "team": "lgd_2026",
+  "position": 1,
+  "signature_pool": [
+   "lone_druid",
+   "shadow_fiend",
+   "medusa"
+  ],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "art_key": "yuma",
+  "photo": "Yuma",
+  "photo_focus": 0.28
+ },
+ {
+  "id": "snapshot_lgd_2026_tailung_lgd_2026_ti2026_sa_qualifier",
+  "name": "TaiLung",
+  "team": "lgd_2026",
+  "position": 2,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado"
+ },
+ {
+  "id": "snapshot_lgd_2026_wisper_lgd_2026_ti2026_sa_qualifier",
+  "name": "Wisper",
+  "team": "lgd_2026",
+  "position": 3,
+  "signature_pool": [
+   "timbersaw",
+   "mars",
+   "tidehunter"
+  ],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "art_key": "wisper",
+  "photo": "Wisper",
+  "photo_focus": 0.31
+ },
+ {
+  "id": "snapshot_lgd_2026_thiolicor_lgd_2026_ti2026_sa_qualifier",
+  "name": "Thiolicor",
+  "team": "lgd_2026",
+  "position": 4,
+  "signature_pool": [
+   "dark_willow",
+   "tusk",
+   "mirana"
+  ],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "art_key": "thiolicor",
+  "photo": "Thiolicor",
+  "photo_focus": 0.26
+ },
+ {
+  "id": "snapshot_lgd_2026_kj_lgd_2026_ti2026_sa_qualifier",
+  "name": "KJ",
+  "team": "lgd_2026",
+  "position": 5,
+  "signature_pool": [
+   "hoodwink",
+   "clockwerk",
+   "mirana"
+  ],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "art_key": "kj",
+  "photo": "KJ",
+  "photo_focus": 0.33
+ },
+ {
+  "id": "snapshot_lgd_2026_yuma_lgd_2026_ti2026_main",
+  "name": "Yuma",
+  "team": "lgd_2026",
+  "position": 1,
+  "signature_pool": [
+   "lone_druid",
+   "shadow_fiend",
+   "medusa"
+  ],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "art_key": "yuma",
+  "photo": "Yuma",
+  "photo_focus": 0.28
+ },
+ {
+  "id": "snapshot_lgd_2026_topson_lgd_2026_ti2026_main",
+  "name": "Topson",
+  "team": "lgd_2026",
+  "position": 2,
+  "signature_pool": [
+   "lina",
+   "windranger",
+   "gyrocopter"
+  ],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "art_key": "topson",
+  "photo": "Topson",
+  "photo_focus": 0.3
+ },
+ {
+  "id": "snapshot_lgd_2026_wisper_lgd_2026_ti2026_main",
+  "name": "Wisper",
+  "team": "lgd_2026",
+  "position": 3,
+  "signature_pool": [
+   "timbersaw",
+   "mars",
+   "tidehunter"
+  ],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "art_key": "wisper",
+  "photo": "Wisper",
+  "photo_focus": 0.31
+ },
+ {
+  "id": "snapshot_lgd_2026_thiolicor_lgd_2026_ti2026_main",
+  "name": "Thiolicor",
+  "team": "lgd_2026",
+  "position": 4,
+  "signature_pool": [
+   "dark_willow",
+   "tusk",
+   "mirana"
+  ],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "art_key": "thiolicor",
+  "photo": "Thiolicor",
+  "photo_focus": 0.26
+ },
+ {
+  "id": "snapshot_lgd_2026_kj_lgd_2026_ti2026_main",
+  "name": "KJ",
+  "team": "lgd_2026",
+  "position": 5,
+  "signature_pool": [
+   "hoodwink",
+   "clockwerk",
+   "mirana"
+  ],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "art_key": "kj",
+  "photo": "KJ",
+  "photo_focus": 0.33
+ },
+ {
+  "id": "snapshot_og_2026_natsumi_og_2026_ti2026_sea_qualifier",
+  "name": "Natsumi",
+  "team": "og_2026",
+  "position": 1,
+  "signature_pool": [
+   "kez",
+   "templar_assassin",
+   "gyrocopter"
+  ],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "art_key": "natsumi",
+  "photo": "Natsumi-",
+  "photo_focus": 0.28
+ },
+ {
+  "id": "snapshot_og_2026_yopaj_og_2026_ti2026_sea_qualifier",
+  "name": "Yopaj-",
+  "team": "og_2026",
+  "position": 2,
+  "signature_pool": [
+   "lina",
+   "tiny",
+   "earthshaker"
+  ],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "art_key": "yopaj",
+  "photo": "Yopaj",
+  "photo_focus": 0.33
+ },
+ {
+  "id": "snapshot_og_2026_raven_og_2026_ti2026_sea_qualifier",
+  "name": "Raven",
+  "team": "og_2026",
+  "position": 3,
+  "signature_pool": [
+   "axe",
+   "timbersaw",
+   "lone_druid"
+  ],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "art_key": "raven",
+  "photo": "Raven",
+  "photo_focus": 0.2
+ },
+ {
+  "id": "snapshot_og_2026_tims_og_2026_ti2026_sea_qualifier",
+  "name": "TIMS",
+  "team": "og_2026",
+  "position": 4,
+  "signature_pool": [
+   "hoodwink",
+   "dark_willow",
+   "rubick"
+  ],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "art_key": "tims",
+  "photo": "TIMS",
+  "photo_focus": 0.31
+ },
+ {
+  "id": "snapshot_og_2026_skem_og_2026_ti2026_sea_qualifier",
+  "name": "skem",
+  "team": "og_2026",
+  "position": 5,
+  "signature_pool": [
+   "mirana",
+   "windranger",
+   "witch_doctor"
+  ],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "art_key": "skem",
+  "photo": "Skem",
+  "photo_focus": 0.32
+ },
+ {
+  "id": "snapshot_vici_2026_shiro_vici_2026_ti2026_cn_qualifier",
+  "name": "shiro",
+  "team": "vici_2026",
+  "position": 1,
+  "signature_pool": [
+   "shadow_fiend",
+   "tiny",
+   "lina"
+  ],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "art_key": "shiro",
+  "photo": "Shiro",
+  "photo_focus": 0.22
+ },
+ {
+  "id": "snapshot_vici_2026_xm_vici_2026_ti2026_cn_qualifier",
+  "name": "Xm",
+  "team": "vici_2026",
+  "position": 2,
+  "signature_pool": [
+   "pangolier",
+   "puck",
+   "earth_spirit"
+  ],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "art_key": "xm",
+  "photo": "Xm",
+  "photo_focus": 0.2
+ },
+ {
+  "id": "snapshot_vici_2026_bach_vici_2026_ti2026_cn_qualifier",
+  "name": "Bach",
+  "team": "vici_2026",
+  "position": 3,
+  "signature_pool": [
+   "doom",
+   "dark_seer",
+   "centaur_warrunner"
+  ],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "art_key": "bach",
+  "photo": "Faith bian",
+  "photo_focus": 0.18
+ },
+ {
+  "id": "snapshot_vici_2026_xinq_vici_2026_ti2026_cn_qualifier",
+  "name": "XinQ",
+  "team": "vici_2026",
+  "position": 4,
+  "signature_pool": [
+   "dark_willow",
+   "io",
+   "rubick"
+  ],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "art_key": "xinq",
+  "photo": "XinQ",
+  "photo_focus": 0.2
+ },
+ {
+  "id": "snapshot_vici_2026_y_vici_2026_ti2026_cn_qualifier",
+  "name": "y'",
+  "team": "vici_2026",
+  "position": 5,
+  "signature_pool": [
+   "tusk",
+   "mirana",
+   "jakiro"
+  ],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "art_key": "y",
+  "photo": "Y`",
+  "photo_focus": 0.17
+ },
+ {
+  "id": "snapshot_gamerlegion_2026_ghost_gamerlegion_2026_ti2026_na_qualifier",
+  "name": "Ghost",
+  "team": "gamerlegion_2026",
+  "position": 1,
+  "signature_pool": [
+   "kez",
+   "tiny",
+   "windranger"
+  ],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "art_key": "ghost",
+  "photo": "Ghost (Daniel Chan)",
+  "photo_focus": 0.18
+ },
+ {
+  "id": "snapshot_gamerlegion_2026_rcy_gamerlegion_2026_ti2026_na_qualifier",
+  "name": "RCY",
+  "team": "gamerlegion_2026",
+  "position": 2,
+  "signature_pool": [
+   "earth_spirit",
+   "invoker",
+   "centaur_warrunner"
+  ],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "art_key": "rcy",
+  "photo": "RCY",
+  "photo_focus": 0.2
+ },
+ {
+  "id": "snapshot_gamerlegion_2026_fayde_gamerlegion_2026_ti2026_na_qualifier",
+  "name": "Fayde",
+  "team": "gamerlegion_2026",
+  "position": 3,
+  "signature_pool": [
+   "centaur_warrunner",
+   "earth_spirit",
+   "pangolier"
+  ],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "art_key": "fayde",
+  "photo": "Fayde",
+  "photo_focus": 0.17
+ },
+ {
+  "id": "snapshot_gamerlegion_2026_bignum_gamerlegion_2026_ti2026_na_qualifier",
+  "name": "Bignum",
+  "team": "gamerlegion_2026",
+  "position": 4,
+  "signature_pool": [
+   "dark_willow",
+   "hoodwink",
+   "mirana"
+  ],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "art_key": "bignum",
+  "photo": "Bignum",
+  "photo_focus": 0.15
+ },
+ {
+  "id": "snapshot_gamerlegion_2026_speeed_gamerlegion_2026_ti2026_na_qualifier",
+  "name": "Speeed",
+  "team": "gamerlegion_2026",
+  "position": 5,
+  "signature_pool": [
+   "mirana",
+   "winter_wyvern",
+   "bounty_hunter"
+  ],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "art_key": "speeed",
+  "photo": "Speeed",
+  "photo_focus": 0.15
+ },
+ {
+  "id": "snapshot_xtreme_2026_ame_xtreme_2026_ti2026_invite",
+  "name": "Ame",
+  "team": "xtreme_2026",
+  "position": 1,
+  "signature_pool": [
+   "drow_ranger",
+   "tiny",
+   "spectre"
+  ],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "art_key": "ame",
+  "photo": "Ame",
+  "photo_focus": 0.18
+ },
+ {
+  "id": "snapshot_xtreme_2026_nothingtosay_xtreme_2026_ti2026_invite",
+  "name": "NothingToSay",
+  "team": "xtreme_2026",
+  "position": 2,
+  "signature_pool": [
+   "puck",
+   "ember_spirit",
+   "pangolier"
+  ],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "art_key": "nothingtosay",
+  "photo": "NothingToSay",
+  "photo_focus": 0.2
+ },
+ {
+  "id": "snapshot_xtreme_2026_xxs_xtreme_2026_ti2026_invite",
+  "name": "Xxs",
+  "team": "xtreme_2026",
+  "position": 3,
+  "signature_pool": [
+   "timbersaw",
+   "underlord",
+   "dark_seer"
+  ],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "art_key": "xxs",
+  "photo": "Xxs",
+  "photo_focus": 0.17
+ },
+ {
+  "id": "snapshot_xtreme_2026_fy_xtreme_2026_ti2026_invite",
+  "name": "fy",
+  "team": "xtreme_2026",
+  "position": 4,
+  "signature_pool": [
+   "dark_willow",
+   "mirana",
+   "rubick"
+  ],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "art_key": "fy",
+  "photo": "Fy",
+  "photo_focus": 0.23
+ },
+ {
+  "id": "snapshot_xtreme_2026_xnova_xtreme_2026_ti2026_invite",
+  "name": "xNova",
+  "team": "xtreme_2026",
+  "position": 5,
+  "signature_pool": [
+   "winter_wyvern",
+   "mirana",
+   "hoodwink"
+  ],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "art_key": "xnova",
+  "photo": "XNova",
+  "photo_focus": 0.18
+ },
+ {
+  "id": "snapshot_l1_2026_ssnovv1_l1_2026_ti2026_eu_qualifier",
+  "name": "ssnovv1",
+  "team": "l1_2026",
+  "position": 1,
+  "signature_pool": [
+   "terrorblade",
+   "drow_ranger",
+   "gyrocopter"
+  ],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "art_key": "ssnovv1",
+  "photo": "Ssnovv1",
+  "photo_focus": 0.24
+ },
+ {
+  "id": "snapshot_l1_2026_mirage_l1_2026_ti2026_eu_qualifier",
+  "name": "Mirage`",
+  "team": "l1_2026",
+  "position": 2,
+  "signature_pool": [
+   "invoker",
+   "queen_of_pain",
+   "ember_spirit"
+  ],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "art_key": "mirage",
+  "photo": "Mirage`",
+  "photo_focus": 0.25
+ },
+ {
+  "id": "snapshot_l1_2026_vazya_l1_2026_ti2026_eu_qualifier",
+  "name": "Vazya",
+  "team": "l1_2026",
+  "position": 3,
+  "signature_pool": [
+   "centaur_warrunner",
+   "dark_seer",
+   "underlord"
+  ],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "art_key": "vazya",
+  "photo": "Vazya",
+  "photo_focus": 0.24
+ },
+ {
+  "id": "snapshot_l1_2026_sayuw_l1_2026_ti2026_eu_qualifier",
+  "name": "sayuw",
+  "team": "l1_2026",
+  "position": 4,
+  "signature_pool": [
+   "tusk",
+   "dark_willow",
+   "hoodwink"
+  ],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "art_key": "sayuw",
+  "photo": "Sayuw",
+  "photo_focus": 0.24
+ },
+ {
+  "id": "snapshot_l1_2026_respect_l1_2026_ti2026_eu_qualifier",
+  "name": "RESPECT",
+  "team": "l1_2026",
+  "position": 5,
+  "signature_pool": [
+   "hoodwink",
+   "winter_wyvern",
+   "enchantress"
+  ],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "art_key": "respect",
+  "photo": "RESPECT",
+  "photo_focus": 0.24
+ },
+ {
+  "id": "snapshot_l1_2026_ssnovv1_l1_2026_ti2026_main",
+  "name": "ssnovv1",
+  "team": "l1_2026",
+  "position": 1,
+  "signature_pool": [
+   "terrorblade",
+   "drow_ranger",
+   "gyrocopter"
+  ],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "art_key": "ssnovv1",
+  "photo": "Ssnovv1",
+  "photo_focus": 0.24
+ },
+ {
+  "id": "snapshot_l1_2026_mirage_l1_2026_ti2026_main",
+  "name": "Mirage`",
+  "team": "l1_2026",
+  "position": 2,
+  "signature_pool": [
+   "invoker",
+   "queen_of_pain",
+   "ember_spirit"
+  ],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "art_key": "mirage",
+  "photo": "Mirage`",
+  "photo_focus": 0.25
+ },
+ {
+  "id": "snapshot_l1_2026_corrupted_l1_2026_ti2026_main",
+  "name": "Corrupted",
+  "team": "l1_2026",
+  "position": 3,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado"
+ },
+ {
+  "id": "snapshot_l1_2026_sayuw_l1_2026_ti2026_main",
+  "name": "sayuw",
+  "team": "l1_2026",
+  "position": 4,
+  "signature_pool": [
+   "tusk",
+   "dark_willow",
+   "hoodwink"
+  ],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "art_key": "sayuw",
+  "photo": "Sayuw",
+  "photo_focus": 0.24
+ },
+ {
+  "id": "snapshot_l1_2026_respect_l1_2026_ti2026_main",
+  "name": "RESPECT",
+  "team": "l1_2026",
+  "position": 5,
+  "signature_pool": [
+   "hoodwink",
+   "winter_wyvern",
+   "enchantress"
+  ],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "art_key": "respect",
+  "photo": "RESPECT",
+  "photo_focus": 0.24
+ },
+ {
+  "id": "snapshot_amaru_2026_k1_amaru_2026_ti2026_sa_qualifier",
+  "name": "K1",
+  "team": "amaru_2026",
+  "position": 1,
+  "signature_pool": [
+   "anti_mage",
+   "kez",
+   "gyrocopter"
+  ],
+  "edition": "current",
+  "required_rarity": "common",
+  "circulation": "beta",
+  "position_source": "curado"
+ },
+ {
+  "id": "snapshot_amaru_2026_pipi_amaru_2026_ti2026_sa_qualifier",
+  "name": "PiPi",
+  "team": "amaru_2026",
+  "position": 2,
+  "signature_pool": [
+   "medusa",
+   "invoker",
+   "primal_beast"
+  ],
+  "edition": "current",
+  "required_rarity": "common",
+  "circulation": "beta",
+  "position_source": "curado"
+ },
+ {
+  "id": "snapshot_amaru_2026_oscar_amaru_2026_ti2026_sa_qualifier",
+  "name": "Oscar",
+  "team": "amaru_2026",
+  "position": 3,
+  "signature_pool": [
+   "timbersaw",
+   "pangolier",
+   "clockwerk"
+  ],
+  "edition": "current",
+  "required_rarity": "common",
+  "circulation": "beta",
+  "position_source": "curado"
+ },
+ {
+  "id": "snapshot_amaru_2026_genek_amaru_2026_ti2026_sa_qualifier",
+  "name": "Genek",
+  "team": "amaru_2026",
+  "position": 4,
+  "signature_pool": [
+   "pudge",
+   "nature_s_prophet",
+   "earth_spirit"
+  ],
+  "edition": "current",
+  "required_rarity": "common",
+  "circulation": "beta",
+  "position_source": "curado"
+ },
+ {
+  "id": "snapshot_amaru_2026_panda_amaru_2026_ti2026_sa_qualifier",
+  "name": "Panda",
+  "team": "amaru_2026",
+  "position": 5,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "common",
+  "circulation": "beta",
+  "position_source": "curado"
+ },
+ {
+  "id": "snapshot_estar_backs_2026_parker_estar_backs_2026_ti2026_sa_qualifier",
+  "name": "Parker",
+  "team": "estar_backs_2026",
+  "position": 1,
+  "signature_pool": [
+   "lone_druid",
+   "templar_assassin",
+   "medusa"
+  ],
+  "edition": "current",
+  "required_rarity": "common",
+  "circulation": "beta",
+  "position_source": "curado"
+ },
+ {
+  "id": "snapshot_estar_backs_2026_s1renm_estar_backs_2026_ti2026_sa_qualifier",
+  "name": "S1RENM",
+  "team": "estar_backs_2026",
+  "position": 2,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "common",
+  "circulation": "beta",
+  "position_source": "curado"
+ },
+ {
+  "id": "snapshot_estar_backs_2026_snufy_estar_backs_2026_ti2026_sa_qualifier",
+  "name": "Snufy",
+  "team": "estar_backs_2026",
+  "position": 3,
+  "signature_pool": [
+   "anti_mage",
+   "gyrocopter",
+   "spectre"
+  ],
+  "edition": "current",
+  "required_rarity": "common",
+  "circulation": "beta",
+  "position_source": "curado"
+ },
+ {
+  "id": "snapshot_estar_backs_2026_michael_estar_backs_2026_ti2026_sa_qualifier",
+  "name": "Michael",
+  "team": "estar_backs_2026",
+  "position": 4,
+  "signature_pool": [
+   "tiny",
+   "enchantress",
+   "windranger"
+  ],
+  "edition": "current",
+  "required_rarity": "common",
+  "circulation": "beta",
+  "position_source": "curado"
+ },
+ {
+  "id": "snapshot_estar_backs_2026_accel_estar_backs_2026_ti2026_sa_qualifier",
+  "name": "Accel",
+  "team": "estar_backs_2026",
+  "position": 5,
+  "signature_pool": [
+   "ancient_apparition",
+   "enchantress",
+   "io"
+  ],
+  "edition": "current",
+  "required_rarity": "common",
+  "circulation": "beta",
+  "position_source": "curado"
+ },
+ {
+  "id": "snapshot_hokori_2026_lumiere_hokori_2026_ti2026_sa_qualifier",
+  "name": "Lumière",
+  "team": "hokori_2026",
+  "position": 1,
+  "signature_pool": [
+   "doom",
+   "spectre",
+   "pangolier"
+  ],
+  "edition": "current",
+  "required_rarity": "common",
+  "circulation": "beta",
+  "position_source": "curado"
+ },
+ {
+  "id": "snapshot_hokori_2026_benjimon_hokori_2026_ti2026_sa_qualifier",
+  "name": "Benjimon",
+  "team": "hokori_2026",
+  "position": 2,
+  "signature_pool": [
+   "sand_king",
+   "gyrocopter",
+   "templar_assassin"
+  ],
+  "edition": "current",
+  "required_rarity": "common",
+  "circulation": "beta",
+  "position_source": "curado"
+ },
+ {
+  "id": "snapshot_hokori_2026_vitaly_hokori_2026_ti2026_sa_qualifier",
+  "name": "Vitaly",
+  "team": "hokori_2026",
+  "position": 3,
+  "signature_pool": [
+   "medusa",
+   "ember_spirit",
+   "kez"
+  ],
+  "edition": "current",
+  "required_rarity": "common",
+  "circulation": "beta",
+  "position_source": "curado"
+ },
+ {
+  "id": "snapshot_hokori_2026_asao_hokori_2026_ti2026_sa_qualifier",
+  "name": "Asao",
+  "team": "hokori_2026",
+  "position": 4,
+  "signature_pool": [
+   "jakiro",
+   "shadow_shaman",
+   "mars"
+  ],
+  "edition": "current",
+  "required_rarity": "common",
+  "circulation": "beta",
+  "position_source": "curado"
+ },
+ {
+  "id": "snapshot_hokori_2026_gardick_hokori_2026_ti2026_sa_qualifier",
+  "name": "Gardick",
+  "team": "hokori_2026",
+  "position": 5,
+  "signature_pool": [
+   "earthshaker",
+   "lion",
+   "hoodwink"
+  ],
+  "edition": "current",
+  "required_rarity": "common",
+  "circulation": "beta",
+  "position_source": "curado"
+ },
+ {
+  "id": "snapshot_lindorfitos_2026_daad_lindorfitos_2026_ti2026_sa_qualifier",
+  "name": "DaaD-",
+  "team": "lindorfitos_2026",
+  "position": 1,
+  "signature_pool": [
+   "drow_ranger",
+   "luna",
+   "kez"
+  ],
+  "edition": "current",
+  "required_rarity": "common",
+  "circulation": "beta",
+  "position_source": "curado"
+ },
+ {
+  "id": "snapshot_lindorfitos_2026_alone_lindorfitos_2026_ti2026_sa_qualifier",
+  "name": "Alone",
+  "team": "lindorfitos_2026",
+  "position": 2,
+  "signature_pool": [
+   "shadow_fiend",
+   "tinker",
+   "pudge"
+  ],
+  "edition": "current",
+  "required_rarity": "common",
+  "circulation": "beta",
+  "position_source": "curado"
+ },
+ {
+  "id": "snapshot_lindorfitos_2026_adrian_lindorfitos_2026_ti2026_sa_qualifier",
+  "name": "Adrian",
+  "team": "lindorfitos_2026",
+  "position": 3,
+  "signature_pool": [
+   "primal_beast",
+   "clockwerk",
+   "largo"
+  ],
+  "edition": "current",
+  "required_rarity": "common",
+  "circulation": "beta",
+  "position_source": "curado"
+ },
+ {
+  "id": "snapshot_lindorfitos_2026_monhty_lindorfitos_2026_ti2026_sa_qualifier",
+  "name": "Monhty",
+  "team": "lindorfitos_2026",
+  "position": 4,
+  "signature_pool": [
+   "hoodwink",
+   "lina",
+   "jakiro"
+  ],
+  "edition": "current",
+  "required_rarity": "common",
+  "circulation": "beta",
+  "position_source": "curado"
+ },
+ {
+  "id": "snapshot_lindorfitos_2026_stinger_lindorfitos_2026_ti2026_sa_qualifier",
+  "name": "Stinger",
+  "team": "lindorfitos_2026",
+  "position": 5,
+  "signature_pool": [
+   "chen",
+   "clockwerk",
+   "lich"
+  ],
+  "edition": "current",
+  "required_rarity": "common",
+  "circulation": "beta",
+  "position_source": "curado"
+ },
+ {
+  "id": "snapshot_playtime_2026_wits_playtime_2026_ti2026_sa_qualifier",
+  "name": "Wits",
+  "team": "playtime_2026",
+  "position": 1,
+  "signature_pool": [
+   "anti_mage",
+   "drow_ranger",
+   "faceless_void"
+  ],
+  "edition": "current",
+  "required_rarity": "common",
+  "circulation": "beta",
+  "position_source": "curado"
+ },
+ {
+  "id": "snapshot_playtime_2026_darkmago_playtime_2026_ti2026_sa_qualifier",
+  "name": "DarkMago",
+  "team": "playtime_2026",
+  "position": 2,
+  "signature_pool": [
+   "puck",
+   "tinker",
+   "windranger"
+  ],
+  "edition": "current",
+  "required_rarity": "common",
+  "circulation": "beta",
+  "position_source": "curado"
+ },
+ {
+  "id": "snapshot_playtime_2026_frank_playtime_2026_ti2026_sa_qualifier",
+  "name": "Frank",
+  "team": "playtime_2026",
+  "position": 3,
+  "signature_pool": [
+   "pangolier",
+   "earth_spirit",
+   "nature_s_prophet"
+  ],
+  "edition": "current",
+  "required_rarity": "common",
+  "circulation": "beta",
+  "position_source": "curado"
+ },
+ {
+  "id": "snapshot_playtime_2026_scofield_playtime_2026_ti2026_sa_qualifier",
+  "name": "Scofield",
+  "team": "playtime_2026",
+  "position": 4,
+  "signature_pool": [
+   "enchantress",
+   "lich",
+   "lion"
+  ],
+  "edition": "current",
+  "required_rarity": "common",
+  "circulation": "beta",
+  "position_source": "curado"
+ },
+ {
+  "id": "snapshot_playtime_2026_elmisho_playtime_2026_ti2026_sa_qualifier",
+  "name": "Elmisho",
+  "team": "playtime_2026",
+  "position": 5,
+  "signature_pool": [
+   "mars",
+   "enchantress",
+   "earthshaker"
+  ],
+  "edition": "current",
+  "required_rarity": "common",
+  "circulation": "beta",
+  "position_source": "curado"
+ },
+ {
+  "id": "snapshot_red_hot_chilli_pibble_2026_kotaro_red_hot_chilli_pibble_2026_ti2026_sa_qualifier",
+  "name": "Kotaro",
+  "team": "red_hot_chilli_pibble_2026",
+  "position": 1,
+  "signature_pool": [
+   "templar_assassin",
+   "terrorblade",
+   "anti_mage"
+  ],
+  "edition": "current",
+  "required_rarity": "common",
+  "circulation": "beta",
+  "position_source": "curado"
+ },
+ {
+  "id": "snapshot_red_hot_chilli_pibble_2026_lalatronii_red_hot_chilli_pibble_2026_ti2026_sa_qualifier",
+  "name": "lalatronii",
+  "team": "red_hot_chilli_pibble_2026",
+  "position": 2,
+  "signature_pool": [
+   "primal_beast",
+   "invoker",
+   "pudge"
+  ],
+  "edition": "current",
+  "required_rarity": "common",
+  "circulation": "beta",
+  "position_source": "curado"
+ },
+ {
+  "id": "snapshot_red_hot_chilli_pibble_2026_ryu_red_hot_chilli_pibble_2026_ti2026_sa_qualifier",
+  "name": "Ryu",
+  "team": "red_hot_chilli_pibble_2026",
+  "position": 3,
+  "signature_pool": [
+   "centaur_warrunner",
+   "timbersaw",
+   "lone_druid"
+  ],
+  "edition": "current",
+  "required_rarity": "common",
+  "circulation": "beta",
+  "position_source": "curado"
+ },
+ {
+  "id": "snapshot_red_hot_chilli_pibble_2026_mjz_red_hot_chilli_pibble_2026_ti2026_sa_qualifier",
+  "name": "Mjz",
+  "team": "red_hot_chilli_pibble_2026",
+  "position": 4,
+  "signature_pool": [
+   "rubick",
+   "winter_wyvern",
+   "mirana"
+  ],
+  "edition": "current",
+  "required_rarity": "common",
+  "circulation": "beta",
+  "position_source": "curado"
+ },
+ {
+  "id": "snapshot_red_hot_chilli_pibble_2026_prada_red_hot_chilli_pibble_2026_ti2026_sa_qualifier",
+  "name": "Prada",
+  "team": "red_hot_chilli_pibble_2026",
+  "position": 5,
+  "signature_pool": [
+   "enchantress",
+   "mirana",
+   "lich"
+  ],
+  "edition": "current",
+  "required_rarity": "common",
+  "circulation": "beta",
+  "position_source": "curado"
+ },
+ {
+  "id": "snapshot_rising_rage_2026_dcmc_rising_rage_2026_ti2026_sa_qualifier",
+  "name": "DCMC",
+  "team": "rising_rage_2026",
+  "position": 1,
+  "signature_pool": [
+   "shadow_fiend",
+   "drow_ranger",
+   "luna"
+  ],
+  "edition": "current",
+  "required_rarity": "common",
+  "circulation": "beta",
+  "position_source": "curado"
+ },
+ {
+  "id": "snapshot_rising_rage_2026_jam3s_rising_rage_2026_ti2026_sa_qualifier",
+  "name": "jAM3S",
+  "team": "rising_rage_2026",
+  "position": 2,
+  "signature_pool": [
+   "pudge",
+   "lina",
+   "medusa"
+  ],
+  "edition": "current",
+  "required_rarity": "common",
+  "circulation": "beta",
+  "position_source": "curado"
+ },
+ {
+  "id": "snapshot_rising_rage_2026_hermit_rising_rage_2026_ti2026_sa_qualifier",
+  "name": "Hermit",
+  "team": "rising_rage_2026",
+  "position": 3,
+  "signature_pool": [
+   "pudge",
+   "gyrocopter",
+   "pangolier"
+  ],
+  "edition": "current",
+  "required_rarity": "common",
+  "circulation": "beta",
+  "position_source": "curado"
+ },
+ {
+  "id": "snapshot_rising_rage_2026_kiri_rising_rage_2026_ti2026_sa_qualifier",
+  "name": "Kiri",
+  "team": "rising_rage_2026",
+  "position": 4,
+  "signature_pool": [
+   "largo",
+   "lina",
+   "mars"
+  ],
+  "edition": "current",
+  "required_rarity": "common",
+  "circulation": "beta",
+  "position_source": "curado"
+ },
+ {
+  "id": "snapshot_rising_rage_2026_chaaannn_rising_rage_2026_ti2026_sa_qualifier",
+  "name": "CHAAANNN",
+  "team": "rising_rage_2026",
+  "position": 5,
+  "signature_pool": [
+   "earthshaker",
+   "winter_wyvern",
+   "chen"
+  ],
+  "edition": "current",
+  "required_rarity": "common",
+  "circulation": "beta",
+  "position_source": "curado"
+ },
+ {
+  "id": "snapshot_x5gaming_2026_ribau_x5gaming_2026_ti2026_sa_qualifier",
+  "name": "Ribau",
+  "team": "x5gaming_2026",
+  "position": 1,
+  "signature_pool": [
+   "luna",
+   "gyrocopter",
+   "templar_assassin"
+  ],
+  "edition": "current",
+  "required_rarity": "common",
+  "circulation": "beta",
+  "position_source": "curado"
+ },
+ {
+  "id": "snapshot_x5gaming_2026_mini_x5gaming_2026_ti2026_sa_qualifier",
+  "name": "mini",
+  "team": "x5gaming_2026",
+  "position": 2,
+  "signature_pool": [
+   "medusa",
+   "ember_spirit",
+   "primal_beast"
+  ],
+  "edition": "current",
+  "required_rarity": "common",
+  "circulation": "beta",
+  "position_source": "curado"
+ },
+ {
+  "id": "snapshot_x5gaming_2026_arkano_x5gaming_2026_ti2026_sa_qualifier",
+  "name": "Arkano",
+  "team": "x5gaming_2026",
+  "position": 3,
+  "signature_pool": [
+   "pudge",
+   "doom",
+   "timbersaw"
+  ],
+  "edition": "current",
+  "required_rarity": "common",
+  "circulation": "beta",
+  "position_source": "curado"
+ },
+ {
+  "id": "snapshot_x5gaming_2026_fer_x5gaming_2026_ti2026_sa_qualifier",
+  "name": "Fer",
+  "team": "x5gaming_2026",
+  "position": 4,
+  "signature_pool": [
+   "earthshaker",
+   "tusk",
+   "lion"
+  ],
+  "edition": "current",
+  "required_rarity": "common",
+  "circulation": "beta",
+  "position_source": "curado"
+ },
+ {
+  "id": "snapshot_x5gaming_2026_bastian_x5gaming_2026_ti2026_sa_qualifier",
+  "name": "Bastian",
+  "team": "x5gaming_2026",
+  "position": 5,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "common",
+  "circulation": "beta",
+  "position_source": "curado"
+ },
+ {
+  "id": "snapshot_rebeldes_2026_pro123_rebeldes_2026_ti2026_sa_oq1",
+  "name": "pro123",
+  "team": "rebeldes_2026",
+  "position": 1,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "common",
+  "circulation": "beta",
+  "position_source": "curado"
+ },
+ {
+  "id": "snapshot_rebeldes_2026_mandy_rebeldes_2026_ti2026_sa_oq1",
+  "name": "Mandy",
+  "team": "rebeldes_2026",
+  "position": 2,
+  "signature_pool": [
+   "timbersaw",
+   "tiny",
+   "queen_of_pain"
+  ],
+  "edition": "current",
+  "required_rarity": "common",
+  "circulation": "beta",
+  "position_source": "curado"
+ },
+ {
+  "id": "snapshot_rebeldes_2026_tavo_rebeldes_2026_ti2026_sa_oq1",
+  "name": "tavo",
+  "team": "rebeldes_2026",
+  "position": 3,
+  "signature_pool": [
+   "mars",
+   "nature_s_prophet",
+   "clockwerk"
+  ],
+  "edition": "current",
+  "required_rarity": "common",
+  "circulation": "beta",
+  "position_source": "curado"
+ },
+ {
+  "id": "snapshot_rebeldes_2026_oldr_rebeldes_2026_ti2026_sa_oq1",
+  "name": "oldR",
+  "team": "rebeldes_2026",
+  "position": 4,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "common",
+  "circulation": "beta",
+  "position_source": "curado"
+ },
+ {
+  "id": "snapshot_rebeldes_2026_secret_rebeldes_2026_ti2026_sa_oq1",
+  "name": "secret",
+  "team": "rebeldes_2026",
+  "position": 5,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "common",
+  "circulation": "beta",
+  "position_source": "curado"
+ },
+ {
+  "id": "snapshot_team_dk_2026_fyoung_team_dk_2026_ti2026_sa_oq2",
+  "name": "fYoung",
+  "team": "team_dk_2026",
+  "position": 1,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "common",
+  "circulation": "beta",
+  "position_source": "curado"
+ },
+ {
+  "id": "snapshot_team_dk_2026_chris_luck_team_dk_2026_ti2026_sa_oq2",
+  "name": "Chris Luck",
+  "team": "team_dk_2026",
+  "position": 2,
+  "signature_pool": [
+   "gyrocopter",
+   "templar_assassin",
+   "sand_king"
+  ],
+  "edition": "current",
+  "required_rarity": "common",
+  "circulation": "beta",
+  "position_source": "curado"
+ },
+ {
+  "id": "snapshot_team_dk_2026_takecaremia_team_dk_2026_ti2026_sa_oq2",
+  "name": "TakeCareMia",
+  "team": "team_dk_2026",
+  "position": 3,
+  "signature_pool": [
+   "mars",
+   "sand_king",
+   "largo"
+  ],
+  "edition": "current",
+  "required_rarity": "common",
+  "circulation": "beta",
+  "position_source": "curado"
+ },
+ {
+  "id": "snapshot_team_dk_2026_zxca_team_dk_2026_ti2026_sa_oq2",
+  "name": "Zxca",
+  "team": "team_dk_2026",
+  "position": 4,
+  "signature_pool": [
+   "crystal_maiden",
+   "lich",
+   "rubick"
+  ],
+  "edition": "current",
+  "required_rarity": "common",
+  "circulation": "beta",
+  "position_source": "curado"
+ },
+ {
+  "id": "snapshot_team_dk_2026_sexyeyogye_team_dk_2026_ti2026_sa_oq2",
+  "name": "SexyeYogye",
+  "team": "team_dk_2026",
+  "position": 5,
+  "signature_pool": [
+   "rubick",
+   "hoodwink",
+   "crystal_maiden"
+  ],
+  "edition": "current",
+  "required_rarity": "common",
+  "circulation": "beta",
+  "position_source": "curado"
+ },
+ {
+  "id": "roar_gaming_2026_ti26_cn_rq_p1_ukiyo",
+  "name": "ukiyo",
+  "team": "roar_gaming_2026",
+  "position": 1,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/news/ti-2026-china-qualifier-schedule-results"
+ },
+ {
+  "id": "roar_gaming_2026_ti26_cn_rq_p2_butterflyeffect",
+  "name": "ButterflyEffect",
+  "team": "roar_gaming_2026",
+  "position": 2,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/news/ti-2026-china-qualifier-schedule-results"
+ },
+ {
+  "id": "roar_gaming_2026_ti26_cn_rq_p3_player",
+  "name": "生死",
+  "team": "roar_gaming_2026",
+  "position": 3,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/news/ti-2026-china-qualifier-schedule-results"
+ },
+ {
+  "id": "roar_gaming_2026_ti26_cn_rq_p4_catyou",
+  "name": "CatYou",
+  "team": "roar_gaming_2026",
+  "position": 4,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/news/ti-2026-china-qualifier-schedule-results"
+ },
+ {
+  "id": "roar_gaming_2026_ti26_cn_rq_p5_loyd",
+  "name": "LOyd",
+  "team": "roar_gaming_2026",
+  "position": 5,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/news/ti-2026-china-qualifier-schedule-results"
+ },
+ {
+  "id": "grey_track_2026_ti26_cn_rq_p1_ra1ncloud",
+  "name": "RA1NCLOUD",
+  "team": "grey_track_2026",
+  "position": 1,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/news/ti-2026-china-qualifier-schedule-results"
+ },
+ {
+  "id": "grey_track_2026_ti26_cn_rq_p2_dust",
+  "name": "Dust",
+  "team": "grey_track_2026",
+  "position": 2,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/news/ti-2026-china-qualifier-schedule-results"
+ },
+ {
+  "id": "grey_track_2026_ti26_cn_rq_p3_beyond",
+  "name": "Beyond",
+  "team": "grey_track_2026",
+  "position": 3,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/news/ti-2026-china-qualifier-schedule-results"
+ },
+ {
+  "id": "grey_track_2026_ti26_cn_rq_p4_rico",
+  "name": "Rico",
+  "team": "grey_track_2026",
+  "position": 4,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/news/ti-2026-china-qualifier-schedule-results"
+ },
+ {
+  "id": "grey_track_2026_ti26_cn_rq_p5_undyne",
+  "name": "Undyne",
+  "team": "grey_track_2026",
+  "position": 5,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/news/ti-2026-china-qualifier-schedule-results"
+ },
+ {
+  "id": "cloud_rising_2026_ti26_cn_rq_p1_yume",
+  "name": "Yume",
+  "team": "cloud_rising_2026",
+  "position": 1,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/news/ti-2026-china-qualifier-schedule-results"
+ },
+ {
+  "id": "cloud_rising_2026_ti26_cn_rq_p2_q7",
+  "name": "Q7",
+  "team": "cloud_rising_2026",
+  "position": 2,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/news/ti-2026-china-qualifier-schedule-results"
+ },
+ {
+  "id": "cloud_rising_2026_ti26_cn_rq_p3_ice_coke",
+  "name": "Ice Coke",
+  "team": "cloud_rising_2026",
+  "position": 3,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/news/ti-2026-china-qualifier-schedule-results"
+ },
+ {
+  "id": "cloud_rising_2026_ti26_cn_rq_p4_sheep",
+  "name": "sheep",
+  "team": "cloud_rising_2026",
+  "position": 4,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/news/ti-2026-china-qualifier-schedule-results"
+ },
+ {
+  "id": "cloud_rising_2026_ti26_cn_rq_p5_zzz",
+  "name": "谢乐zzz张泽中",
+  "team": "cloud_rising_2026",
+  "position": 5,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/news/ti-2026-china-qualifier-schedule-results"
+ },
+ {
+  "id": "game_master_2026_ti26_cn_rq_p1_flyfly",
+  "name": "flyfly",
+  "team": "game_master_2026",
+  "position": 1,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/news/ti-2026-china-qualifier-schedule-results"
+ },
+ {
+  "id": "game_master_2026_ti26_cn_rq_p2_moon",
+  "name": "MooN",
+  "team": "game_master_2026",
+  "position": 2,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/news/ti-2026-china-qualifier-schedule-results"
+ },
+ {
+  "id": "game_master_2026_ti26_cn_rq_p3_jt",
+  "name": "JT-",
+  "team": "game_master_2026",
+  "position": 3,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/news/ti-2026-china-qualifier-schedule-results"
+ },
+ {
+  "id": "game_master_2026_ti26_cn_rq_p4_pyw",
+  "name": "Pyw",
+  "team": "game_master_2026",
+  "position": 4,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/news/ti-2026-china-qualifier-schedule-results"
+ },
+ {
+  "id": "game_master_2026_ti26_cn_rq_p5_tk",
+  "name": "TK",
+  "team": "game_master_2026",
+  "position": 5,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/news/ti-2026-china-qualifier-schedule-results"
+ },
+ {
+  "id": "team_refuser_2026_ti26_cn_rq_p1_monet",
+  "name": "Monet",
+  "team": "team_refuser_2026",
+  "position": 1,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/news/ti-2026-china-qualifier-schedule-results"
+ },
+ {
+  "id": "team_refuser_2026_ti26_cn_rq_p2_paparazi",
+  "name": "Paparazi",
+  "team": "team_refuser_2026",
+  "position": 2,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/news/ti-2026-china-qualifier-schedule-results"
+ },
+ {
+  "id": "team_refuser_2026_ti26_cn_rq_p3_yang",
+  "name": "Yang",
+  "team": "team_refuser_2026",
+  "position": 3,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/news/ti-2026-china-qualifier-schedule-results"
+ },
+ {
+  "id": "team_refuser_2026_ti26_cn_rq_p4_boboka",
+  "name": "BoBoKa",
+  "team": "team_refuser_2026",
+  "position": 4,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/news/ti-2026-china-qualifier-schedule-results"
+ },
+ {
+  "id": "team_refuser_2026_ti26_cn_rq_p5_poloson",
+  "name": "poloson",
+  "team": "team_refuser_2026",
+  "position": 5,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/news/ti-2026-china-qualifier-schedule-results"
+ },
+ {
+  "id": "yakult_brothers_2026_ti26_cn_rq_p1_lou",
+  "name": "Lou",
+  "team": "yakult_brothers_2026",
+  "position": 1,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/news/ti-2026-china-qualifier-schedule-results"
+ },
+ {
+  "id": "yakult_brothers_2026_ti26_cn_rq_p2_setsu",
+  "name": "Setsu",
+  "team": "yakult_brothers_2026",
+  "position": 2,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/news/ti-2026-china-qualifier-schedule-results"
+ },
+ {
+  "id": "yakult_brothers_2026_ti26_cn_rq_p3_player",
+  "name": "项羽",
+  "team": "yakult_brothers_2026",
+  "position": 3,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/news/ti-2026-china-qualifier-schedule-results"
+ },
+ {
+  "id": "yakult_brothers_2026_ti26_cn_rq_p4_kaka",
+  "name": "kaka",
+  "team": "yakult_brothers_2026",
+  "position": 4,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/news/ti-2026-china-qualifier-schedule-results"
+ },
+ {
+  "id": "yakult_brothers_2026_ti26_cn_rq_p5_player",
+  "name": "天命",
+  "team": "yakult_brothers_2026",
+  "position": 5,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/news/ti-2026-china-qualifier-schedule-results"
+ },
+ {
+  "id": "team_nemesis_2026_ti26_sa_rq_p1_rubikon155",
+  "name": "rubikon155",
+  "team": "team_nemesis_2026",
+  "position": 1,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/news/ti-2026-south-america-qualifier-schedule-results"
+ },
+ {
+  "id": "team_nemesis_2026_ti26_sa_rq_p2_4nalog",
+  "name": "4nalog",
+  "team": "team_nemesis_2026",
+  "position": 2,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/news/ti-2026-south-america-qualifier-schedule-results"
+ },
+ {
+  "id": "team_nemesis_2026_ti26_sa_rq_p3_jabz",
+  "name": "Jabz",
+  "team": "team_nemesis_2026",
+  "position": 3,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/news/ti-2026-south-america-qualifier-schedule-results"
+ },
+ {
+  "id": "team_nemesis_2026_ti26_sa_rq_p4_lelis",
+  "name": "Lelis",
+  "team": "team_nemesis_2026",
+  "position": 4,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/news/ti-2026-south-america-qualifier-schedule-results"
+ },
+ {
+  "id": "team_nemesis_2026_ti26_sa_rq_p5_yamsun",
+  "name": "Yamsun",
+  "team": "team_nemesis_2026",
+  "position": 5,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/news/ti-2026-south-america-qualifier-schedule-results"
+ },
+ {
+  "id": "mentality_monsters_2026_ti26_sea_rq_p1_cije",
+  "name": "Cije",
+  "team": "mentality_monsters_2026",
+  "position": 1,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/ti-2026-sea-qualifier-schedule-results"
+ },
+ {
+  "id": "mentality_monsters_2026_ti26_sea_rq_p2_gan",
+  "name": "GaN-",
+  "team": "mentality_monsters_2026",
+  "position": 2,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/ti-2026-sea-qualifier-schedule-results"
+ },
+ {
+  "id": "mentality_monsters_2026_ti26_sea_rq_p3_egxrdemxn",
+  "name": "egxrdemxn",
+  "team": "mentality_monsters_2026",
+  "position": 3,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/ti-2026-sea-qualifier-schedule-results"
+ },
+ {
+  "id": "mentality_monsters_2026_ti26_sea_rq_p4_onejey",
+  "name": "OneJey",
+  "team": "mentality_monsters_2026",
+  "position": 4,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/ti-2026-sea-qualifier-schedule-results"
+ },
+ {
+  "id": "mentality_monsters_2026_ti26_sea_rq_p5_juju",
+  "name": "Juju",
+  "team": "mentality_monsters_2026",
+  "position": 5,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/ti-2026-sea-qualifier-schedule-results"
+ },
+ {
+  "id": "yangon_galacticos_2026_ti26_sea_rq_p1_ksh",
+  "name": "Ksh",
+  "team": "yangon_galacticos_2026",
+  "position": 1,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/ti-2026-sea-qualifier-schedule-results"
+ },
+ {
+  "id": "yangon_galacticos_2026_ti26_sea_rq_p2_young_ph",
+  "name": "Young PH",
+  "team": "yangon_galacticos_2026",
+  "position": 2,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/ti-2026-sea-qualifier-schedule-results"
+ },
+ {
+  "id": "yangon_galacticos_2026_ti26_sea_rq_p3_rupido",
+  "name": "Rupido",
+  "team": "yangon_galacticos_2026",
+  "position": 3,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/ti-2026-sea-qualifier-schedule-results"
+ },
+ {
+  "id": "yangon_galacticos_2026_ti26_sea_rq_p4_dric",
+  "name": "Dric",
+  "team": "yangon_galacticos_2026",
+  "position": 4,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/ti-2026-sea-qualifier-schedule-results"
+ },
+ {
+  "id": "yangon_galacticos_2026_ti26_sea_rq_p5_teehee",
+  "name": "Teehee",
+  "team": "yangon_galacticos_2026",
+  "position": 5,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/ti-2026-sea-qualifier-schedule-results"
+ },
+ {
+  "id": "interactive_philippines_2026_ti26_sea_rq_p1_jedd",
+  "name": "jedd",
+  "team": "interactive_philippines_2026",
+  "position": 1,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/ti-2026-sea-qualifier-schedule-results"
+ },
+ {
+  "id": "interactive_philippines_2026_ti26_sea_rq_p2_lewis",
+  "name": "lewis",
+  "team": "interactive_philippines_2026",
+  "position": 2,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/ti-2026-sea-qualifier-schedule-results"
+ },
+ {
+  "id": "interactive_philippines_2026_ti26_sea_rq_p3_v",
+  "name": "V",
+  "team": "interactive_philippines_2026",
+  "position": 3,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/ti-2026-sea-qualifier-schedule-results"
+ },
+ {
+  "id": "interactive_philippines_2026_ti26_sea_rq_p4_erice",
+  "name": "Erice",
+  "team": "interactive_philippines_2026",
+  "position": 4,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/ti-2026-sea-qualifier-schedule-results"
+ },
+ {
+  "id": "interactive_philippines_2026_ti26_sea_rq_p5_grimz",
+  "name": "Grimz",
+  "team": "interactive_philippines_2026",
+  "position": 5,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/ti-2026-sea-qualifier-schedule-results"
+ },
+ {
+  "id": "direborn_2026_ti26_sea_rq_p1_db",
+  "name": "db-",
+  "team": "direborn_2026",
+  "position": 1,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/ti-2026-sea-qualifier-schedule-results"
+ },
+ {
+  "id": "direborn_2026_ti26_sea_rq_p2_pota2",
+  "name": "Pota2",
+  "team": "direborn_2026",
+  "position": 2,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/ti-2026-sea-qualifier-schedule-results"
+ },
+ {
+  "id": "direborn_2026_ti26_sea_rq_p3_womy",
+  "name": "womy",
+  "team": "direborn_2026",
+  "position": 3,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/ti-2026-sea-qualifier-schedule-results"
+ },
+ {
+  "id": "direborn_2026_ti26_sea_rq_p4_deko",
+  "name": "deko",
+  "team": "direborn_2026",
+  "position": 4,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/ti-2026-sea-qualifier-schedule-results"
+ },
+ {
+  "id": "direborn_2026_ti26_sea_rq_p5_playhard",
+  "name": "PlayHard",
+  "team": "direborn_2026",
+  "position": 5,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/ti-2026-sea-qualifier-schedule-results"
+ },
+ {
+  "id": "carstensz_2026_ti26_sea_rq_p1_dreamocel",
+  "name": "Dreamocel",
+  "team": "carstensz_2026",
+  "position": 1,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/ti-2026-sea-qualifier-schedule-results"
+ },
+ {
+  "id": "carstensz_2026_ti26_sea_rq_p2_salamat1",
+  "name": "salamat1",
+  "team": "carstensz_2026",
+  "position": 2,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/ti-2026-sea-qualifier-schedule-results"
+ },
+ {
+  "id": "carstensz_2026_ti26_sea_rq_p3_seimei",
+  "name": "seimei",
+  "team": "carstensz_2026",
+  "position": 3,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/ti-2026-sea-qualifier-schedule-results"
+ },
+ {
+  "id": "carstensz_2026_ti26_sea_rq_p4_ahyad",
+  "name": "Ahyad",
+  "team": "carstensz_2026",
+  "position": 4,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/ti-2026-sea-qualifier-schedule-results"
+ },
+ {
+  "id": "carstensz_2026_ti26_sea_rq_p5_ace12",
+  "name": "Ace12",
+  "team": "carstensz_2026",
+  "position": 5,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/ti-2026-sea-qualifier-schedule-results"
+ },
+ {
+  "id": "execration_2026_ti26_sea_rq_p1_akashi",
+  "name": "Akashi",
+  "team": "execration_2026",
+  "position": 1,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/ti-2026-sea-qualifier-schedule-results"
+ },
+ {
+  "id": "execration_2026_ti26_sea_rq_p2_bob",
+  "name": "Bob",
+  "team": "execration_2026",
+  "position": 2,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/ti-2026-sea-qualifier-schedule-results"
+ },
+ {
+  "id": "execration_2026_ti26_sea_rq_p3_tino",
+  "name": "Tino",
+  "team": "execration_2026",
+  "position": 3,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/ti-2026-sea-qualifier-schedule-results"
+ },
+ {
+  "id": "execration_2026_ti26_sea_rq_p4_shanks",
+  "name": "Shanks",
+  "team": "execration_2026",
+  "position": 4,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/ti-2026-sea-qualifier-schedule-results"
+ },
+ {
+  "id": "execration_2026_ti26_sea_rq_p5_cml",
+  "name": "cml",
+  "team": "execration_2026",
+  "position": 5,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/ti-2026-sea-qualifier-schedule-results"
+ },
+ {
+  "id": "glyph_2026_ti26_sea_rq_p1_jackky",
+  "name": "JaCkky",
+  "team": "glyph_2026",
+  "position": 1,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/ti-2026-sea-qualifier-schedule-results"
+ },
+ {
+  "id": "glyph_2026_ti26_sea_rq_p2_emo",
+  "name": "Emo",
+  "team": "glyph_2026",
+  "position": 2,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/ti-2026-sea-qualifier-schedule-results"
+ },
+ {
+  "id": "glyph_2026_ti26_sea_rq_p3_zeal",
+  "name": "zeal",
+  "team": "glyph_2026",
+  "position": 3,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/ti-2026-sea-qualifier-schedule-results"
+ },
+ {
+  "id": "glyph_2026_ti26_sea_rq_p4_jhocam",
+  "name": "Jhocam",
+  "team": "glyph_2026",
+  "position": 4,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/ti-2026-sea-qualifier-schedule-results"
+ },
+ {
+  "id": "glyph_2026_ti26_sea_rq_p5_narman",
+  "name": "NARMAN",
+  "team": "glyph_2026",
+  "position": 5,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/ti-2026-sea-qualifier-schedule-results"
+ },
+ {
+  "id": "rekonix_2026_ti26_sea_rq_p1_jikroy",
+  "name": "Jikroy",
+  "team": "rekonix_2026",
+  "position": 1,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/ti-2026-sea-qualifier-schedule-results"
+ },
+ {
+  "id": "rekonix_2026_ti26_sea_rq_p2_inyourdream",
+  "name": "inYourdreaM",
+  "team": "rekonix_2026",
+  "position": 2,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/ti-2026-sea-qualifier-schedule-results"
+ },
+ {
+  "id": "rekonix_2026_ti26_sea_rq_p3_fbz",
+  "name": "Fbz",
+  "team": "rekonix_2026",
+  "position": 3,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/ti-2026-sea-qualifier-schedule-results"
+ },
+ {
+  "id": "rekonix_2026_ti26_sea_rq_p4_dalul",
+  "name": "dalul",
+  "team": "rekonix_2026",
+  "position": 4,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/ti-2026-sea-qualifier-schedule-results"
+ },
+ {
+  "id": "rekonix_2026_ti26_sea_rq_p5_varizh",
+  "name": "Varizh",
+  "team": "rekonix_2026",
+  "position": 5,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/ti-2026-sea-qualifier-schedule-results"
+ },
+ {
+  "id": "grind_back_2026_ti26_sea_rq_p1_23savage",
+  "name": "23savage",
+  "team": "grind_back_2026",
+  "position": 1,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/ti-2026-sea-qualifier-schedule-results"
+ },
+ {
+  "id": "grind_back_2026_ti26_sea_rq_p2_ken",
+  "name": "Ken",
+  "team": "grind_back_2026",
+  "position": 2,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/ti-2026-sea-qualifier-schedule-results"
+ },
+ {
+  "id": "grind_back_2026_ti26_sea_rq_p3_nikko",
+  "name": "Nikko",
+  "team": "grind_back_2026",
+  "position": 3,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/ti-2026-sea-qualifier-schedule-results"
+ },
+ {
+  "id": "grind_back_2026_ti26_sea_rq_p4_q",
+  "name": "Q",
+  "team": "grind_back_2026",
+  "position": 4,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/ti-2026-sea-qualifier-schedule-results"
+ },
+ {
+  "id": "grind_back_2026_ti26_sea_rq_p5_oli",
+  "name": "Oli",
+  "team": "grind_back_2026",
+  "position": 5,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/ti-2026-sea-qualifier-schedule-results"
+ },
+ {
+  "id": "gg_boom_2026_ti26_na_rq_p1_gg_bond",
+  "name": "GG BOND",
+  "team": "gg_boom_2026",
+  "position": 1,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/ti-2026-north-america-qualifier-schedule-results"
+ },
+ {
+  "id": "gg_boom_2026_ti26_na_rq_p2_lamperouge",
+  "name": "lamperouge",
+  "team": "gg_boom_2026",
+  "position": 2,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/ti-2026-north-america-qualifier-schedule-results"
+ },
+ {
+  "id": "gg_boom_2026_ti26_na_rq_p3_loon",
+  "name": "Loon",
+  "team": "gg_boom_2026",
+  "position": 3,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/ti-2026-north-america-qualifier-schedule-results"
+ },
+ {
+  "id": "gg_boom_2026_ti26_na_rq_p4_player",
+  "name": "历飞雨",
+  "team": "gg_boom_2026",
+  "position": 4,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/ti-2026-north-america-qualifier-schedule-results"
+ },
+ {
+  "id": "gg_boom_2026_ti26_na_rq_p5_dr_strangelove",
+  "name": "Dr. Strangelove",
+  "team": "gg_boom_2026",
+  "position": 5,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/ti-2026-north-america-qualifier-schedule-results"
+ },
+ {
+  "id": "the_bug_2026_ti26_na_rq_p1_boris",
+  "name": "boris",
+  "team": "the_bug_2026",
+  "position": 1,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/ti-2026-north-america-qualifier-schedule-results"
+ },
+ {
+  "id": "the_bug_2026_ti26_na_rq_p2_iannihilate",
+  "name": "iAnnihilate",
+  "team": "the_bug_2026",
+  "position": 2,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/ti-2026-north-america-qualifier-schedule-results"
+ },
+ {
+  "id": "the_bug_2026_ti26_na_rq_p3_monkeys_forever",
+  "name": "monkeys-forever",
+  "team": "the_bug_2026",
+  "position": 3,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/ti-2026-north-america-qualifier-schedule-results"
+ },
+ {
+  "id": "the_bug_2026_ti26_na_rq_p4_newsham",
+  "name": "Newsham",
+  "team": "the_bug_2026",
+  "position": 4,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/ti-2026-north-america-qualifier-schedule-results"
+ },
+ {
+  "id": "the_bug_2026_ti26_na_rq_p5_empyrean",
+  "name": "empyreaN",
+  "team": "the_bug_2026",
+  "position": 5,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/ti-2026-north-america-qualifier-schedule-results"
+ },
+ {
+  "id": "4_anchors_2026_ti26_na_rq_p1_dnm",
+  "name": "dnm",
+  "team": "4_anchors_2026",
+  "position": 1,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/ti-2026-north-america-qualifier-schedule-results"
+ },
+ {
+  "id": "4_anchors_2026_ti26_na_rq_p2_ilmeria",
+  "name": "Ilmeria",
+  "team": "4_anchors_2026",
+  "position": 2,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/ti-2026-north-america-qualifier-schedule-results"
+ },
+ {
+  "id": "4_anchors_2026_ti26_na_rq_p3_king_potato",
+  "name": "King Potato",
+  "team": "4_anchors_2026",
+  "position": 3,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/ti-2026-north-america-qualifier-schedule-results"
+ },
+ {
+  "id": "4_anchors_2026_ti26_na_rq_p4_bigfatbee",
+  "name": "bigfatbee",
+  "team": "4_anchors_2026",
+  "position": 4,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/ti-2026-north-america-qualifier-schedule-results"
+ },
+ {
+  "id": "4_anchors_2026_ti26_na_rq_p5_yanbura",
+  "name": "Yanbura",
+  "team": "4_anchors_2026",
+  "position": 5,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/ti-2026-north-america-qualifier-schedule-results"
+ },
+ {
+  "id": "vp_prodigy_2026_ti26_eu_rq_p1_cutie",
+  "name": "cutie",
+  "team": "vp_prodigy_2026",
+  "position": 1,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/ti-2026-europe-qualifier-schedule-results"
+ },
+ {
+  "id": "vp_prodigy_2026_ti26_eu_rq_p2_serenada",
+  "name": "Serenada",
+  "team": "vp_prodigy_2026",
+  "position": 2,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/ti-2026-europe-qualifier-schedule-results"
+ },
+ {
+  "id": "vp_prodigy_2026_ti26_eu_rq_p3_miyaoo",
+  "name": "Miyaoo",
+  "team": "vp_prodigy_2026",
+  "position": 3,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/ti-2026-europe-qualifier-schedule-results"
+ },
+ {
+  "id": "vp_prodigy_2026_ti26_eu_rq_p4_raregods",
+  "name": "raregods",
+  "team": "vp_prodigy_2026",
+  "position": 4,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/ti-2026-europe-qualifier-schedule-results"
+ },
+ {
+  "id": "vp_prodigy_2026_ti26_eu_rq_p5_janter",
+  "name": "JANTER",
+  "team": "vp_prodigy_2026",
+  "position": 5,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/ti-2026-europe-qualifier-schedule-results"
+ },
+ {
+  "id": "rune_eaters_2026_ti26_eu_rq_p1_darklord",
+  "name": "Darklord^",
+  "team": "rune_eaters_2026",
+  "position": 1,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/ti-2026-europe-qualifier-schedule-results"
+ },
+ {
+  "id": "rune_eaters_2026_ti26_eu_rq_p2_copy",
+  "name": "Copy",
+  "team": "rune_eaters_2026",
+  "position": 2,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/ti-2026-europe-qualifier-schedule-results"
+ },
+ {
+  "id": "rune_eaters_2026_ti26_eu_rq_p3_malik",
+  "name": "Malik",
+  "team": "rune_eaters_2026",
+  "position": 3,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/ti-2026-europe-qualifier-schedule-results"
+ },
+ {
+  "id": "rune_eaters_2026_ti26_eu_rq_p4_ekki",
+  "name": "Ekki",
+  "team": "rune_eaters_2026",
+  "position": 4,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/ti-2026-europe-qualifier-schedule-results"
+ },
+ {
+  "id": "rune_eaters_2026_ti26_eu_rq_p5_aik",
+  "name": "aik",
+  "team": "rune_eaters_2026",
+  "position": 5,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/ti-2026-europe-qualifier-schedule-results"
+ },
+ {
+  "id": "ic_insanity_2026_ti26_eu_rq_p1_423",
+  "name": "423",
+  "team": "ic_insanity_2026",
+  "position": 1,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/ti-2026-europe-qualifier-schedule-results"
+ },
+ {
+  "id": "ic_insanity_2026_ti26_eu_rq_p2_stojkov",
+  "name": "Stojkov",
+  "team": "ic_insanity_2026",
+  "position": 2,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/ti-2026-europe-qualifier-schedule-results"
+ },
+ {
+  "id": "ic_insanity_2026_ti26_eu_rq_p3_laise",
+  "name": "laise",
+  "team": "ic_insanity_2026",
+  "position": 3,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/ti-2026-europe-qualifier-schedule-results"
+ },
+ {
+  "id": "ic_insanity_2026_ti26_eu_rq_p4_fernans",
+  "name": "Fernans",
+  "team": "ic_insanity_2026",
+  "position": 4,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/ti-2026-europe-qualifier-schedule-results"
+ },
+ {
+  "id": "ic_insanity_2026_ti26_eu_rq_p5_se",
+  "name": "Se",
+  "team": "ic_insanity_2026",
+  "position": 5,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/ti-2026-europe-qualifier-schedule-results"
+ },
+ {
+  "id": "4ikibamboni_2026_ti26_eu_rq_p1_yowaai",
+  "name": "yowaai",
+  "team": "4ikibamboni_2026",
+  "position": 1,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/ti-2026-europe-qualifier-schedule-results"
+ },
+ {
+  "id": "4ikibamboni_2026_ti26_eu_rq_p2_ethereal",
+  "name": "Ethereal",
+  "team": "4ikibamboni_2026",
+  "position": 2,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/ti-2026-europe-qualifier-schedule-results"
+ },
+ {
+  "id": "4ikibamboni_2026_ti26_eu_rq_p3_ankou",
+  "name": "Ankou",
+  "team": "4ikibamboni_2026",
+  "position": 3,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/ti-2026-europe-qualifier-schedule-results"
+ },
+ {
+  "id": "4ikibamboni_2026_ti26_eu_rq_p4_ani_san",
+  "name": "ani-san",
+  "team": "4ikibamboni_2026",
+  "position": 4,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/ti-2026-europe-qualifier-schedule-results"
+ },
+ {
+  "id": "4ikibamboni_2026_ti26_eu_rq_p5_waveformn",
+  "name": "waveformn",
+  "team": "4ikibamboni_2026",
+  "position": 5,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/ti-2026-europe-qualifier-schedule-results"
+ },
+ {
+  "id": "modus_2026_ti26_eu_rq_p1_bottega",
+  "name": "bottega",
+  "team": "modus_2026",
+  "position": 1,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/ti-2026-europe-qualifier-schedule-results"
+ },
+ {
+  "id": "modus_2026_ti26_eu_rq_p2_mirele",
+  "name": "Mirele",
+  "team": "modus_2026",
+  "position": 2,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/ti-2026-europe-qualifier-schedule-results"
+ },
+ {
+  "id": "modus_2026_ti26_eu_rq_p3_seraphicyy",
+  "name": "seraphicyy",
+  "team": "modus_2026",
+  "position": 3,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/ti-2026-europe-qualifier-schedule-results"
+ },
+ {
+  "id": "modus_2026_ti26_eu_rq_p4_prblms",
+  "name": "prblms",
+  "team": "modus_2026",
+  "position": 4,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/ti-2026-europe-qualifier-schedule-results"
+ },
+ {
+  "id": "modus_2026_ti26_eu_rq_p5_kasane",
+  "name": "kasane",
+  "team": "modus_2026",
+  "position": 5,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/ti-2026-europe-qualifier-schedule-results"
+ },
+ {
+  "id": "team_bald_2026_ti26_eu_rq_p1_shad",
+  "name": "Shad",
+  "team": "team_bald_2026",
+  "position": 1,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/ti-2026-europe-qualifier-schedule-results"
+ },
+ {
+  "id": "team_bald_2026_ti26_eu_rq_p2_sanctity",
+  "name": "sanctity-",
+  "team": "team_bald_2026",
+  "position": 2,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/ti-2026-europe-qualifier-schedule-results"
+ },
+ {
+  "id": "team_bald_2026_ti26_eu_rq_p3_xibbe",
+  "name": "Xibbe",
+  "team": "team_bald_2026",
+  "position": 3,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/ti-2026-europe-qualifier-schedule-results"
+ },
+ {
+  "id": "team_bald_2026_ti26_eu_rq_p4_mrls",
+  "name": "mrls",
+  "team": "team_bald_2026",
+  "position": 4,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/ti-2026-europe-qualifier-schedule-results"
+ },
+ {
+  "id": "team_bald_2026_ti26_eu_rq_p5_bengan",
+  "name": "Bengan",
+  "team": "team_bald_2026",
+  "position": 5,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/ti-2026-europe-qualifier-schedule-results"
+ },
+ {
+  "id": "mouz_2026_ti26_eu_rq_p1_crystallis",
+  "name": "Crystallis",
+  "team": "mouz_2026",
+  "position": 1,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/ti-2026-europe-qualifier-schedule-results"
+ },
+ {
+  "id": "mouz_2026_ti26_eu_rq_p2_midone",
+  "name": "MidOne",
+  "team": "mouz_2026",
+  "position": 2,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/ti-2026-europe-qualifier-schedule-results"
+ },
+ {
+  "id": "mouz_2026_ti26_eu_rq_p3_boom",
+  "name": "BOOM",
+  "team": "mouz_2026",
+  "position": 3,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/ti-2026-europe-qualifier-schedule-results"
+ },
+ {
+  "id": "mouz_2026_ti26_eu_rq_p4_yamich",
+  "name": "yamich",
+  "team": "mouz_2026",
+  "position": 4,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/ti-2026-europe-qualifier-schedule-results"
+ },
+ {
+  "id": "mouz_2026_ti26_eu_rq_p5_panto",
+  "name": "panto",
+  "team": "mouz_2026",
+  "position": 5,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/ti-2026-europe-qualifier-schedule-results"
+ },
+ {
+  "id": "enjoy_2026_ti26_eu_rq_p1_v1olent",
+  "name": "v1olent`",
+  "team": "enjoy_2026",
+  "position": 1,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/ti-2026-europe-qualifier-schedule-results"
+ },
+ {
+  "id": "enjoy_2026_ti26_eu_rq_p2_squad1x",
+  "name": "squad1x",
+  "team": "enjoy_2026",
+  "position": 2,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/ti-2026-europe-qualifier-schedule-results"
+ },
+ {
+  "id": "enjoy_2026_ti26_eu_rq_p3_player",
+  "name": "мистер мораль",
+  "team": "enjoy_2026",
+  "position": 3,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/ti-2026-europe-qualifier-schedule-results"
+ },
+ {
+  "id": "enjoy_2026_ti26_eu_rq_p4_swedenstrong",
+  "name": "swedenstrong",
+  "team": "enjoy_2026",
+  "position": 4,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/ti-2026-europe-qualifier-schedule-results"
+ },
+ {
+  "id": "enjoy_2026_ti26_eu_rq_p5_rein",
+  "name": "Rein",
+  "team": "enjoy_2026",
+  "position": 5,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/ti-2026-europe-qualifier-schedule-results"
+ },
+ {
+  "id": "power_rangers_2026_ti26_eu_rq_p1_ta2000",
+  "name": "TA2000",
+  "team": "power_rangers_2026",
+  "position": 1,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/ti-2026-europe-qualifier-schedule-results"
+ },
+ {
+  "id": "power_rangers_2026_ti26_eu_rq_p2_nicky_cool",
+  "name": "Nicky`Cool",
+  "team": "power_rangers_2026",
+  "position": 2,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/ti-2026-europe-qualifier-schedule-results"
+ },
+ {
+  "id": "power_rangers_2026_ti26_eu_rq_p3_alberkaaa",
+  "name": "alberkaaa",
+  "team": "power_rangers_2026",
+  "position": 3,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/ti-2026-europe-qualifier-schedule-results"
+ },
+ {
+  "id": "power_rangers_2026_ti26_eu_rq_p4_immersion",
+  "name": "Immersion",
+  "team": "power_rangers_2026",
+  "position": 4,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/ti-2026-europe-qualifier-schedule-results"
+ },
+ {
+  "id": "power_rangers_2026_ti26_eu_rq_p5_hduo",
+  "name": "Hduo",
+  "team": "power_rangers_2026",
+  "position": 5,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/ti-2026-europe-qualifier-schedule-results"
+ },
+ {
+  "id": "navi_2026_ti26_eu_rq_p1_gotthejuice",
+  "name": "gotthejuice",
+  "team": "navi_2026",
+  "position": 1,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/ti-2026-europe-qualifier-schedule-results"
+ },
+ {
+  "id": "navi_2026_ti26_eu_rq_p2_niku",
+  "name": "Niku",
+  "team": "navi_2026",
+  "position": 2,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/ti-2026-europe-qualifier-schedule-results"
+ },
+ {
+  "id": "navi_2026_ti26_eu_rq_p3_pma",
+  "name": "pma",
+  "team": "navi_2026",
+  "position": 3,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/ti-2026-europe-qualifier-schedule-results"
+ },
+ {
+  "id": "navi_2026_ti26_eu_rq_p4_daze",
+  "name": "daze",
+  "team": "navi_2026",
+  "position": 4,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/ti-2026-europe-qualifier-schedule-results"
+ },
+ {
+  "id": "navi_2026_ti26_eu_rq_p5_riddys",
+  "name": "Riddys",
+  "team": "navi_2026",
+  "position": 5,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/ti-2026-europe-qualifier-schedule-results"
+ },
+ {
+  "id": "yellow_submarine_2026_ti26_eu_rq_p1_shigetsu",
+  "name": "shigetsu",
+  "team": "yellow_submarine_2026",
+  "position": 1,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/ti-2026-europe-qualifier-schedule-results"
+ },
+ {
+  "id": "yellow_submarine_2026_ti26_eu_rq_p2_rain",
+  "name": "Rain",
+  "team": "yellow_submarine_2026",
+  "position": 2,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/ti-2026-europe-qualifier-schedule-results"
+ },
+ {
+  "id": "yellow_submarine_2026_ti26_eu_rq_p3_batyuk",
+  "name": "Batyuk",
+  "team": "yellow_submarine_2026",
+  "position": 3,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/ti-2026-europe-qualifier-schedule-results"
+ },
+ {
+  "id": "yellow_submarine_2026_ti26_eu_rq_p4_ryota",
+  "name": "ryota",
+  "team": "yellow_submarine_2026",
+  "position": 4,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/ti-2026-europe-qualifier-schedule-results"
+ },
+ {
+  "id": "yellow_submarine_2026_ti26_eu_rq_p5_xakoda",
+  "name": "Xakoda",
+  "team": "yellow_submarine_2026",
+  "position": 5,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/ti-2026-europe-qualifier-schedule-results"
+ },
+ {
+  "id": "virtus_pro_2026_ti26_eu_rq_p1_timado",
+  "name": "Timado",
+  "team": "virtus_pro_2026",
+  "position": 1,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/ti-2026-europe-qualifier-schedule-results"
+ },
+ {
+  "id": "virtus_pro_2026_ti26_eu_rq_p2_abed",
+  "name": "Abed",
+  "team": "virtus_pro_2026",
+  "position": 2,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/ti-2026-europe-qualifier-schedule-results"
+ },
+ {
+  "id": "virtus_pro_2026_ti26_eu_rq_p3_saberlight",
+  "name": "SaberLight",
+  "team": "virtus_pro_2026",
+  "position": 3,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/ti-2026-europe-qualifier-schedule-results"
+ },
+ {
+  "id": "virtus_pro_2026_ti26_eu_rq_p4_hellscream",
+  "name": "Hellscream",
+  "team": "virtus_pro_2026",
+  "position": 4,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/ti-2026-europe-qualifier-schedule-results"
+ },
+ {
+  "id": "virtus_pro_2026_ti26_eu_rq_p5_fly",
+  "name": "Fly",
+  "team": "virtus_pro_2026",
+  "position": 5,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/ti-2026-europe-qualifier-schedule-results"
+ },
+ {
+  "id": "l1_2026_ewc26_tournament_p4_zayac",
+  "name": "Zayac",
+  "team": "l1_2026",
+  "position": 4,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/dota-2-ewc-2026-schedule-results"
+ },
+ {
+  "id": "level_up_2026_ewc26_tournament_p1_woe",
+  "name": "WoE",
+  "team": "level_up_2026",
+  "position": 1,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/dota-2-ewc-2026-schedule-results"
+ },
+ {
+  "id": "level_up_2026_ewc26_tournament_p2_ainkrad",
+  "name": "Ainkrad",
+  "team": "level_up_2026",
+  "position": 2,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/dota-2-ewc-2026-schedule-results"
+ },
+ {
+  "id": "level_up_2026_ewc26_tournament_p3_bb3px",
+  "name": "bb3px",
+  "team": "level_up_2026",
+  "position": 3,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/dota-2-ewc-2026-schedule-results"
+ },
+ {
+  "id": "level_up_2026_ewc26_tournament_p4_queezy",
+  "name": "queezy",
+  "team": "level_up_2026",
+  "position": 4,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/dota-2-ewc-2026-schedule-results"
+ },
+ {
+  "id": "level_up_2026_ewc26_tournament_p5_htrd",
+  "name": "Htrd",
+  "team": "level_up_2026",
+  "position": 5,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/dota-2-ewc-2026-schedule-results"
+ },
+ {
+  "id": "rune_eaters_2026_ewc26_tournament_p4_eikki",
+  "name": "Eikki",
+  "team": "rune_eaters_2026",
+  "position": 4,
+  "signature_pool": [],
+  "edition": "current",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "position_source": "curado",
+  "source": "https://dotesports.com/dota-2/guides/dota-2-ewc-2026-schedule-results"
  }
 ]

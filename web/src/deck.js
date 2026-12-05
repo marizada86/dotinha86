@@ -5,7 +5,26 @@ import { attrOf } from "./art.js";
 import { ATTR_SHORT, PHASE_LABEL, cardStats, fmt1, fmtPct } from "./cardStats.js";
 
 export const POS_NAME = { 1: "Safe", 2: "Mid", 3: "Off", 4: "Suporte", 5: "Hard suporte" };
-export const emptySlots = () => [1, 2, 3, 4, 5].map((position) => ({ position, pro: null, hero: null, starting: [], items: [] }));
+export const ITEM_QUEUES = ["starting", "mid_items", "items"];
+export const emptySlots = () => [1, 2, 3, 4, 5].map((position) => ({ position, pro: null, hero: null, starting: [], mid_items: [], items: [] }));
+export const normalizeDeck = (deck) => ({ ...deck, slots: deck.slots.map((slot) => ({ starting: [], mid_items: [], items: [], ...slot })) });
+export const itemIds = (slot) => ITEM_QUEUES.flatMap((queue) => slot[queue] ?? []);
+export function queueCapacity(slot, queue, max) {
+  if (queue === "items") return max;
+  return max - (slot[queue === "starting" ? "mid_items" : "starting"]?.length ?? 0);
+}
+
+const defaultQueue = (item) => item?.tier === "initial" ? "starting" : "items";
+function fitsQueue(item, queue) {
+  return Boolean(item && (item.build_lists ? item.build_lists.includes(queue) : defaultQueue(item) === queue));
+}
+export function moveDeckItem(items, from, to) {
+  if (to < 0 || to >= items.length || from === to) return items;
+  const ordered = [...items];
+  const [item] = ordered.splice(from, 1);
+  ordered.splice(to, 0, item);
+  return ordered;
+}
 const gold = (n) => Math.round(n).toLocaleString("pt-BR");
 const signed = (x) => `${x >= 0 ? "+" : "−"}${fmtPct(Math.abs(x))}`;
 
@@ -29,7 +48,7 @@ export function tacticText(rules, key) {
 /** Ids de carta usados no rascunho, menos `keep` (a carta que está sendo trocada). */
 export function usedIds(deck, keep) {
   const s = new Set(deck.team_card ? [deck.team_card] : []);
-  for (const sl of deck.slots) [sl.pro, sl.hero, ...sl.starting, ...sl.items].forEach((x) => x && s.add(x));
+  for (const sl of deck.slots) [sl.pro, sl.hero, ...itemIds(sl)].forEach((x) => x && s.add(x));
   if (keep) s.delete(keep);
   return s;
 }
@@ -43,16 +62,19 @@ export const USE_CARD_KEY = "dota86.use-card";
  * "Usar no deck" (Coleção, modo Combate): coloca a carta na posição, tirando-a de onde estivesse. Não salva.
  * Devolve { deck } ou { error } quando a lista de itens já está cheia.
  */
-export function placeCard(cat, deck, card, position, max = 6) {
+export function placeCard(cat, deck, card, position, max = cat.rules?.max_items ?? 6, queue) {
   if (card.kind === "team") return { deck: { ...deck, team_card: card.id } };
   const without = (list) => list.filter((x) => x !== card.id);
   const slots = deck.slots.map((s) => ({ ...s, pro: s.pro === card.id ? null : s.pro, hero: s.hero === card.id ? null : s.hero,
-    starting: without(s.starting), items: without(s.items) }));
+    starting: without(s.starting), mid_items: without(s.mid_items ?? []), items: without(s.items) }));
   const slot = slots.find((s) => s.position === position);
   if (!slot) return { error: "Posição inválida" };
   if (card.kind === "item") {
-    const list = cat.item[card.card_id]?.tier === "initial" ? "starting" : "items";
-    if (slot[list].length >= max) return { error: `A posição ${position} já tem ${max} itens nessa lista: tire um antes` };
+    const item = cat.item[card.card_id];
+    const list = queue ?? defaultQueue(item);
+    if (!fitsQueue(item, list)) return { error: "Item indisponível nessa fase" };
+    const capacity = queueCapacity(slot, list, max);
+    if (slot[list].length >= capacity) return { error: `Limite de itens na posição ${position}: tire um antes` };
     slot[list] = [...slot[list], card.id];
   } else slot[card.kind] = card.id;
   return { deck: { ...deck, slots } };
@@ -103,7 +125,9 @@ export function candidates(cat, cards, deck, place, keep) {
     const heroAttr = hero ? attrOf(cat, hero) : null;
     for (const c of free) {
       const def = cat.item[c.card_id];
-      if (def.tier !== place.tier) continue;
+      const queue = place.queue ?? (place.tier === "initial" ? "starting" : "items");
+      if (!fitsQueue(def, queue)) continue;
+      if (queue === "starting" && def.cost > rules.starting_gold) continue;
       const st = cardStats(cat, c);
       const cat2 = st.category;
       const fits = heroAttr && (cat2 === heroAttr || cat2 === "uni" || heroAttr === "uni");
@@ -111,7 +135,7 @@ export function candidates(cat, cards, deck, place, keep) {
       let reason = `${main ? `+${fmt1(main.value)} ${ATTR_SHORT[main.attr]} · ` : ""}${gold(def.cost)} de ouro`;
       if (fits) reason += " · combina com o herói";
       if (c.durability === 0) reason += " · quebrado";
-      out.push({ card: c, reason, rank: [c.durability === 0 ? 1 : 0, fits ? 0 : 1, place.tier === "initial" ? def.cost : -def.cost] });
+      out.push({ card: c, reason, rank: [c.durability === 0 ? 1 : 0, fits ? 0 : 1, queue === "starting" ? def.cost : -def.cost] });
     }
   }
 

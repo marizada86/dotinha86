@@ -1,0 +1,73 @@
+.deck-lineup { min-width: 0; }
+.deck-formation {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+.deck-formation > button {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+  min-width: 0;
+  padding: 10px;
+  text-align: start;
+  background: var(--pedra-900);
+}
+.deck-formation > button[aria-pressed="true"] {
+  border-color: var(--ouro);
+  box-shadow: inset 0 0 0 1px var(--ouro);
+  background: var(--pedra-800);
+}
+.deck-formation-role { display: flex; align-items: center; gap: 6px; }
+.deck-formation-portraits { display: grid; gap: 6px; min-width: 0; }
+.deck-formation-portrait {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 6px;
+  align-items: center;
+  min-width: 0;
+}
+.deck-formation-name { font-size: 12px; overflow-wrap: anywhere; }
+.deck-formation-wear { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; }
+.deck-portrait-empty {
+  display: grid;
+  width: 44px;
+  height: 32px;
+  place-items: center;
+  border: 1px dashed var(--pedra-500);
+  border-radius: var(--raio);
+  color: var(--texto-2);
+}
+.deck-position-editor { display: grid; gap: 10px; min-width: 0; }
+.deck-position-editor h2 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 18px; }
+.deck-position-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.deck-position-card {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 6px;
+  text-align: start;
+}
+.deck-position-card > span:last-child { display: grid; min-width: 0; overflow-wrap: anywhere; }
+.deck-position-card .deck-portrait-empty { width: 60px; height: 44px; flex: none; }
+.deck-lineup .challenge-phase { height: auto; min-height: 0; overflow: visible; }
+.deck-lineup .challenge-items { max-height: 320px; overflow: auto; }
+.deck-lineup .challenge-item[draggable="true"] { cursor: grab; }
+.deck-lineup .challenge-item-actions button { min-height: 40px; }
+.deck-build-help > summary { min-height: 40px; padding-block: 10px; cursor: pointer; }
+.deck-build-help > p { margin-top: 0; }
+
+@media (max-width: 640px) {
+  .deck-formation { gap: 4px; }
+  .deck-formation > button { justify-items: center; padding: 6px 2px; min-height: 44px; }
+  .deck-formation-role { justify-content: center; gap: 3px; font-size: 11px; white-space: nowrap; }
+  .deck-formation-role .pos { width: 12px; height: 12px; }
+  .deck-formation-portrait { grid-template-columns: 1fr; justify-items: center; }
+  .deck-formation .challenge-art, .deck-formation .deck-portrait-empty { max-width: 38px; }
+  .deck-formation-name { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+}
+
+@media (max-width: 420px) {
+  .deck-position-card { display: grid; }
+}

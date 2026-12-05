@@ -18,7 +18,7 @@ const code = files(SRC).map((p) => readFileSync(p, "utf8")).join("\n");
 
 // marcas estáticas: data-guide="x", guide="x" (Abas) e guide: "x" (ação do Estado vazio)
 const found = new Set();
-for (const m of code.matchAll(/(?:data-guide|guide)(?:=|:\s*)"([a-z0-9.-]+)"/g)) found.add(m[1]);
+for (const m of code.matchAll(/(?:data-guide|guide)(?:=|"?:\s*)"([a-z0-9.-]+)"/g)) found.add(m[1]);
 // dinâmicas: nav.<id> para cada item do menu em main.jsx
 const nav = readFileSync(join(SRC, "main.jsx"), "utf8");
 if (nav.includes("data-guide={`nav.${id}`}")) {

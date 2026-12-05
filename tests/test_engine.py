@@ -16,9 +16,10 @@ from dota86 import rules as R  # noqa: E402
 from dota86.builders import as_common, best_items, fresh, random_lineup, smart_lineup  # noqa: E402
 from dota86.durability import burn_repair, consume_after_match  # noqa: E402
 from dota86.forecast import card_potentials, forecast_build  # noqa: E402
-from dota86.match import _apply_high_ground  # noqa: E402
+from dota86.match import _apply_high_ground, _shop, _SideState  # noqa: E402
 from dota86.power import (effective_power, inventory, item_attr_value, potential,  # noqa: E402
                           pro_level_cap, slot_power, synergy, team_bonus)
+from dota86.snapshot import lineup_from_json, lineup_to_json  # noqa: E402
 
 CAT = load_catalog()
 
@@ -425,6 +426,50 @@ class DurabilityTests(unittest.TestCase):
 
 
 class ForecastTests(unittest.TestCase):
+    def test_mid_queue_has_priority_and_skips_broken_cards(self):
+        lu = lineup_from_team("og_ti8", starting=["magic_wand", "phase_boots"], items=["kaya_and_sange"])
+        slot = lu.slot(1)
+        slot.mid_items = [fresh(CAT, "vanguard", "common"), fresh(CAT, "drum_of_endurance", "common")]
+        slot.mid_items[0].durability = 0
+        CAT.validate_lineup(lu)
+        with mock.patch("dota86.forecast.expected_income", return_value=1700):
+            forecast = forecast_build(CAT, lu)[1]
+        self.assertEqual([item["loja"] for item in forecast["mid_items"]], ["quebrado", "fim do early"])
+        self.assertEqual([item["loja"] for item in forecast["starting"]], ["inicial", "não chega"])
+
+        state = _SideState(lu)
+        shops = []
+        _shop(CAT, "A", state, "inicial", "initial", shops)
+        self.assertEqual(shops[0]["bought"], ["Magic Wand"])
+        state.add_gold(1, 1700)
+        _shop(CAT, "A", state, "fim do early", "initial", shops)
+        self.assertEqual(shops[5]["bought"], ["Drum of Endurance"])
+        self.assertEqual([item.item_id for item in state.active(slot, "mid")], ["drum_of_endurance", "magic_wand"])
+        durability = slot.mid_items[1].durability
+        consume_after_match(lu, state.owned)
+        self.assertEqual(slot.mid_items[1].durability, durability - R.DURABILITY_PER_MATCH)
+
+    def test_mid_queue_runs_in_duels_and_fights_and_survives_snapshot(self):
+        a = lineup_from_team("og_ti8", starting=["magic_wand"], items=["kaya_and_sange"])
+        legacy = lineup_to_json(a)
+        self.assertEqual(legacy["v"], 2)
+        self.assertEqual(lineup_to_json(lineup_from_json(legacy)), legacy)
+        a.slot(1).mid_items = [fresh(CAT, "vanguard", "common")]
+        snapshot = lineup_to_json(a)
+        self.assertEqual(snapshot["v"], 3)
+        self.assertEqual(lineup_to_json(lineup_from_json(snapshot)), snapshot)
+        with_mid = lineup_from_json(snapshot)
+        for engine in ("duels", "fights"):
+            with self.subTest(engine=engine), mock.patch.object(R, "MATCH_ENGINE", engine):
+                res = play_match(CAT, with_mid, with_mid, seed=6)
+                sales = {row["shop"]: row["bought"] for row in res.shops if row["side"] == "A" and row["pos"] == 1}
+                self.assertNotIn("Vanguard", sales["inicial"])
+                self.assertIn("Vanguard", sales["fim do early"])
+                self.assertIn("Kaya and Sange", sales["late"])
+        a.slot(1).mid_items = [fresh(CAT, "kaya_and_sange", "common")]
+        with self.assertRaises(CatalogError):
+            CAT.validate_lineup(a)
+
     def test_forecast_follows_shops_and_order(self):
         lu = lineup_from_team("og_ti8", items=["butterfly", "swift_blink"], starting=["magic_wand", "phase_boots"])
         fc = forecast_build(CAT, lu)

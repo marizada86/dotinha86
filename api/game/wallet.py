@@ -182,6 +182,8 @@ def prepare(request, player: Player, product: str) -> dict:
     # o registro é idempotente no central; uma interrupção deixa a intenção pronta para nova tentativa
     quote = configured_wallet().call("/intents", data=registration(intent))
     price = quote.get("price")
+    if not perk_id and (type(price) is not int or price != product_info(product)["price"]):
+        raise WalletError("wallet_price_mismatch", 409)
     if type(price) is int and price > 0 and intent.price != price:
         WalletIntent.objects.filter(pk=intent.pk).update(price=price)
         intent.price = price
@@ -200,6 +202,8 @@ def confirm(request, player: Player, intent_id: str, key: str) -> tuple[dict, in
         if intent.state == "registered":
             if intent.expires_at <= timezone.now():
                 raise WalletError("intent_expired", 409)
+            if intent.product in E.MARIZETE_PRODUCTS and intent.price != product_info(intent.product)["price"]:
+                raise WalletError("wallet_price_mismatch", 409)
             if P.perk_of(intent.product):          # a conta pode ter ganho a Melhoria depois do orçamento
                 check_perk(locked, P.perk_of(intent.product))
             intent.state = "confirming"

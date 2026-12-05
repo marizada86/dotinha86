@@ -279,7 +279,7 @@ class TokenExpiryApiTests(TestCase):
 class FakeCentral:
     """Carteira do central em memória: intenções, compra, fila (lease) e ack."""
 
-    def __init__(self, balance=100, price=10):
+    def __init__(self, balance=100, price=3):
         self.balance, self.price, self.intents, self.purchases, self.queue, self.acks = balance, price, {}, {}, [], []
 
     def call(self, path, *, data=None, token=None):
@@ -338,7 +338,7 @@ class WalletTests(TestCase):
         a = W.prepare(self.req, self.p, "dota86_vip")["intent"]
         b = W.prepare(self.req, self.p, "dota86_vip")["intent"]
         self.assertEqual(a["id"], b["id"])
-        self.assertEqual((a["price"], a["currency"], a["state"]), (10, "Marizetes", "registered"))
+        self.assertEqual((a["price"], a["currency"], a["state"]), (3, "Marizetes", "registered"))
         sent = self.central.intents[a["id"]]
         intent = WalletIntent.objects.get(pk=a["id"])
         self.assertEqual(sent["fingerprint"], W.fingerprint(intent))
@@ -355,7 +355,7 @@ class WalletTests(TestCase):
         self.assertTrue(self.p.is_subscriber)
         self.assertAlmostEqual((self.p.subscriber_until - timezone.now()).days, 29, delta=1)
         S.open_chest(self.p.pk, "free")                          # assinante: 2 por dia
-        self.assertEqual(self.central.balance, 90)
+        self.assertEqual(self.central.balance, 97)
         self.assertEqual(len(self.central.acks), 1)
         self.assertTrue(Ledger.objects.filter(player=self.p, action="marizetes_delivery").exists())
 
@@ -368,13 +368,23 @@ class WalletTests(TestCase):
         self.assertAlmostEqual((self.p.subscriber_until - timezone.now()).days, 59, delta=1)
 
     def test_insufficient_balance_returns_to_registered(self):
-        self.central.balance = 5
+        self.central.balance = 2
         intent = W.prepare(self.req, self.p, "dota86_vip")["intent"]
         with self.assertRaises(W.WalletError):
             W.confirm(self.req, self.p, intent["id"], str(uuid.uuid4()))
         self.assertEqual(WalletIntent.objects.get(pk=intent["id"]).state, "registered")
         self.p.refresh_from_db()
         self.assertFalse(self.p.is_subscriber)
+
+    def test_price_mismatch_does_not_allow_a_purchase(self):
+        self.central.price = 5
+        with self.assertRaisesMessage(W.WalletError, "wallet_price_mismatch"):
+            W.prepare(self.req, self.p, "dota86_vip")
+        intent = self.p.wallet_intents.get()
+        with self.assertRaisesMessage(W.WalletError, "wallet_price_mismatch"):
+            W.confirm(self.req, self.p, str(intent.pk), str(uuid.uuid4()))
+        self.assertEqual(self.central.balance, 100)
+        self.assertFalse(self.central.purchases)
 
     def test_projection_is_idempotent_and_refuses_tampering(self):
         intent = W.prepare(self.req, self.p, "dota86_vip")["intent"]
@@ -448,10 +458,10 @@ class BundleTests(TestCase):
 
     def test_prices_and_days(self):
         got = {k: (v["price"], v["days"]) for k, v in E.MARIZETE_PRODUCTS.items()}
-        self.assertEqual(got, {"dota86_vip": (5, 30), "dota86_vip_3m": (15, 90), "dota86_vip_6m": (30, 180)})
+        self.assertEqual(got, {"dota86_vip": (3, 30), "dota86_vip_3m": (9, 90), "dota86_vip_6m": (18, 180)})
         self.assertNotIn("dota86_vip_12m", E.MARIZETE_PRODUCTS)            # o pacote de 12 meses deixou de existir
         per_month = {v["price"] / v["months"] for v in E.MARIZETE_PRODUCTS.values()}
-        self.assertEqual(per_month, {5})                                   # sem desconto: o mês custa o mesmo em todos
+        self.assertEqual(per_month, {3})                                   # sem desconto: o mês custa o mesmo em todos
 
     def test_bundles_hidden_until_central_has_them(self):
         self.assertEqual(list(W.products()), ["dota86_vip"])
@@ -460,13 +470,13 @@ class BundleTests(TestCase):
 
     @override_settings(WALLET_BUNDLES_ENABLED=True)
     def test_bundle_delivers_and_stacks(self):
-        self.assertEqual(W.products()["dota86_vip_6m"]["full_price"], 30)
-        body, status = self.buy("dota86_vip_3m", 15)
-        self.assertEqual((status, body["intent"]["state"], body["intent"]["price"]), (200, "delivered", 15))
-        self.buy("dota86_vip", 5)
+        self.assertEqual(W.products()["dota86_vip_6m"]["full_price"], 18)
+        body, status = self.buy("dota86_vip_3m", 9)
+        self.assertEqual((status, body["intent"]["state"], body["intent"]["price"]), (200, "delivered", 9))
+        self.buy("dota86_vip", 3)
         self.p.refresh_from_db()
         self.assertAlmostEqual((self.p.subscriber_until - timezone.now()).days, 119, delta=1)
-        self.assertEqual(self.central.balance, 100 - 15 - 5)
+        self.assertEqual(self.central.balance, 100 - 9 - 3)
 
     @override_settings(WALLET_BUNDLES_ENABLED=True)
     def test_wallet_api_lists_bundles_in_order(self):

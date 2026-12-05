@@ -2,7 +2,7 @@ Atena, vamos continuar o Dotinha86. Leia este contexto antes de qualquer ação.
 
 ## Estado em 2026-12-03 (LEIA ESTE; tudo abaixo é histórico e pode estar vencido)
 
-**No ar** (`dota86-dev.marizverso.com`): `e34d465871b0`, migrações até `0034` ([DEV-r16](evidence/DEV-r16.md)). O dono
+**No ar** (`dota86-dev.marizverso.com`): `59c140588f00`, migrações até `0036` ([DEV-r19](evidence/DEV-r19.md)). O dono
 publica pela VPS; o log colado é a prova. Antes de voltar uma versão, conferir se houve migração (a `0029` renumera o
 avanço na Carreira).
 

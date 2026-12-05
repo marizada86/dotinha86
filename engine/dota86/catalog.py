@@ -25,6 +25,14 @@ class CatalogError(ValueError):
     pass
 
 
+def item_fits_build_list(item: Item, queue: str) -> bool:
+    if queue == "starting":
+        return item.tier == "initial"
+    if queue == "mid_items":
+        return item.tier == "initial" or item.id in R.MID_COMPLETE_ITEMS
+    return queue == "items" and item.tier == "complete"
+
+
 @dataclass
 class Catalog:
     heroes: dict[str, Hero]
@@ -73,18 +81,18 @@ class Catalog:
                 raise CatalogError(f"herói desconhecido: {s.hero_id}")
             if len(s.items) > R.MAX_ITEMS:
                 raise CatalogError(f"slot {s.position}: mais de {R.MAX_ITEMS} itens completos")
-            if len(s.starting) > R.MAX_ITEMS:
-                raise CatalogError(f"slot {s.position}: mais de {R.MAX_ITEMS} itens iniciais")
+            if len(s.starting) + len(s.mid_items) > R.MAX_ITEMS:
+                raise CatalogError(f"slot {s.position}: mais de {R.MAX_ITEMS} itens somados no Início e Mid")
             if not 1 <= s.pro_level <= R.MAX_LEVEL:
                 raise CatalogError(f"slot {s.position}: nível inválido {s.pro_level}")
             if s.pro_rarity not in R.RARITIES or s.hero_rarity not in R.RARITIES:
                 raise CatalogError(f"slot {s.position}: raridade inválida de pro/herói")
-            for tier, insts in (("complete", s.items), ("initial", s.starting)):
-                for inst in insts:
+            for queue in R.BUILD_LISTS:
+                for inst in getattr(s, queue):
                     if inst.item_id not in self.items:
                         raise CatalogError(f"item desconhecido: {inst.item_id}")
-                    if self.items[inst.item_id].tier != tier:
-                        raise CatalogError(f"slot {s.position}: {inst.item_id} não é item {tier}")
+                    if not item_fits_build_list(self.items[inst.item_id], queue):
+                        raise CatalogError(f"slot {s.position}: {inst.item_id} não é elegível para {queue}")
                     rng = R.RARITY_DURABILITY_RANGE.get(inst.rarity)
                     if rng is None:
                         raise CatalogError(f"{inst.item_id}: raridade inválida {inst.rarity}")

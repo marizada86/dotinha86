@@ -1,20 +1,76 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Card from "../Card.jsx";
 import { api } from "../api.js";
-import Lane from "../DeckLanes.jsx";
-import { candidates, emptySlots, tacticText, placeCard, USE_CARD_KEY } from "../deck.js";
-import { Glyph } from "../Icons.jsx";
+import { PHASES, PHASE_LABEL } from "../cardStats.js";
+import DeckBuild, { BuildThumbnail } from "../DeckBuild.jsx";
+import { candidates, emptySlots, itemIds, normalizeDeck, tacticText, placeCard, POS_NAME, USE_CARD_KEY } from "../deck.js";
+import { saveDeck, savedDeck } from "../deckPower.jsx";
+import { Glyph, PosGlyph } from "../Icons.jsx";
 import { GUIDE_CHANGED, useGuideProgress } from "../guide/Guide.jsx";
 import DeckTips from "../guide/DeckTips.jsx";
 import { CardPicker, EmptyState, Skeleton, Tabs } from "../ui.jsx";
 import HelpLink from "../guide/HelpLink.jsx";
 import PerkLock from "./workshop/PerkLock.jsx";
 import { QuickRepairList } from "../quick.jsx";
+import "../decks.css";
 
 // Montagem do deck (PLAN-DOTA86-008 §2.6, SPEC-DOTA86-009 fase 2): escalação em 5 lanes, seletor de carta em
 // gaveta com o motivo da sugestão, linha do tempo de build e prévia ao vivo pelo motor (POST /api/decks/preview).
 const blankDeck = (name = "Novo deck") => ({ id: null, name, tactic: "balanced", team_card: null, slots: emptySlots() });
 const snap = (d) => JSON.stringify({ n: d.name, t: d.tactic, c: d.team_card, s: d.slots });
+
+function PositionCards({ cat, byId, slot, onPick }) {
+  return [["pro", "Pro-player"], ["hero", "Herói"]].map(([kind, label]) => {
+    const card = byId[slot[kind]];
+    const definition = cat[kind][card?.card_id];
+    const roleMismatch = definition && (kind === "pro"
+      ? definition.position !== slot.position
+      : !definition.positions.includes(slot.position));
+    return (
+      <button key={kind} type="button" className="deck-position-card" aria-label={definition ? `Trocar ${label}: ${definition.name}` : `Escolher ${label}`}
+        onClick={() => onPick({ kind, position: slot.position, keep: slot[kind], title: `${label} · Pos ${slot.position}` })}>
+        {card ? <BuildThumbnail cat={cat} card={card} width={60} height={44} />
+          : <span className="deck-portrait-empty" aria-hidden="true">+</span>}
+        <span><small className="muted">{label}</small><strong>{definition?.name ?? "Escolher"}</strong>
+          {roleMismatch && <small className="warn"><Glyph id="alert" size={12} /> Fora de posição</small>}
+        </span>
+      </button>
+    );
+  });
+}
+
+function Formation({ cat, slots, byId, position, onSelect }) {
+  return (
+    <div className="deck-formation" role="group" aria-label="Posições do deck" data-guide="decks.lanes">
+      {slots.map((slot) => {
+        const pro = byId[slot.pro];
+        const hero = byId[slot.hero];
+        const proName = cat.pro[pro?.card_id]?.name ?? "Sem pro-player";
+        const heroName = cat.hero[hero?.card_id]?.name ?? "Sem herói";
+        const worn = itemIds(slot).filter((id) => byId[id]?.durability < byId[id]?.durability_max).length;
+        return (
+          <button type="button" key={slot.position} aria-pressed={position === slot.position} aria-controls="deck-position-editor"
+            aria-label={`Pos ${slot.position} · ${POS_NAME[slot.position]} · ${proName} · ${heroName}${worn ? ` · ${worn} com desgaste` : ""}`}
+            onClick={() => onSelect(slot.position)}>
+            <span className="deck-formation-role"><PosGlyph pos={slot.position} size={16} /> <b>Pos {slot.position}</b></span>
+            <span className="deck-formation-portraits">
+              {[[pro, proName, "pro"], [hero, heroName, "hero"]].map(([card, name, kind]) => (
+                <span key={kind} className="deck-formation-portrait">
+                  {card ? <BuildThumbnail cat={cat} card={card} width={44} height={32} />
+                    : <span className="deck-portrait-empty" aria-hidden="true">—</span>}
+                  <span className="deck-formation-name" title={name}>{name}</span>
+                </span>
+              ))}
+            </span>
+            {worn > 0 && <span className="deck-formation-wear bad" aria-hidden="true" title="Itens com desgaste">
+              <Glyph id="gear-broken" size={14} /> {worn}
+            </span>}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
 
 export default function Decks({ ctx }) {
   const { cat, notify, confirm, setLeaveGuard } = ctx;
@@ -23,6 +79,7 @@ export default function Decks({ ctx }) {
   const [deck, setDeck] = useState(blankDeck("Meu deck"));
   const [saved, setSaved] = useState(snap(blankDeck("Meu deck")));
   const [preview, setPreview] = useState(null);
+  const [position, setPosition] = useState(1);
   const [error, setError] = useState("");
   const [picker, setPicker] = useState(null);
   const [showSettings, setShowSettings] = useState(false);   // celular: nome e tática atrás de "Ajustes" (TELAS-r1)       // { kind, position?, tier?, keep?, title }
@@ -38,7 +95,7 @@ export default function Decks({ ctx }) {
   useEffect(() => { setLeaveGuard(() => dirtyRef.current); return () => setLeaveGuard(null); }, [setLeaveGuard]);
 
   const open = (d) => {
-    const full = { ...d, slots: d.slots.map((s) => ({ starting: [], items: [], ...s })) };
+    const full = normalizeDeck(d);
     setDeck(full);
     setSaved(snap(full));
   };
@@ -54,7 +111,7 @@ export default function Decks({ ctx }) {
     setCards(cs);
     setDecks(ds);
     const wanted = selectId ?? Number(window.location.hash.split("?")[1]);
-    const d = ds.find((x) => x.id === wanted) ?? (wanted ? null : ds[0]);
+    const d = ds.find((x) => x.id === wanted) ?? (wanted ? null : ds.find((x) => String(x.id) === savedDeck()) ?? ds[0]);
     if (d) open(d);
     const use = pending.current;
     if (!use) return;
@@ -78,7 +135,7 @@ export default function Decks({ ctx }) {
     let alive = true;
     const h = setTimeout(() => {
       api("decks/preview", { tactic: deck.tactic, team_card: deck.team_card, slots: deck.slots })
-        .then((pv) => { if (alive) { setPreview(pv); setError(""); } })
+        .then((pv) => { if (alive) { setPreview({ pv, slots: deck.slots, tactic: deck.tactic, team: deck.team_card }); setError(""); } })
         .catch((e) => { if (alive) setError(e.message); });
     }, 250);
     return () => { alive = false; clearTimeout(h); };
@@ -86,31 +143,41 @@ export default function Decks({ ctx }) {
 
   const byId = useMemo(() => Object.fromEntries((cards ?? []).map((c) => [c.id, c])), [cards]);
   const setSlot = (pos, patch) => setDeck((d) => ({ ...d, slots: d.slots.map((s) => (s.position === pos ? { ...s, ...patch } : s)) }));
-  const moveItem = (pos, lst, from, to) => {
-    const s = deck.slots.find((x) => x.position === pos);
-    if (to < 0 || to >= s[lst].length || from === to) return;
-    const arr = [...s[lst]];
-    const [x] = arr.splice(from, 1);
-    arr.splice(to, 0, x);
-    setSlot(pos, { [lst]: arr });
-  };
 
   const switchTo = async (next) => {
     if (dirty && !(await confirm({ title: "Trocar de deck sem salvar?", confirmLabel: "Descartar alterações", danger: true,
       body: <p>As alterações em <b>{deck.name}</b> ainda não foram salvas e vão se perder.</p> }))) return;
+    setPosition(1);
     if (next === "new") { const b = blankDeck(); setDeck(b); setSaved(snap(b)); setPreview(null); }
-    else open(decks.find((d) => d.id === next));
+    else {
+      open(decks.find((d) => d.id === next));
+      saveDeck(next);
+    }
   };
 
   const autofill = async () => {
     setError("");
     try {
       const fill = await api("decks/autofill", { tactic: deck.tactic });
-      const next = { ...deck, slots: fill.slots, team_card: fill.team_card };
+      const next = normalizeDeck({ ...deck, slots: fill.slots, team_card: fill.team_card });
+      const ok = await confirm({
+        title: "Sugestão de time",
+        confirmLabel: "Usar sugestão",
+        body: <>
+          <p>Montada com as cartas que você possui para a tática <b>{cat.tactics[deck.tactic]}</b>. Ao usar, ela substitui o rascunho atual; o deck salvo só muda depois de <b>Salvar</b>.</p>
+          <ul>{fill.slots.map((slot) => {
+            const pro = byId[slot.pro];
+            const hero = byId[slot.hero];
+            return <li key={slot.position}>Pos {slot.position}: {cat.pro[pro?.card_id]?.name ?? "sem pro-player"} · {cat.hero[hero?.card_id]?.name ?? "sem herói"}</li>;
+          })}</ul>
+          <p>Escolha “Usar sugestão” para revisar o rascunho, ou “Cancelar” para manter tudo como está.</p>
+        </>,
+      });
+      if (!ok) return;
       fillSnap.current = snap(next);
       setDeck(next);
       const holes = fill.slots.filter((s) => !s.pro || !s.hero).length;
-      notify(holes ? "Time montado com o que você tem: veja abaixo o que falta" : "Time montado com a sua coleção: confira e salve");
+      notify(holes ? "Sugestão aplicada ao rascunho: confira o que falta" : "Sugestão aplicada ao rascunho: confira e salve");
     } catch (e) { setError(e.message); }
   };
 
@@ -127,6 +194,7 @@ export default function Decks({ ctx }) {
     setError("");
     try {
       const d = await api("decks", deck);
+      saveDeck(d.id);
       notify("Deck salvo");
       setSaved(snap({ ...deck, id: d.id }));
       await load(d.id);
@@ -146,7 +214,7 @@ export default function Decks({ ctx }) {
         <>
           <p><b>{deck.name || "Sem nome"}</b> será excluído. As cartas dele continuam na sua coleção e as partidas antigas ficam no histórico.</p>
           {isDefense && <p className="small">Este deck é a sua <b>defesa na Ranked</b>: ela continua como está até você definir outra.</p>}
-          {decks.length === 1 && <p className="small">É o seu único deck. Para jogar no Modo Carreira ou na Ranked você vai precisar montar outro.</p>}
+          {decks.length === 1 && <p className="small">É o seu único deck salvo. Alguns desafios da Carreira e a Ranked exigem um deck salvo.</p>}
         </>
       ) });
     if (!ok) return;
@@ -164,26 +232,24 @@ export default function Decks({ ctx }) {
   };
 
   const pick = (card) => {
-    const p = picker;
-    if (p.kind === "team") setDeck((d) => ({ ...d, team_card: card.id }));
-    else if (p.kind === "pro" || p.kind === "hero") setSlot(p.position, { [p.kind]: card.id });
-    else {
-      const lst = p.tier === "initial" ? "starting" : "items";
-      const s = deck.slots.find((x) => x.position === p.position);
-      setSlot(p.position, { [lst]: [...s[lst], card.id] });
-    }
+    const next = placeCard(cat, deck, card, picker.position, undefined, picker.queue);
+    if (next.error) setError(next.error);
+    else setDeck(next.deck);
   };
   const cands = useMemo(() => (picker && cards ? candidates(cat, cards, deck, picker, picker.keep) : []), [picker, cards, cat, deck]);
   const reasons = useMemo(() => new Map(cands.map((x) => [x.card.id, x.reason])), [cands]);
 
-  if (!cards) return <div className="grid"><h1>Decks</h1><Skeleton cards={5} /></div>;
+  if (!cards) return <div className="grid"><h1>Decks</h1>{error ? <p className="error" role="alert">{error}</p> : <Skeleton cards={5} />}</div>;
 
   const empty = deck.slots.every((s) => !s.pro && !s.hero);
-  const missing = preview?.faltam ?? deck.slots.flatMap((s) => [!s.pro && `Pos ${s.position}: pro-player`, !s.hero && `Pos ${s.position}: herói`].filter(Boolean));
-  const power = preview?.completo ? preview.potenciais.poder_efetivo : null;
+  const missing = deck.slots.flatMap((s) => [!s.pro && `Pos ${s.position}: pro-player`, !s.hero && `Pos ${s.position}: herói`].filter(Boolean));
+  const fresh = preview?.slots === deck.slots && preview.tactic === deck.tactic && preview.team === deck.team_card;
+  const power = fresh && preview.pv.completo ? preview.pv.potenciais.poder_efetivo : null;
+  const slot = deck.slots.find((entry) => entry.position === position) ?? deck.slots[0];
+  const lanePower = fresh ? preview.pv.lanes?.[slot.position] : null;
   // itens do deck aberto que estão desgastados (aviso + Reparar; mesma conta do servidor: pontos que faltam × preço)
   const per = ctx.me.prices.repair_per_point;
-  const deckItems = deck.slots.flatMap((s) => [...(s.starting ?? []), ...(s.items ?? [])]).map((id) => byId[id]).filter(Boolean);
+  const deckItems = deck.slots.flatMap(itemIds).map((id) => byId[id]).filter(Boolean);
   const wornItems = deckItems.filter((c) => c.durability < c.durability_max);
   const wearCost = wornItems.reduce((n, c) => n + (c.durability_max - c.durability) * per, 0);
   const repairDeck = async () => {
@@ -261,7 +327,7 @@ export default function Decks({ ctx }) {
             Poder <b>{power != null ? power.toLocaleString("pt-BR") : "—"}</b>
           </span>
           {dirty && <span className="tag warn">alterações não salvas</span>}
-          <button type="button" data-guide="decks.autofill" onClick={autofill}>Preencher com a coleção</button>
+          <button type="button" data-guide="decks.autofill" onClick={autofill}>Sugerir time</button>
           {ctx.me.perks?.includes("deck_helper") && <button type="button" disabled={deck.slots.every((s) => !s.hero)} onClick={fillItems}>Preencher só os itens</button>}
           <button type="button" className="primary" data-guide="decks.save" disabled={missing.length > 0 || !dirty} onClick={save}
             title={missing.length ? `Falta: ${missing.join(", ")}` : dirty ? "" : "Nada para salvar"}>Salvar</button>
@@ -279,30 +345,41 @@ export default function Decks({ ctx }) {
           <EmptyState icon="chest" text="Você ainda não tem cartas. Abra o pacote inicial na Loja: ele traz tudo para o primeiro time."
             action={{ label: "Ir para a Loja", onClick: () => ctx.go("loja"), guide: "decks.no-cards" }} />
         </div>
-      ) : empty ? (
-        <div className="panel">
-          <EmptyState icon="swords" text="Este deck ainda está vazio. O jogo pode montar um time com as suas cartas, e você ajusta depois."
-            action={{ label: "Montar meu time em 1 clique", onClick: autofill, guide: "decks.autofill" }} />
-        </div>
       ) : (
-        <>
-          {missing.length > 0 && <p className="small muted" style={{ margin: 0 }}>Para salvar, falta: {missing.join(", ")}.</p>}
-          {progress?.deck && !progress.deck.complete && <DeckTips deck={progress.deck} tour={ctx.guide} guide="decks.gaps" compact />}
-          <div className="lanes" data-guide="decks.lanes">
-            {deck.slots.map((s) => (
-              <Lane key={s.position} cat={cat} slot={s} byId={byId} build={preview?.build?.[s.position]}
-                lane={preview?.lanes?.[s.position]} setPicker={setPicker} setSlot={setSlot} moveItem={moveItem} />
-            ))}
-          </div>
-          <p className="small muted" style={{ margin: 0 }}>
-            A ordem dos itens é a ordem de compra. Iniciais: loja inicial ({cat.rules.starting_gold} de ouro) e fim do early.
-            Completos: só na loja do late. A linha do tempo é uma estimativa com o ouro médio da posição.
-          </p>
-        </>
+        <section className="deck-lineup grid" aria-label="Formação e itens">
+          <Formation cat={cat} slots={deck.slots} byId={byId} position={position} onSelect={setPosition} />
+          <section className="panel deck-position-editor" id="deck-position-editor" aria-labelledby="deck-position-title">
+            <h2 id="deck-position-title"><PosGlyph pos={slot.position} size={20} /> Pos {slot.position} · {POS_NAME[slot.position]}</h2>
+            <div className="deck-position-cards">
+              <PositionCards cat={cat} byId={byId} slot={slot} onPick={setPicker} />
+            </div>
+            {lanePower && (
+              <details className="deck-build-help">
+                <summary>Poder da posição</summary>
+                <p className="small muted">Sinergia · {lanePower.sinergia}</p>
+                <div className="row small">
+                  {PHASES.map((phase) => <span key={phase}>{PHASE_LABEL[phase]} <b>{Math.round(lanePower.poder[phase])}</b></span>)}
+                </div>
+              </details>
+            )}
+          </section>
+          <DeckBuild key={slot.position} cat={cat} slot={slot} byId={byId} forecast={preview?.pv.build?.[slot.position]}
+            forecastSlot={preview?.slots.find((entry) => entry.position === slot.position)}
+            updating={Boolean(slot.hero) && !fresh} onSlot={(patch) => setSlot(slot.position, patch)}
+            onAdd={(queue, title) => setPicker({ kind: "item", queue, title, position: slot.position })} editor />
+          {(missing.length > 0 || (progress?.deck && !progress.deck.complete)) && (
+            <details className="panel deck-build-help" open={ctx.touring ? true : undefined}>
+              <summary>Revisar formação{missing.length > 0 ? ` · faltam ${missing.length} cartas para salvar` : ""}</summary>
+              {missing.length > 0 && <p className="small muted">{missing.join(" · ")}</p>}
+              {progress?.deck && !progress.deck.complete && <DeckTips deck={progress.deck} tour={ctx.guide} guide="decks.gaps" compact />}
+            </details>
+          )}
+        </section>
       )}
 
       <CardPicker open={!!picker} onClose={() => setPicker(null)} cat={cat} title={picker?.title}
-        cards={cands.map((x) => x.card)} reason={(c) => reasons.get(c.id)} onPick={pick} />
+        cards={cands.map((x) => x.card)} reason={(c) => reasons.get(c.id)} onPick={pick}
+        attributeFilter={picker?.kind === "item"} positionFilter={["pro", "hero"].includes(picker?.kind)} positionContext={picker?.position} />
     </div>
   );
 }

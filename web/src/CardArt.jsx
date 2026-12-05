@@ -9,7 +9,7 @@ import "./card-art.css";
 // chave; sem ela, brasão gerado nas cores originais do time.
 // O viewBox segue a proporção real de cada tamanho (M ≈ 160 × 72, L ≈ 320 × 150), para o monograma e o brasão
 // não crescerem junto com a largura.
-export default function CardArt({ cat, card, height = 72, width = 160 }) {
+export default function CardArt({ cat, card, height = 72, width = 160, as: Element = "div" }) {
   const W = width;
   const art = artFor(cat, card);
   const [failed, setFailed] = useState(null);         // src que falhou: volta para a procedural (K3)
@@ -32,7 +32,7 @@ export default function CardArt({ cat, card, height = 72, width = 160 }) {
   const fontSize = Math.round(H * 0.42);
 
   return (
-    <div className={`art ${img ? `has-img ${img.fit}` : ""} ${art.motif}`}
+    <Element className={`art ${img ? `has-img ${img.fit}` : ""} ${art.motif}`}
       style={{ height: H, "--tone": dark ?? art.tone }}>
       <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true">
         <defs>
@@ -71,7 +71,7 @@ export default function CardArt({ cat, card, height = 72, width = 160 }) {
       )}
       {img && <i className="vignette" aria-hidden="true" />}
       {art.edition && <span className="edition">{art.edition}</span>}
-    </div>
+    </Element>
   );
 }
 

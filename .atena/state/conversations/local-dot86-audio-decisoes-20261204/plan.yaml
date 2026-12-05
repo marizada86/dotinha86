@@ -1,0 +1,20 @@
+version: 2
+conversation:
+  key: local-dot86-audio-decisoes-20261204
+  kind: local
+  evidence: "Conversa local iniciada por pedido explícito para transcrever D:/gravacoes/2026-12-04 10-40-26.mp4 e preparar plano Dota86 em 2026-12-04. Chave estável local; não é identificador de plataforma."
+active_plan:
+  id: PLAN-DOTA86-058
+  spec_id: SPEC-DOTA86-058
+  current_step: S-005
+  total_steps: 9
+  status: ACTIVE
+  approval:
+    mode: per-batch
+    checkpoint: B-003
+    status: PENDING
+plan_cursor:
+  current: S-005
+  next: S-006
+suspension: null
+deferred_requests: []

@@ -76,7 +76,7 @@ class PlansOnScreenTests(TestCase):
         with override_settings(WALLET_BUNDLES_ENABLED=False):
             plans = c.get("/api/wallet").json()["plans"]
         self.assertEqual(sorted(p["months"] for p in plans.values()), [1, 3, 6])
-        self.assertEqual({k: v["price"] for k, v in plans.items()}, {"dota86_vip": 5, "dota86_vip_3m": 15, "dota86_vip_6m": 30})
+        self.assertEqual({k: v["price"] for k, v in plans.items()}, {"dota86_vip": 3, "dota86_vip_3m": 9, "dota86_vip_6m": 18})
         self.assertTrue(all(v["price"] == v["full_price"] for v in plans.values()))          # sem desconto
         self.assertEqual({k for k, v in plans.items() if v["available"]}, {"dota86_vip"})   # pacotes escondidos até a Central vender
         with override_settings(WALLET_BUNDLES_ENABLED=True):

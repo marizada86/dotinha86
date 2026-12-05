@@ -1,0 +1,417 @@
+{
+  "user": "b006integrated_1440",
+  "viewport": [
+    1440,
+    900
+  ],
+  "opponent": "pvp_def_a\njogador · teste, sem ranking\nInvictus Gaming · Equilibrada\nSpectre · Pangolier · Tidehunter · Earthshaker · Shadow Shaman\nvocê 4,9\n5,1\nChance estimada de vitória: 48%\nDesafiar",
+  "selected_deck": "125",
+  "preparation_opened": true,
+  "forecast": "INÍCIO\nLoja inicial\n600 de ouro inicial\n\nNenhum item na fila\n\n+ Item inicial\nMID\nLoja do fim do Early\n\nNenhum item na fila\n\n+ Item de mid game\nLATE\nLoja do Late\nEye of Skadi\n5.300 ouro · Prioridade 1\n↑\n↓\n×\n+ Item de late game",
+  "battle_status": 200,
+  "match_mode": "pvp",
+  "casual": true,
+  "match_id": 278,
+  "purchase_events": [
+    "[LOJA inicial] A pos1 Shadow Fiend: 600 de ouro → não compra | sobra 600 | lista vazia",
+    "[LOJA inicial] A pos2 Gyrocopter: 600 de ouro → compra Healing Salve | sobra 500 | próximo: Null Talisman (505), faltam 5",
+    "[LOJA inicial] A pos3 Timbersaw: 600 de ouro → compra Tango, Healing Salve | sobra 410 | próximo: Arcane Boots (1.400), faltam 990",
+    "[LOJA inicial] A pos4 Pudge: 600 de ouro → compra Bracer | sobra 95 | próximo: Bracer (505), faltam 410",
+    "[LOJA inicial] A pos5 Hoodwink: 600 de ouro → compra Wraith Band | sobra 95 | próximo: Orb of Corrosion (925), faltam 830",
+    "[LOJA inicial] B pos1 Spectre: 600 de ouro → compra Wraith Band | sobra 95 | próximo: Wraith Band (505), faltam 410",
+    "[LOJA inicial] B pos2 Pangolier: 600 de ouro → compra Magic Wand | sobra 150 | próximo: Boots of Speed (500), faltam 350",
+    "[LOJA inicial] B pos3 Tidehunter: 600 de ouro → não compra | sobra 600 | lista vazia",
+    "[LOJA inicial] B pos4 Earthshaker: 600 de ouro → não compra | sobra 600 | lista vazia",
+    "[LOJA inicial] B pos5 Shadow Shaman: 600 de ouro → compra Null Talisman | sobra 95 | próximo: Arcane Boots (1.400), faltam 1.305",
+    "[LOJA fim do early] A pos1 Shadow Fiend: 5.975 de ouro → não compra | sobra 5.975 | lista vazia",
+    "[LOJA fim do early] A pos2 Gyrocopter: 5.500 de ouro → compra Null Talisman | sobra 4.995 | lista completa",
+    "[LOJA fim do early] A pos3 Timbersaw: 3.970 de ouro → compra Arcane Boots | sobra 2.570 | lista completa",
+    "[LOJA fim do early] A pos4 Pudge: 2.785 de ouro → compra Bracer, Arcane Boots | sobra 880 | lista completa",
+    "[LOJA fim do early] A pos5 Hoodwink: 2.535 de ouro → compra Orb of Corrosion, Tranquil Boots | sobra 685 | lista completa",
+    "[LOJA fim do early] B pos1 Spectre: 6.458 de ouro → compra Wraith Band, Orb of Corrosion | sobra 5.028 | lista completa",
+    "[LOJA fim do early] B pos2 Pangolier: 5.014 de ouro → compra Boots of Speed | sobra 4.514 | lista completa",
+    "[LOJA fim do early] B pos3 Tidehunter: 3.992 de ouro → não compra | sobra 3.992 | lista vazia",
+    "[LOJA fim do early] B pos4 Earthshaker: 2.699 de ouro → não compra | sobra 2.699 | lista vazia",
+    "[LOJA fim do early] B pos5 Shadow Shaman: 1.621 de ouro → compra Arcane Boots | sobra 221 | lista completa",
+    "[LOJA late] A pos1 Shadow Fiend: 24.085 de ouro → compra Eye of Skadi | sobra 18.785 | lista completa",
+    "[LOJA late] A pos2 Gyrocopter: 21.090 de ouro → compra Manta Style | sobra 16.440 | lista completa",
+    "[LOJA late] A pos3 Timbersaw: 15.195 de ouro → compra Black King Bar | sobra 11.145 | lista completa",
+    "[LOJA late] A pos4 Pudge: 10.125 de ouro → compra Sange, Kaya, Crimson Guard | sobra 2.300 | lista completa",
+    "[LOJA late] A pos5 Hoodwink: 7.095 de ouro → compra Blink Dagger, Diffusal Blade | sobra 2.345 | próximo: Diffusal Blade (2.500), faltam 155",
+    "[LOJA late] B pos1 Spectre: 25.432 de ouro → não compra | sobra 25.432 | lista vazia",
+    "[LOJA late] B pos2 Pangolier: 20.022 de ouro → compra Drum of Endurance, Kaya | sobra 16.322 | lista completa",
+    "[LOJA late] B pos3 Tidehunter: 15.122 de ouro → não compra | sobra 15.122 | lista vazia",
+    "[LOJA late] B pos4 Earthshaker: 11.580 de ouro → compra Satanic | sobra 6.530 | lista completa",
+    "[LOJA late] B pos5 Shadow Shaman: 7.004 de ouro → compra Dagon, Aghanim's Scepter | sobra 104 | próximo: Scythe of Vyse (5.675), faltam 5.571"
+  ],
+  "log_type": "list",
+  "log_rows": 53,
+  "trace_present": true,
+  "api_responses": [
+    {
+      "url": "http://127.0.0.1:5173/api/me",
+      "status": 401
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/me",
+      "status": 401
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/auth/mode",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/auth/mode",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/auth/dev-login",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/me",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/catalog",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/wallet",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/decks",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/recent-players",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/notices",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/patch-notes",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/guide",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/collection",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/combat/forge",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/collections",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/matches",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/pve/circuits",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/chat/status",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/me",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/pvp/defense",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/pvp/ranking",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/wallet",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/decks",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/decks/125/preview",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/recent-players",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/notices",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/patch-notes",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/guide",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/collection",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/combat/forge",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/collections",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/matches",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/pve/circuits",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/chat/status",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/pvp/defense",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/pvp/ranking",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/wallet",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/decks",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/decks/125/preview",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/recent-players",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/wallet",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/decks",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/decks/125/preview",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/wallet",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/decks",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/decks/125/preview",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/wallet",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/decks",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/pvp/opponents",
+      "status": 200,
+      "body": {
+        "opponents": null
+      }
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/decks",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/decks/125/preview",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/pvp/opponents?deck=125",
+      "status": 200,
+      "body": {
+        "deck": 125,
+        "index": 4.9,
+        "band": 2.0,
+        "opponents": [
+          {
+            "kind": "human",
+            "id": 56,
+            "name": "pvp_def_a",
+            "title": null,
+            "founder": false,
+            "index": 5.1,
+            "expected": 0.48,
+            "ranked": true,
+            "team": "ig_ti2",
+            "tactic": "balanced",
+            "heroes": [
+              "spectre",
+              "pangolier",
+              "tidehunter",
+              "earthshaker",
+              "shadow_shaman"
+            ]
+          },
+          {
+            "kind": "human",
+            "id": 59,
+            "name": "pvp_atk",
+            "title": null,
+            "founder": false,
+            "index": 4.0,
+            "expected": 0.6,
+            "ranked": true,
+            "team": "yandex_2026",
+            "tactic": "balanced",
+            "heroes": [
+              "gyrocopter",
+              "ember_spirit",
+              "clockwerk",
+              "chen",
+              "lion"
+            ]
+          },
+          {
+            "kind": "human",
+            "id": 57,
+            "name": "pvp_def_b",
+            "title": null,
+            "founder": false,
+            "index": 3.2,
+            "expected": 0.68,
+            "ranked": true,
+            "team": "liquid_ti13",
+            "tactic": "balanced",
+            "heroes": [
+              "lone_druid",
+              "templar_assassin",
+              "centaur_warrunner",
+              "rubick",
+              "chen"
+            ]
+          }
+        ],
+        "next_refresh": "2026-12-05T02:05:28.397597+00:00"
+      }
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/pvp/opponents",
+      "status": 200,
+      "body": {
+        "band": 2.0,
+        "deck": 125,
+        "index": 4.9,
+        "opponents": [
+          {
+            "id": 56,
+            "kind": "human",
+            "name": "pvp_def_a",
+            "team": "ig_ti2",
+            "index": 5.1,
+            "title": null,
+            "heroes": [
+              "spectre",
+              "pangolier",
+              "tidehunter",
+              "earthshaker",
+              "shadow_shaman"
+            ],
+            "ranked": true,
+            "tactic": "balanced",
+            "founder": false,
+            "expected": 0.48
+          },
+          {
+            "id": 59,
+            "kind": "human",
+            "name": "pvp_atk",
+            "team": "yandex_2026",
+            "index": 4.0,
+            "title": null,
+            "heroes": [
+              "gyrocopter",
+              "ember_spirit",
+              "clockwerk",
+              "chen",
+              "lion"
+            ],
+            "ranked": true,
+            "tactic": "balanced",
+            "founder": false,
+            "expected": 0.6
+          },
+          {
+            "id": 57,
+            "kind": "human",
+            "name": "pvp_def_b",
+            "team": "liquid_ti13",
+            "index": 3.2,
+            "title": null,
+            "heroes": [
+              "lone_druid",
+              "templar_assassin",
+              "centaur_warrunner",
+              "rubick",
+              "chen"
+            ],
+            "ranked": true,
+            "tactic": "balanced",
+            "founder": false,
+            "expected": 0.68
+          }
+        ],
+        "next_refresh": "2026-12-05T02:05:28.397597+00:00"
+      }
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/collection",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/collection",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/decks/preview",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/pvp/battle",
+      "status": 200
+    }
+  ]
+}

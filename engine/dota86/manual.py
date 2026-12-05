@@ -107,8 +107,15 @@ def tree() -> dict:
         "training_xp_per_fragment": E.TRAINING_XP_PER_FRAGMENT,
         "forge_price": {k: v for k, v in E.FORGE_PRICE.items() if v is not None},
         # progressão
-        "stage_count": pve.STAGE_COUNT,
-        "circuits": len(pve.CIRCUITS),
+        "stage_count": (sum(phase["count"] for phase in pve.career_manifest()["pro_net"]["phases"])
+                        + len(pve.CIRCUITS[0].stages)
+                        + sum(len(track["teams"]) for group in ("tracks", "finals")
+                              for track in pve.career_manifest().get(group, []))),
+        "circuits": 2 + sum(len(pve.career_manifest().get(group, [])) for group in ("tracks", "finals")),
+        "pro_net_challenges": sum(phase["count"] for phase in pve.career_manifest()["pro_net"]["phases"]),
+        "pro_net_phases": pve.career_manifest()["pro_net"]["phases"],
+        "career_track_count": len(pve.career_manifest()["tracks"]),
+        "career_track_team_counts": {track["id"]: len(track["teams"]) for track in pve.career_manifest()["tracks"]},
         "circuit_stages": {str(c.id): len(c.stages) for c in pve.CIRCUITS},
         "pve_first_clear": {str(c): {"points": p, "fragments": f} for c, (p, f) in E.PVE_FIRST_CLEAR.items()},
         "pve_circuit_clear": {str(c): {"chests": ch, "fragments": f} for c, (ch, f) in E.PVE_CIRCUIT_CLEAR.items()},

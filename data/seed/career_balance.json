@@ -1,0 +1,1169 @@
+{
+ "version": 1,
+ "stages": {
+  "11001": {
+   "team_id": "liquid_2026",
+   "snapshot_id": null,
+   "target": 825.0,
+   "power": 825.4,
+   "build": {
+    "level": 3,
+    "rarity": "common",
+    "initial": 0,
+    "complete": 1
+   }
+  },
+  "11002": {
+   "team_id": "falcons_2026",
+   "snapshot_id": null,
+   "target": 947.5,
+   "power": 946.1,
+   "build": {
+    "level": 11,
+    "rarity": "common",
+    "initial": 0,
+    "complete": 2
+   }
+  },
+  "11003": {
+   "team_id": "1win_2026",
+   "snapshot_id": null,
+   "target": 1070.0,
+   "power": 1070.9,
+   "build": {
+    "level": 11,
+    "rarity": "common",
+    "initial": 2,
+    "complete": 2
+   }
+  },
+  "11101": {
+   "team_id": "aurora_2026",
+   "snapshot_id": null,
+   "target": 825.0,
+   "power": 824.4,
+   "build": {
+    "level": 1,
+    "rarity": "common",
+    "initial": 1,
+    "complete": 2
+   }
+  },
+  "11102": {
+   "team_id": "yandex_2026",
+   "snapshot_id": null,
+   "target": 947.5,
+   "power": 945.2,
+   "build": {
+    "level": 3,
+    "rarity": "common",
+    "initial": 2,
+    "complete": 3
+   }
+  },
+  "11103": {
+   "team_id": "betboom_2026",
+   "snapshot_id": null,
+   "target": 1070.0,
+   "power": 1069.7,
+   "build": {
+    "level": 8,
+    "rarity": "rare",
+    "initial": 0,
+    "complete": 1
+   }
+  },
+  "11201": {
+   "team_id": "xtreme_2026",
+   "snapshot_id": null,
+   "target": 800.0,
+   "power": 796.6,
+   "build": {
+    "level": 1,
+    "rarity": "common",
+    "initial": 1,
+    "complete": 0
+   }
+  },
+  "11202": {
+   "team_id": "vici_2026",
+   "snapshot_id": "vici_2026_ti26_cn_rq",
+   "target": 827.5,
+   "power": 825.7,
+   "build": {
+    "level": 1,
+    "rarity": "common",
+    "initial": 2,
+    "complete": 0
+   }
+  },
+  "11203": {
+   "team_id": "resilience_2026",
+   "snapshot_id": "resilience_2026_ti26_cn_rq",
+   "target": 855.0,
+   "power": 855.8,
+   "build": {
+    "level": 1,
+    "rarity": "common",
+    "initial": 1,
+    "complete": 1
+   }
+  },
+  "11204": {
+   "team_id": "roar_gaming_2026",
+   "snapshot_id": "roar_gaming_2026_ti26_cn_rq",
+   "target": 882.5,
+   "power": 882.2,
+   "build": {
+    "level": 1,
+    "rarity": "legendary",
+    "initial": 2,
+    "complete": 0
+   }
+  },
+  "11205": {
+   "team_id": "grey_track_2026",
+   "snapshot_id": "grey_track_2026_ti26_cn_rq",
+   "target": 910.0,
+   "power": 910.5,
+   "build": {
+    "level": 8,
+    "rarity": "common",
+    "initial": 2,
+    "complete": 2
+   }
+  },
+  "11206": {
+   "team_id": "cloud_rising_2026",
+   "snapshot_id": "cloud_rising_2026_ti26_cn_rq",
+   "target": 937.5,
+   "power": 937.5,
+   "build": {
+    "level": 14,
+    "rarity": "legendary",
+    "initial": 1,
+    "complete": 0
+   }
+  },
+  "11207": {
+   "team_id": "game_master_2026",
+   "snapshot_id": "game_master_2026_ti26_cn_rq",
+   "target": 965.0,
+   "power": 962.7,
+   "build": {
+    "level": 14,
+    "rarity": "rare",
+    "initial": 0,
+    "complete": 1
+   }
+  },
+  "11208": {
+   "team_id": "team_refuser_2026",
+   "snapshot_id": "team_refuser_2026_ti26_cn_rq",
+   "target": 992.5,
+   "power": 993.3,
+   "build": {
+    "level": 20,
+    "rarity": "rare",
+    "initial": 2,
+    "complete": 0
+   }
+  },
+  "11209": {
+   "team_id": "yakult_brothers_2026",
+   "snapshot_id": "yakult_brothers_2026_ti26_cn_rq",
+   "target": 1020.0,
+   "power": 1020.1,
+   "build": {
+    "level": 8,
+    "rarity": "legendary",
+    "initial": 0,
+    "complete": 1
+   }
+  },
+  "11301": {
+   "team_id": "og_2026",
+   "snapshot_id": "og_2026_ti26_sea_rq",
+   "target": 755.0,
+   "power": 758.2,
+   "build": {
+    "level": 1,
+    "rarity": "common",
+    "initial": 0,
+    "complete": 0
+   }
+  },
+  "11302": {
+   "team_id": "mentality_monsters_2026",
+   "snapshot_id": "mentality_monsters_2026_ti26_sea_rq",
+   "target": 777.8,
+   "power": 777.8,
+   "build": {
+    "level": 1,
+    "rarity": "common",
+    "initial": 1,
+    "complete": 2
+   }
+  },
+  "11303": {
+   "team_id": "yangon_galacticos_2026",
+   "snapshot_id": "yangon_galacticos_2026_ti26_sea_rq",
+   "target": 800.6,
+   "power": 799.8,
+   "build": {
+    "level": 11,
+    "rarity": "common",
+    "initial": 2,
+    "complete": 0
+   }
+  },
+  "11304": {
+   "team_id": "interactive_philippines_2026",
+   "snapshot_id": "interactive_philippines_2026_ti26_sea_rq",
+   "target": 823.3,
+   "power": 822.1,
+   "build": {
+    "level": 1,
+    "rarity": "rare",
+    "initial": 2,
+    "complete": 0
+   }
+  },
+  "11305": {
+   "team_id": "direborn_2026",
+   "snapshot_id": "direborn_2026_ti26_sea_rq",
+   "target": 846.1,
+   "power": 845.7,
+   "build": {
+    "level": 8,
+    "rarity": "common",
+    "initial": 2,
+    "complete": 1
+   }
+  },
+  "11306": {
+   "team_id": "carstensz_2026",
+   "snapshot_id": "carstensz_2026_ti26_sea_rq",
+   "target": 868.9,
+   "power": 867.7,
+   "build": {
+    "level": 5,
+    "rarity": "common",
+    "initial": 1,
+    "complete": 3
+   }
+  },
+  "11307": {
+   "team_id": "execration_2026",
+   "snapshot_id": "execration_2026_ti26_sea_rq",
+   "target": 891.7,
+   "power": 891.7,
+   "build": {
+    "level": 5,
+    "rarity": "rare",
+    "initial": 0,
+    "complete": 1
+   }
+  },
+  "11308": {
+   "team_id": "glyph_2026",
+   "snapshot_id": "glyph_2026_ti26_sea_rq",
+   "target": 914.4,
+   "power": 910.6,
+   "build": {
+    "level": 11,
+    "rarity": "common",
+    "initial": 1,
+    "complete": 2
+   }
+  },
+  "11309": {
+   "team_id": "rekonix_2026",
+   "snapshot_id": "rekonix_2026_ti26_sea_rq",
+   "target": 937.2,
+   "power": 936.5,
+   "build": {
+    "level": 1,
+    "rarity": "legendary",
+    "initial": 2,
+    "complete": 1
+   }
+  },
+  "11310": {
+   "team_id": "grind_back_2026",
+   "snapshot_id": "grind_back_2026_ti26_sea_rq",
+   "target": 960.0,
+   "power": 961.3,
+   "build": {
+    "level": 3,
+    "rarity": "legendary",
+    "initial": 1,
+    "complete": 1
+   }
+  },
+  "11401": {
+   "team_id": "lgd_2026",
+   "snapshot_id": "lgd_2026_ti26_sa_rq",
+   "target": 735.0,
+   "power": 735.3,
+   "build": {
+    "level": 1,
+    "rarity": "common",
+    "initial": 0,
+    "complete": 0
+   }
+  },
+  "11402": {
+   "team_id": "rebeldes_2026",
+   "snapshot_id": null,
+   "target": 753.6,
+   "power": 754.2,
+   "build": {
+    "level": 5,
+    "rarity": "common",
+    "initial": 2,
+    "complete": 0
+   }
+  },
+  "11403": {
+   "team_id": "team_dk_2026",
+   "snapshot_id": null,
+   "target": 772.3,
+   "power": 775.0,
+   "build": {
+    "level": 8,
+    "rarity": "common",
+    "initial": 0,
+    "complete": 0
+   }
+  },
+  "11404": {
+   "team_id": "rising_rage_2026",
+   "snapshot_id": "rising_rage_2026_ti26_sa_rq",
+   "target": 790.9,
+   "power": 788.1,
+   "build": {
+    "level": 3,
+    "rarity": "common",
+    "initial": 0,
+    "complete": 0
+   }
+  },
+  "11405": {
+   "team_id": "lindorfitos_2026",
+   "snapshot_id": "lindorfitos_2026_ti26_sa_rq",
+   "target": 809.5,
+   "power": 809.8,
+   "build": {
+    "level": 20,
+    "rarity": "common",
+    "initial": 0,
+    "complete": 0
+   }
+  },
+  "11406": {
+   "team_id": "red_hot_chilli_pibble_2026",
+   "snapshot_id": "red_hot_chilli_pibble_2026_ti26_sa_rq",
+   "target": 828.2,
+   "power": 829.2,
+   "build": {
+    "level": 1,
+    "rarity": "common",
+    "initial": 0,
+    "complete": 1
+   }
+  },
+  "11407": {
+   "team_id": "hokori_2026",
+   "snapshot_id": "hokori_2026_ti26_sa_rq",
+   "target": 846.8,
+   "power": 845.7,
+   "build": {
+    "level": 3,
+    "rarity": "common",
+    "initial": 2,
+    "complete": 0
+   }
+  },
+  "11408": {
+   "team_id": "amaru_2026",
+   "snapshot_id": "amaru_2026_ti26_sa_rq",
+   "target": 865.5,
+   "power": 861.2,
+   "build": {
+    "level": 3,
+    "rarity": "common",
+    "initial": 1,
+    "complete": 1
+   }
+  },
+  "11409": {
+   "team_id": "estar_backs_2026",
+   "snapshot_id": "estar_backs_2026_ti26_sa_rq",
+   "target": 884.1,
+   "power": 884.0,
+   "build": {
+    "level": 5,
+    "rarity": "common",
+    "initial": 0,
+    "complete": 2
+   }
+  },
+  "11410": {
+   "team_id": "playtime_2026",
+   "snapshot_id": "playtime_2026_ti26_sa_rq",
+   "target": 902.7,
+   "power": 899.8,
+   "build": {
+    "level": 3,
+    "rarity": "common",
+    "initial": 0,
+    "complete": 2
+   }
+  },
+  "11411": {
+   "team_id": "x5gaming_2026",
+   "snapshot_id": "x5gaming_2026_ti26_sa_rq",
+   "target": 921.4,
+   "power": 921.4,
+   "build": {
+    "level": 11,
+    "rarity": "common",
+    "initial": 2,
+    "complete": 0
+   }
+  },
+  "11412": {
+   "team_id": "team_nemesis_2026",
+   "snapshot_id": "team_nemesis_2026_ti26_sa_rq",
+   "target": 940.0,
+   "power": 939.0,
+   "build": {
+    "level": 20,
+    "rarity": "rare",
+    "initial": 0,
+    "complete": 0
+   }
+  },
+  "11501": {
+   "team_id": "gamerlegion_2026",
+   "snapshot_id": "gamerlegion_2026_ti26_na_rq",
+   "target": 735.0,
+   "power": 736.0,
+   "build": {
+    "level": 8,
+    "rarity": "common",
+    "initial": 0,
+    "complete": 0
+   }
+  },
+  "11502": {
+   "team_id": "gg_boom_2026",
+   "snapshot_id": "gg_boom_2026_ti26_na_rq",
+   "target": 778.3,
+   "power": 779.7,
+   "build": {
+    "level": 5,
+    "rarity": "common",
+    "initial": 1,
+    "complete": 1
+   }
+  },
+  "11503": {
+   "team_id": "the_bug_2026",
+   "snapshot_id": "the_bug_2026_ti26_na_rq",
+   "target": 821.7,
+   "power": 822.5,
+   "build": {
+    "level": 11,
+    "rarity": "common",
+    "initial": 2,
+    "complete": 1
+   }
+  },
+  "11504": {
+   "team_id": "4_anchors_2026",
+   "snapshot_id": "4_anchors_2026_ti26_na_rq",
+   "target": 865.0,
+   "power": 865.0,
+   "build": {
+    "level": 1,
+    "rarity": "legendary",
+    "initial": 2,
+    "complete": 0
+   }
+  },
+  "11601": {
+   "team_id": "vp_prodigy_2026",
+   "snapshot_id": "vp_prodigy_2026_ti26_eu_rq",
+   "target": 890.0,
+   "power": 890.3,
+   "build": {
+    "level": 5,
+    "rarity": "common",
+    "initial": 2,
+    "complete": 2
+   }
+  },
+  "11602": {
+   "team_id": "rune_eaters_2026",
+   "snapshot_id": "rune_eaters_2026_ti26_eu_rq",
+   "target": 906.0,
+   "power": 905.8,
+   "build": {
+    "level": 8,
+    "rarity": "legendary",
+    "initial": 1,
+    "complete": 0
+   }
+  },
+  "11603": {
+   "team_id": "ic_insanity_2026",
+   "snapshot_id": "ic_insanity_2026_ti26_eu_rq",
+   "target": 922.0,
+   "power": 921.7,
+   "build": {
+    "level": 17,
+    "rarity": "common",
+    "initial": 2,
+    "complete": 2
+   }
+  },
+  "11604": {
+   "team_id": "4ikibamboni_2026",
+   "snapshot_id": "4ikibamboni_2026_ti26_eu_rq",
+   "target": 938.0,
+   "power": 938.3,
+   "build": {
+    "level": 3,
+    "rarity": "rare",
+    "initial": 2,
+    "complete": 1
+   }
+  },
+  "11605": {
+   "team_id": "modus_2026",
+   "snapshot_id": "modus_2026_ti26_eu_rq",
+   "target": 954.0,
+   "power": 954.9,
+   "build": {
+    "level": 8,
+    "rarity": "rare",
+    "initial": 2,
+    "complete": 1
+   }
+  },
+  "11606": {
+   "team_id": "team_bald_2026",
+   "snapshot_id": "team_bald_2026_ti26_eu_rq",
+   "target": 970.0,
+   "power": 971.7,
+   "build": {
+    "level": 8,
+    "rarity": "rare",
+    "initial": 0,
+    "complete": 2
+   }
+  },
+  "11607": {
+   "team_id": "mouz_2026",
+   "snapshot_id": "mouz_2026_ti26_eu_rq",
+   "target": 986.0,
+   "power": 985.7,
+   "build": {
+    "level": 14,
+    "rarity": "rare",
+    "initial": 2,
+    "complete": 0
+   }
+  },
+  "11608": {
+   "team_id": "enjoy_2026",
+   "snapshot_id": "enjoy_2026_ti26_eu_rq",
+   "target": 1002.0,
+   "power": 1001.5,
+   "build": {
+    "level": 1,
+    "rarity": "rare",
+    "initial": 2,
+    "complete": 2
+   }
+  },
+  "11609": {
+   "team_id": "power_rangers_2026",
+   "snapshot_id": "power_rangers_2026_ti26_eu_rq",
+   "target": 1018.0,
+   "power": 1016.5,
+   "build": {
+    "level": 8,
+    "rarity": "legendary",
+    "initial": 2,
+    "complete": 0
+   }
+  },
+  "11610": {
+   "team_id": "navi_2026",
+   "snapshot_id": "navi_2026_ti26_eu_rq",
+   "target": 1034.0,
+   "power": 1033.0,
+   "build": {
+    "level": 1,
+    "rarity": "rare",
+    "initial": 1,
+    "complete": 3
+   }
+  },
+  "11611": {
+   "team_id": "yellow_submarine_2026",
+   "snapshot_id": "yellow_submarine_2026_ti26_eu_rq",
+   "target": 1050.0,
+   "power": 1048.6,
+   "build": {
+    "level": 14,
+    "rarity": "rare",
+    "initial": 1,
+    "complete": 2
+   }
+  },
+  "11612": {
+   "team_id": "virtus_pro_2026",
+   "snapshot_id": "virtus_pro_2026_ti26_eu_rq",
+   "target": 1066.0,
+   "power": 1066.3,
+   "build": {
+    "level": 20,
+    "rarity": "rare",
+    "initial": 0,
+    "complete": 1
+   }
+  },
+  "11613": {
+   "team_id": "l1_2026",
+   "snapshot_id": "l1_2026_ti26_eu_rq",
+   "target": 1082.0,
+   "power": 1080.4,
+   "build": {
+    "level": 8,
+    "rarity": "common",
+    "initial": 2,
+    "complete": 3
+   }
+  },
+  "11614": {
+   "team_id": "nigma_2026",
+   "snapshot_id": "nigma_2026_ti26_eu_rq",
+   "target": 1098.0,
+   "power": 1098.7,
+   "build": {
+    "level": 17,
+    "rarity": "rare",
+    "initial": 0,
+    "complete": 0
+   }
+  },
+  "11615": {
+   "team_id": "parivision_2026",
+   "snapshot_id": "parivision_2026_ti26_eu_rq",
+   "target": 1114.0,
+   "power": 1113.1,
+   "build": {
+    "level": 11,
+    "rarity": "common",
+    "initial": 2,
+    "complete": 3
+   }
+  },
+  "11616": {
+   "team_id": "spirit_2026",
+   "snapshot_id": "spirit_2026_ti26_eu_rq",
+   "target": 1130.0,
+   "power": 1130.4,
+   "build": {
+    "level": 5,
+    "rarity": "rare",
+    "initial": 0,
+    "complete": 2
+   }
+  },
+  "11701": {
+   "team_id": "l1_2026",
+   "snapshot_id": "l1_2026_ti26_tournament",
+   "target": 980.0,
+   "power": 980.6,
+   "build": {
+    "level": 8,
+    "rarity": "common",
+    "initial": 1,
+    "complete": 2
+   }
+  },
+  "11702": {
+   "team_id": "og_2026",
+   "snapshot_id": "og_2026_ti26_tournament",
+   "target": 998.7,
+   "power": 997.2,
+   "build": {
+    "level": 17,
+    "rarity": "rare",
+    "initial": 0,
+    "complete": 0
+   }
+  },
+  "11703": {
+   "team_id": "xtreme_2026",
+   "snapshot_id": "xtreme_2026_ti26_tournament",
+   "target": 1017.3,
+   "power": 1018.9,
+   "build": {
+    "level": 5,
+    "rarity": "rare",
+    "initial": 0,
+    "complete": 1
+   }
+  },
+  "11704": {
+   "team_id": "lgd_2026",
+   "snapshot_id": "lgd_2026_ti26_tournament",
+   "target": 1036.0,
+   "power": 1034.7,
+   "build": {
+    "level": 3,
+    "rarity": "rare",
+    "initial": 1,
+    "complete": 1
+   }
+  },
+  "11705": {
+   "team_id": "gamerlegion_2026",
+   "snapshot_id": "gamerlegion_2026_ti26_tournament",
+   "target": 1054.7,
+   "power": 1054.7,
+   "build": {
+    "level": 8,
+    "rarity": "rare",
+    "initial": 2,
+    "complete": 1
+   }
+  },
+  "11706": {
+   "team_id": "resilience_2026",
+   "snapshot_id": "resilience_2026_ti26_tournament",
+   "target": 1073.3,
+   "power": 1071.2,
+   "build": {
+    "level": 5,
+    "rarity": "rare",
+    "initial": 1,
+    "complete": 1
+   }
+  },
+  "11707": {
+   "team_id": "aurora_2026",
+   "snapshot_id": "aurora_2026_ti26_tournament",
+   "target": 1092.0,
+   "power": 1093.0,
+   "build": {
+    "level": 17,
+    "rarity": "legendary",
+    "initial": 1,
+    "complete": 1
+   }
+  },
+  "11708": {
+   "team_id": "vici_2026",
+   "snapshot_id": "vici_2026_ti26_tournament",
+   "target": 1110.7,
+   "power": 1108.9,
+   "build": {
+    "level": 5,
+    "rarity": "rare",
+    "initial": 0,
+    "complete": 2
+   }
+  },
+  "11709": {
+   "team_id": "falcons_2026",
+   "snapshot_id": "falcons_2026_ti26_tournament",
+   "target": 1129.3,
+   "power": 1131.0,
+   "build": {
+    "level": 14,
+    "rarity": "common",
+    "initial": 2,
+    "complete": 3
+   }
+  },
+  "11710": {
+   "team_id": "1win_2026",
+   "snapshot_id": "1win_2026_ti26_tournament",
+   "target": 1148.0,
+   "power": 1148.6,
+   "build": {
+    "level": 20,
+    "rarity": "rare",
+    "initial": 0,
+    "complete": 1
+   }
+  },
+  "11711": {
+   "team_id": "nigma_2026",
+   "snapshot_id": "nigma_2026_ti26_tournament",
+   "target": 1166.7,
+   "power": 1166.1,
+   "build": {
+    "level": 11,
+    "rarity": "legendary",
+    "initial": 0,
+    "complete": 1
+   }
+  },
+  "11712": {
+   "team_id": "liquid_2026",
+   "snapshot_id": "liquid_2026_ti26_tournament",
+   "target": 1185.3,
+   "power": 1187.3,
+   "build": {
+    "level": 1,
+    "rarity": "rare",
+    "initial": 2,
+    "complete": 3
+   }
+  },
+  "11713": {
+   "team_id": "betboom_2026",
+   "snapshot_id": "betboom_2026_ti26_tournament",
+   "target": 1204.0,
+   "power": 1202.8,
+   "build": {
+    "level": 17,
+    "rarity": "rare",
+    "initial": 0,
+    "complete": 2
+   }
+  },
+  "11714": {
+   "team_id": "yandex_2026",
+   "snapshot_id": "yandex_2026_ti26_tournament",
+   "target": 1222.7,
+   "power": 1222.2,
+   "build": {
+    "level": 5,
+    "rarity": "legendary",
+    "initial": 1,
+    "complete": 2
+   }
+  },
+  "11715": {
+   "team_id": "parivision_2026",
+   "snapshot_id": "parivision_2026_ti26_tournament",
+   "target": 1241.3,
+   "power": 1241.8,
+   "build": {
+    "level": 8,
+    "rarity": "rare",
+    "initial": 0,
+    "complete": 3
+   }
+  },
+  "11716": {
+   "team_id": "spirit_2026",
+   "snapshot_id": "spirit_2026_ti26_tournament",
+   "target": 1260.0,
+   "power": 1261.1,
+   "build": {
+    "level": 17,
+    "rarity": "rare",
+    "initial": 0,
+    "complete": 2
+   }
+  },
+  "11801": {
+   "team_id": "ic_insanity_2026",
+   "snapshot_id": "ic_insanity_2026_ewc26_tournament",
+   "target": 935.0,
+   "power": 934.6,
+   "build": {
+    "level": 5,
+    "rarity": "rare",
+    "initial": 2,
+    "complete": 1
+   }
+  },
+  "11802": {
+   "team_id": "team_nemesis_2026",
+   "snapshot_id": "team_nemesis_2026_ewc26_tournament",
+   "target": 946.1,
+   "power": 946.4,
+   "build": {
+    "level": 3,
+    "rarity": "legendary",
+    "initial": 2,
+    "complete": 1
+   }
+  },
+  "11803": {
+   "team_id": "l1_2026",
+   "snapshot_id": "l1_2026_ewc26_tournament",
+   "target": 957.2,
+   "power": 958.6,
+   "build": {
+    "level": 11,
+    "rarity": "common",
+    "initial": 1,
+    "complete": 2
+   }
+  },
+  "11804": {
+   "team_id": "power_rangers_2026",
+   "snapshot_id": "power_rangers_2026_ewc26_tournament",
+   "target": 968.3,
+   "power": 969.0,
+   "build": {
+    "level": 3,
+    "rarity": "rare",
+    "initial": 0,
+    "complete": 2
+   }
+  },
+  "11805": {
+   "team_id": "og_2026",
+   "snapshot_id": "og_2026_ewc26_tournament",
+   "target": 979.3,
+   "power": 978.8,
+   "build": {
+    "level": 1,
+    "rarity": "rare",
+    "initial": 2,
+    "complete": 0
+   }
+  },
+  "11806": {
+   "team_id": "rekonix_2026",
+   "snapshot_id": "rekonix_2026_ewc26_tournament",
+   "target": 990.4,
+   "power": 991.2,
+   "build": {
+    "level": 14,
+    "rarity": "rare",
+    "initial": 2,
+    "complete": 0
+   }
+  },
+  "11807": {
+   "team_id": "level_up_2026",
+   "snapshot_id": "level_up_2026_ewc26_tournament",
+   "target": 1001.5,
+   "power": 1002.4,
+   "build": {
+    "level": 1,
+    "rarity": "legendary",
+    "initial": 1,
+    "complete": 2
+   }
+  },
+  "11808": {
+   "team_id": "gamerlegion_2026",
+   "snapshot_id": "gamerlegion_2026_ewc26_tournament",
+   "target": 1012.6,
+   "power": 1009.8,
+   "build": {
+    "level": 3,
+    "rarity": "rare",
+    "initial": 0,
+    "complete": 2
+   }
+  },
+  "11809": {
+   "team_id": "playtime_2026",
+   "snapshot_id": "playtime_2026_ewc26_tournament",
+   "target": 1023.7,
+   "power": 1023.2,
+   "build": {
+    "level": 17,
+    "rarity": "rare",
+    "initial": 0,
+    "complete": 0
+   }
+  },
+  "11810": {
+   "team_id": "virtus_pro_2026",
+   "snapshot_id": "virtus_pro_2026_ewc26_tournament",
+   "target": 1034.8,
+   "power": 1034.4,
+   "build": {
+    "level": 14,
+    "rarity": "legendary",
+    "initial": 0,
+    "complete": 1
+   }
+  },
+  "11811": {
+   "team_id": "xtreme_2026",
+   "snapshot_id": "xtreme_2026_ewc26_tournament",
+   "target": 1045.9,
+   "power": 1045.9,
+   "build": {
+    "level": 8,
+    "rarity": "common",
+    "initial": 1,
+    "complete": 3
+   }
+  },
+  "11812": {
+   "team_id": "lgd_2026",
+   "snapshot_id": "lgd_2026_ewc26_tournament",
+   "target": 1057.0,
+   "power": 1056.9,
+   "build": {
+    "level": 20,
+    "rarity": "rare",
+    "initial": 1,
+    "complete": 0
+   }
+  },
+  "11813": {
+   "team_id": "mouz_2026",
+   "snapshot_id": "mouz_2026_ewc26_tournament",
+   "target": 1068.0,
+   "power": 1068.1,
+   "build": {
+    "level": 3,
+    "rarity": "rare",
+    "initial": 1,
+    "complete": 3
+   }
+  },
+  "11814": {
+   "team_id": "aurora_2026",
+   "snapshot_id": "aurora_2026_ewc26_tournament",
+   "target": 1079.1,
+   "power": 1083.5,
+   "build": {
+    "level": 5,
+    "rarity": "legendary",
+    "initial": 1,
+    "complete": 2
+   }
+  },
+  "11815": {
+   "team_id": "liquid_2026",
+   "snapshot_id": "liquid_2026_ewc26_tournament",
+   "target": 1090.2,
+   "power": 1091.1,
+   "build": {
+    "level": 14,
+    "rarity": "common",
+    "initial": 2,
+    "complete": 2
+   }
+  },
+  "11816": {
+   "team_id": "1win_2026",
+   "snapshot_id": "1win_2026_ewc26_tournament",
+   "target": 1101.3,
+   "power": 1101.2,
+   "build": {
+    "level": 17,
+    "rarity": "common",
+    "initial": 2,
+    "complete": 3
+   }
+  },
+  "11817": {
+   "team_id": "rune_eaters_2026",
+   "snapshot_id": "rune_eaters_2026_ewc26_tournament",
+   "target": 1112.4,
+   "power": 1112.8,
+   "build": {
+    "level": 17,
+    "rarity": "rare",
+    "initial": 1,
+    "complete": 2
+   }
+  },
+  "11818": {
+   "team_id": "spirit_2026",
+   "snapshot_id": "spirit_2026_ewc26_tournament",
+   "target": 1123.5,
+   "power": 1124.7,
+   "build": {
+    "level": 14,
+    "rarity": "common",
+    "initial": 1,
+    "complete": 3
+   }
+  },
+  "11819": {
+   "team_id": "falcons_2026",
+   "snapshot_id": "falcons_2026_ewc26_tournament",
+   "target": 1134.6,
+   "power": 1135.3,
+   "build": {
+    "level": 17,
+    "rarity": "rare",
+    "initial": 0,
+    "complete": 1
+   }
+  },
+  "11820": {
+   "team_id": "nigma_2026",
+   "snapshot_id": "nigma_2026_ewc26_tournament",
+   "target": 1145.7,
+   "power": 1144.9,
+   "build": {
+    "level": 11,
+    "rarity": "rare",
+    "initial": 2,
+    "complete": 0
+   }
+  },
+  "11821": {
+   "team_id": "vici_2026",
+   "snapshot_id": "vici_2026_ewc26_tournament",
+   "target": 1156.7,
+   "power": 1156.8,
+   "build": {
+    "level": 17,
+    "rarity": "rare",
+    "initial": 0,
+    "complete": 2
+   }
+  },
+  "11822": {
+   "team_id": "yandex_2026",
+   "snapshot_id": "yandex_2026_ewc26_tournament",
+   "target": 1167.8,
+   "power": 1167.0,
+   "build": {
+    "level": 20,
+    "rarity": "rare",
+    "initial": 0,
+    "complete": 2
+   }
+  },
+  "11823": {
+   "team_id": "betboom_2026",
+   "snapshot_id": "betboom_2026_ewc26_tournament",
+   "target": 1178.9,
+   "power": 1177.8,
+   "build": {
+    "level": 11,
+    "rarity": "rare",
+    "initial": 0,
+    "complete": 2
+   }
+  },
+  "11824": {
+   "team_id": "parivision_2026",
+   "snapshot_id": "parivision_2026_ewc26_tournament",
+   "target": 1190.0,
+   "power": 1190.4,
+   "build": {
+    "level": 5,
+    "rarity": "rare",
+    "initial": 2,
+    "complete": 2
+   }
+  }
+ }
+}

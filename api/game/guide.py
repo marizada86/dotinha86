@@ -52,7 +52,7 @@ def deck_tips(p: Player) -> dict:
 
 
 def _ledger_actions(p: Player) -> set[str]:
-    return set(Ledger.objects.filter(player=p).values_list("action", flat=True).distinct())
+    return set(Ledger.progress(p).values_list("action", flat=True).distinct())
 
 
 def _done_map(p: Player, evaluate: bool) -> tuple[dict, dict]:
@@ -62,7 +62,7 @@ def _done_map(p: Player, evaluate: bool) -> tuple[dict, dict]:
     seen = set(p.guide.get("seen", []))
     amateur = len(pve.CIRCUITS[0].stages)
     has_cards = p.cards.exists()
-    played_pve = p.matches.filter(mode="pve", casual=False).exists()   # casual não conclui tarefa (PC4)
+    played_pve = p.matches.filter(mode__in=("pve", "career"), casual=False).exists()   # casual não conclui tarefa (PC4)
     deck = deck_tips(p) if has_cards else {"gaps": [], "tips": [], "complete": False}
     if evaluate:
         AC.evaluate(p)
@@ -74,7 +74,7 @@ def _done_map(p: Player, evaluate: bool) -> tuple[dict, dict]:
         "fill-deck": deck["complete"] or "deck-completo" in got,
         "save-deck": "deck-completo" in got or AC._deck_complete(p),
         "first-battle": played_pve,
-        "amateur": p.pve_cleared >= amateur,
+        "amateur": p.pve_cleared >= amateur or (p.career_progress or {}).get("amateur_complete", False),
         "arena": AC.has_arena(p) if evaluate else (p.playtester or DA.ARENA in got),   # playtester: aberta sem conquista
         "free-chest": "chest_free" in acts,
         "forge": "forge" in acts,

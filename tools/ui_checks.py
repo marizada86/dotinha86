@@ -347,7 +347,7 @@ def dialog_trap(page, trigger_js, label, tabs=30):
 DIALOGS = {
     # página: [(rótulo, função JS que devolve o gatilho)]
     "colecao": [("detalhe da carta", "() => document.querySelector('.album .card[role=button], .card[role=button]')")],
-    "decks": [("seletor de carta", "() => document.querySelector('.lane .card[role=button], .lane .slot-empty')")],
+    "decks": [("seletor de carta", "() => document.querySelector('.deck-position-card')")],
     "biblia": [
         ("modal de confirmação", "() => [...document.querySelectorAll('button')].find((b) => /Abrir modal/.test(b.innerText))"),
         ("seletor (exemplo)", "() => [...document.querySelectorAll('button')].find((b) => /Abrir seletor/.test(b.innerText))"),
@@ -476,6 +476,20 @@ def run_actions(browser, base, user, width, rep):
     def replay():
         goto(page, base, "pve")
         click_guide(page, "pve.challenge")
+        preparation = page.get_by_role("dialog", name="Preparar desafio")
+        preparation.locator(".challenge-positions .challenge-art").first.wait_for(state="visible")
+        assert preparation.evaluate("(modal) => modal.scrollWidth <= modal.clientWidth")
+        page.keyboard.press("Escape")
+        preparation.wait_for(state="hidden")
+        assert page.locator('[data-guide="pve.challenge"]').evaluate("(button) => document.activeElement === button")
+        click_guide(page, "pve.challenge")
+        preparation.get_by_role("button", name="+ Item de mid game", exact=True).click()
+        mid_picker = page.get_by_role("dialog", name="Item de mid game")
+        mid_picker.wait_for(state="visible")
+        page.keyboard.press("Escape")
+        mid_picker.wait_for(state="hidden")
+        assert preparation.is_visible()
+        click_guide(page, "pve.start")
         page.wait_for_timeout(600)
         page.evaluate(JS_COMMON)
         mo = sample_motion(page, 2400)
@@ -567,7 +581,7 @@ def run_playtest(browser, base, user, width, rep, checks):
     def sandbox():
         goto(page, base, "playtest")
         page.get_by_role("button", name="Preencher pelo motor").click()
-        page.wait_for_selector(".lanes .card")
+        page.wait_for_selector(".deck-formation-portrait .challenge-art")
         page.get_by_role("button", name="Salvar").click()
         page.wait_for_timeout(1500)
     take("sandbox com deck salvo", sandbox)

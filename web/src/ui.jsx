@@ -6,6 +6,7 @@ import { createContext, useCallback, useContext, useEffect, useId, useMemo, useR
 import Card from "./Card.jsx";
 import { RARITIES, RARITY_LABEL, cardInfo } from "./api.js";
 import { Glyph } from "./Icons.jsx";
+import { ATTR_LABEL } from "./cardStats.js";
 
 const n = (v) => Number(v ?? 0).toLocaleString("pt-BR");
 
@@ -190,21 +191,37 @@ export function Skeleton({ cards = 0, lines = 0 }) {
 // ---------------------------------------------------------------- Seletor de carta (gaveta; folha inferior no celular)
 // cards: cartas candidatas; reason(card) → texto curto do porquê da sugestão; onPick(card).
 // rarityFilter=false esconde as fichas de raridade (lista de uma raridade só); toolbar: filtros próprios de quem chama.
-export function CardPicker({ open, onClose, cat, cards, onPick, title = "Escolher carta", reason, blocked, rarityFilter = true, toolbar }) {
+export function CardPicker({ open, onClose, cat, cards, onPick, title = "Escolher carta", reason, blocked, rarityFilter = true, attributeFilter = false, positionFilter = false, positionContext, toolbar }) {
   const ref = useRef(null);
   const sid = useId();
   const [q, setQ] = useState("");
   const [rar, setRar] = useState(null);
+  const [attr, setAttr] = useState(null);
+  const [positionOnly, setPositionOnly] = useState(false);
   useEffect(() => {
     const d = ref.current;
     if (!d) return;
-    if (open && !d.open) d.showModal();
+    if (open && !d.open) {
+      setQ("");
+      setRar(null);
+      setAttr(null);
+      setPositionOnly(false);
+      d.showModal();
+    }
     if (!open && d.open) d.close();
   }, [open]);
   const shown = useMemo(() => {
     const t = q.trim().toLowerCase();
-    return cards.filter((c) => (!rar || c.rarity === rar) && (!t || cardInfo(cat, c).name.toLowerCase().includes(t)));
-  }, [cards, cat, q, rar]);
+    return cards.filter((c) => {
+      const category = c.kind === "item" ? cat.item[c.card_id]?.category : null;
+      const cardAttr = category === "universal" ? "uni" : category;
+      const heroFits = c.kind !== "hero" || cat.hero[c.card_id]?.positions?.includes(positionContext);
+      const proFits = c.kind !== "pro" || cat.pro[c.card_id]?.position === positionContext;
+      return (!rar || c.rarity === rar) && (!attr || cardAttr === attr)
+        && (!positionOnly || (heroFits && proFits))
+        && (!t || cardInfo(cat, c).name.toLowerCase().includes(t));
+    });
+  }, [cards, cat, q, rar, attr, positionOnly, positionContext]);
   return (
     <dialog ref={ref} className="drawer" aria-labelledby={`${sid}-t`} onCancel={(e) => { e.preventDefault(); onClose(); }}
       onClick={closeOnBackdrop(onClose)}>
@@ -221,6 +238,22 @@ export function CardPicker({ open, onClose, cat, cards, onPick, title = "Escolhe
               {RARITY_LABEL[r]}
             </button>
           ))}
+        </div>
+      )}
+      {attributeFilter && (
+        <div className="chips" role="group" aria-label="Atributo do item">
+          <button type="button" className={`chip ${!attr ? "on" : ""}`} aria-pressed={!attr} onClick={() => setAttr(null)}>Todos</button>
+          {Object.entries(ATTR_LABEL).map(([key, label]) => (
+            <button key={key} type="button" className={`chip ${attr === key ? "on" : ""}`} aria-pressed={attr === key} onClick={() => setAttr(key)}>
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
+      {positionFilter && positionContext != null && (
+        <div className="chips" role="group" aria-label="Posição do jogador">
+          <button type="button" className={`chip ${!positionOnly ? "on" : ""}`} aria-pressed={!positionOnly} onClick={() => setPositionOnly(false)}>Todas</button>
+          <button type="button" className={`chip ${positionOnly ? "on" : ""}`} aria-pressed={positionOnly} onClick={() => setPositionOnly(true)}>Aptos à Pos {positionContext}</button>
         </div>
       )}
       {toolbar}

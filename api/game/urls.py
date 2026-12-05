@@ -1,7 +1,11 @@
 from django.urls import path
 
+from . import account_role_views as arv
+from . import chat_views as cv
 from . import founder_views as fv
 from . import manual_views as mv
+from . import market_views as mk
+from . import moderation_views as mdv
 from . import metrics_views as mtv
 from . import playtest_views as pv
 from . import views as v
@@ -31,6 +35,38 @@ urlpatterns = [
     path("patch-notes", v.patch_notes_view),
     path("notices", v.notices_view),
     path("profile", v.profile_view),
+    path("profile/privacy", v.profile_privacy_view),
+    path("profile/privacy/set", v.set_profile_privacy),
+    path("profile/player/<str:nick>", v.public_profile_view),
+    path("friends", v.friends_view),
+    path("friends/change", v.friends_change),
+    path("chat/status", cv.status),
+    path("chat/feed", cv.feed),
+    path("chat/activity", cv.activity),
+    path("chat/suggestions", cv.suggestions),
+    path("chat/send", cv.send),
+    path("chat/report", cv.report),
+    path("chat/seen", cv.seen),
+    path("chat/silence", cv.silence),
+    path("chat/block", cv.block),
+    path("moderation/reports", mdv.reports),
+    path("moderation/reports/<int:case_id>", mdv.report_detail),
+    path("moderation/reports/<int:case_id>/review", mdv.review),
+    path("pilot/operations", mdv.operations),
+    path("panel/accounts", arv.accounts),
+    path("panel/accounts/<int:player_id>", arv.detail),
+    path("panel/accounts/<int:player_id>/roles", arv.update),
+    path("market/trades", mk.trade_state),
+    path("market/trades/inventory", mk.trade_inventory),
+    path("market/trades/preferences", mk.trade_preferences),
+    path("market/trades/listing", mk.trade_listing),
+    path("market/trades/create", mk.trade_create),
+    path("market/trades/action", mk.trade_action),
+    path("market/auctions", mk.auction_state),
+    path("market/auctions/<int:auction_id>", mk.auction_detail),
+    path("market/auctions/create", mk.auction_create),
+    path("market/auctions/bid", mk.auction_bid),
+    path("market/auctions/cancel", mk.auction_cancel),
     path("nick/check", v.nick_check),
     path("catalog", v.catalog_view),
     path("collection", v.collection),
@@ -66,6 +102,8 @@ urlpatterns = [
     path("decks/autofill", v.deck_autofill),
     path("decks/preview", v.deck_draft_preview),
     path("pve/circuits", v.pve_circuits),
+    path("missions", v.missions),
+    path("pve/pronet/<int:stage>", v.pronet_draft),
     path("decks/<int:deck_id>", v.deck_delete),
     path("decks/<int:deck_id>/preview", v.deck_preview),
     path("decks/<int:deck_id>/auto-repair", v.auto_repair),

@@ -15,6 +15,7 @@ export const ERROR_TEXT = {
   insufficient_balance: "Marizetes insuficientes.",
   intent_expired: "O orçamento expirou. Peça outro.",
   wallet_unavailable: "A carteira Marizverso está indisponível agora.",
+  wallet_price_mismatch: "O preço do Dotinha+ está sendo atualizado na carteira. Nenhuma compra foi cobrada.",
   perk_unavailable: "Esta Melhoria não está à venda por Marizetes agora.",
   perk_owned: "Você já tem esta Melhoria.",
   purchase_pending: "Há uma compra com Marizetes em andamento. Espere a entrega.",

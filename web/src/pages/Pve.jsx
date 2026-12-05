@@ -8,25 +8,52 @@ import { Coin, Skeleton } from "../ui.jsx";
 import "../play.css";
 import HelpLink from "../guide/HelpLink.jsx";
 import { saveDeck, savedDeck } from "../deckPower.jsx";
+import Challenge from "./Challenge.jsx";
+import ChallengeModal from "./ChallengeModal.jsx";
 
 // Circuito PvE em escada (SPEC-DOTA86-005): 5 circuitos × 5 etapas, bot fixo por etapa, mostrado antes.
 const STATUS = { cleared: "vencida", next: "próxima", locked: "bloqueada" };
 
 const pw = (x) => Math.round(x).toLocaleString("pt-BR");
 
+// Faixas iniciais de leitura relativa do Power Deck (não são chance de vitória).
+// O limite de 5% preserva a referência já usada no aviso de Oficina; 20% separa vantagem ampla.
+function relativeLevel(mine, enemy) {
+  if (!mine || !enemy) return { tone: "unknown", label: "Comparação indisponível", icon: "?" };
+  const ratio = enemy / mine;
+  if (ratio <= 0.8) return { tone: "far-below", label: "Muito mais fraco que você", icon: "↓↓" };
+  if (ratio <= 1.05) return { tone: "below", label: "Abaixo do seu poder", icon: "↓" };
+  if (ratio <= 1.2) return { tone: "above", label: "Um pouco mais forte", icon: "↑" };
+  return { tone: "far-above", label: "Muito mais forte que você", icon: "↑↑" };
+}
+
+function CareerReward({ match }) {
+  const card = match?.rewards?.career_reward_card;
+  const starter = match?.rewards?.pronet_starter;
+  if (starter || card) return <div className="panel ok">
+    {starter && <p>Você concluiu o Pro Net. <a href="#/decks">Meu time do Pro Net</a> já está salvo com suas próprias cartas.</p>}
+    {card && <p>Prêmio da competição: <b>{card.name}</b> ({card.rarity}) entrou na coleção.</p>}
+  </div>;
+  if (match?.rewards?.career_reward_card_unavailable) return <div className="panel muted">Você já tem todas as cartas elegíveis desta competição; recebeu as recompensas normais.</div>;
+  return null;
+}
+
 function Stage({ s, tactics, myPower, selected, onSelect, firstClear }) {
   const cls = `stage ${s.status}${selected ? " sel" : ""}${s.final ? " final" : ""}`;
+  const level = relativeLevel(myPower, s.power);
   return (
     <button className={cls} disabled={s.status === "locked"} onClick={() => onSelect(s.stage)} aria-pressed={selected}>
       <span className="small muted">
         {s.status === "cleared" && <Glyph id="shield-ok" size={12} />} {s.index}/{s.of}{s.final ? " · final" : ""} · {STATUS[s.status]}
       </span>
-      <b>{s.final && <Glyph id="throne" size={14} label="Etapa final" />} {s.team ?? "Sem time"}</b>
+      <b className={`pve-opponent-name ${level.tone}`}>{s.final && <Glyph id="throne" size={14} label="Etapa final" />} {s.team ?? "Sem time"}</b>
       <span className="small">{tactics[s.tactic] ?? s.tactic} · até {RARITY_LABEL[s.rarity]} · nível {s.level}</span>
       <span className="small">Bot <b>{pw(s.power)}</b>{myPower ? <span className="muted"> · você {pw(myPower)}</span> : null}</span>
+      <span className={`small pve-level ${level.tone}`}><b aria-hidden="true">{level.icon}</b> {level.label}</span>
       {s.status !== "cleared" && firstClear && (
         <span className="small muted">1ª vitória: +{firstClear.points} Pontos · +{firstClear.fragments} Fragm.</span>
       )}
+      {s.status !== "cleared" && s.final && <span className="small ok">Fechar a competição pode garantir uma carta do roster.</span>}
     </button>
   );
 }
@@ -35,18 +62,19 @@ function Stage({ s, tactics, myPower, selected, onSelect, firstClear }) {
 function Matchup({ decks, deck, setDeck, powers, current, total, tactics, busy, onPlay, today, afterCap }) {
   const mine = powers[deck];
   const share = mine ? (100 * mine) / (mine + current.power) : 50;
+  const level = relativeLevel(mine, current.power);
   return (
     <div className="panel pve-match" data-guide="pve.matchup">
       <div className="pve-side you">
         <span className="pve-who"><Glyph id="shield-ok" size={14} /> Você</span>
-        <select value={deck} onChange={(e) => setDeck(e.target.value)} aria-label="Deck">
+        {decks.length ? <select value={deck} onChange={(e) => setDeck(e.target.value)} aria-label="Deck">
           {decks.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
-        </select>
+        </select> : <span>Formação do Pro Net</span>}
         <span className="pve-pw">{mine ? pw(mine) : "—"}</span>
         <span className="small muted">poder do deck</span>
       </div>
       <div className="pve-center">
-        <span className="small muted">Etapa {current.stage}/{total} · {current.circuit_name} {current.index}/{current.of}</span>
+        <span className="small muted">{current.circuit_name} · desafio {current.index}/{current.of}</span>
         <Glyph id="swords" size={28} />
         <div className="pve-cmp" role="img" aria-label={`Poder: você ${mine ? pw(mine) : "sem deck"}, bot ${pw(current.power)}`}>
           <span className="you" style={{ width: `${share}%` }} />
@@ -59,12 +87,13 @@ function Matchup({ decks, deck, setDeck, powers, current, total, tactics, busy, 
             ? `Limite do dia: a recompensa cai para ${Math.round(afterCap * 100)}%`
             : `Recompensa cheia hoje: ${today.full_reward_matches}/${today.full_reward_cap} partidas`}
         </span>
-        <button className="primary" data-guide="pve.challenge" disabled={busy || !deck || current.status === "locked"} onClick={onPlay}>
-          <Glyph id="swords" size={16} /> {busy ? "Jogando…" : "Desafiar"}
+        <button className="primary" data-guide="pve.challenge" disabled={busy || (!deck && !current.training_deck) || current.status === "locked"} onClick={onPlay}>
+          <Glyph id="swords" size={16} /> {busy ? "Jogando…" : !deck && current.training_deck ? "Jogar Pro Net" : "Desafiar"}
         </button>
       </div>
       <div className="pve-side them">
-        <span className="pve-who">{current.team ?? "Time sem carta"} <Glyph id="shield-broken" size={14} /></span>
+        <span className="pve-who"><b className={`pve-opponent-name ${level.tone}`}>{current.team ?? "Time sem carta"}</b> <Glyph id="shield-broken" size={14} /></span>
+        <span className={`pve-level ${level.tone}`}><b aria-hidden="true">{level.icon}</b> Nível relativo: {level.label}</span>
         <span className="small">{tactics[current.tactic] ?? current.tactic} · até {RARITY_LABEL[current.rarity]} · nível {current.level}</span>
         <span className="pve-pw">{pw(current.power)}</span>
         <span className="small muted pve-heroes">{current.heroes.join(" · ")}</span>
@@ -73,13 +102,17 @@ function Matchup({ decks, deck, setDeck, powers, current, total, tactics, busy, 
   );
 }
 
-export default function Pve({ ctx }) {
+export default function Pve({ ctx, home, onHomeClose }) {
   const { cat, refresh } = ctx;
-  const [decks, setDecks] = useState([]);
-  const [deck, setDeck] = useState("");
+  const [decks, setDecks] = useState(() => home?.decks ?? []);
+  const [deck, setDeck] = useState(() => home ? String(home.deckId ?? home.decks[0]?.id ?? "") : "");
   const [powers, setPowers] = useState({});
-  const [data, setData] = useState(null);
-  const [stage, setStage] = useState(null);
+  const [data, setData] = useState(() => home?.circuits ?? null);
+  const [stage, setStage] = useState(() => home?.target.stage ?? null);
+  const [preparing, setPreparing] = useState(() => home?.target ?? null);
+  const [trainingDraft, setTrainingDraft] = useState(null);
+  const fromHome = useRef(null);
+  const resumeBattle = useRef(false);
   const [match, setMatch] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -99,30 +132,66 @@ export default function Pve({ ctx }) {
   };
 
   useEffect(() => {
+    if (home) return () => clearInterval(timer.current);
+    let active = true;
+    const query = new URLSearchParams(window.location.hash.split("?")[1]);
+    const requested = Number(query.get("preparar"));
     (async () => {
       const ds = await api("decks");
+      if (!active) return;
       setDecks(ds);
-      const chosen = ds.find((d) => String(d.id) === savedDeck()) ?? ds[0];     // lembra o deck escolhido
-      if (chosen) setDeck(String(chosen.id));
+      const lastDeck = ds.find((d) => String(d.id) === savedDeck()) ?? ds[0];
       const [pvs, c] = await Promise.all([
         Promise.all(ds.map((d) => api(`decks/${d.id}/preview`).catch(() => null))),
         loadCircuits(),
       ]);
+      if (!active) return;
       setPowers(Object.fromEntries(ds.map((d, i) => [d.id, pvs[i]?.potenciais.poder_efetivo]).filter(([, v]) => v != null)));
-      setStage(Math.min(c.cleared + 1, c.total));
-    })().catch((e) => setError(e.message));
-    return () => clearInterval(timer.current);
+      const target = c.circuits.flatMap((circuit) => circuit.stages).find((s) => s.stage === requested && s.status !== "locked");
+      const chosen = (target && ds.find((d) => String(d.id) === query.get("deck"))) || lastDeck;
+      if (chosen) setDeck(String(chosen.id));
+      setStage(target?.stage ?? c.circuits.flatMap((item) => item.stages).find((s) => s.status === "next")?.stage ?? null);
+      if (target && (chosen || target.training_deck)) {
+        fromHome.current = target.stage;
+        setPreparing(target);
+      }
+    })().catch((e) => { if (active) setError(e.message); });
+    return () => { active = false; clearInterval(timer.current); };
   }, []);
+
+  useEffect(() => {
+    if (!preparing?.training_deck) return undefined;
+    let active = true;
+    const stage = preparing.stage;
+    const path = `pve/pronet/${stage}`;
+    api(path).then(
+      ({ deck, loans }) => { if (active) setTrainingDraft({ stage, path, deck, loans }); },
+      (failure) => { if (active) setTrainingDraft({ stage, error: failure.message }); },
+    );
+    return () => { active = false; };
+  }, [preparing]);
 
   // Nada na página revela o resultado antes de a batalha terminar, ser pulada, fechada ou abandonada (SPEC-023).
   const reveal = () => { const f = pending.current; pending.current = null; f?.(); };
   useEffect(() => reveal, []);                                  // saiu da tela no meio da batalha
 
-  const play = async () => {
+  const play = async (chosen, target, provisional) => {
     setBusy(true);
     setError("");
     try {
-      const m = await api("pve/battle", { deck: Number(deck), stage });
+      const selection = provisional ? { draft: chosen } : { deck: chosen.id };
+      const m = await api("pve/battle", { ...selection, stage: target.stage });
+      const deckId = m.rewards.pronet_starter ?? (provisional ? null : chosen.id);
+      if (deckId) {
+        setDeck(String(deckId));
+        saveDeck(String(deckId));
+      }
+      setStage(target.stage);
+      setPreparing(null);
+      if (fromHome.current) {
+        fromHome.current = null;
+        ctx.go("pve");
+      }
       clearInterval(timer.current);
       setShown(0);
       setReplayDone(false);
@@ -130,15 +199,15 @@ export default function Pve({ ctx }) {
       setMatch(m);
       const update = async () => {
         const c = await loadCircuits();
-        if (m.rewards.first_clear) setStage(Math.min(c.cleared + 1, c.total));
+        if (m.rewards.pronet_starter) setDecks(await api("decks"));
+        if (m.rewards.first_clear) setStage(c.circuits.flatMap((item) => item.stages).find((s) => s.status === "next")?.stage ?? target.stage);
         await refresh();
       };
       if (m.replay?.version === 2) {                            // partida por lutas: abre a janela
         pending.current = () => update().catch((e) => setError(e.message));
         setBattleView("live");
-      } else await update();
-    } catch (e) { setError(e.message); setBattleView(null); }
-    setBusy(false);
+      } else update().catch((e) => setError(e.message));
+    } finally { setBusy(false); }
   };
 
   // Os baús do circuito só se revelam depois do replay (não entregar o resultado antes da hora).
@@ -158,20 +227,68 @@ export default function Pve({ ctx }) {
   const circuit = data?.circuits.find((c) => c.stages.some((s) => s.stage === stage));
   const battle = match?.replay?.version === 2;
   const endBattle = () => { setReplayDone(true); reveal(); };
-  const closeBattle = () => { setBattleView(null); endBattle(); };
+  const closeBattle = () => {
+    setBattleView(null);
+    endBattle();
+    onHomeClose?.();
+  };
+  const prepare = (target = current) => {
+    if (!target || target.status === "locked" || (!deck && !target.training_deck) || busy) return;
+    resumeBattle.current = !!battleView;
+    if (battleView) { setBattleView(null); endBattle(); }
+    setPreparing(target);
+  };
+  const rematch = data?.circuits.flatMap((c) => c.stages).find((s) => s.stage === match?.stage) ?? current;
+  const nextStage = data?.circuits.flatMap((c) => c.stages).find((s) => s.status === "next");
+  const resultTarget = match?.rewards.first_clear && nextStage ? nextStage : rematch;
   const actions = match && (
     <>
-      {current && current.status !== "locked" && (
-        <button className="primary" disabled={busy} onClick={play}>
+      {resultTarget && resultTarget.status !== "locked" && (
+        <button className="primary" disabled={busy} onClick={() => prepare(resultTarget)}>
           <Glyph id="swords" size={16} />{" "}
-          {match.rewards.first_clear ? `Desafiar a próxima etapa (${current.index}/${current.of})` : match.won ? "Jogar de novo" : "Tentar de novo"}
+          {resultTarget === nextStage ? `Desafiar a próxima etapa (${nextStage.index}/${nextStage.of})` : match.won ? "Jogar de novo" : "Tentar de novo"}
         </button>
       )}
-      {!match.won && <a className="small" href="#/decks">Ajustar o deck</a>}
       {match.casual && !battle && <a className="small" href={`#/pve?partida=${match.id}`}>Abrir no console</a>}
-      <button className="ghost small" onClick={() => { if (battle) closeBattle(); matchupRef.current?.scrollIntoView({ behavior: "smooth" }); }}>Ver o circuito</button>
+      {home ? <button className="ghost small" onClick={closeBattle}>Voltar ao Início</button> : (
+        <button className="ghost small" onClick={() => { if (battle) closeBattle(); matchupRef.current?.scrollIntoView({ behavior: "smooth" }); }}>Ver o circuito</button>
+      )}
     </>
   );
+  const cancelPreparation = () => {
+    setPreparing(null);
+    setTrainingDraft(null);
+    if (resumeBattle.current) setBattleView("result");
+    else if (home && !match) onHomeClose();
+    else if (fromHome.current) { fromHome.current = null; ctx.go("inicio"); }
+    resumeBattle.current = false;
+  };
+  const training = preparing?.training_deck && trainingDraft?.stage === preparing.stage ? trainingDraft : null;
+  const preparationTip = preparing?.stage === 10040 && !decks.length
+    ? "Ao vencer, suas cartas próprias e os empréstimos escolhidos para preencher as lacunas formam seu primeiro deck."
+    : preparing?.index === 1 ? preparing.tip : undefined;
+  const challenge = preparing && (preparing.training_deck && !training?.deck ? (
+    <ChallengeModal titleId="pronet-loading-title" onClose={cancelPreparation}>
+      <div className="panel grid">
+        <h2 id="pronet-loading-title">Preparar desafio</h2>
+        {training?.error ? <p className="error" role="alert">{training.error}</p> : <p role="status">Sorteando formação do Pro Net…</p>}
+        <button type="button" onClick={cancelPreparation}>Voltar</button>
+      </div>
+    </ChallengeModal>
+  ) : (
+    <Challenge ctx={ctx} decks={training ? [training.deck, ...decks] : decks} selected={deck || training?.deck.id}
+      mode={`${preparing.circuit_name} · Etapa ${preparing.index}/${preparing.of}`} opponent={preparing.team ?? "Time sem carta"}
+      opponentDetails={cat.tactics[preparing.tactic] ?? preparing.tactic}
+      opponentHeroes={preparing.hero_ids ?? []} opponentPower={preparing.power}
+      training={training} tip={preparationTip}
+      career
+      onCancel={cancelPreparation}
+      onSaved={(saved, power) => {
+        setDecks((list) => list.map((d) => d.id === saved.id ? saved : d));
+        setPowers((values) => ({ ...values, [saved.id]: power }));
+      }}
+      onStart={(chosen, provisional) => play(chosen, preparing, provisional)} />
+  ));
   const chests = replayDone && match?.chest_cards?.length > 0 && (
     <>
       <h3>Baús do circuito</h3>
@@ -185,34 +302,67 @@ export default function Pve({ ctx }) {
       )}
     </>
   );
+  const fightOverlay = battle && battleView && (
+    <BattleOverlay match={match} cat={cat} startAtEnd={battleView === "result"} onFinish={endBattle} onClose={closeBattle}
+      quick={!!ctx.me.perks?.includes("replay_fast")} short={!!match.rewards?.repeat}
+      actions={actions} extra={<>{chests}<CareerReward match={match} /></>} />
+  );
+  if (home) return (
+    <>
+      {challenge}
+      {fightOverlay}
+      {match && !battle && !preparing && (
+        <ChallengeModal titleId="home-replay-title" onClose={closeBattle}>
+          <div className="challenge">
+            <header className="challenge-bar row">
+              <h2 id="home-replay-title">Batalha contra {match.opponent}</h2>
+              <button className="ghost icon" aria-label="Fechar batalha" onClick={closeBattle}><Glyph id="close" size={18} /></button>
+            </header>
+            <div className="grid challenge-scroll" data-guide="pve.result">
+              <Replay key={match.id} match={match} onDone={() => setReplayDone(true)} actions={actions} />
+              {chests}
+              <CareerReward match={match} />
+            </div>
+          </div>
+        </ChallengeModal>
+      )}
+    </>
+  );
   return (
     <div className="grid">
+      {challenge}
       <div className="row page-head"><h1 style={{ margin: 0 }}>Modo Carreira</h1><HelpLink ctx={ctx} place="pve" /></div>
       {error && <div className="error">{error}</div>}
-      <div ref={matchupRef} />
-      {!data && !error ? <Skeleton lines={6} /> : decks.length === 0 ? (
+      <div ref={matchupRef}>
+      {!data && !error ? <Skeleton lines={6} /> : decks.length === 0 && !current?.training_deck ? (
         ctx.me.starter?.left > 0
           ? <p>Primeiro abra o seu pacote inicial na <a href="#/loja">Loja</a>. Depois monte o time em <a href="#/decks">Decks</a>.</p>
           : <p>Monte um deck primeiro em <a href="#/decks">Decks</a> (o botão "Preencher com a coleção" faz isso em um clique).</p>
       ) : (
         current && <Matchup decks={decks} deck={deck} setDeck={(id) => { setDeck(id); saveDeck(id); }} powers={powers} current={current} total={data.total}
-          tactics={cat.tactics} busy={busy} onPlay={play} today={ctx.me.today} afterCap={ctx.me.prices.after_cap_mult} />
+          tactics={cat.tactics} busy={busy} onPlay={() => prepare()} today={ctx.me.today} afterCap={ctx.me.prices.after_cap_mult} />
       )}
+      </div>
       {circuit && (
         <ul className="pve-rules small" data-guide="pve.rules">
+          {circuit.team_card && <li><Glyph id="shield-ok" size={14} /> Os adversários usam carta de time.</li>}
           <li><Glyph id="shield-ok" size={14} /> 1ª vitória em cada etapa do {circuit.name}:{" "}
             <Coin kind="points" value={circuit.first_clear.points} compact /> <Coin kind="fragments" value={circuit.first_clear.fragments} compact /> (uma vez)</li>
-          <li><Glyph id="throne" size={14} /> Fechar o circuito: {circuit.circuit_clear.chests} baú(s) e{" "}
-            <Coin kind="fragments" value={circuit.circuit_clear.fragments} compact /></li>
+          {(circuit.id === "pro_net" || circuit.team_card) &&
+            <li><Glyph id="throne" size={14} /> Fechar cada competição garante uma carta elegível do roster.</li>}
+          {circuit.circuit_clear.chests > 0 && <li><Glyph id="throne" size={14} /> Fechar o circuito: {circuit.circuit_clear.chests} baú(s) e{" "}
+            <Coin kind="fragments" value={circuit.circuit_clear.fragments} compact /></li>}
           <li><Glyph id={circuit.wear ? "gear-broken" : "shield-ok"} size={14} />{" "}
             {circuit.wear ? "As partidas gastam a durabilidade dos itens comprados." : "Este circuito não gasta durabilidade."}</li>
           <li className="muted">Repetir etapas vencidas rende a recompensa normal, com o limite diário.</li>
+          <li className="muted">Após a cota, etapas já vencidas rendem menos e não desgastam itens.</li>
         </ul>
       )}
       {match && !battle && (
         <div className="panel" ref={replayRef} data-guide="pve.result">
           <Replay key={match.id} match={match} onDone={() => setReplayDone(true)} actions={actions} />
           {chests}
+          <CareerReward match={match} />
         </div>
       )}
       {battle && (
@@ -221,11 +371,14 @@ export default function Pve({ ctx }) {
           <button type="button" onClick={() => setBattleView("result")}>Ver resultado</button>
         </div>
       )}
-      {battle && battleView && (
-        <BattleOverlay match={match} cat={cat} startAtEnd={battleView === "result"} onFinish={endBattle} onClose={closeBattle}
-          quick={!!ctx.me.perks?.includes("replay_fast")} short={!!match.rewards?.repeat}
-          actions={actions} extra={chests} />
-      )}
+      {fightOverlay}
+      <div className="small pve-level-legend" role="note">
+        Comparação do Power Deck (sinal aproximado, não chance de vitória):{" "}
+        <span className="pve-level far-below"><b>↓↓</b> muito mais fraco</span> ·{" "}
+        <span className="pve-level below"><b>↓</b> abaixo</span> ·{" "}
+        <span className="pve-level above"><b>↑</b> um pouco mais forte</span> ·{" "}
+        <span className="pve-level far-above"><b>↑↑</b> muito mais forte</span>
+      </div>
       {data?.circuits.map((c) => (c.cleared && !expanded.has(c.id) && !c.stages.some((s) => s.stage === stage)) ? (
         <div className="panel row" key={c.id} style={{ justifyContent: "space-between" }}>
           <h3 style={{ margin: 0 }}>{c.name} <span className="ok small">· concluído</span></h3>
@@ -238,6 +391,12 @@ export default function Pve({ ctx }) {
             <h3 style={{ margin: 0 }}>{c.name} {c.cleared && <span className="ok small">· concluído</span>}</h3>
             <span className="small muted">{c.stages.filter((s) => s.status === "cleared").length}/{c.stages.length}</span>
           </div>
+          {c.locked && c.requires_any?.length > 0 && (
+            <p className="small muted">
+              {c.id === "EU" ? "Conclua WEU ou EEU para liberar a classificatória europeia."
+                : "Conclua uma classificatória regional para liberar este campeonato."}
+            </p>
+          )}
           <div className="ladder pve-trail" data-guide="pve.trail">
             {c.stages.map((s) => (
               <Stage key={s.stage} s={s} tactics={cat.tactics} myPower={myPower} selected={s.stage === stage} onSelect={setStage}

@@ -37,7 +37,7 @@ export const SECTIONS = [
       ] },
       { h: "Ouro e lojas da partida" },
       "Cada herói começa com {starting_gold} de ouro. No early e no mid entra ouro de farm (mais para o carry, na posição 1, e menos para o suporte, na posição 5) e de cada duelo vencido. O lado que termina a fase atrás na barra recebe {comeback_gold_mult|delta} de farm.",
-      "O ouro compra os itens do seu deck, na ordem em que estão, em três lojas: a inicial (antes do early), a do fim do early (itens iniciais) e a do late (itens completos). Cada herói carrega até {max_items} itens.",
+      "O ouro compra os itens do deck pela prioridade de cada fila. A loja inicial abre antes do Early, a do Mid no fim do Early e a do Late no fim do Mid. A fila do Mid tem prioridade sobre os itens iniciais pendentes. Cada herói carrega até {max_items} itens.",
     ],
   },
   {
@@ -88,7 +88,7 @@ export const SECTIONS = [
     id: "deck", title: "Montar o deck", screen: "decks",
     words: "deck posição sinergia tática time carta de time preencher coleção itens iniciais completos build ordem",
     blocks: [
-      "Um deck tem 5 posições. Em cada uma: um pro-player, um herói e os itens desse herói (iniciais e completos, na ordem em que serão comprados). Mais uma tática e, se quiser, uma carta de time.",
+      "Um deck tem 5 posições. Cada uma reúne um pro-player, um herói e três filas de compra: Início, Mid e Late. O deck também tem uma tática e pode ter uma carta de time.",
       "\"Preencher com a coleção\" monta o melhor deck que suas cartas permitem; depois você pode trocar à mão.",
       { h: "Táticas" },
       { list: [
@@ -167,14 +167,16 @@ export const SECTIONS = [
     blocks: [
       "O Modo Carreira tem {stage_count} etapas em {circuits} circuitos, do Amador ao último. Cada etapa é um bot, e a dificuldade sobe ao longo dos circuitos; vencer uma etapa abre a próxima.",
       { list: [
-        "1ª vitória em cada etapa (uma vez por conta): no Amador, {pve_first_clear.1.points} Pontos e {pve_first_clear.1.fragments} Fragmentos; no último circuito, {pve_first_clear.5.points} Pontos e {pve_first_clear.5.fragments} Fragmentos. Não conta no limite do dia.",
-        "Fechar um circuito (vencer a etapa final) abre baús na hora e dá Fragmentos: {pve_circuit_clear.1.chests} baú e {pve_circuit_clear.1.fragments} Fragmentos no Amador, {pve_circuit_clear.5.chests} baús e {pve_circuit_clear.5.fragments} Fragmentos no último.",
+        "O Pro Net tem {pro_net_challenges} desafios em quatro blocos: formação misturada sem itens, heróis nas funções certas, pros nas posições certas e itens entrando por fase. Os times misturam jogadores de organizações diferentes.",
+        "Ao concluir o Pro Net, escolha entre {career_track_count} trilhas regionais. Cada uma guarda seu progresso; você pode alternar sem perder o avanço. As contas antigas entram com o prólogo dispensado.",
+        "WEU e EEU levam à mesma Classificatória Europeia. Concluir uma classificatória regional libera o TI e a Esports World Cup. Ambos guardam seu próprio progresso.",
+        "Na primeira vitória de cada etapa há Pontos e Fragmentos; fechar uma competição garante uma carta ainda não coletada do roster, quando houver carta elegível. Os adversários do Circuito Amador usam carta de time.",
         "O Circuito Amador não gasta durabilidade.",
       ] },
       { h: "Pedir personagem" },
       "Falta um pro-player, herói, item ou time no catálogo? Em Pedir personagem (menu Cartas) você faz o pedido, e os outros jogadores dão o apoio deles. Só o dono decide: o pedido aprovado entra na próxima temporada do catálogo, não na hora. Vale {request_limits.new_per_day} pedidos novos por dia, {request_limits.open_max} abertos ao mesmo tempo e {request_limits.votes_per_day} apoios por dia, iguais para o gratuito e para o Dotinha+. A busca avisa antes se a carta já existe ou se alguém já pediu. Pedir não custa nada e não paga nada; ter um pedido aprovado dá só o título Olheiro.",
       { h: "Conquistas e títulos" },
-      "Conquistas saem do que você faz no jogo e nunca se perdem. Cada uma dá um título para mostrar junto do seu nome. Duas delas destravam páginas: Primeiro deck abre o Modo Carreira e Pronto para a Ranked abre a Ranked.",
+      "Conquistas saem do que você faz no jogo e nunca se perdem. Cada uma dá um título para mostrar junto do seu nome. A Carreira começa no Pro Net, com formação disponível mesmo sem deck salvo. A conquista Pronto para a Ranked abre a Ranked.",
     ],
   },
   {
@@ -228,7 +230,7 @@ const FIGHTS = {
     ]], ["Ouro e lojas da partida", null, [
       { h: "Ouro e lojas da partida" },
       "Cada herói começa com {starting_gold} de ouro. No early e no mid entra ouro de farm (mais para o carry, na posição 1, e menos para o suporte, na posição 5) e de cada abate. O lado que termina a fase com mais dano nas torres sofrido recebe {comeback_gold_mult|delta} de farm.",
-      "O ouro compra os itens do seu deck, na ordem em que estão, em três lojas: a inicial (antes do early), a do fim do early (itens iniciais) e a do late (itens completos). Cada herói carrega até {max_items} itens.",
+      "O ouro compra os itens do deck pela prioridade de cada fila. A loja inicial abre antes do Early, a do Mid no fim do Early e a do Late no fim do Mid. A fila do Mid tem prioridade sobre os itens iniciais pendentes. Cada herói carrega até {max_items} itens.",
     ]]],
   },
   duelo: {

@@ -24,7 +24,7 @@ class Item:
     id: str
     name: str
     category: str             # "str" | "agi" | "int" | "universal"
-    tier: str                 # "initial" (até o mid) | "complete" (só na loja do late)
+    tier: str                 # "initial" | "complete"; elegibilidade das filas em catalog.item_fits_build_list
     cost: int                 # ouro da partida
     attrs: dict               # {"str": n, "agi": n, "int": n}
     push: float
@@ -85,6 +85,7 @@ class Slot:
     starting: list[ItemInstance] = field(default_factory=list)   # iniciais, em ordem de compra
     pro_rarity: str = "legendary"     # raridade das cartas possuídas (padrão: máxima = 100%)
     hero_rarity: str = "legendary"
+    mid_items: list[ItemInstance] = field(default_factory=list)
 
 
 @dataclass

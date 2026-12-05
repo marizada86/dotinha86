@@ -8,7 +8,9 @@ from django.utils import timezone
 
 from dota86 import charrequests as CR
 
-from .models import Card, CharacterRequest, Deck, DefenseDeck, Ledger, Match, Notice, Player, Rating, WheelPool
+from . import chat
+from .models import Auction, Card, CharacterRequest, ChatReport, Deck, DefenseDeck, Ledger, Match, Notice, Player, Rating, Trade, TradeCard, WheelPool
+from .services import GameError
 
 
 @admin.register(Player)
@@ -23,6 +25,79 @@ class PlayerAdmin(admin.ModelAdmin):
         if not settings.DEBUG or (obj is not None and hasattr(obj.user, "federated")):
             ro.append("playtester")
         return ro
+
+
+class ChatCaseActionForm(ActionForm):
+    reason = forms.CharField(label="Motivo", max_length=200, required=False)
+
+
+@admin.register(ChatReport)
+class ChatReportAdmin(admin.ModelAdmin):
+    action_form = ChatCaseActionForm
+    list_display = ("id", "category", "status", "created", "available_content")
+    list_filter = ("status", "category")
+    fields = readonly_fields = ("category", "status", "created", "available_content")
+    actions = ("close_cases", "hide_cases")
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+    @admin.display(description="Mensagem retida")
+    def available_content(self, case):
+        return chat.case_text(case) or "Conteúdo indisponível"
+
+    def _moderate(self, request, queryset, action):
+        reason = (request.POST.get("reason") or "").strip()
+        if not reason:
+            self.message_user(request, "Informe o motivo da ação.", messages.ERROR)
+            return
+        for key in queryset.values_list("pk", flat=True).iterator():
+            try:
+                chat.moderate(action, subject=key, actor=request.user.get_username(), reason=reason)
+            except GameError as exc:
+                self.message_user(request, f"Caso #{key}: {exc}", messages.ERROR)
+
+    @admin.action(description="Dispensar denúncias selecionadas")
+    def close_cases(self, request, queryset):
+        self._moderate(request, queryset, "dismiss")
+
+    @admin.action(description="Remover mensagens das denúncias selecionadas")
+    def hide_cases(self, request, queryset):
+        self._moderate(request, queryset, "hide")
+
+
+class MarketAuditAdmin(admin.ModelAdmin):
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+
+@admin.register(Trade)
+class TradeAuditAdmin(MarketAuditAdmin):
+    list_display = ("id", "status", "sender_id", "recipient_id", "created", "closed_at")
+    list_filter = ("status",)
+    search_fields = ("=id",)
+
+
+@admin.register(TradeCard)
+class TradeCardAuditAdmin(MarketAuditAdmin):
+    list_display = ("trade_id", "card_pk", "offered")
+    search_fields = ("=trade_id", "=card_pk")
+
+
+@admin.register(Auction)
+class AuctionAuditAdmin(MarketAuditAdmin):
+    list_display = ("id", "status", "seller_id", "leader_id", "amount", "fee", "closed_at")
+    list_filter = ("status",)
+    search_fields = ("=id",)
 
 
 @admin.register(Card)

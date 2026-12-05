@@ -9,6 +9,7 @@ from . import rules as R
 from .catalog import Catalog
 from .model import Lineup
 from .power import effective_power, potential, pro_level_cap
+from .shops import buy_queue
 
 SHOP_LABEL = {None: "inicial", "early": "fim do early", "mid": "late"}
 
@@ -26,30 +27,22 @@ def forecast_build(catalog: Catalog, lineup: Lineup) -> dict:
     for slot in lineup.slots:
         pos = slot.position
         gold = float(R.STARTING_GOLD)
-        nxt = {"starting": 0, "items": 0}
-        arrival = {"starting": [None] * len(slot.starting), "items": [None] * len(slot.items)}
-        for name, after, tier in R.SHOPS:
+        nxt = dict.fromkeys(R.BUILD_LISTS, 0)
+        arrival = {queue: [None] * len(getattr(slot, queue)) for queue in R.BUILD_LISTS}
+        for name, after, _tier in R.SHOPS:
             if after is not None:
                 gold += expected_income(catalog, lineup, pos, after)
-            lst = "starting" if tier == "initial" else "items"
-            queue = getattr(slot, lst)
-            while nxt[lst] < len(queue):
-                inst = queue[nxt[lst]]
-                if inst.durability <= 0:
-                    arrival[lst][nxt[lst]] = "quebrado"
-                    nxt[lst] += 1
-                    continue
-                cost = catalog.items[inst.item_id].cost
-                if gold < cost:
-                    break
-                gold -= cost
-                arrival[lst][nxt[lst]] = name
-                nxt[lst] += 1
+            for lst in R.SHOP_QUEUES[name]:
+                gold, nxt[lst], bought, skipped = buy_queue(catalog, getattr(slot, lst), nxt[lst], gold)
+                for index in bought:
+                    arrival[lst][index] = name
+                for index in skipped:
+                    arrival[lst][index] = "quebrado"
         out[pos] = {
             lst: [{"item": inst.item_id, "loja": arrival[lst][i] or "não chega",
                    "potencial": potential(inst.rarity, catalog.items[inst.item_id].required_rarity)}
                   for i, inst in enumerate(getattr(slot, lst))]
-            for lst in ("starting", "items")
+            for lst in R.BUILD_LISTS
         }
     return out
 

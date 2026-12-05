@@ -1,7 +1,7 @@
 import { useState } from "react";
 import Card from "./Card.jsx";
 import { PHASES, PHASE_LABEL } from "./cardStats.js";
-import { POS_NAME, SYNERGY_TAG } from "./deck.js";
+import { ITEM_QUEUES, POS_NAME, queueCapacity, SYNERGY_TAG } from "./deck.js";
 import { Glyph, PosGlyph } from "./Icons.jsx";
 
 // Lanes do editor de deck (SPEC-DOTA86-009 fase 2), compartilhadas entre Decks (coleção) e o sandbox do
@@ -13,6 +13,7 @@ const MILESTONES = [
   ["fim do early", "Fim do early", "tower-2"],
   ["late", "Loja do late", "tower-3"],
 ];
+const QUEUE_LABELS = { starting: "Itens iniciais", mid_items: "Itens de mid game", items: "Itens de late game" };
 
 export default function Lane({ cat, slot, byId, build, lane, setPicker, setSlot, moveItem, tools }) {
   const pos = slot.position;
@@ -41,15 +42,15 @@ export default function Lane({ cat, slot, byId, build, lane, setPicker, setSlot,
 
       <Timeline cat={cat} slot={slot} byId={byId} build={build} />
 
-      <ItemList cat={cat} slot={slot} byId={byId} lst="starting" tier="initial" build={build}
-        setPicker={setPicker} setSlot={setSlot} moveItem={moveItem} tools={tools} />
-      <ItemList cat={cat} slot={slot} byId={byId} lst="items" tier="complete" build={build}
-        setPicker={setPicker} setSlot={setSlot} moveItem={moveItem} tools={tools} />
+      {ITEM_QUEUES.map((queue) => (
+        <ItemList key={queue} cat={cat} slot={slot} byId={byId} lst={queue} build={build}
+          setPicker={setPicker} setSlot={setSlot} moveItem={moveItem} tools={tools} />
+      ))}
     </section>
   );
 }
 
-function CardSlot({ cat, card, label, onPick, tools }) {
+export function CardSlot({ cat, card, label, onPick, tools }) {
   if (!card) return <button type="button" className="slot-empty" onClick={onPick}>+ {label}</button>;
   const extra = tools?.(card.id);
   const c = <Card size="s" cat={cat} card={card} onClick={onPick} />;
@@ -60,8 +61,8 @@ function CardSlot({ cat, card, label, onPick, tools }) {
 function Timeline({ cat, slot, byId, build }) {
   if (!build) return <p className="small muted" style={{ margin: 0 }}>Escolha o herói para ver quando cada item chega.</p>;
   // a prévia chega 250 ms depois da edição: posições que já saíram do rascunho ficam de fora
-  const all = [...build.starting.map((x, i) => ({ ...x, id: slot.starting[i] })), ...build.items.map((x, i) => ({ ...x, id: slot.items[i] }))]
-    .filter((x) => x.id != null);
+  const all = ITEM_QUEUES.flatMap((queue) => (build[queue] ?? []).map((x, i) => ({ ...x, id: slot[queue]?.[i] })))
+    .filter((x) => x.id != null && byId[x.id]?.card_id === x.item);
   const at = (loja) => all.filter((x) => x.loja === loja);
   const late = [...at("não chega"), ...at("quebrado")];
   const name = (x) => cat.item[byId[x.id]?.card_id]?.name ?? x.item;
@@ -89,15 +90,17 @@ function Timeline({ cat, slot, byId, build }) {
 }
 
 // Lista de itens na ordem de compra: arrastar para reordenar, ↑ ↓ pelo teclado, × tira.
-function ItemList({ cat, slot, byId, lst, tier, build, setPicker, setSlot, moveItem, tools }) {
+function ItemList({ cat, slot, byId, lst, build, setPicker, setSlot, moveItem, tools }) {
   const pos = slot.position;
   const [drag, setDrag] = useState(null);
-  const label = tier === "initial" ? "Itens iniciais" : "Itens completos";
+  const label = QUEUE_LABELS[lst];
+  const ids = slot[lst] ?? [];
+  const capacity = queueCapacity(slot, lst, cat.rules.max_items ?? 6);
   return (
     <div className="items">
-      <span className="items-title">{label} <span className="muted">{slot[lst].length}/6</span></span>
+      <span className="items-title">{label} <span className="muted">{ids.length}/{capacity}</span></span>
       <ol className="ilist">
-        {slot[lst].map((id, i) => {
+        {ids.map((id, i) => {
           const c = byId[id];
           const def = c && cat.item[c.card_id];
           const fc = build?.[lst]?.[i];
@@ -113,15 +116,15 @@ function ItemList({ cat, slot, byId, lst, tier, build, setPicker, setSlot, moveI
               {fc?.loja === "quebrado" && <Glyph id="gear-broken" size={14} label="quebrado: não entra" className="bad" />}
               {fc?.loja === "não chega" && <Glyph id="alert" size={14} label="não chega: falta ouro" className="bad" />}
               <button type="button" className="ghost" disabled={i === 0} aria-label={`Subir ${def?.name}`} onClick={() => moveItem(pos, lst, i, i - 1)}>↑</button>
-              <button type="button" className="ghost" disabled={i === slot[lst].length - 1} aria-label={`Descer ${def?.name}`} onClick={() => moveItem(pos, lst, i, i + 1)}>↓</button>
-              <button type="button" className="ghost" aria-label={`Tirar ${def?.name}`} onClick={() => setSlot(pos, { [lst]: slot[lst].filter((x) => x !== id) })}>×</button>
+              <button type="button" className="ghost" disabled={i === ids.length - 1} aria-label={`Descer ${def?.name}`} onClick={() => moveItem(pos, lst, i, i + 1)}>↓</button>
+              <button type="button" className="ghost" aria-label={`Tirar ${def?.name}`} onClick={() => setSlot(pos, { [lst]: ids.filter((x) => x !== id) })}>×</button>
             </li>
           );
         })}
       </ol>
-      {slot[lst].length < 6 && (
-        <button type="button" className="ghost small add" onClick={() => setPicker({ kind: "item", position: pos, tier, title: `${label} · Pos ${pos}` })}>
-          + {tier === "initial" ? "item inicial" : "item completo"}
+      {ids.length < capacity && (
+        <button type="button" className="ghost small add" onClick={() => setPicker({ kind: "item", position: pos, queue: lst, title: `${label} · Pos ${pos}` })}>
+          + {lst === "starting" ? "item inicial" : lst === "mid_items" ? "item de mid game" : "item de late game"}
         </button>
       )}
     </div>

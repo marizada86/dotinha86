@@ -35,7 +35,14 @@ import AccountCard from "./AccountCard.jsx";
 import { NoticesPage } from "./Notices.jsx";
 import RecentPlayers from "./RecentPlayers.jsx";
 import Profile from "./pages/Profile.jsx";
+import Friends from "./pages/Friends.jsx";
+import Chat from "./Chat.jsx";
+import Trades from "./pages/Trades.jsx";
+import Auctions from "./pages/Auctions.jsx";
 import Wheel from "./pages/Wheel.jsx";
+import Moderation from "./pages/Moderation.jsx";
+import PilotOperations from "./pages/PilotOperations.jsx";
+import PanelAccounts from "./pages/PanelAccounts.jsx";
 
 // Modos com a aba "Histórico" (PLAN-DOTA86-025 M2).
 const PveMode = withHistory(Pve, "pve", "Modo Carreira");
@@ -49,11 +56,14 @@ const NAV = [
   ["Jogar", [["pve", "Modo Carreira", PveMode], ["pvp", "Ranked", PvpMode]]],
   ["Meu time", [["decks", "Decks", Decks], ["colecao", "Coleção", Collection], ["combate", "Oficina", CombatShop]]],
   ["Loja", [["loja", "Loja", Shop], ["roleta", "Roleta", Wheel], ["marizetes", "Dotinha+", Marizetes, "crown-plus"]]],
+  ["Social", [["amigos", "Amigos", Friends], ["trocas", "Trocas", Trades], ["leilao", "Leilão", Auctions]]],
   ["Mais", [["conquistas", "Conquistas", Achievements], ["pedidos", "Pedir personagem", Requests], ["log", "Log", Log]]],
 ];
 // Modo playtester (PLAN-DOTA86-011, SPEC-012 PT3): grupo do menu só para contas com a permissão.
 const PLAYTEST_NAV = ["Teste", [["playtest", "Modo playtester", PlaytestMode]]];
-const PAGES = [...NAV, PLAYTEST_NAV].flatMap(([, items]) => items);
+const PANEL_NAV = ["Painel", [["painel/moderacao", "Moderação", Moderation], ["painel/operacao", "Operação", PilotOperations],
+  ["painel/contas", "Contas", PanelAccounts]]];
+const PAGES = [...NAV, PLAYTEST_NAV, PANEL_NAV].flatMap(([, items]) => items);
 // Apelidos das rotas (PLAN-DOTA86-025 §13, Q13): as rotas internas continuam #/pve e #/pvp.
 const ALIAS = { carreira: "pve", ranked: "pvp", novidades: "log" };
 // Rotas internas, fora do menu (guia vivo da bíblia visual, §12).
@@ -248,7 +258,11 @@ function Shell() {
   if (state === "login") return <Login onDone={refresh} />;
   if (state === "error" || !me || !cat) return <p className="bad" style={{ padding: 20 }}>A API não respondeu. Ela está rodando?</p>;
 
-  const Page = ([...PAGES, ...HIDDEN_PAGES].find(([id]) => id === page) ?? PAGES[0])[2];
+  const profileNick = page.startsWith("perfil/") ? page.slice("perfil/".length) : null;
+  const marketTarget = page.startsWith("trocas/") ? page.slice("trocas/".length) : null;
+  const auctionKey = /^leilao\/([1-9]\d{0,17})$/.exec(page)?.[1] ?? null;
+  const Page = profileNick !== null ? Profile : marketTarget !== null ? Trades : auctionKey !== null ? Auctions :
+    ([...PAGES, ...HIDDEN_PAGES].find(([id]) => id === page) ?? PAGES[0])[2];
   const tour = { ...guide, start: (id) => { setGuideOpen(false); guide.start(id); } };
   const toggleGuide = () => { if (!guideOpen) guideWasOpen.current = "click"; setGuideOpen(!guideOpen); };
   // "Sim, tenho certeza": a janela de um grupo desligado já responde sim (o resultado sai no aviso de sempre)
@@ -258,6 +272,10 @@ function Shell() {
     openManual: (section) => { guideReturn.current = document.activeElement; guideWasOpen.current = "click"; setGuideView({ tab: "manual", section: section ?? null, nonce: Date.now() }); setGuideOpen(true); },
     setLeaveGuard: (fn) => { guardRef.current = fn; } };
   const t = me.today;
+  const panelPermissions = { "painel/moderacao": me.moderation?.view, "painel/operacao": me.pilot_operations,
+    "painel/contas": me.manage_panel_accounts };
+  const panelLinks = PANEL_NAV[1].filter(([id]) => panelPermissions[id]);
+  const navigation = [...NAV, ...(me.playtester ? [PLAYTEST_NAV] : []), ...(panelLinks.length ? [[PANEL_NAV[0], panelLinks]] : [])];
   return (
     <div className={`shell ${navOpen ? "nav-open" : ""} ${guideOpen ? "guide-open" : ""} ${me.playtester ? "pt" : ""}`}>
       <IconSprite />
@@ -269,10 +287,10 @@ function Shell() {
       <nav className="side" id="menu" aria-label="Menu principal" ref={sideRef}>
         <div className="brand">Dotinha<span>86</span></div>
         <AccountCard me={me} current={page === "perfil"} />
-        {(me.playtester ? [...NAV, PLAYTEST_NAV] : NAV).map(([group, items]) => (
+        {navigation.map(([group, items]) => (
           <div key={group ?? "inicio"} className="nav-group">
             {group && <span className="nav-title">{group}</span>}
-            {items.filter(([id]) => id !== "roleta" || me.wheel).map(([id, label, , icon]) => (
+            {items.filter(([id]) => (id !== "roleta" || me.wheel) && (!["trocas", "leilao"].includes(id) || me.market)).map(([id, label, , icon]) => (
               <a key={id} data-guide={`nav.${id}`} className={`nav ${page === id ? "on" : ""}`} href={`#/${id}`} aria-current={page === id ? "page" : undefined}>
                 <span>{label}</span>{icon && <Glyph id={icon} size={16} className="nav-ico" />}
                 {id === "pve" && !me.locks?.pve && <NavDeckPower version={me} />}
@@ -333,8 +351,9 @@ function Shell() {
       <main className="main" inert={navOpen || undefined}>
         {page === "pve" && me.locks?.pve
           ? <LockedPage ctx={ctx} lock={me.locks.pve} page="Modo Carreira" guide="pve.lock" />
-          : <Page ctx={ctx} />}
+          : <Page ctx={ctx} profileNick={profileNick} marketTarget={marketTarget} auctionKey={auctionKey} key={marketTarget ?? auctionKey ?? undefined} />}
       </main>
+      <Chat key={me.player} cat={cat} marketEnabled={me.market} hidden={navOpen || Boolean(guide.active)} />
       <button type="button" className="guide-backdrop" aria-label="Fechar o Guia" tabIndex={-1} onClick={() => setGuideOpen(false)} />
       <aside id="guia" className="guide-drawer" aria-label="Guia" ref={drawerRef} hidden={!guideOpen} inert={navOpen || undefined}>
         {guideOpen && <GuidePage ctx={ctx} onClose={() => setGuideOpen(false)} view={guideView} onView={setGuideView} />}

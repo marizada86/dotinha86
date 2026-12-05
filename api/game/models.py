@@ -28,6 +28,8 @@ class Player(models.Model):
     free_chests_claimed = models.PositiveIntegerField(default=0)
     forges_today = models.PositiveIntegerField(default=0)       # Forja (PLAN-DOTA86-005)
     pve_cleared = models.PositiveSmallIntegerField(default=0)   # etapas do circuito PvE já vencidas (1..n)
+    career_progress = models.JSONField(default=dict, blank=True)  # Pro Net e cursores independentes das trilhas (PLAN-DOTA86-056 B-003)
+    progress_generation = models.PositiveIntegerField(default=0)  # reset Playtester: gerações isolam progresso sem apagar o Ledger
     starter_chests_left = models.PositiveSmallIntegerField(default=0)   # pacote inicial ainda fechado (PLAN-012)
     # Sorte acumulada (PLAN-DOTA86-019 B-002): cartas de baú desde a última Épica+ e desde a última Lendária
     pity_epic = models.PositiveIntegerField(default=0)
@@ -76,6 +78,142 @@ class Player(models.Model):
         return f"{self.user} ({self.points} Pontos, {self.fragments} Fragmentos)"
 
 
+class ProfilePreference(models.Model):
+    class Visibility(models.TextChoices):
+        PUBLIC = "public"
+        FRIENDS = "friends"
+        PRIVATE = "private"
+
+    player = models.OneToOneField(Player, on_delete=models.CASCADE, related_name="profile_preference")
+    visibility = models.CharField(max_length=7, choices=Visibility.choices, default=Visibility.PUBLIC)
+    trade_visibility = models.CharField(max_length=7, default="none", db_default="none")
+
+
+class Friendship(models.Model):
+    class Status(models.TextChoices):
+        PENDING = "pending"
+        ACCEPTED = "accepted"
+        CLOSED = "closed"
+
+    first = models.ForeignKey(Player, on_delete=models.CASCADE, related_name="friendships_first")
+    second = models.ForeignKey(Player, on_delete=models.CASCADE, related_name="friendships_second")
+    requested_by_first = models.BooleanField()
+    requested_at = models.DateTimeField(default=timezone.now)
+    status = models.CharField(max_length=8, choices=Status.choices, default=Status.PENDING)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["first", "second"], name="friendship_pair_unique"),
+            models.CheckConstraint(condition=Q(first__lt=models.F("second")), name="friendship_pair_ordered"),
+        ]
+
+
+class PlayerBlock(models.Model):
+    blocker = models.ForeignKey(Player, on_delete=models.CASCADE, related_name="blocks_made")
+    blocked = models.ForeignKey(Player, on_delete=models.CASCADE, related_name="blocks_received")
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["blocker", "blocked"], name="player_block_unique"),
+            models.CheckConstraint(condition=~Q(blocker=models.F("blocked")), name="player_block_distinct"),
+        ]
+
+
+class ChatMember(models.Model):
+    player = models.OneToOneField(Player, on_delete=models.CASCADE, related_name="chat_member")
+    invited = models.BooleanField(default=True)
+    suspended = models.BooleanField(default=False)
+    muted = models.BooleanField(default=False)
+    market_muted = models.JSONField(default=list, db_default=[])
+    seen_activity = models.PositiveBigIntegerField(default=0)
+
+
+class ChatMute(models.Model):
+    member = models.ForeignKey(ChatMember, on_delete=models.CASCADE, related_name="muted_players")
+    target = models.ForeignKey(Player, on_delete=models.CASCADE, related_name="chat_muted_by")
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["member", "target"], name="chat_mute_unique")]
+
+
+class ChatMessage(models.Model):
+    author = models.ForeignKey(Player, on_delete=models.CASCADE, related_name="chat_messages")
+    nonce = models.UUIDField()
+    body = models.CharField(max_length=200)
+    channel = models.CharField(max_length=8, default="general", db_default="general", db_index=True)
+    market_ref = models.PositiveBigIntegerField(null=True)
+    reply_to = models.ForeignKey("self", on_delete=models.SET_NULL, blank=True, null=True)
+    hidden = models.BooleanField(default=False)
+    created = models.DateTimeField(default=timezone.now, db_index=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["author", "nonce"], name="chat_message_nonce_unique")]
+        indexes = [models.Index(fields=["author", "created"], name="chat_author_created")]
+
+
+class ChatMention(models.Model):
+    message = models.ForeignKey(ChatMessage, on_delete=models.CASCADE, related_name="mentions")
+    recipient = models.ForeignKey(Player, on_delete=models.CASCADE, related_name="chat_mentions")
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["message", "recipient"], name="chat_mention_unique")]
+
+
+class ChatChannel(models.Model):
+    paused = models.BooleanField(default=False)
+    pinned = models.ForeignKey(ChatMessage, on_delete=models.SET_NULL, blank=True, null=True)
+
+
+class ChatReport(models.Model):
+    class Category(models.TextChoices):
+        HARASSMENT = "harassment", "Assédio ou ofensa"
+        SPAM = "spam", "Spam"
+        OTHER = "other", "Outro"
+
+    class Status(models.TextChoices):
+        PENDING = "pending"
+        DISMISSED = "dismissed"
+        RESOLVED = "resolved"
+
+    message = models.ForeignKey(ChatMessage, on_delete=models.SET_NULL, blank=True, null=True, related_name="reports")
+    reporter = models.ForeignKey(Player, on_delete=models.SET_NULL, null=True, related_name="chat_reports")
+    category = models.CharField(max_length=10, choices=Category.choices)
+    status = models.CharField(max_length=9, choices=Status.choices, default=Status.PENDING)
+    created = models.DateTimeField(default=timezone.now, db_index=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["message", "reporter"], name="chat_report_unique")]
+
+
+class ChatModerationLog(models.Model):
+    actor = models.CharField(max_length=150)
+    action = models.CharField(max_length=16)
+    subject_id = models.PositiveBigIntegerField(null=True)
+    reason = models.CharField(max_length=200)
+    created = models.DateTimeField(default=timezone.now, db_index=True)
+
+
+class PilotOperation(models.Model):
+    task = models.CharField(max_length=24, primary_key=True)
+    last_attempt = models.DateTimeField(null=True, blank=True)
+    last_success = models.DateTimeField(null=True, blank=True)
+    last_failure = models.DateTimeField(null=True, blank=True)
+    result = models.JSONField(default=dict, blank=True)
+
+
+class AccountRoleChange(models.Model):
+    target = models.ForeignKey(Player, null=True, on_delete=models.SET_NULL, related_name="role_changes")
+    actor = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name="panel_role_changes")
+    before = models.JSONField()
+    after = models.JSONField()
+    reason = models.CharField(max_length=200)
+    created = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        default_permissions = ()
+        permissions = [("manage_panel_accounts", "Can manage Dotinha86 panel account roles")]
+
+
 class WheelState(models.Model):
     """Roleta (SPEC-DOTA86-047): saldo de giros na última janela usada e a data do último Dotinha+ ganho."""
     player = models.OneToOneField(Player, on_delete=models.CASCADE, related_name="wheel")
@@ -113,7 +251,7 @@ class Card(models.Model):
     """Um exemplar de carta. Durabilidade (atual e máxima, sorteada na faixa da raridade) só para itens; nível só para pros."""
     owner = models.ForeignKey(Player, on_delete=models.CASCADE, related_name="cards")
     kind = models.CharField(max_length=8, choices=KIND_CHOICES)
-    card_id = models.CharField(max_length=64)
+    card_id = models.CharField(max_length=128)
     rarity = models.CharField(max_length=10, choices=RARITY_CHOICES)
     durability = models.PositiveSmallIntegerField(null=True, blank=True)
     durability_max = models.PositiveSmallIntegerField(null=True, blank=True)   # sorteado na criação (PLAN-017)
@@ -123,10 +261,89 @@ class Card(models.Model):
     trained_day = models.DateField(null=True, blank=True)
     forged = models.BooleanField(default=False)                 # cópia da Forja: não funde nem desmonta
     locked = models.BooleanField(default=False)                 # trava de segurança: não desmonta, funde nem queima (PLAN-019 S-003)
+    market_origin = models.CharField(max_length=12, blank=True, default="", db_default="")
+    trade_listed = models.BooleanField(default=False, db_default=False)
+    market_reserved = models.BooleanField(default=False, db_default=False)
     created = models.DateTimeField(auto_now_add=True)
 
     class Meta:
         indexes = [models.Index(fields=["owner", "kind", "card_id"])]
+
+
+class Trade(models.Model):
+    class Status(models.TextChoices):
+        PENDING = "pending"
+        ACCEPTED = "accepted"
+        DECLINED = "declined"
+        CANCELLED = "cancelled"
+        COUNTERED = "countered"
+        EXPIRED = "expired"
+        INVALID = "invalid"
+
+    sender = models.ForeignKey(Player, null=True, on_delete=models.SET_NULL, related_name="trades_sent")
+    recipient = models.ForeignKey(Player, null=True, on_delete=models.SET_NULL, related_name="trades_received")
+    nonce = models.UUIDField()
+    parent = models.OneToOneField("self", null=True, on_delete=models.SET_NULL, related_name="counter")
+    status = models.CharField(max_length=9, choices=Status.choices, default=Status.PENDING)
+    created = models.DateTimeField(default=timezone.now)
+    expires = models.DateTimeField()
+    reviewed_at = models.DateTimeField(null=True)
+    closed_at = models.DateTimeField(null=True, db_index=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["sender", "nonce"], name="market_trade_nonce_unique")]
+
+
+class TradeCard(models.Model):
+    trade = models.ForeignKey(Trade, on_delete=models.CASCADE, related_name="entries")
+    card_pk = models.PositiveBigIntegerField(db_index=True)
+    offered = models.BooleanField()
+    snapshot = models.JSONField()
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["trade", "card_pk"], name="market_trade_card_unique")]
+
+
+class AuctionRoom(models.Model):
+    """Linha fixa usada para serializar reservas e liquidações do piloto."""
+
+
+class Auction(models.Model):
+    class Status(models.TextChoices):
+        OPEN = "open"
+        SOLD = "sold"
+        EXPIRED = "expired"
+        CANCELLED = "cancelled"
+
+    seller = models.ForeignKey(Player, null=True, on_delete=models.SET_NULL, related_name="auctions")
+    card = models.ForeignKey(Card, null=True, on_delete=models.SET_NULL, related_name="auction_history")
+    leader = models.ForeignKey(Player, null=True, on_delete=models.SET_NULL, related_name="auctions_leading")
+    nonce = models.UUIDField()
+    snapshot = models.JSONField()
+    minimum = models.PositiveIntegerField()
+    amount = models.PositiveIntegerField(default=0)
+    fee = models.PositiveIntegerField(default=0)
+    status = models.CharField(max_length=9, choices=Status.choices, default=Status.OPEN)
+    created = models.DateTimeField(default=timezone.now)
+    ends = models.DateTimeField(db_index=True)
+    closed_at = models.DateTimeField(null=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["seller", "nonce"], name="market_auction_nonce_unique"),
+            models.UniqueConstraint(fields=["card"], condition=Q(status="open"), name="market_auction_card_unique"),
+        ]
+
+
+class AuctionBid(models.Model):
+    auction = models.ForeignKey(Auction, on_delete=models.CASCADE, related_name="bids")
+    bidder = models.ForeignKey(Player, null=True, on_delete=models.SET_NULL, related_name="market_bids")
+    nonce = models.UUIDField()
+    amount = models.PositiveIntegerField()
+    created = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["bidder", "nonce"], name="market_bid_nonce_unique")]
 
 
 class ItemDiscovery(models.Model):
@@ -198,7 +415,7 @@ class RequestVote(models.Model):
 class Deck(models.Model):
     """Deck: tática, carta de time e 5 slots em JSON com ids de Card.
 
-    slots = [{"position": 1, "pro": id, "hero": id, "starting": [ids], "items": [ids]}, ...]
+    slots = [{"position": 1, "pro": id, "hero": id, "starting": [ids], "mid_items": [ids], "items": [ids]}, ...]
     """
     owner = models.ForeignKey(Player, on_delete=models.CASCADE, related_name="decks")
     name = models.CharField(max_length=60)
@@ -212,7 +429,7 @@ class Deck(models.Model):
     def card_ids(self) -> set[int]:
         ids = {self.team_card_id} if self.team_card_id else set()
         for s in self.slots:
-            ids |= {s["pro"], s["hero"], *s.get("starting", []), *s.get("items", [])}
+            ids |= {s["pro"], s["hero"], *s.get("starting", []), *s.get("mid_items", []), *s.get("items", [])}
         return ids
 
 
@@ -253,6 +470,7 @@ class DefenseDeck(models.Model):
     deck = models.ForeignKey(Deck, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
     snapshot = models.JSONField()                   # dota86.snapshot.lineup_to_json
     snapshot_hash = models.CharField(max_length=64)
+    market_card_ids = models.JSONField(null=True)
     index = models.FloatField()                     # índice de força (dota86.strength.strength_index)
     updated = models.DateTimeField(auto_now=True)
     last_challenged = models.DateTimeField(null=True, blank=True)
@@ -306,7 +524,23 @@ class Ledger(models.Model):
     points_after = models.PositiveIntegerField()
     fragments_after = models.PositiveIntegerField()
     detail = models.JSONField(default=dict)
+    generation = models.PositiveIntegerField(null=True, blank=True, default=None)
+    operation_id = models.UUIDField(null=True, blank=True, editable=False)
     created = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        indexes = [models.Index(fields=["player", "generation", "action"], name="ledger_player_gen_action")]
+        constraints = [models.UniqueConstraint(fields=["player", "operation_id"], condition=Q(operation_id__isnull=False),
+                                               name="ledger_player_operation_unique")]
+
+    def save(self, *args, **kwargs):
+        if self.generation is None and self.player_id:
+            self.generation = Player.objects.filter(pk=self.player_id).values_list("progress_generation", flat=True).first()
+        super().save(*args, **kwargs)
+
+    @classmethod
+    def progress(cls, player):
+        return cls.objects.filter(player=player, generation=player.progress_generation)
 
 
 class DailyActivity(models.Model):

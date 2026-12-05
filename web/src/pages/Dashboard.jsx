@@ -12,10 +12,13 @@ import PerkLock from "./workshop/PerkLock.jsx";
 import Pending from "../Pending.jsx";
 import { QuickRepairList } from "../quick.jsx";
 import "../home.css";
+import Pve from "./Pve.jsx";
+import { savedDeck } from "../deckPower.jsx";
+import MissionPanel from "../MissionPanel.jsx";
 
 // Início (PLAN-DOTA86-008 §2.2): o que fazer agora. Próximo desafio, tarefas do dia, últimas partidas e decks.
 // Moedas ficam só no topo.
-function NextChallenge({ circuits, power, go, wear }) {
+function NextChallenge({ circuits, power, go, wear, onChallenge }) {
   if (!circuits) return <Skeleton lines={3} />;
   const all = circuits.circuits.flatMap((c) => c.stages);
   const next = all.find((s) => s.status === "next");
@@ -35,7 +38,7 @@ function NextChallenge({ circuits, power, go, wear }) {
   return (
     <div className="panel home-next" data-guide="inicio.next">
       <div className="home-next-info">
-        <span className="small muted">Próximo desafio · etapa {next.stage}/{circuits.total}</span>
+          <span className="small muted">Próximo desafio · {next.circuit_name} {next.index}/{next.of}</span>
         <h2>{next.circuit_name} {next.index}/{next.of}{next.final ? " · final" : ""}</h2>
         <p>
           contra <b>{next.team ?? "um time sem carta"}</b>{" "}
@@ -51,7 +54,8 @@ function NextChallenge({ circuits, power, go, wear }) {
         <Glyph id="swords" size={22} />
         <span><span className="small muted">Bot</span><b className="bad">{Math.round(next.power).toLocaleString("pt-BR")}</b></span>
       </div>
-      <button className="primary home-next-go" data-guide="inicio.challenge" onClick={() => go("pve")}><Glyph id="swords" size={16} /> Desafiar</button>
+      <button className="primary home-next-go" data-guide="inicio.challenge"
+        onClick={() => onChallenge(next)}><Glyph id="swords" size={16} /> {next.training_deck && !power ? "Jogar Pro Net" : "Desafiar"}</button>
       {wear && (
         <div className="home-next-wear" role="status">
           <span className="bad"><Glyph id="gear-broken" size={14} /> {wear.count} {wear.count === 1 ? "item do deck está desgastado" : "itens do deck estão desgastados"}</span>
@@ -73,6 +77,7 @@ export default function Dashboard({ ctx }) {
   const [previews, setPreviews] = useState({});
   const [matches, setMatches] = useState(null);
   const [circuits, setCircuits] = useState(null);
+  const [challenge, setChallenge] = useState(null);
   const [error, setError] = useState("");
 
   const load = async () => {
@@ -101,11 +106,12 @@ export default function Dashboard({ ctx }) {
   };
 
   const t = me.today;
-  const best = Math.max(0, ...Object.values(previews).map((pv) => pv?.potenciais.poder_efetivo ?? 0));
-  // desgaste do deck mais forte (o que o próximo desafio vai usar): o aviso fica ao lado do botão Desafiar
-  const bestDeck = (decks ?? []).slice().sort((a, b) => (previews[b.id]?.potenciais.poder_efetivo ?? 0) - (previews[a.id]?.potenciais.poder_efetivo ?? 0))[0];
-  const bestWear = bestDeck && previews[bestDeck.id]?.reparo;
-  const wear = bestWear?.cost > 0 ? { count: bestWear.cards.length, cost: bestWear.cost, fragments: me.fragments, onRepair: () => autoRepair(bestDeck), ctx, ids: bestWear.cards, reload: load, owned: !!me.perks?.includes("repair_all") } : null;
+  const preferredId = savedDeck();
+  const selectedDeck = decks?.find((deck) => String(deck.id) === preferredId) ?? (decks ?? []).slice()
+    .sort((a, b) => (previews[b.id]?.potenciais.poder_efetivo ?? 0) - (previews[a.id]?.potenciais.poder_efetivo ?? 0))[0];
+  const power = previews[selectedDeck?.id]?.potenciais.poder_efetivo;
+  const repair = previews[selectedDeck?.id]?.reparo;
+  const wear = repair?.cost > 0 ? { count: repair.cards.length, cost: repair.cost, fragments: me.fragments, onRepair: () => autoRepair(selectedDeck), ctx, ids: repair.cards, reload: load, owned: !!me.perks?.includes("repair_all") } : null;
   const wins = (matches ?? []).filter((m) => m.won).length;
   const plusHint = (key) => (me.vip ? undefined : `Com Dotinha+: ${me.vip_offer.limits[key]} por dia`);
   return (
@@ -124,21 +130,36 @@ export default function Dashboard({ ctx }) {
         </div>
       )}
 
-      {me.starter?.left > 0 ? (
+      {circuits?.circuits[0]?.stages.some((stage) => stage.status === "next" && stage.training_deck) && decks ? (
+        <>
+          <NextChallenge circuits={circuits} power={power} go={go} wear={wear}
+            onChallenge={(target) => setChallenge({ target, circuits, decks, deckId: selectedDeck?.id })} />
+          {me.starter?.left > 0 && <a className="small" href="#/loja" data-guide="inicio.starter">Abrir o pacote inicial</a>}
+        </>
+      ) : me.starter?.left > 0 ? (
         <EmptyState icon="chest" text={`Missão 1: primeiro combate. Comece pelo seu pacote inicial: ${me.starter.left} ${me.starter.left === 1 ? "baú grátis" : "baús grátis"} com as cartas do seu primeiro time.`}
           action={{ label: "Abrir o pacote inicial", onClick: () => go("loja"), guide: "inicio.starter" }} />
       ) : decks && decks.length === 0 ? (
         <EmptyState icon="swords" text="Você ainda não tem deck. Monte o primeiro time com as cartas dos baús iniciais."
           action={{ label: "Montar meu primeiro time", onClick: () => go("decks"), guide: "inicio.first-deck" }} />
       ) : (
-        <NextChallenge circuits={circuits} power={best || null} go={go} wear={wear} />
+        <NextChallenge circuits={circuits} power={power} go={go} wear={wear}
+          onChallenge={(target) => setChallenge({ target, circuits, decks, deckId: selectedDeck?.id })} />
+      )}
+      {challenge && (
+        <Pve ctx={ctx} home={challenge} onHomeClose={() => {
+          setChallenge(null);
+          load().catch((failure) => setError(failure.message));
+          requestAnimationFrame(() => document.querySelector('[data-guide="inicio.challenge"]')?.focus({ preventScroll: true }));
+        }} />
       )}
       <GuideNext ctx={ctx} />
       <Pending ctx={ctx} />
+      <MissionPanel ctx={ctx} />
 
       <div className="grid cols-2">
         <div className="panel">
-          <h3>Tarefas do dia</h3>
+          <h3>Cotas do dia</h3>
           <div className="home-tasks" data-guide="inicio.tasks">
             <DayCounter label="Baú grátis" value={t.free_chests_claimed} cap={t.free_chests_cap} doneText="aberto"
               hint={plusHint("free_chests")} onClick={() => go("loja")} />

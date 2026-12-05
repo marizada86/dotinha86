@@ -147,7 +147,7 @@
   ],
   "circulation": "beta",
   "level": "ti",
-  "region": "WORLD"
+  "region": "EU"
  },
  {
   "id": "yandex_2026",
@@ -266,7 +266,7 @@
   "required_rarity": "rare",
   "circulation": "beta",
   "level": "ti",
-  "region": "EU"
+  "region": "SEA"
  },
  {
   "id": "vici_2026",
@@ -286,7 +286,7 @@
   "required_rarity": "rare",
   "circulation": "beta",
   "level": "ti",
-  "region": "EU"
+  "region": "NA"
  },
  {
   "id": "xtreme_2026",
@@ -407,5 +407,325 @@
   "circulation": "beta",
   "level": "regional",
   "region": "SA"
+ },
+ {
+  "id": "roar_gaming_2026",
+  "name": "Roar Gaming",
+  "edition": "Atual 2026",
+  "signature_tactic": "balanced",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "level": "regional",
+  "region": "CN"
+ },
+ {
+  "id": "grey_track_2026",
+  "name": "Grey Track",
+  "edition": "Atual 2026",
+  "signature_tactic": "balanced",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "level": "regional",
+  "region": "CN"
+ },
+ {
+  "id": "cloud_rising_2026",
+  "name": "Cloud Rising",
+  "edition": "Atual 2026",
+  "signature_tactic": "balanced",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "level": "regional",
+  "region": "CN"
+ },
+ {
+  "id": "game_master_2026",
+  "name": "Game Master",
+  "edition": "Atual 2026",
+  "signature_tactic": "balanced",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "level": "regional",
+  "region": "CN"
+ },
+ {
+  "id": "team_refuser_2026",
+  "name": "Team Refuser",
+  "edition": "Atual 2026",
+  "signature_tactic": "balanced",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "level": "regional",
+  "region": "CN"
+ },
+ {
+  "id": "yakult_brothers_2026",
+  "name": "Yakult Brothers",
+  "edition": "Atual 2026",
+  "signature_tactic": "balanced",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "level": "regional",
+  "region": "CN"
+ },
+ {
+  "id": "team_nemesis_2026",
+  "name": "Team Nemesis",
+  "edition": "Atual 2026",
+  "signature_tactic": "balanced",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "level": "regional",
+  "region": "SA"
+ },
+ {
+  "id": "mentality_monsters_2026",
+  "name": "Mentality Monsters",
+  "edition": "Atual 2026",
+  "signature_tactic": "balanced",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "level": "regional",
+  "region": "SEA"
+ },
+ {
+  "id": "yangon_galacticos_2026",
+  "name": "Yangon Galacticos",
+  "edition": "Atual 2026",
+  "signature_tactic": "balanced",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "level": "regional",
+  "region": "SEA"
+ },
+ {
+  "id": "interactive_philippines_2026",
+  "name": "InterActive Philippines",
+  "edition": "Atual 2026",
+  "signature_tactic": "balanced",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "level": "regional",
+  "region": "SEA"
+ },
+ {
+  "id": "direborn_2026",
+  "name": "Direborn",
+  "edition": "Atual 2026",
+  "signature_tactic": "balanced",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "level": "regional",
+  "region": "SEA"
+ },
+ {
+  "id": "carstensz_2026",
+  "name": "Carstensz Esports",
+  "edition": "Atual 2026",
+  "signature_tactic": "balanced",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "level": "regional",
+  "region": "SEA"
+ },
+ {
+  "id": "execration_2026",
+  "name": "Execration",
+  "edition": "Atual 2026",
+  "signature_tactic": "balanced",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "level": "regional",
+  "region": "SEA"
+ },
+ {
+  "id": "glyph_2026",
+  "name": "GLYPH",
+  "edition": "Atual 2026",
+  "signature_tactic": "balanced",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "level": "regional",
+  "region": "SEA"
+ },
+ {
+  "id": "rekonix_2026",
+  "name": "REKONIX",
+  "edition": "Atual 2026",
+  "signature_tactic": "balanced",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "level": "regional",
+  "region": "SEA"
+ },
+ {
+  "id": "grind_back_2026",
+  "name": "Grind Back",
+  "edition": "Atual 2026",
+  "signature_tactic": "balanced",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "level": "regional",
+  "region": "SEA"
+ },
+ {
+  "id": "gg_boom_2026",
+  "name": "GG Boom",
+  "edition": "Atual 2026",
+  "signature_tactic": "balanced",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "level": "regional",
+  "region": "NA"
+ },
+ {
+  "id": "the_bug_2026",
+  "name": "The Bug",
+  "edition": "Atual 2026",
+  "signature_tactic": "balanced",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "level": "regional",
+  "region": "NA"
+ },
+ {
+  "id": "4_anchors_2026",
+  "name": "4 Anchors and Ilmeria",
+  "edition": "Atual 2026",
+  "signature_tactic": "balanced",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "level": "regional",
+  "region": "NA"
+ },
+ {
+  "id": "vp_prodigy_2026",
+  "name": "VP.Prodigy",
+  "edition": "Atual 2026",
+  "signature_tactic": "balanced",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "level": "regional",
+  "region": "EU"
+ },
+ {
+  "id": "rune_eaters_2026",
+  "name": "Rune Eaters",
+  "edition": "Atual 2026",
+  "signature_tactic": "balanced",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "level": "regional",
+  "region": "EU"
+ },
+ {
+  "id": "ic_insanity_2026",
+  "name": "IC x Insanity",
+  "edition": "Atual 2026",
+  "signature_tactic": "balanced",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "level": "regional",
+  "region": "EU"
+ },
+ {
+  "id": "4ikibamboni_2026",
+  "name": "4ikibamboni",
+  "edition": "Atual 2026",
+  "signature_tactic": "balanced",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "level": "regional",
+  "region": "EU"
+ },
+ {
+  "id": "modus_2026",
+  "name": "MODUS",
+  "edition": "Atual 2026",
+  "signature_tactic": "balanced",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "level": "regional",
+  "region": "EU"
+ },
+ {
+  "id": "team_bald_2026",
+  "name": "Team Bald",
+  "edition": "Atual 2026",
+  "signature_tactic": "balanced",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "level": "regional",
+  "region": "EU"
+ },
+ {
+  "id": "mouz_2026",
+  "name": "MOUZ",
+  "edition": "Atual 2026",
+  "signature_tactic": "balanced",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "level": "regional",
+  "region": "EU"
+ },
+ {
+  "id": "enjoy_2026",
+  "name": "Enjoy",
+  "edition": "Atual 2026",
+  "signature_tactic": "balanced",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "level": "regional",
+  "region": "EU"
+ },
+ {
+  "id": "power_rangers_2026",
+  "name": "Power Rangers",
+  "edition": "Atual 2026",
+  "signature_tactic": "balanced",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "level": "regional",
+  "region": "EU"
+ },
+ {
+  "id": "navi_2026",
+  "name": "Natus Vincere",
+  "edition": "Atual 2026",
+  "signature_tactic": "balanced",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "level": "regional",
+  "region": "EU"
+ },
+ {
+  "id": "yellow_submarine_2026",
+  "name": "Yellow Submarine",
+  "edition": "Atual 2026",
+  "signature_tactic": "balanced",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "level": "regional",
+  "region": "EU"
+ },
+ {
+  "id": "virtus_pro_2026",
+  "name": "Virtus.pro",
+  "edition": "Atual 2026",
+  "signature_tactic": "balanced",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "level": "regional",
+  "region": "EU"
+ },
+ {
+  "id": "level_up_2026",
+  "name": "Level UP",
+  "edition": "Atual 2026",
+  "signature_tactic": "balanced",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "level": "regional",
+  "region": "WORLD"
  }
 ]

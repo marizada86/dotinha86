@@ -1,13 +1,14 @@
 // Sandbox do playtester (PLAN-DOTA86-011 §2, SPEC-DOTA86-012 PT3a): funções puras.
 // O servidor guarda o deck como o retrato do motor (ids do catálogo com raridade, nível e durabilidade; v2 traz
-// também a durabilidade máxima de cada item, PLAN-DOTA86-017). Lê v1 e v2, grava v2.
+// também a durabilidade máxima de cada item, PLAN-DOTA86-017). A v3 inclui a fila do Mid.
 // O editor de Decks trabalha com ids de carta; aqui cada carta do sandbox vira uma carta "virtual" com id próprio,
 // guardada num `pool` { id: carta }, para reaproveitar as lanes, a linha do tempo e o seletor sem mudança.
 import { RARITIES } from "./api.js";
-import { emptySlots } from "./deck.js";
+import { emptySlots, itemIds } from "./deck.js";
 
 export const SNAPSHOT_VERSION = 2;
-export const READABLE_VERSIONS = [1, 2];
+const MID_SNAPSHOT_VERSION = 3;
+export const READABLE_VERSIONS = [1, 2, MID_SNAPSHOT_VERSION];
 const KINDS = ["pro", "hero", "team", "item"];
 let seq = 0;
 const nextId = () => `v${++seq}`;
@@ -62,7 +63,7 @@ export function catalogCards(cat, rarity, level = 1) {
 /** Cópia nova (id próprio) de uma candidata do seletor: a mesma carta pode entrar em mais de um lugar. */
 export const placeCopy = (card) => ({ ...card, id: nextId() });
 
-/** Retrato (v1 ou v2) → { deck (modelo do editor), pool }. */
+/** Retrato (v1 a v3) → { deck (modelo do editor), pool }. */
 export function fromSnapshot(cat, snap) {
   if (!snap || !READABLE_VERSIONS.includes(snap.v)) throw new Error(`Versão de deck desconhecida: ${snap?.v}`);
   const pool = {};
@@ -70,14 +71,16 @@ export function fromSnapshot(cat, snap) {
   const items = (lst) => (lst ?? []).map(([id, rarity, durability, durabilityMax]) =>
     put(makeCard(cat, "item", id, rarity, { durability, durabilityMax: durabilityMax ?? undefined })));
   const byPos = Object.fromEntries((snap.slots ?? []).map((s) => [s.pos, s]));
-  const slots = emptySlots().map(({ position }) => {
+  const slots = emptySlots().map((empty) => {
+    const { position } = empty;
     const s = byPos[position];
-    if (!s) return { position, pro: null, hero: null, starting: [], items: [] };
+    if (!s) return empty;
     return {
       position,
       pro: s.pro ? put(makeCard(cat, "pro", s.pro, s.pro_rarity, { level: s.level })) : null,
       hero: s.hero ? put(makeCard(cat, "hero", s.hero, s.hero_rarity)) : null,
       starting: items(s.starting),
+      mid_items: items(s.mid_items),
       items: items(s.items),
     };
   });
@@ -89,12 +92,12 @@ export function fromSnapshot(cat, snap) {
 export const missingOf = (deck) =>
   deck.slots.flatMap((s) => [!s.pro && `Pos ${s.position}: pro-player`, !s.hero && `Pos ${s.position}: herói`].filter(Boolean));
 
-/** Modelo do editor → retrato v2. Só para deck completo (ver missingOf). */
+/** Modelo do editor → retrato. Só para deck completo (ver missingOf). */
 export function toSnapshot(deck, pool) {
   const item = (id) => { const c = pool[id]; return [c.card_id, c.rarity, c.durability, c.durability_max]; };
   const team = deck.team_card ? pool[deck.team_card] : null;
   return {
-    v: SNAPSHOT_VERSION,
+    v: deck.slots.some((slot) => slot.mid_items?.length) ? MID_SNAPSHOT_VERSION : SNAPSHOT_VERSION,
     name: deck.name,
     tactic: deck.tactic,
     team: team?.card_id ?? null,
@@ -103,7 +106,8 @@ export function toSnapshot(deck, pool) {
       const pro = pool[s.pro];
       const hero = pool[s.hero];
       return { pos: s.position, pro: pro.card_id, pro_rarity: pro.rarity, level: pro.level,
-        hero: hero.card_id, hero_rarity: hero.rarity, starting: s.starting.map(item), items: s.items.map(item) };
+        hero: hero.card_id, hero_rarity: hero.rarity, starting: s.starting.map(item), items: s.items.map(item),
+        ...(s.mid_items?.length ? { mid_items: s.mid_items.map(item) } : {}) };
     }),
   };
 }
@@ -116,6 +120,6 @@ export function setAllRarity(cat, pool, rarity) {
 
 /** Pool só com as cartas que ainda estão no deck (tirar uma carta não deixa lixo no pool). */
 export function prune(deck, pool) {
-  const ids = [deck.team_card, ...deck.slots.flatMap((s) => [s.pro, s.hero, ...s.starting, ...s.items])].filter(Boolean);
+  const ids = [deck.team_card, ...deck.slots.flatMap((s) => [s.pro, s.hero, ...itemIds(s)])].filter(Boolean);
   return Object.fromEntries(ids.map((id) => [id, pool[id]]));
 }

@@ -76,18 +76,22 @@ class SlotPower:
     factors: dict | None = None   # conta do poder (só com explain=True; console do playtester, PLAN-DOTA86-011)
 
 
-def inventory(slot: Slot, phase: str, starting_idx=None, items_idx=None) -> list:
+def inventory(slot: Slot, phase: str, starting_idx=None, items_idx=None, mid_idx=None) -> list:
     """Itens ativos na fase (inventário de 6 slots).
 
-    Early/mid: só iniciais comprados. Late: completos comprados ocupam os slots primeiro;
-    iniciais seguem nos slots livres, na ordem do deck. Índices None = tudo (previsão de build).
+    Itens comprados no Mid entram a partir do Mid. No Late, a fila do Late ocupa os slots primeiro.
+    Índices None = tudo (potencial da build).
     """
     starting = slot.starting if starting_idx is None else [slot.starting[i] for i in sorted(starting_idx)]
     complete = slot.items if items_idx is None else [slot.items[i] for i in sorted(items_idx)]
-    if phase != "late":
+    if phase == "early":
         return starting[:R.MAX_ITEMS]
+    mid = slot.mid_items if mid_idx is None else [slot.mid_items[i] for i in sorted(mid_idx)]
+    early_build = mid + starting
+    if phase == "mid":
+        return early_build[:R.MAX_ITEMS]
     complete = complete[:R.MAX_ITEMS]
-    return complete + starting[:R.MAX_ITEMS - len(complete)]
+    return complete + early_build[:R.MAX_ITEMS - len(complete)]
 
 
 def slot_power(catalog: Catalog, lineup: Lineup, slot: Slot, phase: str,

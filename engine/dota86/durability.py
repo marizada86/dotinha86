@@ -30,13 +30,13 @@ def roll_max(rarity: str, rng, floor: int | None = None) -> int:
 
 
 def consume_after_match(lineup: Lineup, bought: dict) -> None:
-    """Toda partida gasta durabilidade, mas só dos itens comprados nela (iniciais e completos).
+    """Toda partida gasta durabilidade apenas dos itens comprados nela.
 
-    `bought` vem de MatchResult.bought[lado]: posição → {"starting": [índices], "items": [índices]}.
+    `bought` vem de MatchResult.bought[lado]: posição → fila de compra → índices.
     """
     for slot in lineup.slots:
         b = bought.get(slot.position, {})
-        for lst in ("starting", "items"):
+        for lst in R.BUILD_LISTS:
             queue = getattr(slot, lst)
             for idx in b.get(lst, []):
                 inst = queue[idx]

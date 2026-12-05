@@ -23,7 +23,7 @@ WRITE_EVERY = 60               # leituras seguidas dentro deste intervalo não g
 # Requisições que mudam o jogo mas não são "ação de jogador" para o DAU: login/saída, guia, nick, título, modo
 # playtester, carteira (Marizetes) e o aviso de patch.
 NOT_ACTIONS = ("auth/", "guide", "nick", "title", "playtest/", "wallet/", "patch-notes")
-SKIP = ("health", "internal/", "recent-players")
+SKIP = ("health", "internal/", "recent-players", "chat/status", "chat/feed", "chat/activity", "chat/suggestions", "chat/seen")
 MUTATING = {"POST", "PUT", "PATCH", "DELETE"}
 
 

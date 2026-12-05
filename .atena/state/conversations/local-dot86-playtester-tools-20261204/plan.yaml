@@ -1,0 +1,18 @@
+conversation:
+  key: local-dot86-playtester-tools-20261204
+  binding: "Local stable key for this conversation; the user approved PLAN-DOTA86-057 per-plan in this conversation on 2026-12-04. No platform conversation ID was exposed."
+plan:
+  id: PLAN-DOTA86-057
+  revision: 1
+  spec_id: SPEC-DOTA86-057
+  status: active
+  approval:
+    mode: per-plan
+    checkpoint: PLAN
+    approved_at: "2026-12-04"
+    approved_by: user
+    scope_revision: 1
+  cursor:
+    current_step: S-004
+    completed_steps: [S-001, S-002, S-003]
+    remaining_steps: [S-004]

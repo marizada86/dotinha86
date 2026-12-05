@@ -11,10 +11,10 @@ from . import rules as R
 from .catalog import Catalog
 from .model import Lineup
 from .power import inventory, slot_power
+from .shops import buy_queue
 
 PHASE_LABEL = {"early": "EARLY", "mid": "MID", "late": "LATE"}
 SIDES = ("A", "B")
-LISTS = {"initial": "starting", "complete": "items"}   # tipo de item → lista do slot
 
 
 def fmt_gold(x: float) -> str:
@@ -48,7 +48,7 @@ class MatchResult:
     pw_total: dict
     duels: list[Duel] = field(default_factory=list)
     events: list[str] = field(default_factory=list)       # lojas e duelos, em ordem
-    bought: dict = field(default_factory=dict)            # lado → posição → {"starting": [...], "items": [...]}
+    bought: dict = field(default_factory=dict)            # lado → posição → fila de compra → índices
     gold_earned: dict = field(default_factory=dict)       # lado → posição → ouro total (inclui o inicial)
     bar_after_phase: dict = field(default_factory=dict)   # fase → barra ao fim dela
     shops_done: list = field(default_factory=list)        # nomes das lojas realizadas
@@ -89,8 +89,8 @@ class _SideState:
         pos = [s.position for s in lineup.slots]
         self.gold = {p: float(R.STARTING_GOLD) for p in pos}
         self.earned = {p: float(R.STARTING_GOLD) for p in pos}
-        self.owned = {p: {"starting": set(), "items": set()} for p in pos}
-        self.next_idx = {p: {"starting": 0, "items": 0} for p in pos}
+        self.owned = {p: {queue: set() for queue in R.BUILD_LISTS} for p in pos}
+        self.next_idx = {p: dict.fromkeys(R.BUILD_LISTS, 0) for p in pos}
 
     def add_gold(self, pos: int, amount: float) -> None:
         self.gold[pos] += amount
@@ -98,7 +98,7 @@ class _SideState:
 
     def active(self, slot, phase):
         o = self.owned[slot.position]
-        return inventory(slot, phase, o["starting"], o["items"])
+        return inventory(slot, phase, o["starting"], o["items"], o["mid_items"])
 
 
 def _side_power(catalog, st: _SideState, positions, phase, explain: bool = False):
@@ -128,47 +128,40 @@ def _apply_high_ground(bar: float, delta: float) -> float:
 def _shop(catalog, side: str, st: _SideState, shop_name: str, tier: str, out: list | None = None) -> list[str]:
     """Compra em ordem estrita na lista do tipo vendido; guarda o ouro se não der; pula carta quebrada.
     Com `out`, acrescenta também a compra estruturada de cada posição (para o replay)."""
-    lst = LISTS[tier]
     lines = []
     for slot in st.lineup.slots:
         pos = slot.position
-        queue = getattr(slot, lst)
         hero = catalog.heroes[slot.hero_id].name
         start = st.gold[pos]
         bought, skipped = [], []
-        while st.next_idx[pos][lst] < len(queue):
-            idx = st.next_idx[pos][lst]
-            inst = queue[idx]
-            item = catalog.items[inst.item_id]
-            if inst.durability <= 0:
-                skipped.append(item.name)
-                st.next_idx[pos][lst] += 1
-                continue
-            if st.gold[pos] < item.cost:
-                break
-            st.gold[pos] -= item.cost
-            st.owned[pos][lst].add(idx)
-            bought.append(item.name)
-            st.next_idx[pos][lst] += 1
+        next_item = None
+        has_items = False
+        for lst in R.SHOP_QUEUES[shop_name]:
+            queue = getattr(slot, lst)
+            has_items |= bool(queue)
+            st.gold[pos], index, taken, broken = buy_queue(catalog, queue, st.next_idx[pos][lst], st.gold[pos])
+            st.next_idx[pos][lst] = index
+            st.owned[pos][lst].update(taken)
+            bought.extend(catalog.items[queue[i].item_id].name for i in taken)
+            skipped.extend(catalog.items[queue[i].item_id].name for i in broken)
+            if next_item is None and index < len(queue):
+                next_item = catalog.items[queue[index].item_id]
         what = "compra " + ", ".join(bought) if bought else "não compra"
         if skipped:
             what += " | pula (quebrado): " + ", ".join(skipped)
-        if st.next_idx[pos][lst] < len(queue):
-            nxt = catalog.items[queue[st.next_idx[pos][lst]].item_id]
-            tail = (f"próximo: {nxt.name} ({fmt_gold(nxt.cost)}), "
-                    f"faltam {fmt_gold(max(0.0, nxt.cost - st.gold[pos]))}")
-        elif queue:
+        if next_item is not None:
+            tail = (f"próximo: {next_item.name} ({fmt_gold(next_item.cost)}), "
+                    f"faltam {fmt_gold(max(0.0, next_item.cost - st.gold[pos]))}")
+        elif has_items:
             tail = "lista completa"
         else:
             tail = "lista vazia"
         lines.append(f"[LOJA {shop_name}] {side} pos{pos} {hero}: {fmt_gold(start)} de ouro → {what}"
                      f" | sobra {fmt_gold(st.gold[pos])} | {tail}")
         if out is not None:
-            nxt_name = (catalog.items[queue[st.next_idx[pos][lst]].item_id].name
-                        if st.next_idx[pos][lst] < len(queue) else None)
             out.append({"shop": shop_name, "tier": tier, "side": side, "pos": pos, "hero": hero,
                         "gold": round(start), "bought": bought, "skipped": skipped,
-                        "left": round(st.gold[pos]), "next": nxt_name})
+                        "left": round(st.gold[pos]), "next": next_item.name if next_item else None})
     return lines
 
 

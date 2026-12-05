@@ -1,0 +1,115 @@
+{
+  "user": "b006integrated_360",
+  "matches_started": false,
+  "modes": {
+    "career": {
+      "hero_count": 5,
+      "hero_names": [
+        "Earthshaker",
+        "Phantom Assassin",
+        "Gyrocopter",
+        "Pangolier",
+        "Pudge"
+      ],
+      "phase_heights": [
+        {
+          "width": 1440,
+          "heights": [
+            320,
+            320,
+            320
+          ],
+          "overflow": false
+        },
+        {
+          "width": 768,
+          "heights": [
+            320,
+            320,
+            320
+          ],
+          "overflow": false
+        },
+        {
+          "width": 360,
+          "heights": [
+            320,
+            320,
+            320
+          ],
+          "overflow": false
+        }
+      ],
+      "overflow": {
+        "1440": false,
+        "768": false,
+        "360": false
+      },
+      "power_colors": [
+        {
+          "className": "small challenge-power challenge-power-you",
+          "color": "rgb(76, 175, 99)",
+          "text": "Power Deck\n799"
+        },
+        {
+          "className": "small challenge-power challenge-power-opponent",
+          "color": "rgb(232, 101, 77)",
+          "text": "Power Deck adversário\n424"
+        }
+      ],
+      "keyboard_focus_inside_dialog": true
+    },
+    "ranked": {
+      "hero_count": 5,
+      "hero_names": [
+        "Spectre",
+        "Pangolier",
+        "Tidehunter",
+        "Earthshaker",
+        "Shadow Shaman"
+      ],
+      "phase_heights": [
+        {
+          "width": 1440,
+          "heights": [
+            320,
+            320,
+            320
+          ],
+          "overflow": false
+        },
+        {
+          "width": 768,
+          "heights": [
+            320,
+            320,
+            320
+          ],
+          "overflow": false
+        },
+        {
+          "width": 360,
+          "heights": [
+            320,
+            320,
+            320
+          ],
+          "overflow": false
+        }
+      ],
+      "overflow": {
+        "1440": false,
+        "768": false,
+        "360": false
+      },
+      "power_colors": [
+        {
+          "className": "small challenge-power challenge-power-you",
+          "color": "rgb(76, 175, 99)",
+          "text": "Power Deck\n799"
+        }
+      ],
+      "keyboard_focus_inside_dialog": true
+    }
+  }
+}

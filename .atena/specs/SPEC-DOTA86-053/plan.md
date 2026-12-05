@@ -51,3 +51,7 @@ checkpoints:
 ## Autorização de S-003
 
 O dono autorizou o commit e a publicação no dota86-dev nesta conversa. O SSH para marizada-vps e o Docker do ambiente retornaram acesso negado. O ambiente também não resolveu o DNS público do dev.
+
+## Publicação de S-003
+
+O dono publicou `59c140588f00` no dota86-dev e enviou o log com as sondas bem-sucedidas. A etapa segue aberta para a verificação em sessão autenticada. [Evidência da publicação](../../evidence/DEV-r19.md).

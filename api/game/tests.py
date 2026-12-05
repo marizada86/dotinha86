@@ -417,6 +417,29 @@ class CombatShopTests(TestCase):
 
 
 class DeckTests(TestCase):
+    def test_mid_items_round_trip_with_legacy_edits_and_validate_tier(self):
+        p = make_player()
+        team, slots = full_deck_cards(p)
+        mid = give(p, "item", "drum_of_endurance")
+        slots[0]["mid_items"] = [mid.pk]
+        deck = S.save_deck(p.pk, "principal", "balanced", team, slots)
+        self.assertIn(mid.pk, deck.card_ids())
+        self.assertEqual(S.deck_preview(p, deck)["build"][1]["mid_items"][0]["loja"], "fim do early")
+        filled = S.fill_items(p, "balanced", deck.slots)
+        self.assertTrue(all(mid.pk not in row["starting"] + row["items"] for row in filled))
+        del slots[0]["mid_items"]
+        deck = S.save_deck(p.pk, "renomeado", "balanced", team, slots, deck.pk)
+        self.assertEqual(deck.slots[0]["mid_items"], [mid.pk])
+        slots[0]["mid_items"] = [slots[0]["starting"][0]]
+        with self.assertRaisesMessage(S.GameError, "mesma carta"):
+            S.save_deck(p.pk, "dupla", "balanced", team, slots, deck.pk)
+        slots[0]["mid_items"] = [give(p, "item", "kaya_and_sange").pk]
+        with self.assertRaisesMessage(S.GameError, "lugar errado"):
+            S.save_deck(p.pk, "fase errada", "balanced", team, slots, deck.pk)
+        slots[0]["mid_items"] = []
+        deck = S.save_deck(p.pk, "limpo", "balanced", team, slots, deck.pk)
+        self.assertNotIn(mid.pk, deck.card_ids())
+
     def test_save_and_preview(self):
         p = make_player()
         team, slots = full_deck_cards(p)

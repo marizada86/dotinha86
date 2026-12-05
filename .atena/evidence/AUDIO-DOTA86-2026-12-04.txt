@@ -1,0 +1,680 @@
+é uma coisa que me deixa muito confuso e acho que todo mundo que vai se deparar com a tela
+porque sim aqui tá muita informação que eu tenho que ficar sabendo sim e outra é os heróis
+aqui os heróis e os jogadores não estão bem categorizados então se eu quiser por exemplo
+eu vou montar um deck e eu não for por exemplo eu sei eu sei em jogador tá mas eu não sei por
+sempre sempre então assim quando você clica aqui pra escolher um herói um jogador eu queria que
+filtrasse só os jogadores daquela posição boa que tá aparecendo todo mundo todo o show
+se não me engano já tá subindo isso aí no patch agora que eu tô fazendo
+eu tenho quase certeza outra coisa também é o seguinte é na questão de táticas
+é acho que aqui vai ser um trabalho a mais mais é o seguinte dependendo dependendo da tática que
+você escolher aqui também trocar os jogadores e os heróis saca trocar os os jogadores os
+heróis ou os os estados os dois jogador aí por exemplo lá eu quero eu quero uma tática
+para puxicedo então o sistema vai buscar do banco de dados as cartas que eu tenho
+pra montar estratégia de puxicedo então por exemplo ele vai pegar os heróis os heróis
+e isso é os jogadores pra isso peço
+beleza pode continuar eu tô gravando tá tudo que você tá falando vai virar a evidência
+certo carta de time pode ser que mude automaticamente também mas caso não seja
+indivíduo que a cor do texto a melhor porque isso aqui pode parecer negativo com cor
+em vermelho pelo que eu entendo é algo negativo isso é o que mesmo esse porcento
+é eu não sei carta de time eu acho que é é é um buff atar atar entendi é porque tá mais
+atar não perfeito tem dia beleza ele tá mais não sei o que lá e a cor tá vermelha né então
+o que é menos tende beleza ah dali sem fábio de séculos graça agora tinha outra aba que eu vi
+ontem eu tava com muito sono que era um mapa interativo acho que é no modo carreira só
+desafiar aí que vai aparecer assim a outra coisa que que me irritou um pouco é que eu
+sou de esquipar tá ligado não calma tá vendo aí ó clica em ver na bancada ali ó
+o você faz a o requerimento libera com fragmentos você paga um real é é é isso pra você liberar
+pra passar logo sacou essa bancada e elas são as melhorias que elas não influenciam o game
+ou elas não influenciam força de carta nem nada elas são melhorias que influenciam você jogar o
+jogo então por exemplo eu vou botar um monte de de propósito eu vou botar umas paradas de tipo
+assim você clicar e apertar ok clicar e apertar ok clicar e apertar ok aí vai ter uma melhoria que
+tu não vai mais precisar de apertar ok sacou e aí é um real ou você faz lá o fragmento e a
+sacou é meio que tipo assim você tá opando sua conta também não só o seu personagem mas
+o jeito de mexer na tua conta sacou seu upa seu upa comodidade da conta seu upa fazer as
+coisas mais rápido na conta deu pra entender mais ou menos vai lá vai em em em oficina e depois
+a bancada a oficina a bancada olha só é mãos estes abrir todos os baús de uma vez sacou então
+no momento desse jeito do jeito agora você tem que abrir baú por baú cartinha as cartas de um baú
+as cartas de outro baú as cartas de baú quando você libera isso aí um clique abre todas as
+cartas de todos os baús que você tá abrindo sacou reparar tudo e reparar o que coberra
+assim são são esses botões de você fazer as coisas de você não precisar de ficar clicando de um em
+um que essas são essas melhorias aí sacou é meio que essa ideia e eu peguei isso do farm RPG
+você não tem conta no cartinha ponto net não né tem tem porque o que que eu poderia
+tentar aqui pro futuro e se a gente for botar em questão de o cara passar mais tempo no
+jogando teu jogo e poderia tirar esse aqui no futuro esse dia abrir baú mais uma vez e rodar uma
+animação se pô o cara vai abrir um baú vai dar animação vai ter vai ter só que é exatamente
+você pode ver a animação tranquilo você pode não liberar essa parada aí mas tem os cara que eles
+não quer ver a animação mano tá ligado tem uns cara que eles só quer sair clicando pá pá pá
+da cremesão tá ligado e aí é isso é só é uma das formas que eu coloquei para monetizar né
+e é tipo assim mano é um real cada parada dessa então tipo eu acho de boa né e mesmo
+se precisando tem como você o pá e eu tô pensando em colocar também abaixar o VIP
+pras três marizetes e colocar umas quests mensais e se tu fizer todas as quests você ganha três
+marizetes então tipo assim se tu fizer o mês inteiro de quest e mês que vem você consegue
+pagar teu VIP tá ligado não fica dependente de pagar tu consegue tudo tu consegue formar
+essa ideia pagar é só para ir mais rápido tá ligado
+aí ó deixa o que que tu achou desse combate aí mano esse combate aí eu me amarrei viado
+me amarrei mesmo achei muito da hora
+e aí e aí e aí e aí e aí e aí cara o conceito é bem legal que eu gostei também só que
+hum é muita informação que brota assim do nada ó
+e muita informação que brota do nada eu não consigo ler esse aqui tudo uma vez
+não é pra você ler você é só pra dizer tá acontecendo fight fight aí se
+você quiser a deixa eu ver como é que tal herói tal deixa eu ver como é que ele
+tá ligado contra quem que ele lutou aí tu vai conferir mas tipo assim tanto é que
+não é pra você olhar isso aí na teoria é pra você botar no 2x é pra você ir
+pro resultado e ver só o resultado final sacou isso daí que tá acontecendo
+na tela é só pra ficar bonito adaptável uma boa adaptação e pra enrolar o cara
+na tela fazer com que o jogador demore um pouco mais tá ligado não sei só tipo
+desafiar pronto desafiar a próxima desafiar a próxima não mano calma desafia
+joga e se tiver pago um marizete tu pode passar mas calma aí mano respira joga
+ligado é meio é meio que isso mais ou menos essa ideia que a ideia desse jogo
+aí é você entrar e conseguir jogar sem parar tá ligado tipo assim tu eu não
+vou colocar a cinco você tem cinco jogadas por hora e você quiser mais
+ou menos tem que pagar não a ideia que mano
+e joga joga joga joga farm a farm grinda grinda grinda grinda grinda se tu
+quiser grindar tá lá mano porque tem o colecionável e tem o combate e o
+combate é feito pra tu grindar tá ligado é meio que essa ideia
+ele é 100% é o manzinho tinha postado também mano um site
+acho que acho que eu não posto
+mas é um site que ele tava jogando é do low opa que você parece que você
+virou um mnda assim ele mostrou ele mostrou foi foi daí que saiu essa ideia do
+combate esse o né de mostrar os carinha live na né sei esse quadradinha aí veio
+desse veio de me mostrar isso
+é a gente perguntar onde é que você tirou essa inspiração é não quando eu
+quando eu quando ele me mostrou já falei opa pode crer mano essa ideia legal
+botar o mini mapa e mostrar as paradas só que a minha ideia era outra porque a minha
+ideia é por exemplo 2v2 é 1v1 e 1v1 3v3 é 1v1 1v1 1v1 a minha ideia inicial era
+super trunf carta contra carta e dale dale dale só que aí não tinha não tava
+implementado muita ideia do push né aí quando eu fui conversando que aí saiu
+isso aí do bicho já é destruindo torre não sei o que lá e tudo mais eu falei
+caralho moleque isso aqui ficou maravilhoso eu acho que só tá faltando uma
+coisa a barra lá em cima que fica indo pra esquerda e pra direita dizendo quem tá
+vencendo eu acho que falta ela fazer igual dota lá de mostrar a porcentagem de
+vitória tá ligado obrigado o recurso do dota plus é que aí eu acho que fica
+mais mais informativo e mais adaptativo né porque já é um recurso do próprio
+dota então quanto mais coisa estiver para lembrar o dota melhor eu acho que eu
+vou colocar depois aí no momento eu tô colocando eu tô eu tô fazendo modo
+combate ou modo carreira qual que é a parada do modo carreira tu tá jogando
+tem cinco em cada né cada campeão campeonato eu vou fazer um bagulho gigantesco
+é um é um grind pra tu fazer tu tu vai poder vai vai ser muito muito
+adversário tá ligado muitos times você lutar contra e a ideia que tipo assim
+você pode escolher por exemplo é a ideia chegar no international né mas você
+vai escolher qual trilha eu quero a trilha s a aí tu vai jogar só contra os
+herói os os times alfamérica ah eu quero a trilha na eu quero a trilha europeia
+não sei o que lá aí você escolha as trilhas só que você não fica bindado
+é travado na trilha a trilha a trilha vai ter os caras fraco da trilha e os
+caras fortes da trilha digamos assim a divisão b a divisão a e a divisão
+atual né sei lá algo assim então tipo assim você tá na trilha do sofr América de
+repente a trilha do sofr América foi muito difícil não manda deixa eu farmar
+aqui a trilha europeia é bom que eu faço consigo as conquistas vão farm um
+pouquinho tá ligado então tu vai indo trilha por trilha é bom que tu vai
+batendo em um monte de alejado toda vez que você muda de trilha como você
+ficou um pouco mais forte na outra trilha quando você voltar pra trilha que
+você vai bater um monte de alejado então tipo a ideia é você você vai ter
+que grindar você vai ter que pegar uma trilha até ela ficar difícil quando
+essa trilha ficar difícil troca de trilha só como tu põe uma trilha teu deck vai
+tá mais forte do que a do que o início da outra trilha então sempre que você
+sair de uma trilha pra outro tu vai bater em alejado então tu vai ganhar
+aí então tipo a o ânimo de a ideia disso é te deixar animado pra jogar
+ah não tapai deixa eu trocar de trilha aqui eu começar a ganhar tá ligado
+é meio que essa ideia
+e aí com essas trilhas já vai ter as cartas base todas e aí depois dessa trilha né
+e aí futuramente carta de jogador de pro-play só vamos lançar os pecs peck das
+lendas peck do time tal peck no seu que lá mas aí a gente vai deixar esse escopo de
+quantidade de cartas porque sempre que tu adiciona a carta você tem que calibrar um
+monte de coisa e aí ficar adicionando cartas no cartas quando é um carta é
+complicado então eu tô prefiro eu botei a ideia de adicionar todas as
+cartas praticamente várias cartas a grande maioria das cartas de pro-play e
+aí depois eu não sei se eu vou fazer um um a como é que fala trocar o pool de
+heróis ou seu adiciono mais heróis adiciona mais itens troca o pool de itens
+essas coisas o fundir aí ó o fundir ele tá foda porque ele mostra para você
+fundir tudo tá ligado ou reparar quer dizer perdão clica no reparo lá
+o reparo chega e fala mano repara tudo aqui tá ligado só que a ideia do reparo é
+que é você reparar o item que tu quer muito sacou usar de novo então não é
+para você reparar tudo aí ele já vai vim depois com uma ele tem o botão reparar
+tudo vai ter o botão favoritar e repara reparar favoritos que aí você
+fica separado não mano eu quero eu quero reparar só esses aqui esses
+que foda-se tem para que reparar
+por exemplo carta comum a carta comum se você tem ela você consegue forjar ela
+então para que reparar elas tu pode forjar ela né não tem muito sentido o
+reparar mais para as cartas verdade será que eu boto para só reparar a carta não
+que a carta comum talvez seja uma boa
+você pode pegar o recurso do do cartinha que é aqui tem o trocar quer dizer é o
+par polote né que é o exemplo a coleção tem que ó
+é tem que ó dá para fundir aí se tiver mais de uma carta aí aparece
+então é por lote a mesma coisa que você pode implementar no site que é
+reparar por lote aí você pode botar filtro é comum redar lendária rara pode
+crer boa isso aí é muito bom tem mais alguma coisa específica pra bom que tu
+pensou
+cara no momento
+porque é que nem o iago falou mano tipo assim ó eu tô fazendo no momento o modo
+carreira vou implementar o chat o trocas e o leilão
+depois disso o ego vai criar as imagens do site imagensinhas do site né baú pacote
+papá o ego vai criar isso depois disso é criar todas as imagens de cartinhas não
+sei se a gente vai usar essas imagens que a gente está usando agora de início
+ou seja a gente inicia né fazendo tudo com ia mas de qualquer forma mesmo se
+não fizer todo dia a gente tem que começar a fazer as
+customizáveis porque eu tô focando muito na trilha de combate
+mas a trilha customizável eu só tô só roubando cartinhas eu tô só pegando as
+idéias do cartinho botando aí então a gente tem que focar mais na trilha do
+do dos costume dos customizáveis aí é até uma parada que eu vou deixar nos
+avisos dos playtester quem quiser criar a carta
+criar a versão de carta ah mano eu gosto muito do iatouro deixa eu criar aqui no
+chat pt uma imagensinha muito doida dele pá ou então dele em cima da da do cavalo
+da mirana tá ligado tipo assim e aí brincar pra pra criar as nossas
+cartas customizáveis né porque a gente tem que ter uma loja de a gente vai
+criar uma loja de customizáveis também
+e aí eu acho eu tô pensando que o customizável vai ser o o peite win né
+que não é peite win customizável é só pagar e aí se o customizável pagando a
+galera pagar aí mano eu eu até tiro vip tá ligado eu tiro as paradas eu tiro
+as minhas melhorias lá por um por um marizete isso aí é só pra adquirir
+recursos para para reinvestir adquirir no recurso se o si
+se as cartas customizáveis se a galera pagar o sei lá o baú de custom alguma
+coisa assim pagar mesmo eu tiro o resto né
+tá ligado aí fica só customizável e o jogo fica sem peite win nem todo mundo
+tem que jogar o mesmo jogo
+não eu queria fabão que tivesse disponível o o domínio dotinha ponto net
+mano infelizmente já tem que eu sei o golpe de marketing mano
+cartinha ponto net dotinha ponto net ninguém achar até que era o mesmo dono
+e aí mas e aí fabão tá achando massa que tu achou do
+joguinho eu já puto já velho que tô apanhando é igualzinho na rã que a
+chamas irmãos salva o meu dia salvo irmão cheiro cheiroso
+eu deixo entrar o claro que já é
+assim o conceito da ideia que é muito boa eu tô testando aqui e tal e
+e de início eu só diria só para dar um
+refinado no tanto de informação na tela mano
+é isso mesmo
+eu tô eu não sei esse dex aí eu falei pro ego ontem mano esse dex aí tá me agoniando
+viado quando eu abra essa tela aí eu não sei o que fazer eu só vou lá pra
+encher com a coleção e foda-se estariado
+tipo eu não sei o que fazer mesmo mano eu olho pra isso aí eu fico carai
+mano onde é que eu boto os itens porra os itens ali e tal aí o que que eu já
+já botei aqui é porque eu tô esperando meus toques em volta tá ligado
+mas que eu já botei eu coloquei pra colocar as imagens dos heróis e as
+imagens dos itens aí nessas telas aí porque eu acho que com imagem é mais
+é mais intuitivo né do que ficar só queita só nome nome nome nome nome
+mano é um monte de informação é muita coisa mesmo
+ah uma coisa que é o seguinte ó por exemplo o salva aqui
+é quando você for no início não desculpa quando você for no modo carreira ou
+ranking
+uma coisa que eu percebi o seguinte pro usuário não ficar tomando peia
+a toa e que e quebrando os itens sem saber
+é que tenha um botão que tem uma restrição aqui ó
+é no desafiar se meus itens estiverem quebrados eu gostaria que tivesse uma
+mensagem que avisando ó seus itens tão quebrado vai poder e o botão de desafiar
+ele fica já está já está sendo implementado
+o que que tá o que que eu tô fazendo eu coloquei pra ter
+uma uma aba de configuração antes de iniciar o desafio
+tá ligado antes de iniciar o combate tu clica desafiar aí vai abrir uma modal
+na tela aí vai ter lá os itens o deck se tu quiser editar o deck nessa modal
+se consegue não precisa clicar em decks pra editar tá ligado
+que aí que aí é tipo assim direto no modo carreira que a ideia né mano é
+tipo o cara tem que entrar no site e fazer a parada
+que às vezes esses jogos de farm constante esses jogos que você tem que ser mais
+constante
+muitas vezes só pensa você só pensa uma vez na semana né
+o resto da semana se só entra jogo que tem que jogar pá não sei o que faz lá e
+acabou né então tipo a ideia é essas que o
+cara só entra e clica no modo carreira joga o
+edita o deck dele pá pá pá jogou e agora tu me deu uma ideia muito boa
+que é pra cada desafio ter um
+o nível tipo assim por exemplo o nome do desafiante ficar cinza porque ele já tá
+muito você tá muito mais forte que ele igual no ou né cinza cinza é muito o
+inimiga muito fraco é verde ele tá no seu nível amarelo ele tá um pouco mais
+já tá mais difícil e vermelho está muito mais forte
+eu acho que colocar isso no jogo seria legal e eu tô falando tudo que é porque
+eu tô gravando aí já ele já é excelente é uma boa uma boa
+e
+eu vou colocar aqui itens iniciais aquele bote
+aquele bote
+tá
+tamo
+Ah, outra coisa também, então, ó.
+Alô?
+Alô, pode falar.
+Quando eu estiver montando meus itens pra botar nos heróis,
+se o item estiver quebrado, seria melhor ele ficar todo cinza, sabe?
+Perfeito.
+Perfeito.
+Boa.
+Cairo um dente.
+Peraí.
+Vou botar o Medic Wind, porra, tá quebrado também.
+Vou rapidando, encher ele em mim já, velho, por favor.
+Morou.
+E aí, cheiro, tu entrou lá no Dota 86?
+Entrei nada.
+Acabei de acordar.
+Depois entrou aí.
+Demorou, tô fingindo que tô trabalhando aqui, porque há pouco tempo.
+Demorou.
+Instrima a tua tela, quero ver tua reação, ver nas paradas.
+Demorou.
+Que uma hora ainda tá ontem.
+Caralho, vocês já dê da copa do mundo feminino aqui.
+Puta parada, eu vi lá.
+Tem a cara dez segundos na Twitch, mano.
+Os caras botaram muita inserção, velho.
+Tá demais.
+Muito, botaram muito dinheiro, velho.
+Pô, mas é porque também, né, mano, as manhetas estão no hype, cabuloso.
+Ganhando tudo.
+Tá com certeza, tá botando dinheiro porque vai retornar.
+É, pô.
+É muito, mano, eu não vi isso daí nem no...
+nem no saber do GTA, eu vi estande propagando.
+E tipo, é só ela, tá ligado?
+Todos os ades que eu vi, uns cinco horas, mano.
+É só dela, mano.
+É só essa copa do mundo.
+Não tem outro nenhum.
+Botou, velho.
+Com muitos milhões, mano, que os caras pagam, pá.
+Com certeza.
+Fazer isso.
+Alô, voltei em Guilherme.
+Só eu vi.
+Uma das ideias que eu tive aqui enquanto eu mijava o Mariz.
+É muito bom porque é muitas ideias, velho, momentos assim mesmo.
+Valeu aí.
+É o seguinte.
+Quando a gente estiver montando o nosso...
+o nosso deck, né?
+Se tiver a possibilidade...
+Ah.
+Ah, cadê aqui?
+Deixa eu só abrir o dota aqui pra eu explicar melhor, né?
+Boa, Fabão.
+A minha intenção, Fabio, vou te falar.
+A intenção original da parada.
+Se isso aqui der uma graninha, top, top.
+E tipo assim, eu tô fazendo na qualidade de, né?
+A minha intenção é acertar uma qualidade de que quem joga,
+olhar e vai falar, pago.
+Tá ligado?
+Pago feliz.
+Essa é a ideia.
+Só que, tipo assim, esse é o bônus.
+Só que a ideia...
+a ideia continua sendo a ideia de tudo que eu tô fazendo nos últimos meses.
+É portfório.
+Tá ligado?
+Então, por exemplo, hoje enquanto eu tava passeando com os dogs,
+eu já tive uma ideia que, mano, na hora que esse Dota 8.6 aqui,
+o Dota 8.6 estiver trovado, vai ter o Dota 8.6,
+o Lausinho 8.6, o Ouzinho 8.6, o CSzinho 8.6.
+Toma, é bom demais.
+O Ouzinho 8.6, irmãos.
+Eu tô com mais duas ideias de adaptar a porra do MMORP
+pra cartinha, que na minha cabeça tá muito doido, mano.
+Tá muito doido.
+Se o Dota nem tava na cabeça direito, já ficou muito doido.
+O do Ou, mano.
+Você é louco.
+Mas eu vou fazer primeiro o do Dota,
+quando o Dota ficar legal, né?
+Quando eu lançar o Dota 8.6, ponto marido inverso,
+que aí é quando ele entra em produção, né?
+Sair de desenvolvimento.
+Quando eu lançar ele em produção,
+aí, né?
+Passar a arrumar bugs, porque o jogo vai estar pronto.
+Armar bugs, pensar no futuro, pá.
+Só que aí depois disso eu vou fazer o de low,
+porque vai ser, mano, uma adaptação com a IA
+é um prompt, tá ligado?
+E aí depois eu vou fazer o de low.
+Aí me aguardem.
+O bagulho vai ser doido.
+É bom demais.
+Falei, foi bom.
+Aqui, ó, o seguinte.
+Isso aqui é um pouco mais detalhado,
+mas é uma qualidade de vida boa, por exemplo.
+Vamos supor que você tá.
+Eu já me familiarizei aqui com o website,
+e aí eu quero montar melhor os meus itens.
+O que eu posso fazer?
+Você pode colocar...
+Aqui, ó, itens iniciais.
+Você pode botar os mesmos seis slots aqui.
+Eu não sei quantos slots que tem aqui.
+São seis.
+São seis.
+São seis.
+E aí, na hora de você montar...
+Ah, eu esqueci o nome do item.
+Esqueci o nome do item.
+Mas eu sei o que ele faz.
+Ah.
+Ele me dá a cooldown reduction, por exemplo.
+Então, aí eu posso botar o filter
+para botar cooldown reduction.
+Fechou.
+Aí filtra uma lista
+com todos os itens que dão cooldown reduction.
+Então, por exemplo, health regen.
+Fechou.
+Health e tal.
+Ou, então, você pode melhorar o seguinte, ó.
+Itens que só escalam no letgame.
+Então, por exemplo, não tem...
+Não tem, por exemplo,
+não tem sentido botar
+puxe cedo
+e eu colocar uma butterfly, por exemplo.
+Pode crer.
+Não existe.
+Tá, deixa eu só explicar uma mecânica
+como é que acontece.
+No momento.
+E como que tá já na próxima mudança.
+Nesse momento aí agora que você tá...
+O jogo começa com os itens iniciais
+que você pode escolher.
+E aí depois,
+quando acaba...
+Quando vai entrar no midgame,
+no final do earlygame, digamos assim,
+antes de começar,
+tem as compras dos itens iniciais
+com 600 de gold.
+Antes de terminar o earlygame,
+quando termina o earlygame,
+fase de compras.
+E aí entra no midgame.
+Quando termina o midgame,
+fase de compras entre lategame.
+Então, os bonecos ficam farmando
+até a fase de compras
+se eles tiveram dinheiro,
+eles compram um item.
+Essa é a ideia.
+E aí, se você tá com itens iniciais
+e a build vai completando,
+os itens iniciais ficam na mochila.
+Só que se você comprar um item
+que o item inicial vai ser a mais,
+ele já vende o item inicial, tá ligado?
+Só que aí.
+Só que aí.
+É isso. E aí,
+agora,
+do jeito que eu tô fazendo agora,
+que eu tô implementando,
+você vai escolher,
+antes do jogo,
+tantos itens iniciais,
+quantos itens midgame
+aqui na roda.
+Tá tebrado.
+Deixa eu ir na porra do ocino aqui,
+vai.
+Porra, tem que ter mais fragmentos de
+emjeir.
+Então é que a posição para o retranse está quebrada, né, então porra.
+O brilho está quebrado aqui.
+Então, o medico de wind porra está quebrado.
+É, no talismão está quebrado também, que desgraça.
+É, é o que falam, né?
+Ah não, a IA vai fazer tudo sozinha, faz sim.
+Olha aí, olha aí, como é que a IA faz.
+Tá quebrado, tá quebrado também, velho.
+Caralho, fui tudo arredentado aqui lá ele.
+Caia quebrado também, já acabou isso aqui, velho.
+Caralho, tá bom, né?
+Caralho, tá quebrado também. Já quebrou tudo.
+Eu acho que se tu só clicar direto lá no escolher os itens lá para encher com a coleção, acho que ele já bota os itens, não bota o não?
+Tem.
+Boa.
+É porque eu estava tentando seguir certinho.
+Não, isso aí é perfeito para a gente ver que está com problema, isso aí tem que me feitar, tá ligado?
+Tem que arrumar.
+Essa parada de quebrar os itens, qual que é a parada, Fabão?
+Na verdade não era para ela existir.
+Oh, quebrar os itens não.
+Recuperar os itens.
+Porque a ideia inicial era que você pegasse o item, a carta do item, ela ia ter durabilidade e ela ia desaparecer.
+Tá ligado?
+Porque aí nisso, mano, tu ia ter que farmar carta para carai, imagina você ter que usar uma carta de item azul.
+Porque não sei se tu viu que as cartas elas têm uma raridade específica, tu viu isso?
+Então para ela dar 100% dos status dela, ela tem que estar na raridade específica.
+Então imagina tu ter um item de raridade específica, então para você pegar ele você já tem que pegar, sei lá, 8 comum, né?
+Tipo algo assim.
+E tu usar ele 6 vezes e acabar, tá ligado?
+Então tipo, muito complicado.
+Aí em cima disso começou o negócio de forjar.
+A forja, você só precisa ter o item, só ter o item, para a posse do item.
+Tem na posse do item você pode forjar ele.
+E aí né, forjando você repõe ele lá.
+Aí depois da forja veio esse do arrumar o item.
+Só que aí eu agora tô pensando em tirar isso de item comum.
+Porque o item comum, você pode comprar ele direto, né? A carta avulsa.
+A carta avulsa na loja, você acha que é duas vezes a cada 8 horas, alguma coisa assim.
+Tu pode comprar dois itens comuns lá, qualquer.
+Você pode escolher qualquer um que quiser, comum.
+Tá ligado?
+Então tipo assim, é um monte de mecânicazinha para compensar as paradas, sacou?
+E isso também, você tem que pensar que ainda não tem os customizáveis,
+ainda não tem missão diária, as conquistas, dá alguma coisinha.
+Então tipo assim, do jeito que você tá jogando aí, é o jeito purão, tá ligado?
+Sem as recompensas, sem os bagulhos.
+Então tu tá vendo como é que tá a calibragem tru do bagulho, sacou?
+É meio que isso.
+Então, tá ligado?
+Acabou meus tokens, estou usando gratuito aqui do chat de PT.
+Lento pra caralho, velho, credo.
+As versões novas estão rápidas pra porra, mano.
+O 6.2, tá ligado?
+Não sei se tu usa o chat de PT.
+O 6.2 do Bista Rápido, do Cláudio também, os 5.5 do Cláudio estão muito rápidos.
+O chat de PT eu tenho usado pouco.
+Eu só usava ele porque tinha controlá-lo cabuloso, mas ela acabou.
+Aí eu voltei pro Cláudio, porra, o Cláudão é muito mais bravo que o chat de PT.
+Nós a gente se entende muito melhor.
+Não, mano, hoje é o quarto dia de produção, Fabio.
+Quarto dia, mano. Isso aí que você tá mexendo aí, são os resultados de três dias de produção.
+Mano, isso é bizarro, mano.
+Eu nunca, nunca na minha vida, imaginei que eu faria alguma coisa tão rápida assim, mano.
+Nunca mesmo, mano.
+E tipo assim, vibecoding, né?
+A única hora que eu colo de verdade é a hora de mexer com a VPS.
+De resto, é vibecoding total.
+Poder dar tendo, né, mano?
+Aí, aqui, hoje, eu encontrei outro problema.
+Fala comigo.
+Era pra tá aparecendo isso aqui, não.
+Não, não, isso aí vai mudar, vai mudar, todinho.
+Ai, tá na ranking, né?
+Entendi.
+O bagulho do modo carreira tá aparecendo na ranking.
+Tirado aí, fechou.
+Tá, agora eu tenho uma pergunta pra tu, Fabio.
+Você como Doteiro, você como jogador conhecedor de Doteiro.
+Tu acha que esse joguinho tá massa pra quem gosta de Dota?
+Que pra minha ideia é essa, é quem gosta de Dota.
+Tá ligado? Tanto é que tipo assim, até por ser um joguinho um pouco mais complexo, ter um pouco mais de coisa e tal.
+É porque eu penso que a galera do Dota gosta de um bagulho mais legal, tá ligado?
+Mas fazer mais coisa.
+Sim, outra coisa que eu queria dizer também, é que...
+Além do joguinho de cartas, você pensa em implementar alguma outra funcionalidade?
+Tem a roleta, né?
+A roleta eu testei mas não gostei não, mano.
+Qual que é, fala comigo.
+É tipo assim, não tem animação nenhuma da roleta.
+Não, não, tranquilo, você vai vir, é porque...
+E as opções também... Vem o meu cocô, tá ligado?
+Fechou, isso aí foi só inicial, botei qualquer coisa.
+A ideia é que eu não falo se a roleta tá boa, eu digo a ideia é de ter uma roleta.
+Te agrada ou não?
+A roleta é boa, número sobe e sério pro feliz.
+Fechou.
+Então o problema é só porque a roleta tá muito simples, muito fraca, muito...
+Não compensa, né?
+É tipo no testigo nenhum pra ficar voltando toda hora na roleta.
+Mas ter a roleta sim é boa.
+Só que por exemplo, quando eu tiver os pontos de comprar a carta custom, customizar a carta,
+o dinheiro da loja custom vai vir na roleta também, tá ligado?
+Então é só porque o jogo não tá completo.
+Quando o jogo estiver completo, a gente bota as paradas da roleta de verdade.
+Mas beleza, trabalhar melhor com a roleta, fazendo as animações para falar pro Igo,
+também fazer os desenhos da roleta e tudo mais.
+Aqui é o Siligre.
+Aqui na loja de baús, eu não sei se é intencional ou não,
+mas quando eu cliquei aqui para abrir itens, veio o herói e jogador tudo junto.
+Não sei se isso é intencional.
+Não, então é porque não tá certo.
+A ideia aí é a seguinte, baú abre seis cartas e tem 50% de chance de aviar sétima.
+Os baús temáticos é porque não atualizou, mas os baús temáticos não são mais baús temáticos,
+eles são pacotes, então baú vem seis, pacote vem três.
+E aí os pacotes são os temáticos que vêm específicos.
+Então tem que mudar aí, é porque não tá atualizado.
+E aí tomar mais cuidado de verificar dos itens vim só itens, heróis vim só heróis,
+pelo visto tá bugado isso aí.
+Aqui, outra coisa aqui.
+questão de qualidade de vida aqui, né?
+Como eu te falei, pelos filtros, você tem uma aba aqui para você botar,
+eu quero filtrar só para procurar hc, procurar só suporta, para só medir.
+Tá tudo, só tem um banco de dados aqui, sim, nada.
+Ah não, mas aí no caso, esse daí...
+Ah tá, tá, tá, tá, tá, tá certo, beleza, fechou, fechou.
+Só botar um filtro mesmo, sabe?
+Não, achei que você tava no de cima, então tá certo.
+Beleza.
+Pacote abulso, ó.
+Pacote abulso e nos decks, ó.
+Beleza.
+Aí, Fabão, uma das paradas que se você puder estar sempre testando,
+que é o seguinte, a minha ideia é você pode jogar e só farmar a diária mensal e tudo mais,
+só que eu quero que seja possível também o noia, o nerdola,
+o cara que vai entrar vai ficar jogando, jogando, jogando, jogando, jogando, jogando.
+Ele não vai ganhar tantos pontos, né?
+Porque só os primeiros 15 partidas eu acho que conta mais pontos,
+ele vai ganhar menos pontos,
+mas eu quero que seja estruturado para o cara que ficar jogando, jogando, jogando, jogando, jogando,
+ele consiga.
+O grind é grindável, tá ligado?
+No caso, o grind do perf de combate, né?
+Porque o site se divide meio que em dois.
+O perf de combate e o perf de colecionável.
+Então o perf de combate eu quero que ele tenha essa parada.
+Comate, combate, combate, combate, que é dar goto toda hora, todo dia, o dia inteiro,
+toma paizão, quer farmar MMR para sempre, toma paizão, tá ligado?
+Essa é a ideia.
+O MMR atualmente, ele não está 100% implementado porque a gente precisa de mais jogadores
+para implementar ele legal.
+O que está implementado agora é a ranking, né?
+O MMR da ranking.
+É jogar contra player porque ele tem um finder, um find, né?
+Só que o find só permite jogar com jogadores que têm um deck mais ou menos da tua força.
+Eu não sei se é no mesmo rank, não lembro agora.
+Mas jogar com outros jogadores, 25 de MMR que vale a partida.
+Jogar com bot 10 de MMR que vale a partida.
+No momento está assim.
+Só que isso é só por enquanto.
+Que isso aí vai ser quando tiver mais...
+Se o jogo ficar mais movimentado, né?
+Porque o MMR ele depende de...
+A ranking depende de quantidade de jogadores.
+Mas mano, pô, eu gostei muito viado.
+Tá por reto.
+Eu estou fazendo esse jogo aí feliz, mano.
+Eu tinha falado para o Igor que eu queria tirar uma semaninha
+para fazer alguma coisa mais leve, mais de boa,
+que me deixasse mais feliz.
+Porra, isso aí está me entregando tudo o que eu queria, mano.
+Tudo o que eu precisava.
+Bom demais.
+Eu ganhei aqui e não aumentou o meu MMR.
+Então, a época ainda estava travada isso aí.
+Vou botar para implementar, então.
+Começar a contar os MMR.
+Para mim, quero estar contando.
+Quando eu implementar todas as cartas, faz bom.
+Eu vou resetar, viu?
+Todas as contas vão ser resetadas
+para a galera testar a progressão.
+Ah, e qual e-mail que tu usou em alguma conta aí?
+Vou te dar a diminuir do site.
+Bota...
+Cadê?
+Queria entrar na conta.
+Só que aí tu tem que ativar o negócio de autenticador
+no site aí, para mim.
+No Google Authenticator, tá ligado?
+Sabe como é que faz para botar o autenticador do Google Authenticator?
+No teu site?
+É.
+Entre aí no marisvesse.com, por favor.
+E baixa o Google Authenticator no seu celular.
+Não, o Authenticator eu tenho.
+Então vai lá no marisvesse.com.
+Vai lá na... vai minha conta?
+Aí ativar a verificação ali embaixo.
+Aí digita o senha.
+E aí você vai pegar esse código aí do número 1 aí, ó.
+OBT, não sei o que lá.
+Número 1, isso.
+Aí esse código aí você tem que colar lá no... lá no Authenticator.
+No Google Authenticator.
+Vamos fazer o seguinte, é porque eu sou precioso.
+É, mas é isso mesmo.
+Aí.
+Cadê?
+Está vendo lá?
+Conta dev, foi a conta que você fez o playtester?
+Deixa eu ver.
+Como é que eu vejo com a conta que eu estou logada aqui?
+No marisvesse.
+Aí é só o Nick, né, que mostra.
+Vai no marisvesse.
+Fábio.org, DSB.
+É o conta de mim, eu acho?
+É o playtester, né?
+Beleza.
+Então eu vou colocar ela como a de mim.
+Finaliza aí, quando eu finalizar eu coloco.
+Está vendo lá?
+Então eu vou colocar ela como a de mim.
+Então eu vou colocar ela como a de mim.
+Finaliza aí, quando eu finalizar eu coloco.
+Está vendo lá?
+Está vendo lá?
+Dois sábios do meu trabalho, eu falei,
+tá porra, fiquei mais uma semana, mano.
+Maluco da cabeça, mano.
+Nossa.
+Imagino, mano.
+Nossa, mano.
+Tanta coisinha para implementar?
+Não, tanto é que eu fiz outro, né?
+Eu peguei o antigo, eu falei, foda-se.
+Foda-se essa merda, eu vou fazer outro.
+Ah, tá, eu tenho que...
+Mas esse site eu gostei.
+O outro eu acho que eu tentei forçar demais.
+Tentei ficar bonitão demais.
+Esse aí não, mano.
+Esse aí é só meu portfólio, mano.
+Quer jogar meus jogos, tá aí.
+Quer abrir meus aplicativos, tá aí.
+Quer ver meu acervo, tá aí.
+Estamos juntos.
+Eita, começou o jogo da Fúria, cara aí.
+Pronto, tá identificado.
+Aperta F5 aí.
+Aí eu abri a equipe ali, ó.
+Eu vou mudar, é a aba de mim, essa aí.
+O métrica dos jogos é porque não tá estruturada ainda.
+Mas esse aí vai ter todos os dados, né?
+Tipo assim, ah, jogador, fase, carta...
+Tudo vai tá aí.
+Mas é só porque não tá estruturadinho ainda.
+Não tá estruturado no site,
+mas ele já tá recebendo todos os dados, tá ligado?
+Aqui.
+Tu pode tornar neguinho administrador também,
+tua conta é a de mim, tua conta é igual a minha.
+Acho que a única coisa que eu sou conto
+não pode fazer é excluir a minha.
+De resto, tu pode fazer a mesma coisa que eu,
+tá ligado?
+Tu e o Igor.
+Ai, que boa.

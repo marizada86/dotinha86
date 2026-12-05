@@ -6,6 +6,10 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 SECRET_KEY = os.environ["DJANGO_SECRET_KEY"]
 DEBUG = os.environ.get("DJANGO_DEBUG") == "1"
+DOTA86_MARKET_ENABLED = os.environ.get("DOTA86_MARKET_ENABLED") == "1"
+_market_pilot = os.environ.get("DOTA86_MARKET_PILOT_IDS", "")
+DOTA86_MARKET_PILOT_IDS = (None if DEBUG and not _market_pilot else
+                           frozenset(int(value.strip()) for value in _market_pilot.split(",") if value.strip()))
 ALLOWED_HOSTS = [h.strip() for h in os.environ.get("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1,api").split(",") if h.strip()]
 
 # Chaves de desenvolvimento conhecidas: nunca valem com DEBUG=0.
@@ -61,6 +65,7 @@ DATABASES = {"default": {
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 LANGUAGE_CODE = "pt-br"
 TIME_ZONE = "America/Sao_Paulo"
+DOTA86_MISSIONS_START = os.environ.get("DOTA86_MISSIONS_START", "2026-12-05")
 USE_I18N = True
 USE_TZ = True
 STATIC_URL = "static/"

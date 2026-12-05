@@ -6,7 +6,7 @@ from functools import wraps
 
 from django.conf import settings
 from django.contrib.auth import get_user_model, login, logout
-from django.http import HttpResponseRedirect, JsonResponse
+from django.http import Http404, HttpResponseNotAllowed, HttpResponseRedirect, JsonResponse
 from django.utils import timezone
 from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import ensure_csrf_cookie
@@ -17,24 +17,30 @@ from dota86 import rules as R
 from dota86.export import catalog_json
 
 from . import achievements as AC
+from . import account_roles as AR
+from . import missions as M
 from . import activity as A
 from . import char_requests as CRQ
+from . import chat as CH
 from . import combat as CBT
 from . import federation as F
 from . import founder as FD
 from . import guide as G
+from . import market as MK
 from . import nick as N
 from . import notices as NT
 from . import patch_notes as PN
 from . import pvp as P
+from . import pilot_operations as PO
 from . import playtest as PT
 from . import profile as PF
+from . import social as SO
 from . import sandbox as SB
 from . import services as S
 from . import wallet as W
 from . import weekly as WK
 from . import wheel as WH
-from .models import Card, CharacterRequest, Deck, Match, Rating
+from .models import Card, CharacterRequest, ChatMember, Deck, Match, Player, Rating
 
 
 def _body(request) -> dict:
@@ -59,6 +65,8 @@ def api(view):
             return JsonResponse({"error": str(e)}, status=400)
         except W.WalletError as e:
             return JsonResponse({"error": e.code}, status=e.status)
+        except Http404 as e:
+            return JsonResponse({"error": str(e) or "não encontrado"}, status=404)
         except (Deck.DoesNotExist, Card.DoesNotExist, Match.DoesNotExist, CharacterRequest.DoesNotExist):
             return JsonResponse({"error": "não encontrado"}, status=404)
         except (KeyError, TypeError, ValueError) as e:
@@ -193,9 +201,12 @@ def me(request, p):
             "account": "marizverso" if federated else "dev", "points": p.points, "fragments": p.fragments,
             "subscriber": p.is_subscriber, "vip": p.is_subscriber,
             "subscriber_until": p.subscriber_until.isoformat() if p.subscriber_until else None,
-            "pve": {"cleared": p.pve_cleared, "total": S.pve.STAGE_COUNT},
-            "single_locks": S.pve.locked_singles(S.catalog(), p.pve_cleared),    # pro-player → etapa a vencer
+            "pve": {"cleared": S.career_progress_counts(p)[0], "total": S.career_progress_counts(p)[1]},
+            "single_locks": S.locked_single_cards(p),
             "playtester": p.playtester,
+            "moderation": CH.moderation_access(request.user),
+            "pilot_operations": PO.can_view(request.user),
+            "manage_panel_accounts": AR.can_manage(request.user),
             "perks": S.owned_perks(p),
             "match_engine": R.MATCH_ENGINE,                 # textos do Guia (SPEC-DOTA86-030)
             "deck_slots": S.deck_slots(p), "auto_repair": S.auto_repair_settings(p),
@@ -210,6 +221,8 @@ def me(request, p):
             "founder": FD.state(p),
             "wheel": WH.summary(p),                          # None com a Roleta desligada
             "arena": AC.has_arena(p),
+            "market": MK.enabled_for(p),
+            "market_chat": MK.enabled_for(p) and ChatMember.objects.filter(player=p, invited=True).exists(),
             # pontuação da Ranked para o menu (SPEC-DOTA86-026); só leitura, sem criar o registro
             "rating": Rating.objects.filter(player=p).values_list("rating", flat=True).first()
                       or Rating._meta.get_field("rating").default,
@@ -254,6 +267,43 @@ def notices_view(request, p):
 def profile_view(request, p):
     """O que só o dono da conta vê no Perfil (e-mail mascarado)."""
     return PF.state(request.user)
+
+
+@never_cache
+@require_GET
+@api
+def public_profile_view(request, p, nick):
+    try:
+        return PF.public_state(p, nick)
+    except Player.DoesNotExist as e:
+        raise Http404("Perfil indisponível.") from e
+
+
+@never_cache
+@require_GET
+@api
+def profile_privacy_view(request, p):
+    return {"visibility": SO.visibility(p)}
+
+
+@require_POST
+@api
+def set_profile_privacy(request, p):
+    return SO.set_visibility(p, _body(request)["visibility"])
+
+
+@never_cache
+@require_GET
+@api
+def friends_view(request, p):
+    return SO.state(p)
+
+
+@require_POST
+@api
+def friends_change(request, p):
+    data = _body(request)
+    return SO.change(p, data["action"], nick=data.get("nick"), target_id=data.get("target_id"))
 
 
 @require_POST
@@ -532,14 +582,40 @@ def deck_autofill(request, p):
 @require_GET
 @api
 def pve_circuits(request, p):
-    return S.circuits(p)
+    return S.career_circuits(p)
+
+
+@api
+def missions(request, p):
+    if request.method == "GET":
+        return M.state(p)
+    if request.method == "POST":
+        body = _body(request)
+        return M.claim(p.pk, body["kind"], body["period"])
+    return HttpResponseNotAllowed(["GET", "POST"])
+
+
+@api
+def pronet_draft(request, p, stage):
+    if request.method == "GET":
+        return S.pronet_preparation(p, stage)
+    if request.method == "POST":
+        return S.pronet_preview(p, stage, _body(request))
+    return HttpResponseNotAllowed(["GET", "POST"])
 
 
 @require_POST
 @api
 def pve(request, p):
     b = _body(request)
-    m = S.battle_pve(p.pk, int(b["deck"]), int(b["stage"]))
+    stage = int(b["stage"])
+    state = p.career_progress or {}
+    if 1 <= stage <= 5 and not state.get("legacy_migrated") and not p.playtester:
+        if not state.get("tracks_unlocked", False):
+            raise S.GameError("Conclua o Pro Net para liberar o Circuito Amador")
+        stage += 10040
+    draft = b.get("draft")
+    m = S.battle_pve(p.pk, int(b["deck"]) if draft is None else None, stage, draft=draft)
     out = match_json(m)
     cc = m.rewards.get("circuit_clear")
     if cc:   # cartas dos baús do circuito, para a animação de abertura
@@ -558,7 +634,9 @@ def match_json(m: Match) -> dict:
 def matches(request, p):
     qs = p.matches.order_by("-created")
     mode = request.GET.get("mode")
-    if mode in ("pve", "pvp", "playtest"):                 # histórico por modo (PLAN-DOTA86-025 M2): 20 de cada
+    if mode in ("pve", "career"):
+        qs = qs.filter(mode__in=("pve", "career"))
+    elif mode in ("pvp", "playtest"):                 # histórico por modo (PLAN-DOTA86-025 M2): 20 de cada
         qs = qs.filter(mode=mode)
     return [{k: v for k, v in match_json(m).items() if k not in ("log", "replay", "trace")} for m in qs[:20]]
 
@@ -687,6 +765,7 @@ def pvp_battle(request, p):
     return match_json(P.battle(p.pk, int(b["deck"]), opp["kind"], int(opp["id"])))
 
 
+@never_cache
 @require_GET
 @api
 def pvp_ranking(request, p):

@@ -1,0 +1,153 @@
+version: 2
+conversation:
+  key: local-dotinha86-carreira-times-20261204
+  kind: local
+  evidence: "Conversa local sobre o plano de carreira e aprovação explícita da revisão focada nos times da tabela, em 2026-12-04."
+active_plan:
+  id: PLAN-DOTA86-056
+  spec_id: SPEC-DOTA86-056
+  revision: 4
+  current_step: S-005d
+  total_steps: 4
+  status: COMPLETED
+  scope: "Implementar Pro Net com quatro fases e dez adversários por fase; Circuito Amador com cartas de time; seis trilhas com progresso independente; migração legada; recompensa de primeira vitória; API/UI. Usar os 35 times e snapshots já povoados. Sem calibração ou ampliação de dados neste lote."
+  approval:
+    mode: per-batch
+    checkpoint: B-003
+    status: APPROVED
+    approved_by: "usuário"
+    approved_at: "2026-12-04"
+    scope_revision: 4
+  checkpoints:
+    - id: B-001
+      status: COMPLETED
+      scope_revision: 2
+      evidence: ".atena/evidence/CARREIRA-B001-TIMES-TABELA.md"
+    - id: B-002
+      status: COMPLETED
+      scope_revision: 3
+      approved_by: "usuário"
+      approved_at: "2026-12-04"
+      approval_evidence: "Resposta ao checkpoint: ‘pode seguir com suas recomendações’; opção escolhida: novas cartas por evento, preservando IDs/coleções atuais."
+      plan: ".atena/vault/drafts/PLAN-DOTA86-056-B002-rosters.md"
+    - id: B-003
+      status: COMPLETED
+      scope_revision: 4
+      approved_by: "usuário"
+      approved_at: "2026-12-04"
+      approval_evidence: "Aprovação explícita do B-003 com a decisão de 10 times por fase do Pro Net (40 desafios)."
+      plan: ".atena/vault/drafts/PLAN-DOTA86-056-B003-progressao.md"
+  current: "PLAN-DOTA86-056 r4 — B-003 completo; S-005a–S-005d concluídos. Migration 0044 aplicada; 479 testes aprovados, 1 ignorado."
+  next: "B-003 entregue. Calibração permanece no checkpoint posterior; reset de contas somente após população completa e definição de escopo."
+completion:
+  completed_at: "2026-12-04"
+  result: "35/35 cartas com pelo menos um snapshot de roster ligado a evento/edição e fontes registradas."
+  evidence: ".atena/evidence/CARREIRA-B001-TIMES-TABELA.md"
+  limitations:
+    - "Não enumera todas as participações/eventos de cada time em 2026."
+    - "A posição histórica individual de Na’Vi no TI1 permanece pendente de validação."
+    - "A associação do roster tardio de Rebeldes a partidas específicas da Nexus Series II precisa de confirmação."
+  changes_outside_scope: "Nenhum seed/cartão ou bot foi alterado; calibração não realizada."
+last_batch_completion:
+  id: B-002
+  completed_at: "2026-12-04"
+  result: "37 snapshots; 180 cartas event-scoped adicionadas; 175 IDs anteriores preservados; 20 lineups da carreira mapeados."
+  evidence: ".atena/evidence/CARREIRA-B002-POPULACAO.md"
+  checks: "Catálogo carregado; snapshots posicionais 1–5 completos; referências de pro válidas; 20 lineups iguais aos rosters mapeados; pve_bots.json sem alteração; regiões EU/SEA/NA conferidas."
+  limitations:
+    - "Na’Vi TI1 sem posição/pro_id novo até validar as posições individuais."
+    - "15 cartas novas sem signature_pool pesquisado; 58 sem art_key novo confirmado."
+    - "Sem calibração de poder/taxa de vitória ou economia/drop."
+    - "Roster tardio de Rebeldes não associado a partidas; não cobre todos os eventos 2026."
+  changes: "Regiões spirit_2026=EU, og_2026=SEA e gamerlegion_2026=NA; nenhum dos 175 registros/IDs antigos foi alterado."
+next_checkpoint:
+  id: B-003
+  status: COMPLETED
+  proposal: ".atena/vault/drafts/PLAN-DOTA86-056-B003-progressao.md"
+  scope: "Pro Net em quatro fases (aleatório sem itens; aleatório com itens; heróis nas funções certas; pros nas posições certas), dez adversários por fase (40 desafios); Amador usa carta de time; seis trilhas independentes; migração aditiva; primeiro clear com carta elegível; dados limitados aos 35 times; sem calibração. SEA/NA ficam curtas."
+  prepared_at: "2026-12-04"
+  approved_at: "2026-12-04"
+  approved_by: "usuário"
+  approval_required: false
+  completed_substeps:
+    - id: S-005a
+      evidence: ".atena/evidence/CARREIRA-B003-MANIFESTO.md"
+      result: "Manifesto executável: quatro fases x dez desafios; seis trilhas, 22 equipes com rosters completos e referências persistidas."
+    - id: S-005b
+      evidence: ".atena/evidence/CARREIRA-B003-IMPLEMENTACAO.md"
+      result: "Geradores de lineup, progresso separado e migration aditiva/lazy implementados; cursor antigo preservado."
+    - id: S-005c
+      evidence: ".atena/evidence/CARREIRA-B003-IMPLEMENTACAO.md"
+      result: "Batalhas, progressão, reward único de carta por competição, desbloqueios e telas integrados."
+    - id: S-005d
+      evidence: ".atena/evidence/CARREIRA-B003-IMPLEMENTACAO.md"
+      result: "Validação concluída: 479 testes passaram, 1 ignorado, nenhum erro/falha; migrations, manifesto, checks e limitações registrados."
+suspension: null
+deferred_requests: []
+batch_completion:
+  id: B-003
+  completed_at: "2026-12-04"
+  result: "Career progression implemented and validated: 479 tests passed, 1 skipped, no failures; migration 0044 applied."
+  evidence: ".atena/evidence/CARREIRA-B003-IMPLEMENTACAO.md"
+  calibration: "not run"
+  account_reset: "not executed; reserved until full card population"
+validation_update:
+  date: "2026-12-04"
+  migration:
+    id: "0044_alter_card_card_id"
+    card_id_max_length: 128
+    approved_by: "usuário"
+    applied: true
+  checks:
+    career_tests: "8/8 passed"
+    prior_focused_routing_regressions: "25/25 passed"
+    django_check: passed
+    makemigrations_check: passed
+    manifest: "40 Pro Net challenges; 22 regional rosters; 67 bots"
+    py_compile: passed
+    git_diff_check: passed
+  full_suite: "All 42 api/game test modules passed in three bounded runs: 147/147, 159/159 (1 skipped), 173/173; 479 total, no failures."
+  calibration: "not run"
+  account_reset: "pending after complete card population; not executed"
+proposed_checkpoint:
+  id: B-004a
+  status: SUPERSEDED_PENDING_REVISION_APPROVAL
+  proposal: ".atena/vault/drafts/PLAN-DOTA86-056-B004-populacao-eventos.md"
+  scope: "Inventário somente leitura de eventos, participações e rosters verificáveis em 2026 para os 35 times recomendados, tiers 1–4 e qualifiers; sem alterações em cartas/seeds, calibração ou reset."
+  approval_mode: per-plan
+  approval_required: true
+  approved_by: "usuário"
+  approved_at: "2026-12-04"
+  approval_scope: "Aprovação única para concluir B-004a (inventário) e B-004b (povoamento), nos limites do draft B-004: somente os times/cartas selecionados, preservação dos IDs existentes, lacunas explícitas; sem reset de contas, calibração, seeds, poder, economia ou balanceamento."
+  approval_evidence: "Instrução explícita: 'todo o resto aprovado por plano, agiliza'."
+  checkpoints_included:
+    - B-004a
+    - B-004b
+  reset_approval: not_included
+  calibration_approval: not_included
+  started_at: "2026-12-04"
+  progress: "Ledgers L-001 a L-055 documentados em .atena/evidence/CARREIRA-B004-INVENTARIO.md. L-042 a L-055 converteram quatorze candidatos da fila em ledgers de evento; L-055 TI Southeast Asia Regional Qualifier (Tier 1, 19-23/06) registra OG campeã, classificada ao TI, com roster posicional da fase. L-041 ainda tem outros candidatos e aliases a conferir. B-004a segue em andamento."
+  evidence: ".atena/evidence/CARREIRA-B004-INVENTARIO.md"
+  latest_ledger: "L-055 - The International 2026 Southeast Asia Regional Qualifier: Tier 1 qualifier, 19-23/06; OG venceu Grind Back por 3-1, 1º e classificado ao TI. Roster posicional da qualifier registrado. Total 55 ledgers; B-004a segue com candidatos restantes em L-041."
+  research_update: "Convertidos quatorze candidatos de L-041 em ledgers verificáveis: PREMIER SERIES, 1win Essence I, DreamLeague Division 2 S4, 1win Essence II e III, DreamLeague Season 30, PARI Universe, ESL Challenger China S2/S3, Games of the Future e qualifiers regionais China, SA, Europe e Southeast Asia do TI 2026. Registrados tier, datas, formato, resultados e rosters quando verificáveis; eventos em andamento, stand-ins, aliases e divergências de roster permanecem identificados. Permanecem outros eventos/qualifiers e rosters na fila L-041. Nenhum dado de jogo alterado."
+proposed_revision:
+  id: PLAN-DOTA86-059
+  spec_id: SPEC-DOTA86-059
+  revision: 1
+  status: APPROVED_IN_PROGRESS
+  approval_mode: per-plan
+  checkpoint: B-004-R2
+  approval_required: false
+  approved_by: "usuário"
+  approved_at: "2026-12-05"
+  approval_evidence: "Aprovação explícita do usuário: 'aprovado' em resposta ao pedido de aprovação do SPEC-DOTA86-059 r1, incluindo reset global de progressão nos limites do escopo."
+  approval_scope: "Uma aprovação única cobre B-004a inventário, B-004b povoamento, B-004c auditoria e B-004d reset global de progresso de todas as contas, nos limites de SPEC-DOTA86-059 r1. Reset após povoamento validado e backup/restauração comprovados; preserva login, identidade, benefícios externos e Ledger histórico. Calibração, publicação e deploy excluídos."
+  supersedes: "A aprovação per-plan anterior cobria apenas inventário e povoamento e excluía reset; não autoriza este escopo ampliado."
+  evidence: ".atena/specs/SPEC-DOTA86-059/spec.md"
+  current_step: B-004a
+  total_steps: 4
+  completed_steps: []
+  remaining_steps: [B-004a, B-004b, B-004c, B-004d]
+  progress: "B-004a em andamento. Revisão estrutural L-041 registrada; 21 linhas anuais com 245 fragmentos brutos (não equivalem a 245 eventos), mais cinco times com fontes anuais frágeis. L-085 Estar Backs no DreamLeague S29 SA CQ; L-086 OG no S29 SEA CQ; L-087 GamerLegion no S29 NA CQ; L-088 BetBoom e 1w na S28 EEU CQ; L-089 BetBoom, 1w e L1GA no ESL Birmingham EEU CQ; L-090 Falcons no S28 WEU CQ; L-091 L1GA no S28 EEU OQ1. Registros recentes: PlayTime PGL W7 Asia CQ em L-057; BLAST Slam IX Europe OQ1/OQ2 em L-081/L-082; BLAST Slam VI Europe OQ2/CQ de L1GA em L-083/L-084. L-079 EPC S3/Hokori e L-080 NEXUS II/Rebeldes preservam conflitos. Pendentes: confirmar L1GA no Slam VI OQ1; qualifiers PGL/DreamLeague/ESL sem ledger; cinco fontes anuais frágeis e demais Tier 3/4/nacionais/semanais. Inventário anual não completo. 91 ledgers únicos; nenhum catálogo, conta ou banco alterado."
+  latest_ledger: "L-091 - DreamLeague Season 28 Eastern Europe Open Qualifier 1: L1GA TEAM 2º; roster v1olent`, erase, bb3px, slimeyao, RESPECT."
+  evidence: ".atena/evidence/CARREIRA-B004-INVENTARIO.md"

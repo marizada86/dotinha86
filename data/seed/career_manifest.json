@@ -1,0 +1,532 @@
+{
+ "version": 1,
+ "source_evidence": ".atena/evidence/CARREIRA-B001-TIMES-TABELA.md",
+ "roster_evidence": ".atena/evidence/CARREIRA-B002-POPULACAO.md",
+ "scope_note": "Base histórica e temporadas identificadas por grupo estável de desafios. A curva dos confrontos de 2026 fica no arquivo de balanceamento da Carreira.",
+ "pro_net": {
+  "id": "pro_net",
+  "name": "Pro Net",
+  "team_card": false,
+  "mixed_pros": true,
+  "phases": [
+   {
+    "id": "random_no_items",
+    "name": "Primeiros confrontos",
+    "count": 10,
+    "items": false,
+    "hero_roles": false,
+    "pro_positions": false,
+    "tip": "Teste a formação sorteada. Você pode trocar heróis e pros antes de jogar."
+   },
+   {
+    "id": "heroes_in_roles",
+    "name": "Heróis nas funções certas",
+    "count": 10,
+    "items": false,
+    "hero_roles": true,
+    "pro_positions": false,
+    "tip": "O rival já coloca os heróis em funções aptas. Experimente um herói indicado para a posição que você está editando."
+   },
+   {
+    "id": "pros_in_positions",
+    "name": "Pros nas posições certas",
+    "count": 10,
+    "items": false,
+    "hero_roles": true,
+    "pro_positions": true,
+    "tip": "O rival agora alinha os pros às posições. Teste um pro da posição para aumentar o poder nessa rota."
+   },
+   {
+    "id": "build",
+    "name": "Itens por fase",
+    "count": 10,
+    "items": true,
+    "hero_roles": true,
+    "pro_positions": true,
+    "tip": "O rival começa pelos itens iniciais e depois compra no Mid e no Late. Confira a previsão de compras para ordenar sua build."
+   }
+  ]
+ },
+ "amateur": {
+  "id": "amateur",
+  "name": "Circuito Amador",
+  "team_card": true,
+  "note": "Adversários amadores usam carta de time."
+ },
+ "tracks": [
+  {
+   "id": "WEU",
+   "name": "WEU",
+   "competition": "The International 2026 · convites WEU",
+   "teams": [
+    "liquid_2026",
+    "falcons_2026",
+    "1win_2026"
+   ],
+   "source": "https://www.gosugamers.net/dota2/news/78497-the-international-2026-direct-invites-regional-qualifier-slots-and-schedule-announced",
+   "stage_group": 0,
+   "season": 2026
+  },
+  {
+   "id": "EEU",
+   "name": "EEU",
+   "competition": "The International 2026 · convites EEU",
+   "teams": [
+    "aurora_2026",
+    "yandex_2026",
+    "betboom_2026"
+   ],
+   "source": "https://www.gosugamers.net/dota2/news/78497-the-international-2026-direct-invites-regional-qualifier-slots-and-schedule-announced",
+   "stage_group": 1,
+   "season": 2026
+  },
+  {
+   "id": "CN",
+   "name": "CN",
+   "competition": "The International 2026 · China",
+   "teams": [
+    "xtreme_2026",
+    {
+     "team_id": "vici_2026",
+     "snapshot_id": "vici_2026_ti26_cn_rq"
+    },
+    {
+     "team_id": "resilience_2026",
+     "snapshot_id": "resilience_2026_ti26_cn_rq"
+    },
+    {
+     "team_id": "roar_gaming_2026",
+     "snapshot_id": "roar_gaming_2026_ti26_cn_rq"
+    },
+    {
+     "team_id": "grey_track_2026",
+     "snapshot_id": "grey_track_2026_ti26_cn_rq"
+    },
+    {
+     "team_id": "cloud_rising_2026",
+     "snapshot_id": "cloud_rising_2026_ti26_cn_rq"
+    },
+    {
+     "team_id": "game_master_2026",
+     "snapshot_id": "game_master_2026_ti26_cn_rq"
+    },
+    {
+     "team_id": "team_refuser_2026",
+     "snapshot_id": "team_refuser_2026_ti26_cn_rq"
+    },
+    {
+     "team_id": "yakult_brothers_2026",
+     "snapshot_id": "yakult_brothers_2026_ti26_cn_rq"
+    }
+   ],
+   "source": "https://liquipedia.net/dota2/The_International/2026/China",
+   "stage_group": 2,
+   "season": 2026
+  },
+  {
+   "id": "SEA",
+   "name": "SEA",
+   "competition": "The International 2026 · qualificatória SEA",
+   "teams": [
+    {
+     "team_id": "og_2026",
+     "snapshot_id": "og_2026_ti26_sea_rq"
+    },
+    {
+     "team_id": "mentality_monsters_2026",
+     "snapshot_id": "mentality_monsters_2026_ti26_sea_rq"
+    },
+    {
+     "team_id": "yangon_galacticos_2026",
+     "snapshot_id": "yangon_galacticos_2026_ti26_sea_rq"
+    },
+    {
+     "team_id": "interactive_philippines_2026",
+     "snapshot_id": "interactive_philippines_2026_ti26_sea_rq"
+    },
+    {
+     "team_id": "direborn_2026",
+     "snapshot_id": "direborn_2026_ti26_sea_rq"
+    },
+    {
+     "team_id": "carstensz_2026",
+     "snapshot_id": "carstensz_2026_ti26_sea_rq"
+    },
+    {
+     "team_id": "execration_2026",
+     "snapshot_id": "execration_2026_ti26_sea_rq"
+    },
+    {
+     "team_id": "glyph_2026",
+     "snapshot_id": "glyph_2026_ti26_sea_rq"
+    },
+    {
+     "team_id": "rekonix_2026",
+     "snapshot_id": "rekonix_2026_ti26_sea_rq"
+    },
+    {
+     "team_id": "grind_back_2026",
+     "snapshot_id": "grind_back_2026_ti26_sea_rq"
+    }
+   ],
+   "source": "https://liquipedia.net/dota2/The_International/2026/Southeast_Asia",
+   "stage_group": 3,
+   "season": 2026
+  },
+  {
+   "id": "SA",
+   "name": "SA",
+   "competition": "The International 2026 · qualificatórias SA",
+   "teams": [
+    {
+     "team_id": "lgd_2026",
+     "snapshot_id": "lgd_2026_ti26_sa_rq"
+    },
+    "rebeldes_2026",
+    "team_dk_2026",
+    {
+     "team_id": "rising_rage_2026",
+     "snapshot_id": "rising_rage_2026_ti26_sa_rq"
+    },
+    {
+     "team_id": "lindorfitos_2026",
+     "snapshot_id": "lindorfitos_2026_ti26_sa_rq"
+    },
+    {
+     "team_id": "red_hot_chilli_pibble_2026",
+     "snapshot_id": "red_hot_chilli_pibble_2026_ti26_sa_rq"
+    },
+    {
+     "team_id": "hokori_2026",
+     "snapshot_id": "hokori_2026_ti26_sa_rq"
+    },
+    {
+     "team_id": "amaru_2026",
+     "snapshot_id": "amaru_2026_ti26_sa_rq"
+    },
+    {
+     "team_id": "estar_backs_2026",
+     "snapshot_id": "estar_backs_2026_ti26_sa_rq"
+    },
+    {
+     "team_id": "playtime_2026",
+     "snapshot_id": "playtime_2026_ti26_sa_rq"
+    },
+    {
+     "team_id": "x5gaming_2026",
+     "snapshot_id": "x5gaming_2026_ti26_sa_rq"
+    },
+    {
+     "team_id": "team_nemesis_2026",
+     "snapshot_id": "team_nemesis_2026_ti26_sa_rq"
+    }
+   ],
+   "snapshots": {
+    "lgd_2026": "lgd_2026_ti2026_sa_qualifier"
+   },
+   "source": "https://liquipedia.net/dota2/The_International/2026/South_America",
+   "stage_group": 4,
+   "season": 2026
+  },
+  {
+   "id": "NA",
+   "name": "NA",
+   "competition": "The International 2026 · qualificatória NA",
+   "teams": [
+    {
+     "team_id": "gamerlegion_2026",
+     "snapshot_id": "gamerlegion_2026_ti26_na_rq"
+    },
+    {
+     "team_id": "gg_boom_2026",
+     "snapshot_id": "gg_boom_2026_ti26_na_rq"
+    },
+    {
+     "team_id": "the_bug_2026",
+     "snapshot_id": "the_bug_2026_ti26_na_rq"
+    },
+    {
+     "team_id": "4_anchors_2026",
+     "snapshot_id": "4_anchors_2026_ti26_na_rq"
+    }
+   ],
+   "source": "https://liquipedia.net/dota2/The_International/2026/North_America",
+   "stage_group": 5,
+   "season": 2026
+  }
+ ],
+ "finals": [
+  {
+   "id": "EU",
+   "name": "TI 2026 · Classificatória Europeia",
+   "competition": "TI 2026 · Classificatória Europeia",
+   "teams": [
+    {
+     "team_id": "vp_prodigy_2026",
+     "snapshot_id": "vp_prodigy_2026_ti26_eu_rq"
+    },
+    {
+     "team_id": "rune_eaters_2026",
+     "snapshot_id": "rune_eaters_2026_ti26_eu_rq"
+    },
+    {
+     "team_id": "ic_insanity_2026",
+     "snapshot_id": "ic_insanity_2026_ti26_eu_rq"
+    },
+    {
+     "team_id": "4ikibamboni_2026",
+     "snapshot_id": "4ikibamboni_2026_ti26_eu_rq"
+    },
+    {
+     "team_id": "modus_2026",
+     "snapshot_id": "modus_2026_ti26_eu_rq"
+    },
+    {
+     "team_id": "team_bald_2026",
+     "snapshot_id": "team_bald_2026_ti26_eu_rq"
+    },
+    {
+     "team_id": "mouz_2026",
+     "snapshot_id": "mouz_2026_ti26_eu_rq"
+    },
+    {
+     "team_id": "enjoy_2026",
+     "snapshot_id": "enjoy_2026_ti26_eu_rq"
+    },
+    {
+     "team_id": "power_rangers_2026",
+     "snapshot_id": "power_rangers_2026_ti26_eu_rq"
+    },
+    {
+     "team_id": "navi_2026",
+     "snapshot_id": "navi_2026_ti26_eu_rq"
+    },
+    {
+     "team_id": "yellow_submarine_2026",
+     "snapshot_id": "yellow_submarine_2026_ti26_eu_rq"
+    },
+    {
+     "team_id": "virtus_pro_2026",
+     "snapshot_id": "virtus_pro_2026_ti26_eu_rq"
+    },
+    {
+     "team_id": "l1_2026",
+     "snapshot_id": "l1_2026_ti26_eu_rq"
+    },
+    {
+     "team_id": "nigma_2026",
+     "snapshot_id": "nigma_2026_ti26_eu_rq"
+    },
+    {
+     "team_id": "parivision_2026",
+     "snapshot_id": "parivision_2026_ti26_eu_rq"
+    },
+    {
+     "team_id": "spirit_2026",
+     "snapshot_id": "spirit_2026_ti26_eu_rq"
+    }
+   ],
+   "source": "https://dotesports.com/dota-2/guides/ti-2026-europe-qualifier-schedule-results",
+   "requires_any": [
+    "WEU",
+    "EEU"
+   ],
+   "stage_group": 6,
+   "season": 2026
+  },
+  {
+   "id": "TI2026",
+   "name": "The International 2026",
+   "competition": "The International 2026",
+   "teams": [
+    {
+     "team_id": "l1_2026",
+     "snapshot_id": "l1_2026_ti26_tournament"
+    },
+    {
+     "team_id": "og_2026",
+     "snapshot_id": "og_2026_ti26_tournament"
+    },
+    {
+     "team_id": "xtreme_2026",
+     "snapshot_id": "xtreme_2026_ti26_tournament"
+    },
+    {
+     "team_id": "lgd_2026",
+     "snapshot_id": "lgd_2026_ti26_tournament"
+    },
+    {
+     "team_id": "gamerlegion_2026",
+     "snapshot_id": "gamerlegion_2026_ti26_tournament"
+    },
+    {
+     "team_id": "resilience_2026",
+     "snapshot_id": "resilience_2026_ti26_tournament"
+    },
+    {
+     "team_id": "aurora_2026",
+     "snapshot_id": "aurora_2026_ti26_tournament"
+    },
+    {
+     "team_id": "vici_2026",
+     "snapshot_id": "vici_2026_ti26_tournament"
+    },
+    {
+     "team_id": "falcons_2026",
+     "snapshot_id": "falcons_2026_ti26_tournament"
+    },
+    {
+     "team_id": "1win_2026",
+     "snapshot_id": "1win_2026_ti26_tournament"
+    },
+    {
+     "team_id": "nigma_2026",
+     "snapshot_id": "nigma_2026_ti26_tournament"
+    },
+    {
+     "team_id": "liquid_2026",
+     "snapshot_id": "liquid_2026_ti26_tournament"
+    },
+    {
+     "team_id": "betboom_2026",
+     "snapshot_id": "betboom_2026_ti26_tournament"
+    },
+    {
+     "team_id": "yandex_2026",
+     "snapshot_id": "yandex_2026_ti26_tournament"
+    },
+    {
+     "team_id": "parivision_2026",
+     "snapshot_id": "parivision_2026_ti26_tournament"
+    },
+    {
+     "team_id": "spirit_2026",
+     "snapshot_id": "spirit_2026_ti26_tournament"
+    }
+   ],
+   "source": "https://dotesports.com/dota-2/news/dota-2-ti-2026-schedule-results",
+   "requires_any": [
+    "EU",
+    "CN",
+    "SEA",
+    "SA",
+    "NA"
+   ],
+   "stage_group": 7,
+   "season": 2026
+  },
+  {
+   "id": "EWC2026",
+   "name": "Esports World Cup 2026",
+   "competition": "Esports World Cup 2026",
+   "teams": [
+    {
+     "team_id": "ic_insanity_2026",
+     "snapshot_id": "ic_insanity_2026_ewc26_tournament"
+    },
+    {
+     "team_id": "team_nemesis_2026",
+     "snapshot_id": "team_nemesis_2026_ewc26_tournament"
+    },
+    {
+     "team_id": "l1_2026",
+     "snapshot_id": "l1_2026_ewc26_tournament"
+    },
+    {
+     "team_id": "power_rangers_2026",
+     "snapshot_id": "power_rangers_2026_ewc26_tournament"
+    },
+    {
+     "team_id": "og_2026",
+     "snapshot_id": "og_2026_ewc26_tournament"
+    },
+    {
+     "team_id": "rekonix_2026",
+     "snapshot_id": "rekonix_2026_ewc26_tournament"
+    },
+    {
+     "team_id": "level_up_2026",
+     "snapshot_id": "level_up_2026_ewc26_tournament"
+    },
+    {
+     "team_id": "gamerlegion_2026",
+     "snapshot_id": "gamerlegion_2026_ewc26_tournament"
+    },
+    {
+     "team_id": "playtime_2026",
+     "snapshot_id": "playtime_2026_ewc26_tournament"
+    },
+    {
+     "team_id": "virtus_pro_2026",
+     "snapshot_id": "virtus_pro_2026_ewc26_tournament"
+    },
+    {
+     "team_id": "xtreme_2026",
+     "snapshot_id": "xtreme_2026_ewc26_tournament"
+    },
+    {
+     "team_id": "lgd_2026",
+     "snapshot_id": "lgd_2026_ewc26_tournament"
+    },
+    {
+     "team_id": "mouz_2026",
+     "snapshot_id": "mouz_2026_ewc26_tournament"
+    },
+    {
+     "team_id": "aurora_2026",
+     "snapshot_id": "aurora_2026_ewc26_tournament"
+    },
+    {
+     "team_id": "liquid_2026",
+     "snapshot_id": "liquid_2026_ewc26_tournament"
+    },
+    {
+     "team_id": "1win_2026",
+     "snapshot_id": "1win_2026_ewc26_tournament"
+    },
+    {
+     "team_id": "rune_eaters_2026",
+     "snapshot_id": "rune_eaters_2026_ewc26_tournament"
+    },
+    {
+     "team_id": "spirit_2026",
+     "snapshot_id": "spirit_2026_ewc26_tournament"
+    },
+    {
+     "team_id": "falcons_2026",
+     "snapshot_id": "falcons_2026_ewc26_tournament"
+    },
+    {
+     "team_id": "nigma_2026",
+     "snapshot_id": "nigma_2026_ewc26_tournament"
+    },
+    {
+     "team_id": "vici_2026",
+     "snapshot_id": "vici_2026_ewc26_tournament"
+    },
+    {
+     "team_id": "yandex_2026",
+     "snapshot_id": "yandex_2026_ewc26_tournament"
+    },
+    {
+     "team_id": "betboom_2026",
+     "snapshot_id": "betboom_2026_ewc26_tournament"
+    },
+    {
+     "team_id": "parivision_2026",
+     "snapshot_id": "parivision_2026_ewc26_tournament"
+    }
+   ],
+   "source": "https://dotesports.com/dota-2/guides/dota-2-ewc-2026-schedule-results",
+   "requires_any": [
+    "EU",
+    "CN",
+    "SEA",
+    "SA",
+    "NA"
+   ],
+   "stage_group": 8,
+   "season": 2026
+  }
+ ]
+}

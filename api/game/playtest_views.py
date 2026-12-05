@@ -43,12 +43,16 @@ def batch_open(request, p, batch_id):
 @require_POST
 @playtest_api
 def tools(request, p):
-    """POST {action: "reset_day"} | {action: "set_stage", cleared: N}. Nada credita moeda; tudo vai para o Ledger."""
+    """Ferramentas pessoais do playtester; cada mutação usa o mesmo gate e um UUID idempotente."""
     b = _body(request)
     if b.get("action") == "reset_day":
         return SB.reset_day(p.pk)
     if b.get("action") == "set_stage":
         return SB.set_stage(p.pk, int(b["cleared"]))
+    if b.get("action") == "reset_account":
+        return SB.reset_account(p.pk, b.get("operation_id"))
+    if b.get("action") == "adjust_balance":
+        return SB.adjust_balance(p.pk, b.get("operation_id"), b.get("resource"), b.get("delta"), b.get("reason"))
     raise S.GameError("Ferramenta inválida")
 
 

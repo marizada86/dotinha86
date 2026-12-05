@@ -10,7 +10,10 @@ Exportar e importar usam o mesmo JSON do retrato.
 from __future__ import annotations
 
 import statistics
+import uuid
 from collections import Counter
+from datetime import timedelta
+from django.db.models import Q
 
 from django.db import transaction
 from django.utils import timezone
@@ -28,7 +31,9 @@ from dota86.strength import strength_index
 
 from . import pvp
 from . import services as S
-from .models import Deck, DefenseDeck, Ledger, Match, Player, PlaytestBatch, SandboxDeck
+from .models import (Achievement, Auction, AuctionBid, Card, DailyActivity, Deck, DefenseDeck, ItemDiscovery, Ledger,
+                     Match, Player, PlaytestBatch, Rating, SandboxDeck, SetClaim, Trade, TradeCard, WalletIntent,
+                     WheelState)
 
 GameError = S.GameError
 MAX_DECKS = 30
@@ -331,6 +336,132 @@ def reset_day(player_id: int) -> dict:
     Ledger.objects.create(player=p, action="playtest_reset", points_after=p.points, fragments_after=p.fragments,
                           detail={"before": before})
     return {"before": before}
+
+
+MAX_TEST_BALANCE = 2_147_483_647
+
+
+def _parse_operation_id(value) -> uuid.UUID:
+    try:
+        return uuid.UUID(str(value))
+    except (ValueError, TypeError, AttributeError):
+        raise GameError("Identificador da operação inválido") from None
+
+
+def _existing_operation(player: Player, operation_id: uuid.UUID, action: str, signature: dict) -> dict | None:
+    row = Ledger.objects.filter(player=player, operation_id=operation_id).first()
+    if row is None:
+        return None
+    if row.action != action or (row.detail or {}).get("signature") != signature:
+        raise GameError("Este identificador já foi usado em outra operação")
+    return (row.detail or {}).get("result", {})
+
+
+def _reset_blocker(player: Player) -> str | None:
+    cards = Card.objects.filter(owner=player)
+    card_ids = cards.values_list("pk", flat=True)
+    now = timezone.now()
+    if cards.filter(Q(trade_listed=True) | Q(market_reserved=True)).exists():
+        return "Retire suas cartas de ofertas e reservas do mercado antes de reiniciar."
+    if TradeCard.objects.filter(card_pk__in=card_ids, trade__status=Trade.Status.PENDING,
+                                trade__expires__gt=now).exists():
+        return "Encerre suas trocas pendentes antes de reiniciar."
+    if Auction.objects.filter(card__owner=player, status=Auction.Status.OPEN).exists():
+        return "Encerre seus leilões ativos antes de reiniciar."
+    if AuctionBid.objects.filter(bidder=player, auction__status=Auction.Status.OPEN).exists():
+        return "Resolva seus lances em leilões ativos antes de reiniciar."
+    if WalletIntent.objects.filter(player=player, state__in=("registered", "confirming", "pending_delivery")).exists():
+        return "Aguarde suas compras pendentes serem concluídas antes de reiniciar."
+    return None
+
+
+@transaction.atomic
+def reset_account(player_id: int, operation_value) -> dict:
+    """Recomeça o estado local de jogo, preservando identidade, entitlement e Ledger histórico."""
+    operation_id = _parse_operation_id(operation_value)
+    p = Player.objects.select_for_update().get(pk=player_id)
+    signature = {"kind": "account_reset", "version": 1}
+    previous = _existing_operation(p, operation_id, "playtest_account_reset", signature)
+    if previous is not None:
+        return previous
+    blocker = _reset_blocker(p)
+    if blocker:
+        raise GameError(blocker)
+
+    before = {"points": p.points, "fragments": p.fragments, "generation": p.progress_generation}
+    old_points, old_fragments = p.points, p.fragments
+
+    Match.objects.filter(owner=p).delete()
+    Deck.objects.filter(owner=p).delete()
+    SandboxDeck.objects.filter(owner=p).delete()
+    PlaytestBatch.objects.filter(owner=p).delete()
+    Card.objects.filter(owner=p).delete()
+    ItemDiscovery.objects.filter(player=p).delete()
+    SetClaim.objects.filter(player=p).delete()
+    Achievement.objects.filter(player=p).delete()
+    DefenseDeck.objects.filter(player=p).delete()
+    Rating.objects.filter(player=p).delete()
+    WheelState.objects.filter(player=p).delete()
+    DailyActivity.objects.filter(player=p).delete()
+
+    p.points, p.fragments = E.STARTER_KIT_POINTS, E.STARTER_KIT_FRAGMENTS
+    p.vip_trial_used = False
+    p.day = None
+    p.full_reward_matches = p.chests_bought = p.singles_bought = p.free_chests_claimed = p.forges_today = 0
+    p.singles_window = 0
+    p.pve_cleared = 0
+    p.career_progress = S.new_player_career_progress()
+    p.starter_chests_left = E.STARTER_CHESTS
+    p.pity_epic = p.pity_legendary = 0
+    p.guide = {}
+    p.title = ""
+    p.patch_seen = ""
+    p.perks = []
+    p.deck_slots = None
+    p.decks_saved = 0
+    p.auto_repair = None
+    p.progress_generation += 1
+    p.save(update_fields=("points", "fragments", "vip_trial_used", "day", "full_reward_matches", "chests_bought",
+                          "singles_bought", "singles_window", "free_chests_claimed", "forges_today", "pve_cleared",
+                          "career_progress", "starter_chests_left", "pity_epic", "pity_legendary", "guide", "title",
+                          "patch_seen", "perks", "deck_slots", "decks_saved", "auto_repair", "progress_generation"))
+    result = {"reset": True, "points": p.points, "fragments": p.fragments,
+              "starter_chests_left": p.starter_chests_left, "generation": p.progress_generation}
+    Ledger.objects.create(player=p, action="playtest_account_reset", operation_id=operation_id,
+                          points_delta=p.points - old_points, fragments_delta=p.fragments - old_fragments,
+                          points_after=p.points, fragments_after=p.fragments,
+                          detail={"signature": signature, "before": before, "result": result})
+    return result
+
+
+@transaction.atomic
+def adjust_balance(player_id: int, operation_value, resource, delta, reason) -> dict:
+    operation_id = _parse_operation_id(operation_value)
+    if resource not in ("points", "fragments"):
+        raise GameError("Escolha Pontos ou Fragmentos")
+    if type(delta) is not int or delta == 0 or abs(delta) > MAX_TEST_BALANCE:
+        raise GameError("O ajuste deve ser um número inteiro diferente de zero dentro do limite")
+    if not isinstance(reason, str) or not reason.strip() or len(reason.strip()) > 200:
+        raise GameError("Informe um motivo de até 200 caracteres")
+    reason = reason.strip()
+    p = Player.objects.select_for_update().get(pk=player_id)
+    signature = {"kind": "balance_adjustment", "resource": resource, "delta": delta, "reason": reason}
+    previous = _existing_operation(p, operation_id, "playtest_balance_adjustment", signature)
+    if previous is not None:
+        return previous
+    before = {"points": p.points, "fragments": p.fragments}
+    after = before[resource] + delta
+    if not 0 <= after <= MAX_TEST_BALANCE:
+        raise GameError(f"O saldo de {resource} deve ficar entre 0 e {MAX_TEST_BALANCE}")
+    setattr(p, resource, after)
+    p.save(update_fields=[resource])
+    result = {"resource": resource, "delta": delta, "points": p.points, "fragments": p.fragments}
+    Ledger.objects.create(player=p, action="playtest_balance_adjustment", operation_id=operation_id,
+                          points_delta=delta if resource == "points" else 0,
+                          fragments_delta=delta if resource == "fragments" else 0,
+                          points_after=p.points, fragments_after=p.fragments,
+                          detail={"signature": signature, "before": before, "result": result})
+    return result
 
 
 @transaction.atomic

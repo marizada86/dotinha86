@@ -7,6 +7,19 @@
 .pve-side.you .pve-pw { color: var(--luz); }
 .pve-side.them .pve-who { color: var(--sombra); }
 .pve-pw { font-family: var(--fonte-numero); font-weight: 700; font-size: 36px; line-height: 1; font-variant-numeric: tabular-nums; }
+.pve-level { display: inline-flex; align-items: center; gap: 5px; font-weight: 700; }
+.pve-level.far-below { color: #b7b8bd; }
+.pve-level.below { color: #57c978; }
+.pve-level.above { color: #efc44f; }
+.pve-level.far-above { color: #ef6868; }
+.pve-level.unknown { color: var(--texto-suave); }
+.pve-opponent-name.far-below { color: #b7b8bd; }
+.pve-opponent-name.below { color: #57c978; }
+.pve-opponent-name.above { color: #efc44f; }
+.pve-opponent-name.far-above { color: #ef6868; }
+.pve-opponent-name.unknown { color: var(--texto-suave); }
+.stage .pve-level { font-size: 12px; }
+.pve-level-legend { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px; }
 .pve-heroes { max-width: 34ch; }
 .pve-center { display: grid; justify-items: center; gap: var(--esp-2); text-align: center; }
 .pve-center .ico { color: var(--texto-2); }

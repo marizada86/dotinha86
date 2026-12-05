@@ -640,6 +640,17 @@ select.mini option { color: var(--texto); }
 .pt-batch-table th { color: var(--texto-2); font: 600 11px var(--fonte-numero); text-transform: uppercase; letter-spacing: .05em; }
 .pt-batch-table td:last-child { text-align: right; }
 .pt-account .row { align-items: end; }
+.pt-account-reset { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px 0; border-top: 1px solid var(--pedra-600); }
+.pt-account-reset h3 { margin: 0 0 4px; color: var(--texto-2); }
+.pt-account-reset p { margin: 0; max-width: 760px; }
+.pt-balance-form { display: grid; gap: 10px; padding-bottom: 10px; border-bottom: 1px solid var(--pedra-600); }
+.pt-balance-form .field, .pt-balance-form input { min-width: 0; width: 100%; }
+.pt-balance-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.pt-balance-group { min-width: 0; margin: 0; padding: 10px; border: 1px solid var(--pedra-600); border-radius: 8px; }
+.pt-balance-group legend { padding: 0 4px; color: var(--texto-2); font-weight: 600; }
+.pt-balance-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.pt-balance-actions button { width: 100%; min-height: 40px; font-variant-numeric: tabular-nums; }
+@media (max-width: 600px) { .pt-account-reset, .pt-balance-options { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 820px) { .pt-batch button, .pt-account button, .console-head button { min-height: 40px; } .pt-batch .chip { min-width: 48px; } }
 @media (max-width: 1280px) { .pt-match { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 1100px) { .pt-result { grid-template-columns: minmax(0, 1fr); } .console { position: static; max-height: none; grid-template-rows: none; } .console-list { max-height: 50vh; } .console-detail { max-height: none; } }

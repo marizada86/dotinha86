@@ -35,6 +35,11 @@ eq("v1 → v2", toSnapshot(deck, pool), v2);
 const v2top = { ...v2, slots: v2.slots.map((s) => ({ ...s, starting: s.starting.map(([i, r]) => [i, r, 1, 4]) })) };
 const back = fromSnapshot(cat, v2top);
 eq("ida e volta v2", toSnapshot(back.deck, back.pool), v2top);
+const v3 = { ...v2top, v: 3, slots: v2top.slots.map((s) => s.pos === 1
+  ? { ...s, mid_items: [[i1, "common", 2, mid.common]] } : s) };
+const midBuild = fromSnapshot(cat, v3);
+eq("ida e volta v3 com fila do Mid", toSnapshot(midBuild.deck, midBuild.pool), v3);
+eq("prune mantém a fila do Mid", toSnapshot(midBuild.deck, prune(midBuild.deck, midBuild.pool)), v3);
 
 // máximo editável só dentro da faixa, e o item fica cheio
 const it = pool[deck.slots[0].starting[0]];
@@ -74,8 +79,8 @@ eq("cópia com id novo", cp.id !== cands[0].id && !cp.id.startsWith("cat:"), tru
 
 // versão desconhecida é recusada
 let threw = false;
-try { fromSnapshot(cat, { ...snap, v: 3 }); } catch { threw = true; }
-eq("versão 3 recusada", threw, true);
+try { fromSnapshot(cat, { ...snap, v: 4 }); } catch { threw = true; }
+eq("versão 4 recusada", threw, true);
 
 if (fails.length) {
   console.error(fails.join("\n"));

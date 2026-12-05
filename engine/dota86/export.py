@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from . import economy as E
 from . import rules as R
-from .catalog import Catalog
+from .catalog import Catalog, item_fits_build_list
 
 
 def rules_json() -> dict:
@@ -30,6 +30,7 @@ def rules_json() -> dict:
                         "favored": v["favored"]} for k, v in R.TACTICS.items()},
         "syn_apt": R.SYN_APT, "syn_inapt": R.SYN_INAPT, "pro_off_position": R.PRO_OFF_POSITION,
         "starting_gold": R.STARTING_GOLD,
+        "max_items": R.MAX_ITEMS,
         "xp_per_level_step": E.XP_PER_LEVEL_STEP,   # subir do nível n para n+1 custa este × n XP (prévia do treino)
     }
 
@@ -42,7 +43,7 @@ def catalog_json(cat: Catalog) -> dict:
                    for h in cat.heroes.values()],
         "items": [{"id": i.id, "name": i.name, "category": i.category, "tier": i.tier, "cost": i.cost,
                    "attrs": i.attrs, "push": i.push, "passive": i.passive, "required_rarity": i.required_rarity,
-                   "art_key": i.art_key}
+                   "art_key": i.art_key, "build_lists": [queue for queue in R.BUILD_LISTS if item_fits_build_list(i, queue)]}
                   for i in cat.items.values()],
         "pros": [{"id": x.id, "name": x.name, "team": x.team, "position": x.position,
                   "signature_pool": list(x.signature_pool), "edition": x.edition,

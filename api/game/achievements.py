@@ -10,13 +10,14 @@ from django.db.models.functions import TruncDate
 
 from dota86 import achievements as A
 from dota86 import collector
+from dota86 import pve
 from dota86 import sets as SE
 
 from .models import Achievement, Card, Ledger, Match, Player
 
 
 def _days(p: Player, action: str) -> int:
-    return (Ledger.objects.filter(player=p, action=action).annotate(d=TruncDate("created"))
+    return (Ledger.progress(p).filter(action=action).annotate(d=TruncDate("created"))
             .values("d").distinct().count())
 
 
@@ -57,7 +58,7 @@ def facts(p: Player, skip: set[str] = frozenset()) -> dict:
     by = lambda g: [s for s in sets if s.group == g]            # noqa: E731
     count = lambda g: sum(s.id in done for s in by(g))          # noqa: E731
     f = {
-        "starter_opened": p.starter_chests_left == 0 and Ledger.objects.filter(player=p, action="chest_starter").exists(),
+        "starter_opened": p.starter_chests_left == 0 and Ledger.progress(p).filter(action="chest_starter").exists(),
         "deck_complete": "deck-completo" in skip or _deck_complete(p),
         "decks_saved": p.decks.count(),
         "album_pct": 100.0 * found / total if total else 0.0,
@@ -70,13 +71,14 @@ def facts(p: Player, skip: set[str] = frozenset()) -> dict:
         "sets_shop": count("shop"), "sets_shop_total": len(by("shop")),
         "sets_done": len(done), "sets_total": len(sets),
         "requests_approved": p.char_requests.filter(status__in=("approved", "added")).count(),
-        "forges": Ledger.objects.filter(player=p, action="forge").count(),
+        "forges": Ledger.progress(p).filter(action="forge").count(),
         "forge_days": _days(p, "forge"),
-        "fusions": Ledger.objects.filter(player=p, action="fuse").count(),
-        "fused_legendary": Ledger.objects.filter(player=p, action="fuse", detail__to="legendary").exists(),
+        "fusions": Ledger.progress(p).filter(action="fuse").count(),
+        "fused_legendary": Ledger.progress(p).filter(action="fuse", detail__to="legendary").exists(),
         "max_pro_level": cards.filter(kind="pro").aggregate(m=Max("level"))["m"] or 0,
-        "pve_wins": Match.objects.filter(owner=p, mode="pve", won=True, casual=False).count(),
-        "pve_cleared": p.pve_cleared,
+        "pve_wins": Match.objects.filter(owner=p, mode__in=("pve", "career"), won=True, casual=False).count(),
+        "pve_cleared": max(p.pve_cleared, len(pve.CIRCUITS[0].stages)
+                            if (p.career_progress or {}).get("amateur_complete") else 0),
         "arena_wins": rating.wins if rating else 0,
         "defense_wins": rating.defense_wins if rating else 0,
         "peak_rating": rating.rating if rating and (rating.wins or rating.losses) else 0,
@@ -160,8 +162,8 @@ def set_title(p: Player, achievement_id: str | None) -> dict | None:
     return title_of(p)
 
 
-# Páginas trancadas por conquista: Jogar PvE ("Primeiro deck") e Arena PvP ("Pronto para a Arena", D7).
-GATES = {"pve": A.PVE, "pvp": A.ARENA}
+# A Ranked continua trancada pela conquista "Pronto para a Arena".
+GATES = {"pvp": A.ARENA}
 
 
 def has(p: Player, achievement_id: str) -> bool:
@@ -190,27 +192,22 @@ def require_arena(p: Player) -> None:
 
 def _steps(p: Player, achievement_id: str) -> list[dict]:
     """O que falta para a conquista que tranca a página, passo a passo (value/target quando há contagem)."""
-    from dota86 import economy as E
     from dota86 import pve
 
     from .guide import deck_tips
-    opened = E.STARTER_CHESTS - p.starter_chests_left
-    if achievement_id == A.PVE:
-        return [{"label": "Abrir os baús do pacote inicial", "value": opened, "target": E.STARTER_CHESTS,
-                 "done": opened >= E.STARTER_CHESTS},
-                {"label": "Montar e salvar um deck (pro-player e herói nas 5 lanes)", "done": p.decks.exists()}]
     amateur = len(pve.CIRCUITS[0].stages)
     complete = p.achievements.filter(achievement_id="deck-completo").exists() or _deck_complete(p)
     step = {"label": "Salvar um deck completo (pro-player da posição, herói apto e item nas 5 lanes)", "done": complete}
     if not complete:
         step["missing"] = len(deck_tips(p)["gaps"])
-    return [step, {"label": "Vencer o Circuito Amador", "value": min(p.pve_cleared, amateur), "target": amateur,
-                   "done": p.pve_cleared >= amateur}]
+    amateur_done = p.pve_cleared >= amateur or (p.career_progress or {}).get("amateur_complete", False)
+    return [step, {"label": "Vencer o Circuito Amador", "value": amateur if amateur_done else min(p.pve_cleared, amateur), "target": amateur,
+                   "done": amateur_done}]
 
 
 def locks(p: Player) -> dict:
     """GET /api/me: para cada página trancada, a conquista que abre e quanto falta (None = aberta)."""
-    out = {}
+    out = {"pve": None}
     for page, aid in GATES.items():
         if has(p, aid):
             out[page] = None

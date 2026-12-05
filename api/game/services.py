@@ -18,7 +18,7 @@ from dota86 import economy as E
 from dota86 import pve
 from dota86 import rules as R
 from dota86 import sets as SE
-from dota86.catalog import CatalogError, load_catalog
+from dota86.catalog import CatalogError, item_fits_build_list, load_catalog
 from dota86.forecast import card_potentials, forecast_build
 from dota86.match import play_match
 from dota86.model import ItemInstance, Lineup, Slot
@@ -74,9 +74,28 @@ def _locked(player_id: int) -> Player:
     return p
 
 
+def new_player_career_progress() -> dict:
+    """Estado de carreira inicial vigente para uma conta realmente nova."""
+    return {
+        "version": 1,
+        "pro_net_cleared": 0,
+        "tracks_unlocked": False,
+        "tracks": {track["id"]: 0 for track in _career_routes()},
+        "competition_clears": [],
+        "legacy_migrated": False,
+    }
+
+
 @transaction.atomic
 def ensure_player(user) -> Player:
     p, created = Player.objects.get_or_create(user=user)
+    if not p.career_progress:
+        # Contas que já existiam ao introduzir B-003 preservam o histórico linear e pulam o prólogo novo.
+        # Os cursores regionais ficam em zero: o progresso antigo não identifica uma região.
+        p.career_progress = new_player_career_progress() if created else {
+            **new_player_career_progress(), "pro_net_cleared": 40, "tracks_unlocked": True, "legacy_migrated": True,
+        }
+        p.save(update_fields=["career_progress"])
     if created:
         # A conta nasce sem cartas, com o pacote inicial para abrir na Loja (PLAN-DOTA86-012) e o kit do
         # colecionador para completar o deck no dia 1 (PLAN-DOTA86-013 D2)
@@ -88,14 +107,14 @@ def ensure_player(user) -> Player:
     return p
 
 
-def _give(p: Player, cards) -> list[Card]:
-    return [_new_card(p, kind, cid, rarity) for kind, cid, rarity in cards]
+def _give(p: Player, cards, *, market_origin="") -> list[Card]:
+    return [_new_card(p, kind, cid, rarity, market_origin=market_origin) for kind, cid, rarity in cards]
 
 
 # --- cartas ------------------------------------------------------------------
 
 def _new_card(p: Player, kind: str, card_id: str, rarity: str, forged: bool = False, *,
-              durability_max: int | None = None) -> Card:
+              durability_max: int | None = None, market_origin: str = "") -> Card:
     """Item: o máximo é sorteado na faixa da raridade (baú, avulsa); a Forja fica no meio (PLAN-DOTA86-017 Q4).
     `durability_max` explícito: fusão (sorteio com piso)."""
     dur = None
@@ -108,7 +127,7 @@ def _new_card(p: Player, kind: str, card_id: str, rarity: str, forged: bool = Fa
     else:
         durability_max = None
     return Card.objects.create(owner=p, kind=kind, card_id=card_id, rarity=rarity, durability=dur,
-                               durability_max=durability_max, forged=forged)
+                               durability_max=durability_max, forged=forged, market_origin=market_origin)
 
 
 def _pool(kind_key: str) -> list[str]:
@@ -131,17 +150,17 @@ def _pity(p: Player, cards: list[tuple]) -> list[tuple]:
     p.pity_epic, p.pity_legendary = counters["epic"], counters["legendary"]
     p.save(update_fields=["pity_epic", "pity_legendary"])
     if forced:
-        last = Ledger.objects.filter(player=p).order_by("-pk").first()
+        last = Ledger.progress(p).order_by("-pk").first()
         if last and last.action.startswith("chest_"):       # baús do PvE pagam depois do sorteio: sem anotação
             last.detail = {**last.detail, "pity": forced}
             last.save(update_fields=["detail"])
     return [(k, cid, r) for (k, cid, _), r in zip(cards, rarities)]
 
 
-def _draw_chest(p: Player, count: int = E.CHEST_CARDS) -> list[Card]:
+def _draw_chest(p: Player, count: int = E.CHEST_CARDS, *, market_origin="") -> list[Card]:
     slots = E.draw_chest_slots(_rng, count)
     cards = [("item" if key.startswith("item") else key, _rng.choice(_pool(key)), rarity) for key, rarity in slots]
-    return _give(p, _pity(p, cards))
+    return _give(p, _pity(p, cards), market_origin=market_origin)
 
 
 def _in_decks(p: Player) -> set[int]:
@@ -156,6 +175,8 @@ def _owned(p: Player, ids, *, free: bool = False) -> list[Card]:
     cards = list(Card.objects.select_for_update().filter(owner=p, pk__in=ids))
     if len(cards) != len(set(ids)) or len(set(ids)) != len(ids):
         raise GameError("Carta inexistente, repetida ou de outro jogador")
+    if any(c.market_reserved for c in cards):
+        raise GameError("Carta reservada em leilão")
     if free and _in_decks(p) & set(ids):
         raise GameError("Carta em uso num deck; tire do deck antes")
     if free and any(c.locked for c in cards):         # trava de segurança (PLAN-019 S-003): vale para desmontar, fundir e queimar
@@ -174,7 +195,7 @@ def open_chest(player_id: int, source: str, theme: str | None = None, position: 
         p.starter_chests_left -= 1
         _move(p, "chest_starter", index=index + 1)
         owned = list(p.cards.values_list("kind", "card_id"))      # piso invisível no último baú (PLAN-013 D1)
-        return _give(p, chests.starter_chest(catalog(), _rng, index, owned))
+        return _give(p, chests.starter_chest(catalog(), _rng, index, owned), market_origin="starter")
     if source == "themed":
         try:
             chests.themed_pool(catalog(), theme, position)
@@ -184,7 +205,7 @@ def open_chest(player_id: int, source: str, theme: str | None = None, position: 
             raise GameError("Limite diário de baús atingido")
         p.chests_bought += 1
         _move(p, "chest_themed", points=-E.THEMED_CHEST_PRICE, theme=theme, position=position)
-        return _give(p, _pity(p, chests.themed_chest(catalog(), _rng, theme, position)))
+        return _give(p, _pity(p, chests.themed_chest(catalog(), _rng, theme, position)), market_origin="shop")
     if source == "free":
         limit = E.limits(p.is_subscriber)["free_chests"]
         if p.free_chests_claimed >= limit:
@@ -201,9 +222,9 @@ def open_chest(player_id: int, source: str, theme: str | None = None, position: 
     bonus = chests.draw_chest_bonus(chests.pools(catalog()), _rng)
     detail = {"bonus_card": dict(zip(("kind", "card_id", "rarity"), bonus))} if bonus else {}
     _move(p, f"chest_{source}", points=-cost, **detail)
-    cards = _draw_chest(p, E.SHOP_CHEST_CARDS)
+    cards = _draw_chest(p, E.SHOP_CHEST_CARDS, market_origin="shop")
     if bonus:
-        cards.append(_new_card(p, *bonus))
+        cards.append(_new_card(p, *bonus, market_origin="shop"))
     return cards
 
 
@@ -223,8 +244,8 @@ def open_chests(player_id: int, source: str, count: int, theme: str | None = Non
 
 def chests_opened(p: Player) -> int:
     """Baús já abertos pela conta: inicial, grátis, comprados, temáticos e os de circuito (contas antigas contam)."""
-    opened = Ledger.objects.filter(player=p, action__in=["chest_starter", "chest_free", "chest_paid", "chest_themed"]).count()
-    circuit = Ledger.objects.filter(player=p, action="pve_circuit_clear").values_list("detail", flat=True)
+    opened = Ledger.progress(p).filter(action__in=["chest_starter", "chest_free", "chest_paid", "chest_themed"]).count()
+    circuit = Ledger.progress(p).filter(action="pve_circuit_clear").values_list("detail", flat=True)
     return opened + sum((d or {}).get("chests", 0) for d in circuit)
 
 
@@ -233,7 +254,7 @@ def perk_progress(p: Player) -> dict:
     have = dict.fromkeys(("items_repaired", "pairs_fused", "pairs_by_hand", "cards_dismantled", "forges", "trainings",
                           "confirmed_actions"), 0)
     confirmed = ("chest_paid", "chest_themed", "single_card", "fuse_batch", "dismantle", "burn", "auto_repair")
-    rows = Ledger.objects.filter(player=p, action__in=["repair", "fuse", "forge", "train", *confirmed])
+    rows = Ledger.progress(p).filter(action__in=["repair", "fuse", "forge", "train", *confirmed])
     for action, detail in rows.values_list("action", "detail"):
         d = detail or {}
         if (action in confirmed and not d.get("auto")) or (action == "repair" and d.get("cards")):
@@ -249,12 +270,12 @@ def perk_progress(p: Player) -> dict:
         elif action in ("forge", "train"):
             have["forges" if action == "forge" else "trainings"] += 1
     owned = owned_perks(p)
-    days = {timezone.localtime(t).date() for t in Ledger.objects.filter(player=p, action="chest_free").values_list("created", flat=True)}
+    days = {timezone.localtime(t).date() for t in Ledger.progress(p).filter(action="chest_free").values_list("created", flat=True)}
     return {"chests_opened": chests_opened(p), "has_repair_all": int("repair_all" in owned),
             "has_dashboard": int("dashboard" in owned), "free_chest_days": len(days), "decks_saved": p.decks_saved,
             "items_for_auto": have["items_repaired"] if "repair_all" in owned else 0,
             "has_deck": int(p.decks.exists()), "battles_watched": p.matches.filter(watched=True).count(),
-            "wheel_spins": Ledger.objects.filter(player=p, action="wheel_spin").count(), **have}
+            "wheel_spins": Ledger.progress(p).filter(action="wheel_spin").count(), **have}
 
 
 def deck_slots(p: Player) -> int:
@@ -264,7 +285,7 @@ def deck_slots(p: Player) -> int:
 def mark_watched(p: Player, match_id: int) -> dict:
     """A janela avisa que a batalha tocou até o fim (conta para a Melhoria Batalha rápida). Cada partida conta uma vez."""
     done = Match.objects.filter(
-        pk=match_id, owner=p, mode__in=["pve", "pvp"], casual=False, replay__version=2,
+        pk=match_id, owner=p, mode__in=["pve", "career", "pvp"], casual=False, replay__version=2,
     ).update(watched=True)
     if not done:
         raise GameError("Partida inexistente")
@@ -355,14 +376,14 @@ def buy_single(player_id: int, kind: str, card_id: str) -> Card:
     if card_id not in valid:
         raise GameError("Carta inexistente")
     if kind == "pro":                       # só quem já foi vencido no Modo Carreira (pve.career_pros)
-        stage = pve.locked_singles(cat, p.pve_cleared).get(card_id)
+        stage = locked_single_cards(p).get(card_id)
         if stage:
             raise GameError(f"Para comprar {cat.pros[card_id].name}, vença a etapa {stage} do Modo Carreira")
     if p.singles_bought >= E.limits(p.is_subscriber)["singles"]:
         raise GameError("Limite diário de pacotes avulsos atingido")
     p.singles_bought += 1
     _move(p, "single_card", points=-E.SINGLE_CARD_PRICE, kind=kind, card_id=card_id)
-    return _new_card(p, kind, card_id, "common")
+    return _new_card(p, kind, card_id, "common", market_origin="shop")
 
 
 @transaction.atomic
@@ -673,7 +694,7 @@ def forge(player_id: int, item_id: str) -> Card:
 
 # --- deck --------------------------------------------------------------------
 
-def _draft(p: Player, team_card_id: int | None, slots: list[dict], partial: bool):
+def _draft(p: Player, team_card_id: int | None, slots: list[dict], partial: bool, *, loans=None):
     """Confere as cartas do rascunho (dono, tipo, tier, sem repetir) e monta os Slots do motor.
 
     partial=True (prévia ao vivo): aceita posições sem pro/herói e devolve só os slots que já têm herói, com o
@@ -682,16 +703,23 @@ def _draft(p: Player, team_card_id: int | None, slots: list[dict], partial: bool
     cat = catalog()
     ids = [team_card_id] if team_card_id else []
     for s in slots:
-        ids += [x for x in (s.get("pro"), s.get("hero")) if x] + [*s.get("starting", []), *s.get("items", [])]
-    cards = {c.pk: c for c in Card.objects.filter(owner=p, pk__in=ids)}
+        ids += [x for x in (s.get("pro"), s.get("hero")) if x]
+        for queue in R.BUILD_LISTS:
+            items = s.get(queue, [])
+            if not isinstance(items, list) or any(type(item) is not int for item in items):
+                raise GameError("Fila de itens inválida")
+            ids.extend(items)
+    cards = {c.pk: c for c in Card.objects.filter(owner=p, pk__in=ids, market_reserved=False)}
+    if loans:
+        cards.update({pk: loans[pk] for pk in ids if pk in loans})
     if len(ids) != len(set(ids)):
         raise GameError("A mesma carta não pode estar duas vezes no deck")
     if set(ids) - set(cards):
         raise GameError("Carta inexistente ou de outro jogador")
 
-    def need(pk, kind, tier=None):
+    def need(pk, kind, queue=None):
         c = cards[pk]
-        if c.kind != kind or (tier and cat.items[c.card_id].tier != tier):
+        if c.kind != kind or (queue and not item_fits_build_list(cat.items[c.card_id], queue)):
             raise GameError(f"Carta {c.card_id} no lugar errado")
         return c
 
@@ -700,20 +728,19 @@ def _draft(p: Player, team_card_id: int | None, slots: list[dict], partial: bool
     for s in slots:
         pro = need(s["pro"], "pro") if s.get("pro") else None
         hero = need(s["hero"], "hero") if s.get("hero") else None
-        st = [need(i, "item", "initial") for i in s.get("starting", [])]
-        it = [need(i, "item", "complete") for i in s.get("items", [])]
-        if len(st) > R.MAX_ITEMS or len(it) > R.MAX_ITEMS:
-            raise GameError(f"No máximo {R.MAX_ITEMS} itens de cada tipo por posição")
+        groups = {queue: [need(i, "item", queue) for i in s.get(queue, [])] for queue in R.BUILD_LISTS}
+        if len(groups["starting"]) + len(groups["mid_items"]) > R.MAX_ITEMS or len(groups["items"]) > R.MAX_ITEMS:
+            raise GameError(f"No máximo {R.MAX_ITEMS} itens somados no Início e Mid, e {R.MAX_ITEMS} no Late, por posição")
         if hero is None or (pro is None and not partial):
             continue
         pos = int(s["position"])
-        for lst, group in (("starting", st), ("items", it)):
+        for lst, group in groups.items():
             for idx, c in enumerate(group):
                 mapping[(pos, lst, idx)] = c
-        eng_slots.append(Slot(pos, pro.card_id if pro else "", hero.card_id,
-                              [ItemInstance(c.card_id, c.rarity, c.durability, c.durability_max) for c in it], pro.level if pro else 1,
-                              [ItemInstance(c.card_id, c.rarity, c.durability, c.durability_max) for c in st],
-                              pro.rarity if pro else "common", hero.rarity))
+        items = {queue: [ItemInstance(c.card_id, c.rarity, c.durability, c.durability_max) for c in group]
+                 for queue, group in groups.items()}
+        eng_slots.append(Slot(pos, pro.card_id if pro else "", hero.card_id, pro_level=pro.level if pro else 1,
+                              pro_rarity=pro.rarity if pro else "common", hero_rarity=hero.rarity, **items))
     return team, eng_slots, mapping
 
 
@@ -722,12 +749,12 @@ def _missing(slots: list[dict]) -> list[str]:
             for s in slots if not s.get("pro") or not s.get("hero")]
 
 
-def _lineup(p: Player, tactic: str, team_card_id: int | None, slots: list[dict]) -> tuple[Lineup, dict]:
+def _lineup(p: Player, tactic: str, team_card_id: int | None, slots: list[dict], *, loans=None) -> tuple[Lineup, dict]:
     """Monta o Lineup do motor a partir das cartas. Retorna também o mapa (posição, lista, índice) → Card."""
     missing = _missing(slots)
     if missing or len(slots) != len(R.POSITIONS):
         raise GameError("Escolha um pro-player e um herói em cada posição (faltam: " + ", ".join(missing or ["posições"]) + ")")
-    team, eng_slots, mapping = _draft(p, team_card_id, slots, partial=False)
+    team, eng_slots, mapping = _draft(p, team_card_id, slots, partial=False, loans=loans)
     lu = Lineup(eng_slots, team.card_id if team else None, tactic, "jogador", team.rarity if team else "common")
     try:
         catalog().validate_lineup(lu)
@@ -736,7 +763,7 @@ def _lineup(p: Player, tactic: str, team_card_id: int | None, slots: list[dict])
     return lu, mapping
 
 
-def deck_draft_preview(p: Player, tactic: str, team_card: int | None, slots: list[dict]) -> dict:
+def deck_draft_preview(p: Player, tactic: str, team_card: int | None, slots: list[dict], *, loans=None) -> dict:
     """Prévia ao vivo do rascunho, sem salvar (PLAN-DOTA86-008 §2.6, SPEC-DOTA86-009 fase 2).
 
     Completo: potenciais, build, poder por lane e fase e sinergia de cada lane. Incompleto: build das lanes que
@@ -749,10 +776,10 @@ def deck_draft_preview(p: Player, tactic: str, team_card: int | None, slots: lis
     cat = catalog()
     missing = _missing(slots)
     if missing:
-        team, eng_slots, _ = _draft(p, team_card, slots, partial=True)
+        team, eng_slots, _ = _draft(p, team_card, slots, partial=True, loans=loans)
         lu = Lineup(eng_slots, None, tactic, "jogador")
         return {"completo": False, "faltam": missing, "build": forecast_build(cat, lu)}
-    lu, _ = _lineup(p, tactic, team_card, slots)
+    lu, _ = _lineup(p, tactic, team_card, slots, loans=loans)
     lanes = {}
     for sl in lu.slots:
         _, label = synergy(cat, sl)
@@ -762,18 +789,131 @@ def deck_draft_preview(p: Player, tactic: str, team_card: int | None, slots: lis
             "lanes": lanes}
 
 
+@lru_cache(maxsize=1)
+def _pronet_loan_catalog() -> dict[int, Card]:
+    cat = catalog()
+    choices = [("pro", pro.id) for pro in sorted(cat.bot_pros().values(), key=lambda pro: pro.id)]
+    choices += [("hero", hero_id) for hero_id in sorted(cat.heroes)]
+    return {-index: Card(pk=-index, kind=kind, card_id=card_id, rarity="common", level=1)
+            for index, (kind, card_id) in enumerate(choices, 1)}
+
+
+def _pronet_loans(p: Player, stage: int) -> dict[int, Card]:
+    cleared = (p.career_progress or {}).get("pro_net_cleared", 0)
+    if not 10001 <= stage <= 10040 or cleared >= 40:
+        raise GameError("A formação provisória só está disponível durante o Pro Net")
+    if stage > 10001 + cleared and not playtest.is_casual(p):
+        raise GameError("Desafio bloqueado: vença o anterior")
+    return _pronet_loan_catalog()
+
+
+def _pronet_input(draft) -> dict:
+    if not isinstance(draft, dict) or not isinstance(draft.get("slots"), list):
+        raise GameError("Formação provisória inválida")
+    slots = draft["slots"]
+    tactic, team_card = draft.get("tactic"), draft.get("team_card")
+    if not isinstance(tactic, str) or tactic not in R.TACTICS or (team_card is not None and type(team_card) is not int):
+        raise GameError("Tática ou carta de time inválida")
+    if (len(slots) != len(R.POSITIONS) or
+            any(not isinstance(slot, dict) or type(slot.get("position")) is not int or
+                any(slot.get(kind) is not None and type(slot[kind]) is not int for kind in ("pro", "hero"))
+                for slot in slots) or sorted(slot["position"] for slot in slots) != list(R.POSITIONS)):
+        raise GameError("A formação provisória precisa das posições 1 a 5")
+    return {"tactic": tactic, "team_card": team_card, "slots": slots}
+
+
+def _pronet_draft(p, stage, loans, preferred=None):
+    cat = catalog()
+    owned = [card for card in p.cards.filter(kind__in=("pro", "hero"), market_reserved=False).order_by("pk")
+             if card.card_id in (cat.pros if card.kind == "pro" else cat.heroes)]
+    preferred_ids = {slot[kind] for slot in (preferred or {}).get("slots", []) for kind in ("pro", "hero")}
+    phase = _career_stage(stage)["phase"]
+    slots = [{"position": pos, "starting": [], "mid_items": [], "items": []} for pos in R.POSITIONS]
+    for kind in ("pro", "hero"):
+        available = [c for c in [*owned, *loans.values()] if c.kind == kind]
+        _rng.shuffle(available)
+        used = set()
+        for slot in slots:
+            pos = slot["position"]
+
+            def priority(card):
+                if kind == "pro":
+                    fits = not phase["pro_positions"] or cat.pro(card.card_id).position == pos
+                else:
+                    fits = not phase["hero_roles"] or pos in cat.heroes[card.card_id].positions
+                return card.pk > 0, card.pk in preferred_ids, fits
+
+            card = max((c for c in available if c.card_id not in used), key=priority)
+            used.add(card.card_id)
+            slot[kind] = card.pk
+    return {"id": "pro-net", "name": "Formação do Pro Net", "tactic": "balanced", "team_card": None, "slots": slots}
+
+
+def pronet_preparation(p: Player, stage: int) -> dict:
+    loans = _pronet_loans(p, stage)
+    return {"deck": _pronet_draft(p, stage, loans), "loans": [
+        {"id": pk, "kind": card.kind, "card_id": card.card_id, "rarity": card.rarity,
+         "level": 1, "loan": True} for pk, card in loans.items()
+    ]}
+
+
+def pronet_preview(p: Player, stage: int, draft) -> dict:
+    loans = _pronet_loans(p, stage)
+    return deck_draft_preview(p, **_pronet_input(draft), loans=loans)
+
+
+def _pronet_graduation(p: Player, preferred) -> Deck | None:
+    if p.decks.exists():
+        return None
+    loans = _pronet_loan_catalog()
+    draft = _pronet_draft(p, 10040, loans, preferred)
+    items = iter(p.cards.filter(kind="item", durability__gt=0, market_reserved=False,
+                               card_id__in=_pool("item_initial")).order_by("pk")[:len(R.POSITIONS)])
+    basic_item = min(
+        (item for item in catalog().items.values() if item.tier == "initial" and sum(item.attrs.values()) > 0),
+        key=lambda item: item.cost,
+    )
+    granted = []
+    for slot in draft["slots"]:
+        for kind in ("pro", "hero"):
+            if slot[kind] in loans:
+                card = _new_card(p, kind, loans[slot[kind]].card_id, "common")
+                slot[kind] = card.pk
+                granted.append(card.pk)
+        item = next(items, None)
+        if item is None:
+            item = _new_card(p, "item", basic_item.id, "common")
+            granted.append(item.pk)
+        slot["starting"] = [item.pk]
+    deck = save_deck(p.pk, "Meu time do Pro Net", draft["tactic"], None, draft["slots"])
+    Ledger.objects.create(player=p, action="pronet_graduation", points_after=p.points,
+                          fragments_after=p.fragments, detail={"deck": deck.pk, "cards": granted})
+    return deck
+
+
 @transaction.atomic
 def save_deck(player_id: int, name: str, tactic: str, team_card: int | None, slots: list[dict],
               deck_id: int | None = None) -> Deck:
     p = _locked(player_id)
+    deck = p.decks.filter(pk=deck_id).first() if deck_id else Deck(owner=p)
+    if deck is None:
+        raise GameError("Deck inexistente")
+    if deck_id:
+        # Envio de um editor antigo pode omitir a fila; [] explícito é a remoção pedida pelo jogador.
+        mid_by_position = {int(s["position"]): s["mid_items"] for s in deck.slots if s.get("mid_items")}
+        slots = [{**s, "mid_items": mid_by_position[int(s["position"])]}
+                 if "mid_items" not in s and int(s["position"]) in mid_by_position else s for s in slots]
     _lineup(p, tactic, team_card, slots)
     if not deck_id and p.decks.count() >= deck_slots(p):
         raise GameError("Sem vaga para outro deck: exclua um ou compre uma vaga na aba Bancada da Oficina")
-    deck = Deck.objects.get(pk=deck_id, owner=p) if deck_id else Deck(owner=p)
+    changed_build = (deck.tactic, deck.team_card_id, deck.slots) != (tactic, team_card, slots)
     deck.name, deck.tactic, deck.team_card_id, deck.slots = name[:60], tactic, team_card, slots
     deck.save()
     p.decks_saved += 1
     p.save(update_fields=["decks_saved"])
+    if changed_build and not playtest.is_casual(p):
+        Ledger.objects.create(player=p, action="mission_deck_edit", points_after=p.points,
+                              fragments_after=p.fragments, detail={"deck": deck.pk})
     return deck
 
 
@@ -801,7 +941,7 @@ def run_auto_repair(p: Player, deck: Deck) -> int:
     if not cfg["on"] or "auto_repair" not in owned_perks(p):
         return 0
     start = timezone.localtime().replace(hour=0, minute=0, second=0, microsecond=0)
-    spent = -sum(x.fragments_delta for x in Ledger.objects.filter(player=p, action="auto_repair", created__gte=start)
+    spent = -sum(x.fragments_delta for x in Ledger.progress(p).filter(action="auto_repair", created__gte=start)
                  if (x.detail or {}).get("auto"))
     room = min(cfg["cap"] - spent, p.fragments - cfg["reserve"])
     total, done = 0, []
@@ -871,14 +1011,19 @@ def fill_items(p: Player, tactic: str, slots: list[dict]) -> list[dict]:
     """Montador: refaz só os itens, mantendo pro-player e herói de cada lane."""
     if tactic not in R.TACTICS:
         raise GameError("Tática inválida")
-    cards = list(p.cards.order_by("pk"))
+    mid_by_position = {int(s["position"]): s.get("mid_items", []) for s in slots}
+    if any("mid_items" in s for s in slots):
+        _draft(p, None, slots, partial=True)
+    reserved = {pk for items in mid_by_position.values() for pk in items}
+    cards = list(p.cards.exclude(pk__in=reserved).order_by("pk"))
     index = {c.pk: i for i, c in enumerate(cards)}
     fixed = {int(s["position"]): (index.get(s.get("pro")), index.get(s.get("hero"))) for s in slots}
     if set(fixed) != set(R.POSITIONS) or all(h is None for _, h in fixed.values()):
         raise GameError("Escolha os heróis das lanes antes de preencher os itens")
     rows = [(c.kind, c.card_id, c.rarity, c.durability, c.durability_max) for c in cards]
     _, keys = pve.autofill(catalog(), rows, tactic, partial=True, fixed=fixed)
-    return [{"position": pos, "starting": [cards[i].pk for i in k["starting"]], "items": [cards[i].pk for i in k["items"]]}
+    return [{"position": pos, "starting": [cards[i].pk for i in k["starting"][:R.MAX_ITEMS - len(mid_by_position[pos])]],
+             "items": [cards[i].pk for i in k["items"]]}
             for pos, k in keys["slots"].items()]
 
 
@@ -905,10 +1050,191 @@ def circuits(p: Player) -> dict:
     return {"cleared": p.pve_cleared, "total": pve.STAGE_COUNT, "circuits": out}
 
 
+def _career_routes(manifest=None) -> list[dict]:
+    return list(pve.career_routes(manifest).values())
+
+
+def _career_route_unlocked(track, state) -> bool:
+    if not (state.get("tracks_unlocked") or state.get("pro_net_cleared", 0) >= 40):
+        return False
+    requirements = track.get("requires_any", [])
+    cleared = state.get("tracks", {})
+    return not requirements or any(cleared.get(candidate["id"], 0) >= len(candidate["teams"])
+                                   for candidate in _career_routes() if candidate["id"] in requirements)
+
+
+def _career_entries(track):
+    for entry in track["teams"]:
+        team_id = entry if isinstance(entry, str) else entry["team_id"]
+        snapshot_id = (entry.get("snapshot_id") if isinstance(entry, dict) else None) or track.get("snapshots", {}).get(team_id)
+        snapshot = pve.career_team_snapshot(team_id, snapshot_id)
+        event = snapshot.get("event") or track["competition"]
+        yield team_id, snapshot_id, event, snapshot.get("event_id", event), snapshot.get("participant")
+
+
+def _career_stage(stage: int) -> dict | None:
+    manifest = pve.career_manifest()
+    if 10001 <= stage <= 10040:
+        index = stage - 10001
+        cursor = 0
+        for phase in manifest["pro_net"]["phases"]:
+            if cursor <= index < cursor + phase["count"]:
+                local = index - cursor + 1
+                return {"kind": "pro_net", "stage": stage, "stage_key": f"pro_net_{index + 1:02d}",
+                        "phase": phase, "index": local, "of": phase["count"], "final": local == phase["count"],
+                        "competition_id": f"pro_net:{phase['id']}",
+                        "circuit_name": f"Pro Net · {phase['name']}"}
+            cursor += phase["count"]
+    if 10041 <= stage <= 10045:
+        local = stage - 10040
+        circuit, _, bot_spec = pve.stage_info(local)
+        return {"kind": "amateur", "stage": stage, "legacy_stage": local,
+                "stage_key": f"amateur:{local}", "index": local, "of": len(circuit.stages),
+                "final": local == len(circuit.stages), "competition_id": "amateur",
+                "circuit_name": circuit.name, "team_card": bot_spec.team_card}
+    if stage >= pve.CAREER_ROUTE_START:
+        group, local = divmod(stage - pve.CAREER_ROUTE_START, pve.CAREER_ROUTE_SPAN)
+        track = pve.career_routes(manifest).get(group)
+        if track and 1 <= local <= len(track["teams"]):
+            entries = list(_career_entries(track))
+            team_id, snapshot_id, event, event_id, participant = entries[local - 1]
+            competition_entries = [(i, entry[0], entry[1]) for i, entry in enumerate(entries, 1) if entry[3] == event_id]
+            return {"kind": "track", "stage": stage, "stage_key": f"{track['id']}:{local}",
+                    "track": track, "team_id": team_id, "snapshot_id": snapshot_id,
+                    "event": event, "participant": participant, "competition_entries": competition_entries, "index": local,
+                    "of": len(entries), "final": local == competition_entries[-1][0],
+                    "competition_id": f"track:{track['id']}:{event_id}",
+                    "circuit_name": event if participant else f"Circuito Amador · {track['name']} · {event}"}
+    return None
+
+
+def _career_bot_info(stage: dict) -> tuple[Lineup, dict]:
+    cat = catalog()
+    if stage["kind"] == "pro_net":
+        bot = pve.career_pronet_bot(cat, stage["stage"] - 10000)
+    elif stage["kind"] == "amateur":
+        bot = pve.stage_bot(cat, stage["legacy_stage"])
+    else:
+        bot = pve.career_route_bot(cat, stage["team_id"], stage["stage"], stage.get("snapshot_id"))
+    info = {
+        "stage": stage["stage"], "stage_key": stage["stage_key"],
+        "circuit": stage.get("track", {}).get("id", stage["kind"]),
+        "circuit_name": stage["circuit_name"], "index": stage["index"], "of": stage["of"], "final": stage["final"],
+        "tactic": bot.tactic,
+        "team": stage.get("participant") or (f"{cat.teams[bot.team_id].name} {cat.teams[bot.team_id].edition}" if bot.team_id
+                 else "Time misto" if stage["kind"] == "pro_net" else None),
+        "rarity": bot.team_rarity, "level": max((s.pro_level for s in bot.slots), default=1),
+        "initial": sum(len(s.starting) for s in bot.slots), "complete": sum(len(s.items) for s in bot.slots),
+        "heroes": [cat.heroes[s.hero_id].name for s in bot.slots],
+        "hero_ids": [s.hero_id for s in bot.slots],
+        "power": round(effective_power(cat, bot), 1),
+    }
+    if stage["kind"] == "pro_net":
+        info["tip"] = stage["phase"]["tip"]
+    return bot, info
+
+
+def _career_amateur_cursor(p: Player, state: dict) -> int:
+    if "amateur_cleared" in state:
+        return min(5, max(0, int(state["amateur_cleared"])))
+    if state.get("legacy_migrated"):
+        return min(5, max(0, int(p.pve_cleared)))
+    return 0
+
+
+def career_circuits(p: Player) -> dict:
+    """Estado público do Pro Net e das trilhas; o cursor linear legado permanece intacto."""
+    manifest = pve.career_manifest()
+    state = p.career_progress or {}
+    pro_cleared = int(state.get("pro_net_cleared", 0))
+    unlocked = bool(state.get("tracks_unlocked", False)) or pro_cleared >= 40
+    circuits_out = []
+    points, fragments = E.PVE_FIRST_CLEAR[1]
+    pro_stages = []
+    for n in range(1, 41):
+        spec = _career_stage(10000 + n)
+        _, info = _career_bot_info(spec)
+        info["status"] = "cleared" if n <= pro_cleared else "next" if n == pro_cleared + 1 else "locked"
+        info["training_deck"] = pro_cleared < 40
+        info["first_clear"] = {"points": points, "fragments": fragments}
+        pro_stages.append(info)
+    circuits_out.append({"id": "pro_net", "name": manifest["pro_net"]["name"], "stages": pro_stages,
+                         "wear": True, "first_clear": {"points": points, "fragments": fragments},
+                         "circuit_clear": {"chests": 0, "fragments": 0}, "team_card": False,
+                         "cleared": pro_cleared >= 40})
+
+    amateur_cursor = _career_amateur_cursor(p, state)
+    amateur_unlocked = bool(state.get("legacy_migrated")) or pro_cleared >= 40
+    amateur_stages = []
+    amateur_points, amateur_fragments = E.PVE_FIRST_CLEAR[1]
+    for local in range(1, 6):
+        spec = _career_stage(10040 + local)
+        _, info = _career_bot_info(spec)
+        info["status"] = "cleared" if local <= amateur_cursor else "next" if amateur_unlocked and local == amateur_cursor + 1 else "locked"
+        info["first_clear"] = {"points": amateur_points, "fragments": amateur_fragments}
+        info["competition_cleared"] = amateur_cursor >= 5
+        amateur_stages.append(info)
+    chests, circuit_fragments = E.PVE_CIRCUIT_CLEAR[1]
+    circuits_out.append({"id": "amateur", "name": "Circuito Amador", "stages": amateur_stages,
+                         "wear": 1 not in R.PVE_NO_WEAR_CIRCUITS,
+                         "first_clear": {"points": amateur_points, "fragments": amateur_fragments},
+                         "circuit_clear": {"chests": chests, "fragments": circuit_fragments},
+                         "team_card": True, "cleared": amateur_cursor >= 5,
+                         "locked": not amateur_unlocked,
+                         "competition_cleared": amateur_cursor >= 5})
+
+    tracks_state = state.get("tracks", {})
+    regional_total = 0
+    for group, track in pve.career_routes(manifest).items():
+        route_open = _career_route_unlocked(track, state)
+        cleared = int(tracks_state.get(track["id"], 0))
+        track_stages = []
+        event_ids = set()
+        for local, team_id in enumerate(track["teams"], 1):
+            n = pve.career_stage_number(group, local)
+            spec = _career_stage(n)
+            _, info = _career_bot_info(spec)
+            event_ids.add(spec["competition_id"])
+            info["competition_cleared"] = spec["competition_id"] in state.get("competition_clears", [])
+            info["status"] = "cleared" if local <= cleared else "next" if route_open and local == cleared + 1 else "locked"
+            info["first_clear"] = {"points": E.PVE_FIRST_CLEAR[2][0], "fragments": E.PVE_FIRST_CLEAR[2][1]}
+            track_stages.append(info)
+        regional_total += len(track_stages)
+        circuits_out.append({"id": track["id"], "name": track["name"], "competition": track["competition"],
+                             "season": track.get("season", 2026),
+                             "source": track["source"], "stages": track_stages, "wear": True,
+                             "team_card": True,
+                             "first_clear": {"points": E.PVE_FIRST_CLEAR[2][0], "fragments": E.PVE_FIRST_CLEAR[2][1]},
+                             "circuit_clear": {"chests": 0, "fragments": 0},
+                             "cleared": bool(track_stages) and cleared >= len(track_stages),
+                             "locked": not route_open, "requires_any": track.get("requires_any", []),
+                             "competition_cleared": bool(event_ids) and event_ids.issubset(set(state.get("competition_clears", [])))})
+    cleared_total = pro_cleared + amateur_cursor + sum(min(len(track["teams"]), tracks_state.get(track["id"], 0))
+                                                    for track in _career_routes(manifest))
+    return {"cleared": cleared_total, "total": 45 + regional_total, "tracks_unlocked": unlocked,
+            "tracks": tracks_state, "circuits": circuits_out}
+
+
+def career_progress_counts(p: Player) -> tuple[int, int]:
+    manifest = pve.career_manifest()
+    state = p.career_progress or {}
+    routes = _career_routes(manifest)
+    total = 45 + sum(len(track["teams"]) for track in routes)
+    cleared = min(40, int(state.get("pro_net_cleared", 0)))
+    cleared += _career_amateur_cursor(p, state)
+    cleared += sum(min(len(track["teams"]), int(state.get("tracks", {}).get(track["id"], 0)))
+                   for track in routes)
+    return cleared, total
+
+
 @transaction.atomic
-def battle_pve(player_id: int, deck_id: int, stage: int) -> Match:
+def battle_pve(player_id: int, deck_id: int | None, stage: int, *, draft=None) -> Match:
     """Partida do circuito PvE. Conta playtester (PLAN-DOTA86-011): partida casual, sem trava de etapa, que não
     gasta nem paga nada (PC2); guarda o trace do motor e o que uma conta normal teria ganho (PC3)."""
+    if stage >= 10000:
+        return battle_career(player_id, deck_id, stage, draft=draft)
+    if draft is not None:
+        raise GameError("A formação provisória só pode jogar no Pro Net")
     p = _locked(player_id)
     casual = playtest.is_casual(p)
     from . import achievements as AC
@@ -919,7 +1245,9 @@ def battle_pve(player_id: int, deck_id: int, stage: int) -> Match:
         raise GameError("Etapa bloqueada: vença a etapa anterior")
     circuit = pve.stage_info(stage)[0]
     deck = Deck.objects.get(pk=deck_id, owner=p)
-    repaired = 0 if casual else run_auto_repair(p, deck)
+    repeat = stage <= p.pve_cleared
+    protected_repeat = repeat and not _full_reward(p)
+    repaired = 0 if casual or protected_repeat else run_auto_repair(p, deck)
     lu, mapping = _lineup(p, deck.tactic, deck.team_card_id, deck.slots)
     seed = _rng.randrange(1 << 31)
     bot = pve.stage_bot(catalog(), stage)
@@ -931,7 +1259,6 @@ def battle_pve(player_id: int, deck_id: int, stage: int) -> Match:
     pay = _payout(p, won, res)
     vip, full, points, frags, xp = pay["vip"], pay["full_reward"], pay["points"], pay["fragments"], pay["pro_xp"]
     first = won and stage == p.pve_cleared + 1
-    repeat = stage <= p.pve_cleared        # etapa já vencida: a janela toca a versão curta (SPEC-DOTA86-045)
     fm = E.VIP_FIRST_CLEAR_MULT if vip else 1.0
     first_clear = dict(zip(("points", "fragments"), (round(x * fm) for x in E.PVE_FIRST_CLEAR[circuit.id]))) if first else None
 
@@ -952,10 +1279,12 @@ def battle_pve(player_id: int, deck_id: int, stage: int) -> Match:
                                     replay=res.replay(), rewards=rewards, casual=True, trace=res.trace)
 
     # desgaste: só itens comprados (PLAN-002 Q5); o tutorial pode não gastar (R.PVE_NO_WEAR_CIRCUITS)
-    worn = _wear(res, mapping) if circuit.id not in R.PVE_NO_WEAR_CIRCUITS else []
+    worn = _wear(res, mapping) if not protected_repeat and circuit.id not in R.PVE_NO_WEAR_CIRCUITS else []
     rewards = _apply_payout(p, deck, pay, worn, "match_reward", seed=seed, won=won, stage=stage)
     if repeat:
         rewards["repeat"] = True
+    if protected_repeat:
+        rewards["wear_waived"] = True
     if repaired:
         rewards["auto_repair"] = repaired
 
@@ -966,7 +1295,7 @@ def battle_pve(player_id: int, deck_id: int, stage: int) -> Match:
         rewards["first_clear"] = first_clear
         if pve.is_circuit_final(stage):
             chests, cf = E.PVE_CIRCUIT_CLEAR[circuit.id]
-            cards = [c for _ in range(chests) for c in _draw_chest(p)]
+            cards = [c for _ in range(chests) for c in _draw_chest(p, market_origin="career")]
             _move(p, "pve_circuit_clear", fragments=cf, circuit=circuit.id, chests=chests)
             rewards["circuit_clear"] = {"circuit": circuit.name, "chests": chests, "fragments": cf,
                                         "cards": [c.pk for c in cards]}
@@ -983,10 +1312,209 @@ def battle_pve(player_id: int, deck_id: int, stage: int) -> Match:
                                 rewards=rewards)
 
 
+@transaction.atomic
+def battle_career(player_id: int, deck_id: int | None, stage_number: int, *, draft=None) -> Match:
+    """Batalha do Pro Net/trilha, sem modificar o cursor linear legado."""
+    p = _locked(player_id)
+    casual = playtest.is_casual(p)
+    stage = _career_stage(stage_number)
+    if stage is None:
+        raise GameError("Desafio de carreira inexistente")
+    state = dict(p.career_progress or {})
+    tracks = dict(state.get("tracks", {}))
+    if stage["kind"] == "pro_net":
+        cursor = int(state.get("pro_net_cleared", 0))
+        progress_index = stage["stage"] - 10000
+    elif stage["kind"] == "amateur":
+        if not state.get("legacy_migrated") and not state.get("tracks_unlocked", False) and not casual:
+            raise GameError("Conclua o Pro Net para liberar o Circuito Amador")
+        cursor = _career_amateur_cursor(p, state)
+        progress_index = stage["index"]
+    else:
+        if not _career_route_unlocked(stage["track"], state) and not casual:
+            raise GameError("Conclua uma das trilhas anteriores para liberar esta fase"
+                            if stage["track"].get("requires_any") else "Conclua o Pro Net para liberar as trilhas regionais")
+        cursor = int(tracks.get(stage["track"]["id"], 0))
+        progress_index = stage["index"]
+    if progress_index > cursor + 1 and not casual:
+        raise GameError("Desafio bloqueado: vença o anterior")
+
+    repeat = progress_index <= cursor
+    protected_repeat = repeat and not _full_reward(p)
+    if draft is not None:
+        deck, repaired = None, 0
+        loans = _pronet_loans(p, stage_number)
+        draft = _pronet_input(draft)
+        tactic, team_id, slots = draft["tactic"], draft["team_card"], draft["slots"]
+        lu, mapping = _lineup(p, tactic, team_id, slots, loans=loans)
+    else:
+        deck = Deck.objects.get(pk=deck_id, owner=p)
+        repaired = 0 if casual or protected_repeat else run_auto_repair(p, deck)
+        slots = deck.slots
+        lu, mapping = _lineup(p, deck.tactic, deck.team_card_id, slots)
+    seed = _rng.randrange(1 << 31)
+    bot, info = _career_bot_info(stage)
+    result = play_match(catalog(), lu, bot, seed=seed, trace=casual)
+    won = result.winner == "A"
+    name = info["team"] if bot.team_id else bot.name
+    pay = _payout(p, won, result)
+    fm = E.VIP_FIRST_CLEAR_MULT if pay["vip"] else 1.0
+    first = won and progress_index == cursor + 1
+    reward_tier = 2 if stage["kind"] == "track" else 1
+    first_clear = dict(zip(("points", "fragments"),
+                           (round(x * fm) for x in E.PVE_FIRST_CLEAR[reward_tier]))) if first else None
+
+    if casual:
+        would = {"points": pay["points"], "fragments": pay["fragments"], "pro_xp": pay["pro_xp"] if any(s["pro"] > 0 for s in slots) else 0,
+                 "full_reward": pay["full_reward"]}
+        if first_clear:
+            would["first_clear"] = first_clear
+        rewards = {"casual": True, "would_get": would, "points": 0, "fragments": 0, "pro_xp": 0,
+                   "full_reward": False, "worn_cards": [], "vip": pay["vip"]}
+        Ledger.objects.create(player=p, action="playtest_match", points_after=p.points, fragments_after=p.fragments,
+                              detail={"seed": seed, "won": won, "career_stage": stage["stage_key"]})
+        return Match.objects.create(owner=p, deck=deck, mode="career", stage=stage_number, opponent=name[:80], seed=seed,
+                                    won=won, reason=result.reason, ended_phase=result.ended_phase, log=result.log,
+                                    replay=result.replay(), rewards=rewards, casual=True, trace=result.trace)
+
+    worn = [] if protected_repeat else _wear(result, mapping)
+    rewards = _apply_payout(p, deck, pay, worn, "match_reward", slots=slots, seed=seed, won=won,
+                            career_stage=stage["stage_key"])
+    if repeat:
+        rewards["repeat"] = True
+    if protected_repeat:
+        rewards["wear_waived"] = True
+    if repaired:
+        rewards["auto_repair"] = repaired
+    if first:
+        if stage["kind"] == "pro_net":
+            state["pro_net_cleared"] = progress_index
+            if progress_index == 40:
+                state["tracks_unlocked"] = True
+        elif stage["kind"] == "amateur":
+            state["amateur_cleared"] = stage["index"]
+            if stage["final"]:
+                state["amateur_complete"] = True
+        else:
+            tracks[stage["track"]["id"]] = stage["index"]
+            state["tracks"] = tracks
+        _move(p, "career_first_clear", points=first_clear["points"], fragments=first_clear["fragments"],
+              stage=stage["stage_key"])
+        rewards["first_clear"] = first_clear
+        if stage["final"] and stage["competition_id"] not in state.get("competition_clears", []):
+            candidates = []
+            if stage["kind"] == "pro_net":
+                final_stage = stage_number
+                while final_stage < 10040 and _career_stage(final_stage + 1)["phase"]["id"] == stage["phase"]["id"]:
+                    final_stage += 1
+                final_bot = pve.career_pronet_bot(catalog(), final_stage - 10000)
+                candidates = [slot.pro_id for slot in final_bot.slots if slot.pro_id in catalog().pros]
+            elif stage["kind"] == "amateur":
+                candidates = [slot.pro_id for slot in bot.slots if slot.pro_id in catalog().pros]
+            else:
+                for _, team_id, snapshot_id in stage["competition_entries"]:
+                    team_bot = pve.career_team_bot(catalog(), team_id, stage_number, snapshot_id)
+                    candidates.extend(slot.pro_id for slot in team_bot.slots if slot.pro_id in catalog().pros)
+            owned = set(Card.objects.filter(owner=p, kind="pro").values_list("card_id", flat=True))
+            card_id = next((cid for cid in dict.fromkeys(candidates) if cid not in owned), None)
+            if card_id:
+                pro = catalog().pros[card_id]
+                card = _new_card(p, "pro", card_id, pro.required_rarity)
+                rewards["career_reward_card"] = {"id": card.pk, "card_id": card_id, "name": pro.name,
+                                                  "rarity": pro.required_rarity}
+                Ledger.objects.create(player=p, action="career_reward_card", points_after=p.points,
+                                      fragments_after=p.fragments,
+                                      detail={"stage": stage["stage_key"], "competition": stage["competition_id"],
+                                              "card_id": card_id})
+            else:
+                rewards["career_reward_card_unavailable"] = True
+            state.setdefault("competition_clears", []).append(stage["competition_id"])
+            if stage["kind"] == "track":
+                state["amateur_complete"] = True
+            elif stage["kind"] == "amateur":
+                chests, circuit_fragments = E.PVE_CIRCUIT_CLEAR[1]
+                chest_cards = [card for _ in range(chests) for card in _draw_chest(p, market_origin="career")]
+                _move(p, "career_amateur_clear", fragments=circuit_fragments, chests=chests)
+                rewards["circuit_clear"] = {"circuit": "Circuito Amador", "chests": chests,
+                                             "fragments": circuit_fragments, "cards": [card.pk for card in chest_cards]}
+                if not p.vip_trial_used:
+                    start = max(timezone.now(), p.subscriber_until or timezone.now())
+                    p.subscriber_until = start + timedelta(days=E.VIP_TRIAL_DAYS)
+                    p.vip_trial_used = True
+                    p.save(update_fields=["subscriber_until", "vip_trial_used"])
+                    Ledger.objects.create(player=p, action="vip_trial", points_after=p.points,
+                                          fragments_after=p.fragments, detail={"days": E.VIP_TRIAL_DAYS})
+                    rewards["vip_trial_days"] = E.VIP_TRIAL_DAYS
+        if stage_number == 10040:
+            starter = _pronet_graduation(p, draft)
+            if starter:
+                rewards["pronet_starter"] = starter.pk
+        p.career_progress = state
+        p.save(update_fields=["career_progress"])
+    return Match.objects.create(owner=p, deck=deck, mode="career", stage=stage_number, opponent=name[:80], seed=seed,
+                                won=won, reason=result.reason, ended_phase=result.ended_phase, log=result.log,
+                                replay=result.replay(), rewards=rewards)
+
+
+@lru_cache(maxsize=1)
+def _career_pro_stages() -> dict[str, list[int]]:
+    stages: dict[str, list[int]] = {}
+    for number in range(10001, 10041):
+        stage = _career_stage(number)
+        bot, _ = _career_bot_info(stage)
+        for slot in bot.slots:
+            stages.setdefault(slot.pro_id, []).append(number)
+    for group, track in pve.career_routes().items():
+        for local, _team_id in enumerate(track["teams"], 1):
+            number = pve.career_stage_number(group, local)
+            stage = _career_stage(number)
+            bot, _ = _career_bot_info(stage)
+            for slot in bot.slots:
+                stages.setdefault(slot.pro_id, []).append(number)
+    return stages
+
+
+def career_single_locks(p: Player) -> dict[str, str]:
+    """A primeira vitória contra a carta em qualquer rota libera a compra."""
+    state = p.career_progress or {}
+    cleared: set[int] = set()
+    for number in range(10001, 10001 + int(state.get("pro_net_cleared", 0))):
+        cleared.add(number)
+    tracks = state.get("tracks", {})
+    for group, track in pve.career_routes().items():
+        count = min(len(track["teams"]), int(tracks.get(track["id"], 0)))
+        cleared.update(pve.career_stage_number(group, local) for local in range(1, count + 1))
+    return {pro_id: _career_stage_label(numbers[0])
+            for pro_id, numbers in _career_pro_stages().items() if cleared.isdisjoint(numbers)}
+
+
+def _career_stage_label(number: int) -> str:
+    stage = _career_stage(number)
+    if stage["kind"] == "pro_net":
+        return f"Pro Net · desafio {number - 10000}"
+    return f"{stage['track']['name']} · desafio {stage['index']}"
+
+
+def locked_single_cards(p: Player) -> dict[str, int | str]:
+    """Combina bloqueios históricos e novos sem voltar a trancar cartas já liberadas no save antigo."""
+    cat = catalog()
+    old_first = pve.career_pros(cat)
+    locked = pve.locked_singles(cat, p.pve_cleared)
+    for pro_id, label in career_single_locks(p).items():
+        if pro_id in old_first and old_first[pro_id] <= p.pve_cleared:
+            continue
+        locked.setdefault(pro_id, label)
+    return locked
+
+
+def _full_reward(p: Player) -> bool:
+    return p.full_reward_matches < E.limits(p.is_subscriber)["full_reward_matches"]
+
+
 def _payout(p: Player, won: bool, res) -> dict:
     """O que uma partida (PvE ou PvP) paga numa conta normal. PvE e PvP dividem o limite diário (SPEC-008 Q3)."""
     vip = p.is_subscriber
-    full = p.full_reward_matches < E.limits(vip)["full_reward_matches"]
+    full = _full_reward(p)
     mult = (1.0 if full else E.AFTER_CAP_MULT) * E.reward_mult(vip)     # VIP: +50% (PLAN-DOTA86-007)
     points = round((E.POINTS_WIN if won else E.POINTS_LOSS) * mult)
     frags = 0
@@ -1000,8 +1528,8 @@ def _wear(res, mapping) -> list[int]:
     """Desgaste do lado A: só itens comprados na partida (PLAN-002 Q5, D13)."""
     worn = []
     for pos, b in res.bought["A"].items():
-        for lst in ("starting", "items"):
-            for idx in b[lst]:
+        for lst in R.BUILD_LISTS:
+            for idx in b.get(lst, []):
                 c = mapping[(pos, lst, idx)]
                 c.durability = max(0, c.durability - R.DURABILITY_PER_MATCH)
                 c.save(update_fields=["durability"])
@@ -1009,14 +1537,14 @@ def _wear(res, mapping) -> list[int]:
     return worn
 
 
-def _apply_payout(p: Player, deck: Deck, pay: dict, worn: list[int], action: str, **detail) -> dict:
+def _apply_payout(p: Player, deck: Deck | None, pay: dict, worn: list[int], action: str, *, slots=None, **detail) -> dict:
     """Aplica o pagamento da partida: contador diário, XP dos pros do deck e Ledger. Devolve o `rewards`."""
     p.full_reward_matches += 1
-    for pos in R.POSITIONS:
-        pro = Card.objects.select_for_update().get(pk=next(s["pro"] for s in deck.slots if int(s["position"]) == pos))
+    pro_ids = [s["pro"] for s in (deck.slots if slots is None else slots) if s["pro"] > 0]
+    for pro in Card.objects.select_for_update().filter(owner=p, pk__in=pro_ids).order_by("pk"):
         _add_xp(pro, pay["pro_xp"])
     rewards = {"points": pay["points"], "fragments": pay["fragments"], "full_reward": pay["full_reward"],
-               "worn_cards": worn, "pro_xp": pay["pro_xp"], "vip": pay["vip"]}
+               "worn_cards": worn, "pro_xp": pay["pro_xp"] if pro_ids else 0, "vip": pay["vip"]}
     if not pay["vip"]:     # o que o VIP teria ganhado nesta partida (mostrado no fim da partida)
         rewards["vip_would_get"] = {"points": round(pay["points"] * E.VIP_REWARD_MULT),
                                     "fragments": round(pay["fragments"] * E.VIP_REWARD_MULT)}

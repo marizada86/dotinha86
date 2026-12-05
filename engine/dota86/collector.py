@@ -76,7 +76,7 @@ def lineup_complete(catalog: Catalog, lineup) -> bool:
     for s in lineup.slots:
         if catalog.pros[s.pro_id].position != s.position or s.position not in catalog.heroes[s.hero_id].positions:
             return False
-        if not any(usable_item(catalog, i.item_id, i.durability) for i in s.items + s.starting):
+        if not any(usable_item(catalog, i.item_id, i.durability) for i in s.items + s.starting + s.mid_items):
             return False
     return True
 
