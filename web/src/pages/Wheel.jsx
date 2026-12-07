@@ -5,7 +5,7 @@ import { RARITY_LABEL, api } from "../api.js";
 import { Glyph } from "../Icons.jsx";
 import { preloadOpening, reducedMotion } from "../ownArt.js";
 import { Coin } from "../ui.jsx";
-import { PRIZE_NAMES as NAME, readWheelRequest, saveWheelRequest, wheelSlices, wheelStop } from "../wheel.js";
+import { PRIZE_NAMES as NAME, prizeName, readWheelRequest, saveWheelRequest, wheelSlices, wheelStop } from "../wheel.js";
 import "../shop.css";
 import "../wheel.css";
 
@@ -22,6 +22,7 @@ function prizeText(r) {
   if (!r) return "";
   if (r.amount) return `${r.amount} ${r.amount === 1 ? "Fragmento" : "Fragmentos"}`;
   if (r.prize === "pack_position") return `${NAME[r.prize]} (Pos ${r.position})`;
+  if (r.diamonds) return `${r.diamonds} Diamantes`;
   if (r.prize === "vip" && r.subscriber_until) return `1 mês de Dotinha+, válido até ${day(r.subscriber_until)}`;
   return NAME[r.prize] ?? r.prize;
 }
@@ -93,7 +94,8 @@ export default function Wheel({ ctx }) {
   }, [wheel?.next_window_at]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const odds = useMemo(() => new Map((wheel?.odds ?? []).map((o) => [o.id, o.chance])), [wheel]);
-  const slices = useMemo(() => wheelSlices(odds), [odds]);
+  const diamonds = wheel?.vip?.diamonds;
+  const slices = useMemo(() => wheelSlices(odds, undefined, diamonds), [odds, diamonds]);
 
   const recordRequest = (value) => {
     saveWheelRequest(me.player, value);
@@ -158,7 +160,7 @@ export default function Wheel({ ctx }) {
         return;
       }
       pending.current = got;
-      const landed = wheelSlices(odds, got.result.prize);
+      const landed = wheelSlices(odds, got.result.prize, got.result.diamonds ?? diamonds);
       const rotation = wheelStop(landed, got.result.prize, frame?.rotation);
       if (rotation === null) {
         setFrame(null);
@@ -263,15 +265,15 @@ export default function Wheel({ ctx }) {
           <thead><tr><th scope="col">Prêmio</th><th scope="col">Chance</th></tr></thead>
           <tbody>
             {[...odds.entries()].sort((a, b) => b[1] - a[1]).map(([id, v]) => (
-              <tr key={id}><td>{NAME[id] ?? id}</td><td>{chance(v)}</td></tr>
+              <tr key={id}><td>{prizeName(id, diamonds)}</td><td>{chance(v)}</td></tr>
             ))}
           </tbody>
         </table>
         {wheel.vip.reason === "amateur" && (
-          <p className="small muted">O mês de Dotinha+ entra na sua roda depois que você fechar o Campeonato Regional. Até lá, a chance dele é dividida entre os pacotes, os baús e a Carta da Semana.</p>
+          <p className="small muted">{diamonds ? `O prêmio de ${diamonds} Diamantes` : "O mês de Dotinha+"} entra na sua roda depois que você fechar o Campeonato Regional. Até lá, a chance dele é dividida entre os pacotes, os baús e a Carta da Semana.</p>
         )}
         {wheel.vip.reason === "cooldown" && (
-          <p className="small muted">O mês de Dotinha+ volta à sua roda em {day(wheel.vip.again_on)}. Até lá, a chance dele é dividida entre os pacotes, os baús e a Carta da Semana.</p>
+          <p className="small muted">{diamonds ? `O prêmio de ${diamonds} Diamantes` : "O mês de Dotinha+"} volta à sua roda em {day(wheel.vip.again_on)}. Até lá, a chance dele é dividida entre os pacotes, os baús e a Carta da Semana.</p>
         )}
         <p className="small muted" style={{ margin: 0 }}>
           Baús e pacotes da roleta não gastam o limite diário de baús e não contam na sorte acumulada. Giro não se compra.

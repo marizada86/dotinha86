@@ -17,7 +17,8 @@ const ALLOWED = [/posiç(?:ão|ões) [\d, e]+/g, /\b\dv\d\b/g, /\b5 posições\b
 const EXTRA = { founder_days: 90, posts_age_days: 3, posts_per_day: 2, posts_pending: 3, posts_hot_days: 30, posts_hold: 3 };
 const fights = { ...n, ...EXTRA, fights_on: 1, founder_on: 1, wheel_on: 1, sponsorship_on: 1, community_on: 1, posts_on: 1 };
 const duels = { ...n, fights_on: 0 };
-const texts = [duels, fights].flatMap((m) => [
+const diamantes = { ...fights, wheel_diamonds: 1 };
+const texts = [duels, fights, diamantes].flatMap((m) => [
   ...sectionsFor(m).flatMap((s) => sectionText(s).map((t) => [s.id, t])),
   ...glossaryFor(m).map(([term, sec, def]) => [`glossário:${term}`, `${term} ${def}`]),
 ]);
@@ -53,6 +54,12 @@ check("glossário em ordem alfabética", GLOSSARY.map((g) => g[0]).join("|") ===
 // SPEC-DOTA86-047: a seção da Roleta só aparece com ela ligada
 check("Roleta desligada", !sectionsFor(duels).some((s) => s.id === "roleta"));
 check("Roleta ligada", sectionsFor(fights).some((s) => s.id === "roleta"));
+// PLAN-DOTA86-073: com a Roleta em Diamantes, o prêmio do mês de Dotinha+ muda de texto (e só ele)
+const roleta = (m) => sectionText(sectionsFor(m).find((s) => s.id === "roleta")).join(" ");
+check("Roleta em mês de Dotinha+", roleta(fights).includes("Um mês de Dotinha+") && !roleta(fights).includes("Diamantes"));
+check("Roleta em Diamantes", roleta(diamantes).includes("{wheel.diamonds} Diamantes: {wheel.odds.vip|chance}.")
+  && roleta(diamantes).includes("Diamantes na Roleta") && !roleta(diamantes).includes("Um mês de Dotinha+")
+  && !roleta(diamantes).includes("{wheel.vip_days}"));
 // PLAN-DOTA86-064: a seção do Patrocínio só aparece com ele ligado
 check("Patrocínio desligado", !sectionsFor(duels).some((s) => s.id === "patrocinio"));
 check("Patrocínio ligado", sectionsFor(fights).some((s) => s.id === "patrocinio"));

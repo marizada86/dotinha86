@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import re
 from datetime import datetime, time, timedelta
+from uuid import NAMESPACE_URL, uuid5
 
 from django.conf import settings
 from django.db import transaction
@@ -19,7 +20,9 @@ from dota86 import economy as E
 from dota86 import pve
 from dota86 import wheel as W
 
+from . import diamonds as D
 from . import services as S
+from . import vip_shop as VS
 from .models import Card, Ledger, Player, WheelPool, WheelState
 
 ACTION = "wheel_spin"
@@ -29,6 +32,10 @@ AMATEUR_STAGES = len(pve.CIRCUITS[0].stages)
 
 def enabled() -> bool:
     return bool(settings.DOTA86_WHEEL_ON)
+
+
+def pays_diamonds() -> bool:
+    return bool(settings.WHEEL_DIAMONDS) and VS.enabled()
 
 
 def _locked_out(p: Player) -> bool:
@@ -59,7 +66,9 @@ def _vip(p: Player, state: WheelState | None, today) -> dict:
     closed = p.pve_cleared >= AMATEUR_STAGES or (p.career_progress or {}).get("amateur_complete", False)
     ok = W.vip_allowed(closed, won, today)
     reason = None if ok else "amateur" if not closed else "cooldown"
+    # a espera é uma só: quem ganhou o mês de Dotinha+ há menos de 90 dias também espera pelos Diamantes
     return {"eligible": ok, "reason": reason, "days": W.VIP_DAYS, "cooldown_days": W.VIP_COOLDOWN_DAYS,
+            "diamonds": W.DIAMOND_PRIZE if pays_diamonds() else None,
             "again_on": (won + timedelta(days=W.VIP_COOLDOWN_DAYS)).isoformat() if reason == "cooldown" else None}
 
 
@@ -145,6 +154,11 @@ def spin(player_id: int, request_id, batch: str | None = None) -> dict:
         detail["cards"] = [c.pk for c in S._give(p, cards)]
     elif "card" in out:
         detail["cards"] = [c.pk for c in S._give(p, [out["card"]])]
+    elif pays_diamonds():
+        D.record(p, D.Kind.CREDIT, W.DIAMOND_PRIZE, source="wheel",
+                 reference=uuid5(NAMESPACE_URL, f"dotinha86/wheel/{p.pk}/{request_id}"), sandbox=VS.sandbox())
+        saved.vip_won_at = timezone.now()
+        detail["diamonds"] = W.DIAMOND_PRIZE
     else:
         start = max(timezone.now(), p.subscriber_until or timezone.now())
         p.subscriber_until = start + timedelta(days=out["days"])

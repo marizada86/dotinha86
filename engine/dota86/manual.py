@@ -142,7 +142,7 @@ def tree() -> dict:
         "pvp_idle_days": E.PVP_IDLE_DAYS,
         # Roleta (SPEC-DOTA86-047)
         "wheel": {"spins": W.SPINS_PER_WINDOW, "cap": W.SPINS_CAP, "window_hours": W.WINDOW_HOURS,
-                  "vip_days": W.VIP_DAYS, "vip_cooldown_days": W.VIP_COOLDOWN_DAYS,
+                  "vip_days": W.VIP_DAYS, "vip_cooldown_days": W.VIP_COOLDOWN_DAYS, "diamonds": W.DIAMOND_PRIZE,
                   "pool_cards": sum(n for _, n in W.WEEKLY_POOL),
                   "odds": {k: v / W.WEIGHT_TOTAL for k, v in W.PRIZES.items()},
                   "fragments": W.FRAGMENT_PRIZES,

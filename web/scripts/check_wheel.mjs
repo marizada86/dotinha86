@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { readWheelRequest, saveWheelRequest, wheelSlices, wheelStop } from "../src/wheel.js";
+import { prizeName, readWheelRequest, saveWheelRequest, wheelSlices, wheelStop } from "../src/wheel.js";
 
 const numbers = JSON.parse(readFileSync(new URL("../../tests/fixtures/manual_numbers.json", import.meta.url)));
 const odds = new Map(Object.entries(numbers).filter(([key]) => key.startsWith("wheel.odds."))
@@ -22,6 +22,12 @@ for (const table of [odds, withoutVip]) {
   }
 }
 assert.equal(wheelStop(wheelSlices(odds), "fragments_1"), null);
+
+// PLAN-DOTA86-073: em Diamantes muda só o rótulo da fatia do prêmio; as fatias e a ordem são as mesmas
+const comDiamantes = wheelSlices(odds, undefined, 3);
+assert.deepEqual(comDiamantes.map(([id]) => id), wheelSlices(odds).map(([id]) => id));
+assert.deepEqual(comDiamantes.find(([id]) => id === "vip").slice(1, 3), ["3 Diam.", "3 Diamantes"]);
+assert.equal(prizeName("vip", null), "1 mês de Dotinha+");
 
 const entries = new Map();
 const storage = { getItem: (key) => entries.get(key), setItem: (key, value) => entries.set(key, value),

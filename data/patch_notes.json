@@ -1,6 +1,24 @@
 {
   "patches": [
     {
+      "version": "2026-12-07.9",
+      "date": "2026-12-07",
+      "title": "Diamantes na Roleta",
+      "feature": "wheel_diamonds",
+      "items": [
+        {"kind": "ajuste", "text": "Roleta: o prêmio de um mês de Dotinha+ virou 3 Diamantes, com a mesma chance, a mesma espera de 90 dias e a mesma condição de ter fechado o Campeonato Regional."}
+      ]
+    },
+    {
+      "version": "2026-12-07.8",
+      "date": "2026-12-07",
+      "title": "Loja VIP",
+      "feature": "vip_shop",
+      "items": [
+        {"kind": "novidade", "text": "Loja VIP: Dotinha+, skins, as Melhorias e novas vagas de deck por Diamantes. Os caminhos por Fragmentos e por Marizetes continuam valendo."}
+      ]
+    },
+    {
       "version": "2026-12-07.7",
       "date": "2026-12-07",
       "title": "Monte seu time para abrir a Carreira",

@@ -109,11 +109,11 @@ export default function MissionPanel({ ctx }) {
               {data[kind].filter((period, index) => (index === 0 && !cycle) ||
                 ["claimable", "pending_wallet", "link_required", ...(cycle ? ["claimed"] : [])].includes(period.status))
                 .map((period, index) => <div key={period.period} className="grid">
-                  <strong>{`${kind === "week" ? "Prêmio semanal" : "Prêmio mensal"}${cycle ? " legado" : index ? " anterior" : ""} · ${period.reward} ${kind === "week" ? "Pontos" : "Marizetes"}`}</strong>
+                  <strong>{`${kind === "week" ? "Prêmio semanal" : "Prêmio mensal"}${cycle ? " legado" : index ? " anterior" : ""} · ${period.reward} ${period.currency}`}</strong>
                   <span className="small">{period.done}/{period.target} dias completos{period.days_remaining > 0 && ` · ${period.days_remaining} dias contando hoje`}</span>
                   {period.status === "claimable"
                     ? <button type="button" className="small" disabled={Boolean(busy)} onClick={() => claim(kind, period.period)}>
-                      {kind === "week" ? "Resgatar Pontos" : "Registrar prêmio mensal"}
+                      {kind === "week" ? "Resgatar Pontos" : period.currency === "Diamantes" ? "Resgatar Diamantes" : "Registrar prêmio mensal"}
                     </button>
                     : STATUS[period.status] && <span className="small muted">{STATUS[period.status]}</span>}
                 </div>)}

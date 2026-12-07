@@ -188,7 +188,9 @@ class MissionCycleTests(MissionFixtures):
         with mock.patch("django.utils.timezone.now", return_value=datetime(2028, 2, 7, 0, 1, tzinfo=BRASILIA)):
             state = M.claim(self.p.pk, "week", "2028-01-31")
             self.assertEqual(state["week"][0]["status"], "claimed")
-            self.assertEqual(M.claim(self.p.pk, "month", "2028-01-01")["month"][0]["status"], "pending_wallet")
+            # com a Loja VIP ligada, o prêmio mensal entra como Diamantes na hora
+            self.assertEqual(M.claim(self.p.pk, "month", "2028-01-01")["month"][0]["status"], "claimed")
+            self.assertEqual(D.summary(self.p, sandbox=True)["available"], 3)
             with self.assertRaises(S.GameError):
                 M.claim(self.p.pk, "month", "2028-02-01")
             self.p.refresh_from_db()

@@ -167,6 +167,8 @@ LOGGING = {
 # Pacote Fundador (PLAN-DOTA86-033): desligado por padrão; precisa de ON=1 e da data de encerramento (AAAA-MM-DD).
 # Roleta (SPEC-DOTA86-047): desligada por padrão; sem ela não há menu e as rotas respondem 404.
 DOTA86_WHEEL_ON = os.environ.get("DOTA86_WHEEL_ON") == "1"
+# Roleta paga Diamantes no lugar do mês de Dotinha+ (PLAN-DOTA86-073); só vale com a Loja VIP ligada.
+WHEEL_DIAMONDS = os.environ.get("DOTA86_WHEEL_DIAMONDS") == "1"
 # Patrocínio (PLAN-DOTA86-064): desligado por padrão; sem ele as rotas respondem 404.
 DOTA86_SPONSORSHIP_ON = os.environ.get("DOTA86_SPONSORSHIP_ON") == "1"
 # Comunidade (PLAN-DOTA86-068): desligada por padrão; sem ela as rotas respondem 404.

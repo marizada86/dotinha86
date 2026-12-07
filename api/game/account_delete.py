@@ -1,6 +1,6 @@
 """Exclusão dos dados de uma conta no Dota86 (SPEC-DOTA86-044). A conta Marizverso é do site; aqui é só o jogo.
 
-Sem compra nem Fundador: apaga o usuário e tudo em cascata. Com registro financeiro: anonimiza (sem nick, e-mail, nome de
+Sem compra (nem Diamante comprado) nem Fundador: apaga o usuário e tudo em cascata. Com registro financeiro: anonimiza (sem nick, e-mail, nome de
 usuário nem vínculo) e guarda só as compras e os lançamentos do Fundador. Nos dois casos o nome dela sai das partidas e
 das listas de oponentes dos outros."""
 from __future__ import annotations
@@ -8,8 +8,9 @@ from __future__ import annotations
 from django.db import transaction
 from django.db.models import Q
 
-from . import auctions
-from .models import (Achievement, Auction, AuctionBid, CharacterRequest, DailyActivity, Deck, DefenseDeck, FederatedIdentity, ItemDiscovery,
+from . import auctions, diamond_gate
+from .models import (Achievement, Auction, AuctionBid, CharacterRequest, DailyActivity, Deck, DefenseDeck, DiamondEntry,
+                     FederatedIdentity, ItemDiscovery,
                      ChatMember, ChatMention, ChatMessage, ChatMute, ChatReport, Friendship, Match, NoticeRead,
                      Player, PlayerBlock, PlaytestBatch, PollVote, Post, PostLike, PostReport, PostSuspension,
                      ProfilePreference, Rating,
@@ -19,9 +20,15 @@ REMOVED = "Jogador removido"
 MONEY_ACTIONS = Q(action__startswith="founder_") | Q(action__startswith="marizetes_")
 
 
+def bought_diamonds(p: Player) -> bool:
+    """Diamante que entrou por uma porta de compra; o ganho no jogo (Roleta, missões) não é registro financeiro."""
+    entries = [gate["entry"] for gate in diamond_gate.GATES.values()]
+    return DiamondEntry.objects.filter(account__player=p, account__sandbox=False, source__in=entries).exists()
+
+
 def has_money(p: Player) -> bool:
     return bool(p.founder_since or p.founder_reported or p.wallet_intents.exists()
-                or p.ledger.filter(MONEY_ACTIONS).exists())
+                or p.ledger.filter(MONEY_ACTIONS).exists() or bought_diamonds(p))
 
 
 def _faced(p: Player):

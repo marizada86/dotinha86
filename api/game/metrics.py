@@ -34,7 +34,7 @@ from dota86 import rules as R
 from . import diamonds
 from . import guide as G
 from .models import (Achievement, Card, CharacterRequest, DailyActivity, Deck, DefenseDeck, Ledger, Match, Player,
-                     PlaytestBatch, Rating, RequestVote, StateSnapshot, WalletIntent)
+                     PlaytestBatch, Rating, RequestVote, StateSnapshot, VipPurchase, WalletIntent)
 
 SCHEMA_VERSION = 1
 GAME_ID = "dota86"
@@ -342,6 +342,9 @@ def compute_state(now: datetime) -> dict:
     active = prod.filter(Q(subscriber=True) | Q(subscriber_until__gt=now))
     bought = set(WalletIntent.objects.filter(state="delivered", product__startswith="dota86_vip")
                  .values_list("player_id", flat=True))
+    # Dotinha+ comprado em Diamantes também conta (PLAN-DOTA86-073); não separa Diamante comprado de ganho
+    bought |= set(VipPurchase.objects.filter(sandbox=False, sku__startswith="dota86_vip")
+                  .values_list("player_id", flat=True))
     rest = active.filter(subscriber=False)
     paid = rest.filter(pk__in=bought).count()
     return {

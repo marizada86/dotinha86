@@ -19,7 +19,8 @@ KINDS = ("novidade", "ajuste", "correcao", "em_breve")
 VERSION = re.compile(r"^[0-9A-Za-z._-]{1,32}$")
 # Patch de um recurso com interruptor só aparece quando o recurso está ligado (PLAN-DOTA86-064 B-005).
 FEATURES = {"sponsorship": lambda: _sponsorship_on(), "community": lambda: _community_on(),
-            "posts": lambda: _posts_on()}
+            "posts": lambda: _posts_on(), "vip_shop": lambda: _vip_shop_on(),
+            "wheel_diamonds": lambda: _wheel_diamonds_on()}
 _cache: dict = {"mtime": None, "patches": []}
 
 
@@ -72,6 +73,16 @@ def _community_on() -> bool:
 def _posts_on() -> bool:
     from . import posts
     return posts.enabled()
+
+
+def _vip_shop_on() -> bool:
+    from . import vip_shop
+    return vip_shop.enabled()
+
+
+def _wheel_diamonds_on() -> bool:
+    from . import wheel
+    return wheel.enabled() and wheel.pays_diamonds()
 
 
 def _visible(patches: list[dict]) -> list[dict]:

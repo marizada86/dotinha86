@@ -371,10 +371,21 @@ const WALL_SECTION = {
   ],
 };
 
+// Roleta pagando Diamantes (PLAN-DOTA86-073): muda só o prêmio que antes era o mês de Dotinha+ (`wheel_diamonds`).
+const diamondBlock = (b) => {
+  if (b?.list) return { ...b, list: b.list.map((line) => (line.startsWith("Um mês de Dotinha+")
+    ? "{wheel.diamonds} Diamantes: {wheel.odds.vip|chance}." : line)) };
+  if (b?.h === "Dotinha+ na Roleta") return { h: "Diamantes na Roleta" };
+  if (typeof b === "string" && b.startsWith("Só para quem fechou o Campeonato Regional. São {wheel.vip_days}"))
+    return "Só para quem fechou o Campeonato Regional. São {wheel.diamonds} Diamantes, usados na Loja VIP, no máximo uma vez a cada {wheel.vip_cooldown_days} dias. Quando o prêmio fica indisponível, a chance dele é dividida entre os pacotes, os baús e a Carta da Semana.";
+  return b;
+};
+const wheelSection = (n) => (n.wheel_diamonds ? { ...WHEEL_SECTION, blocks: WHEEL_SECTION.blocks.map(diamondBlock) } : WHEEL_SECTION);
+
 export const sectionsFor = (n) => {
   const base = n?.fights_on ? SECTIONS.map(fightSection) : SECTIONS;
   const sections = n?.founder_on ? base.map(founderSection) : base;
-  const withWheel = n?.wheel_on ? [...sections, WHEEL_SECTION] : sections;
+  const withWheel = n?.wheel_on ? [...sections, wheelSection(n)] : sections;
   const withSponsorship = n?.sponsorship_on ? [...withWheel, SPONSORSHIP_SECTION] : withWheel;
   const withCommunity = n?.community_on ? [...withSponsorship, COMMUNITY_SECTION] : withSponsorship;
   return n?.posts_on ? [...withCommunity, WALL_SECTION] : withCommunity;

@@ -276,6 +276,7 @@
  "vip_reward_mult": 1.5,
  "vip_trial_days": 3,
  "wheel.cap": 10,
+ "wheel.diamonds": 3,
  "wheel.fragments.fragments_10": 10,
  "wheel.fragments.fragments_25": 25,
  "wheel.fragments.fragments_50": 50,

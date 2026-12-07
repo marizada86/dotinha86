@@ -37,6 +37,7 @@ PACK_PRIZES = {"pack_pros": "pros", "pack_heroes": "heroes", "pack_items": "item
 
 VIP_DAYS = E.VIP_MONTH_DAYS
 VIP_COOLDOWN_DAYS = 90
+DIAMOND_PRIZE = 3                   # no lugar do mês de Dotinha+, mesma chance e espera (PLAN-DOTA86-073 D2)
 
 WEEKLY_POOL = (("pro", 2), ("hero", 2), ("team", 1), ("item", 1))
 WEEKLY_RARITY_ODDS = {"rare": 0.85, "epic": 0.13, "legendary": 0.02}

@@ -16,10 +16,11 @@ from dota86 import economy as E
 from . import services as S
 from . import diamonds as D
 from . import vip_shop as VS
-from .models import FederatedIdentity, Ledger
+from .models import DiamondEntry, FederatedIdentity, Ledger
 
 WEEKLY_DAYS = 5
-MONTHLY_MARIZETES = 3
+MONTHLY_PRIZE = 3                    # Diamantes com a Loja VIP ligada; sem ela, registro em Marizetes
+MONTHLY_SOURCE = "mission_monthly"
 CHESTS = {"chest_starter", "chest_free", "chest_paid", "chest_themed", "chest_mission"}
 WORKSHOP = {"forge", "fuse", "fuse_batch", "repair", "burn", "train", "train_batch", "dismantle", "auto_repair"}
 COUNTED_ACTIONS = CHESTS | WORKSHOP | {"match_reward", "mission_deck_edit"}
@@ -110,21 +111,31 @@ def _operation_id(player, kind, start):
     return uuid5(NAMESPACE_URL, f"dotinha86/missions/{owner}/{kind}/{start.isoformat()}")
 
 
+def _monthly_credited(p, operation):
+    return DiamondEntry.objects.filter(account__player=p, account__sandbox=VS.sandbox(), source=MONTHLY_SOURCE,
+                                       reference=operation).exists()
+
+
 def _period(p, kind, start, end, counts, today, granted, linked):
     done = sum(all(task["done"] for task in _tasks(counts[day])) for day in counts if start <= day < end)
     target = WEEKLY_DAYS if kind == "week" else (end - start).days
     operation = _operation_id(p, kind, start)
+    diamonds = kind == "month" and VS.enabled()
     if operation in granted:
-        status = "pending_wallet" if kind == "month" else "claimed"
+        if diamonds:        # registro antigo em Marizetes: ainda dá para receber os Diamantes, uma vez
+            status = "claimed" if _monthly_credited(p, operation) else "claimable"
+        else:
+            status = "pending_wallet" if kind == "month" else "claimed"
     elif kind == "month" and start < _availability():
         status = "transition"
     elif done >= target:
-        status = "link_required" if kind == "month" and not linked else "claimable"
+        status = "link_required" if kind == "month" and not linked and not diamonds else "claimable"
     else:
         status = "in_progress" if today < end else "closed"
     return {"period": start.isoformat(), "done": done, "target": target, "status": status,
             "days_remaining": max(0, (end - max(start, today)).days),
-            "reward": E.CHEST_PRICE if kind == "week" else MONTHLY_MARIZETES}
+            "reward": E.CHEST_PRICE if kind == "week" else MONTHLY_PRIZE,
+            "currency": "Pontos" if kind == "week" else "Diamantes" if diamonds else "Marizetes"}
 
 
 def _legacy(p, today, cutoff):
@@ -233,8 +244,13 @@ def claim(player_id, kind, period, tier=None):
         p.points += E.CHEST_PRICE
         p.save(update_fields=["points"])
         action, delta, detail = WEEKLY_ACTION, E.CHEST_PRICE, {"period": period}
+    elif VS.enabled():
+        D.record(p, D.Kind.CREDIT, MONTHLY_PRIZE, source=MONTHLY_SOURCE, reference=operation, sandbox=VS.sandbox())
+        action, delta, detail = MONTHLY_ACTION, 0, {"period": period, "diamonds": MONTHLY_PRIZE}
+        if p.ledger.filter(operation_id=operation).exists():
+            return state(p)
     else:
-        action, delta, detail = MONTHLY_ACTION, 0, {"period": period, "marizetes": MONTHLY_MARIZETES}
+        action, delta, detail = MONTHLY_ACTION, 0, {"period": period, "marizetes": MONTHLY_PRIZE}
     Ledger.objects.create(player=p, action=action, operation_id=operation, points_delta=delta,
                           points_after=p.points, fragments_after=p.fragments, detail=detail)
     return state(p)

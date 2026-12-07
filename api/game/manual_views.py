@@ -23,6 +23,8 @@ def manual_numbers(request, p):
         numbers.update(founder_on=1, founder_days=founder.VIP_DAYS)
     if WH.enabled():                       # a seção da Roleta só entra com ela ligada
         numbers["wheel_on"] = 1
+        if WH.pays_diamonds():
+            numbers["wheel_diamonds"] = 1
     if SPN.enabled():                      # idem o Patrocínio
         numbers["sponsorship_on"] = 1
     if CM.enabled():                       # idem a Comunidade
