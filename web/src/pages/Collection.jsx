@@ -1,14 +1,15 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import Card from "../Card.jsx";
-import CardArt from "../CardArt.jsx";
 import CombatView from "../CombatView.jsx";
 import "../combat-view.css";
-import { RARITIES, RARITY_LABEL, api, cardInfo } from "../api.js";
+import { RARITIES, RARITY_LABEL, api } from "../api.js";
 import { KINDS, buildAlbum, cardPower, combos, duplicates, fusePairsOfStack, loadSeen, lockReason, markSeen, matches, progress } from "../album.js";
 import { ATTR_LABEL } from "../cardStats.js";
+import { brokenDeadline } from "../brokenItem.js";
 import { Glyph } from "../Icons.jsx";
 import { Skeleton, Tabs, closeOnBackdrop } from "../ui.jsx";
 import HelpLink from "../guide/HelpLink.jsx";
+import { cardRate, pts } from "../sponsorship.js";
 import { HoldButton, QuickRepair, useQuick } from "../quick.jsx";
 
 // Coleção como álbum (PLAN-DOTA86-008 §2.3, SPEC-DOTA86-009 fase 4): pilhas por carta e raridade, cartas não
@@ -54,6 +55,7 @@ export default function Collection({ ctx }) {
   const [mode, setMode] = useState("album");      // "album" | "dismantle"
   const [sel, setSel] = useState(new Set());
   const [detail, setDetail] = useState(null);     // `${kind}:${card_id}`
+  const detailTrigger = useRef(null);
   const [seen, setSeen] = useState(null);
   const [error, setError] = useState("");
   // Monitor de cartas (SPEC-DOTA86-029): começa desligado; a escolha fica no aparelho
@@ -77,6 +79,7 @@ export default function Collection({ ctx }) {
   useEffect(() => { load().catch((e) => setError(e.message)); }, []);
 
   const album = useMemo(() => (cards ? buildAlbum(cat, cards, found) : []), [cat, cards, found]);
+  const entriesByKey = useMemo(() => new Map(album.map((e) => [`${e.kind}:${e.card_id}`, e])), [album]);
   const prog = useMemo(() => progress(album), [album]);
   const setFilter = (patch) => setF((x) => ({ ...x, ...patch }));
 
@@ -127,12 +130,13 @@ export default function Collection({ ctx }) {
   };
 
   // ---- detalhe
-  const openDetail = (e) => {
+  const openDetail = (e, trigger) => {
+    detailTrigger.current = trigger;
     setDetail(`${e.kind}:${e.card_id}`);
     const ids = e.stacks.flatMap((s) => s.copies.map((c) => c.id));
     if (ids.some((id) => !seen?.has(id))) setSeen((s) => markSeen(me.player, s, ids));
   };
-  const detailEntry = detail && album.find((e) => `${e.kind}:${e.card_id}` === detail);
+  const detailEntry = detail && entriesByKey.get(detail);
 
   // Trava de segurança (PLAN-019 S-003): barra desmontar, fundir e queimar; não tira a carta do deck.
   const lock = async (ids, locked) => {
@@ -181,7 +185,8 @@ export default function Collection({ ctx }) {
         tabs={[{ id: "sets", label: "Coleções", count: `${sets.sets.filter((s) => s.complete).length}/${sets.sets.length}` },
           ...["all", ...KINDS].map((k) => ({ id: k, label: TAB_LABEL[k], count: `${prog[k].found}/${prog[k].total}` }))]} />
 
-      {tab === "sets" && <SetsPanel ctx={ctx} data={sets} reload={async () => { await load(); await refresh(); }} setError={setError} />}
+      {tab === "sets" && <SetsPanel ctx={ctx} data={sets} entriesByKey={entriesByKey} openDetail={openDetail}
+        reload={async () => { await load(); await refresh(); }} setError={setError} />}
 
       {tab !== "sets" && (<>
       <section className="panel filters" aria-label="Filtros">
@@ -225,10 +230,10 @@ export default function Collection({ ctx }) {
       )}
 
       <div className="cards" data-guide="colecao.cards">
-        {mode === "album" && tiles.map(({ e, s }) => (s
-          ? <Card key={s.key} cat={cat} card={s.rep} marks={marksOf(s)} count={s.copies.length} isNew={isNew(s)} onClick={() => openDetail(e)} />
-          : <Card key={`${e.kind}:${e.card_id}`} cat={cat} card={{ kind: e.kind, card_id: e.card_id, rarity: "common" }}
-              undiscovered={!e.discovered} noCopy={e.discovered} onClick={() => openDetail(e)} />))}
+        {mode === "album" && tiles.map(({ e, s }) => (
+          <AlbumCard key={s?.key ?? `${e.kind}:${e.card_id}`} cat={cat} entry={e} stack={s}
+            marks={s && marksOf(s)} isNew={s && isNew(s)} openDetail={openDetail} />
+        ))}
         {mode === "dismantle" && copies.map(({ c }) => (
           <Card key={c.id} cat={cat} card={c} selected={sel.has(c.id)} blocked={lockReason(c)} onClick={() => toggle(c)} />
         ))}
@@ -251,17 +256,28 @@ export default function Collection({ ctx }) {
       </>)}
       </>)}
 
-      <Detail ctx={ctx} reload={load} cat={cat} entry={detailEntry} cards={cards} onClose={() => setDetail(null)} go={ctx.go} onLock={lock} />
+      <Detail ctx={ctx} reload={load} cat={cat} entry={detailEntry} cards={cards} trigger={detailTrigger}
+        onClose={() => setDetail(null)} go={ctx.go} onLock={lock} />
     </div>
   );
 }
 
+function AlbumCard({ cat, entry, stack, marks, isNew, openDetail }) {
+  const onClick = (event) => openDetail(entry, event.currentTarget);
+  if (stack) {
+    return <Card cat={cat} card={stack.rep} count={stack.copies.length} marks={marks} isNew={isNew} onClick={onClick} />;
+  }
+  return <Card cat={cat} card={{ kind: entry.kind, card_id: entry.card_id, rarity: "common" }}
+    undiscovered={!entry.discovered} noCopy={entry.discovered} onClick={onClick} />;
+}
+
 // Coleções completas (PLAN-DOTA86-019 B-003): conjuntos do álbum (time, edição, posição, atributo, loja) com progresso,
 // faltantes e o prêmio único, que se resgata à mão. A conquista de cada grupo só dá título (Conquistas).
-function SetsPanel({ ctx, data, reload, setError }) {
+function SetsPanel({ ctx, data, entriesByKey, openDetail, reload, setError }) {
   const { cat, notify } = ctx;
   const [group, setGroup] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [expanded, setExpanded] = useState(new Set());
   const list = data.sets.filter((s) => !group || s.group === group);
   const done = data.sets.filter((s) => s.complete).length;
   const claim = async (s) => {
@@ -282,44 +298,44 @@ function SetsPanel({ ctx, data, reload, setError }) {
       <Chips label="Grupo" value={group} onChange={setGroup} options={data.groups.map((g) => [g.id, g.label])} />
       {list.map((s) => {
         const pct = Math.round((100 * s.have) / s.size);
-        const missing = s.members.filter((m) => !m.have);
+        const open = expanded.has(s.id);
         return (
-          <article className="panel grid" key={s.id}>
-            <div className="row" style={{ justifyContent: "space-between" }}>
-              <h3 style={{ margin: 0 }}>{s.label}</h3>
-              <span className="small">
-                {s.claimed ? <span className="tag ok">resgatado</span> : s.complete ? <span className="tag warn">completa</span> : null}
-              </span>
-            </div>
-            <div className="row">
-              <div className="bar" role="progressbar" aria-valuemin={0} aria-valuemax={s.size} aria-valuenow={s.have} aria-label={`${s.label}: ${s.have} de ${s.size}`}
-                style={{ flex: 1 }}><i style={{ width: `${pct}%` }} /></div>
-              <b className="small">{s.have}/{s.size}</b>
-            </div>
-            <div className="row" style={{ justifyContent: "space-between" }}>
-              <span className="small muted">
-                Prêmio único: {s.reward.points} Pontos e {s.reward.fragments} Fragmentos
-              </span>
-              {s.complete && !s.claimed && data.enabled && (
-                <button type="button" className="primary" disabled={busy} onClick={() => claim(s)}>Resgatar</button>
-              )}
-            </div>
-            <ul className="set-thumbs" aria-hidden="true">
-              {s.members.map((m) => (
-                <li key={`${m.kind}:${m.id}`} className={m.have ? "" : "missing"} title={cardInfo(cat, { kind: m.kind, card_id: m.id }).name}>
-                  <span className="thumb small-thumb"><CardArt cat={cat} card={{ kind: m.kind, card_id: m.id, rarity: "common" }} width={44} height={32} /></span>
-                </li>
-              ))}
-            </ul>
-            {missing.length > 0 && (
-              <details>
-                <summary className="small">Faltam {missing.length}</summary>
-                <ul className="combos">
-                  {missing.map((m) => <li key={`${m.kind}:${m.id}`}><span className="muted" aria-hidden="true">○</span> {cardInfo(cat, { kind: m.kind, card_id: m.id }).name}</li>)}
+          <details className="panel collection-set" key={s.id} open={open} onToggle={(event) => {
+            const isOpen = event.currentTarget.open;
+            setExpanded((previous) => {
+              if (previous.has(s.id) === isOpen) return previous;
+              const next = new Set(previous);
+              if (isOpen) next.add(s.id);
+              else next.delete(s.id);
+              return next;
+            });
+          }}>
+            <summary className="collection-set-summary">
+              <strong>{s.label}</strong>
+              <span className="small">{s.have} de {s.size}</span>
+              <span className="collection-set-arrow" aria-hidden="true" />
+              <span className="bar" aria-hidden="true"><i style={{ width: `${pct}%` }} /></span>
+              {s.claimed ? <span className="tag ok">Resgatada</span> : s.complete ? <span className="tag warn">Completa</span> : null}
+            </summary>
+            {open && (
+              <div className="grid collection-set-body">
+                <div className="row" style={{ justifyContent: "space-between" }}>
+                  <span className="small muted">Prêmio único de {s.reward.points} Pontos e {s.reward.fragments} Fragmentos</span>
+                  {s.complete && !s.claimed && data.enabled && (
+                    <button type="button" className="primary" disabled={busy} onClick={() => claim(s)}>Resgatar</button>
+                  )}
+                </div>
+                <ul className="cards collection-set-cards" aria-label={`Cartas de ${s.label}`}>
+                  {s.members.map((member) => {
+                    const key = `${member.kind}:${member.id}`;
+                    const entry = entriesByKey.get(key);
+                    if (!entry) return null;
+                    return <li key={key}><AlbumCard cat={cat} entry={entry} stack={entry.stacks[0]} openDetail={openDetail} /></li>;
+                  })}
                 </ul>
-              </details>
+              </div>
             )}
-          </article>
+          </details>
         );
       })}
     </section>
@@ -327,17 +343,22 @@ function SetsPanel({ ctx, data, reload, setError }) {
 }
 
 // Detalhe da carta (bíblia §6.3 tamanho L; PLAN-009 C4): todas as cópias, combinações e atalhos.
-function Detail({ ctx, reload, cat, entry, cards, onClose, go, onLock }) {
+function Detail({ ctx, reload, cat, entry, cards, trigger, onClose, go, onLock }) {
   const ref = useRef(null);
+  const titleId = useId();
   const run = useQuick(ctx, reload);
   const has = (id) => !!ctx.me.perks?.includes(id);
   const [rarity, setRarity] = useState(null);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const d = ref.current;
     if (!d) return;
     if (entry && !d.open) { d.showModal(); setRarity(null); }
-    if (!entry && d.open) d.close();
-  }, [entry]);
+    if (!entry && d.open) {
+      d.close();
+      trigger.current?.focus({ preventScroll: true });
+      trigger.current = null;
+    }
+  }, [entry, trigger]);
   const owned = useMemo(() => new Set(cards.map((c) => `${c.kind}:${c.card_id}`)), [cards]);
   const stack = entry && (entry.stacks.find((s) => s.rarity === rarity) ?? entry.stacks[0]);
   const list = entry ? combos(cat, entry, owned) : [];
@@ -350,18 +371,19 @@ function Detail({ ctx, reload, cat, entry, cards, onClose, go, onLock }) {
     item: ["Reparar ou fundir na Oficina", "combate?reparo"], team: ["Usar num deck", "decks"],
   }[entry.kind];
   return (
-    <dialog ref={ref} className="drawer detail" data-guide="colecao.detail" aria-label="Detalhe da carta" onCancel={(e) => { e.preventDefault(); onClose(); }}
+    <dialog ref={ref} className="drawer detail" data-guide="colecao.detail" aria-labelledby={titleId} onCancel={(e) => { e.preventDefault(); onClose(); }}
       onClick={closeOnBackdrop(onClose)}>
       {entry && (
         <>
           <header className="drawer-head">
-            <h2>{entry.def.name}</h2>
-            <button type="button" className="ghost icon" onClick={onClose} aria-label="Fechar"><Glyph id="close" size={18} /></button>
+            <h2 id={titleId}>{entry.def.name}</h2>
+            <button type="button" className="ghost" onClick={onClose}>Voltar</button>
           </header>
           <div className="detail-body">
-            {stack
-              ? <Card size="l" cat={cat} card={stack.rep} />
-              : <Card size="l" cat={cat} card={{ kind: entry.kind, card_id: entry.card_id, rarity: "common" }} undiscovered={!entry.discovered} noCopy={entry.discovered} />}
+            {!stack && <p className="small muted">{entry.discovered ? "Descoberta · sem cópias na coleção" : "Ainda não descoberta"}</p>}
+            <Card size="l" cat={cat} card={stack?.rep ?? {
+              kind: entry.kind, card_id: entry.card_id, rarity: entry.def.required_rarity ?? "common",
+            }} />
 
             {entry.stacks.length > 0 && (
               <section>
@@ -379,7 +401,8 @@ function Detail({ ctx, reload, cat, entry, cards, onClose, go, onLock }) {
                     <li key={c.id}>
                       <span>{RARITY_LABEL[c.rarity]}</span>
                       {c.kind === "pro" && <span className="muted">nv {c.level} · {c.xp} XP</span>}
-                      {c.durability_max ? <span className={c.durability === 0 ? "bad" : "muted"}>durabilidade {c.durability}/{c.durability_max}</span> : null}
+                      {cardRate(ctx.me.sponsorship?.rates, c.kind, c.rarity) > 0 && <span className="card-sponsor" title="Patrocínio: Pontos por dia, antes das faixas">+{pts(cardRate(ctx.me.sponsorship.rates, c.kind, c.rarity))}/dia</span>}
+                      {c.durability_max ? <span className={c.durability === 0 ? "bad" : "muted"}>durabilidade {c.durability}/{c.durability_max}{brokenDeadline(c) && ` · ${brokenDeadline(c)}`}</span> : null}
                       {c.in_deck && <span className="tag">no deck</span>}
                       {c.forged && <span className="tag"><Glyph id="anvil" size={12} /> forjada</span>}
                       {c.locked && <span className="tag"><Glyph id="shield-ok" size={12} /> travada</span>}

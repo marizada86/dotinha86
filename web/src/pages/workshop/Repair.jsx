@@ -2,10 +2,11 @@ import { useEffect, useState } from "react";
 import { RARITIES, RARITY_LABEL, api, cardInfo } from "../../api.js";
 import { Glyph } from "../../Icons.jsx";
 import { CardPicker, EmptyState } from "../../ui.jsx";
+import { brokenDeadline } from "../../brokenItem.js";
 import { resetText } from "../../resetText.js";
 import { missing, repairOrder } from "./plan.js";
-import PerkLock from "./PerkLock.jsx";
-import { DeckSections, DeckTag, Frags, WorkRow } from "./Row.jsx";
+import PerkLock, { LockedPerkButton } from "./PerkLock.jsx";
+import { DeckSections, DeckTag, FavoriteItemButton, Frags, WorkRow } from "./Row.jsx";
 
 // Reparo (PLAN-DOTA86-022 U3): Reparar tudo e Reparar o que couber (lote, um só débito), Forja grátis do dia (forja a
 // cópia e já a queima no item gasto), queima das cópias forjadas sugeridas e o seletor para queimar outra carta.
@@ -17,6 +18,9 @@ export default function Repair({ ctx, cards, worn: wornRaw, forge, run, places }
   const { me, cat, confirm } = ctx;
   const [target, setTarget] = useState(null);
   const [selectedIds, setSelectedIds] = useState([]);
+  const [onlyFavorites, setOnlyFavorites] = useState(false);
+  const favorites = new Set(forge.favorite_items ?? []);
+  const isFavorite = (c) => favorites.has(c.card_id);
   const per = me.prices.repair_per_point;
   const has = (id) => !!me.perks?.includes(id);
   const [bulk, smith, triage] = [has("repair_all"), has("forge_repair"), has("triage")];
@@ -32,6 +36,8 @@ export default function Repair({ ctx, cards, worn: wornRaw, forge, run, places }
   // cópias forjadas são material de queima: não entram no "Reparar tudo" (pagar para reparar o que vai ser queimado seria perda)
   const real = worn.filter((c) => !c.forged);
   const batch = real.slice(0, REPAIR_BATCH_MAX);
+  const favoriteBatch = real.filter(isFavorite).slice(0, REPAIR_BATCH_MAX);
+  const favoriteCost = favoriteBatch.reduce((sum, c) => sum + cost(c), 0);
   const batchKey = batch.map((c) => c.id).join(",");
   const selected = batch.filter((c) => selectedIds.includes(c.id));
   const selectedCost = selected.reduce((sum, c) => sum + cost(c), 0);
@@ -67,7 +73,7 @@ export default function Repair({ ctx, cards, worn: wornRaw, forge, run, places }
   const firstTarget = real[0];
   const name = (c) => cardInfo(cat, c).name;
 
-  const repairMany = async (list, title) => {
+  const repairMany = async (list, title, endpoint = "combat/repair-batch") => {
     const sum = list.reduce((s, c) => s + cost(c), 0);
     const inDeck = list.filter((c) => c.in_deck).length;
     const ok = await confirm({ sure: "reparos", title, confirmLabel: `Reparar por ${sum} Fragmentos`,
@@ -76,7 +82,7 @@ export default function Repair({ ctx, cards, worn: wornRaw, forge, run, places }
           Custa <b>{sum} Fragmentos</b> (você tem {me.fragments}).{real.length > batch.length ? ` Cada pedido repara até ${REPAIR_BATCH_MAX} itens.` : ""}</p>
         <ul>{list.map((c) => <li key={c.id}>{name(c)} · {c.durability}/{c.durability_max} → {c.durability_max}/{c.durability_max} · {cost(c)} Fragmentos</li>)}</ul>
       </> });
-    if (ok) await run(() => api("combat/repair-batch", { cards: list.map((c) => c.id), expected_cost: sum }), `${list.length} ${list.length === 1 ? "item reparado" : "itens reparados"}`);
+    if (ok) await run(() => api(endpoint, { cards: list.map((c) => c.id), expected_cost: sum }), `${list.length} ${list.length === 1 ? "item reparado" : "itens reparados"}`);
   };
   const forgeRepair = (c) => run(() => api("combat/forge-repair", { target: c.id }), `${name(c)}: reparado com a Forja`);
   const burnSuggested = async () => {
@@ -105,11 +111,12 @@ export default function Repair({ ctx, cards, worn: wornRaw, forge, run, places }
           <span data-guide="combate.repair-bar" className={`segs ${c.durability / c.durability_max <= 0.34 ? "low" : ""}`} aria-hidden="true">
             {Array.from({ length: c.durability_max }, (_, i) => <i key={i} className={i < c.durability ? "on" : ""} />)}
           </span>
-          <span className="small"><span className="sr-only">durabilidade </span>{c.durability}/{c.durability_max}{c.durability === 0 ? " · quebrado" : ""}</span>
+          <span className="small"><span className="sr-only">durabilidade </span>{c.durability}/{c.durability_max}{c.durability === 0 ? ` · quebrado${brokenDeadline(c) ? `, ${brokenDeadline(c)}` : ""}` : ""}</span>
         </span>
       )}
       action={(
         <>
+          <FavoriteItemButton itemId={c.card_id} name={name(c)} favorite={isFavorite(c)} run={run} />
           <button type="button" data-guide="combate.repair-action" disabled={me.fragments < cost(c)}
             onClick={() => run(() => api("combat/repair", { card: c.id }), `${name(c)} reparado`)}>
             Reparar <Frags value={cost(c)} />
@@ -120,9 +127,9 @@ export default function Repair({ ctx, cards, worn: wornRaw, forge, run, places }
       more={(
         <>
           {canForge && !c.forged && (
-            <button type="button" disabled={!smith} onClick={() => forgeRepair(c)} title="Forja uma cópia Comum, grátis, e a queima neste item">
+            <LockedPerkButton ctx={ctx} perk="forge_repair"><button type="button" disabled={!smith} onClick={() => forgeRepair(c)} title="Forja uma cópia Comum, grátis, e a queima neste item">
               <Glyph id="anvil" size={14} /> Forja grátis · +{forgeGain(c)}
-            </button>
+            </button></LockedPerkButton>
           )}
           {canForge && !c.forged && !smith && <PerkLock names={["Fornalha"]} />}
           {forgeable && forgeLeft <= 0 && !c.forged && <span className="small muted">Forja grátis volta {resetText(me.today.resets_at)}.</span>}
@@ -130,8 +137,9 @@ export default function Repair({ ctx, cards, worn: wornRaw, forge, run, places }
         </>
       )} />
   );
-  const mine = worn.filter((c) => c.in_deck);
-  const rest = worn.filter((c) => !c.in_deck);
+  const visible = onlyFavorites ? worn.filter(isFavorite) : worn;
+  const mine = visible.filter((c) => c.in_deck);
+  const rest = visible.filter((c) => !c.in_deck);
 
   return (
     <section className="panel grid wk">
@@ -141,28 +149,35 @@ export default function Repair({ ctx, cards, worn: wornRaw, forge, run, places }
           <b>{total} Fragmentos</b> <span className="muted small">({per} por ponto)</span>.{worn.length > real.length ? ` ${worn.length - real.length} cópia(s) forjada(s) ficam de fora: servem para queimar.` : ""}
         </p>
         <div className="wk-batch">
-          <button type="button" className="primary" data-guide="combate.repair-all" disabled={!bulk || me.fragments < total || total === 0} onClick={() => repairMany(batch, "Reparar tudo")}>
+          <LockedPerkButton ctx={ctx} perk="repair_all"><button type="button" className="primary" data-guide="combate.repair-all" disabled={!bulk || me.fragments < total || total === 0} onClick={() => repairMany(batch, "Reparar tudo")}>
             Reparar tudo · <Frags value={total} />
-          </button>
+          </button></LockedPerkButton>
+          {favoriteBatch.length > 0 && (
+            <button type="button" disabled={me.fragments < favoriteCost}
+              onClick={() => repairMany(favoriteBatch, "Reparar favoritas", "combat/repair-favorites")}>
+              Reparar favoritas · <Frags value={favoriteCost} />
+            </button>
+          )}
           {me.fragments < total && fit.length > 0 && (
             <button type="button" data-guide="combate.repair-fit" disabled={!bulk} onClick={() => repairMany(fit, "Reparar o que couber")}>
               Reparar o que couber · {fit.length} {fit.length === 1 ? "item" : "itens"} · <Frags value={spent} />
             </button>
           )}
           {canForge && firstTarget && (
-            <button type="button" data-guide="combate.forge-repair-top" disabled={!smith} onClick={() => forgeRepair(firstTarget)}
+            <LockedPerkButton ctx={ctx} perk="forge_repair"><button type="button" data-guide="combate.forge-repair-top" disabled={!smith} onClick={() => forgeRepair(firstTarget)}
               title="Forja uma cópia Comum, grátis, e a queima no item mais gasto (usa uma Forja do dia)">
               <Glyph id="anvil" size={14} /> Forja grátis no mais gasto · +{forgeGain(firstTarget)}
-            </button>
+            </button></LockedPerkButton>
           )}
           {plan.length > 0 && (
-            <button type="button" data-guide="combate.burn-suggested" disabled={!triage} onClick={burnSuggested}>
+            <LockedPerkButton ctx={ctx} perk="triage"><button type="button" data-guide="combate.burn-suggested" disabled={!triage} onClick={burnSuggested}>
               Queimar sugeridas · {plan.length} {plan.length === 1 ? "cópia" : "cópias"} · +{gain}
-            </button>
+            </button></LockedPerkButton>
           )}
         </div>
         <PerkLock names={[!bulk && "Bancada de reparo", !smith && canForge && firstTarget && "Fornalha", !triage && plan.length > 0 && "Triagem"].filter(Boolean)} />
         {bulk && me.fragments < total && <p className="small muted" style={{ margin: 0 }}>Para reparar tudo faltam {total - me.fragments} Fragmentos.</p>}
+        {favoriteCost > me.fragments && <p className="small muted" style={{ margin: 0 }}>Para reparar favoritas faltam {favoriteCost - me.fragments} Fragmentos.</p>}
         <p className="small muted" style={{ margin: 0 }}>
           Forja grátis hoje: {forgeLeft}/{forge.cap}{forgeLeft <= 0 ? ` (volta ${resetText(me.today.resets_at)})` : ""}. Em "Mais", cada item tem a Forja grátis e Queimar outra carta.
         </p>
@@ -204,7 +219,14 @@ export default function Repair({ ctx, cards, worn: wornRaw, forge, run, places }
           {real.length > batch.length && <p className="small muted">Há mais itens desgastados; este lote mostra os primeiros {REPAIR_BATCH_MAX} na ordem de reparo.</p>}
         </section>
       )}
-      <DeckSections mine={mine} rest={rest} render={row} restOpen={!mine.length} />
+      <div className="row">
+        <button type="button" className="ghost" aria-pressed={onlyFavorites} onClick={() => setOnlyFavorites(!onlyFavorites)}>
+          Só favoritas
+        </button>
+      </div>
+      {visible.length
+        ? <DeckSections mine={mine} rest={rest} render={row} restOpen={onlyFavorites || !mine.length} />
+        : <EmptyState icon="shield-ok" text="Nenhum item favorito desgastado." />}
       <CardPicker open={!!target} onClose={() => setTarget(null)} cat={cat} cards={fodder}
         title={target ? `Queimar para reparar ${name(target)}` : ""}
         reason={(f) => `${f.forged ? "cópia forjada · " : ""}doa ${f.durability} → fica ${Math.min(target.durability_max, target.durability + f.durability)}/${target.durability_max}`}

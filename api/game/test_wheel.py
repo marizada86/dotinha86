@@ -53,13 +53,13 @@ class WheelSpinTest(TestCase):
     def test_five_spins_then_none_until_the_next_window(self):
         p = player()
         self.assertEqual(WH.state(p)["spins"], 5)
-        with forced(prize="fragments_1", fragments=1):
+        with forced(prize="fragments_10", fragments=10):
             for _ in range(5):
                 WH.spin(p.pk, rid())
             with self.assertRaisesMessage(S.GameError, "Sem giros"):
                 WH.spin(p.pk, rid())
         p.refresh_from_db()
-        self.assertEqual((p.fragments, p.wheel.spins), (5, 0))
+        self.assertEqual((p.fragments, p.wheel.spins), (50, 0))
         WheelState.objects.filter(player=p).update(window=window() - 1)
         self.assertEqual(WH.summary(p), {"spins": 5, "locked": False})
 
@@ -166,7 +166,7 @@ class WheelSpinTest(TestCase):
         self.assertEqual((state["vip"]["eligible"], state["vip"]["reason"]), (False, "cooldown"))
         self.assertEqual(state["vip"]["again_on"], (timezone.localdate() + timedelta(days=90)).isoformat())
         self.assertNotIn("vip", [o["id"] for o in state["odds"]])
-        with forced(prize="fragments_1", fragments=1) as spin:
+        with forced(prize="fragments_10", fragments=10) as spin:
             WH.spin(p.pk, rid())
         self.assertFalse(spin.call_args.args[1])                  # o sorteio sai sem o Dotinha+
         WheelState.objects.filter(player=p).update(vip_won_at=timezone.now() - timedelta(days=90))
@@ -194,6 +194,23 @@ class WheelSpinTest(TestCase):
         self.assertNotIn("cards", body["state"]["last"])
         self.assertEqual(c.get("/api/wheel").json()["spins"], 4)
 
+    def test_http_retry_after_reload_keeps_prize_and_cards(self):
+        p = player()
+        c = Client()
+        c.force_login(p.user)
+        payload = {"request_id": "giro-recarregado"}
+        with forced(prize="pack_heroes", theme="heroes", position=None):
+            first = c.post("/api/wheel/spin", payload, content_type="application/json").json()
+        reloaded = Client()
+        reloaded.force_login(p.user)
+        self.assertEqual(reloaded.get("/api/wheel").json()["last"]["prize"], "pack_heroes")
+        with mock.patch.object(W, "spin", side_effect=AssertionError("O giro já foi pago")):
+            repeated = reloaded.post("/api/wheel/spin", payload, content_type="application/json").json()
+        self.assertEqual(repeated["result"], first["result"])
+        self.assertEqual(repeated["state"]["spins"], 4)
+        self.assertEqual(p.cards.count(), E.THEMED_CHEST_CARDS)
+        self.assertEqual(Ledger.objects.filter(player=p, action="wheel_spin").count(), 1)
+
     def test_every_real_draw_can_be_paid(self):
         p = player(pve_cleared=WH.AMATEUR_STAGES)
         for prize in W.PRIZES:
@@ -213,11 +230,11 @@ class WheelSpinAllTest(TestCase):
     def test_spends_every_spin_once_even_if_repeated(self):
         p = player(perks=["wheel_multi"])
         key = rid()
-        with forced(prize="fragments_1", fragments=1):
+        with forced(prize="fragments_10", fragments=10):
             first = WH.spin_all(p.pk, key)
             again = WH.spin_all(p.pk, key)
         p.refresh_from_db()
-        self.assertEqual((len(first), p.fragments, p.wheel.spins), (5, 5, 0))
+        self.assertEqual((len(first), p.fragments, p.wheel.spins), (5, 50, 0))
         self.assertEqual(again, first)
         with self.assertRaisesMessage(S.GameError, "Sem giros"):
             WH.spin_all(p.pk, rid())

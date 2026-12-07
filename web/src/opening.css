@@ -22,18 +22,43 @@ body.opening-lock .toast-zone { top: 76px; bottom: auto; }
 .opening-body > .pack-env { align-self: center; }
 .opening-bar { flex: none; display: grid; grid-template-columns: 1fr 240px 1fr; grid-template-areas: ". main side"; align-items: center; column-gap: 12px; padding: 12px 16px; border-top: 1px solid var(--pedra-600); }
 .opening-bar .opening-main { grid-area: main; width: 100%; height: 44px; justify-content: center; }
-.opening-bar .opening-side { grid-area: side; justify-self: start; height: 44px; }
+.opening-bar p.opening-main { display: grid; place-items: center; margin: 0; text-align: center; }
+.opening-bar .opening-tools { grid-area: side; justify-self: start; display: flex; gap: 8px; }
+.opening-bar .opening-tools > button { height: 44px; }
 .opening-bar .opening-locked { flex-direction: column; gap: 2px; line-height: 1.1; color: var(--texto-2); cursor: default; }
 .opening-bar .opening-locked small { font-size: 12px; font-weight: 400; }
+.opening-bar .opening-locked:not([aria-disabled]) { cursor: pointer; }
 .opening-ov .reveal { max-height: none; }
+.opening-card { min-width: 0; }
+.opening-card .card-back { width: 100%; padding: 0; border: 0; }
+.opening-card .card-back:focus-visible { outline: none; box-shadow: inset 0 0 0 3px var(--ouro); }
+.opening-card .card-back.rare { --back-glow: var(--rara); }
+.opening-card .card-back.epic { --back-glow: var(--epica); }
+.opening-card .card-back.legendary { --back-glow: var(--lendaria); }
+.opening-card .card-back:is(.rare, .epic, .legendary) {
+  background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--back-glow) 22%, var(--pedra-800)) 0 6px, var(--pedra-800) 6px 12px);
+  box-shadow: inset 0 0 0 2px var(--back-glow), inset 0 0 22px color-mix(in srgb, var(--back-glow) 45%, transparent);
+  animation: deal var(--medio) var(--curva) both, rare-back-shake 760ms var(--medio) ease-in-out 3;
+}
+.opening-card .card-back:is(.rare, .epic, .legendary) span { color: var(--back-glow); }
+.opening-card .card-back:is(.rare, .epic, .legendary):focus-visible {
+  box-shadow: inset 0 0 0 2px var(--back-glow), inset 0 0 0 5px var(--texto);
+}
+@keyframes rare-back-shake {
+  25% { transform: translateX(-2px) rotate(-1deg); }
+  60% { transform: translateX(2px) rotate(1deg); }
+}
 .open-queue { justify-content: center; }
-.flip.shown.still { animation: none; }
+.opening-ov .flip.shown.still { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .opening-ov .card-back, .opening-ov .flip.shown, .opening-ov .pack-env { animation: none !important; }
+}
 /* no celular o principal fica na última linha, em largura total; a linha do secundário existe mesmo vazia */
 @media (max-width: 640px) {
   .opening-ov { padding: 8px; }
   .opening-head, .opening-body { padding-left: 12px; padding-right: 12px; }
   .opening-bar { grid-template-columns: 1fr; grid-template-rows: 44px 44px; grid-template-areas: "side" "main"; row-gap: 4px; padding: 8px 12px 12px; }
-  .opening-bar .opening-side { justify-self: center; height: 44px; }
+  .opening-bar .opening-tools { justify-self: center; }
 }
 /* a folha do balão do Guia ocupa a parte de baixo: a abertura termina acima dela e a barra continua à vista */
 body:has(.guide-balloon.sheet) .opening-ov { bottom: 240px; }

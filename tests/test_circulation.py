@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from dota86 import catalog as C
+from dota86 import catalog as C, pve
 
 
 class CirculationTests(unittest.TestCase):
@@ -21,16 +21,23 @@ class CirculationTests(unittest.TestCase):
             self.assertEqual(p.circulation, self.cat.teams[p.team].circulation, p.id)
 
     def test_visible_only_beta_while_all_stays_complete(self):
-        self.assertEqual(len(self.cat.visible_teams()), 26)
-        self.assertEqual(len(self.cat.visible_pros()), 130)
-        self.assertEqual(len(self.cat.teams), 35)
-        self.assertEqual(len(self.cat.pros), 175)
+        current_teams = {team.id for team in self.cat.teams.values() if team.edition == "Atual 2026"}
+        self.assertEqual(set(self.cat.visible_teams()), current_teams)
+        self.assertEqual(set(self.cat.visible_pros()),
+                         {pro.id for pro in self.cat.pros.values() if pro.team in current_teams})
+        self.assertIn("navi_ti1", self.cat.teams)
+        self.assertNotIn("navi_ti1", current_teams)
 
-    def test_south_american_teams_stay_out_of_bots(self):
-        sa = {k for k, t in self.cat.teams.items() if t.level in ("aberta", "regional")}
-        self.assertEqual(len(sa), 10)
-        self.assertEqual(sum(1 for p in self.cat.pros.values() if p.team in sa), 50)
-        self.assertEqual((len(self.cat.bot_teams()), len(self.cat.bot_pros())), (25, 125))
+    def test_regional_teams_enter_fixed_routes_but_stay_out_of_random_bot_pool(self):
+        regional = {team.id for team in self.cat.teams.values() if team.level in ("aberta", "regional")}
+        random_teams = set(self.cat.teams) - regional
+        self.assertEqual(set(self.cat.bot_teams()), random_teams)
+        self.assertEqual(set(self.cat.bot_pros()),
+                         {pro.id for pro in self.cat.pros.values() if pro.team in random_teams})
+        sa = next(track for track in pve.career_manifest()["tracks"] if track["id"] == "SA")
+        route_teams = {entry if isinstance(entry, str) else entry["team_id"] for entry in sa["teams"]}
+        self.assertTrue(route_teams & regional)
+        self.assertTrue(all(self.cat.teams[team].region == "SA" for team in route_teams))
 
     def _broken(self, file, field, value):
         tmp = Path(tempfile.mkdtemp())

@@ -1,4 +1,3 @@
-import { MarizeteBalance } from "./Marizete.jsx";
 import WeeklyNotice from "./WeeklyNotice.jsx";
 import { StrictMode, useCallback, useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
@@ -9,6 +8,9 @@ import { ERROR_TEXT, api, indexCatalog } from "./api.js";
 import Dashboard from "./pages/Dashboard.jsx";
 import Collection from "./pages/Collection.jsx";
 import Shop from "./pages/Shop.jsx";
+import VipShop, { diamonds } from "./pages/VipShop.jsx";
+import DiamondPvp from "./pages/DiamondPvp.jsx";
+import { CardSkins } from "./CardArt.jsx";
 import CombatShop from "./pages/CombatShop.jsx";
 import Decks from "./pages/Decks.jsx";
 import Pve from "./pages/Pve.jsx";
@@ -23,6 +25,10 @@ import Log from "./pages/Log.jsx";
 import Playtest from "./pages/Playtest.jsx";
 import { Glyph, IconSprite } from "./Icons.jsx";
 import { skips } from "./sure.js";
+import { pts } from "./sponsorship.js";
+import "./sponsorship.css";
+import BattleLockGate from "./battle/BattleLockGate.jsx";
+import { setLockPlayer } from "./battle/battleLock.js";
 import { Coin, ConfirmProvider, DayCounter, ToastZone, useConfirm, useDismissOutside, useToasts } from "./ui.jsx";
 import { OFFICIAL_NOTICE, loadArtManifest } from "./art.js";
 import { GuideProvider, useGuide } from "./guide/Guide.jsx";
@@ -53,9 +59,9 @@ const PlaytestMode = withTestHistory(Playtest);
 // sem título. A ordem é a de uso: jogar, cuidar do time, comprar, o resto.
 const NAV = [
   [null, [["inicio", "Início", Dashboard]]],
-  ["Jogar", [["pve", "Modo Carreira", PveMode], ["pvp", "Ranked", PvpMode]]],
+  ["Jogar", [["pve", "Modo Carreira", PveMode], ["pvp", "Ranked", PvpMode], ["pvp-diamantes", "Duelo de teste", DiamondPvp]]],
   ["Meu time", [["decks", "Decks", Decks], ["colecao", "Coleção", Collection], ["combate", "Oficina", CombatShop]]],
-  ["Loja", [["loja", "Loja", Shop], ["roleta", "Roleta", Wheel], ["marizetes", "Dotinha+", Marizetes, "crown-plus"]]],
+  ["Loja", [["loja", "Loja", Shop], ["loja-vip", "Loja VIP", VipShop, "crystal"], ["roleta", "Roleta", Wheel], ["marizetes", "Dotinha+", Marizetes, "crown-plus"]]],
   ["Social", [["amigos", "Amigos", Friends], ["trocas", "Trocas", Trades], ["leilao", "Leilão", Auctions]]],
   ["Mais", [["conquistas", "Conquistas", Achievements], ["pedidos", "Pedir personagem", Requests], ["log", "Log", Log]]],
 ];
@@ -254,6 +260,7 @@ function Shell() {
     api("achievements", { seen: freshKey.split(",") }).catch(() => {});
   }, [freshKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  useEffect(() => { setLockPlayer(state === "ready" ? me?.player : null); }, [state, me?.player]);   // trava da batalha é por conta
   if (state === "loading") return <p className="muted" style={{ padding: 20 }}>Carregando…</p>;
   if (state === "login") return <Login onDone={refresh} />;
   if (state === "error" || !me || !cat) return <p className="bad" style={{ padding: 20 }}>A API não respondeu. Ela está rodando?</p>;
@@ -290,9 +297,11 @@ function Shell() {
         {navigation.map(([group, items]) => (
           <div key={group ?? "inicio"} className="nav-group">
             {group && <span className="nav-title">{group}</span>}
-            {items.filter(([id]) => (id !== "roleta" || me.wheel) && (!["trocas", "leilao"].includes(id) || me.market)).map(([id, label, , icon]) => (
+            {items.filter(([id]) => (id !== "roleta" || me.wheel) && (id !== "loja-vip" || me.vip_shop)
+              && (id !== "pvp-diamantes" || me.diamond_pvp)).map(([id, label, , icon]) => (
               <a key={id} data-guide={`nav.${id}`} className={`nav ${page === id ? "on" : ""}`} href={`#/${id}`} aria-current={page === id ? "page" : undefined}>
                 <span>{label}</span>{icon && <Glyph id={icon} size={16} className="nav-ico" />}
+                {(id === "trocas" || id === "leilao") && !me.market && <span className="nav-lock">por convite</span>}
                 {id === "pve" && !me.locks?.pve && <NavDeckPower version={me} />}
                 {id === "pvp" && !me.locks?.pvp && <NavRating value={me.rating} />}
                 {id === "loja" && <NavChestDot me={me} />}
@@ -307,7 +316,6 @@ function Shell() {
             no item Loja. */}
         <div className="nav-days">
           <DayCounter label="Partidas cheias" value={t.full_reward_matches} cap={t.full_reward_cap} doneText="esgotadas" />
-          <MarizeteBalance version={me} />
         </div>
         <div className="nav-foot">
           <RecentPlayers page={page} navOpen={navOpen} />
@@ -331,15 +339,28 @@ function Shell() {
           hint={me.perks?.includes("quick_open") ? "Baú grátis do dia: um clique abre." : "Baú grátis do dia: abra na Loja."} />
         <DayCounter label="Partidas cheias" value={t.full_reward_matches} cap={t.full_reward_cap} doneText="esgotadas"
           hint={`Partidas de hoje com recompensa cheia. Depois do limite, a recompensa cai para ${Math.round(me.prices.after_cap_mult * 100)}%.${me.vip ? "" : ` Com Dotinha+: ${me.vip_offer.limits.full_reward_matches} por dia.`}`} />
+        {me.sponsorship && (
+          <a className="pill sponsor-pill" href="#/inicio"
+            title={me.sponsorship.windows > 0 ? `Patrocínio: ${me.sponsorship.windows === 1 ? "1 janela pronta" : `${me.sponsorship.windows} janelas prontas`} para resgatar no Início.` : "Patrocínio: Pontos por dia das suas cartas de time e pro-player."}
+            aria-label={`Patrocínio: ${pts(me.sponsorship.daily_cp)} Pontos por dia${me.sponsorship.windows > 0 ? `, ${me.sponsorship.windows} para resgatar` : ""}. Abrir Início`}>
+            <Glyph id="coin" size={18} />
+            <b>+{pts(me.sponsorship.daily_cp)}</b>
+            <span className="sponsor-label">/dia</span>
+            {me.sponsorship.windows > 0 && <span className="sponsor-ready" aria-hidden="true" />}
+          </a>
+        )}
         <span className="spacer" />
         {me.title && <a href="#/conquistas" className="top-title" aria-label={`Título: ${me.title.text}. Abrir conquistas`}><TitleTag title={me.title} small /></a>}
-        {/* Dotinha+ e Marizetes ficam à direita (pedido do dono, 2026-11-30) */}
-        <span className="top-wallet"><MarizeteBalance version={me} /></span>
+        {me.vip_shop && <a className="pill vip-balance" href="#/loja-vip" aria-label={`${diamonds(me.vip_shop.available)}. Abrir Loja VIP`}>
+          <Glyph id="crystal" size={18} />
+          <b>{me.vip_shop.available}</b>
+          <span className="vip-balance-label">{me.vip_shop.available === 1 ? "Diamante" : "Diamantes"}</span>
+        </a>}
         {/* no celular (< 420 px) o selo fica só com a coroa; o nome segue no rótulo acessível (TOP-r1) */}
         {me.vip
           ? <span className="seal" title="Assinante Dotinha+" role="img" aria-label="Assinante Dotinha+">
               <Glyph id="crown-plus" size={16} /> <span className="seal-text" aria-hidden="true">Dotinha+</span></span>
-          : <a className="seal ghost" href="#/marizetes" aria-label="Dotinha+: conhecer a assinatura"
+          : <a className="seal ghost" href={me.vip_shop ? "#/loja-vip" : "#/marizetes"} aria-label="Dotinha+: conhecer a assinatura"
                title={`Dotinha+: +50% de recompensa, ${me.vip_offer.limits.full_reward_matches} partidas cheias por dia e limites maiores`}>
               <Glyph id="crown-plus" size={16} /> <span className="seal-text">Dotinha+</span>
             </a>}
@@ -351,7 +372,9 @@ function Shell() {
       <main className="main" inert={navOpen || undefined}>
         {page === "pve" && me.locks?.pve
           ? <LockedPage ctx={ctx} lock={me.locks.pve} page="Modo Carreira" guide="pve.lock" />
-          : <Page ctx={ctx} profileNick={profileNick} marketTarget={marketTarget} auctionKey={auctionKey} key={marketTarget ?? auctionKey ?? undefined} />}
+          : <CardSkins.Provider value={page === "colecao" ? me.vip_shop?.skins : null}>
+            <Page ctx={ctx} profileNick={profileNick} marketTarget={marketTarget} auctionKey={auctionKey} key={marketTarget ?? auctionKey ?? undefined} />
+          </CardSkins.Provider>}
       </main>
       <Chat key={me.player} cat={cat} marketEnabled={me.market} hidden={navOpen || Boolean(guide.active)} />
       <button type="button" className="guide-backdrop" aria-label="Fechar o Guia" tabIndex={-1} onClick={() => setGuideOpen(false)} />
@@ -360,6 +383,7 @@ function Shell() {
       </aside>
       {me.needs_nick ? <NickDialog required ctx={ctx} /> : nickOpen && <NickDialog ctx={ctx} onClose={() => setNickOpen(false)} />}
       <ToastZone items={toasts.items} dismiss={toasts.dismiss} />
+      <BattleLockGate cat={cat} perks={me.perks} />
       {/* aviso da renovação semanal de Marizetes (SPEC-DOTA86-018): só conta Marizverso, e nunca por cima do Guia/tour */}
       <WeeklyNotice active={me.account === "marizverso" && !guideOpen && !guide.active} onSeen={refresh} />
     </div>

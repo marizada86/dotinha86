@@ -1,0 +1,16 @@
+/* Patrocínio (PLAN-DOTA86-064). Só tokens da bíblia visual. */
+.sponsorship { display: grid; gap: 8px; }
+.sponsorship-head { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+.sponsorship-head > div { min-width: 0; flex: 1 1 220px; }
+.sponsorship-line { margin: 0; }
+.sponsorship-more summary { cursor: pointer; font-weight: 600; }
+.sponsorship-table { width: 100%; border-collapse: collapse; margin: 6px 0; font-variant-numeric: tabular-nums; }
+.sponsorship-table th, .sponsorship-table td { padding: 4px 8px; text-align: left; border-bottom: 1px solid var(--pedra-700); }
+.sponsorship-table thead th { color: var(--texto-2); font-weight: 600; }
+.sponsorship-table td:last-child, .sponsorship-table th:last-child { text-align: right; }
+.card-sponsor { color: var(--ouro); }
+/* pílula da barra superior: Pontos por dia; o ponto marca janela pronta para resgatar */
+.sponsor-pill { position: relative; display: inline-flex; align-items: center; gap: 6px; }
+.sponsor-label { color: var(--texto-2); }
+.sponsor-ready { position: absolute; top: 2px; right: 2px; width: 8px; height: 8px; border-radius: 50%; background: var(--ouro); }
+@media (max-width: 419px) { .sponsor-label { display: none; } }

@@ -246,8 +246,8 @@ function OwnArt() {
     <section className="panel grid">
       <h3>Arte própria · abertura do baú (estilo v1)</h3>
       <p className="small muted" style={{ margin: 0 }}>
-        Sequência do manifesto: fechado e treme, entreaberto em 280 ms, luz a 25 quadros por segundo, aberto em 480 ms. A cor da
-        luz vem do token de raridade. Com movimento reduzido aparece o baú aberto.
+        O baú treme fechado, entreabre e recebe a luz a 25 quadros por segundo. Ele termina de abrir aos cinco segundos.
+        A amostra permite testar a cor da luz por raridade. Com movimento reduzido, o baú aparece aberto.
       </p>
       <div className="row">
         <label className="small" htmlFor="own-rarity">Maior raridade</label>

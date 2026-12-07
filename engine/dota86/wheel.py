@@ -19,25 +19,24 @@ WINDOW_HOURS = E.SINGLES_RESET_HOURS
 # Chances por giro em centésimos de ponto percentual (somam 10.000).
 WEIGHT_TOTAL = 10_000
 PRIZES = {
-    "fragments_1": 5963,
-    "fragments_3": 2800,
-    "fragments_10": 978,
-    "pack_pros": 30,
-    "pack_heroes": 30,
-    "pack_items": 30,
-    "pack_position": 30,
-    "weekly": 100,
-    "chest_1": 30,
-    "chest_2": 7,
-    "vip": 2,
+    "fragments_10": 2500,
+    "fragments_25": 2000,
+    "fragments_50": 1500,
+    "pack_pros": 500,
+    "pack_heroes": 500,
+    "pack_items": 500,
+    "pack_position": 500,
+    "weekly": 500,
+    "chest_1": 500,
+    "chest_2": 500,
+    "vip": 500,
 }
-FRAGMENT_PRIZES = {"fragments_1": 1, "fragments_3": 3, "fragments_10": 10}
+FRAGMENT_PRIZES = {"fragments_10": 10, "fragments_25": 25, "fragments_50": 50}
 CHEST_PRIZES = {"chest_1": 1, "chest_2": 2}
 PACK_PRIZES = {"pack_pros": "pros", "pack_heroes": "heroes", "pack_items": "items", "pack_position": "position"}  # um por tema
 
 VIP_DAYS = E.VIP_MONTH_DAYS
 VIP_COOLDOWN_DAYS = 90
-VIP_FALLBACK = "fragments_10"       # para quem não pode ganhar o Dotinha+ agora
 
 WEEKLY_POOL = (("pro", 2), ("hero", 2), ("team", 1), ("item", 1))
 WEEKLY_RARITY_ODDS = {"rare": 0.85, "epic": 0.13, "legendary": 0.02}
@@ -69,7 +68,10 @@ def weights(vip_ok: bool) -> dict[str, int]:
     """A tabela que vale para este jogador: é a mesma que a tela mostra."""
     table = dict(PRIZES)
     if not vip_ok:
-        table[VIP_FALLBACK] += table.pop("vip")
+        others = (*PACK_PRIZES, "weekly", *CHEST_PRIZES)
+        share, remainder = divmod(table.pop("vip"), len(others))
+        for index, prize in enumerate(others):
+            table[prize] += share + (index < remainder)
     return table
 
 

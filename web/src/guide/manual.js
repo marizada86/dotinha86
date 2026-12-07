@@ -38,6 +38,7 @@ export const SECTIONS = [
       { h: "Ouro e lojas da partida" },
       "Cada herói começa com {starting_gold} de ouro. No early e no mid entra ouro de farm (mais para o carry, na posição 1, e menos para o suporte, na posição 5) e de cada duelo vencido. O lado que termina a fase atrás na barra recebe {comeback_gold_mult|delta} de farm.",
       "O ouro compra os itens do deck pela prioridade de cada fila. A loja inicial abre antes do Early, a do Mid no fim do Early e a do Late no fim do Mid. A fila do Mid tem prioridade sobre os itens iniciais pendentes. Cada herói carrega até {max_items} itens.",
+      "Ao preparar o desafio, o botão Abrir Loja das filas de Início e Mid e o Abrir Loja Secreta do Late listam os itens da sua coleção que aquela fila compra: nome, custo em ouro, cópias livres e avisos, como desgaste e raridade abaixo do potencial. Item quebrado aparece indisponível, com o prazo para consertar. A loja do Início só mostra o que cabe no ouro inicial de {starting_gold}. Escolher um item o coloca no fim da fila e volta ao herói. Cartas no deck ou à venda no Mercado aparecem indisponíveis.",
     ],
   },
   {
@@ -70,9 +71,10 @@ export const SECTIONS = [
       { h: "Pro-player: nível e XP" },
       "O pro-player sobe de nível com XP: {pro_xp_win} por vitória e {pro_xp_loss} por derrota, para cada pro-player do deck. Subir do nível n para n+1 custa {xp_per_level_step} × n de XP; do nível inicial ao {max_level} são {xp_to_max} de XP. O nível máximo é {max_level}, menos {pro_level_cap_step} por degrau de raridade abaixo do requisito.",
       { h: "Itens: durabilidade" },
-      "Item gasta {durability_per_match} de durabilidade por partida. Cada carta de item tem a sua durabilidade máxima, sorteada quando ela sai do baú ou do pacote avulso, numa faixa que depende da raridade: Comum {rarity_durability_range.common.0} a {rarity_durability_range.common.1}, Rara {rarity_durability_range.rare.0} a {rarity_durability_range.rare.1}, Épica {rarity_durability_range.epic.0} a {rarity_durability_range.epic.1}, Lendária {rarity_durability_range.legendary.0} a {rarity_durability_range.legendary.1}. O meio da faixa é o mais comum; a carta no topo ganha o selo “resistente”. A Forja dá sempre o meio da faixa ({rarity_durability.common} na Comum), e a fusão nunca dá menos que o maior máximo das duas cartas fundidas. Item em zero está quebrado e não entra na partida até ser reparado (veja Oficina).",
+      "Item gasta {durability_per_match} de durabilidade por partida. Cada carta de item tem a sua durabilidade máxima, sorteada quando ela sai do baú ou do pacote avulso, numa faixa que depende da raridade: Comum {rarity_durability_range.common.0} a {rarity_durability_range.common.1}, Rara {rarity_durability_range.rare.0} a {rarity_durability_range.rare.1}, Épica {rarity_durability_range.epic.0} a {rarity_durability_range.epic.1}, Lendária {rarity_durability_range.legendary.0} a {rarity_durability_range.legendary.1}. O meio da faixa é o mais comum; a carta no topo ganha o selo “resistente”. A Forja dá sempre o meio da faixa ({rarity_durability.common} na Comum), e a fusão nunca dá menos que o maior máximo das duas cartas fundidas. Item em zero está quebrado: não pode ser equipado e, se estava num deck, sai dele na hora em que quebra. Você tem vinte e quatro horas para consertá-lo na Oficina (reparo ou queima); depois disso a carta desaparece. A Coleção, a Oficina e a loja mostram quanto tempo falta. Item quebrado também não vai ao Mercado nem a trocas, mas pode ser desmontado para recuperar Fragmentos.",
       "Cartas repetidas servem para fundir (subir a raridade) ou desmontar (virar Fragmentos).",
       { h: "Coleções completas" },
+      "Abra um conjunto para ver o progresso e suas cartas. Você também pode consultar os detalhes das cartas que faltam. Voltar fecha o detalhe e retorna à carta no conjunto aberto.",
       "A aba Coleções, na Coleção, mostra os conjuntos do álbum: cada time (a carta do time e os cinco pro-players dele), os campeões do TI, os pro-players de uma posição, os heróis de um atributo e os itens de cada loja. Complete um conjunto com uma carta de cada membro, de qualquer raridade, e resgate o prêmio, que vale uma vez só: um time paga {set_reward.team.points} Pontos e {set_reward.team.fragments} Fragmentos, uma posição paga {set_reward.mid.points} e {set_reward.mid.fragments}, e os maiores pagam {set_reward.big.points} e {set_reward.big.fragments}. Se o conjunto reabrir, o prêmio já pago continua pago. As conquistas de coleção só dão título.",
       { h: "Filtros da Coleção" },
       { list: [
@@ -115,12 +117,14 @@ export const SECTIONS = [
       { list: [
         "Baú comum: {chest_price} Pontos, {chest_cards} cartas. Cada baú comum, incluindo o grátis, tem {chest_bonus_rate|pct} de chance de trazer uma carta extra Rara ou melhor. O bônus nunca é item e fica fora da sorte acumulada.",
         "Baú temático (pro-players, heróis, itens ou de uma posição): {themed_chest_price} Pontos, {themed_chest_cards} cartas do tipo escolhido.",
-        "Pacote avulso: {single_card_price} Pontos, uma cópia Comum da carta que você escolher. Pro-player que é adversário no Modo Carreira só depois de você vencer a etapa dele.",
+        "Pacote avulso: {single_card_price} Pontos, uma cópia Comum da carta que você escolher. Até {limits.free.singles} cartas diferentes por janela de {singles_reset_hours} h. Pro-player que é adversário no Modo Carreira só depois de você vencer a etapa dele.",
         "Baú grátis: {limits.free.free_chests} por dia, no topo da Loja.",
       ] },
       "Numa compra só dá para levar vários baús, comuns ou temáticos: até {limits.free.chests} (Dotinha+: até {limits.vip.chests}). Eles abrem um de cada vez. Se faltarem Pontos ou limite para a quantidade pedida, nada é cobrado. Compra de mais de um baú, baú temático e pacote avulso pedem confirmação.",
-      "Vários baús abrem um de cada vez. A Melhoria Mãos extras, na aba Bancada da Oficina, libera \"Abrir todos\": pede {perks.open_all.need} baús abertos e custa {perks.open_all.fragments} Fragmentos.",
-      "O botão \"Pular\" da abertura de baú vem da Melhoria Pular abertura, na mesma aba: pede {perks.skip_open.need} baús abertos e custa {perks.skip_open.fragments} Fragmentos. Fechar a janela e o pacote avulso continuam livres, e nenhuma carta se perde.",
+      "Cada baú leva cinco segundos para mostrar as cartas de costas. Clique, toque ou pressione Enter ou Espaço em uma carta para revelar a frente. Os versos Raros, Épicos e Lendários brilham na cor da raridade. Com movimento reduzido, os versos aparecem de imediato.",
+      "A melhoria Mãos extras, na Bancada da Oficina, libera \"Abrir todos\" para mostrar juntos os versos da fila. Pede {perks.open_all.need} baús abertos e custa {perks.open_all.fragments} Fragmentos.",
+      "A melhoria Pular abertura permite saltar a animação de um baú. Pede {perks.skip_open.need} baús abertos e custa {perks.skip_open.fragments} Fragmentos. O atalho está sempre disponível para o pacote avulso. Fechar a janela mantém as cartas na Coleção.",
+      "Quando a Loja VIP está disponível, a Melhoria do Baú custa um Diamante e libera de uma vez Mãos extras, Pular abertura, Quick abrir e Virar todas. O desbloqueio aparece nos próprios botões trancados da abertura, com o preço e a confirmação. Virar todas mostra de uma vez as cartas do baú aberto e não entrega carta nova: elas já estão na Coleção. O que a conta já liberou por Fragmentos continua dela.",
       "No pacote avulso, \"Falta no seu deck\" abre a lista já filtrada no que falta para o deck completo.",
       "Chance de raridade de cada carta do baú: pro-players, heróis e times: Comum {rarity_odds.common|pct}, Rara {rarity_odds.rare|pct}, Épica {rarity_odds.epic|pct}, Lendária {rarity_odds.legendary|pct}. Itens: Comum {item_rarity_odds.common|pct}, Rara {item_rarity_odds.rare|pct}, Épica {item_rarity_odds.epic|pct}, Lendária {item_rarity_odds.legendary|pct}. Item forte vem sobretudo de carta avulsa e fusão. O pacote inicial não traz item Épico ou melhor, e a carta garantida da sorte acumulada nunca é item.",
       { h: "Sorte acumulada" },
@@ -157,7 +161,8 @@ export const SECTIONS = [
         "Painel e capacidade: Dashboard mostra as pendências no Início ({perks.dashboard.fragments} Fragmentos, {perks.dashboard.need} dias com o baú grátis); Monitor de cartas põe selos na Coleção, no botão Selos ({perks.card_marks.fragments}, pede o Dashboard); Montador refaz só os itens do deck ({perks.deck_helper.fragments}, {perks.deck_helper.need} decks salvos); Reparo automático repara o deck antes da partida, com reserva e teto por dia que você define na Bancada ({perks.auto_repair.fragments}, {perks.auto_repair.need} itens reparados).",
         "Vagas de deck: a conta começa com um deck e cada vaga a mais se compra na Bancada, até {deck_slots_max} (a primeira vaga extra custa {perks.deck_slots.fragments} Fragmentos, e o preço sobe). Excluir um deck libera a vaga.",
         "Treinar: {training_xp_per_fragment} de XP para um pro-player por Fragmento, até o limite de XP de treino do dia.",
-        "Forjar: uma cópia Comum, de graça, de um item que você tem na coleção agora (cópia da Forja não conta). Se desmontar ou queimar a última cópia, você perde o direito de forjar aquele item até ganhá-lo de novo. Itens que pedem Épica ou Lendária não se forjam. A cópia da Forja não funde nem desmonta, mas pode ser queimada.",
+        "Forjar: uma cópia Comum, de graça, de um item de raridade-base Rara que você tem na coleção. Cópias forjadas não contam como posse e só podem ser usadas ou queimadas.",
+        "Favorite um item na Forja ou no Reparo. Forjar Favoritas usa a cota do dia para fazer uma cópia de cada item elegível, na ordem em que você marcou. No Reparo, use Só favoritas para filtrar os itens desgastados.",
       ] },
     ],
   },
@@ -195,16 +200,16 @@ export const SECTIONS = [
   },
   {
     id: "dotaplus", title: "Dotinha+ e Marizetes", screen: "marizetes",
-    words: "vip assinatura marizetes carteira pacote cortesia",
+    words: "vip assinatura marizetes diamantes carteira pacote cortesia skin",
     blocks: [
-      "Dotinha+ é a assinatura do jogo, paga com Marizetes da sua conta Marizverso. Ela muda só a progressão; a conta do combate é a mesma para todos.",
+      "Dotinha+ é a assinatura do jogo. Ela muda só a progressão; a conta do combate é a mesma para todos.",
       { list: [
         "Recompensa das partidas {vip_reward_mult|delta} (Pontos, Fragmentos e XP do pro-player) e 1ª vitória nas etapas {vip_first_clear_mult|delta}.",
         "Limites do dia maiores (veja Moedas e lojas).",
         "Fechar o Circuito Amador dá {vip_trial_days} dias de cortesia, uma vez por conta.",
-        "Preço: {vip.dota86_vip.price} Marizetes por {vip.dota86_vip.days} dias. Os dias somam ao que restar; não há renovação automática.",
+        "Quando a Loja VIP está disponível, ela mostra os planos e os preços em Diamantes. Os dias somam ao que restar e não há renovação automática.",
       ] },
-      "Marizetes nunca compram Pontos, Fragmentos, cartas ou vantagem de combate.",
+      "Na Loja VIP, Diamantes também compram skins e melhorias elegíveis da Oficina. Marizetes ficam na carteira Marizverso. Cotações antigas mantêm o valor e a moeda da confirmação original.",
     ],
   },
 ];
@@ -225,6 +230,10 @@ const FIGHTS = {
       "Quem tem mais poder vivo tende a matar. Depois da luta, o lado com mais heróis vivos avança e danifica as torres; com o time inimigo inteiro morto, avança mais rápido. O dano nas estruturas não se recupera.",
       { h: "Como termina" },
       "Vence quem derrubar o trono do adversário. Para chegar a ele é preciso derrubar antes as torres de uma trilha.",
+      { h: "Chance estimada de vitória" },
+      "A faixa colorida no alto da batalha mostra a chance estimada de cada time vencer, e as duas percentagens sempre somam cem. Ela usa só o que já aconteceu até aquele instante: torres e trono, heróis vivos, abates, itens comprados e a fase. No começo fica perto de meio a meio, porque o fim da partida pesa mais do que a largada. É uma estimativa e não uma garantia: só o fim da batalha mostra o resultado. Replays antigos, feitos antes dessa estimativa, mostram apenas a vantagem em dano nas torres.",
+      { h: "Fechar a batalha no meio" },
+      "Depois que a partida começa, ela já está registrada: o resultado, as recompensas e o desgaste valem desde o primeiro instante. Fechar a janela não cancela nada nem encurta a espera. A tela fica travada com um contador até acabar o tempo do combate, e então o botão Resultado da Partida libera. Quem tem a Melhoria Batalha rápida pode pular a espera e ir direto ao resultado. A partida de ensaio com Diamantes de teste, entre dois jogadores, funciona igual: ao iniciar, o resultado já está decidido e a batalha abre; fechar a janela trava a tela até o fim do combate, e a lista dessas partidas tem o botão Ver batalha para rever sem trava.",
       { h: "Batalha rápida" },
       "Assista {perks.replay_fast.need} batalhas até o fim e use {perks.replay_fast.fragments} Fragmentos na Bancada para liberar a velocidade dobrada e Ir para o resultado nas batalhas novas. Rever pelo histórico tem os controles livres. Ao repetir uma etapa vencida da Carreira, a primeira exibição é resumida.",
     ]], ["Ouro e lojas da partida", null, [
@@ -288,7 +297,7 @@ const WHEEL_SECTION = {
     "Giros grátis: {wheel.spins} a cada {wheel.window_hours} horas, contadas a partir da meia-noite de Brasília, guardando até {wheel.cap}. Giro não se compra, e a assinatura não dá giro a mais. A Roleta abre depois do pacote inicial.",
     { h: "Chances por giro" },
     { list: [
-      "Fragmentos: o menor prêmio {wheel.odds.fragments_1|chance}, o médio {wheel.odds.fragments_3|chance}, o maior {wheel.odds.fragments_10|chance}.",
+      "Fragmentos: {wheel.fragments.fragments_10} com {wheel.odds.fragments_10|chance}, {wheel.fragments.fragments_25} com {wheel.odds.fragments_25|chance} e {wheel.fragments.fragments_50} com {wheel.odds.fragments_50|chance}.",
       "Pacote de um tema: Pro-players {wheel.odds.pack_pros|chance}, Heróis {wheel.odds.pack_heroes|chance}, Itens {wheel.odds.pack_items|chance}, Posição {wheel.odds.pack_position|chance}. A posição do pacote é sorteada.",
       "Carta do pool da semana: {wheel.odds.weekly|chance}.",
       "Um baú: {wheel.odds.chest_1|chance}. Dois baús: {wheel.odds.chest_2|chance}.",
@@ -299,14 +308,35 @@ const WHEEL_SECTION = {
     { h: "Pool da semana" },
     "São {wheel.pool_cards} cartas, trocadas toda segunda. A carta ganha sai Rara ({wheel.weekly.rare|pct}), Épica ({wheel.weekly.epic|pct}) ou Lendária ({wheel.weekly.legendary|pct}); item sai sempre Rara.",
     { h: "Dotinha+ na Roleta" },
-    "Só para quem fechou o Circuito Amador. São {wheel.vip_days} dias, somados ao que restar, no máximo uma vez a cada {wheel.vip_cooldown_days} dias. Quando você não pode ganhá-lo, a chance dele vai para o maior prêmio em Fragmentos.",
+    "Só para quem fechou o Circuito Amador. São {wheel.vip_days} dias, somados ao que restar, no máximo uma vez a cada {wheel.vip_cooldown_days} dias. Quando o prêmio fica indisponível, a chance dele é dividida entre os pacotes, os baús e a Carta da Semana.",
+  ],
+};
+
+// --- Patrocínio (PLAN-DOTA86-064) --------------------------------------------------------------------------------
+// A seção só existe com o Patrocínio ligado (`sponsorship_on`). Só Pontos; nada de Fragmentos, Diamantes ou Marizetes.
+const SPONSORSHIP_SECTION = {
+  id: "patrocinio", title: "Patrocínio", screen: "inicio",
+  words: "patrocinio renda passiva janela resgatar pontos time pro-player carta faixa",
+  blocks: [
+    "Suas cartas de time e de pro-player rendem Pontos sozinhas, sem você jogar. Heróis e itens não rendem. Cada cópia conta, mesmo repetida.",
+    { h: "Quanto cada carta rende" },
+    { list: [
+      "Pro-player, em Pontos por dia: Comum {sponsorship.pro.common|pts}, Rara {sponsorship.pro.rare|pts}, Épica {sponsorship.pro.epic|pts} e Lendária {sponsorship.pro.legendary|pts}.",
+      "Time: {sponsorship.team_factor|x} o valor do pro-player da mesma raridade (Comum {sponsorship.team.common|pts}, Rara {sponsorship.team.rare|pts}, Épica {sponsorship.team.epic|pts}, Lendária {sponsorship.team.legendary|pts}).",
+    ] },
+    { h: "Janelas e resgate" },
+    "A renda cai em {sponsorship.windows_per_day} janelas por dia, às {sponsorship.hours.0}, {sponsorship.hours.1}, {sponsorship.hours.2} e {sponsorship.hours.3} horas (Brasília). Toque em Resgatar no Início. Uma janela que passar sem resgate vem junto no próximo resgate, mas só uma fica guardada: ficam no máximo {sponsorship.max_pending} janelas esperando.",
+    { h: "Por que coleção grande rende menos por carta" },
+    "A soma do que suas cartas rendem passa por faixas, como no imposto de renda: os primeiros {sponsorship.ruler} Pontos por dia rendem {sponsorship.band_first|pct}, e as faixas seguintes rendem menos, até {sponsorship.band_last|pct}. Carta nova sempre rende alguma coisa. As faixas valem para todos, inclusive para quem tem Dotinha+.",
+    "Carta comprada, fundida ou ganha antes do resgate só conta a partir do resgate seguinte; carta vendida ou trocada já reduz o resgate que vem. Carta anunciada em Trocas ou no Leilão continua rendendo até sair.",
   ],
 };
 
 export const sectionsFor = (n) => {
   const base = n?.fights_on ? SECTIONS.map(fightSection) : SECTIONS;
   const sections = n?.founder_on ? base.map(founderSection) : base;
-  return n?.wheel_on ? [...sections, WHEEL_SECTION] : sections;
+  const withWheel = n?.wheel_on ? [...sections, WHEEL_SECTION] : sections;
+  return n?.sponsorship_on ? [...withWheel, SPONSORSHIP_SECTION] : withWheel;
 };
 export const glossaryFor = (n) => (n?.fights_on
   ? GLOSSARY.map((g) => (g[0] in FIGHT_TERMS ? FIGHT_TERMS[g[0]] : g)).filter(Boolean)
@@ -323,7 +353,7 @@ export const GLOSSARY = [
   ["Defesa", "arena", "O deck que outros jogadores desafiam na Ranked, congelado."],
   ["Desmontar", "oficina", "Transformar a carta em Fragmentos."],
   ["Durabilidade", "cartas", "Quantas partidas o item ainda aguenta. O máximo de cada carta é sorteado numa faixa da raridade."],
-  ["Forja", "oficina", "Cópia Comum grátis de um item que você tem na coleção."],
+  ["Forja", "oficina", "Cópia Comum grátis de um item de raridade-base Rara da sua coleção."],
   ["Fragmentos", "moedas", "Moeda da Oficina."],
   ["Fusão", "oficina", "Duas cópias iguais viram uma da raridade seguinte."],
   ["Fusão em lote", "oficina", "Vários pares de uma vez, até {fuse_batch_max}, com uma só cobrança."],
@@ -354,10 +384,11 @@ export function fmt(v, filter) {
   if (filter === "chance") return `${nf(v * 100, 2)}%`;       // chances pequenas da Roleta
   if (filter === "delta") { const d = (v - 1) * 100; return `${d >= 0 ? "+" : "−"}${nf(Math.abs(d), 1)}%`; }
   if (filter === "x") return `×${nf(v)}`;
+  if (filter === "pts") return v.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });   // Pontos com centésimos
   return nf(v);
 }
 
-export const MARK = /\{([a-z0-9_.]+)(?:\|(pct|chance|delta|x))?\}/g;
+export const MARK = /\{([a-z0-9_.]+)(?:\|(pct|chance|delta|x|pts))?\}/g;
 
 /** Números derivados para o exemplo do duelo (contas feitas aqui a partir dos números do motor). */
 export function withExample(n) {
@@ -396,7 +427,7 @@ export function search(q, n) {
 /** Onde fica o "?" em cada tela → seção do Manual que ele abre. */
 export const HELP_PLACES = {
   replay: "partida", partidas: "partida", decks: "deck", colecao: "cartas", loja: "moedas", combate: "oficina",
-  pve: "progressao", pvp: "arena", marizetes: "dotaplus", pedidos: "progressao", conquistas: "progressao",
+  pve: "progressao", pvp: "arena", marizetes: "dotaplus", "loja-vip": "dotaplus", pedidos: "progressao", conquistas: "progressao",
 };
 
 /** Tarefa do Guia → seção do "Saiba mais". Tarefa fora daqui não mostra o link. */
@@ -404,7 +435,7 @@ export const TASK_SECTION = {
   "open-starter": "moedas", "know-cards": "cartas", "draft-deck": "deck", "fill-deck": "deck", "save-deck": "deck",
   "first-battle": "partida", amateur: "progressao", arena: "arena", "free-chest": "moedas", forge: "oficina",
   fuse: "oficina", economy: "moedas", repair: "oficina", train: "oficina", themed: "moedas",
-  sets: "cartas", requests: "progressao",
+  sets: "cartas", requests: "progressao", sponsorship: "patrocinio",
 };
 
 export const sectionTitle = (id) => SECTIONS.find((s) => s.id === id)?.title ?? id;

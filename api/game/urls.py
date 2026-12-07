@@ -2,12 +2,14 @@ from django.urls import path
 
 from . import account_role_views as arv
 from . import chat_views as cv
+from . import diamond_pvp_views as dpv
 from . import founder_views as fv
 from . import manual_views as mv
 from . import market_views as mk
 from . import moderation_views as mdv
 from . import metrics_views as mtv
 from . import playtest_views as pv
+from . import sponsorship_views as spv
 from . import views as v
 from . import wheel_views as whv
 
@@ -19,12 +21,21 @@ urlpatterns = [
     path("wheel", whv.wheel_view),
     path("wheel/spin", whv.wheel_spin),
     path("wheel/spin-all", whv.wheel_spin_all),
+    path("sponsorship", spv.sponsorship_view),
+    path("sponsorship/claim", spv.sponsorship_claim),
     path("auth/dev-login", v.dev_login),
     path("auth/logout", v.do_logout),
     path("auth/mode", v.auth_mode),
     path("auth/federation/begin", v.federation_begin),
     path("auth/federation/callback", v.federation_callback),
     path("wallet", v.wallet_view),
+    path("vip-shop", v.vip_shop_view),
+    path("vip-shop/checkout", v.vip_shop_checkout),
+    path("vip-shop/skin", v.vip_shop_skin),
+    path("pvp-diamonds", dpv.index),
+    path("pvp-diamonds/reconcile", dpv.reconcile),
+    path("pvp-diamonds/<uuid:duel_id>", dpv.respond),
+    path("pvp-diamonds/<uuid:duel_id>/battle", dpv.battle),
     path("wallet/weekly-reset", v.weekly_reset),
     path("wallet/weekly-reset/ack", v.weekly_reset_ack),
     path("wallet/intents", v.wallet_prepare),
@@ -88,6 +99,7 @@ urlpatterns = [
     path("combat/burn", v.burn),
     path("combat/repair", v.repair),
     path("combat/repair-batch", v.repair_batch),
+    path("combat/repair-favorites", v.repair_favorites),
     path("combat/forge-repair", v.forge_repair),
     path("combat/burn-batch", v.burn_batch),
     path("combat/train", v.train),
@@ -98,6 +110,8 @@ urlpatterns = [
     path("combat/quick-fuse", v.quick_fuse),
     path("combat/quick-sell", v.quick_sell),
     path("combat/forge", v.forge),
+    path("combat/forge-favorites", v.forge_favorites),
+    path("combat/favorite-item", v.favorite_item),
     path("decks", v.decks),
     path("decks/autofill", v.deck_autofill),
     path("decks/preview", v.deck_draft_preview),

@@ -10,22 +10,12 @@ import HelpLink from "../guide/HelpLink.jsx";
 import { saveDeck, savedDeck } from "../deckPower.jsx";
 import Challenge from "./Challenge.jsx";
 import ChallengeModal from "./ChallengeModal.jsx";
+import { relativeLevel } from "../powerLevel.js";
 
 // Circuito PvE em escada (SPEC-DOTA86-005): 5 circuitos × 5 etapas, bot fixo por etapa, mostrado antes.
 const STATUS = { cleared: "vencida", next: "próxima", locked: "bloqueada" };
 
 const pw = (x) => Math.round(x).toLocaleString("pt-BR");
-
-// Faixas iniciais de leitura relativa do Power Deck (não são chance de vitória).
-// O limite de 5% preserva a referência já usada no aviso de Oficina; 20% separa vantagem ampla.
-function relativeLevel(mine, enemy) {
-  if (!mine || !enemy) return { tone: "unknown", label: "Comparação indisponível", icon: "?" };
-  const ratio = enemy / mine;
-  if (ratio <= 0.8) return { tone: "far-below", label: "Muito mais fraco que você", icon: "↓↓" };
-  if (ratio <= 1.05) return { tone: "below", label: "Abaixo do seu poder", icon: "↓" };
-  if (ratio <= 1.2) return { tone: "above", label: "Um pouco mais forte", icon: "↑" };
-  return { tone: "far-above", label: "Muito mais forte que você", icon: "↑↑" };
-}
 
 function CareerReward({ match }) {
   const card = match?.rewards?.career_reward_card;

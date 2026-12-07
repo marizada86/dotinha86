@@ -17,6 +17,8 @@ from .services import GameError
 PATH = Path(__file__).resolve().parents[2] / "data" / "patch_notes.json"      # fora de data/seed: a impressão digital do catálogo hasheia os JSON de lá
 KINDS = ("novidade", "ajuste", "correcao", "em_breve")
 VERSION = re.compile(r"^[0-9A-Za-z._-]{1,32}$")
+# Patch de um recurso com interruptor só aparece quando o recurso está ligado (PLAN-DOTA86-064 B-005).
+FEATURES = {"sponsorship": lambda: _sponsorship_on()}
 _cache: dict = {"mtime": None, "patches": []}
 
 
@@ -37,7 +39,10 @@ def validate(data) -> list[dict]:
         for it in items:
             if it.get("kind") not in KINDS or not isinstance(it.get("text"), str) or not (1 <= len(it["text"]) <= 400):
                 raise ValueError(f"patch_notes: item inválido em {version}: {it!r}")
-        out.append({"version": version, "date": p["date"], "title": p["title"].strip(),
+        feature = p.get("feature")
+        if feature is not None and feature not in FEATURES:
+            raise ValueError(f"patch_notes: {version} com recurso desconhecido: {feature!r}")
+        out.append({"version": version, "date": p["date"], "title": p["title"].strip(), "feature": feature,
                     "items": [{"kind": it["kind"], "text": it["text"].strip()} for it in items]})
     return out
 
@@ -53,8 +58,17 @@ def load() -> list[dict]:
         return []
 
 
+def _sponsorship_on() -> bool:
+    from . import sponsorship
+    return sponsorship.enabled()
+
+
+def _visible(patches: list[dict]) -> list[dict]:
+    return [{k: v for k, v in p.items() if k != "feature"} for p in patches if not p["feature"] or FEATURES[p["feature"]]()]
+
+
 def state(player) -> dict:
-    patches = load()
+    patches = _visible(load())
     latest = patches[0]["version"] if patches else None
     return {"patches": patches, "latest": latest, "seen": player.patch_seen,
             "unseen": bool(latest and player.patch_seen != latest)}

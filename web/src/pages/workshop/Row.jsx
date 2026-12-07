@@ -1,6 +1,6 @@
 import { useId, useState } from "react";
 import CardArt from "../../CardArt.jsx";
-import { RARITY_LABEL } from "../../api.js";
+import { api, RARITY_LABEL } from "../../api.js";
 import { Glyph } from "../../Icons.jsx";
 import { deckLabel } from "./plan.js";
 
@@ -37,6 +37,19 @@ export function DeckTag({ place, prefix = "" }) {
     <span className="tag ok" title={`Deck ${place.deck}`}>
       {prefix}{deckLabel(place)}<span className="sr-only"> ({place.deck})</span>
     </span>
+  );
+}
+
+export function FavoriteItemButton({ itemId, name, favorite, run, disabled = false }) {
+  const label = favorite ? "Remover dos favoritos" : "Favoritar";
+  return (
+    <button type="button" className="ghost" aria-pressed={favorite} aria-label={`${label}: ${name}`}
+      disabled={disabled} onClick={() => run(
+        () => api("combat/favorite-item", { item_id: itemId, favorite: !favorite }),
+        favorite ? `${name} removido dos favoritos.` : `${name} nos favoritos.`,
+      )}>
+      <span aria-hidden="true">{favorite ? "★" : "☆"}</span> {favorite ? "Favorita" : "Favoritar"}
+    </button>
   );
 }
 

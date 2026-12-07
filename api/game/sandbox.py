@@ -420,11 +420,13 @@ def reset_account(player_id: int, operation_value) -> dict:
     p.deck_slots = None
     p.decks_saved = 0
     p.auto_repair = None
+    p.favorite_items = []
     p.progress_generation += 1
     p.save(update_fields=("points", "fragments", "vip_trial_used", "day", "full_reward_matches", "chests_bought",
                           "singles_bought", "singles_window", "free_chests_claimed", "forges_today", "pve_cleared",
                           "career_progress", "starter_chests_left", "pity_epic", "pity_legendary", "guide", "title",
-                          "patch_seen", "perks", "deck_slots", "decks_saved", "auto_repair", "progress_generation"))
+                          "patch_seen", "perks", "deck_slots", "decks_saved", "auto_repair", "favorite_items",
+                          "progress_generation"))
     result = {"reset": True, "points": p.points, "fragments": p.fragments,
               "starter_chests_left": p.starter_chests_left, "generation": p.progress_generation}
     Ledger.objects.create(player=p, action="playtest_account_reset", operation_id=operation_id,

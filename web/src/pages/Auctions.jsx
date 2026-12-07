@@ -85,7 +85,7 @@ export default function Auctions({ ctx, auctionKey }) {
     await ctx.refresh();
   }
 
-  if (!enabled) return <section className="panel"><h1>Leilão</h1><p>Mercado indisponível.</p></section>;
+  if (!enabled) return <section className="panel"><h1>Leilão</h1><p>O Leilão está disponível para as contas convidadas do piloto.</p></section>;
   const chosen = stock?.find((entry) => String(entry.id) === card);
   const allowed = selected?.status === "open" && new Date(selected.ends).getTime() > now;
   const next = selected ? (selected.amount ? selected.amount + 1 : selected.minimum) : 0;

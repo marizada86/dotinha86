@@ -12,13 +12,14 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "engine"))
 
 from dota86 import CatalogError, ItemInstance, Lineup, Slot, load_catalog, play_match  # noqa: E402
-from dota86 import rules as R  # noqa: E402
+from dota86 import pve, rules as R  # noqa: E402
 from dota86.builders import as_common, best_items, fresh, random_lineup, smart_lineup  # noqa: E402
 from dota86.durability import burn_repair, consume_after_match  # noqa: E402
 from dota86.forecast import card_potentials, forecast_build  # noqa: E402
 from dota86.match import _apply_high_ground, _shop, _SideState  # noqa: E402
 from dota86.power import (effective_power, inventory, item_attr_value, potential,  # noqa: E402
                           pro_level_cap, slot_power, synergy, team_bonus)
+from dota86.sets import COLLECTION_ROSTER  # noqa: E402
 from dota86.snapshot import lineup_from_json, lineup_to_json  # noqa: E402
 
 CAT = load_catalog()
@@ -47,14 +48,23 @@ def copy_seed():
 
 
 class CatalogTests(unittest.TestCase):
-    def test_seed_counts(self):
-        self.assertEqual((len(CAT.heroes), len(CAT.items), len(CAT.pros), len(CAT.teams)), (60, 76, 175, 35))
+    def test_seed_preserves_published_cards(self):
+        self.assertEqual((len(CAT.heroes), len(CAT.items)), (60, 76))
+        self.assertLessEqual(set(COLLECTION_ROSTER["pros"]), set(CAT.pros))
+        self.assertLessEqual(set(COLLECTION_ROSTER["teams"]), set(CAT.teams))
         tiers = [it.tier for it in CAT.items.values()]
         self.assertEqual((tiers.count("complete"), tiers.count("initial")), (60, 16))
 
-    def test_every_team_has_five_positions(self):
-        for t in CAT.bot_teams():
-            self.assertEqual(sorted(p.position for p in CAT.pros.values() if p.team == t), [1, 2, 3, 4, 5])
+    def test_each_route_roster_has_five_positions(self):
+        for group, route in pve.career_routes().items():
+            for local, entry in enumerate(route["teams"], start=1):
+                team = entry if isinstance(entry, str) else entry["team_id"]
+                snapshot = (entry.get("snapshot_id") if isinstance(entry, dict) else None) or route.get("snapshots", {}).get(team)
+                with self.subTest(route=route["id"], team=team, snapshot=snapshot):
+                    stage = pve.career_stage_number(group, local)
+                    roster = pve.career_route_bot(CAT, team, stage, snapshot)
+                    self.assertEqual(sorted(CAT.pro(slot.pro_id).position for slot in roster.slots), list(R.POSITIONS))
+                    self.assertEqual({CAT.pro(slot.pro_id).team for slot in roster.slots}, {team})
 
     def test_twelve_heroes_per_main_position(self):
         """Catálogo beta (PLAN-DOTA86-006): 60 heróis, 12 por posição principal."""
@@ -110,7 +120,7 @@ class CatalogTests(unittest.TestCase):
         with self.assertRaises(CatalogError):
             CAT.validate_lineup(lu)
         lu = lineup_from_team("og_ti8", items=["kaya"])
-        lu.slot(1).items[0].durability = 4          # comum vai até 3
+        lu.slot(1).items[0].durability = 7          # comum vai até 6
         with self.assertRaises(CatalogError):
             CAT.validate_lineup(lu)
         with self.assertRaises(CatalogError):       # inicial na lista de completos
@@ -393,7 +403,8 @@ class DurabilityTests(unittest.TestCase):
         for s in a.slots:
             for lst in ("starting", "items"):
                 for idx, inst in enumerate(getattr(s, lst)):
-                    expected = 2 if idx in res.bought["A"][s.position][lst] else 3
+                    full = R.RARITY_DURABILITY["common"]
+                    expected = full - 1 if idx in res.bought["A"][s.position][lst] else full
                     self.assertEqual(inst.durability, expected)
         self.assertTrue(all(0 in res.bought["A"][p]["starting"] for p in R.POSITIONS))  # loja inicial sempre compra
 
@@ -404,20 +415,20 @@ class DurabilityTests(unittest.TestCase):
         self.assertEqual(inst.durability, 0)
 
     def test_legendary_durability(self):
-        self.assertEqual(fresh(CAT, "butterfly", "legendary").durability, 6)
+        self.assertEqual(fresh(CAT, "butterfly", "legendary").durability, R.RARITY_DURABILITY["legendary"])
 
     def test_rarity_sets_max_durability(self):
         for rarity, cap in R.RARITY_DURABILITY.items():
             self.assertEqual(fresh(CAT, "butterfly", rarity).durability, cap)
 
     def test_burn_donates_remaining_durability(self):
-        target = ItemInstance("butterfly", "epic", 0)           # máx 5
+        target = ItemInstance("butterfly", "epic", 0)           # máx 8
         self.assertEqual(burn_repair(target, ItemInstance("kaya", "common", 3)), 3)
         self.assertEqual(burn_repair(target, ItemInstance("kaya", "rare", 1)), 1)
         self.assertEqual(target.durability, 4)
-        burned = ItemInstance("kaya", "epic", 5)
-        self.assertEqual(burn_repair(target, burned), 1)         # não passa do máximo
-        self.assertEqual(target.durability, 5)
+        burned = ItemInstance("kaya", "epic", 8)
+        self.assertEqual(burn_repair(target, burned), 4)         # não passa do máximo
+        self.assertEqual(target.durability, 8)
         self.assertEqual(burned.durability, 0)
 
     def test_burned_card_with_zero_repairs_nothing(self):

@@ -14,3 +14,14 @@
 }
 :is(.card, .thumb) .art.logo .vignette { background: radial-gradient(ellipse at 50% 50%, transparent 50%, color-mix(in srgb, var(--pedra-950) 55%, transparent) 100%); }
 :is(.card, .thumb) .art.photo .edition { text-shadow: 0 1px 2px var(--pedra-950), 0 0 4px var(--pedra-950); }
+.art.skin-ember { position: relative; overflow: hidden; }
+.art.skin-ember::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  border: 2px solid #ffa650;
+  box-shadow: inset 0 -14px 28px #ad301b, inset 0 0 18px #f07d39;
+  background: repeating-linear-gradient(133deg, transparent 0 27px, #ffb16d40 27px 28px, transparent 28px 41px);
+}

@@ -1,5 +1,6 @@
 """Configuração do Django do Dota86. Tudo por variável de ambiente; ver DEPLOY.md (perfil de produção, B-D0)."""
 import os
+from datetime import date
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -8,7 +9,7 @@ SECRET_KEY = os.environ["DJANGO_SECRET_KEY"]
 DEBUG = os.environ.get("DJANGO_DEBUG") == "1"
 DOTA86_MARKET_ENABLED = os.environ.get("DOTA86_MARKET_ENABLED") == "1"
 _market_pilot = os.environ.get("DOTA86_MARKET_PILOT_IDS", "")
-DOTA86_MARKET_PILOT_IDS = (None if DEBUG and not _market_pilot else
+DOTA86_MARKET_PILOT_IDS = (None if _market_pilot.strip() == "*" or (DEBUG and not _market_pilot) else
                            frozenset(int(value.strip()) for value in _market_pilot.split(",") if value.strip()))
 ALLOWED_HOSTS = [h.strip() for h in os.environ.get("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1,api").split(",") if h.strip()]
 
@@ -66,6 +67,11 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 LANGUAGE_CODE = "pt-br"
 TIME_ZONE = "America/Sao_Paulo"
 DOTA86_MISSIONS_START = os.environ.get("DOTA86_MISSIONS_START", "2026-12-05")
+DOTA86_MISSIONS_CYCLE_START = os.environ.get("DOTA86_MISSIONS_CYCLE_START", "")
+if DOTA86_MISSIONS_CYCLE_START:
+    _mission_cutover = date.fromisoformat(DOTA86_MISSIONS_CYCLE_START)
+    if _mission_cutover.weekday() or _mission_cutover < date.fromisoformat(DOTA86_MISSIONS_START):
+        raise ValueError("DOTA86_MISSIONS_CYCLE_START deve ser uma segunda-feira a partir do início das missões.")
 USE_I18N = True
 USE_TZ = True
 STATIC_URL = "static/"
@@ -97,6 +103,9 @@ WALLET_ENABLED = os.environ.get("DOTA86_WALLET_ENABLED") == "1"
 WALLET_BUNDLES_ENABLED = os.environ.get("DOTA86_WALLET_BUNDLES_ENABLED") == "1"
 # Melhorias por 1 Marizete (PLAN-DOTA86-038): só depois que o central cadastrar os produtos dota86_perk_*
 WALLET_PERKS_ENABLED = os.environ.get("DOTA86_WALLET_PERKS_ENABLED") == "1"
+VIP_SHOP_ENABLED = os.environ.get("DOTA86_VIP_SHOP_ENABLED") == "1"
+VIP_SHOP_SANDBOX = os.environ.get("DOTA86_VIP_SHOP_SANDBOX") == "1"
+PVP_DIAMONDS_SANDBOX = os.environ.get("DOTA86_PVP_DIAMONDS_SANDBOX") == "1"
 # Arte das cartas (PLAN-DOTA86-009 C3): "official" mostra imagens de herói/item (© Valve) baixadas por
 # tools/art_fetch.py. Padrão "procedural": ligar só em desenvolvimento e no playtest fechado, nunca no beta aberto
 # antes da revisão de IP.
@@ -154,6 +163,8 @@ LOGGING = {
 # Pacote Fundador (PLAN-DOTA86-033): desligado por padrão; precisa de ON=1 e da data de encerramento (AAAA-MM-DD).
 # Roleta (SPEC-DOTA86-047): desligada por padrão; sem ela não há menu e as rotas respondem 404.
 DOTA86_WHEEL_ON = os.environ.get("DOTA86_WHEEL_ON") == "1"
+# Patrocínio (PLAN-DOTA86-064): desligado por padrão; sem ele as rotas respondem 404.
+DOTA86_SPONSORSHIP_ON = os.environ.get("DOTA86_SPONSORSHIP_ON") == "1"
 
 DOTA86_FOUNDER_ON = os.environ.get("DOTA86_FOUNDER_ON") == "1"
 DOTA86_FOUNDER_UNTIL = os.environ.get("DOTA86_FOUNDER_UNTIL", "")

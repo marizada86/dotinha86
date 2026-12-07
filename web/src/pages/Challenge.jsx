@@ -5,6 +5,8 @@ import { CardSlot } from "../DeckLanes.jsx";
 import { Glyph, PosGlyph } from "../Icons.jsx";
 import { candidates, normalizeDeck, placeCard, POS_NAME, tacticText } from "../deck.js";
 import { GUIDE_CHANGED } from "../guide/Guide.jsx";
+import { relativeLevel } from "../powerLevel.js";
+import ShopDialog from "../ShopDialog.jsx";
 import { CardPicker, Skeleton } from "../ui.jsx";
 import ChallengeModal from "./ChallengeModal.jsx";
 
@@ -19,6 +21,7 @@ export default function Challenge({ ctx, decks, selected, mode, opponent, oppone
   const [position, setPosition] = useState(1);
   const [lineup, setLineup] = useState(false);
   const [picker, setPicker] = useState(null);
+  const [shop, setShop] = useState(null);
   const [result, setResult] = useState(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState("");
@@ -32,6 +35,7 @@ export default function Challenge({ ctx, decks, selected, mode, opponent, oppone
   const preview = result?.draft === draft ? result.preview : null;
   const previewError = result?.draft === draft ? result.error : null;
   const forecast = previewError ? null : result?.preview?.build;
+  const level = relativeLevel(preview?.completo ? preview.potenciais.poder_efetivo : null, opponentPower);
   const slot = draft.slots.find((entry) => entry.position === position) ?? draft.slots[0];
   const available = useMemo(() => provisional && cards ? [...cards, ...training.loans] : cards, [cards, provisional, training]);
   const byId = useMemo(() => Object.fromEntries((available ?? []).map((card) => [card.id, card])), [available]);
@@ -107,6 +111,13 @@ export default function Challenge({ ctx, decks, selected, mode, opponent, oppone
     else setDraft(result.deck);
   };
   const editCard = (kind, label, card) => setPicker({ kind, title: label, position: slot.position, keep: card });
+  // Loja da fase (B-018): a carta escolhida entra no fim da fila de onde a loja foi aberta e a preparação volta.
+  const buy = (card, queue) => {
+    const placed = placeCard(cat, draft, card, shop.position, undefined, queue);
+    setShop(null);
+    if (placed.error) setError(placed.error);
+    else { setError(""); setDraft(placed.deck); }
+  };
 
   return (
     <ChallengeModal titleId="challenge-title" onClose={cancel}>
@@ -139,17 +150,23 @@ export default function Challenge({ ctx, decks, selected, mode, opponent, oppone
         </div>
         <div className="challenge-opponent">
           <span className="small muted">Adversário</span>
-          <h2>{opponent}</h2>
+          <h2 className={`pve-opponent-name ${level.tone}`}>{opponent}</h2>
           <div className="small muted">{opponentDetails}</div>
           {opponentPower != null && <span className="small challenge-power challenge-power-opponent">
             <span>Power Deck adversário</span> <b>{format(opponentPower)}</b>
           </span>}
-          {opponentHeroes.length > 0 && <div className="challenge-opponent-heroes" role="list" aria-label="Heróis do adversário">
+          {opponentPower != null && level.tone !== "unknown" && <span className={`small pve-level ${level.tone}`}><b aria-hidden="true">{level.icon}</b> {level.label}</span>}
+          {opponentHeroes.length > 0 && <p className="small muted">Inventário do adversário: os itens aparecem nas lojas da batalha.</p>}
+          {opponentHeroes.length > 0 && <div className="challenge-opponent-heroes" role="list" aria-label="Heróis e inventários do adversário">
             {opponentHeroes.map((heroId, index) => {
               const name = cat.hero[heroId]?.name ?? heroId;
               return <div className="challenge-opponent-hero" role="listitem" key={`${heroId}-${index}`} title={`${POS_NAME[index + 1] ?? `Posição ${index + 1}`} · ${name}`}>
-                <BuildThumbnail cat={cat} card={{ kind: "hero", card_id: heroId }} width={54} height={42} />
                 <span className="challenge-opponent-hero-name"><small>Pos {index + 1}</small><b>{name}</b></span>
+                <BuildThumbnail cat={cat} card={{ kind: "hero", card_id: heroId }} width={54} height={42} />
+                <span className="challenge-opponent-bag" role="group" aria-label={`Itens de ${name}`}>
+                  <span className="sr-only">Sem itens</span>
+                  {Array.from({ length: cat.rules.max_items ?? 6 }, (_, slotIndex) => <i key={slotIndex} aria-hidden="true" />)}
+                </span>
               </div>;
             })}
           </div>}
@@ -203,7 +220,8 @@ export default function Challenge({ ctx, decks, selected, mode, opponent, oppone
           {previewError && <p className="error" role="status">Prévia indisponível. {previewError}</p>}
           <DeckBuild key={slot.position} cat={cat} slot={slot} byId={byId} forecast={forecast?.[slot.position]} onSlot={updateSlot}
             updating={result?.draft !== draft} forecastSlot={result?.draft.slots.find((entry) => entry.position === slot.position)}
-            onAdd={(queue, title) => setPicker({ kind: "item", queue, title, position: slot.position })} />
+            onAdd={(queue, title) => setPicker({ kind: "item", queue, title, position: slot.position })}
+            onShop={(queue) => setShop({ queue, position: slot.position })} />
         </fieldset>
       )}
       </div>
@@ -220,6 +238,8 @@ export default function Challenge({ ctx, decks, selected, mode, opponent, oppone
           </button>
         </div>
       </footer>
+      {cards && <ShopDialog shop={shop} cat={cat} cards={available} deck={draft} heroName={cat.hero[byId[slot.hero]?.card_id]?.name}
+        positionName={POS_NAME[slot.position]} onClose={() => setShop(null)} onSwitch={(queue) => setShop({ ...shop, queue })} onPick={buy} />}
       <CardPicker open={!!picker} onClose={() => setPicker(null)} cat={cat} title={picker?.title}
         cards={choices.map(({ card }) => card)} reason={(card) => reasons.get(card.id)} onPick={pick}
         attributeFilter={picker?.kind === "item"} positionFilter={["pro", "hero"].includes(picker?.kind)} positionContext={picker?.position} />

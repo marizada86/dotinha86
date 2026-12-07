@@ -7,6 +7,7 @@ from django.views.decorators.http import require_GET
 from dota86 import manual
 
 from . import founder
+from . import sponsorship as SPN
 from . import wheel as WH
 from .views import api
 
@@ -20,4 +21,6 @@ def manual_numbers(request, p):
         numbers.update(founder_on=1, founder_days=founder.VIP_DAYS)
     if WH.enabled():                       # a seção da Roleta só entra com ela ligada
         numbers["wheel_on"] = 1
+    if SPN.enabled():                      # idem o Patrocínio
+        numbers["sponsorship_on"] = 1
     return {"numbers": numbers}

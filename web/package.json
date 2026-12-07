@@ -17,7 +17,12 @@
     "test:account": "node scripts/check_account.mjs",
     "test:achievements": "node scripts/check_achievements.mjs",
     "test:workshop": "node scripts/check_workshop.mjs",
-    "test:collection": "node scripts/check_collection.mjs"
+    "test:collection": "node scripts/check_collection.mjs",
+    "test:opening": "node scripts/check_opening.mjs",
+    "test:wheel": "node scripts/check_wheel.mjs",
+    "test:shop": "node scripts/check_shop.mjs",
+    "test:broken": "node scripts/check_broken.mjs",
+    "test:lock": "node scripts/check_battle_lock.mjs"
   },
   "dependencies": {
     "react": "^19.0.0",

@@ -109,8 +109,7 @@ def tips(catalog: Catalog, cards: list[tuple], *, discovered: set[str], forges_l
         return {**g, "tool": "pve", "text": "Jogue o Circuito Amador com o deck provisório: as vitórias dão Pontos."}
 
     forgeable = sorted(i for i in discovered if i in catalog.items
-                       and E.FORGE_PRICE["initial" if catalog.items[i].tier == "initial"
-                                         else catalog.items[i].required_rarity] is not None
+                       and E.FORGE_ENABLED and E.FORGE_PRICE[catalog.items[i].required_rarity] is not None
                        and (catalog.items[i].tier == "complete" or catalog.items[i].cost <= R.STARTING_GOLD))
     # Plano do dia, decidido antes de listar: 2 avulsas custam o mesmo que 1 Baú de Posição e são certas, então o
     # baú só entra (uma vez por posição sem pro nem herói) quando as avulsas do dia não bastam.

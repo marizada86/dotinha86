@@ -23,6 +23,8 @@ from . import activity as A
 from . import char_requests as CRQ
 from . import chat as CH
 from . import combat as CBT
+from . import diamonds as D
+from . import diamond_pvp as DP
 from . import federation as F
 from . import founder as FD
 from . import guide as G
@@ -36,8 +38,10 @@ from . import playtest as PT
 from . import profile as PF
 from . import social as SO
 from . import sandbox as SB
+from . import sponsorship as SPN
 from . import services as S
 from . import wallet as W
+from . import vip_shop as VS
 from . import weekly as WK
 from . import wheel as WH
 from .models import Card, CharacterRequest, ChatMember, Deck, Match, Player, Rating
@@ -88,6 +92,8 @@ def card_json(c: Card) -> dict:
         d["durability"] = c.durability
         d["durability_max"] = c.durability_max
         d["durability_range"] = list(R.RARITY_DURABILITY_RANGE[c.rarity])
+        until = S.broken_until(c)
+        d["broken_until"] = until.isoformat() if until else None   # some se não for consertado até aqui (PLAN-063)
     if c.kind == "pro":
         d["level"] = c.level
         d["xp"] = c.xp
@@ -180,18 +186,13 @@ def _day_resets_at() -> str:
     return timezone.make_aware(datetime.combine(timezone.localdate() + timedelta(days=1), time.min)).isoformat()
 
 
-def _singles_reset_at() -> str:
-    """Início da próxima janela de pacotes avulsos (a cada economy.SINGLES_RESET_HOURS, a partir da meia-noite)."""
-    from datetime import datetime, time, timedelta
-    start = datetime.combine(timezone.localdate(), time.min)
-    return timezone.make_aware(start + timedelta(hours=(S.singles_window() + 1) * E.SINGLES_RESET_HOURS)).isoformat()
-
-
 @ensure_csrf_cookie
 @require_GET
 @api
 def me(request, p):
-    S._roll_day(p)
+    local_now = timezone.localtime()
+    S._roll_day(p, local_now)
+    single_start, single_end = S.singles_window_bounds(local_now)
     lim, vip_lim = E.limits(p.is_subscriber), E.DAILY_LIMITS["vip"]
     federated = hasattr(request.user, "federated")
     # Nunca o e-mail (PLAN-DOTA86-022 N1): conta Marizverso sem nick ainda fica sem nome e a tela pede a escolha.
@@ -200,9 +201,12 @@ def me(request, p):
             "nick_next_change": (lambda w: w.isoformat() if w else None)(N.next_change(p)),
             "account": "marizverso" if federated else "dev", "points": p.points, "fragments": p.fragments,
             "subscriber": p.is_subscriber, "vip": p.is_subscriber,
+            "vip_shop": VS.profile(p),
+            "diamond_pvp": DP.available_to(p),
             "subscriber_until": p.subscriber_until.isoformat() if p.subscriber_until else None,
             "pve": {"cleared": S.career_progress_counts(p)[0], "total": S.career_progress_counts(p)[1]},
             "single_locks": S.locked_single_cards(p),
+            "single_purchases": sorted(S.single_purchases(p, single_start, single_end)),
             "playtester": p.playtester,
             "moderation": CH.moderation_access(request.user),
             "pilot_operations": PO.can_view(request.user),
@@ -213,6 +217,7 @@ def me(request, p):
             "starter": {"left": p.starter_chests_left, "total": E.STARTER_CHESTS,
                         "next": None if p.starter_chests_left <= 0
                         else E.STARTER_CHESTS - p.starter_chests_left + 1},
+            "mission_chests": p.mission_chests,
             "pity": {"enabled": E.PITY_ENABLED,
                      **{k: {"have": min(getattr(p, f"pity_{k}"), E.PITY[k]), "need": E.PITY[k],
                             "due": getattr(p, f"pity_{k}") >= E.PITY[k]} for k in ("epic", "legendary")}},
@@ -220,6 +225,7 @@ def me(request, p):
             "title": AC.title_of(p),
             "founder": FD.state(p),
             "wheel": WH.summary(p),                          # None com a Roleta desligada
+            "sponsorship": SPN.summary(p),                   # None com o Patrocínio desligado (PLAN-DOTA86-064)
             "arena": AC.has_arena(p),
             "market": MK.enabled_for(p),
             "market_chat": MK.enabled_for(p) and ChatMember.objects.filter(player=p, invited=True).exists(),
@@ -233,7 +239,7 @@ def me(request, p):
                           "first_clear_mult": E.VIP_FIRST_CLEAR_MULT, "price": E.MARIZETE_PRODUCTS["dota86_vip"]["price"]},
             "today": {"resets_at": _day_resets_at(), "full_reward_matches": p.full_reward_matches, "full_reward_cap": lim["full_reward_matches"],
                       "chests_bought": p.chests_bought, "chests_cap": lim["chests"],
-                      "singles_bought": p.singles_bought, "singles_cap": lim["singles"], "singles_resets_at": _singles_reset_at(),
+                      "singles_bought": p.singles_bought, "singles_cap": lim["singles"], "singles_resets_at": single_end.isoformat(),
                       "free_chests_claimed": p.free_chests_claimed, "free_chests_cap": lim["free_chests"],
                       "forges": p.forges_today, "forges_cap": lim["forges"]},
             "prices": {"chest": E.CHEST_PRICE, "chest_cards": E.SHOP_CHEST_CARDS, "chest_bonus_rate": E.CHEST_BONUS_RATE,
@@ -329,8 +335,11 @@ def catalog_view(request, p):
 @require_GET
 @api
 def collection(request, p):
+    S.expire_broken(p)
     in_decks = S._in_decks(p)
-    return [{**card_json(c), "in_deck": c.pk in in_decks} for c in p.cards.order_by("kind", "card_id", "-rarity")]
+    # `reserved`: carta à venda ou em lance no Mercado; o servidor a recusa em deck, então as lojas da preparação a marcam
+    return [{**card_json(c), "in_deck": c.pk in in_decks, "reserved": c.market_reserved}
+            for c in p.cards.order_by("kind", "card_id", "-rarity")]
 
 
 @api
@@ -425,6 +434,14 @@ def repair_batch(request, p):
     S.require_perk(p, "repair_all")
     b = _body(request)
     return {"cost": S.repair_batch(p.pk, [int(i) for i in b["cards"]], int(b["expected_cost"]))}
+
+
+@require_POST
+@api
+def repair_favorites(request, p):
+    b = _body(request)
+    return {"cost": S.repair_batch(p.pk, [int(i) for i in b["cards"]], int(b["expected_cost"]),
+                                   favorites_only=True)}
 
 
 @require_POST
@@ -540,6 +557,19 @@ def forge(request, p):
 
 @require_POST
 @api
+def favorite_item(request, p):
+    body = _body(request)
+    return {"favorite_items": S.set_item_favorite(p.pk, str(body["item_id"]), body["favorite"])}
+
+
+@require_POST
+@api
+def forge_favorites(request, p):
+    return {"cards": [card_json(card) for card in S.forge_favorites(p.pk)]}
+
+
+@require_POST
+@api
 def repair(request, p):
     return {"cost": S.repair(p.pk, int(_body(request)["card"]))}
 
@@ -550,6 +580,7 @@ def decks(request, p):
         b = _body(request)
         d = S.save_deck(p.pk, b["name"], b["tactic"], b.get("team_card"), b["slots"], b.get("id"))
         return deck_json(d)
+    S.expire_broken(p)
     return [deck_json(d) for d in p.decks.order_by("-updated")]
 
 
@@ -591,7 +622,7 @@ def missions(request, p):
         return M.state(p)
     if request.method == "POST":
         body = _body(request)
-        return M.claim(p.pk, body["kind"], body["period"])
+        return M.claim(p.pk, body["kind"], body["period"], body.get("tier"))
     return HttpResponseNotAllowed(["GET", "POST"])
 
 
@@ -660,11 +691,14 @@ def match_detail(request, p, match_id):
 def wallet_view(request, p):
     # `plans`: o catálogo inteiro (1, 3 e 6 meses) para a tela MOSTRAR os planos mesmo antes de a Central vendê-los;
     # `available` diz o que dá para comprar agora (PLAN-DOTA86-024 F0). `products` é só o que está à venda.
-    on = W.products()
+    on = {sku: offer for sku, offer in W.products().items() if not VS.migrated(sku)}
     plans = {k: {**v, "full_price": E.VIP_MONTH_PRICE * v["months"], "available": k in on} for k, v in E.MARIZETE_PRODUCTS.items()}
     out = {"enabled": W.enabled(), "products": on, "plans": plans, "subscriber": p.is_subscriber,
            "subscriber_until": p.subscriber_until.isoformat() if p.subscriber_until else None,
-           "intents": [W.envelope(i) for i in p.wallet_intents.order_by("-created")[:10]], "snapshot": None}
+           "intents": [W.envelope(i) for i in p.wallet_intents.order_by("-created")[:10]], "snapshot": None,
+           "legacy_open": [W.envelope(i) for i in VS.open_legacy(p).filter(price__isnull=False).order_by("-created")]
+           if VS.enabled() else [],
+           "diamonds": {**D.summary(p), "conversion_available": False}}
     if W.enabled():
         try:
             out["snapshot"] = W.snapshot(request).get("snapshot")
@@ -673,10 +707,31 @@ def wallet_view(request, p):
     return out
 
 
+@require_GET
+@api
+def vip_shop_view(request, p):
+    return VS.catalog(p)
+
+
+@require_POST
+@api
+def vip_shop_checkout(request, p):
+    body = _body(request)
+    return VS.checkout(p, body["sku"], body["key"], body["price"])
+
+
+@require_POST
+@api
+def vip_shop_skin(request, p):
+    body = _body(request)
+    return VS.equip(p, body["sku"], body["equipped"])
+
+
 @require_POST
 @api
 def wallet_prepare(request, p):
-    return W.prepare(request, p, str(_body(request)["product"]))
+    body = _body(request)
+    return W.prepare(request, p, str(body["product"]), body.get("quantity", 1))
 
 
 @api

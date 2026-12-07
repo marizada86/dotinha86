@@ -1,5 +1,5 @@
 {
- "generated_by": "B-008c2 seed values retained; B-003 enabled team cards for Amateur stages 1-5 without recalibration (stored power/win_rate are historical)",
+ "generated_by": "B-008c2 seed values retained; B-003 enabled team cards for Amateur stages 1-5 without recalibration (stored power/win_rate are historical); B-015 recalibrated seeds 3, 5, 13, 14, 19 and 23 for the 2% power floor and circuit medians; win_rate values are historical",
  "date": "2026-12-03",
  "seed": 86,
  "stages": [
@@ -52,8 +52,8 @@
     null,
     null
    ],
-   "seed": 86313,
-   "power": 661.7,
+   "seed": 99,
+   "power": 654.2,
    "target": 0.9,
    "win_rate": 0.9
   },
@@ -88,8 +88,8 @@
     null,
     null
    ],
-   "seed": 86507,
-   "power": 714.3,
+   "seed": 117,
+   "power": 714.6,
    "target": 0.85,
    "win_rate": 0.85
   },
@@ -232,8 +232,8 @@
     null,
     "estar_backs_2026"
    ],
-   "seed": 87301,
-   "power": 1281.8,
+   "seed": 62,
+   "power": 1281.7,
    "target": 0.35,
    "win_rate": 0.347
   },
@@ -250,8 +250,8 @@
     null,
     "amaru_2026"
    ],
-   "seed": 87402,
-   "power": 1313.3,
+   "seed": 166,
+   "power": 1312.5,
    "target": 0.3,
    "win_rate": 0.27
   },
@@ -340,8 +340,8 @@
     null,
     "aurora_2026"
    ],
-   "seed": 87902,
-   "power": 1558.8,
+   "seed": 52,
+   "power": 1558.3,
    "target": 0.55,
    "win_rate": 0.55
   },
@@ -412,8 +412,8 @@
     null,
     "yandex_2026"
    ],
-   "seed": 88300,
-   "power": 1546.8,
+   "seed": 85,
+   "power": 1534.8,
    "target": 0.6,
    "win_rate": 0.65
   },

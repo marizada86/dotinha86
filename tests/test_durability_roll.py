@@ -27,14 +27,19 @@ class RollTests(unittest.TestCase):
             rng = random.Random(86)
             got = Counter(roll_max(rarity, rng) for _ in range(N))
             self.assertEqual(set(got), set(range(lo, hi + 1)), rarity)
-            total = sum(R.DURABILITY_ROLL_WEIGHTS)
-            for v, w in zip(range(lo, hi + 1), R.DURABILITY_ROLL_WEIGHTS):
+            weights = R.DURABILITY_ROLL_WEIGHTS[rarity]
+            total = sum(weights)
+            for v, w in zip(range(lo, hi + 1), weights):
                 self.assertAlmostEqual(got[v] / N, w / total, delta=0.02, msg=f"{rarity} {v}")
             mean = sum(v * n for v, n in got.items()) / N
-            self.assertAlmostEqual(mean, mid_max(rarity), delta=0.05, msg=rarity)
+            # pesos simétricos: média = centro da faixa; mid_max é o centro arredondado para baixo
+            self.assertAlmostEqual(mean, (lo + hi) / 2, delta=0.05, msg=rarity)
+            self.assertLessEqual(abs(mean - mid_max(rarity)), 0.5 + 0.05, msg=rarity)
 
-    def test_meio_igual_ao_valor_antigo(self):
-        self.assertEqual(R.RARITY_DURABILITY, {"common": 3, "rare": 4, "epic": 5, "legendary": 6})
+    def test_faixas_e_meio(self):
+        self.assertEqual(R.RARITY_DURABILITY_RANGE,
+                         {"common": (2, 6), "rare": (5, 8), "epic": (7, 10), "legendary": (9, 12)})
+        self.assertEqual(R.RARITY_DURABILITY, {"common": 4, "rare": 6, "epic": 8, "legendary": 10})
 
     def test_dr2_piso_da_fusao(self):
         rng = random.Random(1)
@@ -46,14 +51,14 @@ class RollTests(unittest.TestCase):
                     self.assertGreaterEqual(v, min(floor, hi))
 
     def test_instancia_sem_maximo_usa_o_meio(self):
-        self.assertEqual(ItemInstance("x", "epic", 2).max_durability, 5)
-        self.assertEqual(ItemInstance("x", "epic", 2, 6).max_durability, 6)
+        self.assertEqual(ItemInstance("x", "epic", 2).max_durability, 8)
+        self.assertEqual(ItemInstance("x", "epic", 2, 10).max_durability, 10)
 
 
 class RulesTests(unittest.TestCase):
     def test_dr3_queima_respeita_o_maximo_da_carta(self):
         alvo = ItemInstance("a", "common", 1, 4)
-        self.assertEqual(burn_repair(alvo, ItemInstance("b", "epic", 6, 6)), 3)
+        self.assertEqual(burn_repair(alvo, ItemInstance("b", "epic", 8, 8)), 3)
         self.assertEqual(alvo.durability, 4)
         baixo = ItemInstance("a", "common", 0, 2)
         burn_repair(baixo, ItemInstance("b", "common", 4, 4))

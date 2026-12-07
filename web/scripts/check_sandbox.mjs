@@ -21,7 +21,7 @@ const snap = {
   v: 1, name: "Teste", tactic: Object.keys(cat.tactics)[0], team: cat.teams[0].id, team_rarity: "epic",
   slots: [1, 2, 3, 4, 5].map((pos, k) => ({
     pos, pro, pro_rarity: ["common", "rare", "epic", "legendary", "common"][k], level: k * 4 + 1,
-    hero: heroes[k], hero_rarity: "rare", starting: [[i1, "common", 2]], items: k % 2 ? [[i2, "legendary", 6], [i1, "rare", 1]] : [],
+    hero: heroes[k], hero_rarity: "rare", starting: [[i1, "common", 2]], items: k % 2 ? [[i2, "legendary", cat.rules.rarity_durability.legendary], [i1, "rare", 1]] : [],
   })),
 };
 

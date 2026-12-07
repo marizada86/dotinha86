@@ -83,7 +83,7 @@ export default function Trades({ ctx, marketTarget }) {
     setDraft((old) => ({ ...old, [side]: old[side].includes(id) ? old[side].filter((key) => key !== id) : [...old[side], id] }));
   }
 
-  if (!enabled) return <section className="panel"><h1>Trocas</h1><p>Mercado indisponível.</p></section>;
+  if (!enabled) return <section className="panel"><h1>Trocas</h1><p>Trocas estão disponíveis para as contas convidadas do piloto.</p></section>;
   let rows = [];
   if (data) rows = tab === "history" ? data.history : data.pending.filter((trade) => trade.sent === (tab === "out"));
 

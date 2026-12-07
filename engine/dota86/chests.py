@@ -47,7 +47,7 @@ def starter_chest(catalog: Catalog, rng: random.Random, index: int, owned=(),
 
     Piso invisível no último baú: se a coleção (`owned`, cartas (tipo, id, ...) já do jogador) mais este baú não
     tem pros de `floor["pro"]` posições diferentes e heróis aptos (sem repetir) a `floor["hero"]` posições,
-    cartas que não são pro nem herói viram pro/herói Comum de uma posição que falta.
+    cartas que não são pro nem herói, ou cartas redundantes, viram pro/herói Comum de uma posição que falta.
     """
     from .collector import _hero_matching
     out = random_cards(catalog, rng, E.CHEST_CARDS)
@@ -56,25 +56,43 @@ def starter_chest(catalog: Catalog, rng: random.Random, index: int, owned=(),
     if index != E.STARTER_CHESTS - 1:
         return out
 
-    def every():
-        return list(owned) + out
+    owned = list(owned)
 
-    def spare():
-        return [n for n, c in enumerate(out) if c[0] not in ("pro", "hero")]
+    def coverage(cards):
+        pros = {catalog.pros[c[1]].position for c in cards if c[0] == "pro"}
+        heroes = _hero_matching(catalog, {c[1] for c in cards if c[0] == "hero"})
+        return pros, heroes
 
-    while spare():
-        covered = {catalog.pros[c[1]].position for c in every() if c[0] == "pro"}
+    def spare(pros, heroes):
+        slots = [n for n, c in enumerate(out) if c[0] not in ("pro", "hero")]
+        if slots:
+            return slots
+        for n in range(len(out)):
+            remaining_pros, remaining_heroes = coverage(owned + out[:n] + out[n + 1:])
+            if remaining_pros == pros and len(remaining_heroes) == len(heroes):
+                slots.append(n)
+        return slots
+
+    while True:
+        covered, matched = coverage(owned + out)
         if len(covered) >= floor.get("pro", 0):
             break
+        slots = spare(covered, matched)
+        if not slots:
+            break
         pos = rng.choice([p for p in R.POSITIONS if p not in covered])
-        out[rng.choice(spare())] = ("pro", rng.choice(sorted(x.id for x in catalog.pros.values() if x.position == pos)), "common")
-    while spare():
-        held = {c[1] for c in every() if c[0] == "hero"}
-        matched = _hero_matching(catalog, held)
+        out[rng.choice(slots)] = ("pro", rng.choice(sorted(x.id for x in catalog.pros.values() if x.position == pos)), "common")
+    while True:
+        cards = owned + out
+        covered, matched = coverage(cards)
         if len(matched) >= floor.get("hero", 0):
             break
+        slots = spare(covered, matched)
+        if not slots:
+            break
+        held = {c[1] for c in cards if c[0] == "hero"}
         pos = rng.choice([p for p in R.POSITIONS if p not in matched])
-        out[rng.choice(spare())] = ("hero", rng.choice(sorted(h.id for h in catalog.heroes.values()
+        out[rng.choice(slots)] = ("hero", rng.choice(sorted(h.id for h in catalog.heroes.values()
                                                               if pos in h.positions and h.id not in held)), "common")
     return out
 

@@ -14,6 +14,7 @@ from dota86 import achievements as DA
 from dota86 import pve
 
 from . import achievements as AC
+from . import sponsorship as SPN
 from .models import Ledger, Player
 
 log = logging.getLogger(__name__)
@@ -23,9 +24,17 @@ log = logging.getLogger(__name__)
 CHAPTERS = [
     ("colecionavel", ["open-starter", "know-cards", "draft-deck", "fill-deck", "save-deck"]),
     ("missao-1", ["first-battle", "amateur", "arena"]),
-    ("rotina", ["free-chest", "forge", "fuse", "economy", "sets", "repair", "train", "themed", "requests"]),
+    ("rotina", ["free-chest", "forge", "fuse", "economy", "sets", "repair", "train", "themed", "requests", "sponsorship"]),
 ]
 TASK_IDS = [t for _, ts in CHAPTERS for t in ts]
+# Tarefas de um recurso com interruptor (PLAN-DOTA86-064 B-005): só existem para quem tem o recurso. Ficam fora da contagem,
+# do "próximo" e das métricas `guide_done` (o contrato metrics/v1 segue com as 17 tarefas até o dono pedir as linhas novas).
+FEATURE_TASKS = {"sponsorship": lambda p: SPN.enabled() and not p.playtester}
+CORE_TASK_IDS = [t for t in TASK_IDS if t not in FEATURE_TASKS]
+
+
+def active_ids(p: Player) -> list[str]:
+    return [t for t in TASK_IDS if t not in FEATURE_TASKS or FEATURE_TASKS[t](p)]
 SEEN_TASKS = {"know-cards", "draft-deck", "fuse", "economy", "sets", "requests"}   # tarefas de leitura: feitas quando o roteiro chega ao fim
 DISMISSABLE = {"invite", "next-card"}
 
@@ -85,6 +94,7 @@ def _done_map(p: Player, evaluate: bool) -> tuple[dict, dict]:
         "repair": bool(acts & {"repair", "burn", "auto_repair"}),
         "train": "train" in acts,
         "themed": "chest_themed" in acts,
+        "sponsorship": SPN.ACTION in acts,
     }
     return done, deck
 
@@ -92,14 +102,15 @@ def _done_map(p: Player, evaluate: bool) -> tuple[dict, dict]:
 def done_batch(players) -> dict[str, int]:
     """Métricas (`guide_done`): quantas contas já concluíram cada tarefa agora. Só leitura; uma consulta por jogador,
     pensada para o lote por dia (a escala do dev é pequena)."""
-    count = dict.fromkeys(TASK_IDS, 0)
+    core = CORE_TASK_IDS
+    count = dict.fromkeys(core, 0)
     for p in players:
         try:
             done, _ = _done_map(p, evaluate=False)
         except KeyError:        # carta de um catálogo antigo: uma conta estranha não derruba a métrica do dia inteiro
             log.warning("guia: conta com carta fora do catálogo ficou de fora de guide_done")
             continue
-        for t in TASK_IDS:
+        for t in core:
             count[t] += bool(done[t])
     return count
 
@@ -108,13 +119,16 @@ def progress(p: Player) -> dict:
     done, deck = _done_map(p, evaluate=True)
     has_cards = p.cards.exists()
     seen = set(p.guide.get("seen", []))
-    nxt = next((t for t in TASK_IDS if not done[t]), None)
-    chapters = [{"id": cid, "done": sum(done[t] for t in ts), "total": len(ts)} for cid, ts in CHAPTERS]
+    active = active_ids(p)
+    nxt = next((t for t in active if not done[t]), None)
+    chapters = [{"id": cid, "done": sum(done[t] for t in ts if t in active), "total": sum(t in active for t in ts)}
+                for cid, ts in CHAPTERS]
     return {
         "done": done,
         "next": nxt,
         "chapters": chapters,
-        "count": {"done": sum(done.values()), "total": len(TASK_IDS)},
+        "count": {"done": sum(done[t] for t in active), "total": len(active)},
+        "hidden": [t for t in TASK_IDS if t not in active],
         "dismissed": sorted(set(p.guide.get("dismissed", []))),
         # convite no 1º acesso (Q2): só para quem ainda não fez nada e não dispensou
         "invite": not p.guide.get("dismissed") and not seen and not any(done.values()),

@@ -37,6 +37,14 @@ class SetsTests(unittest.TestCase):
         self.assertEqual({CAT.pros[i].team for k, i in s.members if k == "pro"}, {"navi_ti1"})
         self.assertEqual(sorted(CAT.pros[i].position for k, i in s.members if k == "pro"), [1, 2, 3, 4, 5])
 
+    def test_expanded_team_rosters_do_not_reopen_published_sets(self):
+        team = BY["team:liquid_2026"]
+        all_liquid_pros = {p.id for p in CAT.pros.values() if p.team == "liquid_2026"}
+        published = {card_id for kind, card_id in team.members if kind == "pro"}
+        self.assertEqual(published, {f"{name}_liquid_2026" for name in ("m1cke", "nisha", "ace", "boxi", "tofu")})
+        self.assertLess(published, all_liquid_pros)
+        self.assertEqual(SE.complete_ids([team], SE.have_keys(team.members)), {team.id})
+
     def test_shop_sets_cover_every_item_once(self):
         shop = [m for s in SETS if s.group == "shop" for m in s.members]
         self.assertEqual(len(shop), len(set(shop)))

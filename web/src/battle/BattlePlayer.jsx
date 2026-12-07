@@ -6,7 +6,7 @@ import MatchOutcome from "../MatchOutcome.jsx";
 import { useGuide } from "../guide/Guide.jsx";
 import BattleMap from "./BattleMap.jsx";
 import MatchStats from "./MatchStats.jsx";
-import { IN_LANE, LANE_NAME, PHASE_NAME, buildBeats, fmt, frame, heroName, inventory, outcome, pastEntries, reviewBeat, score, verdict, shortBeats } from "./timeline.js";
+import { IN_LANE, LANE_NAME, PHASE_NAME, buildBeats, fmt, frame, heroName, inventory, outcome, pastEntries, reviewBeat, score, verdict, shortBeats, winChance } from "./timeline.js";
 import "./battle.css";
 
 // Batalha ao vivo (SPEC-DOTA86-023): toca o replay versão 2 no minimapa e, no fim, mostra o resultado e a lista
@@ -15,16 +15,38 @@ const TICK_MS = 60;
 const SHOP_TITLE = { inicial: "Loja inicial", "fim do early": "Fim do early: farm e loja", late: "Fim do mid: chegam os itens completos" };
 const other = (s) => (s === "A" ? "B" : "A");
 
-function Advantage({ bar }) {
-  const w = Math.abs(bar) / 2;
-  const text = bar === 0 ? "equilibrado" : `${bar > 0 ? "Você" : "Adversário"} na frente: ${fmt(Math.abs(bar), 0)} de 100`;
+// Chance estimada de vitória (B-017): vem pronta do motor em cada confronto e loja. Sem ela (replay antigo), a barra
+// volta a mostrar só a vantagem em dano de estruturas, com o aviso.
+function Advantage({ view }) {
+  const chance = winChance(view.win);
+  if (!chance) {
+    const bar = view.bar;
+    const w = Math.abs(bar) / 2;
+    const text = bar === 0 ? "equilibrado" : `${bar > 0 ? "Você" : "Adversário"} na frente: ${fmt(Math.abs(bar), 0)} de 100`;
+    return (
+      <div className="bt-adv">
+        <div className="bt-adv-track" role="img" aria-label={`Vantagem em dano de estruturas: ${text}`}>
+          <i className={bar >= 0 ? "you" : "them"} style={{ left: bar >= 0 ? "50%" : `${50 - w}%`, width: `${w}%` }} />
+          <b />
+        </div>
+        <span className="small muted">Vantagem em dano de estruturas: {text} · chance de vitória indisponível neste replay</span>
+      </div>
+    );
+  }
+  const title = view.final ? "Resultado" : "Chance estimada de vitória";
+  const text = `${title}: Você ${chance.you}%, Adversário ${chance.them}%`;
   return (
-    <div className="bt-adv">
-      <div className="bt-adv-track" role="img" aria-label={`Vantagem em dano de estruturas: ${text}`}>
-        <i className={bar >= 0 ? "you" : "them"} style={{ left: bar >= 0 ? "50%" : `${50 - w}%`, width: `${w}%` }} />
+    <div className="bt-adv bt-win" data-final={view.final || undefined}>
+      <div className="bt-adv-track" role="img" aria-label={text}>
+        <i className="you" style={{ left: 0, width: `${chance.you}%` }} />
+        <i className="them" style={{ left: `${chance.you}%`, width: `${chance.them}%` }} />
         <b />
       </div>
-      <span className="small muted">{text}</span>
+      <span className="bt-win-text small" aria-hidden="true">
+        <b className="ok">Você {chance.you}%</b>
+        <span className="muted">{title}</span>
+        <b className="bad">{chance.them}% Adversário</b>
+      </span>
     </div>
   );
 }
@@ -73,7 +95,8 @@ function Inventory({ hero, bag, itemImage, onItem }) {
   const shown = bag.items.slice(-SLOTS);
   const firstNew = shown.length - bag.fresh;
   return (
-    <span className="bt-bag">
+    <span className="bt-bag" role="group" aria-label={`Itens de ${hero}`}>
+      {bag.items.length === 0 && <span className="sr-only">Sem itens</span>}
       {Array.from({ length: SLOTS }, (_, i) => {
         const name = shown[i];
         if (!name) return <span key={i} className="bt-void" aria-hidden="true" />;
@@ -314,7 +337,7 @@ export default function BattlePlayer({ match, cat, onFinish, actions, extra, sta
       )}
 
       {showMap && (<>
-      <Advantage bar={view.bar} />
+      <Advantage view={view} />
       <div className="bt-main" ref={mapBox}>
         <div className="bt-mapbox" data-guide="replay.map">
           <BattleMap structures={replay.structures} lanes={replay.lanes} view={view} heroImage={heroImage} />

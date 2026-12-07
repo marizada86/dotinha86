@@ -661,9 +661,8 @@ select.mini option { color: var(--texto); }
   line-height: 14px; letter-spacing: .04em; text-transform: uppercase; vertical-align: 1px; }
 
 /* Topo no celular (TOP-r1, bíblia §10): tudo numa linha só de 360 a 420 px e alvos de 40 px */
-.top-wallet { display: contents; }
 @media (max-width: 768px) {
-  .top a.pill, .nav-days a.pill { min-height: 40px; }
+  .top a.pill { min-height: 40px; }
 }
 @media (max-width: 420px) {
   .top { gap: 6px; }
@@ -671,10 +670,6 @@ select.mini option { color: var(--texto); }
   .top .menu-btn { margin-right: auto; }
   .top .seal { width: 40px; padding: 0; justify-content: center; }
   .top .seal-text { display: none; }
-}
-@media (max-width: 400px) {
-  .top-wallet { display: none; }              /* como os contadores do dia (F7): o saldo fica no menu */
-  .nav-days a.pill { align-self: flex-start; }
 }
 
 /* Decks no celular (TELAS-r1): nome e tática atrás do botão "Ajustes"; poder, time e salvar sempre à vista */

@@ -120,7 +120,7 @@ export default function Shop({ ctx }) {
   // Sem aviso de sucesso: ele entregaria a carta antes de o baú abrir.
   const openChests = (source, count, extra = {}) => send(async () => {
     const lists = await api("shop/chest", { source, count, ...extra });
-    stage(lists, true, source === "free" || source === "paid");
+    stage(lists, true, ["free", "paid", "mission"].includes(source));
   });
 
   const busy = !!opening || sending;
@@ -199,13 +199,15 @@ export default function Shop({ ctx }) {
   ];
   const isOwned = (kind, id) => !!owned?.has(`${kind}:${id}`);
   const lockedPro = (c) => (c.kind === "pro" && me.single_locks?.[c.card_id] ? `vença a etapa ${me.single_locks[c.card_id]} do Modo Carreira` : null);
+  const boughtSingles = new Set((me.single_purchases ?? []).map(([kind, id]) => `${kind}:${id}`));
+  const blockedSingle = (c) => boughtSingles.has(`${c.kind}:${c.card_id}`) ? "Já comprada nesta janela" : lockedPro(c);
   // disponíveis primeiro, bloqueados no fim
   const pool = !picker ? [] : Object.values(cat[picker.kind])
     .filter((d) => !picker.pos || (picker.kind === "pro" ? d.position === picker.pos : d.positions?.includes(picker.pos)))
     .filter((d) => !picker.usable || d.tier === "complete" || d.cost <= cat.rules.starting_gold)
     .filter((d) => !picker.onlyNew || !isOwned(picker.kind, d.id))
     .map((d) => ({ id: `cat:${picker.kind}:${d.id}`, kind: picker.kind, card_id: d.id, rarity: "common" }))
-    .sort((a, b) => Number(!!lockedPro(a)) - Number(!!lockedPro(b)));
+    .sort((a, b) => Number(!!blockedSingle(a)) - Number(!!blockedSingle(b)));
 
   const buySingle = async (card) => {
     const def = cat[card.kind][card.card_id];
@@ -257,6 +259,17 @@ export default function Shop({ ctx }) {
         </section>
       )}
 
+      {me.mission_chests > 0 && (
+        <section className="panel grid" aria-labelledby="mission-chests-title">
+          <h3 id="mission-chests-title">Baús de missão</h3>
+          <button type="button" className="primary" disabled={busy}
+            onClick={() => openChests("mission", Math.min(me.mission_chests, maxChests))}>
+            <Glyph id="chest" size={16} />
+            {me.mission_chests > maxChests ? `Abrir ${maxChests} de ${me.mission_chests} baús de missão`
+              : me.mission_chests === 1 ? "Abrir baú de missão" : `Abrir ${me.mission_chests} baús de missão`}
+          </button>
+        </section>
+      )}
       <button type="button" className="primary shop-free" data-guide="loja.free-chest" disabled={freeLeft <= 0 || busy}
         onClick={() => openChests("free", freeLeft)}>
         <Glyph id="chest" size={20} />
@@ -359,7 +372,7 @@ export default function Shop({ ctx }) {
             <p className="small muted" style={{ margin: 0 }}>A cópia Comum da carta que você escolher. Pro-player que é adversário no
               Modo Carreira só depois de você vencê-lo. O limite renova de 8 em 8 horas (00h, 08h e 16h de Brasília).</p>
             <div className="row">
-              <DayCounter label="Nesta janela" value={t.singles_bought} cap={t.singles_cap} hint={`Pacotes avulsos nesta janela de 8 h${vipCap(me, "singles")}`} />
+              <DayCounter label="Nesta janela" value={t.singles_bought} cap={t.singles_cap} hint={`Até ${t.singles_cap} cartas diferentes por janela de 8 h`} />
               <span className="small muted">Renova às {hour(t.singles_resets_at)}</span>
             </div>
           </div>
@@ -398,6 +411,7 @@ export default function Shop({ ctx }) {
         <OpeningOverlay cat={cat} batches={opening.batches} isNew={opening.isNew} forgeCount={opening.forge}
           openAll={!!me.perks?.includes("open_all")}
           skipChest={!!me.perks?.includes("skip_open")}
+          flipAll={!!me.perks?.includes("flip_all")} ctx={ctx}
           onSettled={() => loadOwned().catch(() => {})}
           onClose={(pending) => { setOpening(null); if (pending === true) notify("As cartas já estão na sua Coleção"); }} />
       )}
@@ -411,7 +425,7 @@ export default function Shop({ ctx }) {
               onClick={() => setPicker((p) => ({ ...p, onlyNew: !p.onlyNew }))}>Só as que não tenho</button>
           </div>
         )}
-        blocked={lockedPro}
+        blocked={blockedSingle}
         reason={(c) => (isOwned(c.kind, c.card_id) ? "você já tem" : "nova para o álbum")} />
     </div>
   );

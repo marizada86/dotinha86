@@ -1,6 +1,7 @@
 import { KIND_LABEL, RARITY_LABEL, cardInfo, gold } from "./api.js";
 import { monogram } from "./art.js";
 import CardArt from "./CardArt.jsx";
+import { brokenDeadline } from "./brokenItem.js";
 import { ATTR_LABEL, ATTR_SHORT, PHASES, PHASE_LABEL, cardStats, fmt1, fmtPct } from "./cardStats.js";
 import { AttrGlyph, Glyph, PosGlyph } from "./Icons.jsx";
 
@@ -231,7 +232,7 @@ function Durability({ card }) {
     <>
       <span className={`small ${broken ? "bad" : "muted"}`} title={title}>
         {(broken || low) && <Glyph id="gear-broken" size={13} />}{" "}
-        {broken ? "quebrado: repare na Oficina" : `durabilidade ${card.durability}/${card.durability_max}`}
+        {broken ? `quebrado${brokenDeadline(card) ? ` · ${brokenDeadline(card)}` : ""}: repare na Oficina` : `durabilidade ${card.durability}/${card.durability_max}`}
         {isTopDurability(card) && <> <span className="dur-top">resistente</span></>}
       </span>
       <span className={`segs ${low ? "low" : ""}`} aria-hidden="true">

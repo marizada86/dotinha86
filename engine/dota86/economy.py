@@ -11,8 +11,8 @@ Valores calibrados pelo simulador de economia (ECON-r1, 2026-11-30).
 # a fórmula de combate é a mesma para todos. Valores calibrados no simulador de economia (ECON-r4).
 SINGLES_RESET_HOURS = 8      # o limite de pacotes avulsos vale por janela: 00h, 08h e 16h no fuso do jogo
 DAILY_LIMITS = {
-    "free": {"full_reward_matches": 10, "chests": 5, "free_chests": 1, "forges": 1, "singles": 2, "training_xp": 500},
-    "vip": {"full_reward_matches": 15, "chests": 8, "free_chests": 2, "forges": 2, "singles": 3, "training_xp": 750},
+    "free": {"full_reward_matches": 10, "chests": 5, "free_chests": 1, "forges": 1, "singles": 5, "training_xp": 500},
+    "vip": {"full_reward_matches": 15, "chests": 8, "free_chests": 2, "forges": 2, "singles": 5, "training_xp": 750},
 }
 VIP_REWARD_MULT = 1.5               # Pontos, Fragmentos e XP do pro por partida
 VIP_FIRST_CLEAR_MULT = 1.5          # 1ª vitória nas etapas do circuito PvE
@@ -194,11 +194,10 @@ REPAIR_FRAGMENTS_PER_POINT = 4
 # ser forjado: cópia Comum, que não funde
 # nem desmonta, mas pode ser queimada. Calibrada no ECON-r2: paga em Fragmentos ou Pontos, a Forja
 # disputa a moeda da fusão (ou dos baús), atrasa o gratuito mais que o assinante e quebra E2/E3. Grátis e
-# com limite diário, ela só economiza reparo. Itens de requisito Épico/Lendário ficam fora (None): em
-# Comum rendem 55–70% e são o motor da fusão.
+# com limite diário, ela só economiza reparo. Só entram itens de raridade-base Rara (B-006).
 FORGE_ENABLED = True
 FORGE_CURRENCY = "fragments"         # moeda quando o preço é > 0 ("fragments" ou "points")
-FORGE_PRICE = {"initial": 0, "common": 0, "rare": 0, "epic": None, "legendary": None}
+FORGE_PRICE = {"initial": None, "common": None, "rare": 0, "epic": None, "legendary": None}
 
 # --- Circuito PvE (SPEC-DOTA86-005, M1.3) ---------------------------------
 # 1ª vitória em cada etapa (uma vez por conta; não conta no limite diário). Por circuito 1–5 (provisório até o B-008c).

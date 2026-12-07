@@ -30,6 +30,7 @@ class PlaytestAccountToolTests(TestCase):
         p.title = "old-title"
         p.patch_seen = "old-patch"
         p.perks = ["repair_all"]
+        p.favorite_items = ["black_king_bar"]
         p.decks_saved = 5
         p.save()
         old = Ledger.objects.create(player=p, action="chest_starter", points_after=p.points,
@@ -51,6 +52,7 @@ class PlaytestAccountToolTests(TestCase):
         self.assertEqual((p.pve_cleared, p.pity_epic, p.vip_trial_used), (0, 0, False))
         self.assertEqual((p.title, p.patch_seen, p.perks, p.deck_slots, p.decks_saved), ("", "", [], None, 0))
         self.assertEqual(p.career_progress, S.new_player_career_progress())
+        self.assertEqual(p.favorite_items, [])
         self.assertTrue(p.playtester)
         self.assertEqual(p.user.username, "reset_tools")
         self.assertEqual((Card.objects.filter(owner=p).count(), p.decks.count(), p.matches.count()), (0, 0, 0))

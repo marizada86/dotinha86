@@ -42,10 +42,14 @@ body:has(.challenge-modal) { overflow: hidden; }
 .challenge-power { display: inline-flex; align-items: baseline; gap: 6px; width: fit-content; font-variant-numeric: tabular-nums; }
 .challenge-power-you { color: var(--luz); }
 .challenge-power-opponent { color: var(--sombra); }
+.challenge-opponent > .pve-level { display: flex; width: fit-content; margin-top: 2px; }
 .challenge-opponent-heroes { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
 .challenge-opponent-hero { display: grid; justify-items: center; align-content: start; gap: 3px; min-width: 0; text-align: center; }
 .challenge-opponent-hero-name { display: grid; min-width: 0; max-width: 100%; line-height: 1.1; }
 .challenge-opponent-hero-name small { color: var(--texto-2); }
+.challenge-opponent-hero-name { align-content: end; min-height: 3.3em; }
+.challenge-opponent-bag { display: grid; grid-template-columns: repeat(3, 14px); gap: 2px; }
+.challenge-opponent-bag i { width: 14px; height: 14px; border: 1px solid var(--pedra-600); border-radius: 2px; background: var(--pedra-800); }
 .challenge-opponent-hero-name b { display: -webkit-box; overflow: hidden; overflow-wrap: anywhere; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 
 @media (max-width: 850px) {
@@ -68,4 +72,20 @@ body:has(.challenge-modal) { overflow: hidden; }
 @media (min-width: 851px) and (max-width: 1120px), (max-width: 400px) {
   .challenge-item { grid-template-columns: auto minmax(0, 1fr); }
   .challenge-item-actions { grid-column: 2; }
+}
+
+/* Loja da preparação (PLAN-DOTA86-060 B-018) */
+.shop-dialog { width: min(760px, 100vw); }
+.shop-dialog .drawer-head { align-items: flex-start; }
+.shop-dialog > * { flex-shrink: 0; }
+.shop-dialog > .shop-body { flex-shrink: 1; }
+.shop-status { margin: 0; }
+.shop-body { display: grid; align-content: start; gap: 12px; flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 2px; }
+.shop-section h3 { margin: 0 0 6px; font-size: 14px; }
+.shop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 6px; padding: 0; margin: 0; list-style: none; }
+.shop-tile { display: flex; align-items: flex-start; gap: 8px; width: 100%; min-width: 0; min-height: 64px; padding: 6px; text-align: start; }
+.shop-tile:disabled { opacity: .6; cursor: not-allowed; }
+.shop-tile-text { display: grid; min-width: 0; overflow-wrap: anywhere; gap: 1px; }
+@media (max-width: 480px) {
+  .shop-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
 }

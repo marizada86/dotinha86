@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef } from "react";
 import CardArt from "./CardArt.jsx";
 import { Glyph } from "./Icons.jsx";
 import { ITEM_QUEUES, moveDeckItem, queueCapacity } from "./deck.js";
+import { SHOP_INFO } from "./shop.js";
 import "./challenge.css";
 
 const SHOPS = [
@@ -19,7 +20,8 @@ export function BuildThumbnail({ cat, card, width, height }) {
   );
 }
 
-export default function DeckBuild({ cat, slot, byId, forecast, forecastSlot, updating, onAdd, onSlot, editor = false }) {
+// `onShop` (Preparar desafio): a fila abre a loja da fase em vez do seletor simples (`onAdd`).
+export default function DeckBuild({ cat, slot, byId, forecast, forecastSlot, updating, onAdd, onShop, onSlot, editor = false }) {
   const buildRef = useRef(null);
   const moved = useRef(null);
   const drag = useRef(null);
@@ -102,7 +104,9 @@ export default function DeckBuild({ cat, slot, byId, forecast, forecastSlot, upd
                 : `${format(cat.rules.starting_gold)} de ouro inicial`}</span>}
               {items.length ? renderItems(items) : <p className="small muted">Nenhum item na fila</p>}
               {slot[key].length < queueCapacity(slot, key, cat.rules.max_items ?? 6)
-                ? <button type="button" onClick={() => onAdd(key, add)}>+ {add}</button>
+                ? (onShop
+                  ? <button type="button" data-shop={key} onClick={() => onShop(key)}>{SHOP_INFO[key].open}</button>
+                  : <button type="button" onClick={() => onAdd(key, add)}>+ {add}</button>)
                 : <span className="small muted">{key === "items" ? "Limite de itens do Late" : "Limite compartilhado de Início e Mid"}</span>}
             </section>
           );

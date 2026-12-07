@@ -17,18 +17,20 @@ MONDAY = date(2026, 12, 7)
 class OddsTests(unittest.TestCase):
     def test_table_matches_the_spec_and_adds_up_to_100(self):
         self.assertEqual(sum(W.PRIZES.values()), W.WEIGHT_TOTAL)
-        self.assertEqual(W.PRIZES, {"fragments_1": 5963, "fragments_3": 2800, "fragments_10": 978, "pack_pros": 30,
-                                    "pack_heroes": 30, "pack_items": 30, "pack_position": 30, "weekly": 100,
-                                    "chest_1": 30, "chest_2": 7, "vip": 2})
+        self.assertEqual(W.PRIZES, {"fragments_10": 2500, "fragments_25": 2000, "fragments_50": 1500, "pack_pros": 500,
+                                    "pack_heroes": 500, "pack_items": 500, "pack_position": 500, "weekly": 500,
+                                    "chest_1": 500, "chest_2": 500, "vip": 500})
 
     def test_there_is_one_pack_prize_for_each_shop_theme(self):
         self.assertEqual(sorted(W.PACK_PRIZES.values()), sorted(E.THEMED_CHESTS))
         self.assertTrue(set(W.PACK_PRIZES) <= set(W.PRIZES))
 
-    def test_without_vip_its_slice_goes_to_ten_fragments(self):
+    def test_without_vip_its_chance_is_shared_among_other_special_prizes(self):
         table = W.weights(False)
         self.assertNotIn("vip", table)
-        self.assertEqual(table["fragments_10"], 980)
+        self.assertEqual({key: table[key] for key in W.FRAGMENT_PRIZES},
+                         {key: W.PRIZES[key] for key in W.FRAGMENT_PRIZES})
+        self.assertCountEqual((table[key] for key in (*W.PACK_PRIZES, "weekly", *W.CHEST_PRIZES)), [572] * 3 + [571] * 4)
         self.assertEqual(sum(table.values()), W.WEIGHT_TOTAL)
         self.assertEqual(W.weights(True), W.PRIZES)
 
@@ -108,7 +110,7 @@ class SpinTests(unittest.TestCase):
     def test_frequencies_follow_the_table(self):
         out, _ = self.spins(True)
         seen = Counter(o["prize"] for o in out)
-        for prize in ("fragments_1", "fragments_3", "fragments_10", *W.PACK_PRIZES, "weekly"):
+        for prize in (*W.FRAGMENT_PRIZES, *W.PACK_PRIZES, "weekly"):
             expected = W.PRIZES[prize] / W.WEIGHT_TOTAL
             self.assertAlmostEqual(seen[prize] / len(out), expected, delta=expected * 0.25, msg=prize)
 

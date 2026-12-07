@@ -322,27 +322,27 @@
    "pro_level_cap_step": 5,
    "pro_off_position": 0.9,
    "rarity_durability": {
-    "common": 3,
-    "epic": 5,
-    "legendary": 6,
-    "rare": 4
+    "common": 4,
+    "epic": 8,
+    "legendary": 10,
+    "rare": 6
    },
    "rarity_durability_range": {
     "common": [
      2,
-     4
-    ],
-    "epic": [
-     4,
      6
     ],
+    "epic": [
+     7,
+     10
+    ],
     "legendary": [
-     5,
-     7
+     9,
+     12
     ],
     "rare": [
-     3,
-     5
+     5,
+     8
     ]
    },
    "starting_gold": 600,

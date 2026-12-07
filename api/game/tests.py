@@ -1,10 +1,13 @@
 """Testes do M1 (SPEC-DOTA86-004 C2 e SPEC-DOTA86-005)."""
 import json
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
+from threading import Barrier
 from unittest import mock
 
 from django.contrib.auth import get_user_model
-from django.test import Client, TestCase, override_settings
+from django.db import close_old_connections
+from django.test import Client, TestCase, TransactionTestCase, override_settings, skipUnlessDBFeature
 from django.utils import timezone
 
 from dota86 import economy as E
@@ -230,10 +233,10 @@ class ShopTests(TestCase):
         self.assertEqual(c.durability, c.durability_max)
         with self.assertRaises(S.GameError):
             S.buy_single(p.pk, "item", "nao_existe")
-        for _ in range(E.DAILY_SINGLE_CARDS - 1):
-            S.buy_single(p.pk, "hero", "lion")
-        with self.assertRaises(S.GameError):
-            S.buy_single(p.pk, "hero", "lion")
+        for hero in list(S.catalog().heroes)[:E.DAILY_SINGLE_CARDS - 1]:
+            S.buy_single(p.pk, "hero", hero)
+        with self.assertRaisesMessage(S.GameError, "Limite"):
+            S.buy_single(p.pk, "hero", list(S.catalog().heroes)[E.DAILY_SINGLE_CARDS])
 
 
 class SinglesRuleTests(TestCase):
@@ -245,12 +248,23 @@ class SinglesRuleTests(TestCase):
         tz = timezone.get_current_timezone()
         at = lambda h: mock.patch("django.utils.timezone.now", return_value=datetime(2026, 12, 2, h, 30, tzinfo=tz))
         cap = E.limits(False)["singles"]
-        hero = next(iter(S.catalog().heroes))
+        self.assertEqual(cap, 5)
+        self.assertEqual(E.limits(True)["singles"], cap)
+        heroes = list(S.catalog().heroes)
+        hero = heroes[0]
         with at(7):
-            for _ in range(cap):
+            S.buy_single(self.p.pk, "hero", hero)
+            self.p.refresh_from_db()
+            balance = self.p.points
+            with self.assertRaisesMessage(S.GameError, "já comprou"):
                 S.buy_single(self.p.pk, "hero", hero)
-            with self.assertRaises(S.GameError):
-                S.buy_single(self.p.pk, "hero", hero)
+            self.p.refresh_from_db()
+            self.assertEqual((self.p.points, self.p.singles_bought), (balance, 1))
+            self.assertEqual(self.p.cards.filter(kind="hero", card_id=hero).count(), 1)
+            for other in heroes[1:cap]:
+                S.buy_single(self.p.pk, "hero", other)
+            with self.assertRaisesMessage(S.GameError, "Limite"):
+                S.buy_single(self.p.pk, "hero", heroes[cap])
         with at(8):
             S.buy_single(self.p.pk, "hero", hero)
         self.p.refresh_from_db()
@@ -265,6 +279,41 @@ class SinglesRuleTests(TestCase):
         Player.objects.filter(pk=self.p.pk).update(pve_cleared=stage)
         S.buy_single(self.p.pk, "pro", pro)
 
+    def test_legacy_purchase_blocks_repeat_and_appears_in_shop(self):
+        entry = Ledger.objects.create(player=self.p, action="single_card", points_after=100_000,
+                                      fragments_after=0, detail={"kind": "hero", "card_id": "lion"})
+        c = Client()
+        c.force_login(self.user)
+        with mock.patch("django.utils.timezone.now", return_value=entry.created):
+            with self.assertRaisesMessage(S.GameError, "já comprou"):
+                S.buy_single(self.p.pk, "hero", "lion")
+            self.assertIn(["hero", "lion"], c.get("/api/me").json()["single_purchases"])
+
+
+class SinglesConcurrencyTests(TransactionTestCase):
+    @skipUnlessDBFeature("has_select_for_update")
+    def test_concurrent_purchase_of_same_card_charges_once(self):
+        p = make_player(points=1000)
+        barrier = Barrier(2, timeout=8)
+
+        def buy():
+            close_old_connections()
+            try:
+                barrier.wait()
+                S.buy_single(p.pk, "hero", "lion")
+                return "ok"
+            except S.GameError as error:
+                return str(error)
+            finally:
+                close_old_connections()
+
+        with mock.patch("django.utils.timezone.now", return_value=timezone.now()), ThreadPoolExecutor(max_workers=2) as workers:
+            first, second = workers.submit(buy), workers.submit(buy)
+            self.assertCountEqual([first.result(), second.result()], ["ok", "Você já comprou esta carta nesta janela"])
+        p.refresh_from_db()
+        self.assertEqual((p.singles_bought, p.points), (1, 1000 - E.SINGLE_CARD_PRICE))
+        self.assertEqual(p.cards.filter(kind="hero", card_id="lion").count(), 1)
+
 
 class CombatShopTests(TestCase):
     def test_fuse(self):
@@ -272,7 +321,7 @@ class CombatShopTests(TestCase):
         a, b = give(p, "item", "butterfly"), give(p, "item", "butterfly")
         c = S.fuse(p.pk, a.pk, b.pk)
         self.assertEqual(c.rarity, "rare")
-        self.assertTrue(3 <= c.durability_max <= 5)
+        self.assertTrue(R.RARITY_DURABILITY_RANGE["rare"][0] <= c.durability_max <= R.RARITY_DURABILITY_RANGE["rare"][1])
         self.assertEqual(c.durability, c.durability_max)
         p.refresh_from_db()
         self.assertEqual(p.fragments, 100 - E.FUSION_COST["rare"])
@@ -304,7 +353,7 @@ class CombatShopTests(TestCase):
         entries = Ledger.objects.filter(player=p, action__in=["fuse", "fuse_batch"])
         self.assertEqual(entries.count(), 1)                          # um só lançamento
         self.assertEqual(entries[0].fragments_delta, -(E.FUSION_COST["rare"] + E.FUSION_COST["epic"]))
-        self.assertTrue(3 <= out[0].durability_max <= 5)               # o item sorteia a durabilidade como na fusão simples
+        self.assertTrue(R.RARITY_DURABILITY_RANGE["rare"][0] <= out[0].durability_max <= R.RARITY_DURABILITY_RANGE["rare"][1])               # o item sorteia a durabilidade como na fusão simples
 
     def test_fuse_batch_is_all_or_nothing(self):
         p = make_player(fragments=100)
@@ -404,9 +453,10 @@ class CombatShopTests(TestCase):
     def test_repair(self):
         p = make_player(fragments=100)
         c = give(p, "item", "butterfly", "rare", durability=1)
-        self.assertEqual(S.repair(p.pk, c.pk), 3 * E.REPAIR_FRAGMENTS_PER_POINT)
+        points = c.durability_max - 1                            # a faixa de durabilidade muda com a raridade
+        self.assertEqual(S.repair(p.pk, c.pk), points * E.REPAIR_FRAGMENTS_PER_POINT)
         c.refresh_from_db()
-        self.assertEqual(c.durability, 4)
+        self.assertEqual(c.durability, c.durability_max)
 
     def test_cards_in_deck_are_protected(self):
         p = make_player(fragments=500)
@@ -701,10 +751,6 @@ class ForgeTests(TestCase):
         cat = S.catalog()
         return next(i for i in sorted(cat.items) if S.forge_price(i) is not None)
 
-    def _expensive_item(self):
-        cat = S.catalog()
-        return next(i for i in sorted(cat.items) if S.forge_price(i) is None)
-
     def test_starter_items_are_discovered(self):
         p = make_player()
         owned = set(p.cards.filter(kind="item").values_list("card_id", flat=True))
@@ -716,7 +762,8 @@ class ForgeTests(TestCase):
         unknown = next(i for i in sorted(S.catalog().items) if i not in found and S.forge_price(i) is not None)
         with self.assertRaises(S.GameError):
             S.forge(p.pk, unknown)
-        item = next(i for i in sorted(found) if S.forge_price(i) is not None)
+        item = self._cheap_item()
+        give(p, "item", item)
         cards = [S.forge(p.pk, item) for _ in range(E.DAILY_FORGES)]
         for c in cards:
             self.assertTrue(c.forged)
@@ -725,12 +772,16 @@ class ForgeTests(TestCase):
             S.forge(p.pk, item)
         self.assertEqual(Ledger.objects.filter(player=p, action="forge").count(), E.DAILY_FORGES)
 
-    def test_epic_and_legendary_items_not_forgeable(self):
+    def test_only_rare_base_items_are_forgeable(self):
         p = make_player()
-        item = self._expensive_item()
-        give(p, "item", item, "legendary")                  # descoberto, mas fora da Forja
-        with self.assertRaises(S.GameError):
-            S.forge(p.pk, item)
+        for tier, rarity in [("initial", "common"), ("complete", "common"),
+                             ("complete", "epic"), ("complete", "legendary")]:
+            with self.subTest(tier=tier, rarity=rarity):
+                item = next(i for i, row in S.catalog().items.items()
+                            if row.tier == tier and row.required_rarity == rarity)
+                give(p, "item", item, "legendary")
+                with self.assertRaisesMessage(S.GameError, "raridade-base Rara"):
+                    S.forge(p.pk, item)
 
     def test_forged_copies_cannot_fuse_or_dismantle_but_can_burn(self):
         p = make_player(fragments=500)
@@ -743,7 +794,8 @@ class ForgeTests(TestCase):
         with self.assertRaises(S.GameError):
             S.dismantle(p.pk, [a.pk])
         target = give(p, "item", item, durability=1)
-        self.assertEqual(S.burn(p.pk, target.pk, a.pk), 2)
+        a.refresh_from_db()
+        self.assertEqual(S.burn(p.pk, target.pk, a.pk), min(target.durability_max, 1 + a.durability) - 1)
 
     def test_forged_copy_does_not_count_as_discovery(self):
         p = make_player()
@@ -753,16 +805,42 @@ class ForgeTests(TestCase):
         self.assertFalse(p.discoveries.filter(item_id=item).exists())
 
     def test_forge_api(self):
-        p = open_pack(make_player())
+        p = make_player()
+        item = self._cheap_item()
+        give(p, "item", item)
         c = Client()
         c.force_login(p.user)
         state = c.get("/api/combat/forge").json()
         self.assertEqual(state["cap"], E.DAILY_FORGES)
-        item = next(x["item_id"] for x in state["items"] if x["discovered"] and x["forgeable"])
+        self.assertTrue(any(x["item_id"] == item and x["owned"] and x["forgeable"] for x in state["items"]))
         r = c.post("/api/combat/forge", json.dumps({"item_id": item}), content_type="application/json")
         self.assertEqual(r.status_code, 200)
         self.assertTrue(r.json()["forged"])
         self.assertEqual(c.get("/api/me").json()["today"]["forges"], 1)
+
+    def test_forge_favorites_uses_daily_quota_and_skips_ineligible_items(self):
+        p = make_player(subscriber=True)
+        rare, other, missing = [i for i in S.catalog().items if S.forge_price(i) == 0][:3]
+        common = next(i for i, row in S.catalog().items.items() if row.required_rarity == "common")
+        for item in (rare, other, common):
+            give(p, "item", item)
+        c = Client()
+        c.force_login(p.user)
+
+        def favorite(item, selected=True):
+            return c.post("/api/combat/favorite-item", {"item_id": item, "favorite": selected},
+                          content_type="application/json")
+
+        self.assertEqual(favorite(missing).status_code, 400)
+        for item in (common, other, rare, other):
+            self.assertEqual(favorite(item).status_code, 200)
+        self.assertEqual(c.get("/api/combat/forge").json()["favorite_items"], [common, other, rare])
+        r = c.post("/api/combat/forge-favorites", {}, content_type="application/json")
+        self.assertEqual(r.status_code, 200, r.content)
+        self.assertEqual([card["card_id"] for card in r.json()["cards"]], [other, rare])
+        self.assertEqual(c.post("/api/combat/forge-favorites", {}, content_type="application/json").status_code, 400)
+        self.assertEqual(p.cards.filter(forged=True).count(), 2)
+        self.assertEqual(favorite(other, False).json()["favorite_items"], [common, rare])
 
 
 class PityTests(TestCase):
@@ -864,7 +942,8 @@ class VipTests(TestCase):
         with self.assertRaises(S.GameError):
             S.open_chest(vip.pk, "free")
         vip.refresh_from_db()
-        item = next(i for i in sorted(vip.discoveries.values_list("item_id", flat=True)) if S.forge_price(i) is not None)
+        item = next(i for i in S.catalog().items if S.forge_price(i) is not None)
+        give(vip, "item", item)
         for _ in range(E.DAILY_LIMITS["vip"]["forges"]):
             S.forge(vip.pk, item)
         with self.assertRaises(S.GameError):
@@ -908,7 +987,7 @@ class VipTests(TestCase):
         me = c.get("/api/me").json()
         self.assertFalse(me["vip"])
         self.assertEqual(me["vip_offer"]["reward_mult"], E.VIP_REWARD_MULT)
-        self.assertEqual(me["vip_offer"]["price"], 5)
+        self.assertEqual(me["vip_offer"]["price"], 3)
 
 
 class XpTests(TestCase):
@@ -1048,7 +1127,7 @@ class GuideTests(TestCase):
         self.assertFalse(any(g["done"].values()))
         self.assertTrue(g["invite"])
         self.assertEqual(g["next"], "open-starter")
-        self.assertEqual(g["count"], {"done": 0, "total": len(G.TASK_IDS)})
+        self.assertEqual(g["count"], {"done": 0, "total": len(G.CORE_TASK_IDS)})
 
     def test_dismiss_invite_is_persistent(self):
         p = make_player()
@@ -1069,8 +1148,9 @@ class GuideTests(TestCase):
         self.assertTrue(d["fill-deck"])              # open_pack tapou os buracos
         self.assertFalse(d["save-deck"])
         G.mark(p, seen="know-cards")
-        found = sorted(p.discoveries.values_list("item_id", flat=True))
-        S.forge(p.pk, next(i for i in found if S.forge_price(i) is not None))
+        item = next(i for i in S.catalog().items if S.forge_price(i) is not None)
+        give(p, "item", item)
+        S.forge(p.pk, item)
         fill = S.autofill_deck(p)
         deck = S.save_deck(p.pk, "auto", fill["tactic"], fill["team_card"], fill["slots"])
         S.battle_pve(p.pk, deck.pk, 1)
@@ -1105,7 +1185,7 @@ class GuideTests(TestCase):
             self.assertTrue(r.json()["done"][t], t)
         r = c.post("/api/guide", json.dumps({"seen": "sets"}), content_type="application/json")   # idempotente
         self.assertEqual(r.status_code, 200)
-        self.assertEqual(r.json()["count"]["total"], len(G.TASK_IDS))
+        self.assertEqual(r.json()["count"]["total"], len(G.active_ids(p)))
 
     def test_old_account_without_pack_is_not_stuck(self):
         """Contas antigas (D2): pacote zerado e cartas na coleção contam como pacote aberto."""
@@ -1509,25 +1589,26 @@ class DurabilityRollTests(TestCase):
     def test_dr6_fusao_tem_piso(self):
         p = make_player(fragments=10_000)
         for _ in range(12):
-            a = give(p, "item", "butterfly", durability_max=4)
+            a = give(p, "item", "butterfly", durability_max=6)
             b = give(p, "item", "butterfly", durability_max=2)
             c = S.fuse(p.pk, a.pk, b.pk)
-            self.assertTrue(4 <= c.durability_max <= 5)
+            self.assertTrue(6 <= c.durability_max <= 8)
         mv = Ledger.objects.filter(player=p, action="fuse").last()
-        self.assertEqual(mv.detail["durability_floor"], 4)
+        self.assertEqual(mv.detail["durability_floor"], 6)
 
     def test_dr7_reparo_e_queima_pelo_maximo_da_carta(self):
         p = make_player(fragments=100)
         c = give(p, "item", "butterfly", "common", durability_max=4, durability=1)
-        self.assertEqual(S.repair(p.pk, c.pk), 3 * E.REPAIR_FRAGMENTS_PER_POINT)
+        points = c.durability_max - 1                            # a faixa de durabilidade muda com a raridade
+        self.assertEqual(S.repair(p.pk, c.pk), points * E.REPAIR_FRAGMENTS_PER_POINT)
         c.refresh_from_db()
-        self.assertEqual(c.durability, 4)
+        self.assertEqual(c.durability, c.durability_max)
         low = give(p, "item", "yasha", "common", durability_max=2, durability=0)
-        fodder = give(p, "item", "daedalus", "epic", durability_max=6)
+        fodder = give(p, "item", "daedalus", "epic", durability_max=8)
         self.assertEqual(S.burn(p.pk, low.pk, fodder.pk), 2)
 
     def test_card_json_traz_maximo_e_faixa(self):
         from .views import card_json
         p = make_player()
         d = card_json(give(p, "item", "butterfly", "rare", durability_max=5))
-        self.assertEqual((d["durability_max"], d["durability_range"]), (5, [3, 5]))
+        self.assertEqual((d["durability_max"], d["durability_range"]), (5, [5, 8]))

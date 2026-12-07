@@ -45,6 +45,7 @@ def availability(player):
 def eligible(card, availability):
     used, legacy = availability
     return (card.market_origin in ORIGINS and card.rarity in VALUES and not card.forged and not card.locked and not card.market_reserved
+            and not (card.kind == "item" and card.durability == 0)
             and card.pk not in used and (card.kind, card.card_id) not in legacy)
 
 

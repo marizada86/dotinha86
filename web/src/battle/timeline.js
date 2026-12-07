@@ -52,6 +52,10 @@ export function shortBeats(replay) {
   return beats.map((b) => ({ ...b, ms: Math.floor(b.ms * factor) }));
 }
 
+/** Quanto dura a batalha em 1× (ms), do jeito que a janela a toca na 1ª exibição: curta numa etapa já vencida. É o tempo
+ *  que a tela fica travada se o jogador fechar a janela (battleLock.js). */
+export const playbackMs = (replay, short = false) => totalMs(short ? shortBeats(replay) : buildBeats(replay));
+
 /** Batida de um confronto só, já resolvido: usada para rever um confronto pela lista. */
 export const reviewBeat = (index) => ({ kind: "fight", fights: [index], ms: 0, before: index });
 
@@ -60,12 +64,27 @@ export function fullHp(replay) {
   return { A: side(), B: side() };
 }
 
+// A loja de cada fase abre antes do primeiro confronto dela (inicial, fim do early, late).
+const SHOP_OF_PHASE = { early: "inicial", mid: "fim do early", late: "late" };
+const PHASE_ORDER = ["early", "mid", "late"];
+
+/** Chance estimada ao começar o confronto `i`: a da última loja feita antes dele, se a fase mudou desde o confronto
+ *  anterior; senão a desse confronto. Evita a barra voltar atrás entre a loja e a luta. */
+function winBefore(replay, i) {
+  const prev = i > 0 ? replay.events[i - 1] : null;
+  const first = replay.events[i];
+  if (!replay.win || !first) return prev ? prev.win : replay.win?.start;
+  const changed = !prev || PHASE_ORDER.indexOf(first.phase) > PHASE_ORDER.indexOf(prev.phase);
+  return (changed ? replay.win.shops?.[SHOP_OF_PHASE[first.phase]] : null) ?? (prev ? prev.win : replay.win.start);
+}
+
 /** O que a tela mostra numa batida, com `progress` de 0 a 1: os abates aparecem um a um e só depois o push. */
 export function frame(replay, beat, progress = 1) {
   const ev = replay.events;
   const prev = beat.before > 0 ? ev[beat.before - 1] : null;
   const out = {
     hp: prev ? prev.hp : fullHp(replay), bar: prev ? prev.bar : 0, dead: { A: new Set(), B: new Set() },
+    win: prev ? prev.win : replay.win?.start, final: false,       // % de A vencer; só o fim da batalha é definitivo
     fights: [], kills: [], latest: [], applied: true, phase: prev?.phase ?? "early", t: prev?.t ?? 0,
   };
   out.start = out.hp;           // vida ao começar a batida: onde a luta é desenhada e o que o push atingiu
@@ -73,6 +92,7 @@ export function frame(replay, beat, progress = 1) {
     const next = ev[beat.before];
     out.phase = beat.shop === "late" ? "late" : beat.shop === "fim do early" ? "mid" : "early";
     out.t = next ? next.t : out.t;
+    out.win = replay.win?.shops?.[beat.shop] ?? out.win;      // a loja muda o ouro gasto, a estimativa acompanha
     return out;
   }
   if (beat.kind === "end") {
@@ -82,12 +102,14 @@ export function frame(replay, beat, progress = 1) {
     out.dead = { A: new Set(last.dead.A), B: new Set(last.dead.B) };
     out.phase = replay.ended_phase;
     out.t = replay.minutes;
+    if (out.win != null) { out.win = replay.winner === "A" ? 100 : 0; out.final = true; }
     return out;
   }
   if (beat.kind !== "fight") return out;
 
   const fights = beat.fights.map((i) => ev[i]);
   const last = fights[fights.length - 1];
+  out.win = winBefore(replay, beat.fights[0]);
   const most = Math.max(...fights.map((f) => f.kills.length));
   const step = 1 / (most + 2);
   const shown = Math.max(0, Math.min(most, Math.floor(progress / step + 1e-9)));
@@ -95,7 +117,7 @@ export function frame(replay, beat, progress = 1) {
   out.fights = fights;
   out.phase = last.phase;
   out.t = last.t;
-  if (out.applied) { out.hp = last.hp; out.bar = last.bar; }
+  if (out.applied) { out.hp = last.hp; out.bar = last.bar; out.win = last.win ?? out.win; }
   for (const side of SIDES) {
     // mortos ao começar a batida (os que não caem nela) mais os abates já mostrados
     const dying = fights.flatMap((f) => f.kills.filter((k) => other(k.side) === side).map((k) => k.victim));
@@ -111,6 +133,13 @@ export function frame(replay, beat, progress = 1) {
     if (k) out.latest.push({ ...k, seq: f.seq, lane: f.lane });
   }
   return out;
+}
+
+/** Chance estimada de vitória para a tela, em inteiros que somam 100: { you, them }. `null` sem estimativa (replay antigo). */
+export function winChance(win) {
+  if (typeof win !== "number" || Number.isNaN(win)) return null;
+  const you = Math.max(0, Math.min(100, Math.round(win)));
+  return { you, them: 100 - you };
 }
 
 /** Estrutura atingida por um push: a 1ª da trilha que perdeu vida ("throne" ou o índice 0 a 2 da torre). */

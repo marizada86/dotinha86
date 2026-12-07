@@ -24,7 +24,7 @@ from django.utils import timezone
 from dota86 import economy as E
 from dota86 import perks as P
 
-from . import federation
+from . import diamonds, federation
 from . import services as S
 from .models import Ledger, Player, WalletDelivery, WalletIntent
 
@@ -105,6 +105,20 @@ def configured_wallet() -> CentralWallet:
     return CentralWallet(settings.OIDC_WALLET_RESOURCE, settings.WALLET_PROJECTOR_SECRET)
 
 
+def conversion_provider() -> CentralWallet:
+    # A Central ainda precisa atestar a origem do saldo e a cobrança 1:1.
+    # Os ensaios injetam um provedor sintético. Nunca enviar conversões à carteira legada.
+    raise WalletError("diamond_conversion_unavailable", 503)
+
+
+def provider_for(product: str):
+    if product != diamonds.PRODUCT:
+        return configured_wallet()
+    if not settings.LOCAL:
+        raise WalletError("diamond_conversion_unavailable", 503)
+    return conversion_provider()
+
+
 def delegated(request) -> tuple[str, str]:
     """(sub da conta central, token) depois de introspecção; derruba a sessão se revogada."""
     try:
@@ -135,7 +149,8 @@ def product_info(product: str) -> dict:
 
 
 def envelope(intent: WalletIntent) -> dict:
-    product = product_info(intent.product)
+    product = ({"label": "Diamantes", "price": intent.quantity} if intent.product == diamonds.PRODUCT
+               else product_info(intent.product))
     return {"id": str(intent.pk), "product": intent.product, "label": product["label"], "quantity": intent.quantity,
             "price": intent.price if intent.price is not None else product["price"], "currency": "Marizetes",
             "expires_at": intent.expires_at.isoformat(), "state": intent.state,
@@ -161,30 +176,48 @@ def check_perk(player: Player, perk_id: str) -> None:
         raise WalletError("purchase_pending", 409)
 
 
-def prepare(request, player: Player, product: str) -> dict:
+def prepare(request, player: Player, product: str, quantity=1) -> dict:
+    from .vip_shop import migrated
+
+    conversion = product == diamonds.PRODUCT
     perk_id = P.perk_of(product)
-    if not perk_id and product not in products():
+    if not conversion and not perk_id and product not in products():
         raise WalletError("invalid_product")
+    if type(quantity) is not int or not 1 <= quantity <= (diamonds.MAX_CONVERSION if conversion else 1):
+        raise WalletError("wallet_invalid_quantity")
+    client = provider_for(product) if conversion else None
+    if migrated(product):
+        raise WalletError("wallet_product_migrated", 409)
     subject, _ = delegated(request)
     with transaction.atomic():
         locked = Player.objects.select_for_update().get(pk=player.pk)
         if perk_id:
             check_perk(locked, perk_id)
-        intent = (WalletIntent.objects.filter(player=player, product=product, state="registered",
+        intent = (WalletIntent.objects.filter(player=player, product=product, quantity=quantity, state="registered",
                                               expires_at__gt=timezone.now()).order_by("-created").first())
         if intent and intent.subject != subject:
             raise WalletError("identity_link_conflict", 409)
         if not intent:
-            intent = WalletIntent(player=player, subject=subject, product=product, quantity=1,
+            intent = WalletIntent(player=player, subject=subject, product=product, quantity=quantity,
                                   expires_at=timezone.now() + timedelta(minutes=INTENT_MINUTES))
             intent.fingerprint = fingerprint(intent)
             intent.save()
     # o registro é idempotente no central; uma interrupção deixa a intenção pronta para nova tentativa
-    quote = configured_wallet().call("/intents", data=registration(intent))
+    registered = registration(intent)
+    quote = (client or configured_wallet()).call("/intents", data=registered)
     price = quote.get("price")
-    if not perk_id and (type(price) is not int or price != product_info(product)["price"]):
+    if conversion:
+        if (type(price) is not int or price != quantity or quote.get("currency") != "Marizetes"
+                or quote.get("intentId") != registered["intentId"] or quote.get("expiresAt") != registered["expiresAt"]
+                or quote.get("funding") != diamonds.FUNDING):
+            raise WalletError("diamond_quote_refused", 409)
+        updated = WalletIntent.objects.filter(pk=intent.pk, price__isnull=True, state="registered").update(price=price)
+        intent.refresh_from_db()
+        if not updated and intent.price != price:
+            raise WalletError("diamond_quote_refused", 409)
+    elif not perk_id and (type(price) is not int or price != product_info(product)["price"]):
         raise WalletError("wallet_price_mismatch", 409)
-    if type(price) is int and price > 0 and intent.price != price:
+    elif type(price) is int and price > 0 and intent.price != price:
         WalletIntent.objects.filter(pk=intent.pk).update(price=price)
         intent.price = price
     return {"intent": envelope(intent)}
@@ -199,18 +232,24 @@ def confirm(request, player: Player, intent_id: str, key: str) -> tuple[dict, in
                                                                  subject=subject).first()
         if not intent:
             raise WalletError("not_found", 404)
+        conversion = intent.product == diamonds.PRODUCT
+        if intent.state in ("void", "compensated", "delivered"):
+            return {"intent": envelope(intent)}, 200
+        client = provider_for(intent.product) if conversion else None
+        if conversion:
+            key = str(intent.pk)  # Retentativas e sessões concorrentes usam a mesma chave para a cobrança.
         if intent.state == "registered":
             if intent.expires_at <= timezone.now():
                 raise WalletError("intent_expired", 409)
             if intent.product in E.MARIZETE_PRODUCTS and intent.price != product_info(intent.product)["price"]:
                 raise WalletError("wallet_price_mismatch", 409)
+            if conversion and intent.price != intent.quantity:
+                raise WalletError("diamond_quote_refused", 409)
             if P.perk_of(intent.product):          # a conta pode ter ganho a Melhoria depois do orçamento
                 check_perk(locked, P.perk_of(intent.product))
             intent.state = "confirming"
             intent.save(update_fields=["state", "updated"])
-        if intent.state in ("void", "compensated", "delivered"):
-            return {"intent": envelope(intent)}, 200
-    client = configured_wallet()
+    client = client or configured_wallet()
     try:
         result = client.call("/purchases", data={"intentId": str(intent.pk), "key": key}, token=token)
     except WalletError as error:
@@ -233,14 +272,23 @@ def confirm(request, player: Player, intent_id: str, key: str) -> tuple[dict, in
 
 
 def remember(intent_id, result: dict) -> None:
-    purchase_id = uuid.UUID(str(result.get("purchaseId")))
+    try:
+        purchase_id = uuid.UUID(str(result.get("purchaseId")))
+    except ValueError:
+        raise WalletError("wallet_receipt_refused", 503) from None
     if result.get("state") not in ("pending_delivery", "delivered", "void_pending", "compensated") \
             or not isinstance(result.get("receipt"), dict):
         raise WalletError("wallet_receipt_refused", 503)
     with transaction.atomic():
         intent = WalletIntent.objects.select_for_update().get(pk=intent_id)
-        if result.get("intentId") != str(intent.pk) or (result.get("snapshot") or {}).get("accountId") != intent.subject \
+        snapshot = result.get("snapshot")
+        if result.get("intentId") != str(intent.pk) or not isinstance(snapshot, dict) or snapshot.get("accountId") != intent.subject \
                 or (intent.central_purchase_id and intent.central_purchase_id != purchase_id):
+            raise WalletError("wallet_receipt_refused", 503)
+        receipt = result["receipt"]
+        if intent.product == diamonds.PRODUCT and (receipt.get("funding") != diamonds.FUNDING
+                or type(receipt.get("price")) is not int or receipt["price"] != intent.quantity
+                or receipt.get("currency") != "Marizetes"):
             raise WalletError("wallet_receipt_refused", 503)
         intent.central_purchase_id = purchase_id
         intent.receipt = result["receipt"]
@@ -255,7 +303,7 @@ def status(request, player: Player, intent_id: str) -> dict:
     if not intent:
         raise WalletError("not_found", 404)
     if intent.central_purchase_id and intent.state not in ("delivered", "compensated"):
-        result = configured_wallet().call("/purchases/" + str(intent.central_purchase_id), token=token)
+        result = provider_for(intent.product).call("/purchases/" + str(intent.central_purchase_id), token=token)
         remember(intent.pk, result)
         intent.refresh_from_db()
     return {"intent": envelope(intent)}
@@ -270,17 +318,24 @@ def snapshot(request) -> dict:
 
 def project(event) -> str:
     """Aplica (ou cerca, se void) um evento da fila numa transação local. Idempotente por eventId."""
-    if not isinstance(event, dict) or set(event) != EVENT_FIELDS or event["action"] not in ("apply", "void"):
+    conversion = isinstance(event, dict) and event.get("product") == diamonds.PRODUCT
+    fields = EVENT_FIELDS | {"funding"} if conversion else EVENT_FIELDS
+    if not isinstance(event, dict) or set(event) != fields or event["action"] not in ("apply", "void"):
+        raise WalletError("projection_refused", 409)
+    if conversion and (not settings.LOCAL or event["funding"] != diamonds.FUNDING):
         raise WalletError("projection_refused", 409)
     try:
         event_id, purchase_id, intent_id = (uuid.UUID(str(event[k])) for k in ("eventId", "purchaseId", "intentId"))
     except ValueError:
         raise WalletError("projection_refused", 409) from None
     with transaction.atomic():
+        player_id = WalletIntent.objects.filter(pk=intent_id).values_list("player_id", flat=True).first()
+        player = Player.objects.select_for_update().filter(pk=player_id).first() if player_id else None
         intent = WalletIntent.objects.select_for_update().filter(pk=intent_id).first()
-        if (not intent or intent.subject != event["subject"] or intent.product != event["product"]
+        if (not player or not intent or intent.subject != event["subject"] or intent.product != event["product"]
                 or type(event["quantity"]) is not int or intent.quantity != event["quantity"]
                 or intent.fingerprint != event["fingerprint"] or intent.fingerprint != fingerprint(intent)
+                or (conversion and (intent.price != intent.quantity or intent.state == "registered"))
                 or (intent.central_purchase_id and intent.central_purchase_id != purchase_id)):
             raise WalletError("projection_refused", 409)
         prior = WalletDelivery.objects.filter(event_id=event_id).first()
@@ -288,9 +343,10 @@ def project(event) -> str:
             if prior.purchase_id != purchase_id or prior.intent_id != intent.pk:
                 raise WalletError("projection_refused", 409)
             return prior.state
+        if conversion and event["action"] == "apply" and intent.state in ("void", "compensated"):
+            raise WalletError("projection_revision_conflict", 409)
         if WalletDelivery.objects.filter(purchase_id=purchase_id).exists() or WalletDelivery.objects.filter(intent=intent).exists():
             raise WalletError("projection_revision_conflict", 409)
-        player = Player.objects.select_for_update().get(pk=intent.player_id)
         void = event["action"] == "void"
         perk_id = P.perk_of(intent.product)
         if perk_id and not void and S.perk_taken(player, perk_id):
@@ -301,7 +357,14 @@ def project(event) -> str:
             return "refund"
         WalletDelivery.objects.create(event_id=event_id, purchase_id=purchase_id, intent=intent,
                                       state="void" if void else "applied")
-        if perk_id:
+        if conversion:
+            if not void:
+                try:
+                    diamonds.record(player, diamonds.Kind.CREDIT, intent.quantity, source="marizetes_conversion",
+                                    reference=purchase_id, sandbox=True)
+                except S.GameError:
+                    raise WalletError("diamond_credit_pending", 409) from None
+        elif perk_id:
             if not void:
                 S.grant_bought_perk(player, perk_id)
         elif not void:

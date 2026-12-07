@@ -23,6 +23,8 @@ body:has(.guide-balloon.sheet) .bt-ov { bottom: 240px; }
 .bt-adv-track i { position: absolute; top: 0; bottom: 0; transition: left var(--lento) var(--curva), width var(--lento) var(--curva); }
 .bt-adv-track i.you { background: var(--luz); }
 .bt-adv-track i.them { background: var(--sombra); }
+.bt-win-text { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.bt-win-text > .muted { text-align: center; flex: 1; }
 .bt-adv-track b { position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; background: var(--texto); opacity: .6; }
 
 /* o mapa nunca passa da altura da janela: em telas baixas encolhe em vez de empurrar os controles para fora */
@@ -177,3 +179,13 @@ body:has(.guide-balloon.sheet) .bt-ov { bottom: 240px; }
 /* Batalha rápida (SPEC-DOTA86-045): botões trancados continuam à vista e explicam o que falta */
 .bt-controls button.bt-locked { display: inline-flex; align-items: center; gap: 6px; opacity: .65; border-style: dashed; }
 .bt-ask { flex-basis: 100%; margin: 0; }
+
+/* Tela travada depois de fechar a janela de uma partida em andamento (battleLock.js, BattleLockGate.jsx) */
+.bl-gate { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; padding: 16px; background: var(--pedra-950); }
+.bl-card { display: grid; gap: 10px; width: min(460px, 100%); text-align: center; justify-items: center; }
+.bl-card h2, .bl-card p { margin: 0; }
+.bl-count { font: 700 56px/1 var(--fonte-numero); font-variant-numeric: tabular-nums; color: var(--ouro); }
+.bl-track { width: 100%; height: 8px; overflow: hidden; border-radius: 999px; background: var(--pedra-700); }
+.bl-track i { display: block; height: 100%; background: var(--ouro); transition: width .25s linear; }
+.bl-actions { justify-content: center; flex-wrap: wrap; }
+.bl-gate button { min-height: 40px; }

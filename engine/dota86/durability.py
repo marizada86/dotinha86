@@ -21,7 +21,7 @@ def roll_max(rarity: str, rng, floor: int | None = None) -> int:
     """
     lo, hi = R.RARITY_DURABILITY_RANGE[rarity]
     values = list(range(lo, hi + 1))
-    weights = list(R.DURABILITY_ROLL_WEIGHTS)
+    weights = list(R.DURABILITY_ROLL_WEIGHTS[rarity])
     assert len(weights) == len(values), "pesos e faixa precisam ter o mesmo tamanho"
     v = rng.choices(values, weights)[0]
     if floor is not None:

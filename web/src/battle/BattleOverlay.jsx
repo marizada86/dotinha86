@@ -1,15 +1,29 @@
 import { useEffect, useRef } from "react";
 import { api } from "../api.js";
 import { Glyph } from "../Icons.jsx";
+import { useGuide } from "../guide/Guide.jsx";
 import BattlePlayer from "./BattlePlayer.jsx";
+import { clearLock, setWatching, startLock } from "./battleLock.js";
+import { playbackMs } from "./timeline.js";
 
 // Janela da batalha (SPEC-DOTA86-023), no padrão da abertura de baú: sobreposição com foco preso, sem
 // <dialog showModal> (cobriria o holofote do Guia). Clicar fora não fecha. Esc: vai ao resultado; de novo, fecha.
 // Com o balão do Guia na tela, o teclado é dele.
 // `quick`: o jogador tem a Melhoria Batalha rápida; `short`: etapa já vencida (SPEC-DOTA86-045).
-export default function BattleOverlay({ match, cat, onFinish, onClose, actions, extra, startAtEnd, quick = false, short = false }) {
+// `lock = false`: rever uma batalha sem travar a tela (botão "Ver batalha" de uma partida que já foi vista).
+export default function BattleOverlay({ match, cat, onFinish, onClose, actions, extra, startAtEnd, quick = false, short = false, lock = true }) {
   const root = useRef(null);
   const control = useRef(null);
+  const guide = useGuide();
+
+  // A partida já vale no servidor. Ao começar a ver ao vivo, a tela passa a ficar travada pelo tempo do combate se a janela
+  // for fechada antes do fim (battleLock.js). Rever o resultado, partida de teste e o tour do Guia não travam.
+  useEffect(() => {
+    setWatching(match.id, true);
+    if (lock && !startAtEnd && !match.casual && !guide?.active) startLock({ id: match.id, opponent: match.opponent, ms: playbackMs(match.replay, short) });
+    return () => setWatching(match.id, false);
+  }, [match.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  const finished = () => { clearLock(match.id); onFinish?.(); };
 
   useEffect(() => {
     const back = document.activeElement;
@@ -56,9 +70,9 @@ export default function BattleOverlay({ match, cat, onFinish, onClose, actions, 
           <button type="button" className="ghost bt-x" onClick={onClose} aria-label="Fechar"><Glyph id="close" size={18} /></button>
         </header>
         <div className="bt-body">
-          <BattlePlayer key={match.id} match={match} cat={cat} onFinish={onFinish} actions={actions} extra={extra}
+          <BattlePlayer key={match.id} match={match} cat={cat} onFinish={finished} actions={actions} extra={extra}
             startAtEnd={startAtEnd} controlRef={control} locked={!quick} short={short}
-            onWatched={() => api(`matches/${match.id}/watched`, {}).catch(() => {})} />
+            onWatched={() => { if (typeof match.id === "number") api(`matches/${match.id}/watched`, {}).catch(() => {}); }} />
         </div>
       </section>
     </div>

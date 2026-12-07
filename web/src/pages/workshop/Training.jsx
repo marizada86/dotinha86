@@ -3,7 +3,7 @@ import { api, cardInfo, levelCap } from "../../api.js";
 import { Glyph } from "../../Icons.jsx";
 import { EmptyState } from "../../ui.jsx";
 import { TRAIN_STEPS, levelFromXp, xpToNext } from "./plan.js";
-import PerkLock from "./PerkLock.jsx";
+import PerkLock, { LockedPerkButton } from "./PerkLock.jsx";
 import { DeckTag, WorkRow } from "./Row.jsx";
 
 // Treino: 10 / 50 / 100 Fragmentos com a prévia "+300 XP → nv 7 (teto 15)", barra até o próximo nível e o motivo de
@@ -32,7 +32,7 @@ function GroupTraining({ ctx, pros, decks, run }) {
           </select>
         </label>
       ) : <span className="small">Treinar o deck <b>{deck.name}</b></span>}
-      {TRAIN_STEPS.map((f) => {
+      {!owned && me.vip_shop ? <LockedPerkButton ctx={ctx} perk="train_all" /> : TRAIN_STEPS.map((f) => {
         const n = fit(f);
         return (
           <button key={f} type="button" disabled={!owned || !n || me.fragments < f * n} onClick={() => train(f, n)}>

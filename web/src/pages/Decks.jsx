@@ -10,7 +10,7 @@ import { GUIDE_CHANGED, useGuideProgress } from "../guide/Guide.jsx";
 import DeckTips from "../guide/DeckTips.jsx";
 import { CardPicker, EmptyState, Skeleton, Tabs } from "../ui.jsx";
 import HelpLink from "../guide/HelpLink.jsx";
-import PerkLock from "./workshop/PerkLock.jsx";
+import PerkLock, { LockedPerkButton } from "./workshop/PerkLock.jsx";
 import { QuickRepairList } from "../quick.jsx";
 import "../decks.css";
 
@@ -284,8 +284,10 @@ export default function Decks({ ctx }) {
         <div className="panel row deck-wear" role="status" style={{ justifyContent: "space-between" }}>
           <span className="bad"><Glyph id="gear-broken" size={14} /> {wornItems.length} {wornItems.length === 1 ? "item deste deck está desgastado" : "itens deste deck estão desgastados"}</span>
           <span className="row">
-            {deck.id && <button type="button" className="small" disabled={!ctx.me.perks?.includes("repair_all") || ctx.me.fragments < wearCost || dirty} onClick={repairDeck}
-              title={dirty ? "Salve o deck antes de reparar" : undefined}>Reparar · {wearCost} Fragmentos</button>}
+            {deck.id && <LockedPerkButton ctx={ctx} perk="repair_all">
+              <button type="button" className="small" disabled={!ctx.me.perks?.includes("repair_all") || ctx.me.fragments < wearCost || dirty} onClick={repairDeck}
+                title={dirty ? "Salve o deck antes de reparar" : undefined}>Reparar · {wearCost} Fragmentos</button>
+            </LockedPerkButton>}
             <a className="small" href="#/combate?reparo">Outras formas de reparar</a>
           </span>
           {!ctx.me.perks?.includes("repair_all") && <PerkLock names={["Bancada de reparo"]} />}

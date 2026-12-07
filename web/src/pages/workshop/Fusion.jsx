@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import Card from "../../Card.jsx";
 import { RARITIES, RARITY_LABEL, api, cardInfo, levelCap, potential } from "../../api.js";
 import { EmptyState } from "../../ui.jsx";
-import PerkLock from "./PerkLock.jsx";
+import PerkLock, { LockedPerkButton } from "./PerkLock.jsx";
 import { DeckTag, Frags, WorkRow } from "./Row.jsx";
 
 export const next = (r) => RARITIES[RARITIES.indexOf(r) + 1];
@@ -120,9 +120,9 @@ export default function Fusion({ ctx, pairs, run, places }) {
       {all.length > 1 && (
         <div className="wk-batch">
           <span className="small">Dá para fundir <b>{all.length}</b> pares{all.length > me.prices.fuse_batch_max ? ` (até ${me.prices.fuse_batch_max} por vez)` : ""}.</span>
-          <button type="button" className="primary" data-guide="combate.fuse-batch" disabled={!me.perks?.includes("fuse_batch") || batch.length < 2} onClick={fuseAll}>
+          <LockedPerkButton ctx={ctx} perk="fuse_batch"><button type="button" className="primary" data-guide="combate.fuse-batch" disabled={!me.perks?.includes("fuse_batch") || batch.length < 2} onClick={fuseAll}>
             Fundir em lote · {batch.length} {batch.length === 1 ? "par" : "pares"} · <Frags value={spent} />
-          </button>
+          </button></LockedPerkButton>
           {!me.perks?.includes("fuse_batch") && <PerkLock names={["Prensa"]} />}
         </div>
       )}

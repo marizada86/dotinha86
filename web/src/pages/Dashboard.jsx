@@ -8,13 +8,14 @@ import { MatchChip } from "./Matches.jsx";
 import HomeNotices from "../Notices.jsx";
 import PatchNotes from "../PatchNotes.jsx";
 import { resetText } from "../resetText.js";
-import PerkLock from "./workshop/PerkLock.jsx";
+import PerkLock, { LockedPerkButton } from "./workshop/PerkLock.jsx";
 import Pending from "../Pending.jsx";
 import { QuickRepairList } from "../quick.jsx";
 import "../home.css";
 import Pve from "./Pve.jsx";
 import { savedDeck } from "../deckPower.jsx";
 import MissionPanel from "../MissionPanel.jsx";
+import SponsorshipPanel from "../SponsorshipPanel.jsx";
 
 // Início (PLAN-DOTA86-008 §2.2): o que fazer agora. Próximo desafio, tarefas do dia, últimas partidas e decks.
 // Moedas ficam só no topo.
@@ -60,7 +61,9 @@ function NextChallenge({ circuits, power, go, wear, onChallenge }) {
         <div className="home-next-wear" role="status">
           <span className="bad"><Glyph id="gear-broken" size={14} /> {wear.count} {wear.count === 1 ? "item do deck está desgastado" : "itens do deck estão desgastados"}</span>
           <span className="row">
-            <button type="button" className="small" disabled={!wear.owned || wear.cost > wear.fragments} onClick={wear.onRepair}>Reparar tudo · {wear.cost} Fragmentos</button>
+            <LockedPerkButton ctx={wear.ctx} perk="repair_all">
+              <button type="button" className="small" disabled={!wear.owned || wear.cost > wear.fragments} onClick={wear.onRepair}>Reparar tudo · {wear.cost} Fragmentos</button>
+            </LockedPerkButton>
             <a className="small" href="#/combate?reparo">Outras formas de reparar</a>
           </span>
           {!wear.owned && <PerkLock names={["Bancada de reparo"]} />}
@@ -156,6 +159,7 @@ export default function Dashboard({ ctx }) {
       <GuideNext ctx={ctx} />
       <Pending ctx={ctx} />
       <MissionPanel ctx={ctx} />
+      <SponsorshipPanel ctx={ctx} />
 
       <div className="grid cols-2">
         <div className="panel">

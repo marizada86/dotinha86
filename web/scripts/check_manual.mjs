@@ -13,7 +13,7 @@ const check = (where, cond, extra = "") => { if (!cond) fails.push(`${where} ${e
 
 // Algarismos permitidos fora de marcador: posições, formatos de luta, "1ª", "n+1" e o nome DOTA86.
 const ALLOWED = [/posiç(?:ão|ões) [\d, e]+/g, /\b\dv\d\b/g, /\b5 posições\b/g, /1ª/g, /\bn\+1\b/g, /DOTA86/g];
-const fights = { ...n, fights_on: 1, founder_on: 1, founder_days: 90, wheel_on: 1 };
+const fights = { ...n, fights_on: 1, founder_on: 1, founder_days: 90, wheel_on: 1, sponsorship_on: 1 };
 const duels = { ...n, fights_on: 0 };
 const texts = [duels, fights].flatMap((m) => [
   ...sectionsFor(m).flatMap((s) => sectionText(s).map((t) => [s.id, t])),
@@ -51,6 +51,9 @@ check("glossário em ordem alfabética", GLOSSARY.map((g) => g[0]).join("|") ===
 // SPEC-DOTA86-047: a seção da Roleta só aparece com ela ligada
 check("Roleta desligada", !sectionsFor(duels).some((s) => s.id === "roleta"));
 check("Roleta ligada", sectionsFor(fights).some((s) => s.id === "roleta"));
+// PLAN-DOTA86-064: a seção do Patrocínio só aparece com ele ligado
+check("Patrocínio desligado", !sectionsFor(duels).some((s) => s.id === "patrocinio"));
+check("Patrocínio ligado", sectionsFor(fights).some((s) => s.id === "patrocinio"));
 
 // MN4: busca com e sem acento
 for (const [q, want] of [["Forja", "oficina"], ["trono", "partida"], ["potencial", "cartas"], ["limite", "moedas"],
@@ -61,7 +64,7 @@ check("busca vazia mostra tudo", search("", n).length === SECTIONS.length);
 check("busca sem resultado", search("zzzz", n).length === 0);
 
 // MN6: toda ligação aponta para uma seção que existe; todo "?" usado nas telas está declarado; tarefas do Guia
-const secIds = new Set(SECTIONS.map((s) => s.id));
+const secIds = new Set([...SECTIONS, ...sectionsFor(fights)].map((s) => s.id));   // inclui as seções de recurso ligado (Roleta, Patrocínio)
 for (const [place, sec] of Object.entries(HELP_PLACES)) check(`"?" ${place}`, secIds.has(sec), `→ ${sec}`);
 const taskIds = new Set(CHAPTERS.flatMap((c) => c.tasks.map((t) => t.id)));
 for (const [task, sec] of Object.entries(TASK_SECTION)) {
@@ -70,7 +73,7 @@ for (const [task, sec] of Object.entries(TASK_SECTION)) {
 }
 const pagesDir = fileURLToPath(new URL("../src/pages/", import.meta.url));
 const used = readdirSync(pagesDir).filter((f) => f.endsWith(".jsx"))
-  .flatMap((f) => [...readFileSync(pagesDir + f, "utf8").matchAll(/<HelpLink[^>]*place="([a-z]+)"/g)].map((m) => [f, m[1]]));
+  .flatMap((f) => [...readFileSync(pagesDir + f, "utf8").matchAll(/<HelpLink[^>]*place="([a-z-]+)"/g)].map((m) => [f, m[1]]));
 for (const [f, place] of used) check(`"?" em ${f}`, place in HELP_PLACES, place);
 check("um \"?\" por tela declarada", Object.keys(HELP_PLACES).every((pl) => used.some(([, x]) => x === pl)),
   Object.keys(HELP_PLACES).filter((pl) => !used.some(([, x]) => x === pl)).join(","));

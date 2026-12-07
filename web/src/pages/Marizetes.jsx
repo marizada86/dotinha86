@@ -62,7 +62,14 @@ export default function Marizetes({ ctx }) {
   const confirm = async () => {
     clear(); setBusy(true);
     try {
-      let { intent } = await api(`wallet/intents/${quote.id}`, { key: crypto.randomUUID() });
+      const path = `wallet/intents/${quote.id}`;
+      const store = `dotinha86:wallet:${quote.id}`;
+      let key = sessionStorage.getItem(store);
+      if (!key && quote.state === "registered") {
+        key = crypto.randomUUID();
+        sessionStorage.setItem(store, key);
+      }
+      let { intent } = await api(path, key && !quote.purchase_id ? { key } : undefined);
       setQuote(intent);
       // a entrega vem pela fila do central; acompanhar por até ~30 s
       let tries = 0;
@@ -70,10 +77,16 @@ export default function Marizetes({ ctx }) {
       if (intent.state !== "delivered") {
         timer.current = setInterval(async () => {
           tries += 1;
-          try { intent = (await api(`wallet/intents/${quote.id}`)).intent; setQuote(intent); } catch { /* tenta de novo */ }
-          if (intent.state === "delivered" || tries >= 15) { clearInterval(timer.current); load(); refresh(); }
+          try { intent = (await api(path)).intent; setQuote(intent); } catch { /* tenta de novo */ }
+          if (["delivered", "void", "compensated"].includes(intent.state)) sessionStorage.removeItem(store);
+          if (["delivered", "void", "compensated"].includes(intent.state) || tries >= 15) {
+            clearInterval(timer.current); load(); refresh();
+          }
         }, 2000);
-      } else { notify("Dotinha+ ativado"); }
+      } else {
+        sessionStorage.removeItem(store);
+        notify(`Compra entregue: ${intent.label}`);
+      }
       await load(); await refresh();
     } catch (e) { fail(e); }
     setBusy(false);
@@ -147,9 +160,10 @@ export default function Marizetes({ ctx }) {
             ? <p><b className="ok">Dotinha+ ativo</b>{data.subscriber_until && <> até <b>{date(data.subscriber_until)}</b></>}</p>
             : <p className="muted">Você não é assinante.</p>}
           <p className="small muted">
-            Marizetes vêm de doações ao Marizverso e nunca compram Pontos, Fragmentos ou cartas avulsas: o Dotinha+ compra ritmo, e as Melhorias da Bancada, conveniência.
+            {me.vip_shop ? "Marizetes ficam na carteira Marizverso. A Loja VIP usa Diamantes." :
+              "Marizetes vêm de doações ao Marizverso e nunca compram Pontos, Fragmentos ou cartas avulsas."}
           </p>
-          {!data.enabled && <p className="small muted">A compra do Dotinha+ com Marizetes ainda não está disponível neste ambiente.</p>}
+          {!data.enabled && !me.vip_shop && <p className="small muted">A compra do Dotinha+ com Marizetes ainda não está disponível neste ambiente.</p>}
         </div>
         {data.enabled && <div className="panel">
           <h3>Carteira Marizverso</h3>
@@ -171,7 +185,7 @@ export default function Marizetes({ ctx }) {
           Cada compra soma os dias ao que restar da assinatura (mês de {plus.days} dias). Sem renovação automática e sem
           reembolso. Você compra dias de Dotinha+: se as regras do Dotinha+ mudarem, valem as novas.
         </p>
-        <div className="vip-offers">
+        {me.vip_shop ? <a href="#/loja-vip">Ver ofertas em Diamantes na Loja VIP</a> : <div className="vip-offers">
           {offers.map(([id, o]) => {
             const save = o.full_price - o.price;
             const chosen = quote?.product === id && quote.state === "registered";
@@ -196,9 +210,20 @@ export default function Marizetes({ ctx }) {
               </div>
             );
           })}
-        </div>
-        {noDiscount && offers.length > 1 && (
+        </div>}
+        {!me.vip_shop && noDiscount && offers.length > 1 && (
           <p className="small muted" style={{ margin: 0 }}>Os pacotes não têm desconto: o mês custa o mesmo, só que pago de uma vez.</p>
+        )}
+        {me.vip_shop && central && data.legacy_open?.length > 0 && (
+          <div className="grid">
+            <h4>Cotações e compras em andamento em Marizetes</h4>
+            {data.legacy_open.map((intent) => <div className="row" key={intent.id}>
+              <span>{intent.label} · {intent.price} {intent.currency} · {STATE[intent.state]}</span>
+              <button type="button" disabled={busy || expired} onClick={() => { clear(); setQuote(intent); }}>
+                {intent.state === "registered" ? "Abrir cotação" : "Acompanhar compra"}
+              </button>
+            </div>)}
+          </div>
         )}
         {quote && quote.state === "registered" && (
           <div className="row">
@@ -206,6 +231,9 @@ export default function Marizetes({ ctx }) {
             <button className="primary" disabled={busy} onClick={confirm}>Confirmar compra</button>
             <button disabled={busy} onClick={() => setQuote(null)}>Cancelar</button>
           </div>
+        )}
+        {quote && ["confirming", "pending_delivery"].includes(quote.state) && (
+          <button type="button" disabled={busy || expired} onClick={confirm}>Retomar compra</button>
         )}
         {quote && <Steps state={quote.state} />}
         {quote && !STEPS.some(([k]) => k === quote.state) && <p className="small">Compra: <b>{STATE[quote.state] ?? quote.state}</b></p>}

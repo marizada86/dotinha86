@@ -111,19 +111,15 @@ class PveGateTests(TestCase):
         c = Client()
         c.force_login(p.user)
         locks = c.get("/api/me").json()["locks"]
-        self.assertEqual(locks["pve"]["achievement"], A.PVE)
-        self.assertEqual([s["done"] for s in locks["pve"]["steps"]], [False, False])
+        self.assertIsNone(locks["pve"])                                    # o PvE está sempre aberto
         self.assertEqual(locks["pvp"]["achievement"], A.ARENA)
         self.assertEqual(locks["pvp"]["steps"][1]["target"], AMATEUR)
         team, slots = full_deck_cards(p)
         p.starter_chests_left = 0
         p.save()
-        with self.assertRaisesRegex(S.GameError, "Primeiro deck"):
-            S.battle_pve(p.pk, 0, 1)
         d = S.save_deck(p.pk, "d", "balanced", team, slots)
         me = c.get("/api/me").json()
         self.assertIsNone(me["locks"]["pve"])
-        self.assertIn(A.PVE, [a["id"] for a in me["achievements_new"]])
         self.assertTrue(S.battle_pve(p.pk, d.pk, 1).pk)
         self.assertTrue(me["locks"]["pvp"]["steps"][0]["done"])            # o deck do teste é completo
 

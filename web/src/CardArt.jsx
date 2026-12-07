@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { createContext, useContext, useId, useState } from "react";
 import { artFor, rng } from "./art.js";
 import "./card-art.css";
 
@@ -9,9 +9,13 @@ import "./card-art.css";
 // chave; sem ela, brasão gerado nas cores originais do time.
 // O viewBox segue a proporção real de cada tamanho (M ≈ 160 × 72, L ≈ 320 × 150), para o monograma e o brasão
 // não crescerem junto com a largura.
-export default function CardArt({ cat, card, height = 72, width = 160, as: Element = "div" }) {
+export const CardSkins = createContext(null);
+
+export default function CardArt({ cat, card, height = 72, width = 160, as: Element = "div", skin }) {
   const W = width;
   const art = artFor(cat, card);
+  const equipped = useContext(CardSkins);
+  const ember = (skin ?? equipped?.[`${card.kind}:${card.card_id}`]) === "axe_ember";
   const [failed, setFailed] = useState(null);         // src que falhou: volta para a procedural (K3)
   const img = art.image && art.image.src !== failed ? art.image : null;
   const backdrop = art.backdrop && art.backdrop.src !== failed ? art.backdrop : null;
@@ -32,7 +36,7 @@ export default function CardArt({ cat, card, height = 72, width = 160, as: Eleme
   const fontSize = Math.round(H * 0.42);
 
   return (
-    <Element className={`art ${img ? `has-img ${img.fit}` : ""} ${art.motif}`}
+    <Element className={`art ${img ? `has-img ${img.fit}` : ""} ${art.motif}${ember ? " skin-ember" : ""}`}
       style={{ height: H, "--tone": dark ?? art.tone }}>
       <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true">
         <defs>

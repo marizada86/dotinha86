@@ -1,6 +1,15 @@
 {
   "patches": [
     {
+      "version": "2026-12-07.1",
+      "date": "2026-12-07",
+      "title": "Patrocínio",
+      "feature": "sponsorship",
+      "items": [
+        {"kind": "novidade", "text": "Patrocínio: cartas de time e de pro-player rendem Pontos em 4 janelas por dia. Toque em Resgatar no Início; os detalhes estão no Manual."}
+      ]
+    },
+    {
       "version": "2026-12-03.8",
       "date": "2026-12-03",
       "title": "Melhorias por Marizete",

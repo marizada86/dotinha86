@@ -100,7 +100,7 @@ class TipsTests(unittest.TestCase):
     def test_forge_for_missing_item_when_discovered(self):
         cards = full_collection()
         cards.remove(next(c for c in cards if c[0] == "item"))
-        item = next(c[1] for c in cards if c[0] == "item")
+        item = next(i for i, row in CAT.items.items() if row.tier == "complete" and row.required_rarity == "rare")
         t = K.tips(CAT, cards, **self.kw(discovered={item}))
         self.assertEqual(t[0]["tool"], "forge")
         self.assertEqual(t[0]["card"], item)

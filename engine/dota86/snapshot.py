@@ -9,6 +9,7 @@ from __future__ import annotations
 import hashlib
 import json
 
+from . import rules as R
 from .model import ItemInstance, Lineup, Slot
 
 SNAPSHOT_VERSION = 2      # v2 (PLAN-DOTA86-017): item = [id, raridade, atual, máximo]; v1 = [id, raridade, atual]
@@ -35,12 +36,23 @@ def lineup_to_json(lineup: Lineup) -> dict:
     }
 
 
+def _read_item(i: list) -> ItemInstance:
+    """Retrato salvo antes de uma mudança de faixa de durabilidade: o máximo sobe/desce para a faixa atual da raridade
+    (o desgaste atual nunca passa do máximo), senão a partida seria recusada pela validação do catálogo."""
+    inst = ItemInstance(*i)
+    rng = R.RARITY_DURABILITY_RANGE.get(inst.rarity)
+    if rng:
+        inst.max_durability = min(max(inst.max_durability, rng[0]), rng[1])
+        inst.durability = min(inst.durability, inst.max_durability)
+    return inst
+
+
 def lineup_from_json(data: dict) -> Lineup:
     if data.get("v") not in READABLE_VERSIONS:
         raise ValueError(f"versão de retrato desconhecida: {data.get('v')}")
-    slots = [Slot(s["pos"], s["pro"], s["hero"], [ItemInstance(*i) for i in s["items"]], s["level"],
-                  [ItemInstance(*i) for i in s["starting"]], s["pro_rarity"], s["hero_rarity"],
-                  mid_items=[ItemInstance(*i) for i in s.get("mid_items", [])])
+    slots = [Slot(s["pos"], s["pro"], s["hero"], [_read_item(i) for i in s["items"]], s["level"],
+                  [_read_item(i) for i in s["starting"]], s["pro_rarity"], s["hero_rarity"],
+                  mid_items=[_read_item(i) for i in s.get("mid_items", [])])
              for s in data["slots"]]
     return Lineup(slots, data["team"], data["tactic"], data["name"], data["team_rarity"])
 

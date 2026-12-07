@@ -342,7 +342,7 @@ class GuideBatchTests(TestCase):
         p = player()
         Card.objects.create(owner=p, kind="hero", card_id="heroi-que-saiu-do-catalogo", rarity="common")
         with self.assertLogs("game.guide", level="WARNING"):
-            self.assertEqual(set(G.done_batch([p, player()])), set(G.TASK_IDS))
+            self.assertEqual(set(G.done_batch([p, player()])), set(G.CORE_TASK_IDS))
 
     def test_batch_matches_progress_and_never_writes(self):
         players = [player() for _ in range(4)]
@@ -360,12 +360,13 @@ class GuideBatchTests(TestCase):
         self.assertEqual(Achievement.objects.count(), before)        # só leitura
         for q in players:                                            # progress avalia e grava; depois bate com o lote
             G.progress(q)
-        expected = dict.fromkeys(G.TASK_IDS, 0)
+        expected = dict.fromkeys(G.CORE_TASK_IDS, 0)
         for q in players:
             for t, v in G.progress(q)["done"].items():
-                expected[t] += bool(v)
+                if t in expected:
+                    expected[t] += bool(v)
         self.assertEqual(G.done_batch(players), expected)
-        self.assertEqual(set(batch), set(G.TASK_IDS))
-        self.assertEqual(len(G.TASK_IDS), 17)
+        self.assertEqual(set(batch), set(G.CORE_TASK_IDS))
+        self.assertEqual(len(G.CORE_TASK_IDS), 17)
         self.assertEqual(batch["forge"], 1)
         self.assertEqual(batch["know-cards"], 1)

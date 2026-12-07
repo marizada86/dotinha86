@@ -8,7 +8,7 @@ PERKS = {
     "open_all": {
         "name": "Mãos extras",
         "family": "Lote",
-        "description": "Abrir todos os baús de uma vez quando você compra ou abre vários.",
+        "description": "Mostrar juntos os versos das cartas ao abrir vários baús de uma vez.",
         "need": {"kind": "chests_opened", "count": 20},
         "need_text": "abrir baús",
         "unit": "baús abertos",
@@ -143,7 +143,7 @@ PERKS = {
     "skip_open": {                         # SPEC-DOTA86-048: trava o Pular da abertura de baú (só na tela)
         "name": "Pular abertura",
         "family": "Conforto",
-        "description": "Libera o Pular enquanto o baú abre e as cartas viram.",
+        "description": "Permite pular a animação do baú e ir direto aos versos das cartas.",
         "need": {"kind": "chests_opened", "count": 10},
         "need_text": "abrir baús",
         "unit": "baús abertos",
@@ -157,6 +157,16 @@ PERKS = {
         "need_text": "girar a roleta",
         "unit": "giros feitos",
         "fragments": 250,
+    },
+    "flip_all": {                          # SPEC-DOTA86-060 B-016: só existe dentro da Melhoria do Baú (Diamantes)
+        "name": "Virar todas",
+        "family": "Baú",
+        "description": "Vira de uma vez os versos das cartas do baú aberto.",
+        "need": {"kind": "chests_opened", "count": 0},
+        "need_text": "abrir baús",
+        "unit": "baús abertos",
+        "fragments": 0,
+        "pack": "chest_kit",
     },
     "replay_fast": {                       # SPEC-DOTA86-045: um só desbloqueio para os dois botões
         "name": "Batalha rápida",
@@ -193,6 +203,22 @@ def perk_of(product: str) -> str | None:
     """Id da Melhoria de um produto da carteira; None se o produto não for de Melhoria."""
     perk_id = product.removeprefix(PRODUCT_PREFIX)
     return perk_id if product.startswith(PRODUCT_PREFIX) and perk_id in PERKS else None
+
+
+# Pacotes de Melhorias vendidos em Diamantes (SPEC-DOTA86-060 B-016). Um pacote entrega todas as Melhorias que faltam,
+# nunca remove nem cobra de novo o que a conta já tem. Melhoria com `pack` não se compra à parte (Fragmentos ou Marizetes).
+CHEST_KIT = "chest_kit"
+PACKS = {CHEST_KIT: ("open_all", "skip_open", "quick_open", "flip_all")}
+CHEST_KIT_PRICE = 1                        # Diamantes
+
+
+def pack_product(pack_id: str) -> str:
+    return PRODUCT_PREFIX + pack_id
+
+
+def pack_of(product: str) -> str | None:
+    pack_id = product.removeprefix(PRODUCT_PREFIX)
+    return pack_id if product.startswith(PRODUCT_PREFIX) and pack_id in PACKS else None
 
 
 DECK_SLOTS_MAX = 10

@@ -1,9 +1,25 @@
 // Fim de partida: resultado e recompensas. Usado pelo replay (Replay.jsx) e pela janela da batalha (battle/).
+import { Glyph } from "./Icons.jsx";
 const REASON = { throne: "por trono", bar: "por pontos, no tempo", pw: "no poder acumulado", tie_default: "no desempate" };
 const PHASE_NAME = { early: "Early", mid: "Mid", late: "Late" };
 
 export default function MatchOutcome({ match, actions }) {
   const r = match.rewards;
+  if (r.duel) {   // duelo com Diamantes de teste (PLAN-062 Lote C): o resultado já foi liquidado no início
+    const d = r.duel;
+    return (
+      <div className={`panel ${d.won ? "ok" : d.settled ? "bad" : ""}`}>
+        <h2>{!d.settled ? "Empate" : d.won ? "Vitória" : "Derrota"} {REASON[match.reason] ?? ""}</h2>
+        <span className="muted" data-duel-result>
+          {!d.settled ? "Participação devolvida: nenhum Diamante de teste mudou."
+            : d.won ? `+${d.prize - d.stake} Diamantes de teste (prêmio de ${d.prize}, com a participação de ${d.stake} de volta).`
+            : `−${d.stake} Diamantes de teste (a participação foi para o adversário).`}
+        </span>
+        <p className="small muted">Duelo de teste, sem Pontos, Fragmentos ou ranking. O resultado já valia desde o início.</p>
+        {actions && <div className="row" style={{ marginTop: 8 }}>{actions}</div>}
+      </div>
+    );
+  }
   if (r.casual) {   // partida de teste (PLAN-DOTA86-011): nada foi creditado; mostra o que uma conta normal ganharia
     const w = r.would_get;
     return (
@@ -34,6 +50,12 @@ export default function MatchOutcome({ match, actions }) {
         {!match.rewards.full_reward && " · recompensa reduzida (limite diário)"} · {match.rewards.worn_cards.length} itens desgastados
         {match.rewards.auto_repair > 0 && ` · reparo automático antes da partida: −${match.rewards.auto_repair} Fragmentos`}
       </span>
+      {match.rewards.broken?.length > 0 && (
+        <p className="small bad" role="status" data-broken-notice>
+          <Glyph id="gear-broken" size={14} /> {match.rewards.broken.length === 1 ? "Quebrou" : "Quebraram"}:{" "}
+          {match.rewards.broken.map((b) => b.name ?? b.card_id).join(", ")}. {match.rewards.broken.length === 1 ? "O item saiu" : "Os itens saíram"} do deck e {match.rewards.broken.length === 1 ? "tem" : "têm"} 24 h para ser consertado na Oficina; depois disso {match.rewards.broken.length === 1 ? "desaparece" : "desaparecem"}.
+        </p>
+      )}
       {match.rewards.vip_would_get && (
         <p className="small">Com Dotinha+ esta partida rendia <b>+{match.rewards.vip_would_get.points} Pontos</b> e <b>+{match.rewards.vip_would_get.fragments} Fragmentos</b>. <a href="#/marizetes">Assine o Dotinha+</a></p>
       )}

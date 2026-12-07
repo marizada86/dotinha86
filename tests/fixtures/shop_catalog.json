@@ -1,0 +1,1563 @@
+{
+ "catalog": {
+  "heroes": [],
+  "items": [
+   {
+    "art_key": "abyssal_blade",
+    "attrs": {
+     "agi": 5,
+     "int": 0,
+     "str": 15
+    },
+    "build_lists": [
+     "items"
+    ],
+    "category": "str",
+    "cost": 6250,
+    "id": "abyssal_blade",
+    "name": "Abyssal Blade",
+    "passive": null,
+    "push": 0.0,
+    "required_rarity": "legendary",
+    "tier": "complete"
+   },
+   {
+    "art_key": "aeon_disk",
+    "attrs": {
+     "agi": 3,
+     "int": 3,
+     "str": 3
+    },
+    "build_lists": [
+     "items"
+    ],
+    "category": "universal",
+    "cost": 3000,
+    "id": "aeon_disk",
+    "name": "Aeon Disk",
+    "passive": {
+     "phase": "late",
+     "type": "phase_flat",
+     "value": 4
+    },
+    "push": 0.0,
+    "required_rarity": "rare",
+    "tier": "complete"
+   },
+   {
+    "art_key": "aether_lens",
+    "attrs": {
+     "agi": 0,
+     "int": 5,
+     "str": 0
+    },
+    "build_lists": [
+     "items"
+    ],
+    "category": "int",
+    "cost": 2275,
+    "id": "aether_lens",
+    "name": "Aether Lens",
+    "passive": null,
+    "push": 0.0,
+    "required_rarity": "common",
+    "tier": "complete"
+   },
+   {
+    "art_key": "ultimate_scepter",
+    "attrs": {
+     "agi": 3,
+     "int": 10,
+     "str": 3
+    },
+    "build_lists": [
+     "items"
+    ],
+    "category": "int",
+    "cost": 4200,
+    "id": "aghanim_s_scepter",
+    "name": "Aghanim's Scepter",
+    "passive": null,
+    "push": 0.0,
+    "required_rarity": "rare",
+    "tier": "complete"
+   },
+   {
+    "art_key": "arcane_blink",
+    "attrs": {
+     "agi": 0,
+     "int": 16,
+     "str": 0
+    },
+    "build_lists": [
+     "items"
+    ],
+    "category": "int",
+    "cost": 6800,
+    "id": "arcane_blink",
+    "name": "Arcane Blink",
+    "passive": {
+     "phase": "early",
+     "type": "phase_flat",
+     "value": 2
+    },
+    "push": 0.0,
+    "required_rarity": "legendary",
+    "tier": "complete"
+   },
+   {
+    "art_key": "arcane_boots",
+    "attrs": {
+     "agi": 0,
+     "int": 6,
+     "str": 0
+    },
+    "build_lists": [
+     "starting",
+     "mid_items"
+    ],
+    "category": "int",
+    "cost": 1400,
+    "id": "arcane_boots",
+    "name": "Arcane Boots",
+    "passive": null,
+    "push": 0.0,
+    "required_rarity": "common",
+    "tier": "initial"
+   },
+   {
+    "art_key": "armlet",
+    "attrs": {
+     "agi": 1,
+     "int": 0,
+     "str": 6
+    },
+    "build_lists": [
+     "items"
+    ],
+    "category": "str",
+    "cost": 2500,
+    "id": "armlet_of_mordiggian",
+    "name": "Armlet of Mordiggian",
+    "passive": {
+     "phase": "early",
+     "type": "phase_flat",
+     "value": 3
+    },
+    "push": 0.0,
+    "required_rarity": "common",
+    "tier": "complete"
+   },
+   {
+    "art_key": "assault",
+    "attrs": {
+     "agi": 4,
+     "int": 0,
+     "str": 12
+    },
+    "build_lists": [
+     "items"
+    ],
+    "category": "str",
+    "cost": 5125,
+    "id": "assault_cuirass",
+    "name": "Assault Cuirass",
+    "passive": null,
+    "push": 2.0,
+    "required_rarity": "epic",
+    "tier": "complete"
+   },
+   {
+    "art_key": "bfury",
+    "attrs": {
+     "agi": 10,
+     "int": 0,
+     "str": 2
+    },
+    "build_lists": [
+     "items"
+    ],
+    "category": "agi",
+    "cost": 4100,
+    "id": "battle_fury",
+    "name": "Battle Fury",
+    "passive": {
+     "phase": "mid",
+     "type": "phase_flat",
+     "value": 3
+    },
+    "push": 1.0,
+    "required_rarity": "rare",
+    "tier": "complete"
+   },
+   {
+    "art_key": "black_king_bar",
+    "attrs": {
+     "agi": 0,
+     "int": 2,
+     "str": 10
+    },
+    "build_lists": [
+     "items"
+    ],
+    "category": "str",
+    "cost": 4050,
+    "id": "black_king_bar",
+    "name": "Black King Bar",
+    "passive": {
+     "phase": "late",
+     "type": "phase_mult",
+     "value": 0.08
+    },
+    "push": 0.0,
+    "required_rarity": "rare",
+    "tier": "complete"
+   },
+   {
+    "art_key": "blade_mail",
+    "attrs": {
+     "agi": 0,
+     "int": 2,
+     "str": 5
+    },
+    "build_lists": [
+     "items"
+    ],
+    "category": "str",
+    "cost": 2100,
+    "id": "blade_mail",
+    "name": "Blade Mail",
+    "passive": null,
+    "push": 0.0,
+    "required_rarity": "common",
+    "tier": "complete"
+   },
+   {
+    "art_key": "blink",
+    "attrs": {
+     "agi": 2,
+     "int": 2,
+     "str": 2
+    },
+    "build_lists": [
+     "items"
+    ],
+    "category": "universal",
+    "cost": 2250,
+    "id": "blink_dagger",
+    "name": "Blink Dagger",
+    "passive": {
+     "phase": "mid",
+     "type": "phase_flat",
+     "value": 3
+    },
+    "push": 0.0,
+    "required_rarity": "common",
+    "tier": "complete"
+   },
+   {
+    "art_key": "bloodstone",
+    "attrs": {
+     "agi": 0,
+     "int": 11,
+     "str": 3
+    },
+    "build_lists": [
+     "items"
+    ],
+    "category": "int",
+    "cost": 4400,
+    "id": "bloodstone",
+    "name": "Bloodstone",
+    "passive": null,
+    "push": 0.0,
+    "required_rarity": "rare",
+    "tier": "complete"
+   },
+   {
+    "art_key": "bloodthorn",
+    "attrs": {
+     "agi": 2,
+     "int": 15,
+     "str": 0
+    },
+    "build_lists": [
+     "items"
+    ],
+    "category": "int",
+    "cost": 6250,
+    "id": "bloodthorn",
+    "name": "Bloodthorn",
+    "passive": null,
+    "push": 0.0,
+    "required_rarity": "legendary",
+    "tier": "complete"
+   },
+   {
+    "art_key": "boots",
+    "attrs": {
+     "agi": 1,
+     "int": 1,
+     "str": 1
+    },
+    "build_lists": [
+     "starting",
+     "mid_items"
+    ],
+    "category": "universal",
+    "cost": 500,
+    "id": "boots_of_speed",
+    "name": "Boots of Speed",
+    "passive": null,
+    "push": 1.0,
+    "required_rarity": "common",
+    "tier": "initial"
+   },
+   {
+    "art_key": "travel_boots",
+    "attrs": {
+     "agi": 5,
+     "int": 5,
+     "str": 5
+    },
+    "build_lists": [
+     "items"
+    ],
+    "category": "universal",
+    "cost": 4500,
+    "id": "boots_of_travel",
+    "name": "Boots of Travel",
+    "passive": null,
+    "push": 5.0,
+    "required_rarity": "epic",
+    "tier": "complete"
+   },
+   {
+    "art_key": "bracer",
+    "attrs": {
+     "agi": 0,
+     "int": 0,
+     "str": 2
+    },
+    "build_lists": [
+     "starting",
+     "mid_items"
+    ],
+    "category": "str",
+    "cost": 505,
+    "id": "bracer",
+    "name": "Bracer",
+    "passive": null,
+    "push": 0.0,
+    "required_rarity": "common",
+    "tier": "initial"
+   },
+   {
+    "art_key": "butterfly",
+    "attrs": {
+     "agi": 12,
+     "int": 0,
+     "str": 0
+    },
+    "build_lists": [
+     "items"
+    ],
+    "category": "agi",
+    "cost": 4975,
+    "id": "butterfly",
+    "name": "Butterfly",
+    "passive": null,
+    "push": 0.0,
+    "required_rarity": "epic",
+    "tier": "complete"
+   },
+   {
+    "art_key": "crimson_guard",
+    "attrs": {
+     "agi": 0,
+     "int": 2,
+     "str": 9
+    },
+    "build_lists": [
+     "items"
+    ],
+    "category": "str",
+    "cost": 3725,
+    "id": "crimson_guard",
+    "name": "Crimson Guard",
+    "passive": null,
+    "push": 0.0,
+    "required_rarity": "rare",
+    "tier": "complete"
+   },
+   {
+    "art_key": "greater_crit",
+    "attrs": {
+     "agi": 12,
+     "int": 0,
+     "str": 2
+    },
+    "build_lists": [
+     "items"
+    ],
+    "category": "agi",
+    "cost": 5150,
+    "id": "daedalus",
+    "name": "Daedalus",
+    "passive": {
+     "phase": "late",
+     "type": "phase_mult",
+     "value": 0.06
+    },
+    "push": 0.0,
+    "required_rarity": "epic",
+    "tier": "complete"
+   },
+   {
+    "art_key": "dagon",
+    "attrs": {
+     "agi": 0,
+     "int": 6,
+     "str": 0
+    },
+    "build_lists": [
+     "items"
+    ],
+    "category": "int",
+    "cost": 2700,
+    "id": "dagon",
+    "name": "Dagon",
+    "passive": {
+     "phase": "early",
+     "type": "phase_flat",
+     "value": 3
+    },
+    "push": 0.0,
+    "required_rarity": "common",
+    "tier": "complete"
+   },
+   {
+    "art_key": "desolator",
+    "attrs": {
+     "agi": 8,
+     "int": 0,
+     "str": 0
+    },
+    "build_lists": [
+     "items"
+    ],
+    "category": "agi",
+    "cost": 3500,
+    "id": "desolator",
+    "name": "Desolator",
+    "passive": null,
+    "push": 2.0,
+    "required_rarity": "rare",
+    "tier": "complete"
+   },
+   {
+    "art_key": "diffusal_blade",
+    "attrs": {
+     "agi": 6,
+     "int": 2,
+     "str": 0
+    },
+    "build_lists": [
+     "items"
+    ],
+    "category": "agi",
+    "cost": 2500,
+    "id": "diffusal_blade",
+    "name": "Diffusal Blade",
+    "passive": null,
+    "push": 0.0,
+    "required_rarity": "common",
+    "tier": "complete"
+   },
+   {
+    "art_key": "disperser",
+    "attrs": {
+     "agi": 15,
+     "int": 6,
+     "str": 0
+    },
+    "build_lists": [
+     "items"
+    ],
+    "category": "agi",
+    "cost": 6100,
+    "id": "disperser",
+    "name": "Disperser",
+    "passive": null,
+    "push": 0.0,
+    "required_rarity": "legendary",
+    "tier": "complete"
+   },
+   {
+    "art_key": "ancient_janggo",
+    "attrs": {
+     "agi": 2,
+     "int": 2,
+     "str": 2
+    },
+    "build_lists": [
+     "mid_items",
+     "items"
+    ],
+    "category": "universal",
+    "cost": 1650,
+    "id": "drum_of_endurance",
+    "name": "Drum of Endurance",
+    "passive": null,
+    "push": 3.0,
+    "required_rarity": "common",
+    "tier": "complete"
+   },
+   {
+    "art_key": "echo_sabre",
+    "attrs": {
+     "agi": 0,
+     "int": 2,
+     "str": 6
+    },
+    "build_lists": [
+     "items"
+    ],
+    "category": "str",
+    "cost": 2700,
+    "id": "echo_sabre",
+    "name": "Echo Sabre",
+    "passive": null,
+    "push": 0.0,
+    "required_rarity": "common",
+    "tier": "complete"
+   },
+   {
+    "art_key": "ethereal_blade",
+    "attrs": {
+     "agi": 7,
+     "int": 7,
+     "str": 0
+    },
+    "build_lists": [
+     "items"
+    ],
+    "category": "agi",
+    "cost": 5200,
+    "id": "ethereal_blade",
+    "name": "Ethereal Blade",
+    "passive": null,
+    "push": 0.0,
+    "required_rarity": "epic",
+    "tier": "complete"
+   },
+   {
+    "art_key": "cyclone",
+    "attrs": {
+     "agi": 1,
+     "int": 6,
+     "str": 0
+    },
+    "build_lists": [
+     "items"
+    ],
+    "category": "int",
+    "cost": 2625,
+    "id": "eul_s_scepter",
+    "name": "Eul's Scepter",
+    "passive": null,
+    "push": 0.0,
+    "required_rarity": "common",
+    "tier": "complete"
+   },
+   {
+    "art_key": "skadi",
+    "attrs": {
+     "agi": 13,
+     "int": 4,
+     "str": 4
+    },
+    "build_lists": [
+     "items"
+    ],
+    "category": "agi",
+    "cost": 5300,
+    "id": "eye_of_skadi",
+    "name": "Eye of Skadi",
+    "passive": null,
+    "push": 0.0,
+    "required_rarity": "epic",
+    "tier": "complete"
+   },
+   {
+    "art_key": "force_staff",
+    "attrs": {
+     "agi": 0,
+     "int": 5,
+     "str": 1
+    },
+    "build_lists": [
+     "items"
+    ],
+    "category": "int",
+    "cost": 2200,
+    "id": "force_staff",
+    "name": "Force Staff",
+    "passive": null,
+    "push": 0.0,
+    "required_rarity": "common",
+    "tier": "complete"
+   },
+   {
+    "art_key": "glimmer_cape",
+    "attrs": {
+     "agi": 1,
+     "int": 5,
+     "str": 0
+    },
+    "build_lists": [
+     "items"
+    ],
+    "category": "int",
+    "cost": 2150,
+    "id": "glimmer_cape",
+    "name": "Glimmer Cape",
+    "passive": null,
+    "push": 0.0,
+    "required_rarity": "common",
+    "tier": "complete"
+   },
+   {
+    "art_key": "guardian_greaves",
+    "attrs": {
+     "agi": 5,
+     "int": 5,
+     "str": 5
+    },
+    "build_lists": [
+     "items"
+    ],
+    "category": "universal",
+    "cost": 5050,
+    "id": "guardian_greaves",
+    "name": "Guardian Greaves",
+    "passive": null,
+    "push": 2.0,
+    "required_rarity": "epic",
+    "tier": "complete"
+   },
+   {
+    "art_key": "flask",
+    "attrs": {
+     "agi": 0,
+     "int": 0,
+     "str": 0
+    },
+    "build_lists": [
+     "starting",
+     "mid_items"
+    ],
+    "category": "universal",
+    "cost": 100,
+    "id": "healing_salve",
+    "name": "Healing Salve",
+    "passive": {
+     "phase": "early",
+     "type": "phase_flat",
+     "value": 1
+    },
+    "push": 0.0,
+    "required_rarity": "common",
+    "tier": "initial"
+   },
+   {
+    "art_key": "heart",
+    "attrs": {
+     "agi": 0,
+     "int": 0,
+     "str": 12
+    },
+    "build_lists": [
+     "items"
+    ],
+    "category": "str",
+    "cost": 5000,
+    "id": "heart_of_tarrasque",
+    "name": "Heart of Tarrasque",
+    "passive": {
+     "phase": "late",
+     "type": "phase_flat",
+     "value": 6
+    },
+    "push": 0.0,
+    "required_rarity": "epic",
+    "tier": "complete"
+   },
+   {
+    "art_key": "heavens_halberd",
+    "attrs": {
+     "agi": 2,
+     "int": 0,
+     "str": 9
+    },
+    "build_lists": [
+     "items"
+    ],
+    "category": "str",
+    "cost": 3550,
+    "id": "heaven_s_halberd",
+    "name": "Heaven's Halberd",
+    "passive": null,
+    "push": 0.0,
+    "required_rarity": "rare",
+    "tier": "complete"
+   },
+   {
+    "art_key": "helm_of_the_dominator",
+    "attrs": {
+     "agi": 3,
+     "int": 3,
+     "str": 3
+    },
+    "build_lists": [
+     "items"
+    ],
+    "category": "universal",
+    "cost": 2550,
+    "id": "helm_of_the_dominator",
+    "name": "Helm of the Dominator",
+    "passive": null,
+    "push": 4.0,
+    "required_rarity": "common",
+    "tier": "complete"
+   },
+   {
+    "art_key": "hurricane_pike",
+    "attrs": {
+     "agi": 11,
+     "int": 2,
+     "str": 2
+    },
+    "build_lists": [
+     "items"
+    ],
+    "category": "agi",
+    "cost": 4550,
+    "id": "hurricane_pike",
+    "name": "Hurricane Pike",
+    "passive": null,
+    "push": 0.0,
+    "required_rarity": "epic",
+    "tier": "complete"
+   },
+   {
+    "art_key": "branches",
+    "attrs": {
+     "agi": 0,
+     "int": 0,
+     "str": 0
+    },
+    "build_lists": [
+     "starting",
+     "mid_items"
+    ],
+    "category": "universal",
+    "cost": 50,
+    "id": "iron_branch",
+    "name": "Iron Branch",
+    "passive": {
+     "phase": "early",
+     "type": "phase_flat",
+     "value": 0.5
+    },
+    "push": 0.0,
+    "required_rarity": "common",
+    "tier": "initial"
+   },
+   {
+    "art_key": "kaya",
+    "attrs": {
+     "agi": 0,
+     "int": 5,
+     "str": 0
+    },
+    "build_lists": [
+     "items"
+    ],
+    "category": "int",
+    "cost": 2050,
+    "id": "kaya",
+    "name": "Kaya",
+    "passive": null,
+    "push": 0.0,
+    "required_rarity": "common",
+    "tier": "complete"
+   },
+   {
+    "art_key": "kaya_and_sange",
+    "attrs": {
+     "agi": 0,
+     "int": 6,
+     "str": 6
+    },
+    "build_lists": [
+     "items"
+    ],
+    "category": "int",
+    "cost": 4000,
+    "id": "kaya_and_sange",
+    "name": "Kaya and Sange",
+    "passive": null,
+    "push": 0.0,
+    "required_rarity": "rare",
+    "tier": "complete"
+   },
+   {
+    "art_key": "sphere",
+    "attrs": {
+     "agi": 5,
+     "int": 5,
+     "str": 5
+    },
+    "build_lists": [
+     "items"
+    ],
+    "category": "universal",
+    "cost": 4800,
+    "id": "linken_s_sphere",
+    "name": "Linken's Sphere",
+    "passive": null,
+    "push": 0.0,
+    "required_rarity": "epic",
+    "tier": "complete"
+   },
+   {
+    "art_key": "lotus_orb",
+    "attrs": {
+     "agi": 4,
+     "int": 4,
+     "str": 4
+    },
+    "build_lists": [
+     "items"
+    ],
+    "category": "universal",
+    "cost": 3850,
+    "id": "lotus_orb",
+    "name": "Lotus Orb",
+    "passive": null,
+    "push": 0.0,
+    "required_rarity": "rare",
+    "tier": "complete"
+   },
+   {
+    "art_key": "magic_wand",
+    "attrs": {
+     "agi": 1,
+     "int": 1,
+     "str": 1
+    },
+    "build_lists": [
+     "starting",
+     "mid_items"
+    ],
+    "category": "universal",
+    "cost": 450,
+    "id": "magic_wand",
+    "name": "Magic Wand",
+    "passive": {
+     "phase": "mid",
+     "type": "phase_flat",
+     "value": 1
+    },
+    "push": 0.0,
+    "required_rarity": "common",
+    "tier": "initial"
+   },
+   {
+    "art_key": "manta",
+    "attrs": {
+     "agi": 11,
+     "int": 1,
+     "str": 2
+    },
+    "build_lists": [
+     "items"
+    ],
+    "category": "agi",
+    "cost": 4650,
+    "id": "manta_style",
+    "name": "Manta Style",
+    "passive": null,
+    "push": 0.0,
+    "required_rarity": "epic",
+    "tier": "complete"
+   },
+   {
+    "art_key": "mekansm",
+    "attrs": {
+     "agi": 2,
+     "int": 2,
+     "str": 2
+    },
+    "build_lists": [
+     "items"
+    ],
+    "category": "universal",
+    "cost": 1775,
+    "id": "mekansm",
+    "name": "Mekansm",
+    "passive": {
+     "phase": "mid",
+     "type": "phase_flat",
+     "value": 2
+    },
+    "push": 0.0,
+    "required_rarity": "common",
+    "tier": "complete"
+   },
+   {
+    "art_key": "mjollnir",
+    "attrs": {
+     "agi": 13,
+     "int": 1,
+     "str": 0
+    },
+    "build_lists": [
+     "items"
+    ],
+    "category": "agi",
+    "cost": 5600,
+    "id": "mjollnir",
+    "name": "Mjollnir",
+    "passive": null,
+    "push": 0.0,
+    "required_rarity": "legendary",
+    "tier": "complete"
+   },
+   {
+    "art_key": "monkey_king_bar",
+    "attrs": {
+     "agi": 12,
+     "int": 0,
+     "str": 1
+    },
+    "build_lists": [
+     "items"
+    ],
+    "category": "agi",
+    "cost": 4975,
+    "id": "monkey_king_bar",
+    "name": "Monkey King Bar",
+    "passive": null,
+    "push": 0.0,
+    "required_rarity": "epic",
+    "tier": "complete"
+   },
+   {
+    "art_key": "necronomicon",
+    "attrs": {
+     "agi": 5,
+     "int": 5,
+     "str": 5
+    },
+    "build_lists": [
+     "items"
+    ],
+    "category": "universal",
+    "cost": 4550,
+    "id": "necronomicon",
+    "name": "Necronomicon",
+    "passive": null,
+    "push": 6.0,
+    "required_rarity": "epic",
+    "tier": "complete"
+   },
+   {
+    "art_key": "null_talisman",
+    "attrs": {
+     "agi": 0,
+     "int": 2,
+     "str": 0
+    },
+    "build_lists": [
+     "starting",
+     "mid_items"
+    ],
+    "category": "int",
+    "cost": 505,
+    "id": "null_talisman",
+    "name": "Null Talisman",
+    "passive": null,
+    "push": 0.0,
+    "required_rarity": "common",
+    "tier": "initial"
+   },
+   {
+    "art_key": "nullifier",
+    "attrs": {
+     "agi": 10,
+     "int": 0,
+     "str": 1
+    },
+    "build_lists": [
+     "items"
+    ],
+    "category": "agi",
+    "cost": 4350,
+    "id": "nullifier",
+    "name": "Nullifier",
+    "passive": null,
+    "push": 0.0,
+    "required_rarity": "rare",
+    "tier": "complete"
+   },
+   {
+    "art_key": "octarine_core",
+    "attrs": {
+     "agi": 0,
+     "int": 12,
+     "str": 3
+    },
+    "build_lists": [
+     "items"
+    ],
+    "category": "int",
+    "cost": 4800,
+    "id": "octarine_core",
+    "name": "Octarine Core",
+    "passive": null,
+    "push": 0.0,
+    "required_rarity": "epic",
+    "tier": "complete"
+   },
+   {
+    "art_key": "orb_of_corrosion",
+    "attrs": {
+     "agi": 3,
+     "int": 0,
+     "str": 0
+    },
+    "build_lists": [
+     "starting",
+     "mid_items"
+    ],
+    "category": "agi",
+    "cost": 925,
+    "id": "orb_of_corrosion",
+    "name": "Orb of Corrosion",
+    "passive": {
+     "phase": "early",
+     "type": "phase_flat",
+     "value": 1
+    },
+    "push": 0.0,
+    "required_rarity": "common",
+    "tier": "initial"
+   },
+   {
+    "art_key": "overwhelming_blink",
+    "attrs": {
+     "agi": 0,
+     "int": 0,
+     "str": 16
+    },
+    "build_lists": [
+     "items"
+    ],
+    "category": "str",
+    "cost": 6800,
+    "id": "overwhelming_blink",
+    "name": "Overwhelming Blink",
+    "passive": {
+     "phase": "early",
+     "type": "phase_flat",
+     "value": 2
+    },
+    "push": 0.0,
+    "required_rarity": "legendary",
+    "tier": "complete"
+   },
+   {
+    "art_key": "phase_boots",
+    "attrs": {
+     "agi": 6,
+     "int": 0,
+     "str": 1
+    },
+    "build_lists": [
+     "starting",
+     "mid_items"
+    ],
+    "category": "agi",
+    "cost": 1500,
+    "id": "phase_boots",
+    "name": "Phase Boots",
+    "passive": null,
+    "push": 0.0,
+    "required_rarity": "common",
+    "tier": "initial"
+   },
+   {
+    "art_key": "pipe",
+    "attrs": {
+     "agi": 4,
+     "int": 4,
+     "str": 4
+    },
+    "build_lists": [
+     "items"
+    ],
+    "category": "universal",
+    "cost": 3725,
+    "id": "pipe_of_insight",
+    "name": "Pipe of Insight",
+    "passive": {
+     "phase": "late",
+     "type": "phase_mult",
+     "value": 0.05
+    },
+    "push": 0.0,
+    "required_rarity": "rare",
+    "tier": "complete"
+   },
+   {
+    "art_key": "poor_mans_shield",
+    "attrs": {
+     "agi": 0,
+     "int": 0,
+     "str": 3
+    },
+    "build_lists": [
+     "starting",
+     "mid_items"
+    ],
+    "category": "str",
+    "cost": 700,
+    "id": "poor_man_s_shield",
+    "name": "Poor Man's Shield",
+    "passive": null,
+    "push": 0.0,
+    "required_rarity": "common",
+    "tier": "initial"
+   },
+   {
+    "art_key": "power_treads",
+    "attrs": {
+     "agi": 2,
+     "int": 2,
+     "str": 2
+    },
+    "build_lists": [
+     "starting",
+     "mid_items"
+    ],
+    "category": "universal",
+    "cost": 1400,
+    "id": "power_treads",
+    "name": "Power Treads",
+    "passive": null,
+    "push": 1.0,
+    "required_rarity": "common",
+    "tier": "initial"
+   },
+   {
+    "art_key": "radiance",
+    "attrs": {
+     "agi": 2,
+     "int": 0,
+     "str": 11
+    },
+    "build_lists": [
+     "items"
+    ],
+    "category": "str",
+    "cost": 4700,
+    "id": "radiance",
+    "name": "Radiance",
+    "passive": null,
+    "push": 1.0,
+    "required_rarity": "epic",
+    "tier": "complete"
+   },
+   {
+    "art_key": "refresher",
+    "attrs": {
+     "agi": 0,
+     "int": 12,
+     "str": 2
+    },
+    "build_lists": [
+     "items"
+    ],
+    "category": "int",
+    "cost": 5000,
+    "id": "refresher_orb",
+    "name": "Refresher Orb",
+    "passive": {
+     "phase": "late",
+     "type": "phase_mult",
+     "value": 0.08
+    },
+    "push": 0.0,
+    "required_rarity": "epic",
+    "tier": "complete"
+   },
+   {
+    "art_key": "sange",
+    "attrs": {
+     "agi": 1,
+     "int": 0,
+     "str": 5
+    },
+    "build_lists": [
+     "items"
+    ],
+    "category": "str",
+    "cost": 2050,
+    "id": "sange",
+    "name": "Sange",
+    "passive": null,
+    "push": 0.0,
+    "required_rarity": "common",
+    "tier": "complete"
+   },
+   {
+    "art_key": "sange_and_yasha",
+    "attrs": {
+     "agi": 6,
+     "int": 0,
+     "str": 6
+    },
+    "build_lists": [
+     "items"
+    ],
+    "category": "str",
+    "cost": 4000,
+    "id": "sange_and_yasha",
+    "name": "Sange and Yasha",
+    "passive": null,
+    "push": 0.0,
+    "required_rarity": "rare",
+    "tier": "complete"
+   },
+   {
+    "art_key": "satanic",
+    "attrs": {
+     "agi": 3,
+     "int": 0,
+     "str": 12
+    },
+    "build_lists": [
+     "items"
+    ],
+    "category": "str",
+    "cost": 5050,
+    "id": "satanic",
+    "name": "Satanic",
+    "passive": null,
+    "push": 0.0,
+    "required_rarity": "epic",
+    "tier": "complete"
+   },
+   {
+    "art_key": "sheepstick",
+    "attrs": {
+     "agi": 3,
+     "int": 14,
+     "str": 0
+    },
+    "build_lists": [
+     "items"
+    ],
+    "category": "int",
+    "cost": 5675,
+    "id": "scythe_of_vyse",
+    "name": "Scythe of Vyse",
+    "passive": null,
+    "push": 0.0,
+    "required_rarity": "legendary",
+    "tier": "complete"
+   },
+   {
+    "art_key": "shivas_guard",
+    "attrs": {
+     "agi": 0,
+     "int": 12,
+     "str": 3
+    },
+    "build_lists": [
+     "items"
+    ],
+    "category": "int",
+    "cost": 4850,
+    "id": "shiva_s_guard",
+    "name": "Shiva's Guard",
+    "passive": null,
+    "push": 1.0,
+    "required_rarity": "epic",
+    "tier": "complete"
+   },
+   {
+    "art_key": "silver_edge",
+    "attrs": {
+     "agi": 9,
+     "int": 0,
+     "str": 6
+    },
+    "build_lists": [
+     "items"
+    ],
+    "category": "agi",
+    "cost": 5700,
+    "id": "silver_edge",
+    "name": "Silver Edge",
+    "passive": {
+     "phase": "mid",
+     "type": "phase_flat",
+     "value": 2
+    },
+    "push": 0.0,
+    "required_rarity": "legendary",
+    "tier": "complete"
+   },
+   {
+    "art_key": "solar_crest",
+    "attrs": {
+     "agi": 3,
+     "int": 3,
+     "str": 3
+    },
+    "build_lists": [
+     "items"
+    ],
+    "category": "universal",
+    "cost": 2625,
+    "id": "solar_crest",
+    "name": "Solar Crest",
+    "passive": null,
+    "push": 1.0,
+    "required_rarity": "common",
+    "tier": "complete"
+   },
+   {
+    "art_key": "soul_ring",
+    "attrs": {
+     "agi": 0,
+     "int": 0,
+     "str": 3
+    },
+    "build_lists": [
+     "starting",
+     "mid_items"
+    ],
+    "category": "str",
+    "cost": 805,
+    "id": "soul_ring",
+    "name": "Soul Ring",
+    "passive": null,
+    "push": 0.0,
+    "required_rarity": "common",
+    "tier": "initial"
+   },
+   {
+    "art_key": "spirit_vessel",
+    "attrs": {
+     "agi": 3,
+     "int": 3,
+     "str": 3
+    },
+    "build_lists": [
+     "items"
+    ],
+    "category": "universal",
+    "cost": 2725,
+    "id": "spirit_vessel",
+    "name": "Spirit Vessel",
+    "passive": null,
+    "push": 1.0,
+    "required_rarity": "common",
+    "tier": "complete"
+   },
+   {
+    "art_key": "swift_blink",
+    "attrs": {
+     "agi": 16,
+     "int": 0,
+     "str": 0
+    },
+    "build_lists": [
+     "items"
+    ],
+    "category": "agi",
+    "cost": 6800,
+    "id": "swift_blink",
+    "name": "Swift Blink",
+    "passive": {
+     "phase": "early",
+     "type": "phase_flat",
+     "value": 2
+    },
+    "push": 0.0,
+    "required_rarity": "legendary",
+    "tier": "complete"
+   },
+   {
+    "art_key": "tango",
+    "attrs": {
+     "agi": 0,
+     "int": 0,
+     "str": 0
+    },
+    "build_lists": [
+     "starting",
+     "mid_items"
+    ],
+    "category": "universal",
+    "cost": 90,
+    "id": "tango",
+    "name": "Tango",
+    "passive": {
+     "phase": "early",
+     "type": "phase_flat",
+     "value": 1
+    },
+    "push": 0.0,
+    "required_rarity": "common",
+    "tier": "initial"
+   },
+   {
+    "art_key": "tranquil_boots",
+    "attrs": {
+     "agi": 1,
+     "int": 1,
+     "str": 1
+    },
+    "build_lists": [
+     "starting",
+     "mid_items"
+    ],
+    "category": "universal",
+    "cost": 925,
+    "id": "tranquil_boots",
+    "name": "Tranquil Boots",
+    "passive": {
+     "phase": "mid",
+     "type": "phase_flat",
+     "value": 2
+    },
+    "push": 0.0,
+    "required_rarity": "common",
+    "tier": "initial"
+   },
+   {
+    "art_key": "urn_of_shadows",
+    "attrs": {
+     "agi": 1,
+     "int": 1,
+     "str": 1
+    },
+    "build_lists": [
+     "starting",
+     "mid_items"
+    ],
+    "category": "universal",
+    "cost": 840,
+    "id": "urn_of_shadows",
+    "name": "Urn of Shadows",
+    "passive": {
+     "phase": "mid",
+     "type": "phase_flat",
+     "value": 1
+    },
+    "push": 1.0,
+    "required_rarity": "common",
+    "tier": "initial"
+   },
+   {
+    "art_key": "vanguard",
+    "attrs": {
+     "agi": 0,
+     "int": 0,
+     "str": 4
+    },
+    "build_lists": [
+     "mid_items",
+     "items"
+    ],
+    "category": "str",
+    "cost": 1700,
+    "id": "vanguard",
+    "name": "Vanguard",
+    "passive": null,
+    "push": 0.0,
+    "required_rarity": "common",
+    "tier": "complete"
+   },
+   {
+    "art_key": "vladmir",
+    "attrs": {
+     "agi": 3,
+     "int": 3,
+     "str": 3
+    },
+    "build_lists": [
+     "items"
+    ],
+    "category": "universal",
+    "cost": 2450,
+    "id": "vladmir_s_offering",
+    "name": "Vladmir's Offering",
+    "passive": null,
+    "push": 3.0,
+    "required_rarity": "common",
+    "tier": "complete"
+   },
+   {
+    "art_key": "wraith_band",
+    "attrs": {
+     "agi": 2,
+     "int": 0,
+     "str": 0
+    },
+    "build_lists": [
+     "starting",
+     "mid_items"
+    ],
+    "category": "agi",
+    "cost": 505,
+    "id": "wraith_band",
+    "name": "Wraith Band",
+    "passive": null,
+    "push": 0.0,
+    "required_rarity": "common",
+    "tier": "initial"
+   },
+   {
+    "art_key": "yasha",
+    "attrs": {
+     "agi": 5,
+     "int": 0,
+     "str": 1
+    },
+    "build_lists": [
+     "items"
+    ],
+    "category": "agi",
+    "cost": 2050,
+    "id": "yasha",
+    "name": "Yasha",
+    "passive": null,
+    "push": 0.0,
+    "required_rarity": "common",
+    "tier": "complete"
+   }
+  ],
+  "pros": [],
+  "rules": {
+   "max_items": 6,
+   "starting_gold": 600
+  },
+  "teams": []
+ }
+}

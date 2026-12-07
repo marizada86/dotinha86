@@ -13,6 +13,7 @@ export const ANCHORS = {
   "inicio.challenge": "botão Desafiar do Próximo desafio",
   "inicio.first-deck": "estado vazio: Montar meu primeiro time",
   "inicio.tasks": "Tarefas do dia",
+  "inicio.sponsorship": "painel Patrocínio (só com o Patrocínio ligado)",
   "inicio.invite": "convite do guia no 1º acesso (Mostrar · Agora não)",
   "inicio.guide-next": "cartão Próximo passo do guia",
   "inicio.starter": "estado vazio: Abrir o pacote inicial (PLAN-DOTA86-012)",

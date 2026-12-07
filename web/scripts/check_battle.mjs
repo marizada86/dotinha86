@@ -2,7 +2,7 @@
 // Uso: npm run test:battle   (amostras: python -B tools/battle_fixture.py)
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { MS, buildBeats, frame, hitStructure, inventory, isTeamfight, outcome, pastEntries, reviewBeat, score, SHORT_MS, shortBeats, totalMs, verdict } from "../src/battle/timeline.js";
+import { MS, buildBeats, frame, hitStructure, inventory, isTeamfight, outcome, pastEntries, reviewBeat, score, SHORT_MS, shortBeats, totalMs, verdict, winChance } from "../src/battle/timeline.js";
 
 const replays = JSON.parse(readFileSync(fileURLToPath(new URL("../../tests/fixtures/battle_sample.json", import.meta.url)), "utf8"));
 const fails = [];
@@ -67,6 +67,42 @@ replays.forEach((rp, n) => {
   check(short.some((b) => b.fights?.includes(ev.length - 1)), `${at}: curta sem a luta final`);
   check(short.filter((b) => b.kind === "shop").length === beats.filter((b) => b.kind === "shop").length, `${at}: curta perdeu uma loja`);
   check(same(inventory(rp, short, short.length - 1), inventory(rp, beats, beats.length - 1)).valueOf(), `${at}: inventário da curta`);
+  // B-017: chance estimada de vitória, vinda do motor por confronto e por loja; só o fim é definitivo
+  check(rp.win && rp.win.start === 50 && Object.keys(rp.win.shops).length >= 2, `${at}: sem a estimativa do motor`);
+  check(ev.every((f) => typeof f.win === "number" && f.win >= 1 && f.win <= 99), `${at}: estimativa fora de 1 a 99`);
+  for (const b of beats) {
+    const where = `${at}, batida ${b.kind}`;
+    const v = frame(rp, b, 1);
+    const c = winChance(v.win);
+    check(c && c.you + c.them === 100 && c.you >= 0 && c.them >= 0, `${where}: percentuais não somam 100`);
+    if (b.kind === "end") check(v.final && c.you === (rp.winner === "A" ? 100 : 0), `${where}: o fim mostra o resultado`);
+    else check(!v.final && c.you >= 1 && c.you <= 99, `${where}: antes do fim nada é definitivo`);
+    if (b.kind === "intro") check(c.you === 50, `${where}: começa meio a meio`);
+    if (b.kind === "fight") {
+      const prev = b.before ? ev[b.before - 1] : null;
+      const first = ev[b.fights[0]];
+      const turned = !prev || ["early", "mid", "late"].indexOf(first.phase) > ["early", "mid", "late"].indexOf(prev.phase);
+      const shopName = { early: "inicial", mid: "fim do early", late: "late" }[first.phase];
+      const expected = turned ? rp.win.shops[shopName] : prev.win;                    // a loja que acabou de abrir vale
+      check(frame(rp, b, 0).win === expected, `${where}: antes do push vale a estimativa da loja ou do confronto anterior`);
+    }
+    if (b.kind === "fight") check(v.win === ev[b.fights.at(-1)].win, `${where}: depois do push vale a do confronto`);
+    if (b.kind === "shop") check(v.win === rp.win.shops[b.shop], `${where}: loja ${b.shop}`);
+  }
+  // a barra não volta atrás entre uma batida e a seguinte: o fim de uma é o começo da outra
+  beats.slice(1).forEach((b, i) => {
+    const before = frame(rp, beats[i], 1).win;
+    const after = frame(rp, b, b.kind === "fight" ? 0 : 1).win;
+    if (b.kind !== "intro" && b.kind !== "end") check(before === after || b.kind === "shop", `${at}: a barra mexe entre as batidas ${i} e ${i + 1} (${before} → ${after})`);
+  });
+  const old = { ...rp, win: undefined, events: ev.map(({ win, ...rest }) => rest) };     // replay de antes do B-017
+  check(beats.every((b) => winChance(frame(old, b, 1).win) === null), `${at}: replay antigo sem estimativa deve avisar`);
+  check(winChance(33.4)?.you === 33 && winChance(33.4)?.them === 67 && winChance(50.5)?.you + winChance(50.5)?.them === 100 && winChance(undefined) === null, `${at}: arredondamento`);
+  // B-017: cinco inventários por lado em qualquer batida, também antes da primeira compra
+  for (const i of [0, 1, Math.floor(beats.length / 2), beats.length - 1]) {
+    const bag = inventory(rp, beats, i);
+    for (const side of ["A", "B"]) check(rp.heroes[side].length === 5 && rp.heroes[side].every((h) => bag[`${side}${h.pos}`]), `${at}: inventário de ${side} incompleto na batida ${i}`);
+  }
   const done = frame(rp, beats.at(-1), 1);
   const loser = rp.winner === "A" ? "B" : "A";
   check(done.hp[loser].throne === 0 && done.bar === rp.bar, `${at}: trono do perdedor no chão ao fim`);

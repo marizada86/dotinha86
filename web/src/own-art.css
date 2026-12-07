@@ -5,7 +5,18 @@
 .own-chest.legendary { --glow: var(--lendaria); }
 .own-chest .spr { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; user-select: none; }
 .own-chest .spr.on { opacity: 1; }
-.own-chest .spr.shake { animation: chest-shake 280ms var(--curva); }
+.own-chest .spr.shake { animation: chest-anticipation var(--chest-ajar) ease-in-out both; }
+.own-chest .spr.ajar.on { animation: chest-lid 1100ms ease-out both; }
+@keyframes chest-anticipation {
+  20% { transform: rotate(-2deg); }
+  38% { transform: rotate(2deg); }
+  58% { transform: rotate(-3deg) scale(1.02); }
+  78% { transform: rotate(3deg) scale(1.035); }
+  92% { transform: rotate(-2deg) scale(1.025); }
+}
+@keyframes chest-lid {
+  45% { transform: translateY(-5px) scale(1.04); }
+}
 
 /* Camada de efeito: o grupo é isolado, a tinta multiplica o cinza e o conjunto entra em "screen" sobre o baú.
    O fundo preto é obrigatório: enquanto a imagem não carrega (ou se falhar), a tinta multiplica preto e a camada não
@@ -20,7 +31,7 @@
 .own-fx.dust, .own-fx.rays, .own-fx.sparks { animation: own-fx-in var(--medio) var(--curva) both; }
 @keyframes own-fx-in { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) {
-  .own-chest .spr.shake { animation: none; }
+  .own-chest .spr.shake, .own-chest .spr.ajar.on { animation: none; }
   .own-fx.dust, .own-fx.rays, .own-fx.sparks { animation: none; }
 }
 

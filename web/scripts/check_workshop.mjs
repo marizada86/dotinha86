@@ -21,7 +21,7 @@ check("carta de time sem posição", deckLabel(places.byCard.get(9)) === "no dec
 check("selo com posição", deckLabel(places.byCard.get(3)) === "no deck · Pos 5");
 
 const worn = [item(1, 0), item(2, 3, { in_deck: true }), item(3, 1, { in_deck: true }), item(4, 2)];
-check("reparo: deck primeiro, depois o mais gasto", repairOrder(worn).map((c) => c.id).join() === "3,2,1,4", repairOrder(worn).map((c) => c.id).join());
+check("reparo: quebrado primeiro, depois deck e o mais gasto", repairOrder(worn).map((c) => c.id).join() === "1,3,2,4", repairOrder(worn).map((c) => c.id).join());
 
 check("nível por XP", levelFromXp(149, 50, 20) === 2 && levelFromXp(150, 50, 20) === 3);
 check("barra no meio do nível", JSON.stringify(xpToNext(pro(1), 50, 20)) === '{"have":50,"need":150}', JSON.stringify(xpToNext(pro(1), 50, 20)));

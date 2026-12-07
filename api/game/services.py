@@ -42,13 +42,16 @@ def catalog():
 
 # --- jogador, dia e ledger ---------------------------------------------------
 
-def singles_window() -> int:
-    return timezone.localtime().hour // E.SINGLES_RESET_HOURS
+def singles_window_bounds(local_now):
+    start_hour = local_now.hour // E.SINGLES_RESET_HOURS * E.SINGLES_RESET_HOURS
+    start = local_now.replace(hour=start_hour, minute=0, second=0, microsecond=0)
+    return start, start + timedelta(hours=E.SINGLES_RESET_HOURS)
 
 
-def _roll_day(p: Player) -> None:
+def _roll_day(p: Player, local_now=None) -> None:
     """Zera os contadores que venceram: os do dia à meia-noite; os pacotes avulsos a cada janela de 8 h."""
-    today, window = timezone.localdate(), singles_window()
+    local_now = local_now if local_now is not None else timezone.localtime()
+    today, window = local_now.date(), local_now.hour // E.SINGLES_RESET_HOURS
     if p.day != today or p.singles_window != window:
         p.singles_window, p.singles_bought = window, 0
     if p.day != today:
@@ -57,6 +60,8 @@ def _roll_day(p: Player) -> None:
 
 
 def _move(p: Player, action: str, points: int = 0, fragments: int = 0, **detail) -> None:
+    from .missions import grant_daily
+
     if p.points + points < 0:
         raise GameError("Pontos insuficientes")
     if p.fragments + fragments < 0:
@@ -64,8 +69,9 @@ def _move(p: Player, action: str, points: int = 0, fragments: int = 0, **detail)
     p.points += points
     p.fragments += fragments
     p.save()
-    Ledger.objects.create(player=p, action=action, points_delta=points, fragments_delta=fragments,
-                          points_after=p.points, fragments_after=p.fragments, detail=detail)
+    event = Ledger.objects.create(player=p, action=action, points_delta=points, fragments_delta=fragments,
+                                  points_after=p.points, fragments_after=p.fragments, detail=detail)
+    grant_daily(p, event)
 
 
 def _locked(player_id: int) -> Player:
@@ -170,6 +176,61 @@ def _in_decks(p: Player) -> set[int]:
     return ids
 
 
+BROKEN_TTL = timedelta(hours=24)   # prazo para consertar um item quebrado antes de ele sumir (PLAN-DOTA86-063)
+BUILD_QUEUES = ("starting", "mid_items", "items")
+
+
+def set_durability(c: Card, value: int, now=None) -> None:
+    """Único ponto que escreve a durabilidade de um item: chegar a 0 liga o relógio de 24 h; consertar o desliga.
+    Não salva: quem chama salva (`durability` e `broken_at`)."""
+    c.durability = value
+    if value <= 0:
+        c.broken_at = c.broken_at or (now or timezone.now())
+    else:
+        c.broken_at = None
+
+
+def broken_until(c: Card):
+    return c.broken_at + BROKEN_TTL if c.kind == "item" and c.broken_at else None
+
+
+def strip_from_decks(p: Player, pks) -> None:
+    """Tira as cartas dos decks do jogador (item que quebrou). A defesa da Ranked é um retrato congelado e não muda."""
+    gone = set(pks)
+    for deck in p.decks.select_for_update():
+        changed = False
+        for slot in deck.slots:
+            for queue in BUILD_QUEUES:
+                kept = [pk for pk in slot.get(queue, []) if pk not in gone]
+                if len(kept) != len(slot.get(queue, [])):
+                    slot[queue], changed = kept, True
+        if changed:
+            deck.save(update_fields=["slots", "updated"])
+
+
+def expire_broken(p: Player | None = None, now=None) -> int:
+    """Apaga os itens quebrados há 24 h ou mais (de um jogador, ou de todos) e registra no Ledger. Devolve quantos."""
+    now = now or timezone.now()
+    due = Card.objects.filter(kind="item", broken_at__isnull=False, broken_at__lte=now - BROKEN_TTL)
+    if p is not None:
+        due = due.filter(owner=p)
+    total = 0
+    for owner_id in sorted(set(due.values_list("owner_id", flat=True))):
+        with transaction.atomic():
+            owner = _locked(owner_id)
+            gone = list(Card.objects.select_for_update().filter(
+                owner=owner, kind="item", broken_at__isnull=False, broken_at__lte=now - BROKEN_TTL))
+            if not gone:
+                continue
+            strip_from_decks(owner, [c.pk for c in gone])
+            Ledger.objects.create(player=owner, action="broken_expired", points_after=owner.points,
+                                  fragments_after=owner.fragments,
+                                  detail={"cards": [f"{c.card_id}:{c.rarity}" for c in gone]})
+            Card.objects.filter(pk__in=[c.pk for c in gone]).delete()
+            total += len(gone)
+    return total
+
+
 def _owned(p: Player, ids, *, free: bool = False) -> list[Card]:
     ids = list(ids)
     cards = list(Card.objects.select_for_update().filter(owner=p, pk__in=ids))
@@ -217,6 +278,11 @@ def open_chest(player_id: int, source: str, theme: str | None = None, position: 
             raise GameError("Limite diário de baús atingido")
         p.chests_bought += 1
         cost = E.CHEST_PRICE
+    elif source == "mission":
+        if p.mission_chests <= 0:
+            raise GameError("Nenhum baú de missão disponível")
+        p.mission_chests -= 1
+        cost = 0
     else:
         raise GameError("Origem de baú inválida")
     bonus = chests.draw_chest_bonus(chests.pools(catalog()), _rng)
@@ -244,7 +310,8 @@ def open_chests(player_id: int, source: str, count: int, theme: str | None = Non
 
 def chests_opened(p: Player) -> int:
     """Baús já abertos pela conta: inicial, grátis, comprados, temáticos e os de circuito (contas antigas contam)."""
-    opened = Ledger.progress(p).filter(action__in=["chest_starter", "chest_free", "chest_paid", "chest_themed"]).count()
+    opened = Ledger.progress(p).filter(action__in=["chest_starter", "chest_free", "chest_paid", "chest_themed",
+                                                  "chest_mission"]).count()
     circuit = Ledger.progress(p).filter(action="pve_circuit_clear").values_list("detail", flat=True)
     return opened + sum((d or {}).get("chests", 0) for d in circuit)
 
@@ -304,12 +371,28 @@ def owned_perks(p: Player) -> list[str]:
 
 
 def perk_visible(perk_id: str) -> bool:
-    return perk_id in P.PERKS and (perk_id != "wheel_multi" or settings.DOTA86_WHEEL_ON)
+    return (perk_id in P.PERKS and "pack" not in P.PERKS[perk_id]
+            and (perk_id != "wheel_multi" or settings.DOTA86_WHEEL_ON))
 
 
 def perk_taken(p: Player, perk_id: str) -> bool:
     """Não há mais o que comprar: já tem (playtester tem todas) ou, nas vagas de deck, chegou ao máximo."""
     return deck_slots(p) >= P.DECK_SLOTS_MAX if perk_id == "deck_slots" else perk_id in owned_perks(p)
+
+
+def pack_taken(p: Player, pack_id: str) -> bool:
+    """O pacote já está completo: todas as Melhorias dele são da conta (playtester tem todas)."""
+    return set(P.PACKS[pack_id]) <= set(owned_perks(p))
+
+
+def grant_pack(p: Player, pack_id: str) -> list[str]:
+    """Entrega de um pacote pago; quem chama já travou a conta e conferiu `pack_taken`. Só acrescenta o que falta,
+    então o que veio por Fragmentos, Marizetes ou desbloqueio pelo jogo fica como estava."""
+    have = set(p.perks or [])
+    missing = [k for k in P.PACKS[pack_id] if k not in have]
+    p.perks = [*(p.perks or []), *missing]
+    p.save(update_fields=["perks"])
+    return missing
 
 
 def perk_purchase_pending(p: Player, perk_id: str) -> bool:
@@ -330,12 +413,15 @@ def grant_bought_perk(p: Player, perk_id: str) -> None:
 
 
 def perks_state(p: Player) -> list[dict]:
+    from .vip_shop import migrated
+
     owned, have = set(owned_perks(p)), perk_progress(p)
     slots = deck_slots(p)
     owned = (owned - {"deck_slots"}) | ({"deck_slots"} if slots >= P.DECK_SLOTS_MAX else set())
     paid = settings.WALLET_ENABLED and settings.WALLET_PERKS_ENABLED and not p.playtester
     return [{"id": k, "name": v["name"], "family": v["family"], "description": v["description"],
-             "marizetes": P.MARIZETE_PRICE if paid and k not in owned else None, "product": P.product_id(k),
+             "marizetes": P.MARIZETE_PRICE if paid and k not in owned and not migrated(P.product_id(k)) else None,
+             "product": P.product_id(k),
              "fragments": P.deck_slot_price(slots) if k == "deck_slots" else v["fragments"], "owned": k in owned,
              **({"slots": slots, "slots_max": P.DECK_SLOTS_MAX} if k == "deck_slots" else {}),
              "need": {"text": v["need_text"], "unit": v["unit"], "count": v["need"]["count"],
@@ -370,7 +456,10 @@ def buy_perk(player_id: int, perk_id: str) -> None:
 
 @transaction.atomic
 def buy_single(player_id: int, kind: str, card_id: str) -> Card:
-    p = _locked(player_id)
+    p = Player.objects.select_for_update().get(pk=player_id)
+    local_now = timezone.localtime()
+    _roll_day(p, local_now)
+    start, end = singles_window_bounds(local_now)
     cat = catalog()
     valid = {"pro": cat.pros, "hero": cat.heroes, "team": cat.teams, "item": cat.items}.get(kind, {})
     if card_id not in valid:
@@ -379,11 +468,20 @@ def buy_single(player_id: int, kind: str, card_id: str) -> Card:
         stage = locked_single_cards(p).get(card_id)
         if stage:
             raise GameError(f"Para comprar {cat.pros[card_id].name}, vença a etapa {stage} do Modo Carreira")
+    if (kind, card_id) in single_purchases(p, start, end):
+        raise GameError("Você já comprou esta carta nesta janela")
     if p.singles_bought >= E.limits(p.is_subscriber)["singles"]:
-        raise GameError("Limite diário de pacotes avulsos atingido")
+        raise GameError("Limite de pacotes avulsos nesta janela atingido")
     p.singles_bought += 1
-    _move(p, "single_card", points=-E.SINGLE_CARD_PRICE, kind=kind, card_id=card_id)
+    _move(p, "single_card", points=-E.SINGLE_CARD_PRICE, kind=kind, card_id=card_id, single_window=start.isoformat())
     return _new_card(p, kind, card_id, "common", market_origin="shop")
+
+
+def single_purchases(p, start, end):
+    legacy = Q(detail__single_window__isnull=True, created__gte=start, created__lt=end)
+    purchases = (Ledger.progress(p).filter(action="single_card").filter(Q(detail__single_window=start.isoformat()) | legacy)
+                 .values_list("detail__kind", "detail__card_id"))
+    return {(kind, card_id) for kind, card_id in purchases if isinstance(kind, str) and isinstance(card_id, str)}
 
 
 @transaction.atomic
@@ -474,6 +572,7 @@ def dismantle(player_id: int, ids: list[int]) -> int:
 def burn(player_id: int, target_id: int, burned_id: int) -> int:
     """Queima: a carta queimada doa a durabilidade que ainda tem ao item-alvo."""
     p = _locked(player_id)
+    expire_broken(p)
     target = _owned(p, [target_id])[0]
     burned = _owned(p, [burned_id], free=True)[0]
     if target.pk == burned.pk or target.kind != "item" or burned.kind != "item":
@@ -481,7 +580,7 @@ def burn(player_id: int, target_id: int, burned_id: int) -> int:
     cap = target.durability_max
     new = min(cap, target.durability + burned.durability)
     repaired = new - target.durability
-    target.durability = new
+    set_durability(target, new)
     target.save()
     burned.delete()
     _move(p, "burn", target=target.card_id, repaired=repaired)
@@ -495,6 +594,7 @@ def _repair_cost(c: Card) -> int:
 @transaction.atomic
 def repair(player_id: int, card_pk: int) -> int:
     p = _locked(player_id)
+    expire_broken(p)
     c = _owned(p, [card_pk])[0]
     if c.kind != "item":
         raise GameError("Só itens têm durabilidade")
@@ -502,7 +602,7 @@ def repair(player_id: int, card_pk: int) -> int:
     if cost == 0:
         return 0
     _move(p, "repair", fragments=-cost, card_id=c.card_id)
-    c.durability = c.durability_max
+    set_durability(c, c.durability_max)
     c.save()
     return cost
 
@@ -512,10 +612,11 @@ BURN_BATCH_MAX = 30                 # queimas por pedido
 
 
 @transaction.atomic
-def repair_batch(player_id: int, ids: list[int], expected_cost: int) -> int:
+def repair_batch(player_id: int, ids: list[int], expected_cost: int, *, favorites_only: bool = False) -> int:
     """Repara vários itens num só pedido, com o orçamento confirmado: o custo é a soma de cada item (o mesmo de `repair`)
     e um só lançamento no Ledger. Se algo mudou desde o orçamento, nada é cobrado."""
     p = _locked(player_id)
+    expire_broken(p)
     ids = list(dict.fromkeys(ids))
     if not ids:
         raise GameError("Nenhum item para reparar")
@@ -524,6 +625,10 @@ def repair_batch(player_id: int, ids: list[int], expected_cost: int) -> int:
     cards = _owned(p, ids)
     if any(c.kind != "item" for c in cards):
         raise GameError("Só itens têm durabilidade")
+    if favorites_only:
+        favorites = set(p.favorite_items)
+        if any(c.forged or c.card_id not in favorites for c in cards):
+            raise GameError("O lote só pode incluir itens favoritos que não vieram da Forja")
     worn = [c for c in cards if c.durability < c.durability_max]
     cost = sum(_repair_cost(c) for c in worn)
     if cost != expected_cost:
@@ -531,7 +636,7 @@ def repair_batch(player_id: int, ids: list[int], expected_cost: int) -> int:
     if cost:
         _move(p, "repair", fragments=-cost, cards=[c.pk for c in worn])
         for c in worn:
-            c.durability = c.durability_max
+            set_durability(c, c.durability_max)
             c.save()
     return cost
 
@@ -542,19 +647,20 @@ def forge_repair(player_id: int, target_id: int) -> dict:
     gasto. Usa as duas regras existentes (Forja e queima); a cópia é do próprio item, se ele for forjável, senão do
     primeiro item forjável descoberto."""
     p = _locked(player_id)
+    expire_broken(p)
     target = _owned(p, [target_id])[0]
     if target.kind != "item":
         raise GameError("Só itens têm durabilidade")
     if target.durability >= target.durability_max:
         raise GameError("Este item já está inteiro")
-    held = real_item_ids(p)
+    held = real_item_ids(p) & catalog().items.keys()
     if target.card_id in held and forge_price(target.card_id) is not None:
         pick = target.card_id
     else:
         pick = next((i for i in sorted(held) if forge_price(i) is not None), None)
     if pick is None:
         raise GameError("Você precisa ter na coleção um item que a Forja aceite (cópias da Forja não contam)")
-    card = forge(player_id, pick)
+    card = _forge(p, pick)
     repaired = burn(player_id, target.pk, card.pk)
     return {"repaired": repaired, "item": pick, "target": target.pk}
 
@@ -581,6 +687,7 @@ def auto_repair_quote(p: Player, deck: Deck) -> dict:
 def auto_repair(player_id: int, deck_id: int, expected_cost: int) -> int:
     """Reparo automático do deck com orçamento confirmado (achado do ECON-r1)."""
     p = _locked(player_id)
+    expire_broken(p)
     deck = Deck.objects.get(pk=deck_id, owner=p)
     q = auto_repair_quote(p, deck)
     if q["cost"] != expected_cost:
@@ -588,7 +695,7 @@ def auto_repair(player_id: int, deck_id: int, expected_cost: int) -> int:
     if q["cost"]:
         _move(p, "auto_repair", fragments=-q["cost"], cards=q["cards"])
         for c in Card.objects.select_for_update().filter(pk__in=q["cards"]):
-            c.durability = c.durability_max
+            set_durability(c, c.durability_max)
             c.save()
     return q["cost"]
 
@@ -647,7 +754,7 @@ def forge_price(item_id: str) -> int | None:
     if not E.FORGE_ENABLED:
         return None
     item = catalog().items[item_id]
-    return E.FORGE_PRICE["initial" if item.tier == "initial" else item.required_rarity]
+    return E.FORGE_PRICE[item.required_rarity]
 
 
 def real_item_ids(p: Player) -> set[str]:
@@ -666,29 +773,57 @@ def forge_state(p: Player) -> dict:
         price = forge_price(i)
         items.append({"item_id": i, "discovered": i in found, "owned": i in held, "forgeable": price is not None, "price": price})
     return {"today": p.forges_today, "cap": E.limits(p.is_subscriber)["forges"], "currency": E.FORGE_CURRENCY,
+            "favorite_items": p.favorite_items,
             "vip_cap": E.DAILY_LIMITS["vip"]["forges"], "items": items}
 
 
 @transaction.atomic
 def forge(player_id: int, item_id: str) -> Card:
     p = _locked(player_id)
+    return _forge(p, item_id)
+
+
+@transaction.atomic
+def set_item_favorite(player_id: int, item_id: str, favorite: bool) -> list[str]:
+    p = _locked(player_id)
+    if item_id not in catalog().items or type(favorite) is not bool:
+        raise GameError("Favorito inválido")
+    if favorite and item_id not in p.favorite_items:
+        if not p.cards.filter(kind="item", card_id=item_id).exists():
+            raise GameError("Você precisa ter o item na coleção para favoritar")
+        p.favorite_items = [*p.favorite_items, item_id]
+    elif not favorite:
+        p.favorite_items = [item for item in p.favorite_items if item != item_id]
+    p.save(update_fields=["favorite_items"])
+    return p.favorite_items
+
+
+@transaction.atomic
+def forge_favorites(player_id: int) -> list[Card]:
+    p = _locked(player_id)
+    remaining = E.limits(p.is_subscriber)["forges"] - p.forges_today
+    if remaining <= 0:
+        raise GameError("Limite diário de Forja atingido")
+    held = real_item_ids(p) & catalog().items.keys()
+    eligible = [item for item in dict.fromkeys(p.favorite_items) if item in held and forge_price(item) is not None]
+    if not eligible:
+        raise GameError("Nenhum favorito disponível para forjar")
+    return [_forge(p, item) for item in eligible[:remaining]]
+
+
+def _forge(p: Player, item_id: str) -> Card:
     if item_id not in catalog().items:
         raise GameError("Item inexistente")
     price = forge_price(item_id)
     if price is None:
-        raise GameError("Este item não é forjável (requisito Épico ou Lendário: só baú e fusão)")
+        raise GameError("A Forja aceita apenas itens de raridade-base Rara")
     if item_id not in real_item_ids(p):
         raise GameError("Para forjar, você precisa ter o item na coleção (baú, pacote avulso, fusão ou recompensa). "
                         "Cópia da Forja não conta, e quem desmonta ou queima a última cópia perde o direito")
     if p.forges_today >= E.limits(p.is_subscriber)["forges"]:
         raise GameError("Limite diário da Forja atingido")
     p.forges_today += 1
-    if price:
-        _move(p, "forge", **{"points" if E.FORGE_CURRENCY == "points" else "fragments": -price}, item=item_id)
-    else:
-        p.save()
-        Ledger.objects.create(player=p, action="forge", points_after=p.points, fragments_after=p.fragments,
-                              detail={"item": item_id})
+    _move(p, "forge", **{"points" if E.FORGE_CURRENCY == "points" else "fragments": -price}, item=item_id)
     return _new_card(p, "item", item_id, "common", forged=True)
 
 
@@ -721,6 +856,8 @@ def _draft(p: Player, team_card_id: int | None, slots: list[dict], partial: bool
         c = cards[pk]
         if c.kind != kind or (queue and not item_fits_build_list(cat.items[c.card_id], queue)):
             raise GameError(f"Carta {c.card_id} no lugar errado")
+        if kind == "item" and c.durability == 0 and not (loans and c.pk in loans):
+            raise GameError(f"Item quebrado: conserte {cat.items[c.card_id].name} antes de equipar")
         return c
 
     team = need(team_card_id, "team") if team_card_id else None
@@ -895,6 +1032,7 @@ def _pronet_graduation(p: Player, preferred) -> Deck | None:
 def save_deck(player_id: int, name: str, tactic: str, team_card: int | None, slots: list[dict],
               deck_id: int | None = None) -> Deck:
     p = _locked(player_id)
+    expire_broken(p)
     deck = p.decks.filter(pk=deck_id).first() if deck_id else Deck(owner=p)
     if deck is None:
         raise GameError("Deck inexistente")
@@ -910,10 +1048,10 @@ def save_deck(player_id: int, name: str, tactic: str, team_card: int | None, slo
     deck.name, deck.tactic, deck.team_card_id, deck.slots = name[:60], tactic, team_card, slots
     deck.save()
     p.decks_saved += 1
-    p.save(update_fields=["decks_saved"])
     if changed_build and not playtest.is_casual(p):
-        Ledger.objects.create(player=p, action="mission_deck_edit", points_after=p.points,
-                              fragments_after=p.fragments, detail={"deck": deck.pk})
+        _move(p, "mission_deck_edit", deck=deck.pk)
+    else:
+        p.save(update_fields=["decks_saved"])
     return deck
 
 
@@ -950,8 +1088,8 @@ def run_auto_repair(p: Player, deck: Deck) -> int:
         cost = _repair_cost(c)
         if total + cost > room:
             break
-        c.durability = c.durability_max
-        c.save(update_fields=["durability"])
+        set_durability(c, c.durability_max)
+        c.save(update_fields=["durability", "broken_at"])
         total += cost
         done.append(c.pk)
     if total:
@@ -1531,8 +1669,8 @@ def _wear(res, mapping) -> list[int]:
         for lst in R.BUILD_LISTS:
             for idx in b.get(lst, []):
                 c = mapping[(pos, lst, idx)]
-                c.durability = max(0, c.durability - R.DURABILITY_PER_MATCH)
-                c.save(update_fields=["durability"])
+                set_durability(c, max(0, c.durability - R.DURABILITY_PER_MATCH))
+                c.save(update_fields=["durability", "broken_at"])
                 worn.append(c.pk)
     return worn
 
@@ -1548,6 +1686,11 @@ def _apply_payout(p: Player, deck: Deck | None, pay: dict, worn: list[int], acti
     if not pay["vip"]:     # o que o VIP teria ganhado nesta partida (mostrado no fim da partida)
         rewards["vip_would_get"] = {"points": round(pay["points"] * E.VIP_REWARD_MULT),
                                     "fragments": round(pay["fragments"] * E.VIP_REWARD_MULT)}
+    broken = [c for c in Card.objects.filter(owner=p, pk__in=worn, durability=0)]
+    if broken:     # item que quebrou sai de todos os decks e ganha 24 h para consertar (PLAN-DOTA86-063)
+        strip_from_decks(p, [c.pk for c in broken])
+        rewards["broken"] = [{"card": c.pk, "card_id": c.card_id, "name": catalog().items[c.card_id].name, "rarity": c.rarity,
+                              "until": broken_until(c).isoformat()} for c in broken]
     _move(p, action, points=pay["points"], fragments=pay["fragments"], **detail)
     return rewards
 

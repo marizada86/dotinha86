@@ -31,7 +31,9 @@ export const missing = (c) => c.durability_max - c.durability;
 export const isWorn = (c) => c.kind === "item" && c.durability < c.durability_max;
 
 /** Itens gastos: de deck primeiro, depois os que mais perderam. */
-export const repairOrder = (worn) => worn.slice().sort((x, y) => (Number(y.in_deck) - Number(x.in_deck)) || (missing(y) - missing(x)));
+// quebrados primeiro (o que some antes vem antes), depois os de deck e os mais gastos
+const brokenRank = (c) => (c.durability === 0 ? Date.parse(c.broken_until ?? "") || Number.MAX_SAFE_INTEGER - 1 : Number.MAX_SAFE_INTEGER);
+export const repairOrder = (worn) => worn.slice().sort((x, y) => (brokenRank(x) - brokenRank(y)) || (Number(y.in_deck) - Number(x.in_deck)) || (missing(y) - missing(x)));
 
 /** Nível alcançado com o XP total (mesma regra de engine/dota86/economy.level_from_xp; o passo vem de cat.rules). */
 export function levelFromXp(xp, step, max) {

@@ -12,6 +12,7 @@ from . import perks as P
 from . import pve
 from . import wheel as W
 from . import rules as R
+from . import sponsorship as SP
 
 
 def _flat(prefix: str, value, out: dict) -> None:
@@ -86,7 +87,7 @@ def tree() -> dict:
         "item_rarity_odds": E.ITEM_RARITY_ODDS or E.RARITY_ODDS,
         "pity": E.PITY,
         "deck_slots_max": P.DECK_SLOTS_MAX,
-        "perks": {k: {"need": v["need"]["count"], "fragments": v["fragments"]} for k, v in P.PERKS.items()},
+        "perks": {k: {"need": v["need"]["count"], "fragments": v["fragments"]} for k, v in P.PERKS.items() if "pack" not in v},
         "request_limits": {"new_per_day": CR.NEW_PER_DAY, "open_max": CR.OPEN_MAX, "votes_per_day": CR.VOTES_PER_DAY},
         "set_reward": {"small": dict(zip(("points", "fragments"), E.set_reward(3))),
                        "team": dict(zip(("points", "fragments"), E.set_reward(6))),
@@ -130,7 +131,16 @@ def tree() -> dict:
                   "vip_days": W.VIP_DAYS, "vip_cooldown_days": W.VIP_COOLDOWN_DAYS,
                   "pool_cards": sum(n for _, n in W.WEEKLY_POOL),
                   "odds": {k: v / W.WEIGHT_TOTAL for k, v in W.PRIZES.items()},
+                  "fragments": W.FRAGMENT_PRIZES,
                   "weekly": W.WEEKLY_RARITY_ODDS},
+        # Patrocínio (PLAN-DOTA86-064): em Pontos (as taxas do motor estão em centésimos de Ponto por dia)
+        "sponsorship": {
+            "windows_per_day": SP.WINDOWS_PER_DAY, "max_pending": SP.MAX_PENDING, "hours": list(SP.WINDOW_STARTS),
+            "ruler": SP.RULER / SP.CP, "team_factor": SP.TEAM_FACTOR,
+            "pro": {r: v / SP.CP for r, v in SP.RATES["pro"].items()},
+            "team": {r: v / SP.CP for r, v in SP.RATES["team"].items()},
+            "band_first": SP.BAND_PERCENT[0] / 100, "band_last": SP.BAND_PERCENT[-1] / 100,
+        },
         # DOTA86+
         "vip_reward_mult": E.VIP_REWARD_MULT,
         "vip_first_clear_mult": E.VIP_FIRST_CLEAR_MULT,

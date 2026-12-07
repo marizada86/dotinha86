@@ -44,6 +44,7 @@ services:
       DOTA86_ART: ${DOTA86_ART:-official}
       DOTA86_WARM_CACHES: "1"
       DOTA86_WHEEL_ON: ${DOTA86_WHEEL_ON:-0}
+      DOTA86_SPONSORSHIP_ON: ${DOTA86_SPONSORSHIP_ON:-0}
     depends_on: {db: {condition: service_healthy}}
     # "app" alcança a web; "out" dá saída para a internet (o login OIDC fala com a Central do lado do servidor)
     networks: [db, app, out]

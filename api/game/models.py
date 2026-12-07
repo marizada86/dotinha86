@@ -25,12 +25,14 @@ class Player(models.Model):
     chests_bought = models.PositiveIntegerField(default=0)
     singles_bought = models.PositiveIntegerField(default=0)     # na janela atual (economy.SINGLES_RESET_HOURS)
     singles_window = models.PositiveSmallIntegerField(default=0, db_default=0)    # db_default: voltar a imagem antiga segue criando conta
+    favorite_items = models.JSONField(default=list, db_default=[], blank=True)
     free_chests_claimed = models.PositiveIntegerField(default=0)
     forges_today = models.PositiveIntegerField(default=0)       # Forja (PLAN-DOTA86-005)
     pve_cleared = models.PositiveSmallIntegerField(default=0)   # etapas do circuito PvE já vencidas (1..n)
     career_progress = models.JSONField(default=dict, blank=True)  # Pro Net e cursores independentes das trilhas (PLAN-DOTA86-056 B-003)
     progress_generation = models.PositiveIntegerField(default=0)  # reset Playtester: gerações isolam progresso sem apagar o Ledger
     starter_chests_left = models.PositiveSmallIntegerField(default=0)   # pacote inicial ainda fechado (PLAN-012)
+    mission_chests = models.PositiveIntegerField(default=0, db_default=0)
     # Sorte acumulada (PLAN-DOTA86-019 B-002): cartas de baú desde a última Épica+ e desde a última Lendária
     pity_epic = models.PositiveIntegerField(default=0)
     pity_legendary = models.PositiveIntegerField(default=0)
@@ -222,6 +224,14 @@ class WheelState(models.Model):
     vip_won_at = models.DateTimeField(null=True, blank=True)
 
 
+class SponsorshipState(models.Model):
+    """Patrocínio (PLAN-DOTA86-064): o último resgate da conta. Sem linha, a conta nunca resgatou."""
+    player = models.OneToOneField(Player, on_delete=models.CASCADE, related_name="sponsorship")
+    window = models.PositiveIntegerField()                          # dota86.sponsorship.window_index do último resgate
+    rate = models.PositiveIntegerField()                            # taxa bruta (cP/dia) naquele resgate
+    carry = models.PositiveSmallIntegerField(default=0)             # resto em quartos de cP (0..399)
+
+
 class WheelPool(models.Model):
     """Troca manual do pool de uma semana; sem registro, vale o automático do motor."""
     week = models.DateField(unique=True, help_text="Segunda-feira da semana.")
@@ -264,6 +274,7 @@ class Card(models.Model):
     market_origin = models.CharField(max_length=12, blank=True, default="", db_default="")
     trade_listed = models.BooleanField(default=False, db_default=False)
     market_reserved = models.BooleanField(default=False, db_default=False)
+    broken_at = models.DateTimeField(null=True, blank=True)       # quando o item chegou a 0; 24 h para consertar (PLAN-DOTA86-063)
     created = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -618,6 +629,114 @@ class WalletDelivery(models.Model):
     intent = models.ForeignKey(WalletIntent, on_delete=models.PROTECT, related_name="deliveries")
     state = models.CharField(max_length=10)          # applied | void
     created = models.DateTimeField(auto_now_add=True)
+
+
+class DiamondAccount(models.Model):
+    player = models.ForeignKey(Player, on_delete=models.CASCADE, related_name="diamond_accounts")
+    sandbox = models.BooleanField(default=False)
+    balance = models.PositiveBigIntegerField(default=0)
+    reserved = models.PositiveBigIntegerField(default=0)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=("player", "sandbox"), name="diamond_account_realm_unique"),
+            models.CheckConstraint(condition=Q(balance__gte=models.F("reserved")), name="diamond_reserve_within_balance"),
+        ]
+
+
+class DiamondEntry(models.Model):
+    class Kind(models.TextChoices):
+        CREDIT = "credit"
+        SPEND = "spend"
+        RESERVE = "reserve"
+        RELEASE = "release"
+        CAPTURE = "capture"
+        REFUND = "refund"
+
+    account = models.ForeignKey(DiamondAccount, on_delete=models.CASCADE, related_name="entries")
+    kind = models.CharField(max_length=8, choices=Kind)
+    source = models.CharField(max_length=32)
+    reference = models.UUIDField()
+    amount = models.PositiveBigIntegerField()
+    balance_after = models.PositiveBigIntegerField()
+    reserved_after = models.PositiveBigIntegerField()
+    created = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=("account", "source", "reference", "kind"), name="diamond_entry_once"),
+            models.UniqueConstraint(fields=("account", "source", "reference"),
+                                    condition=Q(kind__in=("release", "capture")), name="diamond_reserve_finish_once"),
+            models.CheckConstraint(condition=Q(amount__gt=0), name="diamond_entry_positive"),
+        ]
+
+
+class DiamondDuel(models.Model):
+    class Status(models.TextChoices):
+        INVITED = "invited"
+        READY = "ready"
+        RUNNING = "running"
+        SETTLED = "settled"
+        RETURNED = "returned"
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    sender = models.ForeignKey(Player, null=True, on_delete=models.SET_NULL, related_name="diamond_invites_sent")
+    recipient = models.ForeignKey(Player, null=True, on_delete=models.SET_NULL, related_name="diamond_invites_received")
+    nonce = models.UUIDField()
+    stake = models.PositiveSmallIntegerField()
+    status = models.CharField(max_length=10, choices=Status, default=Status.INVITED)
+    sender_deck = models.PositiveBigIntegerField()
+    recipient_deck = models.PositiveBigIntegerField(null=True)
+    lineup_a = models.JSONField(default=dict)
+    lineup_b = models.JSONField(default=dict)
+    power_a = models.FloatField()
+    power_b = models.FloatField(null=True)
+    seed = models.PositiveIntegerField(null=True)
+    winner = models.CharField(max_length=1, blank=True)
+    reason = models.CharField(max_length=16, blank=True)
+    expires = models.DateTimeField()
+    created = models.DateTimeField(auto_now_add=True)
+    accepted_at = models.DateTimeField(null=True)
+    started_at = models.DateTimeField(null=True)
+    replay = models.JSONField(default=dict, blank=True)    # replay do lado A, gravado quando o duelo é liquidado (PLAN-062 Lote C)
+    closed_at = models.DateTimeField(null=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=("sender", "nonce"), name="diamond_duel_nonce_unique"),
+            models.CheckConstraint(condition=~Q(sender=models.F("recipient")), name="diamond_duel_distinct"),
+        ]
+        indexes = [models.Index(fields=("status", "expires"), name="diamond_duel_expiry")]
+
+
+class VipPurchase(models.Model):
+    player = models.ForeignKey(Player, on_delete=models.CASCADE, related_name="vip_purchases")
+    sandbox = models.BooleanField(default=False)
+    key = models.UUIDField()
+    sku = models.CharField(max_length=40)
+    price = models.PositiveSmallIntegerField()
+    created = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=("player", "sandbox", "key"), name="vip_purchase_key_unique"),
+        ]
+
+
+class VipSkin(models.Model):
+    player = models.ForeignKey(Player, on_delete=models.CASCADE, related_name="vip_skins")
+    sandbox = models.BooleanField(default=False)
+    sku = models.CharField(max_length=40)
+    kind = models.CharField(max_length=8)
+    card_id = models.CharField(max_length=64)
+    equipped = models.BooleanField(default=False)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=("player", "sandbox", "sku"), name="vip_skin_owned_once"),
+            models.UniqueConstraint(fields=("player", "sandbox", "kind", "card_id"),
+                                    condition=Q(equipped=True), name="vip_skin_equipped_once"),
+        ]
 
 
 class Notice(models.Model):

@@ -5,7 +5,7 @@
 .wheel-pointer { position: absolute; z-index: 1; top: -4px; left: 50%; width: 22px; height: 26px; transform: translateX(-50%);
   background: var(--texto); clip-path: polygon(0 0, 100% 0, 50% 100%); filter: drop-shadow(0 2px 2px var(--pedra-950)); }
 .wheel-disc { transform-origin: 0 0; }
-.wheel-disc.spinning { transition: transform var(--wheel-ms) cubic-bezier(.15, .75, .15, 1); }
+.wheel-disc.spinning { transition: transform var(--wheel-ms) cubic-bezier(.16, .68, .12, 1); }
 .wheel-slice path { stroke: var(--pedra-950); stroke-width: 1; fill: color-mix(in srgb, var(--tom) 34%, var(--pedra-800)); }
 .wheel-slice.odd path { fill: color-mix(in srgb, var(--tom) 22%, var(--pedra-800)); }
 .wheel-slice text { fill: var(--texto); font: 700 10px var(--fonte-numero); text-anchor: middle; dominant-baseline: middle; }
@@ -14,6 +14,10 @@
 .wheel-slice.chest { --tom: var(--ouro); }
 .wheel-slice.week { --tom: var(--epica); }
 .wheel-slice.vip { --tom: var(--lendaria); }
+.wheel-slice.winner path {
+  fill: color-mix(in srgb, var(--tom) 62%, var(--pedra-800)); stroke: var(--ouro); stroke-width: 2.5;
+}
+.wheel-pointer.winner { background: var(--ouro); }
 .wheel-rim { fill: none; stroke: var(--ouro); stroke-width: 2.5; }
 .wheel-hub { fill: var(--pedra-900); stroke: var(--ouro); stroke-width: 2; }
 .wheel-hub-text { fill: var(--ouro); font: 700 15px var(--fonte-titulo); text-anchor: middle; }

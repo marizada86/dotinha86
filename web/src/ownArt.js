@@ -24,8 +24,8 @@ export const OWN = {
 
 // Atlas da luz de abertura: grade e cadência do MANIFEST (17 quadros, 25 quadros por segundo, uma vez).
 export const LIGHT_ATLAS = { cols: 5, rows: 4, frames: 17, fps: 25 };
-// Sequência aprovada do baú (ms desde o clique): entreaberto, início da luz, aberto, fim da luz.
-export const CHEST_TIMELINE = { ajar: 280, lightStart: 320, open: 480, lightEnd: 1000 };
+// Sequência do baú (ms): entreaberto, início do atlas de luz e apresentação das cartas.
+export const CHEST_TIMELINE = { ajar: 3200, lightStart: 4300, open: 5000 };
 
 export const ownUrl = (name, scale = 1) => `${OWN_DIR}/${name}${scale === 2 ? "@2x" : ""}.webp`;
 /** Atributos de <img> com 1x e 2x. */

@@ -5,7 +5,7 @@ from dota86 import economy as E
 
 from . import services as S
 from .models import Card, Ledger, Player
-from .tests import make_player, open_pack
+from .tests import give, make_player, open_pack
 
 
 def post(c, path, body):
@@ -32,6 +32,26 @@ class RepairFlowsBase(TestCase):
 
 
 class RepairBatchTests(RepairFlowsBase):
+    def test_repairs_favorites_without_workbench_perk(self):
+        favorite = give(self.p, "item", "magic_wand", durability=1)
+        other = give(self.p, "item", "black_king_bar", durability=1)
+        Player.objects.filter(pk=self.p.pk).update(perks=[], favorite_items=[favorite.card_id])
+        cost = (favorite.durability_max - favorite.durability) * E.REPAIR_FRAGMENTS_PER_POINT
+        body = {"cards": [favorite.pk], "expected_cost": cost}
+
+        self.assertEqual(post(self.c, "repair-batch", body).status_code, 400)
+        rejected = post(self.c, "repair-favorites", {"cards": [other.pk], "expected_cost": cost})
+        self.assertEqual(rejected.status_code, 400)
+        self.assertIn("favoritos", rejected.json()["error"])
+        self.assertEqual(self.fragments(), 500)
+
+        result = post(self.c, "repair-favorites", body)
+        self.assertEqual((result.status_code, result.json()["cost"]), (200, cost))
+        favorite.refresh_from_db()
+        other.refresh_from_db()
+        self.assertEqual((favorite.durability, other.durability), (favorite.durability_max, 1))
+        self.assertEqual(self.fragments(), 500 - cost)
+
     def test_repairs_several_items_with_one_charge(self):
         a, b = self.wear(self.items[0]), self.wear(self.items[1])
         cost = sum((x.durability_max - x.durability) * E.REPAIR_FRAGMENTS_PER_POINT for x in (a, b))
@@ -73,10 +93,8 @@ class RepairBatchTests(RepairFlowsBase):
 
 class ForgeRepairTests(RepairFlowsBase):
     def worn_forgeable(self):
-        for c in self.items:
-            if S.forge_price(c.card_id) is not None and c.durability_max > 1:
-                return self.wear(c)
-        self.skipTest("conta sem item forjável")
+        item = next(i for i in S.catalog().items if S.forge_price(i) == 0)
+        return give(self.p, "item", item, durability=1)
 
     def test_forges_and_burns_in_one_step_for_free(self):
         t = self.worn_forgeable()

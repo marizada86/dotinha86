@@ -1,4 +1,4 @@
-/* Coleção: modo Combate e miniaturas das coleções (SPEC-DOTA86-039) */
+/* Coleção: modo Combate e conjuntos do álbum */
 .col-mode { justify-self: start; }
 .col-mode .chip, .combat-row button { min-height: 40px; }
 .combat-title { margin: 0; font-size: 1.05rem; }
@@ -9,14 +9,30 @@
 .combat-power dt { font-size: 11px; color: var(--texto-2); }
 .combat-power dd { margin: 0; min-width: 44px; font-family: var(--fonte-numero); }
 .combat-power .total dd { color: var(--ouro); font-weight: 700; }
-.set-thumbs { display: flex; flex-wrap: wrap; gap: 4px; margin: 0; padding: 0; list-style: none; }
-.set-thumbs li { line-height: 0; }
+.collection-set.panel { padding: 0; }
+.collection-set-summary {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center;
+  gap: 6px 12px; min-height: 48px; padding: 12px; cursor: pointer; list-style: none;
+}
+.collection-set-summary::-webkit-details-marker { display: none; }
+.collection-set-summary strong { overflow-wrap: anywhere; }
+.collection-set-summary .bar { grid-column: 1 / -1; }
+.collection-set-summary .tag { justify-self: start; }
+.collection-set-arrow {
+  width: 8px; height: 8px; margin-inline: 4px; border: solid var(--texto-2); border-width: 0 2px 2px 0;
+  transform: translateY(-2px) rotate(45deg);
+}
+.collection-set[open] .collection-set-arrow { transform: translateY(2px) rotate(225deg); }
+.collection-set-body { border-top: 1px solid var(--pedra-600); padding: 12px; }
+.collection-set-cards { grid-template-columns: repeat(auto-fill, minmax(min(100%, 148px), 1fr)); margin: 0; padding: 0; list-style: none; }
+.collection-set-cards > li { min-width: 0; }
+:root:has(.drawer.detail[open]) { overflow: hidden; }
+.drawer.detail .detail-body { overscroll-behavior: contain; }
 /* o CardArt ocupa a largura do pai: a caixa fixa o tamanho da miniatura */
 .thumb { display: block; position: relative; width: 56px; height: 40px; overflow: hidden; border-radius: var(--raio); }
 .thumb.small-thumb { width: 44px; height: 32px; }
 .thumb > * { width: 100% !important; height: 100% !important; }
 .thumb img, .thumb svg { width: 100%; height: 100%; object-fit: cover; }
-.set-thumbs li.missing { filter: grayscale(1) brightness(.55); opacity: .6; }
 @media (max-width: 620px) {
   .combat-row { grid-template-columns: auto minmax(0, 1fr); }
   .combat-power { grid-column: 1 / -1; justify-content: space-between; text-align: center; }

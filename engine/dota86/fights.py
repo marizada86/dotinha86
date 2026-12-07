@@ -13,6 +13,7 @@ import random
 from dataclasses import dataclass, field
 
 from . import rules as R
+from . import winchance as W
 from .catalog import Catalog
 from .match import PHASE_LABEL, SIDES, MatchResult, _shop, _SideState, fmt_gold
 from .model import Lineup
@@ -36,6 +37,7 @@ class FightResult(MatchResult):
     fights: list = field(default_factory=list)
     heroes: dict = field(default_factory=dict)
     stats: dict = field(default_factory=dict)
+    win: dict = field(default_factory=dict)      # chance estimada de A: "start" e "shops" (cada confronto leva a sua)
 
     def replay(self) -> dict:
         """Replay versão 2: só dados do que aconteceu; o front não recalcula nada."""
@@ -43,7 +45,7 @@ class FightResult(MatchResult):
                 "minutes": round(self.minutes, 2), "bar": _r1(self.bar),
                 "structures": {"towers": list(R.FIGHT_TOWER_HP), "throne": R.FIGHT_THRONE_HP},
                 "lanes": list(R.FIGHT_LANES), "heroes": self.heroes, "events": self.fights, "shops": self.shops,
-                "stats": self.stats}
+                "stats": self.stats, "win": self.win}
 
 
 class _Game:
@@ -65,6 +67,11 @@ class _Game:
         self.shop_log: list = []
         self.bar_after_phase: dict = {}
         self.tr: list = []
+        # chance estimada de vitória (winchance.py): só o que já aconteceu; as lojas usam o último confronto jogado
+        self.kill_total = {s: 0 for s in SIDES}
+        self.win_power = {s: 0.0 for s in SIDES}
+        self.win_last = (W.FULL_HP, {s: [] for s in SIDES}, dict(self.kill_total), dict(self.win_power))
+        self.win_shops: dict = {}
         self._power: dict = {}                                     # só muda quando há loja
         self.stats = {s: {p: {"kills": 0, "deaths": 0, "assists": 0, "hero_damage": 0.0, "tower_damage": 0.0}
                           for p in R.POSITIONS} for s in SIDES}
@@ -115,6 +122,10 @@ class _Game:
             for side in SIDES:
                 self.events.extend(_shop(self.cat, side, self.state[side], name, tier, self.shop_log))
             self.shops_done.append(name)
+            phase = W.SHOP_PHASE[name]
+            hp, dead, kills, power = self.win_last
+            self.win_shops[name] = W.estimate(phase, W.features(
+                hp, kills, dead, W.spent(self.shop_log, W.SHOPS_DONE[phase]), power))
             self._power.clear()
             if self.tracing:
                 rows = self.shop_log[first:]
@@ -307,6 +318,12 @@ class _Game:
                  "alive": dict(alive),
                  "dead": {s: [p for p in R.POSITIONS if self.dead_until[s][p] > self.t] for s in SIDES},
                  "push": push, "fell": fell, "hp": self.snapshot(), "bar": _r1(bar)}
+        for s in SIDES:
+            self.kill_total[s] += count[s]
+            self.win_power[s] += entry["pw_a" if s == "A" else "pw_b"]
+        entry["win"] = W.estimate(phase, W.features(
+            entry["hp"], self.kill_total, entry["dead"], W.spent(self.shop_log, W.SHOPS_DONE[phase]), self.win_power))
+        self.win_last = (entry["hp"], entry["dead"], dict(self.kill_total), dict(self.win_power))
         self.fights.append(entry)
         if self.tracing:
             self.emit("luta", phase, f"{LANE_LABEL[lane]} {len(pos['A'])}x{len(pos['B'])}: abates {count['A']} × "
@@ -363,7 +380,9 @@ class _Game:
         return FightResult(self.winner, THRONE, phase, bar, self.pw_total, [], self.events, bought,
                            {s: dict(self.state[s].earned) for s in SIDES}, self.bar_after_phase, self.shops_done,
                            self.seed, self.shop_log, self.tr,
-                           minutes=self.t, fights=self.fights, heroes=heroes, stats=stats)
+                           minutes=self.t, fights=self.fights, heroes=heroes, stats=stats,
+                           win={"start": W.estimate(*W.replay_features({"events": [], "shops": []})["start"]),
+                                "shops": self.win_shops})
 
 
 def play_fight_match(catalog: Catalog, a: Lineup, b: Lineup, seed: int | None = None,

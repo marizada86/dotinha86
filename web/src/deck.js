@@ -18,6 +18,9 @@ const defaultQueue = (item) => item?.tier === "initial" ? "starting" : "items";
 function fitsQueue(item, queue) {
   return Boolean(item && (item.build_lists ? item.build_lists.includes(queue) : defaultQueue(item) === queue));
 }
+/** O que cada loja da preparação vende: a fila aceita o item (regra do motor, vinda em build_lists) e, no Início, o
+ * item cabe no ouro inicial. É a única regra de elegibilidade das lojas e do seletor de itens. */
+export const sellsIn = (item, queue, startingGold) => fitsQueue(item, queue) && (queue !== "starting" || item.cost <= startingGold);
 export function moveDeckItem(items, from, to) {
   if (to < 0 || to >= items.length || from === to) return items;
   const ordered = [...items];
@@ -126,16 +129,14 @@ export function candidates(cat, cards, deck, place, keep) {
     for (const c of free) {
       const def = cat.item[c.card_id];
       const queue = place.queue ?? (place.tier === "initial" ? "starting" : "items");
-      if (!fitsQueue(def, queue)) continue;
-      if (queue === "starting" && def.cost > rules.starting_gold) continue;
+      if (!sellsIn(def, queue, rules.starting_gold) || c.durability === 0) continue;     // quebrado não se equipa (PLAN-063)
       const st = cardStats(cat, c);
       const cat2 = st.category;
       const fits = heroAttr && (cat2 === heroAttr || cat2 === "uni" || heroAttr === "uni");
       const main = st.attrs[0];
       let reason = `${main ? `+${fmt1(main.value)} ${ATTR_SHORT[main.attr]} · ` : ""}${gold(def.cost)} de ouro`;
       if (fits) reason += " · combina com o herói";
-      if (c.durability === 0) reason += " · quebrado";
-      out.push({ card: c, reason, rank: [c.durability === 0 ? 1 : 0, fits ? 0 : 1, queue === "starting" ? def.cost : -def.cost] });
+      out.push({ card: c, reason, rank: [0, fits ? 0 : 1, queue === "starting" ? def.cost : -def.cost] });
     }
   }
 

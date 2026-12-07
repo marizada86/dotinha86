@@ -1,24 +1,27 @@
-"""Coleções completas do álbum (PLAN-DOTA86-019 B-003, D4–D5): conjuntos do catálogo e o prêmio único de cada um.
+"""Coleções completas do álbum (PLAN-DOTA86-019 B-003, D4–D5): conjuntos e o prêmio único de cada um.
 
 Um conjunto está completo quando o jogador tem **ao menos uma carta de cada membro** (qualquer raridade), como o
-álbum: item vale pelo registro permanente de descoberta; herói, pro e time, pela cópia que ele tem agora. Tudo puro,
-sem Django. Os membros saem do catálogo, então um conjunto "reabre" sozinho quando o catálogo cresce.
+álbum: item vale pelo registro permanente de descoberta; herói, pro e time, pela cópia que ele tem agora.
+Os conjuntos publicados de times, edições e posições usam o elenco da edição de lançamento. A Carreira pode
+receber novos elencos sem reabrir conjuntos ou mudar o prêmio prometido ao jogador.
 
 Grupos: `team` (a carta do time e os 5 pros), `edition` (as cartas de time de uma edição), `position` (os pros de uma
 posição), `attr` (os heróis de um atributo) e `shop` (os itens de uma loja: inicial, ou completos por atributo).
 """
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass
 
 from . import economy as E
-from .catalog import Catalog
+from .catalog import DEFAULT_SEED, Catalog
 
 GROUPS = ("team", "edition", "position", "attr", "shop")
 GROUP_LABEL = {"team": "Times", "edition": "Edições", "position": "Posições", "attr": "Atributos", "shop": "Lojas"}
 ATTR_LABEL = {"str": "Força", "agi": "Agilidade", "int": "Inteligência", "uni": "Universal"}
 SHOP_LABEL = {"initial": "Loja inicial", "str": "Loja late: Força", "agi": "Loja late: Agilidade",
               "int": "Loja late: Inteligência", "universal": "Loja late: Universal"}
+COLLECTION_ROSTER = json.loads((DEFAULT_SEED / "collection_roster.json").read_text(encoding="utf-8"))
 
 
 @dataclass(frozen=True)
@@ -39,18 +42,20 @@ class CardSet:
 
 def build_sets(catalog: Catalog) -> list[CardSet]:
     out: list[CardSet] = []
-    for t in sorted(catalog.teams.values(), key=lambda x: x.id):
-        pros = sorted((p for p in catalog.pros.values() if p.team == t.id), key=lambda p: (p.position, p.id))
+    teams = [catalog.teams[team_id] for team_id in COLLECTION_ROSTER["teams"] if team_id in catalog.teams]
+    roster = [catalog.pros[pro_id] for pro_id in COLLECTION_ROSTER["pros"] if pro_id in catalog.pros]
+    for t in teams:
+        pros = sorted((p for p in roster if p.team == t.id), key=lambda p: (p.position, p.id))
         out.append(CardSet(f"team:{t.id}", "team", f"Time completo: {t.name}",
                            (("team", t.id), *(("pro", p.id) for p in pros))))
-    ti = [t.id for t in sorted(catalog.teams.values(), key=lambda x: x.id) if t.edition.startswith("TI")]
-    now = [t.id for t in sorted(catalog.teams.values(), key=lambda x: x.id) if not t.edition.startswith("TI")]
+    ti = [t.id for t in teams if t.edition.startswith("TI")]
+    now = [t.id for t in teams if not t.edition.startswith("TI")]
     if ti:
         out.append(CardSet("edition:ti", "edition", "Campeões do TI", tuple(("team", i) for i in ti)))
     if now:
         out.append(CardSet("edition:atual", "edition", "Times atuais", tuple(("team", i) for i in now)))
     for pos in (1, 2, 3, 4, 5):
-        pros = sorted((p.id for p in catalog.pros.values() if p.position == pos))
+        pros = sorted(p.id for p in roster if p.position == pos)
         if pros:
             out.append(CardSet(f"position:{pos}", "position", f"Pos {pos}: todos os pros", tuple(("pro", i) for i in pros)))
     for attr in ("str", "agi", "int", "uni"):

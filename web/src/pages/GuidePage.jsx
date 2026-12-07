@@ -35,6 +35,7 @@ export default function GuidePage({ ctx, onClose, view = { tab: "tarefas" }, onV
   }
   if (!progress) return <div className="grid">{head()}{tabs}<Skeleton lines={8} /></div>;
   const { done, next, count } = progress;
+  const hidden = new Set(progress.hidden ?? []);          // tarefas de recurso desligado (Patrocínio) não aparecem
   return (
     <div className="grid guide-page">
       {head(<span className="seal ghost" data-guide="guia.count">{count.done}/{count.total} feitas</span>)}
@@ -49,10 +50,10 @@ export default function GuidePage({ ctx, onClose, view = { tab: "tarefas" }, onV
           <section key={ch.id} className="panel grid" data-guide={n === 0 ? "guia.chapter" : undefined}>
             <div className="row" style={{ justifyContent: "space-between" }}>
               <h3 style={{ margin: 0, fontSize: 16 }}>Capítulo {n + 1} · {ch.title}</h3>
-              <span className="small muted">{c?.done ?? 0}/{c?.total ?? ch.tasks.length}</span>
+              <span className="small muted">{c?.done ?? 0}/{c?.total ?? ch.tasks.filter((t) => !hidden.has(t.id)).length}</span>
             </div>
             <ol className="guide-tasks">
-              {ch.tasks.map((t) => {
+              {ch.tasks.filter((t) => !hidden.has(t.id)).map((t) => {
                 const st = done[t.id] ? "done" : t.id === next ? "now" : "open";
                 const [label, icon, cls] = STATUS[st];
                 return (
