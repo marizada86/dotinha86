@@ -5,6 +5,7 @@ import { fusionGroups } from "../album.js";
 import { Glyph } from "../Icons.jsx";
 import { EmptyState, Skeleton } from "../ui.jsx";
 import SponsorshipPanel from "../SponsorshipPanel.jsx";
+import { cardRate, pts } from "../sponsorship.js";
 import EvolveDialog from "./EvolveDialog.jsx";
 import { FILTERS, matchesFilter, partnerFor, rosterOrder } from "./roster.js";
 import { FusionResult } from "./workshop/Fusion.jsx";
@@ -69,7 +70,9 @@ export default function Roster({ ctx }) {
           <ul className="cards roster-grid">
             {shown.map((c) => (
               <li key={c.id} data-card={c.id} data-guide="elenco.card">
-                <Card cat={cat} card={c} onClick={(e) => { trigger.current = e.currentTarget; setError(""); setOpenId(c.id); }} />
+                <Card cat={cat} card={c} onClick={(e) => { trigger.current = e.currentTarget; setError(""); setOpenId(c.id); }}>
+                  {me.sponsorship && <span className="small card-sponsor">Patrocínio: +{pts(cardRate(me.sponsorship.rates, c.kind, c.rarity))}/dia</span>}
+                </Card>
               </li>
             ))}
           </ul>
