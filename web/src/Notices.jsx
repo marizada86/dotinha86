@@ -2,13 +2,15 @@ import { useEffect, useState } from "react";
 import { api } from "./api.js";
 import { fmtDate } from "./PatchNotes.jsx";
 import { FounderBanner } from "./Founder.jsx";
+import { pendingText } from "./community.js";
 import "./notices.css";
+import "./community.css";
 
 // Avisos do dono (SPEC-DOTA86-039). O texto é sempre texto (o React escapa): nunca vira HTML.
 const KIND = { novidade: "Novidade", manutencao: "Manutenção", evento: "Evento", aviso: "Aviso" };
 const when = (n) => fmtDate(n.starts.slice(0, 10));
 
-function Body({ n, fixed = false }) {
+export function NoticeBody({ n, fixed = false }) {
   return (
     <div className="notice-body">
       <p className="notice-head">
@@ -49,7 +51,7 @@ export default function HomeNotices({ ctx }) {
       <FounderBanner ctx={ctx} pinned />
       {st?.home.map((n) => (
         <article key={n.id} className={n.pinned ? "notice" : "notice with-action"}>
-          <Body n={n} fixed={n.pinned} />
+          <NoticeBody n={n} fixed={n.pinned} />
           {!n.pinned && (
             <button type="button" className="small" disabled={busy === n.id} onClick={() => read(n.id)}
               aria-label={`Entendi: ${n.title}`}>Entendi</button>
@@ -57,8 +59,12 @@ export default function HomeNotices({ ctx }) {
         </article>
       ))}
       {st && !st.home.length && !ctx.me.founder?.offer && <p className="small muted notices-empty">Nenhum aviso novo.</p>}
+      {ctx.me.community?.pending > 0 && (
+        <a className="notices-vote" href="#/comunidade">{pendingText(ctx.me.community.pending)}</a>
+      )}
       <div className="notices-foot">
-        <a className="small notices-all" href="#/avisos">Ver todos os avisos</a>
+        <a className="small notices-all" href={ctx.me.community ? "#/comunidade" : "#/avisos"}>
+          {ctx.me.community ? "Ver a Comunidade" : "Ver todos os avisos"}</a>
         <p className="small muted notices-sign">Atenciosamente, equipe Marizverso.</p>
       </div>
     </section>
@@ -77,7 +83,7 @@ export function NoticesPage({ ctx }) {
       {error && <div className="error">{error}</div>}
       {!list && !error && <p className="muted">Carregando…</p>}
       {list?.length === 0 && !ctx.me.founder?.offer && <p className="muted">Ainda não há aviso.</p>}
-      {list?.map((n) => <article key={n.id} className="panel notice"><Body n={n} /></article>)}
+      {list?.map((n) => <article key={n.id} className="panel notice"><NoticeBody n={n} /></article>)}
       <a className="small notices-all" href="#/log">Ver o Log de patches</a>
     </div>
   );

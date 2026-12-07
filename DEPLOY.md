@@ -85,6 +85,7 @@ ele for um valor de desenvolvimento ou se `DOTA86_PUBLIC_URL` não for `https://
 | `DOTA86_FOUNDER_EMAIL` / `DOTA86_FOUNDER_RECEIVER` | | os do dono | padrão | e-mail do recibo e nome do recebedor mostrados na modal |
 | `DOTA86_FOUNDER_TOKEN` | **sim** | vazio = **desligado** | gerado, diferente do das métricas | liga `GET /api/internal/founder/v1` (avisos de "Informar pagamento": id, nick, data, playtester); ≥ 32 bytes; só `Authorization: Bearer`. A liberação continua em `grant_founder` (`--dismiss` tira o aviso sem liberar). Migração `0030`, aditiva |
 | `DOTA86_WHEEL_ON` | | `0` | `0` | Roleta (SPEC-DOTA86-047): `1` mostra a página e liga a API. Antes de ligar: medir a economia, avisar nas notas de patch e decidir (B-004). Migração `0034`, aditiva |
+| `DOTA86_COMMUNITY_ON` | | `0` | `0` | Comunidade (PLAN-DOTA86-068): `1` mostra a página, o painel e liga a API. Migração `0057`, aditiva. A imagem da API ganhou Pillow: reconstruir antes de subir. Quem cria votações: grupo `Dotinha86 · Admin` (painel de Contas). Imagens das votações ficam no banco e vão no mesmo backup |
 
 ## Métricas agregadas (painel do site)
 

@@ -39,9 +39,10 @@ import { TitleTag } from "./Title.jsx";
 import LockedPage from "./Locked.jsx";
 import NickDialog from "./NickDialog.jsx";
 import { NavDeckPower } from "./deckPower.jsx";
-import { NavChestDot, NavRating, NavWheelSpins } from "./navMarks.jsx";
+import { NavChestDot, NavPolls, NavRating, NavWheelSpins } from "./navMarks.jsx";
 import AccountCard from "./AccountCard.jsx";
-import { NoticesPage } from "./Notices.jsx";
+import Community from "./pages/Community.jsx";
+import PanelCommunity from "./pages/PanelCommunity.jsx";
 import RecentPlayers from "./RecentPlayers.jsx";
 import Profile from "./pages/Profile.jsx";
 import Friends from "./pages/Friends.jsx";
@@ -65,18 +66,18 @@ const NAV = [
   ["Jogar", [["pve", "Modo Carreira", PveMode], ["pvp", "Ranked", PvpMode], ["pvp-diamantes", "Duelo de teste", DiamondPvp]]],
   ["Meu time", [["decks", "Decks", Decks], ["colecao", "Coleção", Collection], ["combate", "Oficina", CombatShop]]],
   ["Loja", [["loja", "Loja", Shop], ["loja-vip", "Loja VIP", VipShop, "crystal"], ["roleta", "Roleta", Wheel], ["marizetes", "Dotinha+", Marizetes, "crown-plus"]]],
-  ["Social", [["amigos", "Amigos", Friends], ["trocas", "Trocas", Trades], ["leilao", "Leilão", Auctions]]],
+  ["Social", [["comunidade", "Comunidade", Community], ["amigos", "Amigos", Friends], ["trocas", "Trocas", Trades], ["leilao", "Leilão", Auctions]]],
   ["Mais", [["conquistas", "Conquistas", Achievements], ["pedidos", "Pedir personagem", Requests], ["log", "Log", Log]]],
 ];
 // Modo playtester (PLAN-DOTA86-011, SPEC-012 PT3): grupo do menu só para contas com a permissão.
 const PLAYTEST_NAV = ["Teste", [["playtest", "Modo playtester", PlaytestMode]]];
 const PANEL_NAV = ["Painel", [["painel/moderacao", "Moderação", Moderation], ["painel/operacao", "Operação", PilotOperations],
-  ["painel/contas", "Contas", PanelAccounts]]];
+  ["painel/contas", "Contas", PanelAccounts], ["painel/comunidade", "Comunidade", PanelCommunity]]];
 const PAGES = [...NAV, PLAYTEST_NAV, PANEL_NAV].flatMap(([, items]) => items);
 // Apelidos das rotas (PLAN-DOTA86-025 §13, Q13): as rotas internas continuam #/pve e #/pvp.
 const ALIAS = { carreira: "pve", ranked: "pvp", novidades: "log" };
 // Rotas internas, fora do menu (guia vivo da bíblia visual, §12).
-const HIDDEN_PAGES = [["biblia", "Bíblia visual", Bible], ["partidas", "Partidas", OldMatches], ["avisos", "Avisos", NoticesPage],
+const HIDDEN_PAGES = [["biblia", "Bíblia visual", Bible], ["partidas", "Partidas", OldMatches], ["avisos", "Avisos", Community],
   ["perfil", "Perfil", Profile]];
 
 const DISCLAIMER = "Dotinha86 é um fan game sem afiliação com a Valve. Dota 2 é marca da Valve Corporation.";
@@ -294,7 +295,7 @@ function Shell() {
     setLeaveGuard: (fn) => { guardRef.current = fn; } };
   const t = me.today;
   const panelPermissions = { "painel/moderacao": me.moderation?.view, "painel/operacao": me.pilot_operations,
-    "painel/contas": me.manage_panel_accounts };
+    "painel/contas": me.manage_panel_accounts, "painel/comunidade": me.community?.manage };
   const panelLinks = PANEL_NAV[1].filter(([id]) => panelPermissions[id]);
   const navigation = [...NAV, ...(me.playtester ? [PLAYTEST_NAV] : []), ...(panelLinks.length ? [[PANEL_NAV[0], panelLinks]] : [])];
   return (
@@ -312,13 +313,14 @@ function Shell() {
           <div key={group ?? "inicio"} className="nav-group">
             {group && <span className="nav-title">{group}</span>}
             {items.filter(([id]) => (id !== "roleta" || me.wheel) && (id !== "loja-vip" || me.vip_shop)
-              && (id !== "pvp-diamantes" || me.diamond_pvp)).map(([id, label, , icon]) => (
+              && (id !== "pvp-diamantes" || me.diamond_pvp) && (id !== "comunidade" || me.community)).map(([id, label, , icon]) => (
               <a key={id} data-guide={`nav.${id}`} className={`nav ${page === id ? "on" : ""}`} href={`#/${id}`} aria-current={page === id ? "page" : undefined}>
                 <span>{label}</span>{icon && <Glyph id={icon} size={16} className="nav-ico" />}
                 {(id === "trocas" || id === "leilao") && !me.market && <span className="nav-lock">por convite</span>}
                 {id === "pve" && !me.locks?.pve && <NavDeckPower version={me} />}
                 {id === "pvp" && !me.locks?.pvp && <NavRating value={me.rating} />}
                 {id === "loja" && <NavChestDot me={me} />}
+                {id === "comunidade" && <NavPolls community={me.community} />}
                 {id === "roleta" && <NavWheelSpins wheel={me.wheel} />}
                 {me.locks?.[id] && <span className="nav-lock">trancada<span className="sr-only">: precisa da conquista {me.locks[id].name}</span></span>}
               </a>

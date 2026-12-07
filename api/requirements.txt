@@ -3,4 +3,5 @@ psycopg[binary]==3.3.9
 Authlib==1.9.1
 cryptography==50.0.2
 requests==2.34.2
+Pillow==13.0.0            # imagens das votações (aprovada pelo dono em 2026-12-07, PLAN-DOTA86-068)
 gunicorn==27.0.1          # servidor WSGI de produção (dependência aprovada pelo dono em 2026-12-01, B-D0)

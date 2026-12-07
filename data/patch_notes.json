@@ -1,6 +1,15 @@
 {
   "patches": [
     {
+      "version": "2026-12-07.4",
+      "date": "2026-12-07",
+      "title": "Comunidade",
+      "feature": "community",
+      "items": [
+        {"kind": "novidade", "text": "Comunidade: nova página no menu com os avisos e as votações sobre o jogo e a arte das cartas. Vote e acompanhe o que a equipe decidiu."}
+      ]
+    },
+    {
       "version": "2026-12-07.2",
       "date": "2026-12-07",
       "title": "Relógio do jogo",

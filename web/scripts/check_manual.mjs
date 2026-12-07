@@ -13,7 +13,7 @@ const check = (where, cond, extra = "") => { if (!cond) fails.push(`${where} ${e
 
 // Algarismos permitidos fora de marcador: posições, formatos de luta, "1ª", "n+1" e o nome DOTA86.
 const ALLOWED = [/posiç(?:ão|ões) [\d, e]+/g, /\b\dv\d\b/g, /\b5 posições\b/g, /1ª/g, /\bn\+1\b/g, /DOTA86/g];
-const fights = { ...n, fights_on: 1, founder_on: 1, founder_days: 90, wheel_on: 1, sponsorship_on: 1 };
+const fights = { ...n, fights_on: 1, founder_on: 1, founder_days: 90, wheel_on: 1, sponsorship_on: 1, community_on: 1 };
 const duels = { ...n, fights_on: 0 };
 const texts = [duels, fights].flatMap((m) => [
   ...sectionsFor(m).flatMap((s) => sectionText(s).map((t) => [s.id, t])),

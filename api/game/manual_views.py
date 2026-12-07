@@ -6,6 +6,7 @@ from django.views.decorators.http import require_GET
 
 from dota86 import manual
 
+from . import community as CM
 from . import founder
 from . import sponsorship as SPN
 from . import wheel as WH
@@ -23,4 +24,6 @@ def manual_numbers(request, p):
         numbers["wheel_on"] = 1
     if SPN.enabled():                      # idem o Patrocínio
         numbers["sponsorship_on"] = 1
+    if CM.enabled():                       # idem a Comunidade
+        numbers["community_on"] = 1
     return {"numbers": numbers}

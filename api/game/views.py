@@ -22,6 +22,7 @@ from . import missions as M
 from . import activity as A
 from . import char_requests as CRQ
 from . import chat as CH
+from . import community as CM
 from . import clock as CK
 from . import combat as CBT
 from . import diamonds as D
@@ -226,6 +227,7 @@ def me(request, p):
             "requests": CRQ.summary(p),
             "title": AC.title_of(p),
             "founder": FD.state(p),
+            "community": CM.summary(p, request.user),        # None com a Comunidade desligada (PLAN-DOTA86-068)
             "wheel": WH.summary(p),                          # None com a Roleta desligada
             "sponsorship": SPN.summary(p),                   # None com o Patrocínio desligado (PLAN-DOTA86-064)
             "arena": AC.has_arena(p),

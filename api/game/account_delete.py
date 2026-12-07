@@ -11,7 +11,7 @@ from django.db.models import Q
 from . import auctions
 from .models import (Achievement, Auction, AuctionBid, CharacterRequest, DailyActivity, Deck, DefenseDeck, FederatedIdentity, ItemDiscovery,
                      ChatMember, ChatMention, ChatMessage, ChatMute, ChatReport, Friendship, Match, NoticeRead,
-                     Player, PlayerBlock, PlaytestBatch, ProfilePreference, Rating,
+                     Player, PlayerBlock, PlaytestBatch, PollVote, ProfilePreference, Rating,
                      RequestVote, SandboxDeck, SetClaim, Trade)
 
 REMOVED = "Jogador removido"
@@ -60,7 +60,8 @@ def delete(player_id: int) -> dict:
     for model, field in ((Match, "owner"), (DefenseDeck, "player"), (Deck, "owner"), (SandboxDeck, "owner"),
                          (PlaytestBatch, "owner"), (Rating, "player"), (Achievement, "player"),
                          (ItemDiscovery, "player"), (SetClaim, "player"), (RequestVote, "player"),
-                         (CharacterRequest, "requester"), (NoticeRead, "player"), (DailyActivity, "player")):
+                         (CharacterRequest, "requester"), (NoticeRead, "player"), (DailyActivity, "player"),
+                         (PollVote, "player")):
         model.objects.filter(**{field: p}).delete()
     Friendship.objects.filter(Q(first=p) | Q(second=p)).delete()
     PlayerBlock.objects.filter(Q(blocker=p) | Q(blocked=p)).delete()

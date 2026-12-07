@@ -18,7 +18,7 @@ PATH = Path(__file__).resolve().parents[2] / "data" / "patch_notes.json"      # 
 KINDS = ("novidade", "ajuste", "correcao", "em_breve")
 VERSION = re.compile(r"^[0-9A-Za-z._-]{1,32}$")
 # Patch de um recurso com interruptor só aparece quando o recurso está ligado (PLAN-DOTA86-064 B-005).
-FEATURES = {"sponsorship": lambda: _sponsorship_on()}
+FEATURES = {"sponsorship": lambda: _sponsorship_on(), "community": lambda: _community_on()}
 _cache: dict = {"mtime": None, "patches": []}
 
 
@@ -61,6 +61,11 @@ def load() -> list[dict]:
 def _sponsorship_on() -> bool:
     from . import sponsorship
     return sponsorship.enabled()
+
+
+def _community_on() -> bool:
+    from . import community
+    return community.enabled()
 
 
 def _visible(patches: list[dict]) -> list[dict]:

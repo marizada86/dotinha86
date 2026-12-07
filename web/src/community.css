@@ -1,0 +1,32 @@
+/* Comunidade (PLAN-DOTA86-068) */
+.community { max-width: 880px; grid-template-columns: minmax(0, 1fr); }
+.community h2 { margin: 8px 0 0; font-size: 1.05rem; }
+.community button, .community select, .community input:not([type="checkbox"]) { min-height: 40px; }
+.community .field { min-width: 0; max-width: 100%; }
+.poll { display: grid; gap: 10px; min-width: 0; overflow-wrap: anywhere; }
+.poll h3, .poll p { margin: 0; }
+.poll-text { white-space: pre-line; font-size: 14px; }
+.poll-decision { border-left: 3px solid var(--ouro); padding-left: 10px; }
+.poll-options, .poll-images { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.poll .poll-option { display: grid; gap: 4px; width: 100%; text-align: left; justify-content: stretch; justify-items: start; padding: 8px 12px; }
+div.poll-option { border: 1px solid var(--pedra-600); border-radius: var(--raio); }
+.poll-option.mine, .poll-image.mine { border-color: var(--ouro); }
+.poll-label { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-weight: 700; }
+.poll-bar { display: block; width: 100%; height: 6px; background: var(--pedra-950); border-radius: var(--raio); overflow: hidden; }
+.poll-bar i { display: block; height: 100%; background: var(--ouro); }
+.poll-images { grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); }
+.poll-image { display: grid; gap: 6px; align-content: end; min-width: 0; padding: 8px; border: 1px solid var(--pedra-600); border-radius: var(--raio); }
+button.poll-picture { display: grid; place-items: center; padding: 0; background: none; border: 0; box-shadow: none; cursor: zoom-in; }
+.poll-picture > img { display: block; max-width: 100%; max-height: 260px; object-fit: contain; }
+.card.poll-frame { width: 180px; max-width: 100%; min-height: 0; text-align: left; }
+.card.poll-frame .art { display: block; height: 72px; }
+.card.poll-frame .art img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.poll-zoom img { display: block; max-width: 100%; max-height: 70vh; margin: 0 auto; }
+.community-row { display: grid; gap: 6px; min-width: 0; }
+.community-row > p { margin: 0; }
+.community-new { justify-self: start; }
+.community-option { display: grid; gap: 8px; min-width: 0; border: 1px solid var(--pedra-600); border-radius: var(--raio); }
+.community-option button { justify-self: start; }
+.community-thumb { max-width: 220px; max-height: 140px; object-fit: contain; }
+.community-check { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; }
+.notices-vote { display: inline-flex; align-items: center; min-height: 40px; justify-self: start; font-weight: 700; }

@@ -2,6 +2,7 @@ from django.urls import path
 
 from . import account_role_views as arv
 from . import chat_views as cv
+from . import community_views as cmv
 from . import diamond_pvp_views as dpv
 from . import founder_views as fv
 from . import manual_views as mv
@@ -18,6 +19,16 @@ urlpatterns = [
     path("internal/metrics/v1", mtv.metrics_v1),
     path("internal/founder/v1", fv.claims_v1),
     path("founder/report", fv.report),
+    path("community", cmv.index),
+    path("community/polls/<int:poll_id>/vote", cmv.vote),
+    path("community/images/<int:option_id>", cmv.image),
+    path("panel/community", cmv.panel),
+    path("panel/community/polls", cmv.create),
+    path("panel/community/polls/<int:poll_id>", cmv.edit),
+    path("panel/community/polls/<int:poll_id>/<str:action>", cmv.action),
+    path("panel/community/options/<int:option_id>/image", cmv.upload),
+    path("panel/community/notices", cmv.notice_add),
+    path("panel/community/notices/<int:notice_id>/end", cmv.notice_end),
     path("wheel", whv.wheel_view),
     path("wheel/spin", whv.wheel_spin),
     path("wheel/spin-all", whv.wheel_spin_all),

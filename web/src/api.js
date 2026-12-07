@@ -24,9 +24,17 @@ export const ERROR_TEXT = {
 export const errorText = (code) => ERROR_TEXT[code] ?? code;
 
 export async function api(path, body, method = "POST") {
-  const opts = body
+  return send(path, body
     ? { method, headers: { "Content-Type": "application/json", "X-CSRFToken": csrf() }, body: JSON.stringify(body) }
-    : {};
+    : {});
+}
+
+// Envio de arquivo (FormData): o navegador monta o Content-Type.
+export async function apiUpload(path, data) {
+  return send(path, { method: "POST", headers: { "X-CSRFToken": csrf() }, body: data });
+}
+
+async function send(path, opts) {
   let r;
   try {
     r = await fetch(`/api/${path}`, { credentials: "same-origin", ...opts });

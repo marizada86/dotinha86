@@ -334,11 +334,27 @@ const SPONSORSHIP_SECTION = {
   ],
 };
 
+// --- Comunidade (PLAN-DOTA86-068) --------------------------------------------------------------------------------
+// A seção só existe com a Comunidade ligada (`community_on`).
+const COMMUNITY_SECTION = {
+  id: "comunidade", title: "Comunidade", screen: "comunidade",
+  words: "comunidade aviso votacao votar voto enquete resultado decisao arte design carta fixado",
+  blocks: [
+    "A página Comunidade, no grupo Social do menu, reúne os avisos fixados, as votações abertas, os demais avisos e as votações encerradas. O número no menu mostra quantas votações esperam o seu voto.",
+    { h: "Como votar" },
+    "Cada conta com nick tem um voto por votação e pode trocar até o encerramento. A parcial aparece depois do seu voto; quando a votação encerra, o resultado fica visível para todos. Só aparecem os totais: ninguém vê o seu voto.",
+    "Nas votações de arte, toque na imagem para ampliar. Dotinha+ e Pacote Fundador não dão peso extra, e votar não dá prêmio.",
+    { h: "O que o resultado decide" },
+    "A votação orienta a equipe; a decisão final é da equipe Marizverso. Quando houver, a decisão aparece junto da votação encerrada.",
+  ],
+};
+
 export const sectionsFor = (n) => {
   const base = n?.fights_on ? SECTIONS.map(fightSection) : SECTIONS;
   const sections = n?.founder_on ? base.map(founderSection) : base;
   const withWheel = n?.wheel_on ? [...sections, WHEEL_SECTION] : sections;
-  return n?.sponsorship_on ? [...withWheel, SPONSORSHIP_SECTION] : withWheel;
+  const withSponsorship = n?.sponsorship_on ? [...withWheel, SPONSORSHIP_SECTION] : withWheel;
+  return n?.community_on ? [...withSponsorship, COMMUNITY_SECTION] : withSponsorship;
 };
 export const glossaryFor = (n) => (n?.fights_on
   ? GLOSSARY.map((g) => (g[0] in FIGHT_TERMS ? FIGHT_TERMS[g[0]] : g)).filter(Boolean)

@@ -781,3 +781,63 @@ class NoticeRead(models.Model):
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=["player", "notice"], name="unique_notice_read")]
+
+
+class Poll(models.Model):
+    """Votação consultiva da Comunidade (PLAN-DOTA86-068)."""
+    class Kind(models.TextChoices):
+        TEXT = "text", "Texto"
+        IMAGE = "image", "Imagem"
+
+    class Status(models.TextChoices):
+        DRAFT = "draft", "Rascunho"
+        OPEN = "open", "Aberta"
+        CLOSED = "closed", "Encerrada"
+        CANCELLED = "cancelled", "Cancelada"
+
+    title = models.CharField(max_length=80)
+    text = models.CharField(max_length=400, blank=True, default="")
+    kind = models.CharField(max_length=8, choices=Kind.choices, default=Kind.TEXT)
+    status = models.CharField(max_length=10, choices=Status.choices, default=Status.DRAFT, db_index=True)
+    days = models.PositiveSmallIntegerField(default=7)
+    card_kind = models.CharField(max_length=8, blank=True, default="")    # moldura da carta (só votação de imagem)
+    card_id = models.CharField(max_length=60, blank=True, default="")
+    decision = models.CharField(max_length=400, blank=True, default="")
+    cancel_reason = models.CharField(max_length=200, blank=True, default="")
+    created = models.DateTimeField(auto_now_add=True)
+    published = models.DateTimeField(null=True, blank=True)
+    closes = models.DateTimeField(null=True, blank=True)                  # vira a hora do encerramento antecipado
+
+
+class PollOption(models.Model):
+    poll = models.ForeignKey(Poll, on_delete=models.CASCADE, related_name="options")
+    position = models.PositiveSmallIntegerField(default=0)
+    label = models.CharField(max_length=60)
+    alt = models.CharField(max_length=120, blank=True, default="")
+    image = models.BinaryField(null=True, blank=True)                     # WebP regravado pelo servidor
+    image_hash = models.CharField(max_length=16, blank=True, default="")
+
+
+class PollVote(models.Model):
+    poll = models.ForeignKey(Poll, on_delete=models.CASCADE, related_name="votes")
+    player = models.ForeignKey(Player, on_delete=models.CASCADE, related_name="poll_votes")
+    option = models.ForeignKey(PollOption, on_delete=models.CASCADE, related_name="votes")
+    created = models.DateTimeField(auto_now_add=True)
+    updated = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["poll", "player"], name="unique_poll_vote")]
+
+
+class CommunityLog(models.Model):
+    """Quem fez o quê no painel da Comunidade. Guarda só os números, para sobreviver ao rascunho apagado."""
+    actor = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name="+")
+    action = models.CharField(max_length=20)
+    poll_ref = models.PositiveBigIntegerField(null=True, blank=True)
+    notice_ref = models.PositiveBigIntegerField(null=True, blank=True)
+    detail = models.CharField(max_length=200, blank=True, default="")
+    created = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        default_permissions = ()
+        permissions = [("manage_community", "Can manage Dotinha86 community")]

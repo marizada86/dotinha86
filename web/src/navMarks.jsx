@@ -31,3 +31,13 @@ export function NavWheelSpins({ wheel }) {
     </span>
   );
 }
+
+/** Votações abertas em que a conta ainda não votou (PLAN-DOTA86-068). */
+export function NavPolls({ community }) {
+  if (!community?.pending) return null;
+  return (
+    <span className="nav-num" title="Votações esperando o seu voto">
+      <span className="sr-only">: votações esperando o seu voto: </span>{community.pending}
+    </span>
+  );
+}

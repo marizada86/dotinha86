@@ -165,6 +165,8 @@ LOGGING = {
 DOTA86_WHEEL_ON = os.environ.get("DOTA86_WHEEL_ON") == "1"
 # Patrocínio (PLAN-DOTA86-064): desligado por padrão; sem ele as rotas respondem 404.
 DOTA86_SPONSORSHIP_ON = os.environ.get("DOTA86_SPONSORSHIP_ON") == "1"
+# Comunidade (PLAN-DOTA86-068): desligada por padrão; sem ela as rotas respondem 404.
+DOTA86_COMMUNITY_ON = os.environ.get("DOTA86_COMMUNITY_ON") == "1"
 
 DOTA86_FOUNDER_ON = os.environ.get("DOTA86_FOUNDER_ON") == "1"
 DOTA86_FOUNDER_UNTIL = os.environ.get("DOTA86_FOUNDER_UNTIL", "")
