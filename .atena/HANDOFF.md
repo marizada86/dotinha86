@@ -1,5 +1,34 @@
 Atena, vamos continuar o Dotinha86. Leia este contexto antes de qualquer ação.
 
+## Estado em 2026-12-06 (LEIA PRIMEIRO; o bloco de 2026-12-03 abaixo é histórico)
+
+**Plano ativo: PLAN-DOTA86-060** ([plan.md](specs/SPEC-DOTA86-060/plan.md), r6, aprovado por lote). Estado em
+`.atena/state/conversations/local-dotinha86-diamantes-mercado-20261206/plan.yaml`.
+- Aceitos: B-001 a B-014, B-016 e B-017. B-006 a B-009 estão no dev (`1910dd2eb8d7`). B-010 a B-014 (Mercado, Carteira de Diamantes, Loja
+  VIP, Missões e PvP de teste com Diamantes) estão **só locais, sem commit e sem publicação**. A conversão real de
+  Diamantes segue desligada e o PvP com Diamantes exige análise jurídica antes de qualquer publicação.
+- **B-016 (Melhoria do Baú e Virar todas)**: aceito ([BAU-060-B016](evidence/BAU-060-B016.md)). Um Diamante libera Mãos
+  extras, Pular abertura, Quick abrir e a nova Virar todas (pacote `chest_kit`, perk novo `flip_all`).
+- **B-017 (chance de vitória e inventário inimigo)**: aceito ([COMBATE-060-B017](evidence/COMBATE-060-B017.md)). Motor: `engine/dota86/winchance.py` + `winchance_data.py`
+  (gerado); recalibrar com `python -B tools/win_chance_fit.py --write` se o motor de lutas mudar (o teste
+  `tests/test_winchance.py` avisa). A suíte da API tem 1 erro anterior: `test_achievements.PveGateTests`.
+- **B-018 (Loja por fase em Preparar desafio)**: **aceito pelo dono em 2026-12-06** (item quebrado: a loja não deixa escolher, ver PLAN-063)
+  ([LOJA-FASE-060-B018](evidence/LOJA-FASE-060-B018.md)). Regra única `sellsIn` (web/src/deck.js); fixture do front
+  `tests/fixtures/shop_catalog.json` (`python -B tools/shop_fixture.py` se o catálogo mudar; `tests/test_shop_rules.py`
+  avisa). `GET /api/collection` agora traz `reserved`.
+- **Trava ao fechar a batalha** (pedido do dono, depois do rascunho [PLAN-062](vault/drafts/PLAN-DOTA86-062-partida-iniciada-e-partida-contada-r1.md)): implementada local e **aceita pelo dono no playtest (2026-12-06: "Tudo passou")** ([TRAVA-062-batalha](evidence/TRAVA-062-batalha.md)). É do cliente (`localStorage`); o furo do duelo com Diamantes (Lote B do PLAN-062) segue aberto.
+- **Item quebrado** (regra do dono, 2026-12-06): não equipa, sai do deck ao quebrar, some em 24 h sem conserto. Rascunho [PLAN-063](vault/drafts/PLAN-DOTA86-063-item-quebrado-r1.md) com D1 a D7 e lotes A a C, **aprovado (2026-12-06, D1 a D7 e Lote A)**. **Lote A (servidor) implementado local** ([QUEBRADO-063-A](evidence/QUEBRADO-063-A.md)): 13 testes novos; **Lote B (telas e Manual) aprovado e implementado local** ([QUEBRADO-063-B](evidence/QUEBRADO-063-B.md)); **Lote C (playtest do dono) aceito em 2026-12-06 ("Tudo passou"): PLAN-063 fechado.** Pendências herdadas: `broken_expire` sem agendador (entra na publicação), defesa da Ranked não perde o item quebrado, testes com faixas antigas de durabilidade (`test:sandbox` e 4 do app `game`).
+- **PLAN-062 Lote A (prova de abandono)**: aprovado e feito ([ABANDONO-062-A](evidence/ABANDONO-062-A.md)). PvE, Carreira e Ranked contam ao abandonar; só o duelo com Diamantes de teste escapa (teste `expectedFailure`). Lotes B e D e o restante do C aguardam aprovação; Q0 sem resposta.
+- **PLAN-062 Lote B (duelo liquidado no `start`)**: aprovado e implementado local ([DUELO-062-B](evidence/DUELO-062-B.md)). 19 testes; playtest do duelo no ambiente do B-014 pendente. Replay do duelo, Lote D e o resto do C seguem sem aprovação.
+- **PLAN-062 Lote C (batalha do duelo)**: aprovado (D1 a D4) e implementado local ([DUELO-062-C](evidence/DUELO-062-C.md)). O duelo grava o replay, abre a janela no início, trava a tela se fechar e tem Ver batalha; o convidado vê os lados trocados. Playtest do dono pendente (ambiente 5190).
+- Próximos: B-019
+  (Pro Net regional) pede piloto antes de expandir; B-012 ainda deve os demais grupos de melhoria (preços a aprovar).
+- Fora do PLAN-060: SPEC-061 (arte fã-made Tier 1) está em DRAFT, sem plano ativo.
+- O `.env` local liga o Fundador (`DOTA86_FOUNDER_ON=1`): para a suíte da API use `DOTA86_FOUNDER_ON=` (senão 2 testes de
+  `test_founder` falham). Docker Desktop costuma estar desligado: `Start-Process "$env:LOCALAPPDATA\Programs\DockerDesktop\Docker Desktop.exe"`.
+- Ambientes isolados de QA ficam em `.atena/generated/` (`b014-diamond-pvp-qa.ps1`, `b016-chest-qa.ps1`); rode sem
+  redirecionar a saída (`*>` no PowerShell 5.1 faz o stderr do Docker virar erro).
+
 ## Estado em 2026-12-03 (LEIA ESTE; tudo abaixo é histórico e pode estar vencido)
 
 **No ar** (`dota86-dev.marizverso.com`): `59c140588f00`, migrações até `0036` ([DEV-r19](evidence/DEV-r19.md)). O dono

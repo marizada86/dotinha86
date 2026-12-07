@@ -1,12 +1,14 @@
 ---
 id: SPEC-DOTA86-060
-revision: 2
+revision: 3
 status: DRAFT
 origin: guided
 created: 2026-12-05
 ---
 
 # Dotinha86 · Carreira, Decks, economia e social
+
+A revisão r4 do roteiro inclui carteira local de Diamantes, Loja VIP, recompensas por ciclos de missões, regressão do Mercado, simulação de PvP e auditoria das entregas ausentes do site. [Escopo, dependências e aceites](plan.md).
 
 ## Resultado esperado
 

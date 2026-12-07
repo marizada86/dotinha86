@@ -1,0 +1,9 @@
+version: 2
+conversation:
+  key: local-01a24710-ca2b-72d1-93c7-5d3e64726e59
+  kind: local
+  evidence: "User requested a faithful fan-made prompt plan starting with Tier 1 teams and selected per-batch approval."
+active_plan: null
+plan_cursor: null
+suspension: null
+deferred_requests: []

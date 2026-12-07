@@ -1,0 +1,27 @@
+# Dotinha86 · B-010 · Regressão de Trocas e Leilão
+
+O usuário autorizou o lote por “autorizado”. A versão de produto é a candidata r2 preparada no B-015 sobre `643e3e05579d`, patch SHA-256 `5b944f45bc728b488efdb6fd1ca0775b3e8b43ff07a744e92d337e0e6898518c`. A única alteração aplicada à candidata nesta rodada é a suíte `api/game/test_market.py`. O alvo de PostgreSQL e navegador é o projeto local `dotinha86-b010-r2-qa`, com web apenas no loopback `127.0.0.1:5186` e federação, carteira e Pacote Fundador desativados.
+
+| Cenário | Evidência desta rodada |
+| --- | --- |
+| Leilão por API | Passou em SQLite. Lance abaixo do mínimo e saldo insuficiente preservam saldo e lançamentos. Cancelamento antes de lance, reserva, prorrogação, reembolso, expiração e liquidação idempotente cobertos. |
+| Trocas por API | Passou em SQLite. Proposta, contraproposta, aceite com revisão, recusa, cancelamento e expiração. Teste cruzado sequencial confirma que anunciar a carta invalida uma proposta pendente e trava a carta. |
+| Acesso | Passou em SQLite. Três elegíveis e uma externa na lista fechada. Conta externa passa a acessar com o Mercado global. Requisição anônima recebe `401`. |
+| Concorrência | Três casos pulados em SQLite. Em PostgreSQL, os casos cobrem aceites conflitantes, corrida Trocas × Leilão e dois lances iguais seguidos de dois processos separados de liquidação e uma nova execução. |
+| Navegador | Troca completa validada em 390 px. Em desktop, anúncio de Axe, dois lances, devolução à Bia e resultado da liquidação após recarregar confirmados. |
+
+`game.test_market` e `game.test_pilot_operations` em SQLite: **16 cenários, 13 aprovados, três pulados e zero falhas**. O preflight validou a sintaxe PowerShell e Python e as portas e variáveis efetivas no Compose. A execução do [runner](../generated/b010-market-qa.ps1) parou em `permission denied` no daemon Docker deste executor antes de iniciar o banco do B-010. O ensaio de PostgreSQL do B-015 permanece como referência e não cobre os novos casos.
+
+## Playtest com a API real
+
+- O usuário executou o runner no PowerShell. Os 16 testes passaram em PostgreSQL, incluindo as três corridas, com `PASS_B010_POSTGRES_QA`, `PASS_B010_VISUAL_SEED` e `PASS_B010_VISUAL_READY`. Banco, API e web reportaram `Healthy`.
+- No navegador, Ana publicou Axe no anúncio `#1` por 40 Pontos. Bia deu 40 e ficou com 60 disponíveis. Caio deu 41 e ficou com 59 disponíveis e 41 reservados. Bia voltou a 100 e viu o lance como **Coberto**. A quarta conta abriu Trocas e Leilão no cenário global.
+- Em 390 px, Bia aceitou a proposta `#1`, Lina por Luna. Depois de recarregar, a proposta aparecia como **Aceita** e Lina estava no inventário da Bia. Ana viu Luna no inventário. As duas mantiveram 100 Pontos. As dimensões medidas da página foram 390 px de largura e 390 px de largura rolável. Na troca de sessão móvel, foi necessário recarregar para recolher o menu lateral em algumas transições. A causa não foi isolada.
+- O terminal do agente perdeu acesso ao pipe Docker. A opção `-Liquidar` retoma o projeto de QA, usa somente o anúncio sintético `#1` e confere carta, saldos, taxa e lançamentos após a liquidação. A execução efetiva no PostgreSQL permanecia pendente nesta retomada.
+- O usuário executou `-Liquidar`. PostgreSQL, API e web estavam saudáveis. O comando registrou um encerramento, `QA_AUCTION_SOLD`, taxa de 3, líquido de 38 e `PASS_B010_VISUAL_SETTLEMENT`. O runner confirmou saldos Ana 138, Bia 100 e Caio 59, um único pagamento e a reserva da carta liberada.
+- Após recarregar o navegador, o anúncio de Axe apareceu como **Vendido** por 41 Pontos. Caio viu Axe no inventário e 59 Pontos. Ana viu 138 Pontos e os detalhes com taxa de 3 e líquido de 38. Regressão técnica concluída. A avaliação pessoal da interface pelo usuário não foi registrada. Quando a carteira de Diamantes existir, reexecutar a regressão central e conferir seus saldos antes e depois, conforme o plano.
+
+1. No PowerShell do usuário, rodar `& 'D:\dev\marizverso\games\dota86\.atena\generated\b010-market-qa.ps1'`. A execução completa deve imprimir `PASS_B010_POSTGRES_QA` e `PASS_B010_VISUAL_READY`. Abrir a web em `http://127.0.0.1:5186`. As contas começam com 100 Pontos e usam login de desenvolvimento sem senha. Capturar a saída do runner como evidência.
+2. Em desktop, entrar como `qa-b010-ana` e anunciar Axe por 40 Pontos. Entrar como `qa-b010-bia` e dar 40. Entrar como `qa-b010-caio` e dar 41. Bia deve voltar a 100 Pontos quando perder a liderança. Para adiantar somente o anúncio sintético, rodar o mesmo script com `-Liquidar`. Em Encerrados, conferir a transferência de Axe para Caio, seu saldo de 59 Pontos e a entrada líquida de 38 Pontos para Ana. Recarregar e conferir se o resultado persiste.
+3. Em tela estreita, entrar como `qa-b010-bia`. Em Trocas, abrir **Minha vitrine**, escolher **Qualquer jogador** e disponibilizar Luna. Como `qa-b010-ana`, buscar `MercadoBia` e propor Lina por Luna. Como Bia, abrir a proposta, aguardar o prazo de revisão da tela e aceitar. Conferir o histórico e os novos inventários de ambas as contas após recarregar. Esta troca não deve movimentar Pontos.
+4. Registrar onde os controles dificultaram entender destinatário, saldo, situação final ou posse da carta. O mesmo script com `-Resumo` imprime a posição das cartas, os saldos, o estado das propostas/anúncios e o Ledger das contas de QA. A conta `qa-b010-fora` serve para verificar acesso global na interface. O cenário de lista fechada é verificado separadamente pela suíte automatizada.

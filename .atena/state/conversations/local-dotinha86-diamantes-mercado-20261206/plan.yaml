@@ -1,0 +1,103 @@
+version: 2
+conversation:
+  key: local-dotinha86-diamantes-mercado-20261206
+  kind: local
+  evidence: "Conversa que recebeu o link do prompt de Diamantes e Mercado (libfile_c0c84ce290148191907672d0344b38a9) para propor a revisão do PLAN-DOTA86-060."
+active_plan:
+  id: PLAN-DOTA86-060
+  spec_id: SPEC-DOTA86-060
+  current_step: S-018
+  total_steps: 19
+  status: ACTIVE
+  approval:
+    mode: per-batch
+    checkpoint: B-018
+    status: APPROVED
+    approval_evidence: "Aprovado, segue B-018"
+plan_cursor:
+  current: "S-018 aceito (2026-12-06: \"Aceito e aprovo\"). Trilha paralela: PLAN-DOTA86-063 (item quebrado) aceito; PLAN-DOTA86-062 Lote A (prova de abandono) aprovado e em execução."
+  next: "B-019 (Pro Net regional) pede piloto antes de expandir. B-012 segue com os demais grupos de melhoria, que pedem preços aprovados."
+suspension: null
+deferred_requests: []
+current_validation:
+  batch: PLAN-DOTA86-062-C
+  status: PLAYTEST_PENDING
+  note_c: "Lote B aceito no playtest (2026-12-07). Lote C (batalha do duelo, D1 a D4 aprovados) implementado local: .atena/evidence/DUELO-062-C.md"
+  approval: "Aprovo o Lote B"
+  evidence: ".atena/evidence/DUELO-062-B.md"
+  result_lote_a: "ABANDONO-062-A concluído local"
+  result_b: "19 testes do duelo passam; API 573 testes com as 3 falhas anteriores. Duelo no navegador não exercitado."
+  legacy_evidence_a: ".atena/evidence/ABANDONO-062-A.md"
+  result: "6 testes em PostgreSQL: PvE, Carreira e Ranked contam ao abandonar; o duelo escapa (expectedFailure). Sem mudança de regra."
+  approval: "Aceito e aprovo"
+  note: "Lote A do PLAN-062: testes de abandono por caminho (Carreira, Pro Net, Início, Ranked, duelo). Sem mudança de regra."
+last_validation_b018:
+  batch: B-018
+  status: COMPLETED
+  approval: "Aceito e aprovo"
+  evidence: ".atena/evidence/LOJA-FASE-060-B018.md"
+  result: "Motor 234 testes, `test:shop` e demais checagens web OK, API 551 de 552 (o erro é o de test_achievements.PveGateTests, anterior ao lote). Regra de elegibilidade única, igual à do motor, com previsão exata no Início. Conferido na tela com API real em 800 e 390 px (Mid, Late Secreta com fila cheia, escolha, Esc). Playtest humano pendente em 127.0.0.1:5191 (qa-b017-ana)."
+completed_checkpoint:
+  batch: B-017
+  status: COMPLETED
+  approval: "Aprovado, segue B-018"
+  evidence: ".atena/evidence/COMBATE-060-B017.md"
+  result: "Motor 228 testes, checagens web OK, API 548 de 549 (1 erro anterior ao lote em test_achievements.PveGateTests). Calibração em amostra separada: Brier 0,2193 contra 0,25, maior diferença por faixa 2,9%. Early e mid ficam perto de 50% por desenho, decisão aceita. Aceite do usuário após explicação das decisões."
+previous_completed_checkpoint:
+  batch: B-013
+  status: COMPLETED
+  approval: "tudo aprovado"
+  evidence: ".atena/evidence/MISSOES-060-B013.md"
+  result: "119 testes passaram em PostgreSQL, ambiente isolado pronto e lote aceito pelo usuário. Ativação no site segue pendente."
+earlier_completed_checkpoints:
+  - batch: B-016
+    status: COMPLETED
+    approval: "Aprovado, segue B-017"
+    evidence: ".atena/evidence/BAU-060-B016.md"
+    result: "173 testes passaram em PostgreSQL isolado (PASS_B016_CHEST_POSTGRES_QA), motor 220 e web OK. Conferido na tela com API real em 800 e 390 px. Três decisões da evidência aceitas."
+  - batch: B-014
+    status: COMPLETED
+    approval: "Playtest aprovado pelo usuário"
+    evidence: ".atena/evidence/PVP-060-B014.md"
+    result: "66 testes passaram em PostgreSQL e o playtest em duas sessões foi aprovado. Publicação segue vedada: exige análise jurídica separada."
+  - batch: B-012
+    status: COMPLETED
+    approval: "Playtest aprovado pelo usuário"
+    evidence: ".atena/evidence/LOJA-VIP-060-B012.md"
+    result: "82 testes passaram em PostgreSQL. O usuário aprovou o lote e pediu destaque exclusivo para o saldo de Diamantes no cabeçalho."
+  - batch: B-011
+    status: COMPLETED
+    approval: "autorizado"
+    evidence: ".atena/evidence/DIAMANTES-060-B011.md"
+    result: "75 testes passaram em PostgreSQL. PASS_B011_DIAMONDS_POSTGRES_QA. Conversão real desabilitada até validação com a Central."
+  - batch: B-010
+    status: COMPLETED
+    approval: "autorizado"
+    evidence: ".atena/evidence/MERCADO-060-B010.md"
+    result: "16 testes PostgreSQL passaram. Trocas em 390 px e Leilão em desktop verificados, com liquidação e recarga."
+proposed_revision:
+  plan_id: PLAN-DOTA86-060
+  base_revision: 3
+  revision: 4
+  status: APPROVED
+  scope_approval: "plano aprovado por lote"
+  classification: PLAN_CHANGE_REQUEST
+  proposed_approval_mode: per-batch
+  checkpoint: B-015
+  proposal: ".atena/specs/SPEC-DOTA86-060/plan.md"
+previous_approved_revision:
+  base_revision: 4
+  revision: 5
+  status: APPROVED
+  classification: PLAN_CHANGE_REQUEST
+  scope_approval: "O resto está aprovado de acordo com as recomendações"
+  decision: "Melhoria do Baú por 1 Diamante, com todos os botões de melhoria do baú, incluindo Virar todas. Depende da carteira de Diamantes do B-011."
+  path: ".atena/specs/SPEC-DOTA86-060/plan.md"
+approved_revision:
+  base_revision: 5
+  revision: 6
+  status: APPROVED
+  classification: PLAN_CHANGE_REQUEST
+  scope_approval: "55 fragmentos*"
+  decision: "B-013 concede 55 Fragmentos por missão diária concluída, uma vez por jogador, missão e dia."
+  path: ".atena/specs/SPEC-DOTA86-060/plan.md"

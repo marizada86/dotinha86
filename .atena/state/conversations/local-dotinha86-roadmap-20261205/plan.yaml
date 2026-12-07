@@ -7,18 +7,18 @@ active_plan:
   id: PLAN-DOTA86-060
   spec_id: SPEC-DOTA86-060
   revision: 3
-  current_step: S-005
+  current_step: S-009
   total_steps: 9
   status: ACTIVE
   approval:
     mode: per-batch
-    checkpoint: B-005
+    checkpoint: B-009
     status: APPROVED
     scope_approval: "plano aprovado por lote"
-    checkpoint_approval: "autorizado"
+    checkpoint_approval: "aprovado, continue"
 plan_cursor:
-  current: "B-005 com aceite técnico local. Chat, moderação e operação conferidos no navegador, com worker em execução no Compose com PostgreSQL."
-  next: "Candidata isolada do B-005 preparada sobre 59c140588f00. Revisar o patch em árvore separada antes de congelar e empacotar pelo atualizador oficial."
+  current: "B-006 a B-009 publicados no dota86-dev em 1910dd2eb8d7. Roleta aceita pelo usuário."
+  next: "Confirmar e alinhar as cotações 3/9/18 na Central antes de publicar o B-004 no dev. O pacote 1910dd2eb8d7 conserva 5/15/30. Validar depois o crédito mensal. Em paralelo, conferir o expurgo do Chat após a próxima janela diária."
 completed:
   - id: B-001
     approval_evidence: "autorizado"
@@ -42,9 +42,25 @@ milestones:
     evidence: ".atena/evidence/MISSOES-060-B004.md"
     status: local-implementation-ready-central-pending
   - id: B-005
-    approval_evidence: "autorizado"
+    approval_evidence: "aprovado, pode seguir; todos estão vendo normal o trocas e leilão"
     evidence: ".atena/evidence/PILOTO-SOCIAL-060-B005.md"
-    status: local-technical-validation-passed-operational-acceptance-pending
+    status: published-accepted-by-user
+  - id: B-006
+    approval_evidence: "aprovado após a correção de Reparar favoritas"
+    evidence: ".atena/specs/SPEC-DOTA86-060/forja-avulsas-b006.md"
+    status: published-accepted-by-user
+  - id: B-007
+    approval_evidence: "aprovado"
+    evidence: ".atena/specs/SPEC-DOTA86-060/album-b007.md"
+    status: published-accepted-by-user
+  - id: B-008
+    approval_evidence: "aprovado"
+    evidence: ".atena/specs/SPEC-DOTA86-060/abertura-b008.md"
+    status: published-accepted-by-user
+  - id: B-009
+    approval_evidence: "tudo certo com a roleta, após a publicação no dev"
+    evidence: ".atena/specs/SPEC-DOTA86-060/roleta-b009.md"
+    status: published-accepted-by-user
 suspension: null
 deferred_requests: []
 proposed_revision:
