@@ -56,7 +56,11 @@ def summary(p: Player, user) -> dict | None:
     if not enabled():
         return None
     pending = _open(timezone.now()).exclude(votes__player=p).count() if _can_vote(p) else 0
-    return {"pending": pending, "manage": can_manage(user)}
+    out = {"pending": pending, "manage": can_manage(user)}
+    from . import posts                      # o Mural (PLAN-DOTA86-071) depende deste módulo
+    if posts.enabled():
+        out["posts"] = posts.summary(user)
+    return out
 
 
 def _with_options(qs):

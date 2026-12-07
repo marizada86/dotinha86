@@ -29,4 +29,26 @@ button.poll-picture { display: grid; place-items: center; padding: 0; background
 .community-option button { justify-self: start; }
 .community-thumb { max-width: 220px; max-height: 140px; object-fit: contain; }
 .community-check { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; }
+/* Mural (PLAN-DOTA86-071) */
+.community .tabs button { min-height: 40px; }
+.community button.chip, .community button.small { min-height: 40px; }
+.community-pane { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); }
+.community-pane[hidden] { display: none; }
+.wall, .wall-form, .post { grid-template-columns: minmax(0, 1fr); }
+.wall-lead { margin: 0; }
+.wall-filters { justify-content: space-between; }
+.wall-form { display: grid; gap: 10px; }
+.wall-form textarea { width: 100%; resize: vertical; padding: 8px 10px; font: 400 15px var(--fonte-texto);
+  color: var(--texto); background: var(--pedra-700); border: 1px solid var(--pedra-600); border-radius: var(--raio); }
+.wall-form p, .wall-form ul { margin: 0; }
+.post { display: grid; gap: 8px; min-width: 0; overflow-wrap: anywhere; }
+.post h3, .post p { margin: 0; }
+.post .spacer { flex: 1; }
+.post-head { gap: 6px; }
+.post-text { white-space: pre-line; font-size: 14px; }
+.post-reply { display: grid; gap: 4px; border-left: 3px solid var(--ouro); padding-left: 10px; }
+.wall-form input[type="file"] { padding: 7px 10px; min-width: 0; max-width: 100%; }
+.post-preview { max-width: 100%; max-height: 220px; object-fit: contain; justify-self: start; }
+button.post-picture { display: grid; justify-content: start; padding: 0; background: none; border: 0; box-shadow: none; cursor: zoom-in; }
+.post-picture img { display: block; max-width: 100%; max-height: 360px; object-fit: contain; border-radius: var(--raio); }
 .notices-vote { display: inline-flex; align-items: center; min-height: 40px; justify-self: start; font-weight: 700; }

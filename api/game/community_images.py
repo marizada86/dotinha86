@@ -19,14 +19,14 @@ FORMATS = ("PNG", "JPEG", "WEBP")
 BAD_FILE = "Envie uma imagem PNG, JPEG ou WebP válida."
 
 
-def convert(data: bytes) -> bytes:
+def convert(data: bytes, max_side: int = MAX_SIDE, max_pixels: int = MAX_PIXELS) -> bytes:
     try:
         with Image.open(BytesIO(data), formats=FORMATS) as img:
-            if img.width * img.height > MAX_PIXELS:
-                raise GameError("Imagem grande demais: use até 4000 × 4000 pixels.")
+            if img.width * img.height > max_pixels:
+                raise GameError(f"Imagem grande demais: o limite é {max_pixels // 1_000_000} milhões de pixels.")
             out = ImageOps.exif_transpose(img)
             out = out.convert("RGBA" if out.has_transparency_data else "RGB")
-            out.thumbnail((MAX_SIDE, MAX_SIDE))
+            out.thumbnail((max_side, max_side))
             out.info = {}                                  # sem EXIF, perfil de cor ou comentário
             buf = BytesIO()
             out.save(buf, "WEBP", quality=88, method=4)

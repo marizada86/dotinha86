@@ -841,3 +841,104 @@ class CommunityLog(models.Model):
     class Meta:
         default_permissions = ()
         permissions = [("manage_community", "Can manage Dotinha86 community")]
+
+
+class Post(models.Model):
+    """Post de jogador no Mural da comunidade (PLAN-DOTA86-071). Recusado, removido ou apagado fica sem título e texto;
+    a linha continua para contar o limite diário de envios."""
+    class Kind(models.TextChoices):
+        TIP = "tip", "Dica"
+        IDEA = "idea", "Ideia para o jogo"
+
+    class Status(models.TextChoices):
+        PENDING = "pending", "Aguardando análise"
+        PUBLISHED = "published", "Publicado"
+        HELD = "held", "Em revisão"
+        REJECTED = "rejected", "Recusado"
+        REMOVED = "removed", "Removido"
+        DELETED = "deleted", "Apagado pelo autor"
+
+    class Reply(models.TextChoices):
+        SEEN = "seen", "Vista pela equipe"
+        REVIEWING = "reviewing", "Em análise"
+        DONE = "done", "Entrou no jogo"
+        DECLINED = "declined", "Não vai entrar"
+
+    author = models.ForeignKey(Player, on_delete=models.CASCADE, related_name="posts")
+    nonce = models.UUIDField()                                            # reenvio do mesmo pedido não duplica
+    kind = models.CharField(max_length=4, choices=Kind.choices)
+    title = models.CharField(max_length=60, blank=True, default="")
+    text = models.CharField(max_length=600, blank=True, default="")
+    status = models.CharField(max_length=9, choices=Status.choices, default=Status.PENDING, db_index=True)
+    reason = models.CharField(max_length=200, blank=True, default="")     # da recusa ou remoção; o autor vê
+    reply_status = models.CharField(max_length=9, choices=Reply.choices, blank=True, default="")
+    reply = models.CharField(max_length=400, blank=True, default="")      # resposta oficial
+    created = models.DateTimeField(default=timezone.now)
+    published = models.DateTimeField(null=True, blank=True, db_index=True)   # primeira aprovação
+
+    class Meta:
+        default_permissions = ()
+        constraints = [models.UniqueConstraint(fields=["author", "nonce"], name="post_nonce_unique")]
+
+
+class PostImage(models.Model):
+    """Imagem de um post, separada para a lista não carregar os bytes. WebP regravado pelo servidor."""
+    post = models.OneToOneField(Post, on_delete=models.CASCADE, related_name="picture")
+    data = models.BinaryField()
+    digest = models.CharField(max_length=16)
+    alt = models.CharField(max_length=120)
+
+    class Meta:
+        default_permissions = ()
+
+
+class PostLike(models.Model):
+    post = models.ForeignKey(Post, on_delete=models.CASCADE, related_name="likes")
+    player = models.ForeignKey(Player, on_delete=models.CASCADE, related_name="post_likes")
+    created = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        default_permissions = ()
+        constraints = [models.UniqueConstraint(fields=["post", "player"], name="post_like_unique")]
+
+
+class PostReport(models.Model):
+    class Category(models.TextChoices):
+        HARASSMENT = "harassment", "Assédio ou ofensa"
+        SPAM = "spam", "Spam"
+        IMAGE = "image", "Imagem imprópria"
+        OTHER = "other", "Outro"
+
+    post = models.ForeignKey(Post, on_delete=models.CASCADE, related_name="reports")
+    reporter = models.ForeignKey(Player, on_delete=models.SET_NULL, null=True, related_name="post_reports")
+    category = models.CharField(max_length=10, choices=Category.choices)
+    handled = models.BooleanField(default=False)
+    created = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        default_permissions = ()
+        constraints = [models.UniqueConstraint(fields=["post", "reporter"], name="post_report_unique")]
+
+
+class PostSuspension(models.Model):
+    """Conta impedida só de publicar no Mural."""
+    player = models.OneToOneField(Player, on_delete=models.CASCADE, related_name="post_suspension")
+    reason = models.CharField(max_length=200)
+    created = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        default_permissions = ()
+
+
+class PostLog(models.Model):
+    """Quem fez o quê na moderação do Mural. Guarda só os números."""
+    actor = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name="+")
+    action = models.CharField(max_length=12)
+    post_ref = models.PositiveBigIntegerField(null=True, blank=True)
+    player_ref = models.PositiveBigIntegerField(null=True, blank=True)
+    detail = models.CharField(max_length=200, blank=True, default="")
+    created = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        default_permissions = ()
+        permissions = [("moderate_posts", "Can moderate Dotinha86 community posts")]

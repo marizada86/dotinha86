@@ -8,6 +8,7 @@ from dota86 import manual
 
 from . import community as CM
 from . import founder
+from . import posts as PS
 from . import sponsorship as SPN
 from . import wheel as WH
 from .views import api
@@ -26,4 +27,6 @@ def manual_numbers(request, p):
         numbers["sponsorship_on"] = 1
     if CM.enabled():                       # idem a Comunidade
         numbers["community_on"] = 1
+    if PS.enabled():                       # idem o Mural, com os limites lidos do código
+        numbers.update(PS.manual_numbers())
     return {"numbers": numbers}

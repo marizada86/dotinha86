@@ -10,6 +10,7 @@ from . import market_views as mk
 from . import moderation_views as mdv
 from . import metrics_views as mtv
 from . import playtest_views as pv
+from . import post_views as psv
 from . import sponsorship_views as spv
 from . import views as v
 from . import wheel_views as whv
@@ -29,6 +30,15 @@ urlpatterns = [
     path("panel/community/options/<int:option_id>/image", cmv.upload),
     path("panel/community/notices", cmv.notice_add),
     path("panel/community/notices/<int:notice_id>/end", cmv.notice_end),
+    path("posts", psv.index),
+    path("posts/create", psv.create),
+    path("posts/<int:post_id>/image", psv.image),
+    path("posts/<int:post_id>/like", psv.like),
+    path("posts/<int:post_id>/report", psv.report),
+    path("posts/<int:post_id>/delete", psv.delete),
+    path("panel/posts", psv.panel),
+    path("panel/posts/<int:post_id>/<str:action>", psv.action),
+    path("panel/posts/authors/<int:player_id>/<str:action>", psv.author),
     path("wheel", whv.wheel_view),
     path("wheel/spin", whv.wheel_spin),
     path("wheel/spin-all", whv.wheel_spin_all),

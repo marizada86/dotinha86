@@ -40,10 +40,11 @@ import { TitleTag } from "./Title.jsx";
 import LockedPage from "./Locked.jsx";
 import NickDialog from "./NickDialog.jsx";
 import { NavDeckPower } from "./deckPower.jsx";
-import { NavChestDot, NavPolls, NavRating, NavWheelSpins } from "./navMarks.jsx";
+import { NavChestDot, NavPolls, NavQueue, NavRating, NavWheelSpins } from "./navMarks.jsx";
 import AccountCard from "./AccountCard.jsx";
 import Community from "./pages/Community.jsx";
 import PanelCommunity from "./pages/PanelCommunity.jsx";
+import PanelPosts from "./pages/PanelPosts.jsx";
 import RecentPlayers from "./RecentPlayers.jsx";
 import Profile from "./pages/Profile.jsx";
 import Friends from "./pages/Friends.jsx";
@@ -73,7 +74,8 @@ const NAV = [
 // Modo playtester (PLAN-DOTA86-011, SPEC-012 PT3): grupo do menu só para contas com a permissão.
 const PLAYTEST_NAV = ["Teste", [["playtest", "Modo playtester", PlaytestMode]]];
 const PANEL_NAV = ["Painel", [["painel/moderacao", "Moderação", Moderation], ["painel/operacao", "Operação", PilotOperations],
-  ["painel/contas", "Contas", PanelAccounts], ["painel/comunidade", "Comunidade", PanelCommunity]]];
+  ["painel/contas", "Contas", PanelAccounts], ["painel/comunidade", "Comunidade", PanelCommunity],
+  ["painel/mural", "Mural", PanelPosts]]];
 const PAGES = [...NAV, PLAYTEST_NAV, PANEL_NAV].flatMap(([, items]) => items);
 // Apelidos das rotas (PLAN-DOTA86-025 §13, Q13): as rotas internas continuam #/pve e #/pvp.
 const ALIAS = { carreira: "pve", ranked: "pvp", novidades: "log" };
@@ -296,7 +298,8 @@ function Shell() {
     setLeaveGuard: (fn) => { guardRef.current = fn; } };
   const t = me.today;
   const panelPermissions = { "painel/moderacao": me.moderation?.view, "painel/operacao": me.pilot_operations,
-    "painel/contas": me.manage_panel_accounts, "painel/comunidade": me.community?.manage };
+    "painel/contas": me.manage_panel_accounts, "painel/comunidade": me.community?.manage,
+    "painel/mural": me.community?.posts?.moderate };
   const panelLinks = PANEL_NAV[1].filter(([id]) => panelPermissions[id]);
   const navigation = [...NAV, ...(me.playtester ? [PLAYTEST_NAV] : []), ...(panelLinks.length ? [[PANEL_NAV[0], panelLinks]] : [])];
   return (
@@ -322,6 +325,7 @@ function Shell() {
                 {id === "pvp" && !me.locks?.pvp && <NavRating value={me.rating} />}
                 {id === "loja" && <NavChestDot me={me} />}
                 {id === "comunidade" && <NavPolls community={me.community} />}
+                {id === "painel/mural" && <NavQueue posts={me.community?.posts} />}
                 {id === "roleta" && <NavWheelSpins wheel={me.wheel} />}
                 {me.locks?.[id] && <span className="nav-lock">trancada<span className="sr-only">: precisa da conquista {me.locks[id].name}</span></span>}
               </a>

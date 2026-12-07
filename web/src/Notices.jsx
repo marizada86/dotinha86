@@ -60,7 +60,7 @@ export default function HomeNotices({ ctx }) {
       ))}
       {st && !st.home.length && !ctx.me.founder?.offer && <p className="small muted notices-empty">Nenhum aviso novo.</p>}
       {ctx.me.community?.pending > 0 && (
-        <a className="notices-vote" href="#/comunidade">{pendingText(ctx.me.community.pending)}</a>
+        <a className="notices-vote" href="#/comunidade?aba=equipe">{pendingText(ctx.me.community.pending)}</a>
       )}
       <div className="notices-foot">
         <a className="small notices-all" href={ctx.me.community ? "#/comunidade" : "#/avisos"}>

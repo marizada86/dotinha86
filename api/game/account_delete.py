@@ -11,7 +11,8 @@ from django.db.models import Q
 from . import auctions
 from .models import (Achievement, Auction, AuctionBid, CharacterRequest, DailyActivity, Deck, DefenseDeck, FederatedIdentity, ItemDiscovery,
                      ChatMember, ChatMention, ChatMessage, ChatMute, ChatReport, Friendship, Match, NoticeRead,
-                     Player, PlayerBlock, PlaytestBatch, PollVote, ProfilePreference, Rating,
+                     Player, PlayerBlock, PlaytestBatch, PollVote, Post, PostLike, PostReport, PostSuspension,
+                     ProfilePreference, Rating,
                      RequestVote, SandboxDeck, SetClaim, Trade)
 
 REMOVED = "Jogador removido"
@@ -61,7 +62,8 @@ def delete(player_id: int) -> dict:
                          (PlaytestBatch, "owner"), (Rating, "player"), (Achievement, "player"),
                          (ItemDiscovery, "player"), (SetClaim, "player"), (RequestVote, "player"),
                          (CharacterRequest, "requester"), (NoticeRead, "player"), (DailyActivity, "player"),
-                         (PollVote, "player")):
+                         (PollVote, "player"), (Post, "author"), (PostLike, "player"),
+                         (PostSuspension, "player")):
         model.objects.filter(**{field: p}).delete()
     Friendship.objects.filter(Q(first=p) | Q(second=p)).delete()
     PlayerBlock.objects.filter(Q(blocker=p) | Q(blocked=p)).delete()
@@ -71,6 +73,7 @@ def delete(player_id: int) -> dict:
     ChatMention.objects.filter(recipient=p).delete()
     ChatMute.objects.filter(target=p).delete()
     ChatReport.objects.filter(reporter=p).update(reporter=None)
+    PostReport.objects.filter(reporter=p).update(reporter=None)
     Trade.objects.filter(sender=p).update(sender=None)
     Trade.objects.filter(recipient=p).update(recipient=None)
     Auction.objects.filter(seller=p).update(seller=None)

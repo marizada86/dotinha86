@@ -352,12 +352,32 @@ const COMMUNITY_SECTION = {
   ],
 };
 
+// --- Mural da comunidade (PLAN-DOTA86-071) -----------------------------------------------------------------------
+// A seção só existe com o Mural ligado (`posts_on`).
+const WALL_SECTION = {
+  id: "mural", title: "Mural da comunidade", screen: "comunidade",
+  words: "mural comunidade post postar publicar dica ideia sugestao imagem print curtir curtida denunciar denuncia regras resposta equipe",
+  blocks: [
+    "Na página Comunidade, a aba Mural reúne as dicas e as ideias dos jogadores; a aba Equipe traz as votações e os avisos.",
+    { h: "Como publicar" },
+    "Publicam contas com nick e {posts_age_days} dias ou mais. Cada post é uma Dica ou uma Ideia para o jogo, com título, texto e, se quiser, uma imagem com descrição. São até {posts_per_day} envios por dia e {posts_pending} aguardando análise.",
+    "A equipe aprova antes de aparecer. O post não pode ser editado: apague e envie outro. Apagar não devolve o envio do dia.",
+    { h: "Regras do Mural" },
+    "Sem ofensa, assédio, spam, links ou imagem imprópria. Sem dados pessoais seus ou de outras pessoas, inclusive nicks e conversas em capturas de tela. Só conteúdo seu ou que você tem direito de usar. A equipe pode recusar, remover ou suspender quem publica, e o autor vê o motivo.",
+    { h: "Curtidas e ordem" },
+    "Uma curtida por conta em cada post, que dá para desfazer. Em alta mostra os mais curtidos publicados nos últimos {posts_hot_days} dias; Novos segue a data; De sempre não tem limite de tempo. Curtida não dá prêmio.",
+    { h: "Resposta e denúncia" },
+    "A equipe pode marcar um post como Vista pela equipe, Em análise, Entrou no jogo ou Não vai entrar, e escrever uma resposta. Use Denunciar no que quebrar as regras: com {posts_hold} contas diferentes, o post sai do ar até a revisão.",
+  ],
+};
+
 export const sectionsFor = (n) => {
   const base = n?.fights_on ? SECTIONS.map(fightSection) : SECTIONS;
   const sections = n?.founder_on ? base.map(founderSection) : base;
   const withWheel = n?.wheel_on ? [...sections, WHEEL_SECTION] : sections;
   const withSponsorship = n?.sponsorship_on ? [...withWheel, SPONSORSHIP_SECTION] : withWheel;
-  return n?.community_on ? [...withSponsorship, COMMUNITY_SECTION] : withSponsorship;
+  const withCommunity = n?.community_on ? [...withSponsorship, COMMUNITY_SECTION] : withSponsorship;
+  return n?.posts_on ? [...withCommunity, WALL_SECTION] : withCommunity;
 };
 export const glossaryFor = (n) => (n?.fights_on
   ? GLOSSARY.map((g) => (g[0] in FIGHT_TERMS ? FIGHT_TERMS[g[0]] : g)).filter(Boolean)

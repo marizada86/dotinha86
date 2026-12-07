@@ -13,7 +13,9 @@ const check = (where, cond, extra = "") => { if (!cond) fails.push(`${where} ${e
 
 // Algarismos permitidos fora de marcador: posições, formatos de luta, "1ª", "n+1" e o nome DOTA86.
 const ALLOWED = [/posiç(?:ão|ões) [\d, e]+/g, /\b\dv\d\b/g, /\b5 posições\b/g, /1ª/g, /\bn\+1\b/g, /DOTA86/g];
-const fights = { ...n, fights_on: 1, founder_on: 1, founder_days: 90, wheel_on: 1, sponsorship_on: 1, community_on: 1 };
+// números que não vêm do motor: o servidor os acrescenta com o recurso ligado
+const EXTRA = { founder_days: 90, posts_age_days: 3, posts_per_day: 2, posts_pending: 3, posts_hot_days: 30, posts_hold: 3 };
+const fights = { ...n, ...EXTRA, fights_on: 1, founder_on: 1, wheel_on: 1, sponsorship_on: 1, community_on: 1, posts_on: 1 };
 const duels = { ...n, fights_on: 0 };
 const texts = [duels, fights].flatMap((m) => [
   ...sectionsFor(m).flatMap((s) => sectionText(s).map((t) => [s.id, t])),
@@ -30,13 +32,13 @@ let marks = 0;
 for (const [where, t] of texts) {
   for (const m of t.matchAll(MARK)) {
     marks++;
-    check(`${where}: marcador {${m[1]}}`, { founder_days: 90, ...n }[m[1]] != null, "sem número no motor");
+    check(`${where}: marcador {${m[1]}}`, { ...EXTRA, ...n }[m[1]] != null, "sem número no motor");
   }
   let rest = t.replace(MARK, "");
   for (const re of ALLOWED) rest = rest.replace(re, "");
   const digits = rest.match(/\d+/g);
   check(`${where}: algarismo escrito à mão`, !digits, JSON.stringify(digits) + " em: " + t.slice(0, 80));
-  check(`${where}: texto final sem "?"`, !fill(t, { founder_days: 90, ...n }).includes("{"), fill(t, n).slice(0, 80));
+  check(`${where}: texto final sem "?"`, !fill(t, { ...EXTRA, ...n }).includes("{"), fill(t, n).slice(0, 80));
 }
 
 // MN3: as dez seções do plano (nove de conteúdo + glossário na tela) e glossário apontando para seção que existe

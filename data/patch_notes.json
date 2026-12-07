@@ -1,6 +1,16 @@
 {
   "patches": [
     {
+      "version": "2026-12-07.6",
+      "date": "2026-12-07",
+      "title": "Mural da comunidade",
+      "feature": "posts",
+      "items": [
+        {"kind": "novidade", "text": "Mural: na Comunidade, publique dicas e ideias para o jogo, com imagem se quiser, e curta as dos outros jogadores. Os mais curtidos ficam no topo, e a equipe pode responder."},
+        {"kind": "novidade", "text": "Cada post passa por aprovação antes de aparecer. As regras estão no formulário e no Manual."}
+      ]
+    },
+    {
       "version": "2026-12-07.5",
       "date": "2026-12-07",
       "title": "Carreira, Ranked e Decks",

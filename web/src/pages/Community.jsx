@@ -1,12 +1,15 @@
 import { useEffect, useState } from "react";
 import { api } from "../api.js";
-import { splitNotices } from "../community.js";
+import { communityTab, splitNotices } from "../community.js";
 import { FounderBanner } from "../Founder.jsx";
 import { NoticeBody, NoticesPage } from "../Notices.jsx";
 import PollCard from "../PollCard.jsx";
+import { Tabs } from "../ui.jsx";
+import Wall from "../Wall.jsx";
 
 // #/comunidade (PLAN-DOTA86-068): fixados, votações abertas, avisos e encerradas. Com a Comunidade desligada, a rota
-// (e #/avisos) mostra a página de Avisos de antes.
+// (e #/avisos) mostra a página de Avisos de antes. Com o Mural ligado (PLAN-DOTA86-071), os fixados ficam acima de duas
+// abas: Mural e Equipe.
 export default function Community({ ctx }) {
   return ctx.me.community ? <Board ctx={ctx} /> : <NoticesPage ctx={ctx} />;
 }
@@ -16,6 +19,8 @@ function Board({ ctx }) {
   const [notices, setNotices] = useState(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(null);
+  const wall = Boolean(ctx.me.community.posts);
+  const [tab, setTab] = useState(() => communityTab(window.location.hash));
 
   useEffect(() => {
     api("community").then(setPolls).catch((e) => setError(e.message));
@@ -37,17 +42,11 @@ function Board({ ctx }) {
     setBusy(null);
   };
 
-  return (
-    <div className="grid community">
-      <h1 style={{ margin: 0 }}>Comunidade</h1>
+  const team = (
+    <>
       <p className="muted" style={{ margin: 0 }}>
         Avisos e votações. A votação orienta a equipe; a decisão final é da equipe Marizverso.
       </p>
-      {error && <div className="error" role="alert">{error}</div>}
-
-      <FounderBanner ctx={ctx} pinned />
-      {notices?.pinned.map((n) => <article key={n.id} className="panel notice"><NoticeBody n={n} fixed /></article>)}
-
       <h2>Votações abertas</h2>
       {!polls && !error && <p className="muted">Carregando…</p>}
       {polls && !polls.can_vote && <p className="muted">Escolha um nick para votar.</p>}
@@ -67,6 +66,27 @@ function Board({ ctx }) {
           {polls.closed.map((p) => <PollCard key={p.id} poll={p} cat={ctx.cat} />)}
         </>
       )}
+    </>
+  );
+
+  return (
+    <div className="grid community">
+      <h1 style={{ margin: 0 }}>Comunidade</h1>
+      {error && <div className="error" role="alert">{error}</div>}
+
+      <FounderBanner ctx={ctx} pinned />
+      {notices?.pinned.map((n) => <article key={n.id} className="panel notice"><NoticeBody n={n} fixed /></article>)}
+
+      {wall ? (
+        <>
+          <Tabs label="Seções da Comunidade" value={tab} onChange={setTab}
+            tabs={[{ id: "mural", label: "Mural" }, { id: "equipe", label: "Equipe", count: ctx.me.community.pending || null }]} />
+          {/* as duas ficam montadas: trocar de aba não perde o post que está sendo escrito */}
+          <div role="tabpanel" aria-label="Mural" className="community-pane" hidden={tab !== "mural"}><Wall ctx={ctx} /></div>
+          <div role="tabpanel" aria-label="Equipe" className="community-pane" hidden={tab !== "equipe"}>{team}</div>
+        </>
+      ) : team}
+
       <p className="row small">
         <a className="notices-all" href="#/log">Ver o Log de patches</a>
         <a className="notices-all" href="#/pedidos">Pedir personagem</a>

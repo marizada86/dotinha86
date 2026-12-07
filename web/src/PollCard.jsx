@@ -88,7 +88,7 @@ function Picture({ option, card, cat }) {
   );
 }
 
-function Zoom({ option, onClose }) {
+export function Zoom({ option, onClose }) {
   const ref = useRef(null);
   useEffect(() => { ref.current?.showModal(); }, []);
   return (

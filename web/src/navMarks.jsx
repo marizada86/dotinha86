@@ -41,3 +41,13 @@ export function NavPolls({ community }) {
     </span>
   );
 }
+
+/** Posts do Mural esperando a moderação (PLAN-DOTA86-071). */
+export function NavQueue({ posts }) {
+  if (!posts?.queue) return null;
+  return (
+    <span className="nav-num" title="Posts esperando análise">
+      <span className="sr-only">: posts esperando análise: </span>{posts.queue}
+    </span>
+  );
+}
