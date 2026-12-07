@@ -715,7 +715,8 @@ def wallet_view(request, p):
     # `available` diz o que dá para comprar agora (PLAN-DOTA86-024 F0). `products` é só o que está à venda.
     on = {sku: offer for sku, offer in W.products().items() if not VS.migrated(sku)}
     plans = {k: {**v, "full_price": E.VIP_MONTH_PRICE * v["months"], "available": k in on} for k, v in E.MARIZETE_PRODUCTS.items()}
-    out = {"enabled": W.enabled(), "products": on, "plans": plans, "subscriber": p.is_subscriber,
+    # `vip_only`: com a conversão aberta, os planos deixam de ser vendidos em Marizetes
+    out = {"enabled": W.enabled(), "vip_only": VS.migrated("dota86_vip"), "products": on, "plans": plans, "subscriber": p.is_subscriber,
            "subscriber_until": p.subscriber_until.isoformat() if p.subscriber_until else None,
            "intents": [W.envelope(i) for i in p.wallet_intents.order_by("-created")[:10]], "snapshot": None,
            "legacy_open": [W.envelope(i) for i in VS.open_legacy(p).filter(price__isnull=False).order_by("-created")]

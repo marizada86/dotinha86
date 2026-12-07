@@ -149,12 +149,12 @@ class VipShopTests(TestCase):
             patch.object(W, "delegated", return_value=("conta-1", "token")),
             patch.object(W, "configured_wallet", return_value=central),
         ):
-            with override_settings(VIP_SHOP_ENABLED=False):
-                quote = W.prepare(request, self.player, sku)["intent"]
-            with self.assertRaises(W.WalletError) as caught:
-                W.prepare(request, self.player, sku)
-            self.assertEqual(caught.exception.code, "wallet_product_migrated")
-            self.assertEqual(self.buy("dota86_vip_3m", 9).status_code, 400)
+            quote = W.prepare(request, self.player, sku)["intent"]
+            with override_settings(DIAMOND_SOURCE="marizetes"):          # conversão aberta: acabou a convivência
+                with self.assertRaises(W.WalletError) as caught:
+                    W.prepare(request, self.player, sku)
+                self.assertEqual(caught.exception.code, "wallet_product_migrated")
+                self.assertEqual(self.buy("dota86_vip_3m", 9).status_code, 400)
             with patch.object(W, "reconcile", return_value={}):
                 self.assertEqual(W.confirm(request, self.player, quote["id"], str(uuid.uuid4()))[1], 202)
             self.assertEqual(self.buy(sku, 3).status_code, 400)
@@ -172,6 +172,100 @@ class VipShopTests(TestCase):
             self.assertEqual(self.buy(sku, 1).status_code, 400)
         self.assertEqual(D.summary(self.player, sandbox=True)["balance"], 25)
         self.assertFalse(VipPurchase.objects.exists())
+
+
+@override_settings(**{**CENTRAL, "LOCAL": True, "VIP_SHOP_ENABLED": True, "VIP_SHOP_SANDBOX": True,
+                      "WALLET_PERKS_ENABLED": True, "DIAMOND_SOURCE": "", "DOTA86_WHEEL_ON": True})
+class VipShopCoexistenceTests(TestCase):
+    """Conversão fechada (PLAN-DOTA86-073 L1): os dois meios vendem, uma cobrança por compra, sem entrega dupla."""
+
+    def setUp(self):
+        self.player = make_player()
+        self.client.force_login(self.player.user)
+        D.record(self.player, D.Kind.CREDIT, 40, source="seed", reference=uuid.uuid4(), sandbox=True)
+        self.central = FakeCentral(price=P.MARIZETE_PRICE)
+        self.request = RequestFactory().post("/api/wallet/intents")
+        for patched in (patch.object(W, "delegated", return_value=("conta-1", "token")),
+                        patch.object(W, "configured_wallet", return_value=self.central)):
+            patched.start()
+            self.addCleanup(patched.stop)
+
+    def buy(self, sku, price, key=None):
+        return self.client.post("/api/vip-shop/checkout", {"sku": sku, "price": price, "key": str(key or uuid.uuid4())},
+                                content_type="application/json")
+
+    def offers(self):
+        return {x["sku"]: x for x in self.client.get("/api/vip-shop").json()["offers"]}
+
+    def marizetes(self, sku):
+        quote = W.prepare(self.request, self.player, sku)["intent"]
+        W.confirm(self.request, self.player, quote["id"], str(uuid.uuid4()))
+        self.player.refresh_from_db()
+        return quote
+
+    def test_every_perk_of_the_bench_is_on_sale_for_one_diamond(self):
+        offers = self.offers()
+        for perk in P.PERKS:
+            if S.perk_visible(perk) and perk not in P.PACKS[P.CHEST_KIT]:     # as do baú vão no pacote
+                self.assertEqual(offers[P.product_id(perk)]["price"], 1, perk)
+        self.assertEqual((offers[P.product_id("deck_slots")]["slots"], offers[P.product_id("deck_slots")]["slots_max"]),
+                         (1, P.DECK_SLOTS_MAX))
+        with override_settings(DOTA86_WHEEL_ON=False):
+            self.assertNotIn(P.product_id("wheel_multi"), self.offers())
+            self.assertEqual(self.buy(P.product_id("wheel_multi"), 1).status_code, 400)
+        for perk in ("quick_sell", "sure", "dashboard", "card_marks", "deck_helper", "wheel_multi", "replay_fast"):
+            self.assertEqual(self.buy(P.product_id(perk), 1).status_code, 200, perk)
+            self.assertEqual(self.buy(P.product_id(perk), 1).status_code, 400, perk)
+        self.assertEqual(D.summary(self.player, sandbox=True)["balance"], 33)
+
+    def test_deck_slots_are_bought_one_by_one_up_to_the_limit(self):
+        sku, key = P.product_id("deck_slots"), uuid.uuid4()
+        self.assertEqual(self.buy(sku, 1, key).status_code, 200)
+        self.assertEqual(self.buy(sku, 1, key).status_code, 200)         # mesma referência: uma vaga só
+        for _ in range(P.DECK_SLOTS_MAX - 2):
+            self.assertEqual(self.buy(sku, 1).status_code, 200)
+        self.assertEqual(self.buy(sku, 1).status_code, 400)
+        self.player.refresh_from_db()
+        self.assertEqual(self.player.deck_slots, P.DECK_SLOTS_MAX)
+        self.assertEqual(D.summary(self.player, sandbox=True)["balance"], 40 - (P.DECK_SLOTS_MAX - 1))
+        self.assertTrue(self.offers()[sku]["owned"])
+
+    def test_both_ways_sell_and_neither_delivers_twice(self):
+        sku = P.product_id("quick_sell")
+        state = {x["id"]: x for x in self.client.get("/api/perks").json()}["quick_sell"]
+        self.assertEqual(state["marizetes"], P.MARIZETE_PRICE)
+        self.assertFalse(self.client.get("/api/wallet").json()["vip_only"])
+        self.marizetes(sku)
+        self.assertEqual(self.player.perks, ["quick_sell"])
+        self.assertEqual(self.buy(sku, 1).status_code, 400)
+        self.assertEqual(self.buy(P.product_id("sure"), 1).status_code, 200)
+        with self.assertRaises(W.WalletError) as caught:
+            W.prepare(self.request, self.player, P.product_id("sure"))
+        self.assertEqual(caught.exception.code, "perk_owned")
+        self.assertEqual((self.central.balance, D.summary(self.player, sandbox=True)["balance"]), (99, 39))
+
+    def test_unconfirmed_quote_does_not_hold_the_diamond_button_and_cannot_charge_later(self):
+        sku = P.product_id("dashboard")
+        quote = W.prepare(self.request, self.player, sku)["intent"]
+        self.assertFalse(self.offers()[sku]["legacy_pending"])
+        self.assertEqual(self.buy(sku, 1).status_code, 200)
+        with self.assertRaises(W.WalletError) as caught:
+            W.confirm(self.request, self.player, quote["id"], str(uuid.uuid4()))
+        self.assertEqual(caught.exception.code, "perk_owned")
+        self.assertEqual((self.central.balance, self.player.wallet_intents.get().state), (100, "registered"))
+
+    def test_charge_in_flight_holds_the_diamond_button(self):
+        sku = P.product_id("deck_slots")
+        quote = W.prepare(self.request, self.player, sku)["intent"]
+        with patch.object(W, "reconcile", return_value={}):
+            W.confirm(self.request, self.player, quote["id"], str(uuid.uuid4()))
+        self.assertTrue(self.offers()[sku]["legacy_pending"])
+        self.assertEqual(self.buy(sku, 1).status_code, 400)
+        W.reconcile(self.central)
+        self.assertEqual(self.buy(sku, 1).status_code, 200)
+        self.player.refresh_from_db()
+        self.assertEqual(self.player.deck_slots, 3)
+        self.assertEqual((self.central.balance, D.summary(self.player, sandbox=True)["balance"]), (99, 39))
 
 
 @override_settings(VIP_SHOP_ENABLED=True, VIP_SHOP_SANDBOX=True, LOCAL=True)

@@ -18,6 +18,9 @@ WORKSHOP = {
     "repair_all": "Reparo", "forge_repair": "Reparo", "triage": "Reparo",
     "quick_repair": "Reparo", "auto_repair": "Reparo", "fuse_batch": "Fusão",
     "quick_fuse": "Fusão", "train_all": "Treino",
+    "quick_sell": "Atalhos", "sure": "Conforto", "dashboard": "Painel", "card_marks": "Painel",
+    "deck_helper": "Painel", "wheel_multi": "Roleta", "replay_fast": "Batalha",
+    "deck_slots": "Decks",                       # repetível: cada compra é uma vaga, até o máximo
 }
 VIP = {sku: {"label": "Dotinha+", "price": offer["months"] * 3, "days": offer["days"]}
        for sku, offer in E.MARIZETE_PRODUCTS.items()}
@@ -38,7 +41,11 @@ def sandbox():
 
 
 def migrated(product):
-    return enabled() and product in MIGRATED
+    """O produto deixa de ser vendido em Marizetes só quando dá para converter (porta aberta). Antes disso os dois
+    meios convivem (PLAN-DOTA86-073)."""
+    from . import diamond_gate
+
+    return diamond_gate.is_open() and product in MIGRATED
 
 
 def open_legacy(player):
@@ -46,6 +53,17 @@ def open_legacy(player):
         Q(state__in=("confirming", "pending_delivery"))
         | Q(state="registered", expires_at__gt=timezone.now())
     )
+
+
+def blocking_legacy(player):
+    """Produtos em Marizetes que impedem a compra em Diamantes. Na convivência, só o que já pode ter sido cobrado: um
+    orçamento sem confirmação não prende o jogador, e a confirmação dele recusa Melhoria que a conta já tenha."""
+    from . import diamond_gate
+
+    qs = open_legacy(player)
+    if not diamond_gate.is_open():
+        qs = qs.exclude(state="registered")
+    return tuple(qs.values_list("product", flat=True))
 
 
 def legacy_blocks(product, products):
@@ -58,7 +76,7 @@ def legacy_blocks(product, products):
 def offers():
     perks = {P.product_id(perk): {"label": P.PERKS[perk]["name"], "description": P.PERKS[perk]["description"],
                                  "price": 1, "perk": perk, "group": group}
-             for perk, group in WORKSHOP.items()}
+             for perk, group in WORKSHOP.items() if S.perk_visible(perk)}      # Motor da roleta só com a Roleta
     return {**VIP, **perks, **CHEST_KIT, **SKINS}
 
 
@@ -81,14 +99,15 @@ def catalog(player):
     if info is None:
         return {"enabled": False}
     owned = dict(VipSkin.objects.filter(player=player, sandbox=sandbox()).values_list("sku", "equipped"))
-    legacy = tuple(open_legacy(player).values_list("product", flat=True))
+    legacy = blocking_legacy(player)
     rows = []
     for sku, offer in offers().items():
         perk, pack = offer.get("perk"), offer.get("pack")
         acquired = (sku in owned or (perk is not None and S.perk_taken(player, perk))
                     or (pack is not None and S.pack_taken(player, pack)))
         rows.append({**offer, "sku": sku, "owned": acquired, "equipped": owned.get(sku, False),
-                     "legacy_pending": legacy_blocks(sku, legacy)})
+                     "legacy_pending": legacy_blocks(sku, legacy),
+                     **({"slots": S.deck_slots(player), "slots_max": P.DECK_SLOTS_MAX} if perk == "deck_slots" else {})})
     return {"enabled": True, **info, "offers": rows}
 
 
@@ -108,8 +127,8 @@ def checkout(player, sku, key, price):
     offer = offers().get(sku)
     if offer is None or type(price) is not int or offer["price"] != price:
         raise S.GameError("Oferta ou preço inválido. Atualize a Loja VIP.")
-    if legacy_blocks(sku, tuple(open_legacy(player).values_list("product", flat=True))):
-        raise S.GameError("Conclua ou aguarde a cotação em Marizetes antes de comprar em Diamantes.")
+    if legacy_blocks(sku, blocking_legacy(player)):
+        raise S.GameError("Conclua ou aguarde a compra em Marizetes antes de comprar em Diamantes.")
     perk, pack = offer.get("perk"), offer.get("pack")
     taken = ((perk is not None and S.perk_taken(player, perk)) or (pack is not None and S.pack_taken(player, pack))
              or VipSkin.objects.filter(player=player, sandbox=test_realm, sku=sku).exists())

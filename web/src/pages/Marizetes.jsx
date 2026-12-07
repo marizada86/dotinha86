@@ -120,6 +120,7 @@ export default function Marizetes({ ctx }) {
     ["1ª vitória no Modo Carreira", "100%", `${Math.round(me.vip_offer.first_clear_mult * 100)}%`],
   ];
   const central = me.account === "marizverso";
+  const vipOnly = data.vip_only;           // planos só em Diamantes (conversão aberta); antes disso, os dois meios
   const converting = quote?.product === DIAMONDS;
   const canConvert = data.enabled && data.diamonds?.conversion_available && central;
   const limit = data.snapshot?.convertible ?? data.snapshot?.balance;      // quanto este ambiente pode converter
@@ -188,7 +189,7 @@ export default function Marizetes({ ctx }) {
             ? <p><b className="ok">Dotinha+ ativo</b>{data.subscriber_until && <> até <b>{date(data.subscriber_until)}</b></>}</p>
             : <p className="muted">Você não é assinante.</p>}
           <p className="small muted">
-            {me.vip_shop ? "Marizetes ficam na carteira Marizverso. A Loja VIP usa Diamantes." :
+            {vipOnly ? "Marizetes ficam na carteira Marizverso. A Loja VIP usa Diamantes." :
               "Marizetes vêm de doações ao Marizverso e nunca compram Pontos, Fragmentos ou cartas avulsas."}
           </p>
           {!data.enabled && !me.vip_shop && <p className="small muted">A compra do Dotinha+ com Marizetes ainda não está disponível neste ambiente.</p>}
@@ -241,7 +242,8 @@ export default function Marizetes({ ctx }) {
           Cada compra soma os dias ao que restar da assinatura (mês de {plus.days} dias). Sem renovação automática e sem
           reembolso. Você compra dias de Dotinha+: se as regras do Dotinha+ mudarem, valem as novas.
         </p>
-        {me.vip_shop ? <a href="#/loja-vip">Ver ofertas em Diamantes na Loja VIP</a> : <div className="vip-offers">
+        {me.vip_shop && <a href="#/loja-vip">Ver ofertas em Diamantes na Loja VIP</a>}
+        {!vipOnly && <div className="vip-offers">
           {offers.map(([id, o]) => {
             const save = o.full_price - o.price;
             const chosen = quote?.product === id && quote.state === "registered";
@@ -267,10 +269,10 @@ export default function Marizetes({ ctx }) {
             );
           })}
         </div>}
-        {!me.vip_shop && noDiscount && offers.length > 1 && (
+        {!vipOnly && noDiscount && offers.length > 1 && (
           <p className="small muted" style={{ margin: 0 }}>Os pacotes não têm desconto: o mês custa o mesmo, só que pago de uma vez.</p>
         )}
-        {me.vip_shop && central && data.legacy_open?.length > 0 && (
+        {vipOnly && central && data.legacy_open?.length > 0 && (
           <div className="grid">
             <h4>Cotações e compras em andamento em Marizetes</h4>
             {data.legacy_open.map((intent) => <div className="row" key={intent.id}>

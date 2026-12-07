@@ -31,8 +31,8 @@ export function useDiamondBuy(ctx, sku, { inline = false, onPurchase } = {}) {
         return;
       }
       if (item.legacy_pending) {
-        await ctx.confirm({ title: item.label, confirmLabel: "Ver cotações",
-          body: <p>Há uma operação em Marizetes em andamento para esta oferta.</p> })
+        await ctx.confirm({ title: item.label, confirmLabel: "Ver compra",
+          body: <p>Há uma compra em Marizetes em andamento para esta oferta.</p> })
           && ctx.go("marizetes");
         return;
       }
@@ -185,6 +185,7 @@ export default function VipShop({ ctx }) {
           {data.offers.filter((item) => item.perk).map((item) => <article className="panel vip-product" key={item.sku}>
             <h3>{item.group} · {item.label}</h3>
             <p>{item.description}</p>
+            {item.slots != null && <p className="small muted">Você tem {item.slots} de {item.slots_max} vagas.</p>}
             {item.owned ? <span className="ok">Liberada</span> : checkout(item)}
           </article>)}
         </div>
