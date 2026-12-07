@@ -1,6 +1,6 @@
 # PLAN-DOTA86-070 r4: a trajetória de um time até o TI
 
-status: APROVADO r4 (2026-12-07, "Sim, as cinco"). Substitui a r3. Lotes 1 e 2 implementados (2026-12-07), commitados localmente; suíte completa da API OK (690, 1 pulado). Playtest do dono aprovado (2026-12-07). Lote 3 não começou. Andamento no fim do documento.
+status: APROVADO r4 (2026-12-07, "Sim, as cinco"). Substitui a r3. Lotes 1 e 2 implementados (2026-12-07), commitados localmente; suíte completa da API OK (690, 1 pulado). Playtest do dono aprovado (2026-12-07). Lote 3 (calibração) adiado pelo dono (2026-12-07: "pode deixar difícil por enquanto"). Andamento no fim do documento.
 
 Papéis: Atena (plano), Odin (pesquisa) e Miyazaki (design), em sequência pelo mesmo assistente.
 
@@ -108,9 +108,9 @@ Dentro de cada trecho nada diminui; times do mais fraco ao mais forte (no TI, pe
 |---|---|---|
 | 1. Estrutura | implementado; manifesto validado, motor 262 OK, API completa 690 OK | nada |
 | 2. Telas | implementado; mapa e escolha de região conferidos no navegador (computador e celular) | ver no navegador as fases já liberadas, o prêmio do Regional, Manual, Guia e Conquistas |
-| 3. Calibração | não começou | ordem dos times por simulação e curva-alvo |
-| 4. Testes, nota e playtest | testes adaptados; nota 2026-12-07.5 reescrita | aprovação do texto da nota (playtest do dono aprovado em 2026-12-07) |
-| 5. Publicação | não começou | autorização própria |
+| 3. Calibração | adiada pelo dono; nada mudou no jogo | ordem dos times por simulação e curva-alvo, quando o dono pedir |
+| 4. Testes, nota e playtest | testes adaptados; nota 2026-12-07.5 reescrita | nada (playtest e nota aprovados em 2026-12-07) |
+| 5. Publicação | publicado no dev (`3191fc42278c`, 2026-12-07) | nada (telas aceitas pelo dono) |
 
 A ordem dos times em cada fase é provisória (poder sem itens; empates em ordem alfabética).
 
