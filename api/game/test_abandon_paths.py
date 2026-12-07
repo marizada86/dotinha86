@@ -78,6 +78,8 @@ class CareerAbandonTests(AbandonBase, TestCase):
         self.player = make_player("abandono_carreira")
         team, slots = full_deck_cards(self.player)
         self.deck = S.save_deck(self.player.pk, "principal", "balanced", team, slots)
+        S.set_career_region(self.player.pk, "SA")
+        self.player.refresh_from_db()
         self.client = Client()
         self.client.force_login(self.player.user)
 

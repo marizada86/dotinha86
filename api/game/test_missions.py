@@ -86,7 +86,7 @@ class MissionTests(MissionFixtures):
     def test_career_repeat_keeps_reduced_reward_without_repair_after_cap(self):
         team, slots = full_deck_cards(self.p)
         deck = S.save_deck(self.p.pk, "meu deck", "balanced", team, slots)
-        self.p.career_progress["pro_net_cleared"] = 1
+        self.p.career_progress.update({"region": "SA", "pro_net": {"SA": 1}, "pro_net_cleared": 1})
         self.p.full_reward_matches = S.E.limits(False)["full_reward_matches"]
         self.p.day = S.timezone.localdate()
         self.p.save(update_fields=["career_progress", "full_reward_matches", "day"])

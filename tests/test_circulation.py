@@ -34,8 +34,8 @@ class CirculationTests(unittest.TestCase):
         self.assertEqual(set(self.cat.bot_teams()), random_teams)
         self.assertEqual(set(self.cat.bot_pros()),
                          {pro.id for pro in self.cat.pros.values() if pro.team in random_teams})
-        sa = next(track for track in pve.career_manifest()["tracks"] if track["id"] == "SA")
-        route_teams = {entry if isinstance(entry, str) else entry["team_id"] for entry in sa["teams"]}
+        route_teams = {entry["team_id"] for route in pve.career_routes().values()
+                       if route["region"] == "SA" for entry in route["teams"]}
         self.assertTrue(route_teams & regional)
         self.assertTrue(all(self.cat.teams[team].region == "SA" for team in route_teams))
 

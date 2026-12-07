@@ -727,5 +727,155 @@
   "circulation": "beta",
   "level": "regional",
   "region": "WORLD"
+ },
+ {
+  "id": "ignite_2026",
+  "name": "Ignite",
+  "edition": "Atual 2026",
+  "signature_tactic": "balanced",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "level": "regional",
+  "region": "NA"
+ },
+ {
+  "id": "stormrage_2026",
+  "name": "Stormrage",
+  "edition": "Atual 2026",
+  "signature_tactic": "balanced",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "level": "regional",
+  "region": "NA"
+ },
+ {
+  "id": "team_slayers_2026",
+  "name": "Team Slayers",
+  "edition": "Atual 2026",
+  "signature_tactic": "balanced",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "level": "regional",
+  "region": "NA"
+ },
+ {
+  "id": "team_lynx_2026",
+  "name": "Team Lynx",
+  "edition": "Atual 2026",
+  "signature_tactic": "balanced",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "level": "regional",
+  "region": "EU"
+ },
+ {
+  "id": "zero_tenacity_2026",
+  "name": "Zero Tenacity",
+  "edition": "Atual 2026",
+  "signature_tactic": "balanced",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "level": "regional",
+  "region": "EU"
+ },
+ {
+  "id": "legion_2026",
+  "name": "LEGION",
+  "edition": "Atual 2026",
+  "signature_tactic": "balanced",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "level": "regional",
+  "region": "EU"
+ },
+ {
+  "id": "team_synapse_2026",
+  "name": "Team Synapse",
+  "edition": "Atual 2026",
+  "signature_tactic": "balanced",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "level": "regional",
+  "region": "EU"
+ },
+ {
+  "id": "puckchamp_2026",
+  "name": "PuckChamp",
+  "edition": "Atual 2026",
+  "signature_tactic": "balanced",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "level": "regional",
+  "region": "EU"
+ },
+ {
+  "id": "white_sails_2026",
+  "name": "White Sails",
+  "edition": "Atual 2026",
+  "signature_tactic": "balanced",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "level": "regional",
+  "region": "EU"
+ },
+ {
+  "id": "dawn_bulls_2026",
+  "name": "Dawn Bulls",
+  "edition": "Atual 2026",
+  "signature_tactic": "balanced",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "level": "regional",
+  "region": "EU"
+ },
+ {
+  "id": "nemiga_2026",
+  "name": "Nemiga Gaming",
+  "edition": "Atual 2026",
+  "signature_tactic": "balanced",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "level": "regional",
+  "region": "EU"
+ },
+ {
+  "id": "cyberhero_2026",
+  "name": "CyberHero",
+  "edition": "Atual 2026",
+  "signature_tactic": "balanced",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "level": "regional",
+  "region": "EU"
+ },
+ {
+  "id": "kalmychata_2026",
+  "name": "Kalmychata",
+  "edition": "Atual 2026",
+  "signature_tactic": "balanced",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "level": "regional",
+  "region": "EU"
+ },
+ {
+  "id": "the_warriors_2026",
+  "name": "The Warriors",
+  "edition": "Atual 2026",
+  "signature_tactic": "balanced",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "level": "regional",
+  "region": "EU"
+ },
+ {
+  "id": "shadow_dance_2026",
+  "name": "Shadow Dance",
+  "edition": "Atual 2026",
+  "signature_tactic": "balanced",
+  "required_rarity": "rare",
+  "circulation": "beta",
+  "level": "regional",
+  "region": "EU"
  }
 ]

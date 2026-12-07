@@ -45,7 +45,7 @@ export const TIP_TASK = {
 };
 export const TIP_TOOL_LABEL = {
   forge: "Forja", single: "Pacote avulso", themed_position: "Baú de Posição", free_chest: "Baú grátis",
-  pve: "Circuito Amador", fuse: "Fusão", dismantle: "Desmontar", wait: "Aguardar",
+  pve: "Campeonato Regional", fuse: "Fusão", dismantle: "Desmontar", wait: "Aguardar",
 };
 // "Completar o deck" abre o roteiro da ferramenta da 1ª dica; as outras tarefas abrem o próprio roteiro.
 export const startIdFor = (id, progress) =>
@@ -142,7 +142,7 @@ export const CHAPTERS = [
           { target: "decks.save", advance: { click: true },
             text: "Salve o deck para usá-lo nas partidas. Você pode voltar e ajustar quando quiser." },
           { advance: "next", title: "Deck completo",
-            text: "Deck salvo. Próximo passo: a Missão 1, desafiar a 1ª etapa do Circuito Amador." },
+            text: "Deck salvo. Próximo passo: a Missão 1, desafiar a 1ª etapa do Modo Carreira." },
         ],
       },
     ],
@@ -159,6 +159,8 @@ export const CHAPTERS = [
         done: doneBy("first-battle"),
         steps: [
           PVE,
+          { target: "pve.region", advance: "next",
+            text: "Na primeira vez, escolha a região da sua Carreira. O Pro Net usa os times dela, e dá para trocar depois por este botão." },
           { target: "pve.matchup", advance: "next",
             text: "Você contra o bot da etapa. Compare o poder dos dois antes de desafiar." },
           { target: "pve.challenge", advance: { click: true },
@@ -179,8 +181,8 @@ export const CHAPTERS = [
       },
       {
         id: "amateur",
-        title: "Vencer o Circuito Amador",
-        why: "Cinco etapas. A 1ª vitória em cada uma dá prêmio, e fechar o circuito abre baús.",
+        title: "Vencer o Campeonato Regional",
+        why: "Abre depois do Pro Net. Cinco etapas: a 1ª vitória em cada uma dá prêmio, e fechar o campeonato abre baús.",
         done: doneBy("amateur"),
         steps: [
           PVE,
@@ -188,14 +190,14 @@ export const CHAPTERS = [
             text: "A trilha mostra as etapas vencidas, a próxima e as bloqueadas. Vença uma para abrir a seguinte." },
           { target: "pve.rules", advance: "next",
             text: "Primeira vitória em cada etapa dá Pontos e Fragmentos. Fechar o circuito dá baús." },
-          { advance: "next", title: "Circuito Amador",
-            text: "Fechar o Amador com o deck completo dá a conquista Pronto para a Ranked, que abre a Ranked." },
+          { advance: "next", title: "Campeonato Regional",
+            text: "Fechar o campeonato com o deck completo dá a conquista Pronto para a Ranked, que abre a Ranked." },
         ],
       },
       {
         id: "arena",
         title: "Pronto para a Ranked",
-        why: "A Ranked abre com a conquista Pronto para a Ranked: deck completo e Circuito Amador vencido.",
+        why: "A Ranked abre com a conquista Pronto para a Ranked: deck completo e Campeonato Regional vencido.",
         done: doneBy("arena"),
         steps: [
           { target: "nav.conquistas", advance: { route: "conquistas" },
@@ -286,7 +288,7 @@ export const CHAPTERS = [
       {
         id: "repair",
         title: "Reparar um item",
-        why: "Fora do Amador, itens perdem durabilidade a cada partida. Item quebrado não entra na partida.",
+        why: "Fora do Campeonato Regional, itens perdem durabilidade a cada partida. Item quebrado não entra na partida.",
         done: doneBy("repair"),
         steps: [
           OFICINA,

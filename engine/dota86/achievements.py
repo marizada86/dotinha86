@@ -136,7 +136,7 @@ ACHIEVEMENTS: tuple[Achievement, ...] = (
     _a("primeira-vitoria", "circuito", "Primeira vitória", "Vencer uma etapa do Modo Carreira.",
        "Estreante", "common", *_count("pve_wins", 1)),
     _a(ARENA, "circuito", "Pronto para a Ranked",
-       "Ter um deck completo e vencer o Circuito Amador. Destrava a Ranked.",
+       "Ter um deck completo e vencer o Campeonato Regional. Destrava a Ranked.",
        "Desafiante", "common",
        lambda x: bool(f(x, "deck_complete")) and f(x, "pve_cleared") >= _amateur,
        lambda x: (min(f(x, "pve_cleared"), _amateur) + bool(f(x, "deck_complete")), _amateur + 1)),

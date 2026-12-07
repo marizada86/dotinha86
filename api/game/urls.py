@@ -127,6 +127,7 @@ urlpatterns = [
     path("decks/autofill", v.deck_autofill),
     path("decks/preview", v.deck_draft_preview),
     path("pve/circuits", v.pve_circuits),
+    path("pve/region", v.pve_region),
     path("missions", v.missions),
     path("pve/pronet/<int:stage>", v.pronet_draft),
     path("decks/<int:deck_id>", v.deck_delete),

@@ -15,6 +15,20 @@ from . import rules as R
 from . import sponsorship as SP
 
 
+def _career_route(route_id: str) -> dict:
+    return next(route for route in pve.career_routes().values() if route["id"] == route_id)
+
+
+def _career_path_stages() -> dict[str, int]:
+    """Etapas do caminho de cada região até o fim do TI."""
+    out = {}
+    for region in pve.career_regions():
+        qualifiers = "EU" if region in ("WEU", "EEU") else region
+        ids = (f"REG_{region}", f"OPEN_{qualifiers}", f"CLOSED_{qualifiers}", "ROAD", "TI")
+        out[region] = 40 + sum(len(_career_route(i)["teams"]) for i in ids)
+    return out
+
+
 def _flat(prefix: str, value, out: dict) -> None:
     if isinstance(value, dict):
         for k, v in value.items():
@@ -108,15 +122,15 @@ def tree() -> dict:
         "training_xp_per_fragment": E.TRAINING_XP_PER_FRAGMENT,
         "forge_price": {k: v for k, v in E.FORGE_PRICE.items() if v is not None},
         # progressão
-        "stage_count": (sum(phase["count"] for phase in pve.career_manifest()["pro_net"]["phases"])
-                        + len(pve.CIRCUITS[0].stages)
-                        + sum(len(track["teams"]) for group in ("tracks", "finals")
-                              for track in pve.career_manifest().get(group, []))),
-        "circuits": 2 + sum(len(pve.career_manifest().get(group, [])) for group in ("tracks", "finals")),
+        "career_path_min": min(_career_path_stages().values()),
+        "career_path_max": max(_career_path_stages().values()),
+        "career_season": 2026,
+        "career_regional_stages": len(_career_route("REG_SA")["teams"]),
+        "career_road_stages": len(_career_route("ROAD")["teams"]),
+        "career_ti_stages": len(_career_route("TI")["teams"]),
         "pro_net_challenges": sum(phase["count"] for phase in pve.career_manifest()["pro_net"]["phases"]),
         "pro_net_phases": pve.career_manifest()["pro_net"]["phases"],
-        "career_track_count": len(pve.career_manifest()["tracks"]),
-        "career_track_team_counts": {track["id"]: len(track["teams"]) for track in pve.career_manifest()["tracks"]},
+        "career_region_count": len(pve.career_regions()),
         "circuit_stages": {str(c.id): len(c.stages) for c in pve.CIRCUITS},
         "pve_first_clear": {str(c): {"points": p, "fragments": f} for c, (p, f) in E.PVE_FIRST_CLEAR.items()},
         "pve_circuit_clear": {str(c): {"chests": ch, "fragments": f} for c, (ch, f) in E.PVE_CIRCUIT_CLEAR.items()},

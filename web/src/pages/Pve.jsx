@@ -13,8 +13,10 @@ import ChallengeModal from "./ChallengeModal.jsx";
 import { relativeLevel } from "../powerLevel.js";
 import { onceKeeper } from "../battle/unseen.js";
 import { NO_ATTACK_DECK, attackDecks } from "../defense.js";
+import { nextStageOf, visibleCircuits, visibleStages } from "../careerRegion.js";
+import RegionPicker from "../RegionPicker.jsx";
 
-// Circuito PvE em escada (SPEC-DOTA86-005): 5 circuitos × 5 etapas, bot fixo por etapa, mostrado antes.
+// Caminho até o TI em fases (PLAN-DOTA86-070), bot fixo por etapa, mostrado antes (SPEC-DOTA86-005).
 const STATUS = { cleared: "vencida", next: "próxima", locked: "bloqueada" };
 
 const pw = (x) => Math.round(x).toLocaleString("pt-BR");
@@ -42,7 +44,7 @@ function Stage({ s, tactics, myPower, selected, onSelect, firstClear }) {
       <span className="small">{tactics[s.tactic] ?? s.tactic} · até {RARITY_LABEL[s.rarity]} · nível {s.level}</span>
       <span className="small">Bot <b>{pw(s.power)}</b>{myPower ? <span className="muted"> · você {pw(myPower)}</span> : null}</span>
       <span className={`small pve-level ${level.tone}`}><b aria-hidden="true">{level.icon}</b> {level.label}</span>
-      {s.status !== "cleared" && firstClear && (
+      {s.status !== "cleared" && firstClear && (firstClear.points > 0 || firstClear.fragments > 0) && (
         <span className="small muted">1ª vitória: +{firstClear.points} Pontos · +{firstClear.fragments} Fragm.</span>
       )}
       {s.status !== "cleared" && s.final && <span className="small ok">Fechar a competição pode garantir uma carta do roster.</span>}
@@ -115,6 +117,7 @@ export default function Pve({ ctx, home, onHomeClose }) {
   const [battleView, setBattleView] = useState(null);           // janela da batalha: null | "live" | "result"
   const pending = useRef(null);                                 // o que só atualiza quando a batalha termina
   const [expanded, setExpanded] = useState(() => new Set());     // circuitos concluídos que o jogador abriu
+  const [picking, setPicking] = useState(false);                // painel de troca de região
   const timer = useRef(null);
   const replayRef = useRef(null);
   const matchupRef = useRef(null);
@@ -143,10 +146,10 @@ export default function Pve({ ctx, home, onHomeClose }) {
       ]);
       if (!active) return;
       setPowers(Object.fromEntries(ds.map((d, i) => [d.id, pvs[i]?.potenciais.poder_efetivo]).filter(([, v]) => v != null)));
-      const target = c.circuits.flatMap((circuit) => circuit.stages).find((s) => s.stage === requested && s.status !== "locked");
+      const target = visibleStages(c).find((s) => s.stage === requested && s.status !== "locked");
       const chosen = (target && ds.find((d) => String(d.id) === query.get("deck"))) || lastDeck;
       if (chosen) setDeck(String(chosen.id));
-      setStage(target?.stage ?? c.circuits.flatMap((item) => item.stages).find((s) => s.status === "next")?.stage ?? null);
+      setStage(target?.stage ?? nextStageOf(c)?.stage ?? null);
       if (target && (chosen || target.training_deck)) {
         fromHome.current = target.stage;
         setPreparing(target);
@@ -198,7 +201,7 @@ export default function Pve({ ctx, home, onHomeClose }) {
       const update = async () => {
         const c = await loadCircuits();
         if (m.rewards.pronet_starter) setDecks(attackDecks(await api("decks")));
-        if (m.rewards.first_clear) setStage(c.circuits.flatMap((item) => item.stages).find((s) => s.status === "next")?.stage ?? target.stage);
+        if (m.rewards.advanced || m.rewards.first_clear) setStage(nextStageOf(c)?.stage ?? target.stage);
         await refresh();
       };
       if (m.replay?.version === 2) {                            // partida por lutas: abre a janela
@@ -220,9 +223,26 @@ export default function Pve({ ctx, home, onHomeClose }) {
     if (match && match.replay?.version !== 2) replayRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   }, [match]);
 
+  const pickRegion = async (region) => {
+    if (region === data.region) { setPicking(false); return; }
+    setBusy(true);
+    setError("");
+    try {
+      const c = await api("pve/region", { region });
+      reveal();
+      setMatch(null);
+      setBattleView(null);
+      setExpanded(new Set());
+      setData(c);
+      setStage(nextStageOf(c)?.stage ?? null);
+      setPicking(false);
+    } catch (e) { setError(e.message); } finally { setBusy(false); }
+  };
   const myPower = powers[deck];
-  const current = data?.circuits.flatMap((c) => c.stages).find((s) => s.stage === stage);
-  const circuit = data?.circuits.find((c) => c.stages.some((s) => s.stage === stage));
+  const circuits = visibleCircuits(data);
+  const stages = visibleStages(data);
+  const current = stages.find((s) => s.stage === stage);
+  const circuit = circuits.find((c) => c.stages.some((s) => s.stage === stage));
   const battle = match?.replay?.version === 2;
   const endBattle = () => { setReplayDone(true); reveal(); };
   const closeBattle = () => {
@@ -236,9 +256,9 @@ export default function Pve({ ctx, home, onHomeClose }) {
     if (battleView) { setBattleView(null); endBattle(); }
     setPreparing(target);
   };
-  const rematch = data?.circuits.flatMap((c) => c.stages).find((s) => s.stage === match?.stage) ?? current;
-  const nextStage = data?.circuits.flatMap((c) => c.stages).find((s) => s.status === "next");
-  const resultTarget = match?.rewards.first_clear && nextStage ? nextStage : rematch;
+  const rematch = stages.find((s) => s.stage === match?.stage) ?? current;
+  const nextStage = nextStageOf(data);
+  const resultTarget = (match?.rewards.advanced || match?.rewards.first_clear) && nextStage ? nextStage : rematch;
   const actions = match && (
     <>
       {resultTarget && resultTarget.status !== "locked" && (
@@ -326,11 +346,22 @@ export default function Pve({ ctx, home, onHomeClose }) {
       )}
     </>
   );
+  if (data && !data.region) return (
+    <div className="grid">
+      <div className="row page-head"><h1 style={{ margin: 0 }}>Modo Carreira</h1><HelpLink ctx={ctx} place="pve" /></div>
+      {error && <div className="error">{error}</div>}
+      <RegionPicker regions={data.regions} busy={busy} onPick={pickRegion} />
+    </div>
+  );
   return (
     <div className="grid">
       {challenge}
-      <div className="row page-head"><h1 style={{ margin: 0 }}>Modo Carreira</h1><HelpLink ctx={ctx} place="pve" /></div>
+      <div className="row page-head"><h1 style={{ margin: 0 }}>Modo Carreira</h1><HelpLink ctx={ctx} place="pve" />
+        {data && <button type="button" className="small pve-region-switch" data-guide="pve.region" aria-expanded={picking}
+          onClick={() => setPicking((open) => !open)}>Região: <b>{data.region}</b> · Trocar</button>}
+      </div>
       {error && <div className="error">{error}</div>}
+      {picking && <RegionPicker regions={data.regions} active={data.region} busy={busy} onPick={pickRegion} onClose={() => setPicking(false)} />}
       <div ref={matchupRef}>
       {!data && !error ? <Skeleton lines={6} /> : decks.length === 0 && !current?.training_deck ? (
         guarding ? <p data-no-attack-deck>{NO_ATTACK_DECK} <a href="#/decks">Abrir Decks</a> · <a href="#/pvp">Abrir Ranked</a></p> : ctx.me.starter?.left > 0
@@ -345,7 +376,8 @@ export default function Pve({ ctx, home, onHomeClose }) {
         <ul className="pve-rules small" data-guide="pve.rules">
           {circuit.team_card && <li><Glyph id="shield-ok" size={14} /> Os adversários usam carta de time.</li>}
           <li><Glyph id="shield-ok" size={14} /> 1ª vitória em cada etapa do {circuit.name}:{" "}
-            <Coin kind="points" value={circuit.first_clear.points} compact /> <Coin kind="fragments" value={circuit.first_clear.fragments} compact /> (uma vez)</li>
+            <Coin kind="points" value={circuit.first_clear.points} compact /> <Coin kind="fragments" value={circuit.first_clear.fragments} compact />{" "}
+            {circuit.phase === "pro_net" || circuit.phase === "regional" ? "(uma vez por conta, somando todas as regiões)" : "(uma vez)"}</li>
           {(circuit.id === "pro_net" || circuit.team_card) &&
             <li><Glyph id="throne" size={14} /> Fechar cada competição garante uma carta elegível do roster.</li>}
           {circuit.circuit_clear.chests > 0 && <li><Glyph id="throne" size={14} /> Fechar o circuito: {circuit.circuit_clear.chests} baú(s) e{" "}
@@ -377,28 +409,40 @@ export default function Pve({ ctx, home, onHomeClose }) {
         <span className="pve-level above"><b>↑</b> um pouco mais forte</span> ·{" "}
         <span className="pve-level far-above"><b>↑↑</b> muito mais forte</span>
       </div>
-      {data?.circuits.map((c) => (c.cleared && !expanded.has(c.id) && !c.stages.some((s) => s.stage === stage)) ? (
+      {circuits.length > 0 && (
+        <ol className="pve-path small" aria-label="Caminho até o TI">
+          {circuits.map((c) => (
+            <li key={c.id} className={c.cleared ? "cleared" : c.locked ? "locked" : "open"}>
+              <b>{c.name}</b>
+              <span>{c.stages.filter((s) => s.status === "cleared").length}/{c.stages.length}
+                {c.cleared ? " · concluído" : c.locked ? " · bloqueada" : " · em andamento"}</span>
+            </li>
+          ))}
+        </ol>
+      )}
+      {circuits.map((c) => ((c.cleared || c.locked) && !expanded.has(c.id) && !c.stages.some((s) => s.stage === stage)) ? (
         <div className="panel row" key={c.id} style={{ justifyContent: "space-between" }}>
-          <h3 style={{ margin: 0 }}>{c.name} <span className="ok small">· concluído</span></h3>
-          <span className="row"><span className="small muted">{c.stages.length}/{c.stages.length}</span>
+          <h3 style={{ margin: 0 }}>{c.name}{c.id === "pro_net" && ` · ${data.region}`}{" "}
+            <span className={`small ${c.cleared ? "ok" : "muted"}`}>· {c.cleared ? "concluído" : "bloqueada"}</span></h3>
+          <span className="row"><span className="small muted">{c.stages.length} etapas</span>
             <button type="button" className="ghost small" onClick={() => setExpanded((e) => new Set([...e, c.id]))}>Ver etapas</button></span>
         </div>
       ) : (
         <div className="panel" key={c.id}>
           <div className="row" style={{ justifyContent: "space-between" }}>
-            <h3 style={{ margin: 0 }}>{c.name} {c.cleared && <span className="ok small">· concluído</span>}</h3>
+            <h3 style={{ margin: 0 }}>{c.name}{c.id === "pro_net" && ` · ${data.region}`} {c.cleared && <span className="ok small">· concluído</span>}</h3>
             <span className="small muted">{c.stages.filter((s) => s.status === "cleared").length}/{c.stages.length}</span>
           </div>
-          {c.locked && c.requires_any?.length > 0 && (
+          {c.locked && (
             <p className="small muted">
-              {c.id === "EU" ? "Conclua WEU ou EEU para liberar a classificatória europeia."
-                : "Conclua uma classificatória regional para liberar este campeonato."}
+              {c.phase === "regional" ? "Conclua o Pro Net para liberar o Campeonato Regional."
+                : "Conclua a fase anterior para liberar esta."}
             </p>
           )}
           <div className="ladder pve-trail" data-guide="pve.trail">
             {c.stages.map((s) => (
               <Stage key={s.stage} s={s} tactics={cat.tactics} myPower={myPower} selected={s.stage === stage} onSelect={setStage}
-                firstClear={c.first_clear} />
+                firstClear={s.first_clear ?? c.first_clear} />
             ))}
           </div>
         </div>

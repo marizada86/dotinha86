@@ -153,7 +153,7 @@ function Foundation({ ctx }) {
               <Glyph id="throne" size={18} /><b>Pronto para a Ranked</b>
               <span className="ach-state ok"><Glyph id="shield-ok" size={12} /> Desbloqueada</span>
             </div>
-            <span className="small">Ter um deck completo e vencer o Circuito Amador. Destrava a Ranked.</span>
+            <span className="small">Ter um deck completo e vencer o Campeonato Regional. Destrava a Ranked.</span>
             <div className="ach-foot"><span className="small muted">Título: <TitleTag small title={{ text: "Desafiante", rarity: "common" }} /></span></div>
           </article>
           <article className="ach r-epic locked">

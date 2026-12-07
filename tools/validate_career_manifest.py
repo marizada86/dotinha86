@@ -1,4 +1,4 @@
-"""Validação estrutural da Carreira e dos confrontos calibrados."""
+"""Validação estrutural da Carreira: Pro Net por região e as fases por time até o TI."""
 from __future__ import annotations
 
 import json
@@ -19,7 +19,6 @@ def main() -> None:
 
     manifest = read("data/seed/career_manifest.json")
     research = read("data/research/circuitos/career_2026_phases.json")
-    rosters = read("data/seed/career_rosters.json")
     teams = {team["id"] for team in read("data/seed/teams.json")}
     pros = {pro["id"] for pro in read("data/seed/pros.json")}
     phases = manifest["pro_net"]["phases"]
@@ -31,79 +30,66 @@ def main() -> None:
     assert [phase["items"] for phase in phases] == [False, False, False, True]
     assert [phase["hero_roles"] for phase in phases] == [False, True, True, True]
     assert [phase["pro_positions"] for phase in phases] == [False, False, True, True]
-    assert len({track["id"] for track in manifest["tracks"]}) == 6
     catalog = load_catalog()
-    legacy_seeds = pve.load_bot_seeds()
-    assert set(legacy_seeds) == set(range(1, pve.STAGE_COUNT + 1))
-    assert all(pve.stage_bot(catalog, stage).team_id for stage in range(1, 6))
-    for stage_number in range(1, 41):
-        bot = pve.career_pronet_bot(catalog, stage_number)
+    regions = manifest["pro_net"]["regions"]
+    assert set(regions) == {"WEU", "EEU", "CN", "SEA", "SA", "NA"}
+    assert len([team for listed in regions.values() for team in listed]) == len(
+        {team for listed in regions.values() for team in listed}), "time em duas regiões"
+    for region, stage_number in ((r, n) for r in regions for n in range(1, 41)):
+        bot = pve.career_pronet_bot(catalog, stage_number, region)
         catalog.validate_lineup(bot)
+        assert {catalog.pro(slot.pro_id).team for slot in bot.slots} <= set(regions[region])
         phase = phases[(stage_number - 1) // 10]
         assert bot.team_id is None
-        assert len({catalog.pro(slot.pro_id).team for slot in bot.slots}) == 5
-        assert all(bool(slot.starting) == (stage_number >= 31)
-                   and bool(slot.mid_items) == (stage_number >= 34)
-                   and bool(slot.items) == (stage_number >= 37) for slot in bot.slots)
+        assert len({catalog.pro(slot.pro_id).team for slot in bot.slots}) >= min(5, len(regions[region])) - 1
+        assert len({catalog.pro(slot.pro_id).name.lower() for slot in bot.slots}) == 5
+        build = max(0, stage_number - 30)                      # um item completo a mais por etapa
+        assert sum(len(slot.mid_items) + len(slot.items) for slot in bot.slots) == build
+        assert sum(bool(slot.starting) for slot in bot.slots) == min(5, build)
+        assert {slot.pro_level for slot in bot.slots} == {pve.career_pronet_level(stage_number)}
         if phase["hero_roles"]:
             assert all(slot.position in catalog.heroes[slot.hero_id].positions for slot in bot.slots)
         if phase["pro_positions"]:
             assert all(catalog.pro(slot.pro_id).position == slot.position for slot in bot.slots)
 
-    snapshots = {}
-    for snapshot in rosters["snapshots"]:
-        players = {int(row["position"]): row["pro_id"] for row in snapshot["players"]
-                   if row.get("position") is not None and row.get("pro_id")}
-        snapshots.setdefault(snapshot["team_id"], []).append((snapshot["id"], players))
-
-    balance = pve.career_balance()["stages"]
-    track_team_count = 0
+    routes = {route["id"]: route for route in manifest["routes"]}
+    qualifiers = ("EU", "CN", "SEA", "SA", "NA")
+    assert set(routes) == ({f"REG_{r}" for r in regions} | {f"OPEN_{r}" for r in qualifiers}
+                           | {f"CLOSED_{r}" for r in qualifiers} | {"ROAD", "TI"})
+    assert len(pve.career_routes(manifest)) == len(routes), "stage_group repetido"
+    bots = 0
     strengths = {}
-    covered = {}
-    routes = manifest["tracks"] + manifest.get("finals", [])
-    assert {route["id"] for route in manifest["tracks"]} == {"WEU", "EEU", "CN", "SEA", "SA", "NA"}
-    assert len({route["id"] for route in routes}) == len(routes)
-    groups = pve.career_routes(manifest)
-    assert len(groups) == len(routes)
-    for group, track in groups.items():
-        assert 0 < len(track["teams"]) < 100
-        assert 0 <= group <= 216
-        strengths[track["id"]] = []
-        for local, entry in enumerate(track["teams"], 1):
-            team_id = entry if isinstance(entry, str) else entry["team_id"]
-            assert team_id in teams, f"time não existe: {team_id}"
-            valid = [item for item in snapshots.get(team_id, [])
-                     if set(item[1]) == {1, 2, 3, 4, 5} and all(pro_id in pros for pro_id in item[1].values())]
-            preferred = (entry.get("snapshot_id") if isinstance(entry, dict) else None) or track.get("snapshots", {}).get(team_id)
-            if preferred:
-                valid = [item for item in valid if item[0] == preferred]
-            assert valid, f"time sem roster posicional completo: {team_id}"
+    for group, route in pve.career_routes(manifest).items():
+        listed = [entry["team_id"] for entry in route["teams"]]
+        assert listed and len(set(listed)) == len(listed), route["id"]
+        assert set(listed) <= teams
+        assert set(route.get("requires_any", [])) <= set(routes)
+        previous = None
+        for local, entry in enumerate(route["teams"], 1):
             number = pve.career_stage_number(group, local)
-            assert (balance[str(number)]["team_id"], balance[str(number)]["snapshot_id"]) == (team_id, preferred)
-            bot = pve.career_route_bot(catalog, team_id, number, preferred)
+            bot = pve.career_route_bot(catalog, entry["team_id"], number, entry["snapshot_id"])
             catalog.validate_lineup(bot)
-            assert bot.team_id == team_id
+            assert bot.team_id == entry["team_id"]
             assert all(catalog.pro(slot.pro_id).position == slot.position for slot in bot.slots)
-            strength = round(pve.effective_power(catalog, bot), 1)
-            assert strength == balance[str(number)]["power"]
-            if strengths[track["id"]]:
-                assert strength > strengths[track["id"]][-1]
-            strengths[track["id"]].append(strength)
-            snapshot = pve.career_team_snapshot(team_id, preferred)
-            if snapshot.get("event_id"):
-                phase = covered.setdefault(snapshot["event_id"], {})
-                assert team_id not in phase, f"time repetido na fase {snapshot['event_id']}: {team_id}"
-                phase[team_id] = (track["id"], snapshot["participant"], [player["name"] for player in snapshot["players"]])
-            track_team_count += 1
-    for phase in research["phases"]:
-        assert covered[phase["id"]] == {team_id: (phase["route"], name, names) for team_id, name, names in phase["teams"]}
-        assert len(covered[phase["id"]]) == phase["expected"]
-    assert min(strengths["WEU"][-1], strengths["EEU"][-1]) > max(strengths[r][-1] for r in ("CN", "SEA", "SA", "NA"))
-    print(json.dumps({"pro_net_challenges": 40, "phases": len(phases), "tracks": len(manifest["tracks"]),
-                      "competition_coverage": {phase: len(teams) for phase, teams in covered.items()},
-                      "opponents_in_routes": track_team_count, "rosters_validated": track_team_count,
-                      "bots_validated": 40 + track_team_count + 5,
-                      "ranges": {route: [powers[0], powers[-1]] for route, powers in strengths.items()}}, ensure_ascii=False))
+            assert all(slot.pro_id in pros for slot in bot.slots)
+            level = {slot.pro_level for slot in bot.slots}
+            items = sum(len(slot.items) for slot in bot.slots)
+            assert level == {20} or route["phase"] == "regional"
+            if previous:                                        # nível e itens nunca diminuem dentro da fase
+                assert min(level) >= previous[0] and items >= previous[1], (route["id"], local)
+            previous = (min(level), items)
+            strengths.setdefault(route["id"], []).append(round(pve.effective_power(catalog, bot), 1))
+            bots += 1
+    # os campos de 2026 conferem com a pesquisa: fechadas por região, e Road to TI + TI somados
+    fields = {phase["id"]: {team_id for team_id, _, _ in phase["teams"]} for phase in research["phases"]}
+    listed = lambda *ids: {entry["team_id"] for i in ids for entry in routes[i]["teams"]}
+    for region in qualifiers:
+        assert listed(f"CLOSED_{region}") == fields[f"ti26_{region.lower()}_rq"], region
+    assert listed("ROAD", "TI") == fields["ti26_tournament"] and not listed("ROAD") & listed("TI")
+    assert routes["TI"]["teams"][-1]["team_id"] == "spirit_2026"
+    print(json.dumps({"pro_net_challenges": 40, "regions": len(regions), "routes": len(routes), "route_bots": bots,
+                      "power": {route: [values[0], values[-1]] for route, values in strengths.items()}},
+                     ensure_ascii=False))
 
 
 if __name__ == "__main__":

@@ -28,6 +28,7 @@ export const ANCHORS = {
   "decks.no-cards": "estado vazio sem cartas: Ir para a Loja",
   "decks.gaps": "o que falta para o deck completo, com as dicas do colecionador (PLAN-DOTA86-013 D5)",
   // Jogar PvE
+  "pve.region": "região da Carreira: escolher na primeira vez ou trocar",
   "pve.matchup": "painel de confronto Você × Bot",
   "pve.challenge": "botão Desafiar do confronto",
   "pve.start": "botão Iniciar partida na preparação",

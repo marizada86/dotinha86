@@ -73,3 +73,19 @@
   .pvp-defense { order: 1; }
   .pvp-ranking { order: 2; }
 }
+
+/* Região da Carreira (PLAN-DOTA86-069) */
+.pve-region-switch { margin-left: auto; }
+.pve-regions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--esp-3); }
+.pve-region { display: flex; flex-direction: column; align-items: flex-start; gap: var(--esp-1); text-align: left; height: auto; padding: var(--esp-3); }
+.pve-region b { font-size: 1.3rem; }
+.pve-region.sel { outline: 2px solid currentColor; }
+@media (max-width: 720px) { .pve-regions { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 420px) { .pve-regions { grid-template-columns: minmax(0, 1fr); } }
+
+/* Caminho até o TI: uma caixa por fase */
+.pve-path { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.pve-path li { display: grid; gap: 2px; padding: 8px 10px; border: 1px solid var(--pedra-600); border-radius: 6px; }
+.pve-path li.cleared { border-color: var(--luz); }
+.pve-path li.open { border-color: var(--ouro); }
+.pve-path li.locked { opacity: .6; }

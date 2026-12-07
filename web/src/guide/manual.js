@@ -15,7 +15,7 @@ export const SECTIONS = [
       { list: [
         "Abra o pacote inicial: são {starter_chests} baús na Loja, com {starter_kit_points} Pontos e {starter_kit_fragments} Fragmentos para começar.",
         "Monte o deck: um pro-player, um herói e itens para cada uma das cinco posições (veja Montar o deck).",
-        "Jogue: primeiro o Circuito Amador do Modo Carreira e, depois, a Ranked. Cada uma abre por uma conquista.",
+        "Jogue: primeiro o Modo Carreira (Pro Net e Campeonato Regional da sua região, depois as eliminatórias até o TI) e, depois, a Ranked, que abre por uma conquista.",
         "Evolua: desmonte as repetidas, funda cópias iguais, forje e repare na Oficina e treine os pro-players no Elenco. Os Pontos e os Fragmentos vêm das partidas.",
       ] },
       { h: "A partida" },
@@ -170,15 +170,16 @@ export const SECTIONS = [
   },
   {
     id: "progressao", title: "Progressão", screen: "pve",
-    words: "circuito etapa amador pve primeira vitória conquista título trava missão pedir pedido personagem catálogo olheiro",
+    words: "circuito etapa amador regional eliminatórias abertas fechadas ti pve primeira vitória conquista título trava missão pedir pedido personagem catálogo olheiro",
     blocks: [
-      "O Modo Carreira tem {stage_count} etapas em {circuits} circuitos, do Amador ao último. Cada etapa é um bot, e a dificuldade sobe ao longo dos circuitos; vencer uma etapa abre a próxima.",
+      "O Modo Carreira é o caminho de um time até o TI: Pro Net, Campeonato Regional, Eliminatórias Abertas, Eliminatórias Fechadas, Road to TI e The International. Cada etapa é um bot; vencer uma abre a próxima, e quem perde tenta de novo. O caminho tem de {career_path_min} a {career_path_max} etapas, conforme a região.",
       { list: [
-        "O Pro Net tem {pro_net_challenges} desafios em quatro blocos: formação misturada sem itens, heróis nas funções certas, pros nas posições certas e itens entrando por fase. Os times misturam jogadores de organizações diferentes.",
-        "Ao concluir o Pro Net, escolha entre {career_track_count} trilhas regionais. Cada uma guarda seu progresso; você pode alternar sem perder o avanço. As contas antigas entram com o prólogo dispensado.",
-        "WEU e EEU levam à mesma Classificatória Europeia. Concluir uma classificatória regional libera o TI e a Esports World Cup. Ambos guardam seu próprio progresso.",
-        "Na primeira vitória de cada etapa há Pontos e Fragmentos; fechar uma competição garante uma carta ainda não coletada do roster, quando houver carta elegível. Os adversários do Circuito Amador usam carta de time.",
-        "O Circuito Amador não gasta durabilidade.",
+        "Na primeira vez, você escolhe a região da sua Carreira: WEU, EEU, CN, SEA, SA ou NA. O Pro Net tem {pro_net_challenges} desafios em quatro blocos: formação misturada sem itens, heróis nas funções certas, pros nas posições certas e itens entrando por fase. Os adversários e as cartas emprestadas são de times da região, misturando organizações.",
+        "São {career_region_count} regiões e cada uma guarda o próprio avanço: troque quando quiser pelo botão Região, no topo da Carreira. Concluir o Pro Net libera o Campeonato Regional dela, com {career_regional_stages} times inteiros. O prêmio de cada desafio do Pro Net e do Campeonato Regional sai uma vez por conta, não uma por região. As contas antigas entram com o Pro Net dispensado.",
+        "Das Eliminatórias Abertas em diante, os adversários são os times que estavam lá em {career_season}. WEU e EEU disputam as mesmas eliminatórias europeias. Depois vêm o Road to TI ({career_road_stages} times) e o The International ({career_ti_stages}), que termina na campeã de {career_season}.",
+        "No Pro Net os pros sobem de nível e os itens entram um por etapa; das Eliminatórias Abertas em diante tudo está no nível máximo, e a quantidade de itens cresce.",
+        "Na primeira vitória de cada etapa há Pontos e Fragmentos; fechar uma competição garante uma carta ainda não coletada do roster, quando houver carta elegível. Do Campeonato Regional em diante os adversários usam carta de time.",
+        "O Campeonato Regional não gasta durabilidade.",
       ] },
       { h: "Pedir personagem" },
       "Falta um pro-player, herói, item ou time no catálogo? Em Pedir personagem (menu Cartas) você faz o pedido, e os outros jogadores dão o apoio deles. Só o dono decide: o pedido aprovado entra na próxima temporada do catálogo, não na hora. Vale {request_limits.new_per_day} pedidos novos por dia, {request_limits.open_max} abertos ao mesmo tempo e {request_limits.votes_per_day} apoios por dia, iguais para o gratuito e para o Dotinha+. A busca avisa antes se a carta já existe ou se alguém já pediu. Pedir não custa nada e não paga nada; ter um pedido aprovado dá só o título Olheiro.",
@@ -209,7 +210,7 @@ export const SECTIONS = [
       { list: [
         "Recompensa das partidas {vip_reward_mult|delta} (Pontos, Fragmentos e XP do pro-player) e 1ª vitória nas etapas {vip_first_clear_mult|delta}.",
         "Limites do dia maiores (veja Moedas e lojas).",
-        "Fechar o Circuito Amador dá {vip_trial_days} dias de cortesia, uma vez por conta.",
+        "Fechar o Campeonato Regional dá {vip_trial_days} dias de cortesia, uma vez por conta.",
         "Quando a Loja VIP está disponível, ela mostra os planos e os preços em Diamantes. Os dias somam ao que restar e não há renovação automática.",
       ] },
       "Na Loja VIP, Diamantes também compram skins e melhorias elegíveis da Oficina. Marizetes ficam na carteira Marizverso. Cotações antigas mantêm o valor e a moeda da confirmação original.",
@@ -312,7 +313,7 @@ const WHEEL_SECTION = {
     { h: "Pool da semana" },
     "São {wheel.pool_cards} cartas, trocadas toda segunda. A carta ganha sai Rara ({wheel.weekly.rare|pct}), Épica ({wheel.weekly.epic|pct}) ou Lendária ({wheel.weekly.legendary|pct}); item sai sempre Rara.",
     { h: "Dotinha+ na Roleta" },
-    "Só para quem fechou o Circuito Amador. São {wheel.vip_days} dias, somados ao que restar, no máximo uma vez a cada {wheel.vip_cooldown_days} dias. Quando o prêmio fica indisponível, a chance dele é dividida entre os pacotes, os baús e a Carta da Semana.",
+    "Só para quem fechou o Campeonato Regional. São {wheel.vip_days} dias, somados ao que restar, no máximo uma vez a cada {wheel.vip_cooldown_days} dias. Quando o prêmio fica indisponível, a chance dele é dividida entre os pacotes, os baús e a Carta da Semana.",
   ],
 };
 

@@ -93,7 +93,6 @@ STAGE_MIN_STEP = 0.02              # poder efetivo de cada bot ≥ 2% acima do a
 BOTS_FILE = Path(__file__).resolve().parents[2] / "data" / "seed" / "pve_bots.json"
 CAREER_ROSTERS_FILE = Path(__file__).resolve().parents[2] / "data" / "seed" / "career_rosters.json"
 CAREER_MANIFEST_FILE = Path(__file__).resolve().parents[2] / "data" / "seed" / "career_manifest.json"
-CAREER_BALANCE_FILE = CAREER_MANIFEST_FILE.with_name("career_balance.json")
 CAREER_ROUTE_START = 11000
 CAREER_ROUTE_SPAN = 100
 
@@ -105,9 +104,21 @@ def career_manifest() -> dict:
 
 def career_routes(manifest: dict | None = None) -> dict[int, dict]:
     manifest = career_manifest() if manifest is None else manifest
-    numbered = {route.get("stage_group", index): route
-                for index, route in enumerate(manifest["tracks"] + manifest.get("finals", []))}
-    return dict(sorted(numbered.items()))
+    return {route["stage_group"]: route for route in sorted(manifest["routes"], key=lambda r: r["stage_group"])}
+
+
+def career_regions(manifest: dict | None = None) -> dict[str, list[str]]:
+    """Região → times de 2026 que formam o Pro Net dela (PLAN-DOTA86-069)."""
+    manifest = career_manifest() if manifest is None else manifest
+    return manifest["pro_net"]["regions"]
+
+
+def career_region_pros(catalog: Catalog, region: str) -> list:
+    """Pros de todos os times da região, em qualquer nível de competição, em ordem estável."""
+    teams = set(career_regions().get(region, ()))
+    if not teams:
+        raise ValueError(f"região {region} inexistente")
+    return sorted((x for x in catalog.pros.values() if x.team in teams), key=lambda x: x.id)
 
 
 def career_stage_number(group: int, local: int) -> int:
@@ -186,34 +197,41 @@ def _starter_bot(catalog: Catalog, rng: random.Random, spec: BotSpec) -> Lineup:
     return Lineup(slots, team, rng.choice(sorted(R.TACTICS)), "bot", spec.rarity)
 
 
-def career_pronet_bot(catalog: Catalog, stage: int) -> Lineup:
-    """Adversário determinístico do Pro Net; a fase define itens, funções e alinhamento de pros."""
+def career_pronet_level(stage: int) -> int:
+    """Nível dos pros no desafio 1 a 40: 1 · 1 a 3 · 4 a 7 · 8 a 12."""
+    low, high = ((1, 1), (1, 3), (4, 7), (8, 12))[(stage - 1) // 10]
+    return round(low + (high - low) * ((stage - 1) % 10) / 9)
+
+
+def career_pronet_bot(catalog: Catalog, stage: int, region: str) -> Lineup:
+    """Adversário determinístico do Pro Net da região; a fase define itens, funções e alinhamento de pros."""
     if not 1 <= stage <= 40:
         raise ValueError(f"desafio Pro Net {stage} inexistente")
     phase = (stage - 1) // 10
     within = (stage - 1) % 10 + 1
     phase_spec = career_manifest()["pro_net"]["phases"][phase]
-    rng = random.Random(0xD086000 + stage)
-    all_pros = sorted(catalog.bot_pros().values(), key=lambda x: x.id)
-    if not all_pros:
-        raise ValueError("catálogo sem pros para o Pro Net")
+    rng = random.Random(f"pronet:{region}:{stage}")
+    all_pros = career_region_pros(catalog, region)
     heroes = sorted(catalog.heroes.values(), key=lambda x: x.id)
     initial_pool, complete_pool = _cheap_pools(catalog)
     uses_items = phase_spec["items"]
     mid_pool = [item for item in complete_pool if item_fits_build_list(catalog.items[item], "mid_items")]
     late_pool = [item for item in complete_pool if item_fits_build_list(catalog.items[item], "items")]
-    slots, used_heroes, used_teams = [], set(), set()
+    slots, used_heroes, used_teams, used_names = [], set(), set(), set()
 
-    for pos in R.POSITIONS:
-        candidates = [p for p in all_pros if p.team not in used_teams
-                      and (not phase_spec["pro_positions"] or p.position == pos)]
-        if not candidates:
-            candidates = [p for p in all_pros if not phase_spec["pro_positions"] or p.position == pos]
+    level = career_pronet_level(stage)
+    build = within if uses_items else 0                  # um item completo a mais por etapa, nas posições 1, 2, 3…
+    for index, pos in enumerate(R.POSITIONS):
+        # a mesma pessoa pode ter mais de uma carta (elenco por evento): não repete nome no time
+        fitting = [p for p in all_pros if p.name.lower() not in used_names
+                   and (not phase_spec["pro_positions"] or p.position == pos)]
+        candidates = [p for p in fitting if p.team not in used_teams] or fitting
         if not candidates:
             raise ValueError(f"catálogo sem pro na posição {pos}")
         early = phase == 0 and within <= 3
         pro = rng.choice(([p for p in candidates if p.position != pos] if early else []) or candidates)
         used_teams.add(pro.team)
+        used_names.add(pro.name.lower())
 
         if phase_spec["hero_roles"]:
             role_heroes = [h for h in heroes if pos in h.positions and h.id not in used_heroes]
@@ -231,10 +249,11 @@ def career_pronet_bot(catalog: Catalog, stage: int) -> Lineup:
             hero = rng.choice(role_heroes)
         used_heroes.add(hero.id)
 
-        starting = [fresh(catalog, rng.choice(initial_pool), "common")] if uses_items else []
-        mid = [fresh(catalog, rng.choice(mid_pool), "common")] if uses_items and within >= 4 and mid_pool else []
-        late = [fresh(catalog, rng.choice(late_pool), "common")] if uses_items and within >= 7 and late_pool else []
-        slots.append(Slot(pos, pro.id, hero.id, items=late, starting=starting, mid_items=mid,
+        has_mid, has_late = index < build, index < build - len(R.POSITIONS)
+        starting = [fresh(catalog, rng.choice(initial_pool), "common")] if has_mid else []
+        mid = [fresh(catalog, rng.choice(mid_pool), "common")] if has_mid and mid_pool else []
+        late = [fresh(catalog, rng.choice(late_pool), "common")] if has_late and late_pool else []
+        slots.append(Slot(pos, pro.id, hero.id, items=late, pro_level=level, starting=starting, mid_items=mid,
                           pro_rarity="common", hero_rarity="common"))
 
     return Lineup(slots, None, rng.choice(sorted(R.TACTICS)),
@@ -264,19 +283,43 @@ def career_team_snapshot(team_id: str, preferred_id: str | None = None) -> dict:
 @dataclass(frozen=True)
 class CareerBuild:
     level: int = 1
-    rarity: str = "legendary"
-    initial: int = 2
-    complete: int = 2
+    rarity: str = "legendary"      # teto: cada carta fica no máximo no próprio requisito (100% de potencial)
+    items: int = 0                 # itens completos somados no time; cada herói com build leva também um inicial
+
+
+# itens completos do time, do primeiro ao último desafio de cada fase (PLAN-DOTA86-070 r4)
+CAREER_PHASE_ITEMS = {"regional": (10, 14), "open": (0, 8), "closed": (6, 14), "road": (12, 20), "ti": (20, 30)}
+CAREER_REGIONAL_LEVELS = (13, 14, 15, 16, 17)
+
+
+def career_route_build(phase: str, index: int, count: int) -> CareerBuild:
+    """Nível, raridade e itens do desafio `index` (1 em diante). Até as eliminatórias o time ainda está subindo;
+    das abertas em diante é tudo no máximo."""
+    low, high = CAREER_PHASE_ITEMS[phase]
+    items = high if count == 1 else round(low + (high - low) * (index - 1) / (count - 1))
+    if phase != "regional":
+        return CareerBuild(R.MAX_LEVEL, "legendary", items)
+    level = CAREER_REGIONAL_LEVELS[min(index, len(CAREER_REGIONAL_LEVELS)) - 1]
+    # Comum só chega ao nível 15 num pro que pede Rara: os dois últimos já usam Rara
+    return CareerBuild(level, "rare" if level > 15 else "common", items)
 
 
 def career_team_bot(catalog: Catalog, team_id: str, seed: int, snapshot_id: str | None = None,
                     *, build: CareerBuild = CareerBuild()) -> Lineup:
-    """Bot de carreira de roster por evento, com carta de time e jogadores nas posições registradas."""
+    """Time inteiro, com carta de time: elenco do evento quando há registro, senão os pros do time no catálogo."""
     snapshot = career_team_snapshot(team_id, snapshot_id)
-    if not snapshot:
-        raise ValueError(f"time {team_id} não tem snapshot posicional completo")
-    by_position = {int(p["position"]): p["pro_id"] for p in snapshot["players"]
-                   if p.get("position") is not None and p.get("pro_id")}
+    if snapshot:
+        by_position = {int(p["position"]): p["pro_id"] for p in snapshot["players"]
+                       if p.get("position") is not None and p.get("pro_id")}
+    else:
+        if snapshot_id:
+            raise ValueError(f"time {team_id} não tem o snapshot {snapshot_id}")
+        by_position = {}
+        for pro in sorted(catalog.pros.values(), key=lambda x: x.id):
+            if pro.team == team_id:
+                by_position.setdefault(pro.position, pro.id)
+    if set(by_position) != set(R.POSITIONS):
+        raise ValueError(f"time {team_id} sem as cinco posições")
     rng = random.Random(seed)
     slots, used = [], set()
     tier = R.RARITIES.index(build.rarity)
@@ -284,35 +327,31 @@ def career_team_bot(catalog: Catalog, team_id: str, seed: int, snapshot_id: str 
     def capped(rarity):
         return R.RARITIES[min(tier, R.RARITIES.index(rarity))]
 
-    for pos in R.POSITIONS:
+    for index, pos in enumerate(R.POSITIONS):
         pro = catalog.pro(by_position[pos])
         if pro.team != team_id or pro.position != pos:
-            raise ValueError(f"snapshot {snapshot['id']} diverge do catálogo em {team_id}/{pos}")
+            raise ValueError(f"elenco diverge do catálogo em {team_id}/{pos}")
         pool = [h for h in pro.signature_pool if h in catalog.heroes and pos in catalog.heroes[h].positions and h not in used]
         pool = pool or [h.id for h in catalog.heroes.values() if pos in h.positions and h.id not in used]
         hero_id = rng.choice(sorted(pool))
         used.add(hero_id)
+        count = min(R.MAX_ITEMS, build.items // len(R.POSITIONS) + (index < build.items % len(R.POSITIONS)))
         starting = [fresh(catalog, i, capped(catalog.items[i].required_rarity))
-                    for i in best_starting(catalog, hero_id)[:build.initial]]
+                    for i in best_starting(catalog, hero_id)[:1]] if count else []
         complete = [fresh(catalog, i, capped(catalog.items[i].required_rarity))
-                    for i in best_items(catalog, hero_id, build.complete)]
+                    for i in best_items(catalog, hero_id, count)]
         slots.append(Slot(pos, pro.id, hero_id, complete, build.level, starting,
                           capped(pro.required_rarity), capped(catalog.heroes[hero_id].required_rarity)))
     team = catalog.teams[team_id]
     return Lineup(slots, team_id, team.signature_tactic, "bot", capped(team.required_rarity))
 
 
-@lru_cache(maxsize=1)
-def career_balance() -> dict:
-    return json.loads(CAREER_BALANCE_FILE.read_text(encoding="utf-8"))
-
-
 def career_route_bot(catalog: Catalog, team_id: str, stage: int, snapshot_id: str | None = None) -> Lineup:
-    settings = career_balance()["stages"].get(str(stage))
-    if settings and (settings["team_id"], settings["snapshot_id"]) == (team_id, snapshot_id):
-        build = CareerBuild(**settings["build"])
-        return career_team_bot(catalog, team_id, stage, snapshot_id, build=build)
-    return career_team_bot(catalog, team_id, stage, snapshot_id)
+    """Adversário do desafio `stage` de uma fase por time: nível e itens saem da posição dele na fase."""
+    group, local = divmod(stage - CAREER_ROUTE_START, CAREER_ROUTE_SPAN)
+    route = career_routes()[group]
+    return career_team_bot(catalog, team_id, stage, snapshot_id,
+                           build=career_route_build(route["phase"], local, len(route["teams"])))
 
 
 def _team_bot(catalog: Catalog, rng: random.Random, spec: BotSpec) -> Lineup:

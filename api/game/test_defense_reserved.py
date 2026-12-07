@@ -38,6 +38,7 @@ class DefenseReservedTests(TestCase):
 
     def test_circuit_career_and_ranked_refuse(self):
         self.assert_refused(lambda: S.battle_pve(self.p.pk, self.deck.pk, 1))
+        S.set_career_region(self.p.pk, "SA")
         self.assert_refused(lambda: S.battle_pve(self.p.pk, self.deck.pk, 10001))
         offer = P.opponents(self.p.pk, self.deck.pk)
         o = offer["opponents"][0]

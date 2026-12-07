@@ -12,6 +12,7 @@ import Pending from "../Pending.jsx";
 import { QuickRepairList } from "../quick.jsx";
 import "../home.css";
 import Pve from "./Pve.jsx";
+import { nextStageOf } from "../careerRegion.js";
 import { savedDeck } from "../deckPower.jsx";
 import MissionPanel from "../MissionPanel.jsx";
 import SponsorshipPanel from "../SponsorshipPanel.jsx";
@@ -21,8 +22,7 @@ import { NO_ATTACK_DECK, attackDecks } from "../defense.js";
 // Moedas ficam só no topo.
 function NextChallenge({ circuits, power, go, wear, onChallenge }) {
   if (!circuits) return <Skeleton lines={3} />;
-  const all = circuits.circuits.flatMap((c) => c.stages);
-  const next = all.find((s) => s.status === "next");
+  const next = nextStageOf(circuits);
   if (!next) {
     return (
       <div className="panel home-next done">
@@ -36,6 +36,7 @@ function NextChallenge({ circuits, power, go, wear, onChallenge }) {
     );
   }
   const circuit = circuits.circuits.find((c) => c.stages.includes(next));
+  const prize = next.first_clear ?? circuit.first_clear;
   return (
     <div className="panel home-next" data-guide="inicio.next">
       <div className="home-next-info">
@@ -46,8 +47,10 @@ function NextChallenge({ circuits, power, go, wear, onChallenge }) {
           <span className="muted">({next.heroes.join(", ")}) · até {RARITY_LABEL[next.rarity]} · nível {next.level}</span>
         </p>
         <p className="small muted">
-          1ª vitória: +{circuit.first_clear.points} Pontos e +{circuit.first_clear.fragments} Fragmentos
-          {next.final ? ` · fechar o circuito: ${circuit.circuit_clear.chests} baú(s)` : ""}
+          {prize.points > 0 || prize.fragments > 0
+            ? `1ª vitória: +${prize.points} Pontos e +${prize.fragments} Fragmentos`
+            : "Prêmio desta etapa já recebido em outra região"}
+          {next.final && circuit.circuit_clear.chests > 0 ? ` · fechar o circuito: ${circuit.circuit_clear.chests} baú(s)` : ""}
         </p>
       </div>
       <div className="home-next-vs">
@@ -134,7 +137,13 @@ export default function Dashboard({ ctx }) {
         </div>
       )}
 
-      {circuits?.circuits[0]?.stages.some((stage) => stage.status === "next" && stage.training_deck) && decks ? (
+      {circuits && !circuits.region ? (
+        <>
+          <EmptyState icon="swords" text="Sua Carreira começa por uma região. Escolha onde jogar o Pro Net; dá para trocar depois."
+            action={{ label: "Escolher a região", onClick: () => go("pve") }} />
+          {me.starter?.left > 0 && <a className="small" href="#/loja" data-guide="inicio.starter">Abrir o pacote inicial</a>}
+        </>
+      ) : circuits?.circuits[0]?.stages.some((stage) => stage.status === "next" && stage.training_deck) && decks ? (
         <>
           <NextChallenge circuits={circuits} power={power} go={go} wear={wear}
             onChallenge={(target) => setChallenge({ target, circuits, decks: attack, deckId: selectedDeck?.id })} />

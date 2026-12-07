@@ -268,7 +268,7 @@ export default function Wheel({ ctx }) {
           </tbody>
         </table>
         {wheel.vip.reason === "amateur" && (
-          <p className="small muted">O mês de Dotinha+ entra na sua roda depois que você fechar o Circuito Amador. Até lá, a chance dele é dividida entre os pacotes, os baús e a Carta da Semana.</p>
+          <p className="small muted">O mês de Dotinha+ entra na sua roda depois que você fechar o Campeonato Regional. Até lá, a chance dele é dividida entre os pacotes, os baús e a Carta da Semana.</p>
         )}
         {wheel.vip.reason === "cooldown" && (
           <p className="small muted">O mês de Dotinha+ volta à sua roda em {day(wheel.vip.again_on)}. Até lá, a chance dele é dividida entre os pacotes, os baús e a Carta da Semana.</p>

@@ -75,6 +75,7 @@ class NonceTests(TestCase):
         self.assertEqual(ok.status_code, 200)
 
     def test_career_match_nonce(self):
+        S.set_career_region(self.player.pk, "SA")
         body = {"deck": self.deck.pk, "stage": 10001, "nonce": "carreira-nonce-1"}
         first = post(self.client, "pve/battle", body).json()
         count = self.state()[0]

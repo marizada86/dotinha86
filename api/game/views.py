@@ -634,6 +634,14 @@ def missions(request, p):
     return HttpResponseNotAllowed(["GET", "POST"])
 
 
+@require_POST
+@api
+def pve_region(request, p):
+    S.set_career_region(p.pk, _body(request).get("region"))
+    p.refresh_from_db()
+    return S.career_circuits(p)
+
+
 @api
 def pronet_draft(request, p, stage):
     if request.method == "GET":
@@ -650,9 +658,7 @@ def pve(request, p):
     stage = int(b["stage"])
     state = p.career_progress or {}
     if 1 <= stage <= 5 and not state.get("legacy_migrated") and not p.playtester:
-        if not state.get("tracks_unlocked", False):
-            raise S.GameError("Conclua o Pro Net para liberar o Circuito Amador")
-        stage += 10040
+        raise S.GameError("O Circuito Amador deu lugar ao Campeonato Regional: escolha o desafio na Carreira")
     draft = b.get("draft")
     m = S.play_once(p.pk, b.get("nonce"), lambda: S.battle_pve(p.pk, int(b["deck"]) if draft is None else None, stage, draft=draft))
     out = match_json(m)

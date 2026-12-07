@@ -85,9 +85,11 @@ def new_player_career_progress() -> dict:
     """Estado de carreira inicial vigente para uma conta realmente nova."""
     return {
         "version": 1,
-        "pro_net_cleared": 0,
-        "tracks_unlocked": False,
-        "tracks": {track["id"]: 0 for track in _career_routes()},
+        "region": None,           # região ativa da Carreira (PLAN-DOTA86-069)
+        "pro_net": {},            # região → desafios do Pro Net vencidos nela
+        "pro_net_cleared": 0,     # maior desafio já vencido na conta: prêmio de cada um uma vez só
+        "regional_cleared": 0,    # maior desafio de Campeonato Regional já vencido: prêmio uma vez por conta
+        "tracks": {},             # fase → desafios vencidos (PLAN-DOTA86-070)
         "competition_clears": [],
         "legacy_migrated": False,
     }
@@ -100,7 +102,7 @@ def ensure_player(user) -> Player:
         # Contas que já existiam ao introduzir B-003 preservam o histórico linear e pulam o prólogo novo.
         # Os cursores regionais ficam em zero: o progresso antigo não identifica uma região.
         p.career_progress = new_player_career_progress() if created else {
-            **new_player_career_progress(), "pro_net_cleared": 40, "tracks_unlocked": True, "legacy_migrated": True,
+            **new_player_career_progress(), "pro_net_cleared": 40, "legacy_migrated": True,
         }
         p.save(update_fields=["career_progress"])
     if created:
@@ -1028,22 +1030,64 @@ def deck_draft_preview(p: Player, tactic: str, team_card: int | None, slots: lis
             "lanes": lanes}
 
 
+def career_region(state) -> str | None:
+    region = (state or {}).get("region")
+    return region if region in pve.career_regions() else None
+
+
+def _require_region(state) -> str:
+    region = career_region(state)
+    if region is None:
+        raise GameError("Escolha a região da Carreira antes de jogar o Pro Net")
+    return region
+
+
+def _pronet_cursor(state, region) -> int:
+    """Desafios do Pro Net vencidos na região. Conta antiga é dispensada em todas (R7)."""
+    state = state or {}
+    if state.get("legacy_migrated"):
+        return 40
+    return int(state.get("pro_net", {}).get(region, 0))
+
+
+@transaction.atomic
+def set_career_region(player_id: int, region) -> str:
+    """Escolhe ou troca a região ativa; o progresso de cada uma fica guardado."""
+    p = _locked(player_id)
+    if not isinstance(region, str) or region not in pve.career_regions():
+        raise GameError("Região inexistente")
+    p.career_progress = {**(p.career_progress or new_player_career_progress()), "region": region}
+    p.save(update_fields=["career_progress"])
+    return region
+
+
 @lru_cache(maxsize=1)
-def _pronet_loan_catalog() -> dict[int, Card]:
+def _pronet_loan_ids() -> dict[tuple[str, str], int]:
+    """Id negativo estável por carta emprestada, igual em qualquer região: rascunho de outra região é recusado."""
     cat = catalog()
-    choices = [("pro", pro.id) for pro in sorted(cat.bot_pros().values(), key=lambda pro: pro.id)]
+    pros = {pro.id for region in pve.career_regions() for pro in pve.career_region_pros(cat, region)}
+    choices = [("pro", pro_id) for pro_id in sorted(pros)] + [("hero", hero_id) for hero_id in sorted(cat.heroes)]
+    return {choice: -index for index, choice in enumerate(choices, 1)}
+
+
+@lru_cache(maxsize=6)
+def _pronet_loan_catalog(region: str) -> dict[int, Card]:
+    cat = catalog()
+    choices = [("pro", pro.id) for pro in pve.career_region_pros(cat, region)]
     choices += [("hero", hero_id) for hero_id in sorted(cat.heroes)]
-    return {-index: Card(pk=-index, kind=kind, card_id=card_id, rarity="common", level=1)
-            for index, (kind, card_id) in enumerate(choices, 1)}
+    ids = _pronet_loan_ids()
+    return {ids[choice]: Card(pk=ids[choice], kind=choice[0], card_id=choice[1], rarity="common", level=1)
+            for choice in choices}
 
 
 def _pronet_loans(p: Player, stage: int) -> dict[int, Card]:
-    cleared = (p.career_progress or {}).get("pro_net_cleared", 0)
+    region = _require_region(p.career_progress)
+    cleared = _pronet_cursor(p.career_progress, region)
     if not 10001 <= stage <= 10040 or cleared >= 40:
         raise GameError("A formação provisória só está disponível durante o Pro Net")
     if stage > 10001 + cleared and not playtest.is_casual(p):
         raise GameError("Desafio bloqueado: vença o anterior")
-    return _pronet_loan_catalog()
+    return _pronet_loan_catalog(region)
 
 
 def _pronet_input(draft) -> dict:
@@ -1082,8 +1126,11 @@ def _pronet_draft(p, stage, loans, preferred=None):
                     fits = not phase["hero_roles"] or pos in cat.heroes[card.card_id].positions
                 return card.pk > 0, card.pk in preferred_ids, fits
 
-            card = max((c for c in available if c.card_id not in used), key=priority)
-            used.add(card.card_id)
+            def person(card):
+                return cat.pro(card.card_id).name.lower() if card.kind == "pro" else card.card_id
+
+            card = max((c for c in available if person(c) not in used), key=priority)
+            used.add(person(card))
             slot[kind] = card.pk
     return {"id": "pro-net", "name": "Formação do Pro Net", "tactic": "balanced", "team_card": None, "slots": slots}
 
@@ -1101,10 +1148,10 @@ def pronet_preview(p: Player, stage: int, draft) -> dict:
     return deck_draft_preview(p, **_pronet_input(draft), loans=loans)
 
 
-def _pronet_graduation(p: Player, preferred) -> Deck | None:
-    if p.decks.exists():
+def _pronet_graduation(p: Player, preferred, region: str) -> Deck | None:
+    if p.decks.exists() or Ledger.objects.filter(player=p, action="pronet_graduation").exists():   # R6
         return None
-    loans = _pronet_loan_catalog()
+    loans = _pronet_loan_catalog(region)
     draft = _pronet_draft(p, 10040, loans, preferred)
     items = iter(p.cards.filter(kind="item", durability__gt=0, market_reserved=False,
                                card_id__in=_pool("item_initial")).order_by("pk")[:len(R.POSITIONS)])
@@ -1126,7 +1173,7 @@ def _pronet_graduation(p: Player, preferred) -> Deck | None:
         slot["starting"] = [item.pk]
     deck = save_deck(p.pk, "Meu time do Pro Net", draft["tactic"], None, draft["slots"])
     Ledger.objects.create(player=p, action="pronet_graduation", points_after=p.points,
-                          fragments_after=p.fragments, detail={"deck": deck.pk, "cards": granted})
+                          fragments_after=p.fragments, detail={"deck": deck.pk, "cards": granted, "region": region})
     return deck
 
 
@@ -1294,25 +1341,28 @@ def _career_routes(manifest=None) -> list[dict]:
     return list(pve.career_routes(manifest).values())
 
 
-def _career_route_unlocked(track, state) -> bool:
-    if not (state.get("tracks_unlocked") or state.get("pro_net_cleared", 0) >= 40):
-        return False
-    requirements = track.get("requires_any", [])
-    cleared = state.get("tracks", {})
-    return not requirements or any(cleared.get(candidate["id"], 0) >= len(candidate["teams"])
-                                   for candidate in _career_routes() if candidate["id"] in requirements)
+def _route_done(route, state) -> int:
+    return min(len(route["teams"]), int((state or {}).get("tracks", {}).get(route["id"], 0)))
 
 
-def _career_entries(track):
-    for entry in track["teams"]:
-        team_id = entry if isinstance(entry, str) else entry["team_id"]
-        snapshot_id = (entry.get("snapshot_id") if isinstance(entry, dict) else None) or track.get("snapshots", {}).get(team_id)
-        snapshot = pve.career_team_snapshot(team_id, snapshot_id)
-        event = snapshot.get("event") or track["competition"]
-        yield team_id, snapshot_id, event, snapshot.get("event_id", event), snapshot.get("participant")
+def _career_route_unlocked(route, state) -> bool:
+    """O Campeonato Regional pede o Pro Net da própria região; cada fase seguinte, uma das anteriores concluída."""
+    state = state or {}
+    if route["phase"] == "regional":
+        return _pronet_cursor(state, route["region"]) >= 40
+    needed = set(route["requires_any"])
+    return any(_route_done(other, state) >= len(other["teams"]) for other in _career_routes() if other["id"] in needed)
 
 
-def _career_stage(stage: int) -> dict | None:
+def _career_path(region: str, manifest=None) -> list[dict]:
+    """As fases, em ordem, do caminho de uma região até o TI. WEU e EEU dividem as eliminatórias europeias."""
+    qualifiers = "EU" if region in ("WEU", "EEU") else region
+    wanted = (f"REG_{region}", f"OPEN_{qualifiers}", f"CLOSED_{qualifiers}", "ROAD", "TI")
+    routes = {route["id"]: route for route in _career_routes(manifest)}
+    return [routes[route_id] for route_id in wanted]
+
+
+def _career_stage(stage: int, region: str | None = None) -> dict | None:
     manifest = pve.career_manifest()
     if 10001 <= stage <= 10040:
         index = stage - 10001
@@ -1321,50 +1371,41 @@ def _career_stage(stage: int) -> dict | None:
             if cursor <= index < cursor + phase["count"]:
                 local = index - cursor + 1
                 return {"kind": "pro_net", "stage": stage, "stage_key": f"pro_net_{index + 1:02d}",
+                        "region": region,
                         "phase": phase, "index": local, "of": phase["count"], "final": local == phase["count"],
                         "competition_id": f"pro_net:{phase['id']}",
                         "circuit_name": f"Pro Net · {phase['name']}"}
             cursor += phase["count"]
-    if 10041 <= stage <= 10045:
-        local = stage - 10040
-        circuit, _, bot_spec = pve.stage_info(local)
-        return {"kind": "amateur", "stage": stage, "legacy_stage": local,
-                "stage_key": f"amateur:{local}", "index": local, "of": len(circuit.stages),
-                "final": local == len(circuit.stages), "competition_id": "amateur",
-                "circuit_name": circuit.name, "team_card": bot_spec.team_card}
     if stage >= pve.CAREER_ROUTE_START:
         group, local = divmod(stage - pve.CAREER_ROUTE_START, pve.CAREER_ROUTE_SPAN)
-        track = pve.career_routes(manifest).get(group)
-        if track and 1 <= local <= len(track["teams"]):
-            entries = list(_career_entries(track))
-            team_id, snapshot_id, event, event_id, participant = entries[local - 1]
-            competition_entries = [(i, entry[0], entry[1]) for i, entry in enumerate(entries, 1) if entry[3] == event_id]
-            return {"kind": "track", "stage": stage, "stage_key": f"{track['id']}:{local}",
-                    "track": track, "team_id": team_id, "snapshot_id": snapshot_id,
-                    "event": event, "participant": participant, "competition_entries": competition_entries, "index": local,
-                    "of": len(entries), "final": local == competition_entries[-1][0],
-                    "competition_id": f"track:{track['id']}:{event_id}",
-                    "circuit_name": event if participant else f"Circuito Amador · {track['name']} · {event}"}
+        route = pve.career_routes(manifest).get(group)
+        if route and 1 <= local <= len(route["teams"]):
+            entry = route["teams"][local - 1]
+            snapshot = pve.career_team_snapshot(entry["team_id"], entry["snapshot_id"])
+            return {"kind": "track", "stage": stage, "stage_key": f"{route['id']}:{local}",
+                    "track": route, "team_id": entry["team_id"], "snapshot_id": entry["snapshot_id"],
+                    "participant": snapshot.get("participant"), "index": local, "of": len(route["teams"]),
+                    "final": local == len(route["teams"]), "competition_id": route["id"],
+                    "circuit_name": route["name"]}
     return None
 
 
 def _career_bot_info(stage: dict) -> tuple[Lineup, dict]:
     cat = catalog()
     if stage["kind"] == "pro_net":
-        bot = pve.career_pronet_bot(cat, stage["stage"] - 10000)
-    elif stage["kind"] == "amateur":
-        bot = pve.stage_bot(cat, stage["legacy_stage"])
+        bot = pve.career_pronet_bot(cat, stage["stage"] - 10000, stage["region"])
     else:
-        bot = pve.career_route_bot(cat, stage["team_id"], stage["stage"], stage.get("snapshot_id"))
+        bot = pve.career_route_bot(cat, stage["team_id"], stage["stage"], stage["snapshot_id"])
     info = {
         "stage": stage["stage"], "stage_key": stage["stage_key"],
         "circuit": stage.get("track", {}).get("id", stage["kind"]),
         "circuit_name": stage["circuit_name"], "index": stage["index"], "of": stage["of"], "final": stage["final"],
         "tactic": bot.tactic,
-        "team": stage.get("participant") or (f"{cat.teams[bot.team_id].name} {cat.teams[bot.team_id].edition}" if bot.team_id
-                 else "Time misto" if stage["kind"] == "pro_net" else None),
+        "team": stage.get("participant") or (cat.teams[bot.team_id].name if bot.team_id
+                 else f"Time misto · {stage['region']}"),
         "rarity": bot.team_rarity, "level": max((s.pro_level for s in bot.slots), default=1),
-        "initial": sum(len(s.starting) for s in bot.slots), "complete": sum(len(s.items) for s in bot.slots),
+        "initial": sum(len(s.starting) for s in bot.slots),
+        "complete": sum(len(s.mid_items) + len(s.items) for s in bot.slots),
         "heroes": [cat.heroes[s.hero_id].name for s in bot.slots],
         "hero_ids": [s.hero_id for s in bot.slots],
         "power": round(effective_power(cat, bot), 1),
@@ -1374,97 +1415,77 @@ def _career_bot_info(stage: dict) -> tuple[Lineup, dict]:
     return bot, info
 
 
-def _career_amateur_cursor(p: Player, state: dict) -> int:
-    if "amateur_cleared" in state:
-        return min(5, max(0, int(state["amateur_cleared"])))
-    if state.get("legacy_migrated"):
-        return min(5, max(0, int(p.pve_cleared)))
-    return 0
-
-
 def career_circuits(p: Player) -> dict:
-    """Estado público do Pro Net e das trilhas; o cursor linear legado permanece intacto."""
+    """Estado público do caminho até o TI na região ativa; o cursor linear legado permanece intacto."""
     manifest = pve.career_manifest()
     state = p.career_progress or {}
-    pro_cleared = int(state.get("pro_net_cleared", 0))
-    unlocked = bool(state.get("tracks_unlocked", False)) or pro_cleared >= 40
+    rewarded = int(state.get("pro_net_cleared", 0))
+    region = career_region(state)
+    pro_cleared = _pronet_cursor(state, region) if region else 0
     circuits_out = []
     points, fragments = E.PVE_FIRST_CLEAR[1]
     pro_stages = []
-    for n in range(1, 41):
-        spec = _career_stage(10000 + n)
+    for n in range(1, 41) if region else ():          # sem região escolhida não há adversário para mostrar
+        spec = _career_stage(10000 + n, region)
         _, info = _career_bot_info(spec)
         info["status"] = "cleared" if n <= pro_cleared else "next" if n == pro_cleared + 1 else "locked"
         info["training_deck"] = pro_cleared < 40
-        info["first_clear"] = {"points": points, "fragments": fragments}
+        info["first_clear"] = ({"points": points, "fragments": fragments} if n > rewarded
+                               else {"points": 0, "fragments": 0})
         pro_stages.append(info)
-    circuits_out.append({"id": "pro_net", "name": manifest["pro_net"]["name"], "stages": pro_stages,
+    circuits_out.append({"id": "pro_net", "phase": "pro_net", "name": manifest["pro_net"]["name"], "stages": pro_stages,
                          "wear": True, "first_clear": {"points": points, "fragments": fragments},
                          "circuit_clear": {"chests": 0, "fragments": 0}, "team_card": False,
-                         "cleared": pro_cleared >= 40})
+                         "region": region, "cleared": pro_cleared >= 40, "locked": False})
 
-    amateur_cursor = _career_amateur_cursor(p, state)
-    amateur_unlocked = bool(state.get("legacy_migrated")) or pro_cleared >= 40
-    amateur_stages = []
-    amateur_points, amateur_fragments = E.PVE_FIRST_CLEAR[1]
-    for local in range(1, 6):
-        spec = _career_stage(10040 + local)
-        _, info = _career_bot_info(spec)
-        info["status"] = "cleared" if local <= amateur_cursor else "next" if amateur_unlocked and local == amateur_cursor + 1 else "locked"
-        info["first_clear"] = {"points": amateur_points, "fragments": amateur_fragments}
-        info["competition_cleared"] = amateur_cursor >= 5
-        amateur_stages.append(info)
-    chests, circuit_fragments = E.PVE_CIRCUIT_CLEAR[1]
-    circuits_out.append({"id": "amateur", "name": "Circuito Amador", "stages": amateur_stages,
-                         "wear": 1 not in R.PVE_NO_WEAR_CIRCUITS,
-                         "first_clear": {"points": amateur_points, "fragments": amateur_fragments},
-                         "circuit_clear": {"chests": chests, "fragments": circuit_fragments},
-                         "team_card": True, "cleared": amateur_cursor >= 5,
-                         "locked": not amateur_unlocked,
-                         "competition_cleared": amateur_cursor >= 5})
-
-    tracks_state = state.get("tracks", {})
-    regional_total = 0
-    for group, track in pve.career_routes(manifest).items():
-        route_open = _career_route_unlocked(track, state)
-        cleared = int(tracks_state.get(track["id"], 0))
-        track_stages = []
-        event_ids = set()
-        for local, team_id in enumerate(track["teams"], 1):
-            n = pve.career_stage_number(group, local)
-            spec = _career_stage(n)
-            _, info = _career_bot_info(spec)
-            event_ids.add(spec["competition_id"])
-            info["competition_cleared"] = spec["competition_id"] in state.get("competition_clears", [])
+    regional_paid = int(state.get("regional_cleared", 0))
+    for route in _career_path(region, manifest) if region else ():
+        regional = route["phase"] == "regional"
+        route_open = _career_route_unlocked(route, state)
+        cleared = _route_done(route, state)
+        pts, frags = E.PVE_FIRST_CLEAR[1 if regional else 2]
+        stages = []
+        for local in range(1, len(route["teams"]) + 1):
+            n = pve.career_stage_number(route["stage_group"], local)
+            _, info = _career_bot_info(_career_stage(n))
             info["status"] = "cleared" if local <= cleared else "next" if route_open and local == cleared + 1 else "locked"
-            info["first_clear"] = {"points": E.PVE_FIRST_CLEAR[2][0], "fragments": E.PVE_FIRST_CLEAR[2][1]}
-            track_stages.append(info)
-        regional_total += len(track_stages)
-        circuits_out.append({"id": track["id"], "name": track["name"], "competition": track["competition"],
-                             "season": track.get("season", 2026),
-                             "source": track["source"], "stages": track_stages, "wear": True,
-                             "team_card": True,
-                             "first_clear": {"points": E.PVE_FIRST_CLEAR[2][0], "fragments": E.PVE_FIRST_CLEAR[2][1]},
-                             "circuit_clear": {"chests": 0, "fragments": 0},
-                             "cleared": bool(track_stages) and cleared >= len(track_stages),
-                             "locked": not route_open, "requires_any": track.get("requires_any", []),
-                             "competition_cleared": bool(event_ids) and event_ids.issubset(set(state.get("competition_clears", [])))})
-    cleared_total = pro_cleared + amateur_cursor + sum(min(len(track["teams"]), tracks_state.get(track["id"], 0))
-                                                    for track in _career_routes(manifest))
-    return {"cleared": cleared_total, "total": 45 + regional_total, "tracks_unlocked": unlocked,
-            "tracks": tracks_state, "circuits": circuits_out}
+            info["first_clear"] = ({"points": 0, "fragments": 0} if regional and local <= regional_paid
+                                   else {"points": pts, "fragments": frags})
+            stages.append(info)
+        chests, circuit_fragments = (E.PVE_CIRCUIT_CLEAR[1] if regional and not _regional_prize_paid(p, state)
+                                     else (0, 0))
+        circuits_out.append({"id": route["id"], "phase": route["phase"], "name": route["name"],
+                             "source": route.get("source"), "stages": stages,
+                             "wear": not (regional and 1 in R.PVE_NO_WEAR_CIRCUITS), "team_card": True,
+                             "first_clear": {"points": pts, "fragments": frags},
+                             "circuit_clear": {"chests": chests, "fragments": circuit_fragments},
+                             "cleared": cleared >= len(route["teams"]), "locked": not route_open,
+                             "requires_any": route.get("requires_any", [])})
+    cleared_total, total = career_progress_counts(p)
+    names = catalog().teams
+    return {"cleared": cleared_total, "total": total, "region": region,
+            "regions": [{"id": r, "pro_net_cleared": _pronet_cursor(state, r),
+                         "teams": [names[t].name for t in pve.career_regions(manifest)[r]],
+                         "regional_cleared": int(state.get("tracks", {}).get(f"REG_{r}", 0))}
+                        for r in pve.career_regions(manifest)],
+            "circuits": circuits_out}
 
 
 def career_progress_counts(p: Player) -> tuple[int, int]:
-    manifest = pve.career_manifest()
+    """Vencidas e total do caminho da região ativa (sem região, nada a contar ainda)."""
     state = p.career_progress or {}
-    routes = _career_routes(manifest)
-    total = 45 + sum(len(track["teams"]) for track in routes)
-    cleared = min(40, int(state.get("pro_net_cleared", 0)))
-    cleared += _career_amateur_cursor(p, state)
-    cleared += sum(min(len(track["teams"]), int(state.get("tracks", {}).get(track["id"], 0)))
-                   for track in routes)
-    return cleared, total
+    region = career_region(state)
+    if region is None:
+        return 0, 0
+    path = _career_path(region)
+    return (_pronet_cursor(state, region) + sum(_route_done(route, state) for route in path),
+            40 + sum(len(route["teams"]) for route in path))
+
+
+def _regional_prize_paid(p: Player, state: dict) -> bool:
+    """Baú e cortesia de fechar o Campeonato Regional: uma vez por conta, contando o antigo Circuito Amador."""
+    return bool(state.get("amateur_complete")
+                or (state.get("legacy_migrated") and p.pve_cleared >= len(pve.CIRCUITS[0].stages)))
 
 
 @transaction.atomic
@@ -1555,28 +1576,26 @@ def battle_pve(player_id: int, deck_id: int | None, stage: int, *, draft=None) -
 
 @transaction.atomic
 def battle_career(player_id: int, deck_id: int | None, stage_number: int, *, draft=None) -> Match:
-    """Batalha do Pro Net/trilha, sem modificar o cursor linear legado."""
+    """Batalha do caminho até o TI, sem modificar o cursor linear legado."""
     p = _locked(player_id)
     casual = playtest.is_casual(p)
-    stage = _career_stage(stage_number)
+    stage = _career_stage(stage_number, career_region(p.career_progress))
     if stage is None:
         raise GameError("Desafio de carreira inexistente")
     state = dict(p.career_progress or {})
     tracks = dict(state.get("tracks", {}))
     if stage["kind"] == "pro_net":
-        cursor = int(state.get("pro_net_cleared", 0))
+        region = _require_region(state)
+        cursor = _pronet_cursor(state, region)
         progress_index = stage["stage"] - 10000
-    elif stage["kind"] == "amateur":
-        if not state.get("legacy_migrated") and not state.get("tracks_unlocked", False) and not casual:
-            raise GameError("Conclua o Pro Net para liberar o Circuito Amador")
-        cursor = _career_amateur_cursor(p, state)
-        progress_index = stage["index"]
     else:
         if not _career_route_unlocked(stage["track"], state) and not casual:
-            raise GameError("Conclua uma das trilhas anteriores para liberar esta fase"
-                            if stage["track"].get("requires_any") else "Conclua o Pro Net para liberar as trilhas regionais")
-        cursor = int(tracks.get(stage["track"]["id"], 0))
+            raise GameError("Conclua a fase anterior para liberar esta"
+                            if stage["track"].get("requires_any")
+                            else "Conclua o Pro Net desta região para liberar o Campeonato Regional")
+        cursor = _route_done(stage["track"], state)
         progress_index = stage["index"]
+    regional = stage["kind"] == "track" and stage["track"]["phase"] == "regional"
     if progress_index > cursor + 1 and not casual:
         raise GameError("Desafio bloqueado: vença o anterior")
 
@@ -1603,9 +1622,12 @@ def battle_career(player_id: int, deck_id: int | None, stage_number: int, *, dra
     pay = _payout(p, won, result)
     fm = E.VIP_FIRST_CLEAR_MULT if pay["vip"] else 1.0
     first = won and progress_index == cursor + 1
-    reward_tier = 2 if stage["kind"] == "track" else 1
+    reward_tier = 1 if stage["kind"] == "pro_net" or regional else 2
+    # no Pro Net e no Campeonato Regional o avanço é por região e o prêmio, por conta (R5)
+    watermark = "pro_net_cleared" if stage["kind"] == "pro_net" else "regional_cleared" if regional else None
+    pays_first = first and (watermark is None or progress_index > int(state.get(watermark, 0)))
     first_clear = dict(zip(("points", "fragments"),
-                           (round(x * fm) for x in E.PVE_FIRST_CLEAR[reward_tier]))) if first else None
+                           (round(x * fm) for x in E.PVE_FIRST_CLEAR[reward_tier]))) if pays_first else None
 
     if casual:
         would = {"points": pay["points"], "fragments": pay["fragments"], "pro_xp": pay["pro_xp"] if any(s["pro"] > 0 for s in slots) else 0,
@@ -1620,7 +1642,9 @@ def battle_career(player_id: int, deck_id: int | None, stage_number: int, *, dra
                                     won=won, reason=result.reason, ended_phase=result.ended_phase, log=result.log,
                                     replay=result.replay(), rewards=rewards, casual=True, trace=result.trace)
 
-    worn = [] if protected_repeat else _wear(result, mapping)
+    # o Campeonato Regional herda do antigo Circuito Amador a partida sem desgaste (SPEC-DOTA86-005 D1)
+    no_wear = protected_repeat or (regional and 1 in R.PVE_NO_WEAR_CIRCUITS)
+    worn = [] if no_wear else _wear(result, mapping)
     rewards = _apply_payout(p, deck, pay, worn, "match_reward", slots=slots, seed=seed, won=won,
                             career_stage=stage["stage_key"])
     if repeat:
@@ -1630,33 +1654,30 @@ def battle_career(player_id: int, deck_id: int | None, stage_number: int, *, dra
     if repaired:
         rewards["auto_repair"] = repaired
     if first:
+        rewards["advanced"] = True          # avançou, mesmo quando o prêmio da etapa já foi pago em outra região
         if stage["kind"] == "pro_net":
-            state["pro_net_cleared"] = progress_index
-            if progress_index == 40:
-                state["tracks_unlocked"] = True
-        elif stage["kind"] == "amateur":
-            state["amateur_cleared"] = stage["index"]
-            if stage["final"]:
-                state["amateur_complete"] = True
+            state["pro_net"] = {**state.get("pro_net", {}), region: progress_index}
+            state["pro_net_cleared"] = max(progress_index, int(state.get("pro_net_cleared", 0)))
         else:
             tracks[stage["track"]["id"]] = stage["index"]
             state["tracks"] = tracks
-        _move(p, "career_first_clear", points=first_clear["points"], fragments=first_clear["fragments"],
-              stage=stage["stage_key"])
-        rewards["first_clear"] = first_clear
+            if regional:
+                state["regional_cleared"] = max(stage["index"], int(state.get("regional_cleared", 0)))
+        if first_clear:
+            _move(p, "career_first_clear", points=first_clear["points"], fragments=first_clear["fragments"],
+                  stage=stage["stage_key"])
+            rewards["first_clear"] = first_clear
         if stage["final"] and stage["competition_id"] not in state.get("competition_clears", []):
             candidates = []
             if stage["kind"] == "pro_net":
                 final_stage = stage_number
                 while final_stage < 10040 and _career_stage(final_stage + 1)["phase"]["id"] == stage["phase"]["id"]:
                     final_stage += 1
-                final_bot = pve.career_pronet_bot(catalog(), final_stage - 10000)
+                final_bot = pve.career_pronet_bot(catalog(), final_stage - 10000, region)
                 candidates = [slot.pro_id for slot in final_bot.slots if slot.pro_id in catalog().pros]
-            elif stage["kind"] == "amateur":
-                candidates = [slot.pro_id for slot in bot.slots if slot.pro_id in catalog().pros]
             else:
-                for _, team_id, snapshot_id in stage["competition_entries"]:
-                    team_bot = pve.career_team_bot(catalog(), team_id, stage_number, snapshot_id)
+                for entry in stage["track"]["teams"]:
+                    team_bot = pve.career_team_bot(catalog(), entry["team_id"], stage_number, entry["snapshot_id"])
                     candidates.extend(slot.pro_id for slot in team_bot.slots if slot.pro_id in catalog().pros)
             owned = set(Card.objects.filter(owner=p, kind="pro").values_list("card_id", flat=True))
             card_id = next((cid for cid in dict.fromkeys(candidates) if cid not in owned), None)
@@ -1672,13 +1693,12 @@ def battle_career(player_id: int, deck_id: int | None, stage_number: int, *, dra
             else:
                 rewards["career_reward_card_unavailable"] = True
             state.setdefault("competition_clears", []).append(stage["competition_id"])
-            if stage["kind"] == "track":
-                state["amateur_complete"] = True
-            elif stage["kind"] == "amateur":
+            if regional and not _regional_prize_paid(p, state):
+                state["amateur_complete"] = True      # a conquista, o Guia e a Roda leem esta marca
                 chests, circuit_fragments = E.PVE_CIRCUIT_CLEAR[1]
                 chest_cards = [card for _ in range(chests) for card in _draw_chest(p, market_origin="career")]
-                _move(p, "career_amateur_clear", fragments=circuit_fragments, chests=chests)
-                rewards["circuit_clear"] = {"circuit": "Circuito Amador", "chests": chests,
+                _move(p, "career_regional_clear", fragments=circuit_fragments, chests=chests)
+                rewards["circuit_clear"] = {"circuit": "Campeonato Regional", "chests": chests,
                                              "fragments": circuit_fragments, "cards": [card.pk for card in chest_cards]}
                 if not p.vip_trial_used:
                     start = max(timezone.now(), p.subscriber_until or timezone.now())
@@ -1689,7 +1709,7 @@ def battle_career(player_id: int, deck_id: int | None, stage_number: int, *, dra
                                           fragments_after=p.fragments, detail={"days": E.VIP_TRIAL_DAYS})
                     rewards["vip_trial_days"] = E.VIP_TRIAL_DAYS
         if stage_number == 10040:
-            starter = _pronet_graduation(p, draft)
+            starter = _pronet_graduation(p, draft, region)
             if starter:
                 rewards["pronet_starter"] = starter.pk
         p.career_progress = state
@@ -1702,11 +1722,8 @@ def battle_career(player_id: int, deck_id: int | None, stage_number: int, *, dra
 @lru_cache(maxsize=1)
 def _career_pro_stages() -> dict[str, list[int]]:
     stages: dict[str, list[int]] = {}
-    for number in range(10001, 10041):
-        stage = _career_stage(number)
-        bot, _ = _career_bot_info(stage)
-        for slot in bot.slots:
-            stages.setdefault(slot.pro_id, []).append(number)
+    for pro_id, _region, number in _pronet_pro_stages():
+        stages.setdefault(pro_id, []).append(number)
     for group, track in pve.career_routes().items():
         for local, _team_id in enumerate(track["teams"], 1):
             number = pve.career_stage_number(group, local)
@@ -1717,18 +1734,28 @@ def _career_pro_stages() -> dict[str, list[int]]:
     return stages
 
 
+@lru_cache(maxsize=1)
+def _pronet_pro_stages() -> tuple[tuple[str, str, int], ...]:
+    """(pro, região, desafio) de todos os adversários do Pro Net."""
+    cat = catalog()
+    return tuple((slot.pro_id, region, number)
+                 for region in pve.career_regions() for number in range(10001, 10041)
+                 for slot in pve.career_pronet_bot(cat, number - 10000, region).slots)
+
+
 def career_single_locks(p: Player) -> dict[str, str]:
     """A primeira vitória contra a carta em qualquer rota libera a compra."""
     state = p.career_progress or {}
+    beaten = {pro_id for pro_id, region, number in _pronet_pro_stages()
+              if number <= 10000 + _pronet_cursor(state, region)}
     cleared: set[int] = set()
-    for number in range(10001, 10001 + int(state.get("pro_net_cleared", 0))):
-        cleared.add(number)
     tracks = state.get("tracks", {})
     for group, track in pve.career_routes().items():
         count = min(len(track["teams"]), int(tracks.get(track["id"], 0)))
         cleared.update(pve.career_stage_number(group, local) for local in range(1, count + 1))
     return {pro_id: _career_stage_label(numbers[0])
-            for pro_id, numbers in _career_pro_stages().items() if cleared.isdisjoint(numbers)}
+            for pro_id, numbers in _career_pro_stages().items()
+            if pro_id not in beaten and cleared.isdisjoint(n for n in numbers if n >= pve.CAREER_ROUTE_START)}
 
 
 def _career_stage_label(number: int) -> str:

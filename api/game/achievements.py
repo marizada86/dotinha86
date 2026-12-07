@@ -201,7 +201,7 @@ def _steps(p: Player, achievement_id: str) -> list[dict]:
     if not complete:
         step["missing"] = len(deck_tips(p)["gaps"])
     amateur_done = p.pve_cleared >= amateur or (p.career_progress or {}).get("amateur_complete", False)
-    return [step, {"label": "Vencer o Circuito Amador", "value": amateur if amateur_done else min(p.pve_cleared, amateur), "target": amateur,
+    return [step, {"label": "Vencer o Campeonato Regional", "value": amateur if amateur_done else min(p.pve_cleared, amateur), "target": amateur,
                    "done": amateur_done}]
 
 
