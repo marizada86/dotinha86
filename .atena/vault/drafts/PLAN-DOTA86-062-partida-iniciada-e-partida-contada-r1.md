@@ -106,3 +106,8 @@ Pedido no playtest do Lote B (abrir o combate entre os dois) e aprovado (D1 a D4
 ## 7. Ordem sugerida
 
 Lote A primeiro (prova e mapa), depois B (a correção de regra), C e D. Recomendo aprovar por lote, como no PLAN-DOTA86-060, e começar pelo Lote A depois do aceite do B-018.
+
+## 6f. Lote D implementado (2026-12-07)
+
+Pedido "Prepare o Lote D": [NAOVISTA-062-D](../../evidence/NAOVISTA-062-D.md). Playtest pendente.
+Aceito no playtest do dono (2026-12-07, "tudo aprovado").

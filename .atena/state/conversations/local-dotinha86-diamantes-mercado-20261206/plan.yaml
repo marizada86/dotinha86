@@ -20,8 +20,9 @@ plan_cursor:
 suspension: null
 deferred_requests: []
 current_validation:
-  batch: PLAN-DOTA86-062-C
-  status: PLAYTEST_PENDING
+  batch: PLAN-DOTA86-062-D
+  status: ACCEPTED
+  note_d: "Lote C aceito e commitado (73449e3). Lote D (nonce e batalha nao vista) implementado local: .atena/evidence/NAOVISTA-062-D.md"
   note_c: "Lote B aceito no playtest (2026-12-07). Lote C (batalha do duelo, D1 a D4 aprovados) implementado local: .atena/evidence/DUELO-062-C.md"
   approval: "Aprovo o Lote B"
   evidence: ".atena/evidence/DUELO-062-B.md"

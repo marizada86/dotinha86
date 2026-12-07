@@ -28,6 +28,7 @@ import { skips } from "./sure.js";
 import { pts } from "./sponsorship.js";
 import "./sponsorship.css";
 import BattleLockGate from "./battle/BattleLockGate.jsx";
+import UnseenBattles from "./battle/UnseenBattles.jsx";
 import { setLockPlayer } from "./battle/battleLock.js";
 import { Coin, ConfirmProvider, DayCounter, ToastZone, useConfirm, useDismissOutside, useToasts } from "./ui.jsx";
 import { OFFICIAL_NOTICE, loadArtManifest } from "./art.js";
@@ -384,6 +385,7 @@ function Shell() {
       {me.needs_nick ? <NickDialog required ctx={ctx} /> : nickOpen && <NickDialog ctx={ctx} onClose={() => setNickOpen(false)} />}
       <ToastZone items={toasts.items} dismiss={toasts.dismiss} />
       <BattleLockGate cat={cat} perks={me.perks} />
+      <UnseenBattles player={me.player} cat={cat} perks={me.perks} />
       {/* aviso da renovação semanal de Marizetes (SPEC-DOTA86-018): só conta Marizverso, e nunca por cima do Guia/tour */}
       <WeeklyNotice active={me.account === "marizverso" && !guideOpen && !guide.active} onSeen={refresh} />
     </div>

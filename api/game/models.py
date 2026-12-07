@@ -461,6 +461,10 @@ class Match(models.Model):
     trace = models.JSONField(default=list, blank=True)     # eventos estruturados do motor; só em partidas casuais
     rewards = models.JSONField(default=dict)
     created = models.DateTimeField(auto_now_add=True)
+    nonce = models.CharField(max_length=40, blank=True, default="", db_default="")   # chave de idempotência do POST (PLAN-062 D)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["owner", "nonce"], condition=~models.Q(nonce=""), name="unique_match_nonce")]
 
 
 class Achievement(models.Model):

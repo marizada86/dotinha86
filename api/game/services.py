@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import random
+import re
 from functools import lru_cache
 
 from datetime import timedelta
@@ -357,6 +358,39 @@ def mark_watched(p: Player, match_id: int) -> dict:
     if not done:
         raise GameError("Partida inexistente")
     return {"watched": p.matches.filter(watched=True).count()}
+
+
+UNSEEN_WINDOW = timedelta(hours=24)        # "batalha não vista": só as partidas das últimas 24 h
+UNSEEN_MAX = 3
+NONCE_RE = re.compile(r"^[A-Za-z0-9_-]{8,40}$")
+
+
+def play_once(player_id: int, nonce, play):
+    """Idempotência do POST de partida (PLAN-DOTA86-062 D): com o mesmo `nonce` o servidor devolve a partida já gravada,
+    sem cobrar, gastar nem pagar de novo. Sem `nonce` joga como antes. O jogador fica travado durante a checagem,
+    então dois pedidos iguais ao mesmo tempo viram uma partida só."""
+    if nonce is None or nonce == "":
+        return play()
+    if not isinstance(nonce, str) or not NONCE_RE.match(nonce):
+        raise GameError("Chave de partida inválida")
+    with transaction.atomic():
+        p = _locked(player_id)
+        done = Match.objects.filter(owner=p, nonce=nonce).first()
+        if done:
+            return done
+        m = play()
+        m.nonce = nonce
+        m.save(update_fields=["nonce"])
+        return m
+
+
+def unseen_matches(p: Player, now=None) -> list[dict]:
+    """Partidas contadas cuja batalha o jogador ainda não viu até o fim (janela fechada, aba fechada, resposta perdida).
+    Não traz o resultado, para o aviso não dar spoiler. Partida de teste (casual) e partida sem replay por lutas ficam de fora."""
+    now = now or timezone.now()
+    qs = p.matches.filter(mode__in=["pve", "career", "pvp"], casual=False, watched=False, replay__version=2,
+                          created__gte=now - UNSEEN_WINDOW).order_by("-created")[:UNSEEN_MAX]
+    return [{"id": m.pk, "opponent": m.opponent, "mode": m.mode, "stage": m.stage, "created": m.created.isoformat()} for m in qs]
 
 
 def require_perk(p: Player, perk_id: str) -> None:

@@ -11,6 +11,7 @@ import { saveDeck, savedDeck } from "../deckPower.jsx";
 import Challenge from "./Challenge.jsx";
 import ChallengeModal from "./ChallengeModal.jsx";
 import { relativeLevel } from "../powerLevel.js";
+import { onceKeeper } from "../battle/unseen.js";
 
 // Circuito PvE em escada (SPEC-DOTA86-005): 5 circuitos × 5 etapas, bot fixo por etapa, mostrado antes.
 const STATUS = { cleared: "vencida", next: "próxima", locked: "bloqueada" };
@@ -101,6 +102,7 @@ export default function Pve({ ctx, home, onHomeClose }) {
   const [stage, setStage] = useState(() => home?.target.stage ?? null);
   const [preparing, setPreparing] = useState(() => home?.target ?? null);
   const [trainingDraft, setTrainingDraft] = useState(null);
+  const once = useRef(onceKeeper()).current;                    // chave de idempotência do pedido de partida
   const fromHome = useRef(null);
   const resumeBattle = useRef(false);
   const [match, setMatch] = useState(null);
@@ -170,7 +172,9 @@ export default function Pve({ ctx, home, onHomeClose }) {
     setError("");
     try {
       const selection = provisional ? { draft: chosen } : { deck: chosen.id };
-      const m = await api("pve/battle", { ...selection, stage: target.stage });
+      let m;
+      try { m = await api("pve/battle", { ...selection, stage: target.stage, nonce: once.take(`${selection.deck ?? "rascunho"}:${target.stage}`) }); } catch (failure) { once.settle(failure); throw failure; }
+      once.settle();
       const deckId = m.rewards.pronet_starter ?? (provisional ? null : chosen.id);
       if (deckId) {
         setDeck(String(deckId));

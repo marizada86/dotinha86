@@ -189,3 +189,10 @@ body:has(.guide-balloon.sheet) .bt-ov { bottom: 240px; }
 .bl-track i { display: block; height: 100%; background: var(--ouro); transition: width .25s linear; }
 .bl-actions { justify-content: center; flex-wrap: wrap; }
 .bl-gate button { min-height: 40px; }
+
+/* Aviso de batalha não vista (PLAN-DOTA86-062 Lote D) */
+.ub-notice { position: fixed; left: 50%; bottom: 76px; transform: translateX(-50%); z-index: 40; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  max-width: min(720px, calc(100vw - 24px)); padding: 10px 14px; border: 1px solid var(--line, #2b3244); border-radius: 10px; background: var(--panel, #161b27); box-shadow: 0 6px 24px rgba(0, 0, 0, .45); }
+.ub-notice p { margin: 0; flex: 1 1 260px; }
+.ub-actions { gap: 6px; flex-wrap: wrap; }
+@media (max-width: 520px) { .ub-notice { bottom: 68px; } .ub-actions { width: 100%; } .ub-actions button { flex: 1; } }

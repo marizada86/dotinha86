@@ -123,6 +123,7 @@ urlpatterns = [
     path("decks/<int:deck_id>/auto-repair", v.auto_repair),
     path("pve/battle", v.pve),
     path("matches", v.matches),
+    path("matches/unseen", v.matches_unseen),
     path("guide", v.guide_view),
     path("manual", mv.manual_numbers),
     path("achievements", v.achievements_view),

@@ -12,6 +12,7 @@ import { EmptyState, Skeleton } from "../ui.jsx";
 import "../play.css";
 import HelpLink from "../guide/HelpLink.jsx";
 import Challenge from "./Challenge.jsx";
+import { onceKeeper } from "../battle/unseen.js";
 
 // Arena PvP (SPEC-DOTA86-008 M2.3). Bíblia §1.1: você à esquerda em verde, adversário à direita em vermelho;
 // nenhum estado só por cor (ícone e texto junto, U2). O índice de força vai de 0 a 25 (vitórias contra os 25 bots).
@@ -170,6 +171,7 @@ function Arena({ ctx }) {
   const [match, setMatch] = useState(null);
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
+  const once = useRef(onceKeeper()).current;                    // chave de idempotência do pedido de partida
   const replayRef = useRef(null);
   const [battleView, setBattleView] = useState(null);           // janela da batalha: null | "live" | "result"
   const pending = useRef(null);                                 // topo e ranking só atualizam no fim da batalha
@@ -204,7 +206,9 @@ function Arena({ ctx }) {
     setOffer(await api(`pvp/opponents?deck=${deck}${refreshList ? "&refresh=1" : ""}`));
   });
   const play = async (chosen, o) => {
-    const m = await api("pvp/battle", { deck: chosen.id, opponent: { kind: o.kind, id: o.id } });
+    let m;
+    try { m = await api("pvp/battle", { deck: chosen.id, opponent: { kind: o.kind, id: o.id }, nonce: once.take(`${chosen.id}:${o.kind}:${o.id}`) }); } catch (failure) { once.settle(failure); throw failure; }
+    once.settle();
     setDeck(String(chosen.id));
     setOpponent(null);
     setError("");

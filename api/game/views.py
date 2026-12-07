@@ -646,7 +646,7 @@ def pve(request, p):
             raise S.GameError("Conclua o Pro Net para liberar o Circuito Amador")
         stage += 10040
     draft = b.get("draft")
-    m = S.battle_pve(p.pk, int(b["deck"]) if draft is None else None, stage, draft=draft)
+    m = S.play_once(p.pk, b.get("nonce"), lambda: S.battle_pve(p.pk, int(b["deck"]) if draft is None else None, stage, draft=draft))
     out = match_json(m)
     cc = m.rewards.get("circuit_clear")
     if cc:   # cartas dos baús do circuito, para a animação de abertura
@@ -670,6 +670,13 @@ def matches(request, p):
     elif mode in ("pvp", "playtest"):                 # histórico por modo (PLAN-DOTA86-025 M2): 20 de cada
         qs = qs.filter(mode=mode)
     return [{k: v for k, v in match_json(m).items() if k not in ("log", "replay", "trace")} for m in qs[:20]]
+
+
+@never_cache
+@require_GET
+@api
+def matches_unseen(request, p):
+    return {"matches": S.unseen_matches(p)}
 
 
 @require_POST
@@ -817,7 +824,7 @@ def pvp_battle(request, p):
     opp = b["opponent"]
     if opp.get("kind") not in ("human", "bot"):
         raise S.GameError("Oponente inválido")
-    return match_json(P.battle(p.pk, int(b["deck"]), opp["kind"], int(opp["id"])))
+    return match_json(S.play_once(p.pk, b.get("nonce"), lambda: P.battle(p.pk, int(b["deck"]), opp["kind"], int(opp["id"]))))
 
 
 @never_cache

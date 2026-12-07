@@ -304,3 +304,4 @@ PT0 do playtester feita (SPEC-DOTA86-012, migração `0010`) e M2.2 do PvP feito
 ## 2026-12-07 · PLAN-DOTA86-062 Lote D
 
 Implementado local, sem commit: nonce no POST de partida (migracao 0056) e aviso de batalha nao vista. Playtest pendente: `.atena/evidence/NAOVISTA-062-D.md`.
+Lote D aceito no playtest (2026-12-07). Sem commit.

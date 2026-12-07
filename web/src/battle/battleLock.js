@@ -23,6 +23,9 @@ function read() {
   } catch { return null; }
 }
 
+/** Conta logada agora (texto), ou null. */
+export const lockPlayer = () => player;
+
 /** A trava da conta atual, ou null. Fica até alguém ver o resultado, mesmo depois de o tempo acabar. */
 export function currentLock() {
   const value = read();

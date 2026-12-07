@@ -3,7 +3,8 @@ import { api } from "../api.js";
 import { Glyph } from "../Icons.jsx";
 import { useGuide } from "../guide/Guide.jsx";
 import BattlePlayer from "./BattlePlayer.jsx";
-import { clearLock, setWatching, startLock } from "./battleLock.js";
+import { clearLock, lockPlayer, setWatching, startLock } from "./battleLock.js";
+import { dismissMatch } from "./unseen.js";
 import { playbackMs } from "./timeline.js";
 
 // Janela da batalha (SPEC-DOTA86-023), no padrão da abertura de baú: sobreposição com foco preso, sem
@@ -23,7 +24,10 @@ export default function BattleOverlay({ match, cat, onFinish, onClose, actions, 
     if (lock && !startAtEnd && !match.casual && !guide?.active) startLock({ id: match.id, opponent: match.opponent, ms: playbackMs(match.replay, short) });
     return () => setWatching(match.id, false);
   }, [match.id]); // eslint-disable-line react-hooks/exhaustive-deps
-  const finished = () => { clearLock(match.id); onFinish?.(); };
+  // Quem já viu o resultado (batalha até o fim, pulada ou aberta no fim) não recebe o aviso de "batalha não vista".
+  const seen = () => { if (typeof match.id === "number" && lockPlayer() != null) dismissMatch(lockPlayer(), match.id); };
+  useEffect(() => { if (startAtEnd) seen(); }, [match.id, startAtEnd]); // eslint-disable-line react-hooks/exhaustive-deps
+  const finished = () => { seen(); clearLock(match.id); onFinish?.(); };
 
   useEffect(() => {
     const back = document.activeElement;
