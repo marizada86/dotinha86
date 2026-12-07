@@ -54,3 +54,25 @@ S1 a S4 aprovadas: o dono enviou ao site os fatos e as decisões ("mandei os 2")
 - Ordem da estreia mudou: recarga Pix pronta, publicada e desligada antes de marcar; na janela, desligar a renovação,
   estrear aceitando só `paid` e ligar o Pix; depois um Pix real pequeno de conferência.
 - Conversão no site ainda não autorizada; nada de publicação, merge ou VPS.
+
+## Site: conversão construída, local e desligada (2026-12-07, relato colado pelo dono)
+
+- `feat/dota86-diamantes` @ `d2b08f1e`; migração `0022` na Central; contrato igual à r2 §2. Sem push, merge, publicação ou VPS.
+- Segundo a evidência do site (`EVID-DOTA86-DIAMANTES-CONSTRUCAO-20261207.md`, lida e não reexecutada): 16 verificadores
+  passam e 2 já falhavam antes; o `wallet.py` atual converteu 9 com login simulado.
+- Não testado lá: VPS, cópia do banco de produção, navegador com login real (depende do L3 do jogo).
+- Lado do jogo: o L3 continua sem autorização.
+
+## Site: passo 3 feito (aviso colado pelo dono, 2026-12-07)
+
+Central em produção na rc6k (`d2b08f1e`), conversão desligada. Evidência no repositório do site:
+`EVID-DOTA86-DIAMANTES-PACOTE-20261207.md`. Ainda não vista lá: uma compra real pela carteira depois da troca.
+
+Conferido no código do jogo (somente leitura): a conversão só existe em `LOCAL` (`wallet.py`: `provider_for`,
+`conversion_provider`, `project`); o crédito vai para a carteira `sandbox=True`, que a Loja VIP fora de `LOCAL` não lê;
+não há bloco "Converter" na tela. Logo, o passo 4 (L3 com a porta fechada) ainda não pode ser publicado: o L3 não foi
+feito nem autorizado.
+
+Recomendação: construir o L3 só local, com a porta fechada, incluindo o botão "Converter" (adiantado do L4); publicar em
+pacote próprio. Passo 5 (ligar) só depois da Loja VIP completa e ligada (L1, ondas 5 e 6), para ninguém converter sem
+ter onde gastar.
