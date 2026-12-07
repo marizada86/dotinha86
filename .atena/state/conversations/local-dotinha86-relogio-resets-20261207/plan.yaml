@@ -1,0 +1,25 @@
+version: 2
+conversation:
+  key: local-dotinha86-relogio-resets-20261207
+  kind: local
+  evidence: "Conversa que pediu o plano da barra com os horários de reset (2026-12-07)."
+active_plan:
+  id: PLAN-DOTA86-065
+  plan: .atena/vault/drafts/PLAN-DOTA86-065-relogio-de-resets-r1.md
+  current_step: B-002
+  total_steps: 2
+  status: COMPLETED
+  approval:
+    mode: per-batch
+    checkpoint: B-002
+    status: APPROVED
+    approval_evidence: "Aprovo o B-002; playtest: Aceito"
+suspension: null
+deferred_requests: []
+completed_checkpoint:
+  batch: B-001
+  status: COMPLETED
+  evidence: ".atena/evidence/RELOGIO-065-B001.md"
+plan_cursor:
+  current: "B-002 feito (2026-12-07) com o relógio no topo, a pedido do dono. Evidência: .atena/evidence/RELOGIO-065-B002.md"
+  next: "Commit local ca1797d feito. Push e publicação só com autorização."

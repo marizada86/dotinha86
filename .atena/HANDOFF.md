@@ -1,5 +1,12 @@
 Atena, vamos continuar o Dotinha86. Leia este contexto antes de qualquer ação.
 
+## Estado em 2026-12-07: Relógio do jogo (PLAN-DOTA86-065)
+
+- **Aceito pelo dono** ("Aceito"), commitado localmente (`ca1797d`), **sem push nem publicação**. Botão no topo que desce a barra com os horários de reset;
+  `me.clock` vem de `api/game/clock.py`. Plano: `vault/drafts/PLAN-DOTA86-065-relogio-de-resets-r1.md` (§9 troca o painel do Início
+  pelo botão); evidências: `evidence/RELOGIO-065-B001.md` e `-B002.md`.
+- Não observado em tela: a releitura pelo temporizador com a aba parada numa virada (só a simulação ao voltar para a aba).
+
 ## Estado em 2026-12-07: Patrocínio (PLAN-DOTA86-064)
 
 - **Aceito e commitado localmente** (`73449e3` feat(dota86), `f8fc527` docs(atena)), **sem push e sem publicação**. B-001 a B-005 feitos; playtest do B-004 aceito pelo dono.
