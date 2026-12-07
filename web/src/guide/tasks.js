@@ -164,7 +164,7 @@ export const CHAPTERS = [
           { target: "pve.matchup", advance: "next",
             text: "Você contra o bot da etapa. Compare o poder dos dois antes de desafiar." },
           { target: "pve.challenge", advance: { click: true },
-            text: "Você pode jogar o Pro Net mesmo sem deck salvo. Abra a preparação para conferir a formação sorteada." },
+            text: "No Pro Net há uma formação sorteada, com cartas emprestadas. Abra a preparação para conferir." },
           { target: "pve.start", advance: { click: true },
             text: "Confira seu deck e a ordem dos itens. Quando estiver pronto, inicie a partida." },
           // `fights`: texto da partida por lutas (SPEC-DOTA86-023), usado quando a janela da batalha está na tela

@@ -1,6 +1,15 @@
 {
   "patches": [
     {
+      "version": "2026-12-07.7",
+      "date": "2026-12-07",
+      "title": "Monte seu time para abrir a Carreira",
+      "items": [
+        {"kind": "ajuste", "text": "O Modo Carreira agora abre quando você salva o primeiro deck, com pro-player e herói nas cinco posições, em qualquer combinação. Quem já jogou a Carreira continua com ela aberta."},
+        {"kind": "ajuste", "text": "Pacote inicial: agora sempre traz pelo menos 5 pro-players e 5 heróis diferentes."}
+      ]
+    },
+    {
       "version": "2026-12-07.6",
       "date": "2026-12-07",
       "title": "Mural da comunidade",

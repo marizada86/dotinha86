@@ -32,7 +32,7 @@ DEFENSE_WINS = 10
 FREE_CHEST_DAYS = 7
 
 ARENA = "pronto-arena"          # a conquista que destrava o PvP (D6)
-PVE = "primeiro-deck"           # conquista de coleção; o Pro Net não a exige
+PVE = "primeiro-deck"           # abre o Modo Carreira (PLAN-DOTA86-073 §9-B)
 
 
 def _circuit_end(n: int) -> int:
@@ -85,7 +85,7 @@ _amateur = _circuit_end(1)
 ACHIEVEMENTS: tuple[Achievement, ...] = (
     _a("primeiros-baus", "colecionador", "Primeiros baús", "Abrir os 5 baús do pacote inicial.",
        "Novato", "common", lambda x: bool(f(x, "starter_opened"))),
-    _a(PVE, "colecionador", "Primeiro deck", "Salvar o seu primeiro deck.",
+    _a(PVE, "colecionador", "Primeiro deck", "Salvar o seu primeiro deck. Destrava o Modo Carreira.",
        "Estrategista", "common", *_count("decks_saved", 1)),
     _a("deck-completo", "colecionador", "Deck completo",
        "Salvar um deck com pro-player da posição, herói apto e item em todas as 5 lanes.",

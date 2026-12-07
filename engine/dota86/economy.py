@@ -47,6 +47,8 @@ CHEST_BONUS_RATE = 0.20             # SPEC-DOTA86-042: uma carta extra no baú c
 # O resto do deck sai do caminho do colecionador, pago pelo kit do dia 1 (critério E7′, tools/collector_sim.py).
 STARTER_CHESTS = 5
 STARTER_FLOOR = {"pro": 3, "hero": 3}
+# Cartas diferentes garantidas, em qualquer posição: o time que abre o Modo Carreira (PLAN-DOTA86-073 §9-B, C3).
+STARTER_DISTINCT = {"pro": 5, "hero": 5}
 STARTER_KIT_POINTS = 160
 STARTER_KIT_FRAGMENTS = 10
 # Garantias antigas do PLAN-001 §8.1 (pve.starter_pack): só para os bots e testes de referência.

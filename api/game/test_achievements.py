@@ -104,14 +104,17 @@ class TitleTests(TestCase):
 
 
 class PveGateTests(TestCase):
-    """Jogar PvE abre com "Primeiro deck"; GET /api/me traz a conquista e o que falta de cada página trancada."""
+    """O Modo Carreira abre com "Primeiro deck"; GET /api/me traz a conquista e o que falta de cada página trancada."""
 
     def test_pve_needs_first_deck_and_locks_show_steps(self):
         p = make_player("pve")
         c = Client()
         c.force_login(p.user)
         locks = c.get("/api/me").json()["locks"]
-        self.assertIsNone(locks["pve"])                                    # o PvE está sempre aberto
+        self.assertEqual(locks["pve"]["achievement"], A.PVE)
+        self.assertEqual([s["done"] for s in locks["pve"]["steps"]], [False, False, False])
+        with self.assertRaisesMessage(S.GameError, AC.CAREER_LOCKED):
+            S.battle_pve(p.pk, None, 1)
         self.assertEqual(locks["pvp"]["achievement"], A.ARENA)
         self.assertEqual(locks["pvp"]["steps"][1]["target"], AMATEUR)
         team, slots = full_deck_cards(p)
@@ -121,6 +124,8 @@ class PveGateTests(TestCase):
         me = c.get("/api/me").json()
         self.assertIsNone(me["locks"]["pve"])
         self.assertTrue(S.battle_pve(p.pk, d.pk, 1).pk)
+        S.delete_deck(p.pk, d.pk)                                          # aberta, não tranca de novo
+        self.assertIsNone(c.get("/api/me").json()["locks"]["pve"])
         self.assertTrue(me["locks"]["pvp"]["steps"][0]["done"])            # o deck do teste é completo
 
     def test_playtester_is_never_locked(self):

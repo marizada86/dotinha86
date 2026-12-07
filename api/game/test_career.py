@@ -18,6 +18,7 @@ class ProNetOnboardingTests(TestCase):
     def setUp(self):
         self.player = make_player("pro-net-iniciante")
         self.client.force_login(self.player.user)
+        Player.objects.filter(pk=self.player.pk).update(decks_saved=1)      # Carreira já aberta (CareerGateTests)
         S.set_career_region(self.player.pk, "SA")
         self.player.refresh_from_db()
 
@@ -74,6 +75,47 @@ class ProNetOnboardingTests(TestCase):
         self.assertEqual(self.post("pve/battle", {"stage": 10040, "draft": draft}).status_code, 400)
         self.assertEqual(Ledger.objects.filter(player=self.player, action="pronet_graduation").count(), 1)
         self.assertIsNotNone(self.client.get("/api/me").json()["locks"]["pvp"])
+
+
+class CareerGateTests(TestCase):
+    """PLAN-DOTA86-073 §9-B: a Carreira da conta nova abre só com o primeiro deck salvo."""
+
+    def setUp(self):
+        self.player = make_player("carreira-trancada")
+        self.client.force_login(self.player.user)
+        S.set_career_region(self.player.pk, "SA")
+        self.player.refresh_from_db()
+
+    def lock(self):
+        return self.client.get("/api/me").json()["locks"]["pve"]
+
+    def battle(self):
+        return self.client.post("/api/pve/battle", json.dumps({"stage": 10001, "draft": {}}), content_type="application/json")
+
+    def test_new_account_is_refused_on_the_server(self):
+        self.assertEqual(self.lock()["achievement"], "primeiro-deck")
+        for response in (self.client.get("/api/pve/pronet/10001"), self.battle(),
+                         self.client.post("/api/pve/pronet/10001", "{}", content_type="application/json")):
+            self.assertEqual(response.status_code, 400)
+            self.assertIn("trancado", response.content.decode())
+        self.assertFalse(self.player.matches.exists())
+
+    def test_steps_count_the_cards_of_the_starter_pack(self):
+        for _ in range(S.E.STARTER_CHESTS):
+            S.open_chest(self.player.pk, "starter")
+        steps = self.lock()["steps"]
+        self.assertEqual([(s["done"], s.get("value")) for s in steps], [(True, 5), (True, 5), (False, None)])
+
+    def test_progress_from_before_the_lock_stays_open(self):
+        self.player.career_progress.update({"pro_net": {"SA": 1}, "pro_net_cleared": 1})
+        self.player.save(update_fields=["career_progress"])
+        self.assertIsNone(self.lock())
+        self.assertEqual(self.client.get("/api/pve/pronet/10002").status_code, 200)
+
+    def test_saved_deck_opens_it_for_good(self):
+        Player.objects.filter(pk=self.player.pk).update(decks_saved=1)
+        self.assertIsNone(self.lock())
+        self.assertEqual(self.client.get("/api/pve/pronet/10001").status_code, 200)
 
 
 class CareerProgressionTests(TestCase):
@@ -366,6 +408,8 @@ class RegionalProNetTests(TestCase):
     def setUp(self):
         self.player = make_player("regional")
         self.client.force_login(self.player.user)
+        Player.objects.filter(pk=self.player.pk).update(decks_saved=1)      # Carreira já aberta (CareerGateTests)
+        self.player.refresh_from_db()
 
     def choose(self, region):
         response = self.client.post("/api/pve/region", json.dumps({"region": region}), content_type="application/json")

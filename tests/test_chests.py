@@ -57,6 +57,16 @@ class StarterChestTests(unittest.TestCase):
             heroes = {i for k, i, *_ in cards if k == "hero"}
             self.assertGreaterEqual(len(collector._hero_matching(CAT, heroes)), E.STARTER_FLOOR["hero"])
 
+    def test_every_starter_pack_makes_a_team(self):
+        """PLAN-DOTA86-073 §9-B C3: 5 pro-players e 5 heróis diferentes em qualquer pacote. 1915 é um caso em que o
+        último baú, sozinho, não tinha carta para trocar."""
+        for seed in [*range(600), 1915]:
+            boxes = C.starter_chests(CAT, random.Random(seed))
+            for kind, least in E.STARTER_DISTINCT.items():
+                got = {i for b in boxes for k, i, _r in b if k == kind}
+                self.assertGreaterEqual(len(got), least, f"seed {seed} {kind}")
+            self.assertEqual([len(b) for b in boxes], [E.CHEST_CARDS] * E.STARTER_CHESTS)
+
     def test_floor_only_touches_last_chest(self):
         a = C.starter_chests(CAT, random.Random(11), floor={"pro": 5, "hero": 5})
         b = C.starter_chests(CAT, random.Random(11), floor={"pro": 0, "hero": 0})

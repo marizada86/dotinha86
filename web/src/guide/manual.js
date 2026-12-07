@@ -13,8 +13,8 @@ export const SECTIONS = [
     blocks: [
       { h: "O jogo em quatro passos" },
       { list: [
-        "Abra o pacote inicial: são {starter_chests} baús na Loja, com {starter_kit_points} Pontos e {starter_kit_fragments} Fragmentos para começar.",
-        "Monte o deck: um pro-player, um herói e itens para cada uma das cinco posições (veja Montar o deck).",
+        "Abra o pacote inicial: são {starter_chests} baús na Loja, com {starter_kit_points} Pontos e {starter_kit_fragments} Fragmentos para começar. O pacote sempre traz pro-players e heróis diferentes o bastante para um time.",
+        "Monte o deck: um pro-player, um herói e itens para cada uma das cinco posições (veja Montar o deck). Salvar o primeiro abre o Modo Carreira.",
         "Jogue: primeiro o Modo Carreira (Pro Net e Campeonato Regional da sua região, depois as eliminatórias até o TI) e, depois, a Ranked, que abre por uma conquista.",
         "Evolua: desmonte as repetidas, funda cópias iguais, forje e repare na Oficina e treine os pro-players no Elenco. Os Pontos e os Fragmentos vêm das partidas.",
       ] },
@@ -184,7 +184,7 @@ export const SECTIONS = [
       { h: "Pedir personagem" },
       "Falta um pro-player, herói, item ou time no catálogo? Em Pedir personagem (menu Cartas) você faz o pedido, e os outros jogadores dão o apoio deles. Só o dono decide: o pedido aprovado entra na próxima temporada do catálogo, não na hora. Vale {request_limits.new_per_day} pedidos novos por dia, {request_limits.open_max} abertos ao mesmo tempo e {request_limits.votes_per_day} apoios por dia, iguais para o gratuito e para o Dotinha+. A busca avisa antes se a carta já existe ou se alguém já pediu. Pedir não custa nada e não paga nada; ter um pedido aprovado dá só o título Olheiro.",
       { h: "Conquistas e títulos" },
-      "Conquistas saem do que você faz no jogo e nunca se perdem. Cada uma dá um título para mostrar junto do seu nome. A Carreira começa no Pro Net, com formação disponível mesmo sem deck salvo. A conquista Pronto para a Ranked abre a Ranked.",
+      "Conquistas saem do que você faz no jogo e nunca se perdem. Cada uma dá um título para mostrar junto do seu nome. O Modo Carreira abre quando você salva o primeiro deck, com um pro-player e um herói em cada uma das cinco posições, em qualquer combinação; itens não são exigidos. Depois de aberto, não tranca de novo, e o Pro Net continua oferecendo cartas emprestadas. A conquista Pronto para a Ranked abre a Ranked.",
     ],
   },
   {

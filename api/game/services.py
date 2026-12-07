@@ -1136,6 +1136,8 @@ def _pronet_draft(p, stage, loans, preferred=None):
 
 
 def pronet_preparation(p: Player, stage: int) -> dict:
+    from . import achievements as AC
+    AC.require_career(p)
     loans = _pronet_loans(p, stage)
     return {"deck": _pronet_draft(p, stage, loans), "loans": [
         {"id": pk, "kind": card.kind, "card_id": card.card_id, "rarity": card.rarity,
@@ -1144,6 +1146,8 @@ def pronet_preparation(p: Player, stage: int) -> dict:
 
 
 def pronet_preview(p: Player, stage: int, draft) -> dict:
+    from . import achievements as AC
+    AC.require_career(p)
     loans = _pronet_loans(p, stage)
     return deck_draft_preview(p, **_pronet_input(draft), loans=loans)
 
@@ -1499,7 +1503,7 @@ def battle_pve(player_id: int, deck_id: int | None, stage: int, *, draft=None) -
     p = _locked(player_id)
     casual = playtest.is_casual(p)
     from . import achievements as AC
-    AC.require(p, AC.A.PVE)                 # Modo Carreira abre com a conquista "Primeiro deck"
+    AC.require_career(p)                    # abre ao salvar o primeiro deck (PLAN-DOTA86-073 §9-B)
     if not 1 <= stage <= pve.STAGE_COUNT:
         raise GameError("Etapa inexistente")
     if stage > p.pve_cleared + 1 and not casual:
@@ -1577,8 +1581,10 @@ def battle_pve(player_id: int, deck_id: int | None, stage: int, *, draft=None) -
 @transaction.atomic
 def battle_career(player_id: int, deck_id: int | None, stage_number: int, *, draft=None) -> Match:
     """Batalha do caminho até o TI, sem modificar o cursor linear legado."""
+    from . import achievements as AC
     p = _locked(player_id)
     casual = playtest.is_casual(p)
+    AC.require_career(p)
     stage = _career_stage(stage_number, career_region(p.career_progress))
     if stage is None:
         raise GameError("Desafio de carreira inexistente")

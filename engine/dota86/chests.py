@@ -41,22 +41,50 @@ def draw_chest_bonus(pool: dict[str, list[str]], rng: random.Random, rate: float
     return kind, card_id, rng.choices(list(weighted), list(weighted.values()))[0]
 
 
+def _fill_distinct(catalog: Catalog, rng: random.Random, out: list, owned: list, distinct: dict, floor: dict) -> None:
+    """Troca, no baú `out`, itens, repetidas ou sobras por pro/herói Comum até `distinct` cartas diferentes."""
+    from .collector import _hero_matching
+
+    def kept(cards):
+        """O que a troca não pode diminuir: posições do piso e cartas diferentes até o mínimo."""
+        pros = {catalog.pros[c[1]].position for c in cards if c[0] == "pro"}
+        heroes = _hero_matching(catalog, {c[1] for c in cards if c[0] == "hero"})
+        return (min(len(pros), floor.get("pro", 0)), min(len(heroes), floor.get("hero", 0)),
+                *(min(len({c[1] for c in cards if c[0] == k}), distinct.get(k, 0)) for k in ("pro", "hero")))
+
+    for kind, pool in (("pro", catalog.pros), ("hero", catalog.heroes)):
+        while True:
+            cards = owned + out
+            held = {c[1] for c in cards if c[0] == kind}
+            if len(held) >= distinct.get(kind, 0):
+                break
+            slots = [n for n, c in enumerate(out) if c[0] not in ("pro", "hero")] or [
+                n for n in range(len(out)) if kept(owned + out[:n] + out[n + 1:]) == kept(cards)]
+            if not slots:
+                break
+            out[rng.choice(slots)] = (kind, rng.choice(sorted(x for x in pool if x not in held)), "common")
+
+
 def starter_chest(catalog: Catalog, rng: random.Random, index: int, owned=(),
-                  floor: dict | None = None) -> list[tuple[str, str, str]]:
+                  floor: dict | None = None, distinct: dict | None = None) -> list[tuple[str, str, str]]:
     """Baú inicial nº `index` (0–4): CHEST_CARDS cartas aleatórias com as chances normais (PLAN-DOTA86-013 D1).
 
     Piso invisível no último baú: se a coleção (`owned`, cartas (tipo, id, ...) já do jogador) mais este baú não
     tem pros de `floor["pro"]` posições diferentes e heróis aptos (sem repetir) a `floor["hero"]` posições,
     cartas que não são pro nem herói, ou cartas redundantes, viram pro/herói Comum de uma posição que falta.
+    Depois, do mesmo jeito, completa `distinct` pros e heróis diferentes (em qualquer posição); o penúltimo baú
+    garante antes `distinct` menos 2.
     """
     from .collector import _hero_matching
     out = random_cards(catalog, rng, E.CHEST_CARDS)
     out = [(k, cid, E.clamp_starter_item(k, rar)) for k, cid, rar in out]      # teto de raridade dos itens do pacote inicial
     floor = E.STARTER_FLOOR if floor is None else floor
-    if index != E.STARTER_CHESTS - 1:
-        return out
-
+    distinct = E.STARTER_DISTINCT if distinct is None else distinct
     owned = list(owned)
+    if index != E.STARTER_CHESTS - 1:
+        if index == E.STARTER_CHESTS - 2:     # metade do mínimo já aqui: o último pode vir sem carta para trocar
+            _fill_distinct(catalog, rng, out, owned, {k: v - 2 for k, v in distinct.items()}, floor)
+        return out
 
     def coverage(cards):
         pros = {catalog.pros[c[1]].position for c in cards if c[0] == "pro"}
@@ -94,6 +122,8 @@ def starter_chest(catalog: Catalog, rng: random.Random, index: int, owned=(),
         pos = rng.choice([p for p in R.POSITIONS if p not in matched])
         out[rng.choice(slots)] = ("hero", rng.choice(sorted(h.id for h in catalog.heroes.values()
                                                               if pos in h.positions and h.id not in held)), "common")
+
+    _fill_distinct(catalog, rng, out, owned, distinct, floor)
     return out
 
 

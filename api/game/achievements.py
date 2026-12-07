@@ -1,4 +1,4 @@
-"""Conquistas, títulos e a trava da Arena (PLAN-DOTA86-013 D6–D11, K1).
+"""Conquistas, títulos e as travas da Carreira e da Ranked (PLAN-DOTA86-013 D6–D11, K1; PLAN-DOTA86-073 §9-B).
 
 Os fatos saem do estado e do histórico do jogador (casual e sandbox não contam). `evaluate` grava as conquistas
 novas; elas nunca se perdem (D9). A conquista dá só título (D8): nada aqui mexe em moeda nem no Ledger.
@@ -182,6 +182,29 @@ def require(p: Player, achievement_id: str) -> None:
         raise GameError(f"Conquista necessária: {a.name}. {a.condition}")
 
 
+def career_open(p: Player) -> bool:
+    """Modo Carreira (PLAN-DOTA86-073 §9-B): abre ao salvar o primeiro deck (pro-player e herói nas 5 posições) e não
+    tranca de novo. Conta que já jogou a Carreira antes da trava continua aberta."""
+    if p.playtester or p.decks_saved or p.pve_cleared:
+        return True
+    progress = p.career_progress or {}
+    if any(progress.get(k) for k in ("legacy_migrated", "pro_net_cleared", "regional_cleared", "tracks",
+                                     "competition_clears", "amateur_complete")):
+        return True
+    if Match.objects.filter(owner=p, mode__in=("pve", "career"), casual=False).exists():
+        return True
+    return has(p, A.PVE)
+
+
+CAREER_LOCKED = "Modo Carreira trancado: salve um deck com pro-player e herói nas cinco posições."
+
+
+def require_career(p: Player) -> None:
+    from .services import GameError
+    if not career_open(p):
+        raise GameError(CAREER_LOCKED)
+
+
 def has_arena(p: Player) -> bool:
     return has(p, A.ARENA)
 
@@ -205,16 +228,26 @@ def _steps(p: Player, achievement_id: str) -> list[dict]:
                    "done": amateur_done}]
 
 
+CAREER_TEAM = 5          # pro-players e heróis diferentes para montar o primeiro time
+
+
+def _career_steps(p: Player) -> list[dict]:
+    owned = {k: Card.objects.filter(owner=p, kind=k).values("card_id").distinct().count() for k in ("pro", "hero")}
+    return [{"label": f"Ter {CAREER_TEAM} {name} diferentes", "value": min(owned[k], CAREER_TEAM), "target": CAREER_TEAM,
+             "done": owned[k] >= CAREER_TEAM} for k, name in (("pro", "pro-players"), ("hero", "heróis"))] + [
+            {"label": "Salvar um deck com pro-player e herói nas cinco posições", "done": False}]
+
+
+def _lock(achievement_id: str, steps: list[dict]) -> dict:
+    a = A.BY_ID[achievement_id]
+    return {"achievement": a.id, "name": a.name, "condition": a.condition, "title": a.title,
+            "title_rarity": a.title_rarity, "steps": steps,
+            "done": sum(s["done"] for s in steps), "total": len(steps)}
+
+
 def locks(p: Player) -> dict:
     """GET /api/me: para cada página trancada, a conquista que abre e quanto falta (None = aberta)."""
-    out = {"pve": None}
+    out = {"pve": None if career_open(p) else _lock(A.PVE, _career_steps(p))}
     for page, aid in GATES.items():
-        if has(p, aid):
-            out[page] = None
-            continue
-        a = A.BY_ID[aid]
-        steps = _steps(p, aid)
-        out[page] = {"achievement": a.id, "name": a.name, "condition": a.condition, "title": a.title,
-                     "title_rarity": a.title_rarity, "steps": steps,
-                     "done": sum(s["done"] for s in steps), "total": len(steps)}
+        out[page] = None if has(p, aid) else _lock(aid, _steps(p, aid))
     return out
