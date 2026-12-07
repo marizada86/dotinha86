@@ -1,5 +1,10 @@
 Atena, vamos continuar o Dotinha86. Leia este contexto antes de qualquer ação.
 
+## Estado em 2026-12-07: Comunidade (PLAN-DOTA86-068)
+
+- Aprovado por plano; **commitado localmente** (`598b8f5`), sem push nem publicação. Playtest do dono **aceito** (2026-12-07).
+  Evidência: `evidence/COMUNIDADE-068.md`. Interruptor `DOTA86_COMMUNITY_ON` desligado; migração `0057`; Pillow novo.
+
 ## Estado em 2026-12-07: Relógio do jogo (PLAN-DOTA86-065)
 
 - **Aceito pelo dono** ("Aceito"), commitado localmente (`ca1797d`), **sem push nem publicação**. Botão no topo que desce a barra com os horários de reset;

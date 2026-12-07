@@ -1,0 +1,21 @@
+version: 2
+conversation:
+  key: local-dotinha86-comunidade-20261207
+  kind: local
+  evidence: "Conversa que pediu o plano da página da Comunidade, com votações e avisos (2026-12-07)."
+active_plan:
+  id: PLAN-DOTA86-068
+  plan: .atena/vault/drafts/PLAN-DOTA86-068-comunidade-r1.md
+  current_step: D
+  total_steps: 4
+  status: COMPLETED
+  approval:
+    mode: per-plan
+    checkpoint: A
+    status: APPROVED
+    approval_evidence: "aprovado por plano"
+suspension: null
+deferred_requests: []
+plan_cursor:
+  current: "Lotes A a D implementados e verificados localmente (2026-12-07). Evidência: .atena/evidence/COMUNIDADE-068.md"
+  next: "Playtest aceito ('aprovado'). Commit local 598b8f5 feito. Push, publicação e ligar DOTA86_COMMUNITY_ON pedem autorização."
