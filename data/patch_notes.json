@@ -1,6 +1,14 @@
 {
   "patches": [
     {
+      "version": "2026-12-07.2",
+      "date": "2026-12-07",
+      "title": "Relógio do jogo",
+      "items": [
+        {"kind": "novidade", "text": "Relógio do jogo: o botão do relógio, no topo, abre uma barra do dia, na hora de Brasília, com os horários em que os limites renovam e quanto falta."}
+      ]
+    },
+    {
       "version": "2026-12-07.1",
       "date": "2026-12-07",
       "title": "Patrocínio",

@@ -136,6 +136,7 @@ export const SECTIONS = [
         "Pacotes avulsos: {limits.free.singles} · {limits.vip.singles} a cada {singles_reset_hours} horas, contadas a partir da meia-noite de Brasília",
         "Forja: {limits.free.forges} · {limits.vip.forges}; XP de treino: {limits.free.training_xp} · {limits.vip.training_xp}",
       ] },
+      "O Relógio do jogo, no botão do topo de qualquer tela, mostra na linha do tempo do dia quando cada limite renova, na hora de Brasília, e quando viram a semana, o ciclo de recompensas ou o mês.",
       "Conta nova começa com o pacote inicial: {starter_chests} baús, {starter_kit_points} Pontos e {starter_kit_fragments} Fragmentos.",
     ],
   },

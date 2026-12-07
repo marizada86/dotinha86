@@ -318,7 +318,6 @@ class SponsorshipGuideAndPatchTest(TestCase):
     @override_settings(DOTA86_SPONSORSHIP_ON=True)
     def test_patch_note_shown_when_on(self):
         st = self._notes(player("nota_on"))
-        self.assertEqual(st["patches"][0]["title"], "Patrocínio")
-        self.assertEqual(st["latest"], "2026-12-07.1")
+        self.assertIn(("2026-12-07.1", "Patrocínio"), [(x["version"], x["title"]) for x in st["patches"]])
         self.assertTrue(st["unseen"])
 

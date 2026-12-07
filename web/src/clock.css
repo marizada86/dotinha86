@@ -1,0 +1,36 @@
+/* Relógio do jogo (PLAN-DOTA86-065): botão no topo e a barra que desce dele. */
+.top { position: relative; }
+.clock-toggle { display: inline-flex; align-items: center; gap: 6px; font-family: var(--fonte-numero); font-variant-numeric: tabular-nums; }
+.clock-toggle.on { border-color: var(--ouro); }
+.clock-drop {
+  position: absolute; top: 100%; left: 0; right: 0; z-index: 30; max-height: calc(100dvh - 130px); overflow: auto;
+  padding: 14px 20px; background: var(--pedra-800); border-bottom: 1px solid var(--pedra-500);
+  box-shadow: 0 12px 24px color-mix(in srgb, var(--pedra-950) 75%, transparent); animation: clock-down .16s ease-out;
+}
+@keyframes clock-down { from { opacity: 0; transform: translateY(-8px); } }
+@media (prefers-reduced-motion: reduce) { .clock-drop { animation: none; } }
+@media (max-width: 600px) { .clock-drop { padding: 12px; } }
+.game-clock { display: grid; gap: var(--esp-2); max-width: 900px; margin-inline: auto; }
+.clock-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px; }
+.clock-head h3 { margin: 0; }
+
+.clock-bar { padding-inline: 2px; }
+.clock-track { position: relative; height: 14px; background: var(--pedra-950); border: 1px solid var(--pedra-600); }
+.clock-fill { position: absolute; inset: 0 auto 0 0; background: color-mix(in srgb, var(--ouro) 70%, var(--pedra-700)); }
+.clock-tick { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: var(--texto-2); }
+.clock-labels { position: relative; height: 22px; margin-top: 4px; font: 600 12px/1.5 var(--fonte-numero); font-variant-numeric: tabular-nums; }
+.clock-labels span { position: absolute; transform: translateX(-50%); color: var(--texto); }
+.clock-labels span:first-child { transform: none; }
+.clock-labels span:last-child { transform: translateX(-100%); }
+.clock-labels span.passed { color: var(--texto-2); }
+.clock-labels span.next { color: var(--ouro); text-decoration: underline; text-underline-offset: 3px; }
+
+.clock-list, .clock-later { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.clock-list li { display: grid; grid-template-columns: 3.2em 1fr auto; align-items: baseline; gap: 8px; }
+.clock-list li.next .clock-hour { color: var(--ouro); }
+.clock-hour, .clock-wait { font-family: var(--fonte-numero); font-variant-numeric: tabular-nums; }
+.clock-wait { color: var(--texto-2); white-space: nowrap; text-align: right; }
+
+.game-clock summary { cursor: pointer; padding-block: 8px; }
+.clock-all { display: grid; gap: 8px; margin: 4px 0 0; }
+.clock-all dd { margin: 0; }

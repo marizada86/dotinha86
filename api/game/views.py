@@ -22,6 +22,7 @@ from . import missions as M
 from . import activity as A
 from . import char_requests as CRQ
 from . import chat as CH
+from . import clock as CK
 from . import combat as CBT
 from . import diamonds as D
 from . import diamond_pvp as DP
@@ -218,6 +219,7 @@ def me(request, p):
                         "next": None if p.starter_chests_left <= 0
                         else E.STARTER_CHESTS - p.starter_chests_left + 1},
             "mission_chests": p.mission_chests,
+            "clock": CK.state(p, local_now),                 # horários de reset (PLAN-DOTA86-065)
             "pity": {"enabled": E.PITY_ENABLED,
                      **{k: {"have": min(getattr(p, f"pity_{k}"), E.PITY[k]), "need": E.PITY[k],
                             "due": getattr(p, f"pity_{k}") >= E.PITY[k]} for k in ("epic", "legendary")}},

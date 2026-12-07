@@ -28,6 +28,8 @@ import { skips } from "./sure.js";
 import { pts } from "./sponsorship.js";
 import "./sponsorship.css";
 import BattleLockGate from "./battle/BattleLockGate.jsx";
+import { ClockMenu, useClockRefresh } from "./GameClock.jsx";
+import { noteClock } from "./clock.js";
 import UnseenBattles from "./battle/UnseenBattles.jsx";
 import { setLockPlayer } from "./battle/battleLock.js";
 import { Coin, ConfirmProvider, DayCounter, ToastZone, useConfirm, useDismissOutside, useToasts } from "./ui.jsx";
@@ -232,7 +234,9 @@ function Shell() {
 
   const refresh = useCallback(async () => {
     try {
-      setMe(await api("me"));
+      const data = await api("me");
+      noteClock(data.clock);
+      setMe(data);
       if (!cat) {
         const c = indexCatalog(await api("catalog"));
         if (c.art === "official") c.artManifest = await loadArtManifest();   // PLAN-009 C3
@@ -244,6 +248,15 @@ function Shell() {
     }
   }, [cat]);
   useEffect(() => { refresh(); }, [refresh]);
+  // virada de horário (PLAN-DOTA86-065): relê sem trocar de tela; falha de rede mantém o que está na tela
+  const reloadAtReset = useCallback(async () => {
+    try {
+      const data = await api("me");
+      noteClock(data.clock);
+      setMe(data);
+    } catch { /* tenta de novo na próxima ação ou ao voltar para a aba */ }
+  }, []);
+  useClockRefresh(me?.clock, reloadAtReset);
 
   const notify = toasts.notify;
 
@@ -365,6 +378,7 @@ function Shell() {
                title={`Dotinha+: +50% de recompensa, ${me.vip_offer.limits.full_reward_matches} partidas cheias por dia e limites maiores`}>
               <Glyph id="crown-plus" size={16} /> <span className="seal-text">Dotinha+</span>
             </a>}
+        <ClockMenu clock={me.clock} page={page} />
         <button type="button" ref={guideBtnRef} data-guide="nav.guia" className={`guide-toggle ${guideOpen ? "on" : ""}`}
           aria-controls="guia" aria-expanded={guideOpen} onClick={toggleGuide}>
           <Glyph id={guideOpen ? "close" : "pos"} size={16} /> Guia
