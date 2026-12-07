@@ -49,8 +49,11 @@ export function xpToNext(c, step, max) {
   return { have: Math.max(0, c.xp - base), need: step * c.level };
 }
 
+/** Pro-player Comum não ganha XP (mesma regra de engine/dota86/economy.pro_levels_up; o servidor é quem recusa). */
+export const levelsUp = (c) => c.rarity !== "common";
+
 /** Ainda adianta treinar hoje: abaixo do teto de nível da cópia e com limite para a menor opção. */
-export const canTrain = (c, cap, daily, perFragment) => c.level < cap && daily - (c.trained_today ?? 0) >= TRAIN_STEPS[0] * perFragment;
+export const canTrain = (c, cap, daily, perFragment) => levelsUp(c) && c.level < cap && daily - (c.trained_today ?? 0) >= TRAIN_STEPS[0] * perFragment;
 
 /** O que pede ação em cada aba, e a aba que abre quando o endereço não diz qual. */
 export function summary({ cards, pairs, forge, fragments, fuseCost, capOf, daily, perFragment }) {
@@ -61,8 +64,6 @@ export function summary({ cards, pairs, forge, fragments, fuseCost, capOf, daily
   const trainable = cards.filter((c) => c.kind === "pro" && c.in_deck && canTrain(c, capOf(c), daily, perFragment)).length;
   const tab = deckWorn ? "reparo"
     : pairs.some((l) => fuseCost(l[0]) <= fragments) ? "fusao"
-      : forges ? "forja"
-        : trainable && fragments >= TRAIN_STEPS[0] ? "treino"
-          : "forja";
+      : "forja";
   return { forges, deckWorn, pairs: pairs.length, trainable, tab };
 }

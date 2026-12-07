@@ -4,6 +4,8 @@ import { RARITIES, RARITY_LABEL, api, cardInfo, levelCap, potential } from "../.
 import { EmptyState } from "../../ui.jsx";
 import PerkLock, { LockedPerkButton } from "./PerkLock.jsx";
 import { DeckTag, Frags, WorkRow } from "./Row.jsx";
+import { XpLoss, confirmXpLoss } from "./XpLoss.jsx";
+import { trainedPairs } from "./fusionXp.js";
 
 export const next = (r) => RARITIES[RARITIES.indexOf(r) + 1];
 
@@ -42,7 +44,7 @@ function madeGain(cat, { a, b, made }) {
 
 // O momento do resultado (PLAN-DOTA86-031 O6): a carta nova vira com o brilho da raridade, como na abertura de baú.
 // Com movimento reduzido ela só aparece (regra global de animação).
-function FusionResult({ cat, results, onClose }) {
+export function FusionResult({ cat, results, onClose }) {
   const ref = useRef(null);
   // as cartas só entram com a janela já aberta: a foto precisa de tamanho para enquadrar o rosto ao carregar
   const [open, setOpen] = useState(false);
@@ -98,11 +100,12 @@ export default function Fusion({ ctx, pairs, run, places }) {
       return m;
     }, {}));
     const ok = await confirm({
-      sure: "fusoes", title: "Fundir em lote", confirmLabel: `Fundir ${batch.length} ${batch.length === 1 ? "par" : "pares"}`, danger: false, irreversible: true,
+      sure: trainedPairs(batch).length ? undefined : "fusoes", title: "Fundir em lote", confirmLabel: `Fundir ${batch.length} ${batch.length === 1 ? "par" : "pares"}`, danger: false, irreversible: true,
       body: (
         <>
           <ul className="small" style={{ margin: 0, paddingLeft: 18 }}>{lines.map(([k, n]) => <li key={k}>{n} × {k}</li>)}</ul>
           <p style={{ margin: "8px 0 0" }}>Custa <b>{spent} Fragmentos</b>. Se um par falhar, nada é cobrado.</p>
+          <XpLoss cat={cat} pairs={batch} />
         </>
       ),
     });
@@ -143,7 +146,9 @@ export default function Fusion({ ctx, pairs, run, places }) {
               action={(
                 <>
                   <button type="button" className="primary" data-guide="combate.fuse-action" disabled={me.fragments < price}
-                    onClick={() => fuse([l], () => api("combat/fuse", { a: a.id, b: b.id }), `${name} agora é ${RARITY_LABEL[to]}`)}>
+                    onClick={async () => {
+                      if (await confirmXpLoss(ctx, l)) await fuse([l], () => api("combat/fuse", { a: a.id, b: b.id }), `${name} agora é ${RARITY_LABEL[to]}`);
+                    }}>
                     Fundir · <Frags value={price} />
                   </button>
                   {me.fragments < price && <span className="small muted">faltam {price - me.fragments} Fragmentos</span>}

@@ -13,6 +13,7 @@ import DiamondPvp from "./pages/DiamondPvp.jsx";
 import { CardSkins } from "./CardArt.jsx";
 import CombatShop from "./pages/CombatShop.jsx";
 import Decks from "./pages/Decks.jsx";
+import Roster from "./pages/Roster.jsx";
 import Pve from "./pages/Pve.jsx";
 import { OldMatches, withHistory, withTestHistory } from "./pages/Matches.jsx";
 import GuidePage from "./pages/GuidePage.jsx";
@@ -64,7 +65,7 @@ const PlaytestMode = withTestHistory(Playtest);
 const NAV = [
   [null, [["inicio", "Início", Dashboard]]],
   ["Jogar", [["pve", "Modo Carreira", PveMode], ["pvp", "Ranked", PvpMode], ["pvp-diamantes", "Duelo de teste", DiamondPvp]]],
-  ["Meu time", [["decks", "Decks", Decks], ["colecao", "Coleção", Collection], ["combate", "Oficina", CombatShop]]],
+  ["Meu time", [["decks", "Decks", Decks], ["colecao", "Coleção", Collection], ["elenco", "Elenco", Roster], ["combate", "Oficina", CombatShop]]],
   ["Loja", [["loja", "Loja", Shop], ["loja-vip", "Loja VIP", VipShop, "crystal"], ["roleta", "Roleta", Wheel], ["marizetes", "Dotinha+", Marizetes, "crown-plus"]]],
   ["Social", [["comunidade", "Comunidade", Community], ["amigos", "Amigos", Friends], ["trocas", "Trocas", Trades], ["leilao", "Leilão", Auctions]]],
   ["Mais", [["conquistas", "Conquistas", Achievements], ["pedidos", "Pedir personagem", Requests], ["log", "Log", Log]]],
@@ -356,9 +357,9 @@ function Shell() {
         <DayCounter label="Partidas cheias" value={t.full_reward_matches} cap={t.full_reward_cap} doneText="esgotadas"
           hint={`Partidas de hoje com recompensa cheia. Depois do limite, a recompensa cai para ${Math.round(me.prices.after_cap_mult * 100)}%.${me.vip ? "" : ` Com Dotinha+: ${me.vip_offer.limits.full_reward_matches} por dia.`}`} />
         {me.sponsorship && (
-          <a className="pill sponsor-pill" href="#/inicio"
-            title={me.sponsorship.windows > 0 ? `Patrocínio: ${me.sponsorship.windows === 1 ? "1 janela pronta" : `${me.sponsorship.windows} janelas prontas`} para resgatar no Início.` : "Patrocínio: Pontos por dia das suas cartas de time e pro-player."}
-            aria-label={`Patrocínio: ${pts(me.sponsorship.daily_cp)} Pontos por dia${me.sponsorship.windows > 0 ? `, ${me.sponsorship.windows} para resgatar` : ""}. Abrir Início`}>
+          <a className="pill sponsor-pill" href="#/elenco"
+            title={me.sponsorship.windows > 0 ? `Patrocínio: ${me.sponsorship.windows === 1 ? "1 janela pronta" : `${me.sponsorship.windows} janelas prontas`} para resgatar no Elenco ou no Início.` : "Patrocínio: Pontos por dia das suas cartas de time e pro-player."}
+            aria-label={`Patrocínio: ${pts(me.sponsorship.daily_cp)} Pontos por dia${me.sponsorship.windows > 0 ? `, ${me.sponsorship.windows} para resgatar` : ""}. Abrir Elenco`}>
             <Glyph id="coin" size={18} />
             <b>+{pts(me.sponsorship.daily_cp)}</b>
             <span className="sponsor-label">/dia</span>

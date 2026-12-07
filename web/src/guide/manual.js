@@ -16,7 +16,7 @@ export const SECTIONS = [
         "Abra o pacote inicial: são {starter_chests} baús na Loja, com {starter_kit_points} Pontos e {starter_kit_fragments} Fragmentos para começar.",
         "Monte o deck: um pro-player, um herói e itens para cada uma das cinco posições (veja Montar o deck).",
         "Jogue: primeiro o Circuito Amador do Modo Carreira e, depois, a Ranked. Cada uma abre por uma conquista.",
-        "Evolua: desmonte as repetidas, funda cópias iguais, forje, repare e treine na Oficina. Os Pontos e os Fragmentos vêm das partidas.",
+        "Evolua: desmonte as repetidas, funda cópias iguais, forje e repare na Oficina e treine os pro-players no Elenco. Os Pontos e os Fragmentos vêm das partidas.",
       ] },
       { h: "A partida" },
       "Uma partida é automática: os dois decks se enfrentam em três fases (early, mid e late) e você assiste ao replay. O que decide é o deck que você montou antes.",
@@ -69,7 +69,7 @@ export const SECTIONS = [
       { h: "Raridade e potencial" },
       "Cada carta pede uma raridade mínima (o requisito, escrito na carta). Na raridade pedida ou acima, ela rende tudo. Cada degrau abaixo tira {potential_step|pct}: uma carta que pede Épica, numa cópia Comum (dois degraus abaixo), rende {example.two_below|pct}.",
       { h: "Pro-player: nível e XP" },
-      "O pro-player sobe de nível com XP: {pro_xp_win} por vitória e {pro_xp_loss} por derrota, para cada pro-player do deck. Subir do nível n para n+1 custa {xp_per_level_step} × n de XP; do nível inicial ao {max_level} são {xp_to_max} de XP. O nível máximo é {max_level}, menos {pro_level_cap_step} por degrau de raridade abaixo do requisito.",
+      "Pro-player Comum não sobe de nível. Rara ou melhor sobe de nível com XP: {pro_xp_win} por vitória e {pro_xp_loss} por derrota, para cada pro-player do deck. Subir do nível n para n+1 custa {xp_per_level_step} × n de XP; do nível inicial ao {max_level} são {xp_to_max} de XP. O nível máximo é {max_level}, menos {pro_level_cap_step} por degrau de raridade abaixo do requisito.",
       { h: "Itens: durabilidade" },
       "Item gasta {durability_per_match} de durabilidade por partida. Cada carta de item tem a sua durabilidade máxima, sorteada quando ela sai do baú ou do pacote avulso, numa faixa que depende da raridade: Comum {rarity_durability_range.common.0} a {rarity_durability_range.common.1}, Rara {rarity_durability_range.rare.0} a {rarity_durability_range.rare.1}, Épica {rarity_durability_range.epic.0} a {rarity_durability_range.epic.1}, Lendária {rarity_durability_range.legendary.0} a {rarity_durability_range.legendary.1}. O meio da faixa é o mais comum; a carta no topo ganha o selo “resistente”. A Forja dá sempre o meio da faixa ({rarity_durability.common} na Comum), e a fusão nunca dá menos que o maior máximo das duas cartas fundidas. Item em zero está quebrado: não pode ser equipado e, se estava num deck, sai dele na hora em que quebra. Você tem vinte e quatro horas para consertá-lo na Oficina (reparo ou queima); depois disso a carta desaparece. A Coleção, a Oficina e a loja mostram quanto tempo falta. Item quebrado também não vai ao Mercado nem a trocas, mas pode ser desmontado para recuperar Fragmentos.",
       "Cartas repetidas servem para fundir (subir a raridade) ou desmontar (virar Fragmentos).",
@@ -107,7 +107,7 @@ export const SECTIONS = [
     id: "moedas", title: "Moedas e lojas", screen: "loja",
     words: "pontos fragmentos baú grátis temático avulsa limite diário recompensa cheia pacote inicial pacote avulso chance raridade sorte acumulada garantia pity",
     blocks: [
-      "Pontos compram cartas (baús e pacotes avulsos). Fragmentos pagam a Oficina (fundir, reparar, treinar). Os dois vêm das partidas.",
+      "Pontos compram cartas (baús e pacotes avulsos). Fragmentos pagam a Oficina (fundir, reparar) e o treino no Elenco. Os dois vêm das partidas.",
       { list: [
         "Vitória: {points_win} Pontos e {fragments_win} Fragmentos ({fragments_throne_bonus} a mais se derrubar o trono antes do late). Derrota: {points_loss} Pontos.",
         "Por dia, as primeiras {limits.free.full_reward_matches} partidas pagam a recompensa cheia; depois, {after_cap_mult|pct} dela.",
@@ -155,13 +155,14 @@ export const SECTIONS = [
         "Reparar tudo (Melhoria Bancada de reparo, que também libera o reparo do deck no Início e em Decks): na aba Reparo, um botão repara de uma vez todos os itens desgastados (os de deck primeiro), com um só débito. Com poucos Fragmentos, \"Reparar o que couber\" paga o que o saldo alcança.",
         "Forja grátis no reparo (Melhoria Fornalha): forja uma cópia Comum e já a queima no item gasto, usando uma Forja do dia. Não custa Fragmentos.",
         "Queimar sugeridas (Melhoria Triagem, que também libera \"Selecionar as repetidas\" na Coleção): as cópias da Forja que sobraram (fora de deck e sem trava) doam a durabilidade que têm aos itens mais gastos, em um só pedido.",
-        "Treino em grupo (Melhoria): treina de uma vez os pro-players de um deck, pelo mesmo custo e limite de cada um; quem passaria do limite do dia fica de fora.",
+        "Treino em grupo (Melhoria, no Elenco): treina de uma vez os pro-players de um deck, pelo mesmo custo e limite de cada um; quem passaria do limite do dia fica de fora.",
         "Melhorias: cada uma pede uso feito à mão e custa Fragmentos, na aba Bancada, e vale para sempre. Com conta Marizverso e a venda ligada, há um segundo caminho: um Marizete libera na hora, sem o uso e sem Fragmentos (cada vaga de deck também). Bancada de reparo: {perks.repair_all.need} itens reparados e {perks.repair_all.fragments} Fragmentos. Prensa: {perks.fuse_batch.need} pares fundidos e {perks.fuse_batch.fragments}. Triagem: {perks.triage.need} cartas desmontadas e {perks.triage.fragments}. Fornalha: {perks.forge_repair.need} forjas e {perks.forge_repair.fragments}. Treino em grupo: {perks.train_all.need} treinos e {perks.train_all.fragments}.",
         "Melhorias Quick (um clique, sem janela): Quick reparar no detalhe da carta, em Decks e no Início ({perks.quick_repair.fragments} Fragmentos, pede a Bancada de reparo); Quick fundir um par no detalhe ({perks.quick_fuse.need} pares fundidos um a um, {perks.quick_fuse.fragments}); Quick sell vende uma repetida no detalhe, e Rara ou melhor pede segurar o botão ({perks.quick_sell.need} desmontadas, {perks.quick_sell.fragments}); Quick abrir abre o baú grátis pelo contador do topo ({perks.quick_open.need} baús abertos, {perks.quick_open.fragments}).",
         "Sim, tenho certeza: você escolhe, na Bancada, quais rotinas não pedem confirmação ({perks.sure.need} compras, lotes e desmontes, {perks.sure.fragments} Fragmentos). Excluir deck, nick, defesa, desmontar Rara ou melhor ou a última cópia, queimar carta que não é da Forja e Marizetes sempre confirmam.",
         "Painel e capacidade: Dashboard mostra as pendências no Início ({perks.dashboard.fragments} Fragmentos, {perks.dashboard.need} dias com o baú grátis); Monitor de cartas põe selos na Coleção, no botão Selos ({perks.card_marks.fragments}, pede o Dashboard); Montador refaz só os itens do deck ({perks.deck_helper.fragments}, {perks.deck_helper.need} decks salvos); Reparo automático repara o deck antes da partida, com reserva e teto por dia que você define na Bancada ({perks.auto_repair.fragments}, {perks.auto_repair.need} itens reparados).",
         "Vagas de deck: a conta começa com um deck e cada vaga a mais se compra na Bancada, até {deck_slots_max} (a primeira vaga extra custa {perks.deck_slots.fragments} Fragmentos, e o preço sobe). Excluir um deck libera a vaga.",
-        "Treinar: {training_xp_per_fragment} de XP para um pro-player por Fragmento, até o limite de XP de treino do dia.",
+        "Treinar (no Elenco, toque na carta e depois em Evoluir): {training_xp_per_fragment} de XP para um pro-player por Fragmento, até o limite de XP de treino do dia.",
+        "Só pro-player Rara ou melhor treina. Ao fundir duas cópias, a carta nova fica com o maior XP das duas e o da outra se perde; o jogo avisa antes. A fusão de pro também está no Elenco.",
         "Forjar: uma cópia Comum, de graça, de um item de raridade-base Rara que você tem na coleção. Cópias forjadas não contam como posse e só podem ser usadas ou queimadas.",
         "Favorite um item na Forja ou no Reparo. Forjar Favoritas usa a cota do dia para fazer uma cópia de cada item elegível, na ordem em que você marcou. No Reparo, use Só favoritas para filtrar os itens desgastados.",
       ] },
@@ -317,7 +318,7 @@ const WHEEL_SECTION = {
 // --- Patrocínio (PLAN-DOTA86-064) --------------------------------------------------------------------------------
 // A seção só existe com o Patrocínio ligado (`sponsorship_on`). Só Pontos; nada de Fragmentos, Diamantes ou Marizetes.
 const SPONSORSHIP_SECTION = {
-  id: "patrocinio", title: "Patrocínio", screen: "inicio",
+  id: "patrocinio", title: "Patrocínio", screen: "elenco",
   words: "patrocinio renda passiva janela resgatar pontos time pro-player carta faixa",
   blocks: [
     "Suas cartas de time e de pro-player rendem Pontos sozinhas, sem você jogar. Heróis e itens não rendem. Cada cópia conta, mesmo repetida.",
@@ -327,7 +328,7 @@ const SPONSORSHIP_SECTION = {
       "Time: {sponsorship.team_factor|x} o valor do pro-player da mesma raridade (Comum {sponsorship.team.common|pts}, Rara {sponsorship.team.rare|pts}, Épica {sponsorship.team.epic|pts}, Lendária {sponsorship.team.legendary|pts}).",
     ] },
     { h: "Janelas e resgate" },
-    "A renda cai em {sponsorship.windows_per_day} janelas por dia, às {sponsorship.hours.0}, {sponsorship.hours.1}, {sponsorship.hours.2} e {sponsorship.hours.3} horas (Brasília). Toque em Resgatar no Início. Uma janela que passar sem resgate vem junto no próximo resgate, mas só uma fica guardada: ficam no máximo {sponsorship.max_pending} janelas esperando.",
+    "A renda cai em {sponsorship.windows_per_day} janelas por dia, às {sponsorship.hours.0}, {sponsorship.hours.1}, {sponsorship.hours.2} e {sponsorship.hours.3} horas (Brasília). Toque em Resgatar no Elenco ou no Início. Uma janela que passar sem resgate vem junto no próximo resgate, mas só uma fica guardada: ficam no máximo {sponsorship.max_pending} janelas esperando.",
     { h: "Por que coleção grande rende menos por carta" },
     "A soma do que suas cartas rendem passa por faixas, como no imposto de renda: os primeiros {sponsorship.ruler} Pontos por dia rendem {sponsorship.band_first|pct}, e as faixas seguintes rendem menos, até {sponsorship.band_last|pct}. Carta nova sempre rende alguma coisa. As faixas valem para todos, inclusive para quem tem Dotinha+.",
     "Carta comprada, fundida ou ganha antes do resgate só conta a partir do resgate seguinte; carta vendida ou trocada já reduz o resgate que vem. Carta anunciada em Trocas ou no Leilão continua rendendo até sair.",

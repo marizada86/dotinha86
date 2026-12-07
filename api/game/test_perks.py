@@ -116,6 +116,7 @@ class TrainBatchTest(TestCase):
         d = S.autofill_deck(p, "balanced")
         deck = S.save_deck(p.pk, "um", "balanced", d.get("team_card"), d["slots"], None)
         pros = Card.objects.filter(owner=p, kind="pro", pk__in=deck.card_ids())
+        pros.update(rarity="rare")                      # Comum não treina (PLAN-DOTA86-066)
         n = pros.count()
         with self.assertRaisesMessage(S.GameError, "custo mudou"):
             S.train_batch(p.pk, deck.pk, 10, 1)

@@ -158,7 +158,7 @@ export default function Dashboard({ ctx }) {
       <GuideNext ctx={ctx} />
       <Pending ctx={ctx} />
       <MissionPanel ctx={ctx} />
-      <SponsorshipPanel ctx={ctx} />
+      <SponsorshipPanel ctx={ctx} compact />
 
       <div className="grid cols-2">
         <div className="panel">

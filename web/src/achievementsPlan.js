@@ -28,7 +28,7 @@ export const PLAN = {
   "forja-diaria": { to: "combate?forja", after: "primeira-forja", unit: "dias" },
   "primeira-fusao": { to: "combate?fusao", quick: true },
   "alquimia": { to: "combate?fusao", after: "primeira-fusao" },
-  "treinador": { to: "combate?treino", level: true },
+  "treinador": { to: "elenco", level: true },
   "primeira-vitoria": { to: "pve", after: "primeiro-deck", quick: true },
   "pronto-arena": { to: "pve", after: "primeira-vitoria", unit: "passos" },
   "regional": { to: "pve", after: "pronto-arena", unit: "etapas" },
@@ -48,7 +48,7 @@ export const GO_LABEL = {
   "pedidos": "Pedir personagem",
   "combate?forja": "Ir para a Forja",
   "combate?fusao": "Ir para a Fusão",
-  "combate?treino": "Ir para o Treino",
+  "elenco": "Ir para o Treino",
   "pve": "Ir para o Modo Carreira",
   "pvp": "Ir para a Ranked",
 };

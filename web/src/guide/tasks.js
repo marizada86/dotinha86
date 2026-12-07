@@ -303,14 +303,13 @@ export const CHAPTERS = [
       {
         id: "train",
         title: "Treinar um pro-player",
-        why: "Pro-player com mais nível rende mais. O treino troca Fragmentos por XP, com limite por dia.",
+        why: "Pro-player com mais nível rende mais. Só Rara ou melhor treina: sem nenhum, funda duas Comuns iguais.",
         done: doneBy("train"),
         steps: [
-          OFICINA,
-          { target: "combate.tabs.treino", advance: { click: true },
-            text: "Abra a aba Treino." },
-          { target: "combate.train-options", advance: "next",
-            text: "Cada opção mostra quantos Fragmentos gasta e o XP que dá. Escolha quando quiser: a decisão é sua." },
+          { target: "nav.elenco", advance: { route: "elenco" },
+            text: "O treino fica no Elenco, no grupo Meu time do menu. Clique para abrir." },
+          { target: "elenco.card", advance: "next",
+            text: "Toque na carta e depois em Evoluir: ali ficam o treino e a fusão. Comum não sobe: funda duas iguais. A decisão é sua." },
         ],
       },
       {
@@ -345,9 +344,9 @@ export const CHAPTERS = [
         why: "Suas cartas de time e de pro-player rendem Pontos sozinhas, em 4 janelas por dia. Você só precisa resgatar.",
         done: doneBy("sponsorship"),
         steps: [
-          { target: "nav.inicio", advance: { route: "inicio" },
-            text: "O Patrocínio fica no Início, abaixo das Diárias. Clique para abrir." },
-          { target: "inicio.sponsorship", advance: "next", placement: "top",
+          { target: "nav.elenco", advance: { route: "elenco" },
+            text: "O Patrocínio fica no Elenco, no grupo Meu time do menu. Clique para abrir." },
+          { target: "elenco.sponsorship", advance: "next", placement: "top",
             text: "Aqui estão as janelas prontas e o botão Resgatar. Pode guardar no máximo 2 janelas; o guia não resgata por você." },
           { advance: "next", title: "Só time e pro-player",
             text: "Cada cópia de carta de time ou de pro-player rende por dia. Heróis e itens não rendem, e carta nova conta a partir do resgate seguinte." },

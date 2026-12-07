@@ -6,14 +6,14 @@ export const ANCHORS = {
   // menu
   "nav.menu": "botão do menu no celular",
   "nav.inicio": "menu: Início", "nav.pve": "menu: Modo Carreira",
-  "nav.colecao": "menu: Coleção", "nav.decks": "menu: Decks", "nav.guia": "topo: botão Guia (abre e fecha a lateral direita)", "pve.lock": "Modo Carreira trancado: conquista Primeiro deck e o que falta", "nav.pvp": "menu: Ranked", "nav.conquistas": "menu: Conquistas",
+  "nav.colecao": "menu: Coleção", "nav.decks": "menu: Decks", "nav.elenco": "menu: Elenco", "nav.guia": "topo: botão Guia (abre e fecha a lateral direita)", "pve.lock": "Modo Carreira trancado: conquista Primeiro deck e o que falta", "nav.pvp": "menu: Ranked", "nav.conquistas": "menu: Conquistas",
   "nav.pedidos": "menu: Pedir personagem (PLAN-DOTA86-020)", "nav.loja": "menu: Loja", "nav.roleta": "menu: Roleta (só com ela ligada)", "nav.combate": "menu: Oficina", "nav.marizetes": "menu: Dotinha+",
   // Início
   "inicio.next": "cartão Próximo desafio",
   "inicio.challenge": "botão Desafiar do Próximo desafio",
   "inicio.first-deck": "estado vazio: Montar meu primeiro time",
   "inicio.tasks": "Tarefas do dia",
-  "inicio.sponsorship": "painel Patrocínio (só com o Patrocínio ligado)",
+  "elenco.sponsorship": "painel Patrocínio no Elenco (só com o Patrocínio ligado)",
   "inicio.invite": "convite do guia no 1º acesso (Mostrar · Agora não)",
   "inicio.guide-next": "cartão Próximo passo do guia",
   "inicio.starter": "estado vazio: Abrir o pacote inicial (PLAN-DOTA86-012)",
@@ -60,7 +60,7 @@ export const ANCHORS = {
   "loja.themed": "baús temáticos (Pro-players, Heróis, Itens, Posição)",
   // Oficina
   "combate.tabs": "abas da Oficina",
-  "combate.tabs.forja": "aba Forja", "combate.tabs.fusao": "aba Fusão", "combate.tabs.reparo": "aba Reparo", "combate.tabs.treino": "aba Treino", "combate.tabs.bancada": "aba Bancada",
+  "combate.tabs.forja": "aba Forja", "combate.tabs.fusao": "aba Fusão", "combate.tabs.reparo": "aba Reparo", "combate.tabs.bancada": "aba Bancada",
   "combate.forge-action": "botão Forjar (1º item forjável)",
   "combate.fuse-action": "botão Fundir (1º par)",
   "combate.fuse-batch": "botão Fundir em lote (só com 2 pares ou mais)",
@@ -68,7 +68,7 @@ export const ANCHORS = {
   "combate.repair-action": "botão Reparar (1º item desgastado)",
   "combate.repair-more": "botão Mais (1º item desgastado): Forja grátis e Queimar outra carta",
   "combate.burn-action": "botão Queimar outra carta (abre o seletor; não queima sozinho)",
-  "combate.train-options": "opções Gastar 10 / 50 / 100 do 1º pro-player",
+  "elenco.card": "carta de pro-player no Elenco",
   // Arena PvP (M2.3)
   "pvp.rating": "patente e posição", "pvp.defense": "deck de defesa", "pvp.opponents": "desafiar: lista de oponentes",
   "pvp.result": "fim de partida da Ranked", "pvp.ranking": "tabela do ranking",

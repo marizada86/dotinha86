@@ -10,6 +10,16 @@
       ]
     },
     {
+      "version": "2026-12-07.3",
+      "date": "2026-12-07",
+      "title": "Elenco",
+      "items": [
+        {"kind": "novidade", "text": "Elenco: nova tela no menu para os pro-players. O treino saiu da Oficina e foi para lá: toque na carta e depois em Evoluir para treinar ou fundir."},
+        {"kind": "ajuste", "text": "Pro-player Comum não sobe mais de nível, nem treinando nem jogando."},
+        {"kind": "ajuste", "text": "Na fusão de pro-player, a carta nova agora fica com o maior XP das duas (antes começava do zero). O jogo avisa quando algum XP vai se perder."}
+      ]
+    },
+    {
       "version": "2026-12-07.2",
       "date": "2026-12-07",
       "title": "Relógio do jogo",

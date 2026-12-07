@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { api, cardInfo, levelCap } from "../api.js";
 import { fusionGroups } from "../album.js";
 import { Glyph } from "../Icons.jsx";
@@ -9,17 +9,21 @@ import Bench from "./workshop/Bench.jsx";
 import Forge from "./workshop/Forge.jsx";
 import Fusion, { next } from "./workshop/Fusion.jsx";
 import Repair from "./workshop/Repair.jsx";
-import Training from "./workshop/Training.jsx";
+import useRun from "./workshop/useRun.js";
 import { deckPlaces, isWorn, summary } from "./workshop/plan.js";
 import "./workshop/workshop.css";
 
 // Oficina (Fragmentos), antiga Loja de combate (PLAN-DOTA86-008 §2.5, SPEC-DOTA86-009 fase 5): abas Forja · Fusão ·
-// Reparo · Treino · Bancada, cada uma em pages/workshop/. PLAN-DOTA86-031 B-002: sem aba no endereço, abre na primeira
+// Reparo · Bancada, cada uma em pages/workshop/ (o Treino mudou para o Elenco, PLAN-DOTA86-066). PLAN-DOTA86-031 B-002: sem aba no endereço, abre na primeira
 // com algo a fazer; os contadores contam só o que pede ação; carta de deck vem primeiro.
-const TABS = ["forja", "fusao", "reparo", "treino", "bancada"];
-const LABEL = { forja: "Forja", fusao: "Fusão", reparo: "Reparo", treino: "Treino", bancada: "Bancada" };
-// Trava contra clique repetido (PLAN-DOTA86-031 X1): tempo mínimo entre duas ações, mesmo com a API rápida.
-const ACTION_GAP_MS = 600;
+const TABS = ["forja", "fusao", "reparo", "bancada"];
+const LABEL = { forja: "Forja", fusao: "Fusão", reparo: "Reparo", bancada: "Bancada" };
+// o link antigo do Treino ("#/combate?treino") leva ao Elenco
+const movedToRoster = () => {
+  if (window.location.hash.replace(/^#\/?/, "") !== "combate?treino") return false;
+  window.location.replace("#/elenco");
+  return true;
+};
 // aba pedida no endereço ("#/combate?reparo"), ou null
 const tabInHash = () => {
   const [route, tab] = window.location.hash.replace(/^#\/?/, "").split("?");
@@ -29,8 +33,6 @@ const tabInHash = () => {
 export default function CombatShop({ ctx }) {
   const { me, cat, refresh, notify } = ctx;
   const [tab, setTab] = useState(tabInHash);
-  const busy = useRef(false);
-  const [working, setWorking] = useState(false);          // à vista: há um pedido no ar
   const [data, setData] = useState(null);                  // { cards, forge, decks }
   const [error, setError] = useState("");
 
@@ -48,27 +50,17 @@ export default function CombatShop({ ctx }) {
   };
   useEffect(() => {
     // a abertura é escolhida uma vez: depois de uma ação a tela não troca de aba sozinha
+    if (movedToRoster()) return;
     load().then((d) => setTab((t) => t ?? stateOf(d).tab), (e) => setError(e.message));
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   // um link para outra aba com a Oficina já aberta (X3)
   useEffect(() => {
-    const on = () => { const t = tabInHash(); if (t) setTab(t); };
+    const on = () => { if (movedToRoster()) return; const t = tabInHash(); if (t) setTab(t); };
     window.addEventListener("hashchange", on);
     return () => window.removeEventListener("hashchange", on);
   }, []);
 
-  // Toda ação que gasta passa por aqui: enquanto uma está no ar, o segundo clique é ignorado (X1).
-  const run = async (fn, msg) => {
-    if (busy.current) return;
-    busy.current = true;
-    setWorking(true);
-    const gap = new Promise((done) => setTimeout(done, ACTION_GAP_MS));
-    setError("");
-    try { await fn(); notify(msg); await load(); await refresh(); } catch (e) { setError(e.message); }
-    await gap;
-    busy.current = false;
-    setWorking(false);
-  };
+  const [run, working] = useRun({ notify, refresh, load, setError });
 
   const cards = data?.cards;
   // grupos fundíveis: mesma carta e raridade, fora de deck, não forjada, não travada, não Lendária (album.fusionGroups)
@@ -79,9 +71,8 @@ export default function CombatShop({ ctx }) {
 
   const { forge } = data;
   const worn = cards.filter(isWorn);
-  const pros = cards.filter((c) => c.kind === "pro");
   const now = stateOf(data);
-  const counts = { forja: now.forges, fusao: now.pairs, reparo: now.deckWorn, treino: now.trainable };
+  const counts = { forja: now.forges, fusao: now.pairs, reparo: now.deckWorn };
   const shared = { ctx, run, places };
 
   return (
@@ -99,7 +90,6 @@ export default function CombatShop({ ctx }) {
         {tab === "forja" && <Forge {...shared} cards={cards} forge={forge} left={forge.cap - forge.today} />}
         {tab === "fusao" && <Fusion {...shared} pairs={pairs} />}
         {tab === "reparo" && <Repair {...shared} cards={cards} worn={worn} forge={forge} />}
-        {tab === "treino" && <Training {...shared} pros={pros} decks={data.decks} />}
         {tab === "bancada" && <Bench ctx={ctx} run={run} />}
       </div>
     </div>

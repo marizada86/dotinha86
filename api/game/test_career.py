@@ -54,7 +54,7 @@ class ProNetOnboardingTests(TestCase):
         self.player.career_progress["pro_net_cleared"] = 39
         self.player.save(update_fields=["career_progress"])
         pro = next(iter(S.catalog().bot_pros().values()))
-        owned = S._new_card(self.player, "pro", pro.id, "common")
+        owned = S._new_card(self.player, "pro", pro.id, "rare")   # Comum não ganha XP (PLAN-066)
         draft = self.prepare(10040)["deck"]
         self.assertIn(owned.pk, [slot["pro"] for slot in draft["slots"]])
         result = SimpleNamespace(winner="A", reason="test_win", ended_phase="late", log=[], trace=[],

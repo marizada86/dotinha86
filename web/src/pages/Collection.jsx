@@ -10,6 +10,7 @@ import { Glyph } from "../Icons.jsx";
 import { Skeleton, Tabs, closeOnBackdrop } from "../ui.jsx";
 import HelpLink from "../guide/HelpLink.jsx";
 import { cardRate, pts } from "../sponsorship.js";
+import { confirmXpLoss } from "./workshop/XpLoss.jsx";
 import { HoldButton, QuickRepair, useQuick } from "../quick.jsx";
 
 // Coleção como álbum (PLAN-DOTA86-008 §2.3, SPEC-DOTA86-009 fase 4): pilhas por carta e raridade, cartas não
@@ -367,7 +368,7 @@ function Detail({ ctx, reload, cat, entry, cards, trigger, onClose, go, onLock }
   const pair = stack && stack.rarity !== "legendary" ? stack.copies.filter(free).slice(0, 2) : [];
   const sellable = (c) => free(c) && entry.stacks.some((s) => s.copies.some((o) => o.id !== c.id && !o.forged));
   const action = entry && {
-    hero: ["Fundir cópias iguais na Oficina", "combate?fusao"], pro: ["Treinar na Oficina", "combate?treino"],
+    hero: ["Fundir cópias iguais na Oficina", "combate?fusao"], pro: ["Treinar no Elenco", "elenco"],
     item: ["Reparar ou fundir na Oficina", "combate?reparo"], team: ["Usar num deck", "decks"],
   }[entry.kind];
   return (
@@ -424,7 +425,7 @@ function Detail({ ctx, reload, cat, entry, cards, trigger, onClose, go, onLock }
                   const price = ctx.me.prices.fusion[RARITIES[RARITIES.indexOf(stack.rarity) + 1]];
                   return (
                     <button type="button" className="small" disabled={ctx.me.fragments < price}
-                      onClick={() => run("quick-fuse", { a: pair[0].id, b: pair[1].id }, `${entry.def.name} fundido`)}>
+                      onClick={async () => { if (await confirmXpLoss(ctx, pair)) run("quick-fuse", { a: pair[0].id, b: pair[1].id }, `${entry.def.name} fundido`); }}>
                       Fundir 1 par · {price} <Glyph id="crystal" size={12} /><span className="sr-only"> Fragmentos</span>
                     </button>
                   );

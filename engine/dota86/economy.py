@@ -175,6 +175,12 @@ XP_PER_LEVEL_STEP = 50              # subir do nível n para n+1 custa 50 × n X
 TRAINING_XP_PER_FRAGMENT = 5        # treino na loja de combate
 
 
+def pro_levels_up(rarity: str) -> bool:
+    """Pro-player Comum não ganha XP, nem em treino nem em partida (PLAN-DOTA86-066 C1). O XP que já tem fica (C2).
+    Vale para cartas de jogador; os bots do Modo Carreira têm o nível deles na escalação."""
+    return rarity != "common"
+
+
 def level_from_xp(xp: int, max_level: int = 20) -> int:
     """Nível alcançado com o XP total (sem o teto de raridade, que o motor aplica no combate)."""
     level, need = 1, XP_PER_LEVEL_STEP

@@ -3,6 +3,7 @@
 .sponsorship-head { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
 .sponsorship-head > div { min-width: 0; flex: 1 1 220px; }
 .sponsorship-line { margin: 0; }
+.sponsorship.slim .sponsorship-head > div { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; flex-basis: 160px; }
 .sponsorship-more summary { cursor: pointer; font-weight: 600; }
 .sponsorship-table { width: 100%; border-collapse: collapse; margin: 6px 0; font-variant-numeric: tabular-nums; }
 .sponsorship-table th, .sponsorship-table td { padding: 4px 8px; text-align: left; border-bottom: 1px solid var(--pedra-700); }

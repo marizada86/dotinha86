@@ -1,0 +1,25 @@
+/* Elenco (PLAN-DOTA86-066, B-006). Só tokens da bíblia visual. */
+.roster-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+.roster-grid { list-style: none; margin: 0; padding: 0; }
+.roster-grid > li { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.roster-grid > li > .card { flex: 1; }
+.roster-hint { margin: 0; }
+.evolve-view { display: flex; flex-direction: column; align-items: center; gap: 10px; margin-top: 12px; text-align: center; }
+.evolve-view > .card { max-width: 100%; }
+.evolve-actions { display: grid; gap: 8px; width: 100%; margin-top: auto; padding-top: 8px; text-align: center; }
+.modal.evolve { width: min(520px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); overflow: auto; }
+.evolve-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.evolve-head h2 { margin: 0; }
+.evolve-body { display: grid; grid-template-columns: 168px minmax(0, 1fr); gap: 12px; margin-top: 12px; }
+.evolve-info { display: flex; flex-direction: column; gap: 6px; }
+.evolve-section { grid-column: 1 / -1; display: grid; gap: 8px; border-top: 1px solid var(--pedra-700); padding-top: 10px; }
+.evolve-section h3 { margin: 0; font-size: 14px; }
+@media (max-width: 600px) {
+  .modal.evolve { width: 100%; max-width: 100%; margin: auto 0 0; max-height: 88dvh; border-radius: var(--raio) var(--raio) 0 0; }
+  .evolve-body { grid-template-columns: minmax(0, 1fr); }
+  .evolve-card { display: none; }
+}
+.evolve-section .train-opts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+@media (max-width: 600px) { .evolve-section .train-opts { grid-template-columns: 1fr; } }
+.evolve-done { color: var(--texto); font-weight: 600; }
+.evolve-done:empty { display: none; }

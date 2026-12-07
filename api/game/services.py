@@ -537,7 +537,7 @@ def fuse(player_id: int, a: int, b: int) -> Card:
           **({"durability_floor": floor, "durability_max": dmax} if dmax is not None else {}))
     ca.delete()
     cb.delete()
-    return _new_card(p, ca.kind, ca.card_id, nxt, durability_max=dmax)
+    return _carry_training(_new_card(p, ca.kind, ca.card_id, nxt, durability_max=dmax), ca, cb)
 
 
 @transaction.atomic
@@ -573,7 +573,7 @@ def fuse_batch(player_id: int, pairs: list) -> list[Card]:
         dmax = D.roll_max(nxt, _rng, floor=floor) if floor is not None else None
         ca.delete()
         cb.delete()
-        out.append(_new_card(p, ca.kind, ca.card_id, nxt, durability_max=dmax))
+        out.append(_carry_training(_new_card(p, ca.kind, ca.card_id, nxt, durability_max=dmax), ca, cb))
     return out
 
 
@@ -1714,7 +1714,8 @@ def _apply_payout(p: Player, deck: Deck | None, pay: dict, worn: list[int], acti
     p.full_reward_matches += 1
     pro_ids = [s["pro"] for s in (deck.slots if slots is None else slots) if s["pro"] > 0]
     for pro in Card.objects.select_for_update().filter(owner=p, pk__in=pro_ids).order_by("pk"):
-        _add_xp(pro, pay["pro_xp"])
+        if E.pro_levels_up(pro.rarity):
+            _add_xp(pro, pay["pro_xp"])
     rewards = {"points": pay["points"], "fragments": pay["fragments"], "full_reward": pay["full_reward"],
                "worn_cards": worn, "pro_xp": pay["pro_xp"] if pro_ids else 0, "vip": pay["vip"]}
     if not pay["vip"]:     # o que o VIP teria ganhado nesta partida (mostrado no fim da partida)
@@ -1727,6 +1728,21 @@ def _apply_payout(p: Player, deck: Deck | None, pay: dict, worn: list[int], acti
                               "until": broken_until(c).isoformat()} for c in broken]
     _move(p, action, points=pay["points"], fragments=pay["fragments"], **detail)
     return rewards
+
+
+def _carry_training(new: Card, a: Card, b: Card) -> Card:
+    """A carta fundida fica com o maior XP das duas (PLAN-DOTA86-066 F1); o da outra se perde. O treino já usado hoje
+    também passa adiante, para a fusão não zerar o limite diário."""
+    if new.kind != "pro":
+        return new
+    today = timezone.localdate()
+    used = max((c.trained_today for c in (a, b) if c.trained_day == today), default=0)
+    new.xp = max(a.xp, b.xp)
+    new.level = E.level_from_xp(new.xp, R.MAX_LEVEL)
+    if used:
+        new.trained_day, new.trained_today = today, used
+    new.save(update_fields=["xp", "level", "trained_day", "trained_today"])
+    return new
 
 
 def _add_xp(card: Card, xp: int) -> None:
@@ -1742,6 +1758,8 @@ def train(player_id: int, card_pk: int, fragments: int) -> dict:
     c = _owned(p, [card_pk])[0]
     if c.kind != "pro":
         raise GameError("Só pro-players treinam")
+    if not E.pro_levels_up(c.rarity):
+        raise GameError("Pro-player Comum não sobe de nível: funda duas iguais para uma Rara")
     if fragments <= 0:
         raise GameError("Informe quantos Fragmentos gastar")
     today = timezone.localdate()
@@ -1770,7 +1788,7 @@ def train_batch(player_id: int, deck_id: int, fragments: int, expected_cost: int
         raise GameError("Informe quantos Fragmentos gastar")
     today, xp, cap = timezone.localdate(), fragments * E.TRAINING_XP_PER_FRAGMENT, E.limits(p.is_subscriber)["training_xp"]
     fit = [c.pk for c in Card.objects.filter(owner=p, kind="pro", pk__in=deck.card_ids()).order_by("pk")
-           if (c.trained_today if c.trained_day == today else 0) + xp <= cap]
+           if E.pro_levels_up(c.rarity) and (c.trained_today if c.trained_day == today else 0) + xp <= cap]
     if not fit:
         raise GameError("Nenhum pro-player deste deck pode treinar essa quantia hoje")
     if fragments * len(fit) != expected_cost:
