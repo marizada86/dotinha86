@@ -1,6 +1,16 @@
 Atena, vamos continuar o Dotinha86. Leia este contexto antes de qualquer ação.
 
-## Estado em 2026-12-06 (LEIA PRIMEIRO; o bloco de 2026-12-03 abaixo é histórico)
+## Estado em 2026-12-07: Patrocínio (PLAN-DOTA86-064)
+
+- **Aceito e commitado localmente** (`73449e3` feat(dota86), `f8fc527` docs(atena)), **sem push e sem publicação**. B-001 a B-005 feitos; playtest do B-004 aceito pelo dono.
+  Evidências: `evidence/PATROCINIO-064-B001.md` a `-B005.md`; arquivos: `evidence/PATROCINIO-064-COMMIT.md`; plano: `vault/drafts/PLAN-DOTA86-064-patrocinio-r1.md` (rascunho r2).
+- O interruptor `DOTA86_SPONSORSHIP_ON` nasce **desligado** (dev `:-` vazio, prod `:-0`). Com ele desligado não há rota, painel, pílula, seção do Manual, tarefa do Guia nem nota de patch.
+- **Falta, com autorização própria do dono:** ligar no dev, push e publicação. A migração `0054_sponsorship` vai junto das demais (0047 a 0055).
+- Fora do escopo por decisão do dono: calibrar a renda (16,6 Pontos/dia com 16 cartas, sem ajuste), orçamento conjunto de Pontos, bônus de elenco, linhas no `metrics/v1`.
+- Contas de teste locais descartáveis: `atena_patro` e `atena_patro2` (login de desenvolvimento só pelo nome; a senha está em `.env.local`, ignorado pelo git).
+- Rodar a API com `DOTA86_FOUNDER_ON=` vazio: com o Fundador ligado, 5 testes alheios falham.
+
+## Estado em 2026-12-06 (LEIA PRIMEIRO, para o restante; o bloco de 2026-12-03 abaixo é histórico)
 
 **Plano ativo: PLAN-DOTA86-060** ([plan.md](specs/SPEC-DOTA86-060/plan.md), r6, aprovado por lote). Estado em
 `.atena/state/conversations/local-dotinha86-diamantes-mercado-20261206/plan.yaml`.
@@ -290,3 +300,7 @@ PT0 do playtester feita (SPEC-DOTA86-012, migração `0010`) e M2.2 do PvP feito
 - `ui_checks` e scripts Playwright: use `tools/ui_checks.py` `login`/`goto` (o `goto` já espera a tela pronta).
 - Build de checagem no container: `MSYS_NO_PATHCONV=1 docker compose exec -T web npx vite build --outDir /tmp/b` (sem a
   variável, o Git Bash troca `/tmp` por um caminho do Windows e cria uma pasta `web/C:` no projeto).
+
+## 2026-12-07 · PLAN-DOTA86-062 Lote D
+
+Implementado local, sem commit: nonce no POST de partida (migracao 0056) e aviso de batalha nao vista. Playtest pendente: `.atena/evidence/NAOVISTA-062-D.md`.

@@ -1,7 +1,7 @@
 ---
 id: PROPOSTA-COMMITS-r1
 title: Proposta de commits locais das entregas aceitas (2026-12-06)
-status: PROPOSTO, aguardando aprovação explícita do dono (`git.local_commits: explicit-approval`). Nada foi commitado, empurrado ou publicado.
+status: EXECUTADA em 2026-12-07 (opção 1, dois commits locais: `f8fc527` docs(atena) e `73449e3` feat(dota86), feitos em outra sessão; o Patrocínio está dentro). Nada foi empurrado ou publicado.
 ---
 
 # Proposta de commits locais
