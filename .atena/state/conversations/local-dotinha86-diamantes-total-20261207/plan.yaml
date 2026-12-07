@@ -15,7 +15,7 @@ active_plan:
     evidence: "Aprovo D1 a D16 / plano aprovado, acrescente ele no nosso plano atual"
     date: 2026-12-07
 plan_cursor:
-  current: "Onda 0-R (zerar o dev) executada pelo dono em 2026-12-07: evidence/RESET-DEV-073-20261207.md."
-  next: "L0 commitado (43ffdaf). Próxima: onda 3-B (pacote e publicação), sem autorização. L1, L3 e onda 4 sem autorização."
+  current: "L0 (onda 3-B) e L3 publicados no dota86-dev (6eec5dbf14ed), porta dos Diamantes fechada; playtest aprovado; conta do dono resetada."
+  next: "L1 commitado (238223d), não publicado. L2 com suíte completa OK e playtest aprovado: falta autorizar o commit. Sem autorização: L4, onda 4, onda 5 (publicar L1 e L2 desligados) e push."
 suspension: null
 deferred_requests: []
