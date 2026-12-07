@@ -317,3 +317,25 @@ PT0 do playtester feita (SPEC-DOTA86-012, migração `0010`) e M2.2 do PvP feito
 
 Implementado local, sem commit: nonce no POST de partida (migracao 0056) e aviso de batalha nao vista. Playtest pendente: `.atena/evidence/NAOVISTA-062-D.md`.
 Lote D aceito no playtest (2026-12-07). Sem commit.
+
+## 2026-12-07 · agendador do item quebrado e defesa reservada
+
+- `broken_expire --every` e servico `janitor` (producao): local, sem commit.
+- Aprovado: manter a defesa congelada com item quebrado; dispensar o aviso ao fechar no Inicio/Ranked; B-019 e B-012 esperam.
+- Regra nova do dono: cartas na defesa nao lutam em outro lugar. Plano PROPOSTO: `.atena/vault/drafts/PLAN-DOTA86-067-defesa-reservada-r1.md`.
+
+## 2026-12-07 · PLAN-DOTA86-067 Lote A
+
+Defesa reservada no servidor e Ranked so com defesa ativa (D8). Local, sem commit: `.atena/evidence/DEFESA-067-A.md`. Falta Lote B (telas, botao Tirar defesa, Manual).
+
+## 2026-12-07 · PLAN-DOTA86-067 Lote B (parte 1)
+
+Ranked (Tirar defesa, aviso) e aviso no desafio: `.atena/evidence/DEFESA-067-B1.md`. Selos e Manual esperam o commit do PLAN-066. Sem commit.
+
+## 2026-12-07 · PLAN-DOTA86-067 ajustes do playtest
+
+Dica no Desafiar, deck de defesa fora das listas de ataque e contorno nas cartas: `.atena/evidence/DEFESA-067-B3.md`. Reteste do dono pendente. Sem commit (janitor junto).
+
+## 2026-12-07 · PLAN-DOTA86-067 e agendador commitados
+
+Playtest e ajustes feitos; commit local aprovado pelo dono ("aprovado"). Sem push nem publicacao.

@@ -27,3 +27,7 @@ Aprovação: "Aprovo, segue Lote A" (2026-12-06), com as recomendações D1 a D7
 2. **Comando agendado**: `broken_expire` existe, mas **não foi ligado a nenhum agendador** (o `pilot_operations` do Mercado tem testes próprios; ligar é parte da publicação). Enquanto isso, o item some quando o jogador abre Coleção ou Decks, repara, queima ou salva deck, e pelo comando manual.
 3. **Servidor recusa e a transação volta**: quando o reparo de um item vencido é recusado, a recusa desfaz a transação e o item só some na leitura seguinte. Para o jogador o resultado é o mesmo (não repara; a próxima abertura da Coleção o apaga).
 4. **D7**: no servidor, posição sem item salva e joga. A tela ainda não explica isso (Lote B).
+
+## Agendador (2026-12-07)
+
+Aprovado ("o resto as recomendacoes estao aprovadas"): `broken_expire --every` e servico `janitor` no docker-compose.prod.yml (a cada 15 min). 2 testes (`test_broken_job.py`), 15 com os do item quebrado passam. Nao exercitado na VPS; sobe na publicacao.
