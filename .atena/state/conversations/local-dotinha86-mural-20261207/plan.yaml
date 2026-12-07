@@ -1,0 +1,21 @@
+version: 2
+conversation:
+  key: local-dotinha86-mural-20261207
+  kind: local
+  evidence: "Conversa que pediu o plano para jogadores postarem dicas e imagens na Comunidade (2026-12-07)."
+active_plan:
+  id: PLAN-DOTA86-071
+  plan: .atena/vault/drafts/PLAN-DOTA86-071-mural-da-comunidade-r1.md
+  current_step: D
+  total_steps: 4
+  status: COMPLETED
+  approval:
+    mode: per-batch
+    checkpoint: D
+    status: APPROVED
+    approval_evidence: "Libero o Lote D"
+suspension: null
+deferred_requests: []
+plan_cursor:
+  current: "Lotes A a D implementados e verificados. Evidências: .atena/evidence/MURAL-071-A.md a -D.md. Commit local autorizado pelo dono."
+  next: "Playtest e nota de patch aceitos ('tudo certo'). Push, publicação e ligar DOTA86_POSTS_ON pedem autorização."

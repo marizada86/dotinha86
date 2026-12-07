@@ -1,5 +1,12 @@
 Atena, vamos continuar o Dotinha86. Leia este contexto antes de qualquer ação.
 
+## Estado em 2026-12-07: Mural da comunidade (PLAN-DOTA86-071)
+
+- Posts de jogadores com curtidas. M1 a M11 aprovadas, por lote, o dono modera. **Lotes A a D feitos e commitados localmente**
+  (`evidence/MURAL-071-A.md` a `-D.md`); `DOTA86_POSTS_ON` desligado; migrações `0058` e `0059`.
+- Playtest e nota de patch **aceitos pelo dono** (2026-12-07, "tudo certo"). **Falta, com autorização:** push,
+  publicação e ligar o interruptor. Antes de abrir ao público: análise jurídica das imagens.
+
 ## Estado em 2026-12-07: Comunidade (PLAN-DOTA86-068)
 
 - Aprovado por plano; **commitado localmente** (`598b8f5`), sem push nem publicação. Playtest do dono **aceito** (2026-12-07).
@@ -332,6 +339,15 @@ Defesa reservada no servidor e Ranked so com defesa ativa (D8). Local, sem commi
 
 Ranked (Tirar defesa, aviso) e aviso no desafio: `.atena/evidence/DEFESA-067-B1.md`. Selos e Manual esperam o commit do PLAN-066. Sem commit.
 
+## 2026-12-07 · PLAN-DOTA86-066 Elenco commitado
+
+Commits locais `7d5ab11` (codigo) e `3cd2992` (documentos), com aprovacao do dono. Sem push nem publicacao. API sobre a combinacao commitada: 650 testes OK.
+
+- Playtest do dono aprovado, com o ajuste do Patrocinio em cada carta, commitado em `24cfd01`.
+- Pendente: publicar; depois do patch, o reset das contas, so quando ele pedir.
+- Nao verificado no navegador: treino do deck, Comum com e sem par, "Mostrar como" do Guia, celular real.
+- Para a PLAN-067: o Lote B (selos e Manual) pode seguir sobre este commit.
+
 ## 2026-12-07 · PLAN-DOTA86-067 ajustes do playtest
 
 Dica no Desafiar, deck de defesa fora das listas de ataque e contorno nas cartas: `.atena/evidence/DEFESA-067-B3.md`. Reteste do dono pendente. Sem commit (janitor junto).
@@ -343,3 +359,16 @@ Playtest e ajustes feitos; commit local aprovado pelo dono ("aprovado"): `e33c2e
 ## 2026-12-07 · tela de Decks
 
 Cartas e mochilas no mesmo campo, aceita e commitada localmente ("Aprovadissimo"): `.atena/evidence/DECKS-TELA-2026-12-07.md`. Sem push nem publicacao.
+
+## 2026-12-07 · PLAN-DOTA86-070 r4 Carreira até o TI
+
+Lotes 1 e 2 implementados e commitados localmente: `.atena/evidence/CARREIRA-070-ESTRUTURA.md`; plano em `.atena/vault/drafts/PLAN-DOTA86-070-progressao-adversarios-r4.md`. API 690 OK.
+
+- Playtest do dono **aprovado** (2026-12-07). Commits locais `59e1153`, `df7a624`, `3191fc4` (sem push). Calibração adiada pelo dono; falta publicar.
+- A conta DefesaAna teve o avanço alterado no banco de teste local; o estado anterior está só na evidência abaixo.
+- `tools/import_career_phases.py` ficou desatualizado; não rodar.
+- Correção ao bloco de 2026-12-06: os lotes B-010 a B-014 estão commitados em `73449e3` (sem push).
+
+## 2026-12-07 · publicado no dev `3191fc42278c`
+
+Publicado pelo dono, com a Carreira até o TI, sem o Mural: `evidence/PUBLICACAO-070-3191fc4.md`. Aceito pelo dono nas telas. Sem push; reset de contas só quando o dono pedir.
