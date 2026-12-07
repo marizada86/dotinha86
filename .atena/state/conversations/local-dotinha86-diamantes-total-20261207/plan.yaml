@@ -1,0 +1,21 @@
+version: 2
+conversation:
+  key: local-dotinha86-diamantes-total-20261207
+  kind: local
+  evidence: "Pedido nesta conversa (2026-12-07): plano para o Dotinha86 funcionar todo com Diamantes e subir e ligar o que falta."
+active_plan:
+  id: PLAN-DOTA86-073
+  plan: .atena/vault/drafts/PLAN-DOTA86-073-diamantes-e-subir-ligar-r2.md
+  status: ACTIVE
+  approval:
+    mode: per-batch
+    status: PENDING
+  decisions:
+    approved: "D1 a D16; C1 a C5; S1 a S4 (S1 emenda D7)"
+    evidence: "Aprovo D1 a D16 / plano aprovado, acrescente ele no nosso plano atual"
+    date: 2026-12-07
+plan_cursor:
+  current: "Onda 0-R (zerar o dev) executada pelo dono em 2026-12-07: evidence/RESET-DEV-073-20261207.md."
+  next: "L0 commitado (43ffdaf). Próxima: onda 3-B (pacote e publicação), sem autorização. L1, L3 e onda 4 sem autorização."
+suspension: null
+deferred_requests: []
