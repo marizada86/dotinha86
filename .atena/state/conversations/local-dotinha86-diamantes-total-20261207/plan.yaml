@@ -16,6 +16,6 @@ active_plan:
     date: 2026-12-07
 plan_cursor:
   current: "L0 (onda 3-B) e L3 publicados no dota86-dev (6eec5dbf14ed), porta dos Diamantes fechada; playtest aprovado; conta do dono resetada."
-  next: "L1 commitado (238223d), não publicado. L2 com suíte completa OK e playtest aprovado: falta autorizar o commit. Sem autorização: L4, onda 4, onda 5 (publicar L1 e L2 desligados) e push."
+  next: "Onda 5 publicada (b48c38990184): interruptores desligados conferidos e telas aceitas: registros commitados. Sem autorização: onda 6, L4, onda 4 e push."
 suspension: null
 deferred_requests: []
