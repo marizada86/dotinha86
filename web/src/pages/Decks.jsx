@@ -5,6 +5,7 @@ import { PHASES, PHASE_LABEL } from "../cardStats.js";
 import DeckBuild, { BuildThumbnail } from "../DeckBuild.jsx";
 import { candidates, emptySlots, itemIds, normalizeDeck, tacticText, placeCard, POS_NAME, USE_CARD_KEY } from "../deck.js";
 import { saveDeck, savedDeck } from "../deckPower.jsx";
+import ShopDialog from "../ShopDialog.jsx";
 import { Glyph, PosGlyph } from "../Icons.jsx";
 import { GUIDE_CHANGED, useGuideProgress } from "../guide/Guide.jsx";
 import DeckTips from "../guide/DeckTips.jsx";
@@ -26,15 +27,21 @@ function PositionCards({ cat, byId, slot, onPick }) {
     const roleMismatch = definition && (kind === "pro"
       ? definition.position !== slot.position
       : !definition.positions.includes(slot.position));
-    return (
-      <button key={kind} type="button" className="deck-position-card" aria-label={definition ? `Trocar ${label}: ${definition.name}` : `Escolher ${label}`}
-        onClick={() => onPick({ kind, position: slot.position, keep: slot[kind], title: `${label} · Pos ${slot.position}` })}>
-        {card ? <BuildThumbnail cat={cat} card={card} width={60} height={44} />
-          : <span className="deck-portrait-empty" aria-hidden="true">+</span>}
-        <span><small className="muted">{label}</small><strong>{definition?.name ?? "Escolher"}</strong>
-          {roleMismatch && <small className="warn"><Glyph id="alert" size={12} /> Fora de posição</small>}
-        </span>
-      </button>
+    const open = () => onPick({ kind, position: slot.position, keep: slot[kind], title: `${label} · Pos ${slot.position}` });
+    if (!card) {
+      return (
+        <button key={kind} type="button" className="deck-position-card" aria-label={`Escolher ${label}`} onClick={open}>
+          <span className="deck-portrait-empty" aria-hidden="true">+</span>
+          <span><small className="muted">{label}</small><strong>Escolher</strong></span>
+        </button>
+      );
+    }
+    return (                                                       // a carta inteira; clicar nela também troca
+      <div key={kind} className="deck-position-slot">
+        <Card cat={cat} card={card} onClick={open} />
+        {roleMismatch && <small className="warn"><Glyph id="alert" size={12} /> Fora de posição</small>}
+        <button type="button" className="small" aria-label={`Trocar ${label}: ${definition?.name}`} onClick={open}>Trocar {label}</button>
+      </div>
     );
   });
 }
@@ -82,6 +89,7 @@ export default function Decks({ ctx }) {
   const [position, setPosition] = useState(1);
   const [error, setError] = useState("");
   const [picker, setPicker] = useState(null);
+  const [shop, setShop] = useState(null);                    // loja aberta: { queue, position }
   const [showSettings, setShowSettings] = useState(false);   // celular: nome e tática atrás de "Ajustes" (TELAS-r1)       // { kind, position?, tier?, keep?, title }
   const { progress } = useGuideProgress();         // dicas do colecionador (PLAN-DOTA86-013 D5)
   const dirty = snap(deck) !== saved;
@@ -231,6 +239,13 @@ export default function Decks({ ctx }) {
     } catch (e) { setError(e.message); }
   };
 
+  const buy = (card, queue) => {
+    const next = placeCard(cat, deck, card, shop.position, undefined, queue);
+    setShop(null);
+    if (next.error) setError(next.error);
+    else setDeck(next.deck);
+  };
+
   const pick = (card) => {
     const next = placeCard(cat, deck, card, picker.position, undefined, picker.queue);
     if (next.error) setError(next.error);
@@ -352,23 +367,18 @@ export default function Decks({ ctx }) {
           <Formation cat={cat} slots={deck.slots} byId={byId} position={position} onSelect={setPosition} />
           <section className="panel deck-position-editor" id="deck-position-editor" aria-labelledby="deck-position-title">
             <h2 id="deck-position-title"><PosGlyph pos={slot.position} size={20} /> Pos {slot.position} · {POS_NAME[slot.position]}</h2>
-            <div className="deck-position-cards">
-              <PositionCards cat={cat} byId={byId} slot={slot} onPick={setPicker} />
-            </div>
-            {lanePower && (
-              <details className="deck-build-help">
-                <summary>Poder da posição</summary>
-                <p className="small muted">Sinergia · {lanePower.sinergia}</p>
-                <div className="row small">
-                  {PHASES.map((phase) => <span key={phase}>{PHASE_LABEL[phase]} <b>{Math.round(lanePower.poder[phase])}</b></span>)}
+            <div className="deck-workbench">
+              <div className="deck-workbench-side">
+                <div className="deck-position-cards">
+                  <PositionCards cat={cat} byId={byId} slot={slot} onPick={setPicker} />
                 </div>
-              </details>
-            )}
+              </div>
+              <DeckBuild key={slot.position} cat={cat} slot={slot} byId={byId} forecast={preview?.pv.build?.[slot.position]}
+                forecastSlot={preview?.slots.find((entry) => entry.position === slot.position)}
+                updating={Boolean(slot.hero) && !fresh} onSlot={(patch) => setSlot(slot.position, patch)}
+                onShop={(queue) => setShop({ queue, position: slot.position })} editor />
+            </div>
           </section>
-          <DeckBuild key={slot.position} cat={cat} slot={slot} byId={byId} forecast={preview?.pv.build?.[slot.position]}
-            forecastSlot={preview?.slots.find((entry) => entry.position === slot.position)}
-            updating={Boolean(slot.hero) && !fresh} onSlot={(patch) => setSlot(slot.position, patch)}
-            onAdd={(queue, title) => setPicker({ kind: "item", queue, title, position: slot.position })} editor />
           {(missing.length > 0 || (progress?.deck && !progress.deck.complete)) && (
             <details className="panel deck-build-help" open={ctx.touring ? true : undefined}>
               <summary>Revisar formação{missing.length > 0 ? ` · faltam ${missing.length} cartas para salvar` : ""}</summary>
@@ -376,8 +386,23 @@ export default function Decks({ ctx }) {
               {progress?.deck && !progress.deck.complete && <DeckTips deck={progress.deck} tour={ctx.guide} guide="decks.gaps" compact />}
             </details>
           )}
+          <details className="panel deck-build-help deck-info">
+            <summary>Informações</summary>
+            {lanePower && <>
+              <h3>Poder da posição · Pos {slot.position}</h3>
+              <p className="small muted">Sinergia · {lanePower.sinergia}</p>
+              <div className="row small">
+                {PHASES.map((phase) => <span key={phase}>{PHASE_LABEL[phase]} <b>{Math.round(lanePower.poder[phase])}</b></span>)}
+              </div>
+            </>}
+            <h3>Como as compras são previstas</h3>
+            <p className="small muted">A ordem dos itens define a prioridade. A previsão usa o ouro médio da posição. Compras em partida podem variar.</p>
+          </details>
         </section>
       )}
+
+      <ShopDialog shop={shop} cat={cat} cards={cards} deck={deck} heroName={cat.hero[byId[slot.hero]?.card_id]?.name}
+        positionName={POS_NAME[slot.position]} onClose={() => setShop(null)} onSwitch={(queue) => setShop({ ...shop, queue })} onPick={buy} />
 
       <CardPicker open={!!picker} onClose={() => setPicker(null)} cat={cat} title={picker?.title}
         cards={cands.map((x) => x.card)} reason={(c) => reasons.get(c.id)} onPick={pick}

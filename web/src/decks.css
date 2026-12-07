@@ -40,7 +40,40 @@
 }
 .deck-position-editor { display: grid; gap: 10px; min-width: 0; }
 .deck-position-editor h2 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 18px; }
-.deck-position-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.deck-position-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; align-items: stretch; }
+/* mochila do editor: 3 espaços em cima e 3 embaixo, só ícones, na ordem de compra */
+.build-icons { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; width: 100%; max-width: 190px; padding: 0; margin: 0 auto; list-style: none; }
+.build-icons li { min-width: 0; min-height: 40px; }
+.build-icons li[draggable="true"] { cursor: grab; }
+.build-slot-empty { border: 1px solid var(--pedra-600); border-radius: var(--raio); background: var(--pedra-900); box-shadow: inset 0 2px 6px #0008; }
+.build-icon { position: relative; display: grid; place-items: center; width: 100%; min-height: 40px; padding: 2px; }
+.build-icon i { position: absolute; left: 1px; bottom: 0; padding: 0 3px; font: 700 10px/1.3 var(--fonte-numero); font-style: normal; color: #fff; background: #000c; border-radius: 2px; }
+.build-icon.bad { border-color: var(--sombra); box-shadow: inset 0 0 0 1px var(--sombra); }
+.build-icon.warn { border-color: var(--warn, #e0b13c); box-shadow: inset 0 0 0 1px var(--warn, #e0b13c); }
+.build-icon.muted { border-style: dashed; }
+.build-icon[aria-pressed="true"] { outline: 2px solid var(--ouro); outline-offset: 1px; }
+/* as três filas alinhadas: mesma altura para a linha de texto, a mochila e o botão da loja (sempre no pé) */
+.deck-lineup .challenge-phase { display: flex; flex-direction: column; text-align: center; }
+.deck-lineup .challenge-phase > h3 { text-align: start; }
+.deck-lineup .challenge-phase > button { align-self: center; width: 100%; max-width: 190px; min-height: 40px; margin-top: auto; }
+.build-line { min-height: 1.5em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.build-picked { display: grid; gap: 0; font-size: 13px; width: 100%; max-width: 190px; align-self: center; min-width: 0; overflow-wrap: anywhere; line-height: 1.25; }
+.build-picked-actions { display: flex; gap: 4px; }
+.build-picked-actions button { flex: 1; min-height: 28px; padding: 0 4px; }
+/* PC: cartas à esquerda, os três inventários (cada um com a sua loja) à direita, no mesmo painel e sem rolar a página */
+.deck-workbench { display: grid; gap: 12px; min-width: 0; }
+.deck-workbench-side { display: grid; align-content: start; gap: 8px; min-width: 0; }
+@media (min-width: 1100px) {
+  .deck-workbench { grid-template-columns: minmax(300px, 390px) minmax(0, 1fr); align-items: stretch; }
+  .deck-workbench > .grid { gap: 6px; min-width: 0; grid-template-rows: 1fr; }
+  .deck-workbench-side { grid-template-rows: 1fr; align-content: stretch; padding-block-end: 9px; }  /* Trocar na linha dos botões das lojas */
+  .deck-position-slot { grid-template-rows: 1fr; }
+  .deck-workbench .challenge-phase { padding: 8px; gap: 6px; }
+  .deck-formation-portraits { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.deck-position-slot { display: grid; grid-template-rows: 1fr; grid-auto-rows: auto; justify-items: center; gap: 6px; min-width: 0; }
+.deck-position-slot > .card { width: 100%; max-width: 200px; min-width: 0; }
+.deck-position-slot > button { min-height: 40px; }
 .deck-position-card {
   display: flex;
   align-items: center;
@@ -51,12 +84,10 @@
 }
 .deck-position-card > span:last-child { display: grid; min-width: 0; overflow-wrap: anywhere; }
 .deck-position-card .deck-portrait-empty { width: 60px; height: 44px; flex: none; }
-.deck-lineup .challenge-phase { height: auto; min-height: 0; overflow: visible; }
-.deck-lineup .challenge-items { max-height: 320px; overflow: auto; }
-.deck-lineup .challenge-item[draggable="true"] { cursor: grab; }
-.deck-lineup .challenge-item-actions button { min-height: 40px; }
+.deck-lineup .challenge-phase { height: auto; min-height: 0; overflow: visible; gap: 6px; }
 .deck-build-help > summary { min-height: 40px; padding-block: 10px; cursor: pointer; }
 .deck-build-help > p { margin-top: 0; }
+.deck-info h3 { margin: 8px 0 4px; font-size: 14px; }
 
 @media (max-width: 640px) {
   .deck-formation { gap: 4px; }
@@ -70,4 +101,12 @@
 
 @media (max-width: 420px) {
   .deck-position-card { display: grid; }
+}
+
+/* PC com tela baixa (ex.: 1366×768): a carta já troca ao clicar, então o botão Trocar fica só para leitor de tela */
+@media (min-width: 1100px) and (max-height: 820px) {
+  .deck-position-slot > button { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; min-height: 0; overflow: hidden; }
+  .deck-position-slot > button:focus-visible { position: static; clip-path: none; width: auto; height: auto; }
+  .deck-position-editor { gap: 4px; padding-block: 8px; }
+  .deck-formation > button { padding-block: 4px; gap: 4px; }
 }

@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import CardArt from "./CardArt.jsx";
 import { Glyph } from "./Icons.jsx";
 import { ITEM_QUEUES, moveDeckItem, queueCapacity } from "./deck.js";
@@ -25,6 +25,7 @@ export default function DeckBuild({ cat, slot, byId, forecast, forecastSlot, upd
   const buildRef = useRef(null);
   const moved = useRef(null);
   const drag = useRef(null);
+  const [picked, setPicked] = useState(null);                 // ícone aberto no editor de Decks
   useLayoutEffect(() => {
     if (!moved.current || updating) return;
     const row = buildRef.current?.querySelector(`[data-build-item="${moved.current}"]`);
@@ -50,26 +51,12 @@ export default function DeckBuild({ cat, slot, byId, forecast, forecastSlot, upd
       {items.map(({ id, card, item, list, index, shop }) => {
         const name = item?.name ?? "Carta indisponível";
         return (
-          <li key={id} className="challenge-item" data-build-item={id} draggable={editor}
-            onDragStart={editor ? (event) => {
-              drag.current = { id, list, index };
-              event.dataTransfer.effectAllowed = "move";
-              event.dataTransfer.setData("text/plain", name);
-            } : undefined}
-            onDragOver={editor ? (event) => { if (drag.current?.list === list) event.preventDefault(); } : undefined}
-            onDrop={editor ? (event) => {
-              event.preventDefault();
-              if (drag.current?.list === list && drag.current.index !== index) reorder(drag.current.id, list, drag.current.index, index);
-              drag.current = null;
-            } : undefined}
-            onDragEnd={editor ? () => { drag.current = null; } : undefined}>
+          <li key={id} className="challenge-item" data-build-item={id}>
             {card && <BuildThumbnail cat={cat} card={card} width={38} height={34} />}
             <div className="challenge-item-name">
               <b>{name}</b>
               <span className="small muted">{item && `${format(item.cost)} ouro · `}Prioridade {index + 1}</span>
               {(shop === "quebrado" || card?.durability === 0) && <span className="small bad">Item quebrado</span>}
-              {editor && card?.durability > 0 && card.durability < card.durability_max &&
-                <span className="small warn">Desgaste · {card.durability}/{card.durability_max}</span>}
               {shop === "não chega" && <span className="small bad">Fora do orçamento previsto</span>}
               {list === "starting" && shop === "fim do early" && <span className="small muted">Compra prevista no Mid</span>}
             </div>
@@ -86,11 +73,79 @@ export default function DeckBuild({ cat, slot, byId, forecast, forecastSlot, upd
       })}
     </ul>
   );
+  const warningsOf = ({ card, list, shop }) => [
+    (shop === "quebrado" || card?.durability === 0) && ["bad", "Item quebrado"],
+    card?.durability > 0 && card.durability < card.durability_max && ["warn", `Desgaste · ${card.durability}/${card.durability_max}`],
+    shop === "não chega" && ["bad", "Fora do orçamento previsto"],
+    list === "starting" && shop === "fim do early" && ["muted", "Compra prevista no Mid"],
+    card?.in_defense && ["warn", "Na defesa: não luta"],
+  ].filter(Boolean);
+  // Decks: mochila como no Dota (3 em cima, 3 embaixo, vazios à vista), só com os ícones, na ordem de compra. A borda marca o aviso; clicar abre nome, preço, avisos e as ações.
+  const renderIcons = (items) => {
+    const open = items.find((entry) => entry.id === picked);
+    const openName = open?.item?.name ?? "Carta indisponível";
+    return (
+      <>
+        <ul className="build-icons">
+          {items.map((entry) => {
+            const { id, card, item, list, index } = entry;
+            const warnings = warningsOf(entry);
+            const tone = ["bad", "warn", "muted"].find((t) => warnings.some(([kind]) => kind === t)) ?? "";
+            const label = [item?.name ?? "Carta indisponível", item && `${format(item.cost)} ouro`, `Prioridade ${index + 1}`,
+              ...warnings.map(([, text]) => text)].filter(Boolean).join(" · ");
+            return (
+              <li key={id} data-build-item={id} draggable
+                onDragStart={(event) => {
+                  drag.current = { id, list, index };
+                  event.dataTransfer.effectAllowed = "move";
+                  event.dataTransfer.setData("text/plain", label);
+                }}
+                onDragOver={(event) => { if (drag.current?.list === list) event.preventDefault(); }}
+                onDrop={(event) => {
+                  event.preventDefault();
+                  if (drag.current?.list === list && drag.current.index !== index) reorder(drag.current.id, list, drag.current.index, index);
+                  drag.current = null;
+                }}
+                onDragEnd={() => { drag.current = null; }}>
+                <button type="button" className={`build-icon ${tone}`} title={label} aria-label={label} aria-pressed={picked === id}
+                  onClick={() => setPicked(picked === id ? null : id)}>
+                  {card ? <BuildThumbnail cat={cat} card={card} width={44} height={32} /> : "?"}
+                  <i aria-hidden="true">{index + 1}</i>
+                </button>
+              </li>
+            );
+          })}
+          {Array.from({ length: Math.max(0, 6 - items.length) }, (_, i) => <li key={`empty-${i}`} className="build-slot-empty" aria-hidden="true" />)}
+        </ul>
+        {open && (
+          <div className="build-picked">
+            <span><b>{openName}</b>{open.item && <span className="muted"> · {format(open.item.cost)} ouro</span>}</span>
+            {warningsOf(open).map(([tone, text]) => <span key={text} className={`small ${tone}`}>{text}</span>)}
+            <div className="build-picked-actions">
+              <button type="button" aria-label={`Subir ${openName}`} disabled={open.index === 0}
+                onClick={() => reorder(open.id, open.list, open.index, open.index - 1)}>←</button>
+              <button type="button" aria-label={`Descer ${openName}`} disabled={open.index === slot[open.list].length - 1}
+                onClick={() => reorder(open.id, open.list, open.index, open.index + 1)}>→</button>
+              <button type="button" aria-label={`Remover ${openName}`}
+                onClick={() => { setPicked(null); onSlot({ [open.list]: slot[open.list].filter((itemId) => itemId !== open.id) }); }}>×</button>
+            </div>
+          </div>
+        )}
+      </>
+    );
+  };
+  const limitOf = (key) => (key === "items" ? "Limite de itens do Late" : "Limite compartilhado de Início e Mid");
+  // a linha de cada fila: no editor as três têm uma, para as mochilas ficarem na mesma altura
+  const lineOf = (key) => {
+    if (key === "starting") {
+      return forecast && !updating ? `${format(initialCost)} ouro previsto · ${format(cat.rules.starting_gold - initialCost)} disponível`
+        : `${format(cat.rules.starting_gold)} de ouro inicial`;
+    }
+    return editor && slot[key].length >= queueCapacity(slot, key, cat.rules.max_items ?? 6) ? limitOf(key) : "";
+  };
   return (
     <div className="grid" ref={buildRef} aria-busy={updating} data-guide={editor ? "decks.rail" : undefined}>
-      {editor ? <details className="deck-build-help"><summary>Como as compras são previstas</summary>
-        <p className="small muted">A ordem dos itens define a prioridade. A previsão usa o ouro médio da posição. Compras em partida podem variar.</p>
-      </details> : <p className="small muted">A ordem dos itens define a prioridade de compra. A fase prevista depende do ouro acumulado.</p>}
+      {!editor && <p className="small muted">A ordem dos itens define a prioridade de compra. A fase prevista depende do ouro acumulado.</p>}
       {updating && !editor && <p className="small muted">Atualizando previsão…</p>}
       <div className="challenge-build">
         {SHOPS.map(({ key, title, label, icon, add }) => {
@@ -99,15 +154,14 @@ export default function DeckBuild({ cat, slot, byId, forecast, forecastSlot, upd
             <section className="panel challenge-phase" key={key} aria-label={title}>
               <h3><Glyph id={icon} size={17} /> {title}</h3>
               <span className="small muted">{label}</span>
-              {key === "starting" && <span className="small">{forecast && !updating
-                ? `${format(initialCost)} ouro previsto · ${format(cat.rules.starting_gold - initialCost)} disponível`
-                : `${format(cat.rules.starting_gold)} de ouro inicial`}</span>}
-              {items.length ? renderItems(items) : <p className="small muted">Nenhum item na fila</p>}
-              {slot[key].length < queueCapacity(slot, key, cat.rules.max_items ?? 6)
+              {editor ? <span className="small build-line" title={lineOf(key)}>{lineOf(key) || " "}</span>
+                : key === "starting" && <span className="small">{lineOf(key)}</span>}
+              {editor ? renderIcons(items) : items.length ? renderItems(items) : <p className="small muted">Nenhum item na fila</p>}
+              {editor || slot[key].length < queueCapacity(slot, key, cat.rules.max_items ?? 6)
                 ? (onShop
                   ? <button type="button" data-shop={key} onClick={() => onShop(key)}>{SHOP_INFO[key].open}</button>
                   : <button type="button" onClick={() => onAdd(key, add)}>+ {add}</button>)
-                : <span className="small muted">{key === "items" ? "Limite de itens do Late" : "Limite compartilhado de Início e Mid"}</span>}
+                : <span className="small muted">{limitOf(key)}</span>}
             </section>
           );
         })}

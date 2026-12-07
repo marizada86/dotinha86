@@ -338,4 +338,8 @@ Dica no Desafiar, deck de defesa fora das listas de ataque e contorno nas cartas
 
 ## 2026-12-07 · PLAN-DOTA86-067 e agendador commitados
 
-Playtest e ajustes feitos; commit local aprovado pelo dono ("aprovado"). Sem push nem publicacao.
+Playtest e ajustes feitos; commit local aprovado pelo dono ("aprovado"): `e33c2e5` e `90f72f1`. Sem push nem publicacao.
+
+## 2026-12-07 · tela de Decks
+
+Cartas e mochilas no mesmo campo, aceita e commitada localmente ("Aprovadissimo"): `.atena/evidence/DECKS-TELA-2026-12-07.md`. Sem push nem publicacao.
