@@ -232,6 +232,72 @@ def expire_broken(p: Player | None = None, now=None) -> int:
     return total
 
 
+# --- cartas na defesa (PLAN-DOTA86-067) ------------------------------------------------------------------
+
+def defense_card_ids(p: Player) -> set[int]:
+    """Cartas físicas que estão defendendo na Ranked: não lutam em outro lugar nem podem ser consumidas ou transferidas.
+    Defesa antiga sem a lista usa o deck de origem se ele ainda tem as mesmas cartas do retrato; senão não reserva nada
+    até ser recolocada (D6)."""
+    from .models import DefenseDeck
+    d = DefenseDeck.objects.filter(player=p).select_related("deck").first()
+    if d is None:
+        return set()
+    if d.market_card_ids is not None:
+        return set(d.market_card_ids)
+    if d.deck is None:
+        return set()
+    ids = {i for i in d.deck.card_ids() if i is not None}
+    snap = d.snapshot
+    want = [("team", snap.get("team"))] if snap.get("team") else []
+    for slot in snap.get("slots", []):
+        want += [("pro", slot.get("pro")), ("hero", slot.get("hero"))]
+        want += [("item", i[0]) for part in ("starting", "mid_items", "items") for i in slot.get(part, [])]
+    have = list(Card.objects.filter(owner=p, pk__in=ids).values_list("kind", "card_id"))
+    return ids if sorted(map(str, have)) == sorted(map(str, want)) else set()
+
+
+def defending_decks(p: Player, decks) -> set[int]:
+    """Decks que SÃO a defesa e por isso não aparecem como opção de ataque: o deck de origem enquanto ainda usa alguma
+    carta defendendo, e qualquer deck feito só de cartas defendendo. Deck com apenas parte das cartas continua na lista,
+    com aviso e contorno."""
+    from .models import DefenseDeck
+    used = defense_card_ids(p)
+    if not used:
+        return set()
+    source = DefenseDeck.objects.filter(player=p).values_list("deck_id", flat=True).first()
+    out = set()
+    for d in decks:
+        ids = {i for i in d.card_ids() if i is not None}
+        if ids and (ids <= used or (d.pk == source and ids & used)):
+            out.add(d.pk)
+    return out
+
+
+def _card_name(c: Card) -> str:
+    cat = catalog()
+    table = {"item": cat.items, "hero": cat.heroes, "pro": cat.pros, "team": cat.teams}.get(c.kind, {})
+    return getattr(table.get(c.card_id), "name", c.card_id)
+
+
+def require_out_of_defense(p: Player, ids) -> None:
+    """Recusa o combate se alguma carta pedida está na defesa (D2), dizendo quais."""
+    used = defense_card_ids(p) & {i for i in ids if i is not None}
+    if not used:
+        return
+    names = [_card_name(c) for c in Card.objects.filter(owner=p, pk__in=used).order_by("kind", "pk")]
+    more = f" e mais {len(names) - 3}" if len(names) > 3 else ""
+    raise GameError(f"Cartas na defesa não lutam: {', '.join(names[:3])}{more}. Tire a defesa na Ranked ou use outras cartas.")
+
+
+def draft_card_ids(team_card_id, slots) -> set[int]:
+    ids = {team_card_id}
+    for s in slots:
+        ids |= {s.get("pro"), s.get("hero")}
+        for queue in R.BUILD_LISTS:
+            ids |= set(s.get(queue, []))
+    return {i for i in ids if i is not None}
+
+
 def _owned(p: Player, ids, *, free: bool = False) -> list[Card]:
     ids = list(ids)
     cards = list(Card.objects.select_for_update().filter(owner=p, pk__in=ids))
@@ -241,6 +307,8 @@ def _owned(p: Player, ids, *, free: bool = False) -> list[Card]:
         raise GameError("Carta reservada em leilão")
     if free and _in_decks(p) & set(ids):
         raise GameError("Carta em uso num deck; tire do deck antes")
+    if free and defense_card_ids(p) & set(ids):        # consumir ou vender carta que está defendendo (PLAN-DOTA86-067 D4)
+        raise GameError("Carta na defesa; tire a defesa antes")
     if free and any(c.locked for c in cards):         # trava de segurança (PLAN-019 S-003): vale para desmontar, fundir e queimar
         raise GameError("Carta travada; destrave antes")
     by = {c.pk: c for c in cards}
@@ -1417,6 +1485,7 @@ def battle_pve(player_id: int, deck_id: int | None, stage: int, *, draft=None) -
         raise GameError("Etapa bloqueada: vença a etapa anterior")
     circuit = pve.stage_info(stage)[0]
     deck = Deck.objects.get(pk=deck_id, owner=p)
+    require_out_of_defense(p, deck.card_ids())
     repeat = stage <= p.pve_cleared
     protected_repeat = repeat and not _full_reward(p)
     repaired = 0 if casual or protected_repeat else run_auto_repair(p, deck)
@@ -1518,9 +1587,11 @@ def battle_career(player_id: int, deck_id: int | None, stage_number: int, *, dra
         loans = _pronet_loans(p, stage_number)
         draft = _pronet_input(draft)
         tactic, team_id, slots = draft["tactic"], draft["team_card"], draft["slots"]
+        require_out_of_defense(p, draft_card_ids(team_id, slots) - set(loans))      # emprestada não é do jogador
         lu, mapping = _lineup(p, tactic, team_id, slots, loans=loans)
     else:
         deck = Deck.objects.get(pk=deck_id, owner=p)
+        require_out_of_defense(p, deck.card_ids())
         repaired = 0 if casual or protected_repeat else run_auto_repair(p, deck)
         slots = deck.slots
         lu, mapping = _lineup(p, deck.tactic, deck.team_card_id, slots)

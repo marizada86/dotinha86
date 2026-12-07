@@ -119,6 +119,19 @@ def set_defense(player_id: int, deck_id: int) -> DefenseDeck:
     return d
 
 
+@transaction.atomic
+def remove_defense(player_id: int) -> None:
+    """Tira a defesa, a qualquer momento (PLAN-DOTA86-067 D5): as cartas voltam a lutar e o jogador sai da lista de
+    oponentes. Sem defesa não faz nada."""
+    p = S._locked(player_id)
+    d = DefenseDeck.objects.filter(player=p).first()
+    if d is None:
+        return
+    detail = {"deck": d.deck_id, "index": d.index, "hash": d.snapshot_hash}
+    d.delete()
+    Ledger.objects.create(player=p, action="pvp_defense_removed", points_after=p.points, fragments_after=p.fragments, detail=detail)
+
+
 def defense_json(d: DefenseDeck | None) -> dict | None:
     if d is None:
         return None
@@ -221,8 +234,11 @@ def battle(player_id: int, deck_id: int, kind: str, opp_id: int) -> Match:
     deck = Deck.objects.filter(pk=deck_id, owner=p).first()
     if deck is None:
         raise GameError("Deck inexistente")
+    if not DefenseDeck.objects.filter(player=p).exists():      # só joga a Ranked quem está defendendo (PLAN-DOTA86-067 D8)
+        raise GameError("Ative uma defesa para jogar a Ranked")
     cat = S.catalog()
     casual = playtest.is_casual(p)
+    S.require_out_of_defense(p, deck.card_ids())
     repaired = 0 if casual else S.run_auto_repair(p, deck)
     lu, mapping = S._lineup(p, deck.tactic, deck.team_card_id, deck.slots)
     my_index = ST.strength_index(cat, lu)

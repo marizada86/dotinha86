@@ -85,22 +85,22 @@ export function combos(cat, entry, ownedIds) {
   return [];
 }
 
-/** Repetidas para desmontar: em cada pilha, todas menos a melhor, fora de deck, não forjadas e não travadas. */
+/** Repetidas para desmontar: em cada pilha, todas menos a melhor, fora de deck e da defesa, não forjadas e não travadas. */
 export function duplicates(album) {
   const ids = [];
   for (const e of album) {
     for (const s of e.stacks) {
-      for (const c of s.copies) if (c.id !== s.rep.id && !c.in_deck && !c.forged && !c.locked) ids.push(c.id);
+      for (const c of s.copies) if (c.id !== s.rep.id && !c.in_deck && !c.in_defense && !c.forged && !c.locked) ids.push(c.id);
     }
   }
   return ids;
 }
 
 /** Motivo de uma cópia não poder ser desmontada (ou null). */
-export const lockReason = (c) => (c.in_deck ? "está num deck" : c.forged ? "cópia da Forja não se desmonta" : c.locked ? "carta travada" : null);
+export const lockReason = (c) => (c.in_defense ? "está na defesa" : c.in_deck ? "está num deck" : c.forged ? "cópia da Forja não se desmonta" : c.locked ? "carta travada" : null);
 
-/** Cópias que podem entrar numa fusão: fora de deck, não forjadas, não travadas e não Lendárias. */
-export const fusible = (c) => !c.in_deck && !c.forged && !c.locked && c.rarity !== "legendary";
+/** Cópias que podem entrar numa fusão: fora de deck e da defesa, não forjadas, não travadas e não Lendárias. */
+export const fusible = (c) => !c.in_deck && !c.in_defense && !c.forged && !c.locked && c.rarity !== "legendary";
 
 /** Grupos fundíveis (mesma carta e raridade, 2 cópias ou mais); cada grupo rende `floor(n / 2)` pares. */
 export function fusionGroups(cards) {

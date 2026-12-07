@@ -14,7 +14,7 @@ const format = (number) => Math.round(number).toLocaleString("pt-BR");
 
 export function BuildThumbnail({ cat, card, width, height }) {
   return (
-    <span className="thumb challenge-art" aria-hidden="true" style={{ width, height }}>
+    <span className={`thumb challenge-art${card?.in_defense ? " guarding" : ""}`} aria-hidden="true" title={card?.in_defense ? "Na defesa: não luta" : undefined} style={{ width, height }}>
       <CardArt as="span" cat={cat} card={card} width={width} height={height} />
     </span>
   );

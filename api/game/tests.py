@@ -16,7 +16,7 @@ from dota86 import rules as R
 from dota86.builders import best_items, best_starting
 
 from . import services as S
-from .models import Card, Ledger, Match, Player
+from .models import Card, Deck, Ledger, Match, Player
 
 
 def make_player(name="ana", **kw):
@@ -1280,6 +1280,15 @@ class PlaytesterCasualTests(TestCase):
                 call_command("dev_playtester", self.p.user.username, stdout=StringIO())
 
 
+def arm_defense(p, team="og_ti8"):
+    """Defesa com um segundo conjunto de cartas, para o jogador poder atacar na Ranked (PLAN-DOTA86-067 D8)."""
+    from . import pvp as P
+    team_card, slots = full_deck_cards(p, team)
+    deck = Deck.objects.create(owner=p, name="defesa", tactic="balanced", team_card_id=team_card, slots=slots)
+    P.set_defense(p.pk, deck.pk)
+    deck.delete()                                             # o retrato e as cartas reservadas continuam
+
+
 class PvpTests(TestCase):
     """M2.2 (SPEC-DOTA86-008 §12): defesa congelada, lista, partida, limites, anti-abuso, Elo e replay."""
 
@@ -1299,6 +1308,7 @@ class PvpTests(TestCase):
         from . import pvp as P
         self.P = P
         self.a, self.da = self.player_with_deck("atacante")
+        arm_defense(self.a)
         self.b, self.db = self.player_with_deck("defensor")
         P.set_defense(self.b.pk, self.db.pk)
 
@@ -1412,9 +1422,10 @@ class PvpTests(TestCase):
         r.defense_paid_today = E.PVP_DEFENSE_DAILY
         r.save()
         c, dc = self.player_with_deck("atacante2")
+        arm_defense(c)
         oc = self.offer(c, dc)
         with patch("game.pvp.play_match", side_effect=lose):
-            self.P.battle(c.pk, dc.pk, "human", self.human(oc)["id"])
+            self.P.battle(c.pk, dc.pk, "human", self.b.pk)
         self.assertEqual(Player.objects.get(pk=self.b.pk).points, E.PVP_DEFENSE_WIN_POINTS)   # teto do dia
 
     def test_replay_from_seed_and_snapshots(self):
@@ -1445,9 +1456,11 @@ class PvpTests(TestCase):
         c = Client()
         c.force_login(self.a.user)
         self.assertEqual(c.get("/api/pvp/opponents").json(), {"opponents": None})   # sem lista ainda: sem erro
-        r = c.put("/api/pvp/defense", json.dumps({"deck": self.da.pk}), content_type="application/json")
+        team_card, slots = full_deck_cards(self.a)             # defesa com outras cartas (PLAN-DOTA86-067)
+        guard = Deck.objects.create(owner=self.a, name="guarda", tactic="balanced", team_card_id=team_card, slots=slots)
+        r = c.put("/api/pvp/defense", json.dumps({"deck": guard.pk}), content_type="application/json")
         self.assertEqual(r.status_code, 200, r.content)
-        self.assertEqual(c.get("/api/pvp/defense").json()["defense"]["deck"], self.da.pk)
+        self.assertEqual(c.get("/api/pvp/defense").json()["defense"]["deck"], guard.pk)
         o = c.get(f"/api/pvp/opponents?deck={self.da.pk}").json()
         self.assertEqual(len(o["opponents"]), 3)
         h = self.human(o)

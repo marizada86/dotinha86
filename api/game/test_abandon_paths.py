@@ -16,7 +16,7 @@ from dota86 import pve
 from . import services as S
 from .models import Card, DiamondDuel, Ledger, Match, Player, Rating
 from .test_diamond_pvp import SANDBOX, DuelFixture
-from .tests import full_deck_cards, make_player
+from .tests import arm_defense, full_deck_cards, make_player
 
 
 def post(client, path, body):
@@ -108,6 +108,7 @@ class RankedAbandonTests(AbandonBase, TestCase):
         self.player = make_player("abandono_ranked", pve_cleared=len(pve.CIRCUITS[0].stages))
         team, slots = full_deck_cards(self.player)
         self.deck = S.save_deck(self.player.pk, "pvp", "balanced", team, slots)
+        arm_defense(self.player)                                   # a Ranked exige defesa ativa (PLAN-067)
         defender = make_player("abandono_defensor", pve_cleared=len(pve.CIRCUITS[0].stages))
         d_team, d_slots = full_deck_cards(defender, "og_ti8")
         self.defender_deck = S.save_deck(defender.pk, "pvp", "balanced", d_team, d_slots)

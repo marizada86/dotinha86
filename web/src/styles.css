@@ -688,3 +688,10 @@ select.mini option { color: var(--texto); }
 .env-band { flex: none; padding: 3px 12px; text-align: center; font: 500 12px/1.4 var(--fonte-numero); letter-spacing: .03em;
   color: var(--texto-2); background: var(--pedra-900); border-bottom: 1px solid var(--pedra-600); }
 .pick.blocked > :first-child { opacity: .45; }   /* pro-player ainda não vencido na Carreira */
+
+/* carta na defesa: contorno para ver de relance o que não luta (PLAN-DOTA86-067) */
+.card.guarding, .thumb.guarding { outline: 3px dashed var(--warn, #e0b13c); outline-offset: 2px; }
+.pvp-challenge { display: grid; position: relative; }
+.pvp-challenge[data-tip]:hover::after { content: attr(data-tip); position: absolute; bottom: calc(100% + 6px); left: 0; right: 0; z-index: 5;
+  padding: 6px 10px; text-align: center; font-size: 13px; line-height: 1.35; color: var(--texto-1, #f2f2f2); background: var(--pedra-900, #111);
+  border: 1px solid var(--warn, #e0b13c); border-radius: 6px; pointer-events: none; }

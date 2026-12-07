@@ -20,6 +20,7 @@
     "test:collection": "node scripts/check_collection.mjs",
     "test:opening": "node scripts/check_opening.mjs",
     "test:wheel": "node scripts/check_wheel.mjs",
+    "test:defense": "node scripts/check_defense.mjs",
     "test:unseen": "node scripts/check_unseen.mjs",
     "test:shop": "node scripts/check_shop.mjs",
     "test:broken": "node scripts/check_broken.mjs",

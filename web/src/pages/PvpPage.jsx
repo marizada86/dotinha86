@@ -13,6 +13,7 @@ import "../play.css";
 import HelpLink from "../guide/HelpLink.jsx";
 import Challenge from "./Challenge.jsx";
 import { onceKeeper } from "../battle/unseen.js";
+import { NO_ATTACK_DECK, attackDecks } from "../defense.js";
 
 // Arena PvP (SPEC-DOTA86-008 M2.3). Bíblia §1.1: você à esquerda em verde, adversário à direita em vermelho;
 // nenhum estado só por cor (ícone e texto junto, U2). O índice de força vai de 0 a 25 (vitórias contra os 25 bots).
@@ -59,7 +60,7 @@ function RatingCard({ cat, me, test }) {
   );
 }
 
-function Defense({ cat, decks, defense, busy, onSet, test }) {
+function Defense({ cat, decks, defense, busy, onSet, onRemove, test }) {
   const [deck, setDeck] = useState("");
   useEffect(() => { setDeck(String(defense?.deck ?? decks[0]?.id ?? "")); }, [defense, decks]);
   return (
@@ -69,6 +70,7 @@ function Defense({ cat, decks, defense, busy, onSet, test }) {
         {test
           ? "Conta de playtester: a defesa fica congelada como numa conta normal, mas não aparece na busca de outros jogadores."
           : "O deck que outros jogadores desafiam. Fica congelado como está agora e não gasta durabilidade."}
+        {" "}Enquanto defendem, essas cartas não lutam em outro lugar, e a Ranked só abre com a defesa ativa.
       </p>
       {defense ? (
         <div className="pvp-def">
@@ -86,12 +88,13 @@ function Defense({ cat, decks, defense, busy, onSet, test }) {
         <button className={defense ? "" : "primary"} disabled={busy || !deck} onClick={() => onSet(Number(deck))}>
           {busy ? "Calculando…" : defense ? "Trocar a defesa" : "Definir como defesa"}
         </button>
+        {defense && <button type="button" disabled={busy} onClick={onRemove}>Tirar defesa</button>}
       </div>
     </section>
   );
 }
 
-function Opponent({ cat, o, myIndex, busy, onPlay, test }) {
+function Opponent({ cat, o, myIndex, busy, onPlay, test, blocked }) {
   const share = 100 * o.expected;
   const tag = o.kind === "bot" ? "bot do circuito · sem ranking" : test ? "jogador · teste, sem ranking" : "jogador · pode valer ranking";
   return (
@@ -110,7 +113,10 @@ function Opponent({ cat, o, myIndex, busy, onPlay, test }) {
         <span className="bad">{fmt(o.index)}</span>
       </div>
       <span className="small muted">Chance estimada de vitória: <b>{pct(o.expected)}</b></span>
-      <button id={`ranked-challenge-${o.kind}-${o.id}`} className="primary" disabled={busy} onClick={() => onPlay(o)}><Glyph id="swords" size={16} /> Desafiar</button>
+      {/* dica própria no invólucro: o title do navegador demora e botão desativado nem sempre o mostra */}
+      <span className="pvp-challenge" data-tip={blocked || undefined}>
+        <button id={`ranked-challenge-${o.kind}-${o.id}`} className="primary" disabled={busy || Boolean(blocked)} aria-describedby={blocked ? "pvp-needs-defense" : undefined} onClick={() => onPlay(o)}><Glyph id="swords" size={16} /> Desafiar</button>
+      </span>
     </li>
   );
 }
@@ -185,7 +191,8 @@ function Arena({ ctx }) {
       const [ds, def] = await Promise.all([api("decks"), api("pvp/defense"), loadRank()]);
       setDecks(ds);
       setDefense(def.defense);
-      if (ds[0]) setDeck(String(ds[0].id));
+      const first = attackDecks(ds)[0];
+      if (first) setDeck(String(first.id));
       const o = await api("pvp/opponents");             // {opponents: null} enquanto não há lista
       if (o.opponents) setOffer(o);
     })().catch((e) => setError(e.message));
@@ -198,10 +205,29 @@ function Arena({ ctx }) {
     try { await fn(); } catch (e) { setError(e.message); }
     setBusy("");
   };
+  // a defesa muda quais decks podem atacar: relê a lista e tira da seleção o que virou defesa
+  const reloadDecks = async () => {
+    const ds = await api("decks");
+    setDecks(ds);
+    setDeck((current) => String(attackDecks(ds).find((d) => String(d.id) === current)?.id ?? attackDecks(ds)[0]?.id ?? ""));
+  };
   const setDef = (id) => run("defense", async () => {
     setDefense(await api("pvp/defense", { deck: id }, "PUT"));
+    await reloadDecks();
     ctx.notify("Defesa congelada");
   });
+  const removeDef = async () => {
+    const sure = await ctx.confirm({ title: "Tirar a defesa?", confirmLabel: "Tirar defesa",
+      body: <p>As cartas voltam a lutar. Você sai da lista de oponentes e não joga a Ranked até definir outra defesa.</p> });
+    if (!sure) return;
+    await run("defense", async () => {
+      await api("pvp/defense", {}, "DELETE");
+      setDefense(null);
+      setOpponent(null);
+      await reloadDecks();
+      ctx.notify("Defesa retirada");
+    });
+  };
   const search = (refreshList) => run("search", async () => {
     setOffer(await api(`pvp/opponents?deck=${deck}${refreshList ? "&refresh=1" : ""}`));
   });
@@ -221,10 +247,12 @@ function Arena({ ctx }) {
     } else update().catch((e) => setError(e.message));
   };
 
+  const attack = attackDecks(decks);
+  const blocked = !defense ? "Defina um deck de defesa antes de desafiar alguém." : !attack.length ? NO_ATTACK_DECK : "";
   const next = offer?.next_refresh ? new Date(offer.next_refresh) : null;
   const canRefresh = next && next <= new Date();
   const challenge = opponent && (
-    <Challenge ctx={ctx} decks={decks} selected={deck} mode={test ? "Ranked · Modo playtester" : "Ranked"} opponent={opponent.name}
+    <Challenge ctx={ctx} decks={attack} selected={deck} mode={test ? "Ranked · Modo playtester" : "Ranked"} opponent={opponent.name}
       opponentHeroes={opponent.heroes ?? []}
       opponentDetails={<><Lineup cat={cat} o={opponent} /> <p className="small">
         {test ? "Partida de teste, sem gastos ou recompensas." : opponent.kind === "bot" ? "Bot do circuito. Esta partida não vale ranking."
@@ -247,7 +275,7 @@ function Arena({ ctx }) {
           {/* U4: sem defesa, a defesa vem primeiro e ocupa a largura toda (é o passo que falta); com defesa, patente e defesa lado a lado */}
           <div className={`grid pvp-top ${defense || test ? "cols-2" : ""}`}>
             {(defense || test) && <RatingCard cat={cat} me={rank?.me} test={test} />}
-            <Defense cat={cat} decks={decks} defense={defense} busy={busy === "defense"} onSet={setDef} test={test} />
+            <Defense cat={cat} decks={decks} defense={defense} busy={busy === "defense"} onSet={setDef} onRemove={removeDef} test={test} />
             {!defense && !test && <RatingCard cat={cat} me={rank?.me} test={test} />}
           </div>
 
@@ -257,6 +285,12 @@ function Arena({ ctx }) {
               <span className="small muted">{test ? "Modo playtester: desafios de teste, nada é gasto nem creditado"
                 : "Mesmo limite diário de recompensa do Modo Carreira · seus itens gastam durabilidade"}</span>
             </div>
+            {blocked && (
+              <p id="pvp-needs-defense" className="small" role="status" data-pvp-needs-defense style={{ margin: 0 }}>
+                <Glyph id="alert" size={14} /> {!defense ? <><b>Defina sua defesa para jogar a Ranked.</b> As cartas da defesa não lutam, então
+                o deck de ataque precisa usar outras.</> : <><b>{NO_ATTACK_DECK}</b> <a href="#/decks">Abrir Decks</a></>}
+              </p>
+            )}
             {test && (
               <p className="small muted" style={{ margin: 0 }}>
                 Sua defesa não aparece para outros jogadores e você não entra no ranking. Desafiar alguém não muda o
@@ -265,9 +299,9 @@ function Arena({ ctx }) {
             )}
             <div className="row">
               <select value={deck} onChange={(e) => setDeck(e.target.value)} aria-label="Deck de ataque">
-                {decks.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
+                {attack.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
               </select>
-              {!offer && <button className="primary" disabled={!!busy} onClick={() => search(false)}>{busy === "search" ? "Procurando…" : "Procurar oponentes"}</button>}
+              {!offer && <button className="primary" disabled={!!busy || !deck} onClick={() => search(false)}>{busy === "search" ? "Procurando…" : "Procurar oponentes"}</button>}
               {offer && <button disabled={!!busy || !canRefresh} onClick={() => search(true)}>Trocar a lista</button>}
               {offer && !canRefresh && next && (
                 <span className="small muted">Nova lista às {next.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}</span>
@@ -281,7 +315,7 @@ function Arena({ ctx }) {
                 </p>
                 <ol className="pvp-opps">
                   {offer.opponents.map((o) => (
-                    <Opponent key={`${o.kind}:${o.id}`} cat={cat} o={o} myIndex={offer.index} busy={!!busy} onPlay={setOpponent} test={test} />
+                    <Opponent key={`${o.kind}:${o.id}`} cat={cat} o={o} myIndex={offer.index} busy={!!busy} onPlay={setOpponent} test={test} blocked={blocked} />
                   ))}
                 </ol>
               </>

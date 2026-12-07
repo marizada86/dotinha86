@@ -104,8 +104,9 @@ def card_json(c: Card) -> dict:
     return d
 
 
-def deck_json(d: Deck) -> dict:
-    return {"id": d.pk, "name": d.name, "tactic": d.tactic, "team_card": d.team_card_id, "slots": d.slots}
+def deck_json(d: Deck, defending: set[int] = frozenset()) -> dict:
+    return {"id": d.pk, "name": d.name, "tactic": d.tactic, "team_card": d.team_card_id, "slots": d.slots,
+            "defending": d.pk in defending}                     # é a defesa: não vai para o ataque (PLAN-DOTA86-067)
 
 
 # --- auth (login de desenvolvimento; conta Marizverso entra por adaptador) ---
@@ -341,8 +342,9 @@ def catalog_view(request, p):
 def collection(request, p):
     S.expire_broken(p)
     in_decks = S._in_decks(p)
+    in_defense = S.defense_card_ids(p)                    # não lutam enquanto defendem (PLAN-DOTA86-067)
     # `reserved`: carta à venda ou em lance no Mercado; o servidor a recusa em deck, então as lojas da preparação a marcam
-    return [{**card_json(c), "in_deck": c.pk in in_decks, "reserved": c.market_reserved}
+    return [{**card_json(c), "in_deck": c.pk in in_decks, "reserved": c.market_reserved, "in_defense": c.pk in in_defense}
             for c in p.cards.order_by("kind", "card_id", "-rarity")]
 
 
@@ -583,9 +585,11 @@ def decks(request, p):
     if request.method == "POST":
         b = _body(request)
         d = S.save_deck(p.pk, b["name"], b["tactic"], b.get("team_card"), b["slots"], b.get("id"))
-        return deck_json(d)
+        return deck_json(d, S.defending_decks(p, [d]))
     S.expire_broken(p)
-    return [deck_json(d) for d in p.decks.order_by("-updated")]
+    rows = list(p.decks.order_by("-updated"))
+    defending = S.defending_decks(p, rows)
+    return [deck_json(d, defending) for d in rows]
 
 
 @require_POST
@@ -806,9 +810,12 @@ def title_view(request, p):
 
 @api
 def pvp_defense(request, p):
-    """GET: defesa atual. PUT {deck}: congela o deck como defesa e calcula o índice de força."""
+    """GET: defesa atual. PUT {deck}: congela o deck como defesa e calcula o índice de força. DELETE: tira a defesa."""
     if request.method == "PUT":
         return P.defense_json(P.set_defense(p.pk, int(_body(request)["deck"])))
+    if request.method == "DELETE":
+        P.remove_defense(p.pk)
+        return {"defense": None}
     if request.method != "GET":
         raise S.GameError("Método não permitido")
     return {"defense": P.defense_json(getattr(p, "defense", None))}

@@ -54,7 +54,7 @@ export default function Repair({ ctx, cards, worn: wornRaw, forge, run, places }
   let spent = 0;
   for (const c of batch) if (spent + cost(c) <= me.fragments) { fit.push(c); spent += cost(c); }
   // cópias forjadas livres (fora de deck, sem trava) doam a durabilidade que têm aos itens mais gastos
-  const spare = cards.filter((c) => c.kind === "item" && c.forged && !c.in_deck && !c.locked && c.durability > 0)
+  const spare = cards.filter((c) => c.kind === "item" && c.forged && !c.in_deck && !c.in_defense && !c.locked && c.durability > 0)
     .sort((x, y) => y.durability - x.durability);
   const plan = [];
   let gain = 0;
@@ -99,12 +99,13 @@ export default function Repair({ ctx, cards, worn: wornRaw, forge, run, places }
         <br /><b>{name(t)}</b> fica com <b>{after}/{t.durability_max}</b>.</p> });
     if (ok) await run(() => api("combat/burn", { target: t.id, burned: f.id }), `${name(t)}: ${after}/${t.durability_max}`);
   };
-  const fodder = target ? cards.filter((c) => c.kind === "item" && !c.in_deck && c.durability > 0 && c.id !== target.id)
+  const fodder = target ? cards.filter((c) => c.kind === "item" && !c.in_deck && !c.in_defense && c.durability > 0 && c.id !== target.id)
     .sort((x, y) => (Number(y.forged) - Number(x.forged)) || (RARITIES.indexOf(x.rarity) - RARITIES.indexOf(y.rarity))) : [];
 
   const row = (c) => (
     <WorkRow key={c.id} cat={cat} card={c} name={name(c)} guide="combate.repair-more"
-      tag={<>{c.in_deck && <DeckTag place={places.byCard.get(c.id) ?? { deck: "um deck", pos: null }} />}
+      tag={<>{c.in_defense && <span className="tag warn">na defesa</span>}
+        {c.in_deck && <DeckTag place={places.byCard.get(c.id) ?? { deck: "um deck", pos: null }} />}
         {c.forged && <span className="tag"><Glyph id="anvil" size={12} /> forjada</span>}</>}
       state={(
         <span className="wk-dur">

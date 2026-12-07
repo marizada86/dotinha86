@@ -16,6 +16,7 @@ import { savedDeck } from "../deckPower.jsx";
 import MissionPanel from "../MissionPanel.jsx";
 import SponsorshipPanel from "../SponsorshipPanel.jsx";
 
+import { NO_ATTACK_DECK, attackDecks } from "../defense.js";
 // Início (PLAN-DOTA86-008 §2.2): o que fazer agora. Próximo desafio, tarefas do dia, últimas partidas e decks.
 // Moedas ficam só no topo.
 function NextChallenge({ circuits, power, go, wear, onChallenge }) {
@@ -109,7 +110,8 @@ export default function Dashboard({ ctx }) {
 
   const t = me.today;
   const preferredId = savedDeck();
-  const selectedDeck = decks?.find((deck) => String(deck.id) === preferredId) ?? (decks ?? []).slice()
+  const attack = attackDecks(decks);                            // o deck da defesa não é opção de ataque (PLAN-DOTA86-067)
+  const selectedDeck = attack.find((deck) => String(deck.id) === preferredId) ?? attack.slice()
     .sort((a, b) => (previews[b.id]?.potenciais.poder_efetivo ?? 0) - (previews[a.id]?.potenciais.poder_efetivo ?? 0))[0];
   const power = previews[selectedDeck?.id]?.potenciais.poder_efetivo;
   const repair = previews[selectedDeck?.id]?.reparo;
@@ -135,18 +137,20 @@ export default function Dashboard({ ctx }) {
       {circuits?.circuits[0]?.stages.some((stage) => stage.status === "next" && stage.training_deck) && decks ? (
         <>
           <NextChallenge circuits={circuits} power={power} go={go} wear={wear}
-            onChallenge={(target) => setChallenge({ target, circuits, decks, deckId: selectedDeck?.id })} />
+            onChallenge={(target) => setChallenge({ target, circuits, decks: attack, deckId: selectedDeck?.id })} />
           {me.starter?.left > 0 && <a className="small" href="#/loja" data-guide="inicio.starter">Abrir o pacote inicial</a>}
         </>
       ) : me.starter?.left > 0 ? (
         <EmptyState icon="chest" text={`Missão 1: primeiro combate. Comece pelo seu pacote inicial: ${me.starter.left} ${me.starter.left === 1 ? "baú grátis" : "baús grátis"} com as cartas do seu primeiro time.`}
           action={{ label: "Abrir o pacote inicial", onClick: () => go("loja"), guide: "inicio.starter" }} />
+      ) : decks && decks.length > 0 && !attack.length ? (
+        <EmptyState icon="swords" text={NO_ATTACK_DECK} action={{ label: "Abrir Decks", onClick: () => go("decks") }} />
       ) : decks && decks.length === 0 ? (
         <EmptyState icon="swords" text="Você ainda não tem deck. Monte o primeiro time com as cartas dos baús iniciais."
           action={{ label: "Montar meu primeiro time", onClick: () => go("decks"), guide: "inicio.first-deck" }} />
       ) : (
         <NextChallenge circuits={circuits} power={power} go={go} wear={wear}
-          onChallenge={(target) => setChallenge({ target, circuits, decks, deckId: selectedDeck?.id })} />
+          onChallenge={(target) => setChallenge({ target, circuits, decks: attack, deckId: selectedDeck?.id })} />
       )}
       {challenge && (
         <Pve ctx={ctx} home={challenge} onHomeClose={() => {

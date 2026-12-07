@@ -4,6 +4,7 @@ import DeckBuild, { BuildThumbnail } from "../DeckBuild.jsx";
 import { CardSlot } from "../DeckLanes.jsx";
 import { Glyph, PosGlyph } from "../Icons.jsx";
 import { candidates, normalizeDeck, placeCard, POS_NAME, tacticText } from "../deck.js";
+import { defenseWarning } from "../defense.js";
 import { GUIDE_CHANGED } from "../guide/Guide.jsx";
 import { relativeLevel } from "../powerLevel.js";
 import ShopDialog from "../ShopDialog.jsx";
@@ -39,6 +40,7 @@ export default function Challenge({ ctx, decks, selected, mode, opponent, oppone
   const slot = draft.slots.find((entry) => entry.position === position) ?? draft.slots[0];
   const available = useMemo(() => provisional && cards ? [...cards, ...training.loans] : cards, [cards, provisional, training]);
   const byId = useMemo(() => Object.fromEntries((available ?? []).map((card) => [card.id, card])), [available]);
+  const guarding = defenseWarning(cat, draft, available);           // cartas na defesa não lutam (PLAN-DOTA86-067)
   const choices = picker && available ? candidates(cat, available, draft, picker, picker.keep) : [];
   const reasons = new Map(choices.map(({ card, reason }) => [card.id, card.loan ? `Empréstimo · ${reason}` : reason]));
 
@@ -228,12 +230,13 @@ export default function Challenge({ ctx, decks, selected, mode, opponent, oppone
 
       <footer className="panel challenge-footer">
         {error && <p className="error" role="alert">{error}</p>}
+        {guarding && <p id="challenge-defense" className="error" role="status" data-challenge-defense>{guarding}</p>}
         {showSavePrompt && dirty && <p role="status">Salve ou descarte as alterações antes de iniciar a partida.</p>}
         <div className="row challenge-footer-actions">
           <button type="button" disabled={!!busy} onClick={cancel}>Voltar</button>
           {dirty && <button type="button" disabled={!!busy} onClick={async () => { if (await mayDiscard()) resetDraft(saved); }}>Descartar alterações</button>}
           {dirty && !provisional && <button type="button" ref={saveButton} disabled={!!busy} onClick={save}>{busy === "save" ? "Salvando…" : "Salvar alterações"}</button>}
-          <button type="button" className="primary" {...(career ? { "data-guide": "pve.start" } : {})} disabled={!!busy || (provisional && !preview?.completo)} onClick={start}>
+          <button type="button" className="primary" {...(career ? { "data-guide": "pve.start" } : {})} disabled={!!busy || (provisional && !preview?.completo) || Boolean(guarding)} aria-describedby={guarding ? "challenge-defense" : undefined} onClick={start}>
             <Glyph id="swords" size={16} /> {busy === "start" ? "Iniciando…" : "Iniciar partida"}
           </button>
         </div>

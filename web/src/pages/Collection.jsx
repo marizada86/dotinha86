@@ -66,7 +66,7 @@ export default function Collection({ ctx }) {
   const marksOf = (s) => (hasMarks && marksOn ? [
     s.copies.some((c) => c.kind === "item" && !c.forged && c.durability < c.durability_max) && "desgastada",
     fusePairsOfStack(s) > 0 && "funde",
-    s.copies.some((c) => c.id !== s.rep.id && !c.in_deck && !c.forged && !c.locked) && "repetida",
+    s.copies.some((c) => c.id !== s.rep.id && !c.in_deck && !c.in_defense && !c.forged && !c.locked) && "repetida",
   ].filter(Boolean) : undefined);
   const [sets, setSets] = useState(null);         // coleções completas (PLAN-DOTA86-019 B-003); GET /api/collections
 
@@ -364,7 +364,7 @@ function Detail({ ctx, reload, cat, entry, cards, trigger, onClose, go, onLock }
   const stack = entry && (entry.stacks.find((s) => s.rarity === rarity) ?? entry.stacks[0]);
   const list = entry ? combos(cat, entry, owned) : [];
   // Quick (SPEC-DOTA86-028): par livre da pilha e repetidas que dá para vender
-  const free = (c) => !c.in_deck && !c.locked && !c.forged;
+  const free = (c) => !c.in_deck && !c.in_defense && !c.locked && !c.forged;
   const pair = stack && stack.rarity !== "legendary" ? stack.copies.filter(free).slice(0, 2) : [];
   const sellable = (c) => free(c) && entry.stacks.some((s) => s.copies.some((o) => o.id !== c.id && !o.forged));
   const action = entry && {
@@ -405,6 +405,7 @@ function Detail({ ctx, reload, cat, entry, cards, trigger, onClose, go, onLock }
                       {cardRate(ctx.me.sponsorship?.rates, c.kind, c.rarity) > 0 && <span className="card-sponsor" title="Patrocínio: Pontos por dia, antes das faixas">+{pts(cardRate(ctx.me.sponsorship.rates, c.kind, c.rarity))}/dia</span>}
                       {c.durability_max ? <span className={c.durability === 0 ? "bad" : "muted"}>durabilidade {c.durability}/{c.durability_max}{brokenDeadline(c) && ` · ${brokenDeadline(c)}`}</span> : null}
                       {c.in_deck && <span className="tag">no deck</span>}
+                      {c.in_defense && <span className="tag warn">na defesa</span>}
                       {c.forged && <span className="tag"><Glyph id="anvil" size={12} /> forjada</span>}
                       {c.locked && <span className="tag"><Glyph id="shield-ok" size={12} /> travada</span>}
                       <button type="button" data-guide="colecao.lock" className="ghost small" onClick={() => onLock([c.id], !c.locked)}>

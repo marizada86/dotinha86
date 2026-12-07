@@ -191,6 +191,7 @@ export const SECTIONS = [
     words: "pvp arena defesa ranking patente índice força oponente lista desafio",
     blocks: [
       "Na Ranked você desafia a defesa de outros jogadores: um retrato congelado do deck deles. Sua defesa também fica congelada e não gasta durabilidade.",
+      "A Ranked só abre com uma defesa ativa. Enquanto defendem, as cartas dela não lutam em outro lugar, nem podem ser desmontadas, fundidas, queimadas, vendidas ou trocadas; reparar e treinar continuam valendo. Para atacar, use um deck com outras cartas. O botão Tirar defesa libera tudo na hora, e você pode definir outra quando quiser.",
       { list: [
         "A lista de oponentes traz gente com índice de força perto do seu e troca no máximo a cada {pvp_offer_hours} hora. Bots completam a lista quando falta gente.",
         "Ranking só conta contra jogadores, até {pvp_ranked_per_defender} vezes por dia contra a mesma pessoa.",

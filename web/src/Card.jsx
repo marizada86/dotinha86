@@ -27,7 +27,7 @@ export default function Card({ cat, card, selected, onClick, count, children, si
       if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onClick(e); }
     },
   } : {};
-  const cls = `card ${size} ${card.rarity} ${selected ? "sel" : ""} ${card.durability === 0 ? "broken" : ""} ${blocked ? "blocked" : ""}`;
+  const cls = `card ${size} ${card.rarity} ${selected ? "sel" : ""} ${card.durability === 0 ? "broken" : ""} ${blocked ? "blocked" : ""} ${card.in_defense ? "guarding" : ""}`;
 
   if (undiscovered || noCopy) {
     return (
@@ -94,9 +94,10 @@ export default function Card({ cat, card, selected, onClick, count, children, si
           <span className="small muted">teto {st.cap} · {RARITY_LABEL[st.required]} libera {st.maxLevel}</span>
         )}
         {card.durability_max ? <Durability card={card} /> : null}
-        {(card.in_deck || card.forged || card.locked || marks?.length > 0) && (
+        {(card.in_deck || card.in_defense || card.forged || card.locked || marks?.length > 0) && (
           <span className="seals">
             {card.in_deck && <span className="tag">no deck</span>}
+            {card.in_defense && <span className="tag warn"><Glyph id="shield-ok" size={12} /> na defesa</span>}
             {card.forged && <span className="tag"><Glyph id="anvil" size={12} /> forjada</span>}
             {card.locked && <span className="tag"><Glyph id="shield-ok" size={12} /> travada</span>}
             {marks?.map((m) => <span key={m} className="tag warn">{m}</span>)}

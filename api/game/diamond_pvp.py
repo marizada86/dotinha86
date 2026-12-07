@@ -87,8 +87,10 @@ def _lineup(player, deck_id):
     deck = player.decks.filter(pk=deck_id).first()
     if not deck:
         raise S.GameError("Escolha um deck salvo.")
+    S.require_out_of_defense(player, deck.card_ids())
     lineup, _ = S._lineup(player, deck.tactic, deck.team_card_id, deck.slots)
-    return lineup_to_json(lineup), strength.strength_index(S.catalog(), lineup)
+    cards = sorted(i for i in deck.card_ids() if i is not None)       # para reconferir a defesa no início
+    return {**lineup_to_json(lineup), "cards": cards}, strength.strength_index(S.catalog(), lineup)
 
 
 @transaction.atomic
@@ -227,6 +229,9 @@ def respond(player, duel_id, action, *, deck=None, stake=None, confirmed=False):
         duel.expires = now + READY_TTL
         duel.save(update_fields=("status", "accepted_at", "recipient_deck", "lineup_b", "power_b", "expires"))
     elif action == "start":
+        # quem colocou na defesa uma carta da formação depois de aceitar não luta com ela (PLAN-DOTA86-067)
+        for side, lineup in ((duel.sender_id, duel.lineup_a), (duel.recipient_id, duel.lineup_b)):
+            S.require_out_of_defense(players[side], lineup.get("cards", []))
         # o resultado sai agora, na mesma transação: fechar a tela, recarregar ou perder a resposta não o desfaz
         duel.status, duel.started_at, duel.seed = Status.RUNNING, now, randbelow(1 << 31)
         duel.save(update_fields=("status", "started_at", "seed"))

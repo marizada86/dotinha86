@@ -12,6 +12,7 @@ import Challenge from "./Challenge.jsx";
 import ChallengeModal from "./ChallengeModal.jsx";
 import { relativeLevel } from "../powerLevel.js";
 import { onceKeeper } from "../battle/unseen.js";
+import { NO_ATTACK_DECK, attackDecks } from "../defense.js";
 
 // Circuito PvE em escada (SPEC-DOTA86-005): 5 circuitos × 5 etapas, bot fixo por etapa, mostrado antes.
 const STATUS = { cleared: "vencida", next: "próxima", locked: "bloqueada" };
@@ -98,6 +99,7 @@ export default function Pve({ ctx, home, onHomeClose }) {
   const [decks, setDecks] = useState(() => home?.decks ?? []);
   const [deck, setDeck] = useState(() => home ? String(home.deckId ?? home.decks[0]?.id ?? "") : "");
   const [powers, setPowers] = useState({});
+  const [guarding, setGuarding] = useState(false);              // há deck salvo, mas ele é a defesa (PLAN-DOTA86-067)
   const [data, setData] = useState(() => home?.circuits ?? null);
   const [stage, setStage] = useState(() => home?.target.stage ?? null);
   const [preparing, setPreparing] = useState(() => home?.target ?? null);
@@ -129,9 +131,11 @@ export default function Pve({ ctx, home, onHomeClose }) {
     const query = new URLSearchParams(window.location.hash.split("?")[1]);
     const requested = Number(query.get("preparar"));
     (async () => {
-      const ds = await api("decks");
+      const all = await api("decks");
+      const ds = attackDecks(all);                              // o deck da defesa não é opção de ataque
       if (!active) return;
       setDecks(ds);
+      setGuarding(all.length > ds.length);
       const lastDeck = ds.find((d) => String(d.id) === savedDeck()) ?? ds[0];
       const [pvs, c] = await Promise.all([
         Promise.all(ds.map((d) => api(`decks/${d.id}/preview`).catch(() => null))),
@@ -193,7 +197,7 @@ export default function Pve({ ctx, home, onHomeClose }) {
       setMatch(m);
       const update = async () => {
         const c = await loadCircuits();
-        if (m.rewards.pronet_starter) setDecks(await api("decks"));
+        if (m.rewards.pronet_starter) setDecks(attackDecks(await api("decks")));
         if (m.rewards.first_clear) setStage(c.circuits.flatMap((item) => item.stages).find((s) => s.status === "next")?.stage ?? target.stage);
         await refresh();
       };
@@ -329,7 +333,7 @@ export default function Pve({ ctx, home, onHomeClose }) {
       {error && <div className="error">{error}</div>}
       <div ref={matchupRef}>
       {!data && !error ? <Skeleton lines={6} /> : decks.length === 0 && !current?.training_deck ? (
-        ctx.me.starter?.left > 0
+        guarding ? <p data-no-attack-deck>{NO_ATTACK_DECK} <a href="#/decks">Abrir Decks</a> · <a href="#/pvp">Abrir Ranked</a></p> : ctx.me.starter?.left > 0
           ? <p>Primeiro abra o seu pacote inicial na <a href="#/loja">Loja</a>. Depois monte o time em <a href="#/decks">Decks</a>.</p>
           : <p>Monte um deck primeiro em <a href="#/decks">Decks</a> (o botão "Preencher com a coleção" faz isso em um clique).</p>
       ) : (

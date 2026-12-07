@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { api } from "../api.js";
 import BattleOverlay from "../battle/BattleOverlay.jsx";
 import { diamonds } from "./VipShop.jsx";
+import { attackDecks } from "../defense.js";
 
 const STATE = {
   invited: "Aguardando aceite", ready: "Ambos aceitaram", running: "Concluindo",
@@ -26,7 +27,7 @@ function DeckPicker({ decks, value, change, disabled }) {
   return <label className="field"><span>Deck salvo</span>
     <select disabled={disabled} value={value} onChange={(event) => change(event.target.value)}>
       <option value="">Escolha o deck</option>
-      {decks.map((deck) => <option key={deck.id} value={deck.id}>{deck.name}</option>)}
+      {attackDecks(decks).map((deck) => <option key={deck.id} value={deck.id}>{deck.name}</option>)}
     </select>
   </label>;
 }
