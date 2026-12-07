@@ -166,7 +166,7 @@ class EmittedEnvelopeTests(TestCase):
         m = env["metrics"]
         self.assertIsNone(m["errors"])
         self.assertIsNone(m["sessions"])                       # sem DailyActivity antes do 1º registro
-        self.assertEqual(m["wallet"], {"intents": None, "delivered": None, "void": None})
+        self.assertEqual(m["wallet"], dict.fromkeys(M.WALLET_KEYS))
         self.assertEqual(m["matches"], {"pve": 0, "pvp": 0})   # zero é zero
 
     def test_old_day_without_snapshot_has_null_state(self):

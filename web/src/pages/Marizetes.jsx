@@ -13,14 +13,15 @@ const STATE = {
 };
 // Etapas visíveis da compra (bíblia §7): Orçamento → Confirmar → Entregando → Ativo.
 const STEPS = [["registered", "Orçamento"], ["confirming", "Confirmar"], ["pending_delivery", "Entregando"], ["delivered", "Ativo"]];
-function Steps({ state }) {
+const DIAMONDS = "dota86_diamonds";      // conversão 1:1, só ida (PLAN-DOTA86-073)
+function Steps({ state, last }) {
   const at = STEPS.findIndex(([k]) => k === state);
   if (at < 0) return null;
   return (
     <ol className="steps" aria-label="Etapas da compra">
       {STEPS.map(([k, l], i) => (
         <li key={k} className={i < at ? "past" : i === at ? "now" : ""} aria-current={i === at ? "step" : undefined}>
-          {i < at ? <Glyph id="shield-ok" size={14} /> : <span className="step-n">{i + 1}</span>} {l}
+          {i < at ? <Glyph id="shield-ok" size={14} /> : <span className="step-n">{i + 1}</span>} {k === "delivered" && last ? last : l}
         </li>
       ))}
     </ol>
@@ -44,6 +45,7 @@ export default function Marizetes({ ctx }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [errorCode, setErrorCode] = useState("");
+  const [amount, setAmount] = useState("1");
   const timer = useRef(null);
 
   const fail = (e) => { setError(e.message); setErrorCode(e.code ?? ""); };
@@ -54,9 +56,9 @@ export default function Marizetes({ ctx }) {
   // O token da conta Marizverso dura 15 minutos (SPEC-DOTA86-018): vencido, o jogo continua e o jogador renova aqui.
   const expired = data?.snapshot_error === "federation_token_expired" || errorCode === "federation_token_expired";
   const renew = async () => { clear(); try { await renewAccount("marizetes"); } catch (e) { fail(e); } };
-  const ask = async (product) => {
+  const ask = async (product, quantity) => {
     clear(); setBusy(true);
-    try { setQuote((await api("wallet/intents", { product })).intent); } catch (e) { fail(e); }
+    try { setQuote((await api("wallet/intents", quantity ? { product, quantity } : { product })).intent); } catch (e) { fail(e); }
     setBusy(false);
   };
   const confirm = async () => {
@@ -85,7 +87,7 @@ export default function Marizetes({ ctx }) {
         }, 2000);
       } else {
         sessionStorage.removeItem(store);
-        notify(`Compra entregue: ${intent.label}`);
+        notify(intent.product === DIAMONDS ? `+${intent.quantity} Diamantes na sua conta` : `Compra entregue: ${intent.label}`);
       }
       await load(); await refresh();
     } catch (e) { fail(e); }
@@ -95,7 +97,8 @@ export default function Marizetes({ ctx }) {
   const heading = <div className="row page-head"><h1 style={{ margin: 0 }}>Dotinha+ e Marizetes</h1><HelpLink ctx={ctx} place="marizetes" /></div>;
   const founder = <FounderBanner ctx={ctx} />;
   if (!data) return <div className="grid">{heading}{founder}{error && <div className="error">{error}</div>}</div>;
-  const plus = data.products.dota86_vip;
+  // `plans` traz o catálogo inteiro; `products` fica vazio quando os planos passam para a Loja VIP
+  const plus = data.plans?.dota86_vip ?? data.products.dota86_vip;
   // os três planos aparecem sempre (PLAN-DOTA86-024 F0); o botão só compra o que a Central já vende (`available`)
   const plans = data.plans ?? Object.fromEntries(Object.entries(data.products).map(([k, v]) => [k, { ...v, available: true }]));
   // pacotes (PLAN-DOTA86-014): preços do servidor (economy.MARIZETE_PRODUCTS); o central confirma no orçamento
@@ -117,6 +120,31 @@ export default function Marizetes({ ctx }) {
     ["1ª vitória no Modo Carreira", "100%", `${Math.round(me.vip_offer.first_clear_mult * 100)}%`],
   ];
   const central = me.account === "marizverso";
+  const converting = quote?.product === DIAMONDS;
+  const canConvert = data.enabled && data.diamonds?.conversion_available && central;
+  const limit = data.snapshot?.convertible ?? data.snapshot?.balance;      // quanto este ambiente pode converter
+  const wanted = /^\d+$/.test(amount) ? Number(amount) : 0;
+  const unfinished = data.intents.filter((i) => i.product === DIAMONDS && ["confirming", "pending_delivery"].includes(i.state));
+  // orçamento, confirmação e etapas: aparecem no painel de onde o pedido saiu
+  const progress = quote && (
+    <>
+      {quote.state === "registered" && (
+        <div className="row">
+          <span>
+            {converting ? <>Converter <b>{quote.price} Marizetes</b> em <b>{quote.quantity} Diamantes</b></>
+              : <>Orçamento ({quote.label}): <b>{quote.price} {quote.currency}</b></>} · <Countdown until={quote.expires_at} />
+          </span>
+          <button className="primary" disabled={busy} onClick={confirm}>{converting ? "Confirmar conversão" : "Confirmar compra"}</button>
+          <button disabled={busy} onClick={() => setQuote(null)}>Cancelar</button>
+        </div>
+      )}
+      {["confirming", "pending_delivery"].includes(quote.state) && (
+        <button type="button" disabled={busy || expired} onClick={confirm}>{converting ? "Retomar conversão" : "Retomar compra"}</button>
+      )}
+      <Steps state={quote.state} last={converting ? "Creditado" : null} />
+      {!STEPS.some(([k]) => k === quote.state) && <p className="small">{converting ? "Conversão" : "Compra"}: <b>{STATE[quote.state] ?? quote.state}</b></p>}
+    </>
+  );
   return (
     <div className="grid">
       {heading}
@@ -179,6 +207,34 @@ export default function Marizetes({ ctx }) {
         </div>}
       </div>
 
+      {(canConvert || unfinished.length > 0 || converting) && (
+        <div className="panel grid">
+          <h3 style={{ margin: 0 }}>Converter Marizetes em Diamantes</h3>
+          <p className="small muted" style={{ margin: 0 }}>
+            1 Marizete vira 1 Diamante, para usar na Loja VIP. Não dá para voltar atrás: Diamante não volta a ser Marizete.
+            {data.diamonds?.conversion_test && " Nesta fase de testes, os Diamantes são zerados na estreia do jogo."}
+          </p>
+          {me.vip_shop && <p style={{ margin: 0 }}>Você tem <b>{me.vip_shop.available} Diamantes</b>. <a href="#/loja-vip">Ir à Loja VIP</a></p>}
+          {canConvert && (
+            <form className="row" onSubmit={(e) => { e.preventDefault(); ask(DIAMONDS, wanted); }}>
+              <label>Quantidade <input type="number" min="1" max={limit ?? 32767} step="1" inputMode="numeric" value={amount}
+                onChange={(e) => setAmount(e.target.value)} /></label>
+              <button className="primary" disabled={busy || expired || wanted < 1 || wanted > (limit ?? 32767) || quote?.state === "registered"}>
+                Pedir orçamento
+              </button>
+              {limit != null && <span className="small muted">Dá para converter até {limit}.</span>}
+            </form>
+          )}
+          {unfinished.filter((i) => i.id !== quote?.id).map((i) => (
+            <div className="row" key={i.id}>
+              <span>{i.quantity} Diamantes · {STATE[i.state]}</span>
+              <button type="button" disabled={busy || expired} onClick={() => { clear(); setQuote(i); }}>Acompanhar conversão</button>
+            </div>
+          ))}
+          {converting && progress}
+        </div>
+      )}
+
       <div className="panel grid">
         <h3 style={{ margin: 0 }}>{!data.enabled ? "Planos do Dotinha+" : data.subscriber ? "Estender o Dotinha+" : "Assinar o Dotinha+"}</h3>
         <p className="small muted" style={{ margin: 0 }}>
@@ -225,18 +281,7 @@ export default function Marizetes({ ctx }) {
             </div>)}
           </div>
         )}
-        {quote && quote.state === "registered" && (
-          <div className="row">
-            <span>Orçamento ({quote.label}): <b>{quote.price} {quote.currency}</b> · <Countdown until={quote.expires_at} /></span>
-            <button className="primary" disabled={busy} onClick={confirm}>Confirmar compra</button>
-            <button disabled={busy} onClick={() => setQuote(null)}>Cancelar</button>
-          </div>
-        )}
-        {quote && ["confirming", "pending_delivery"].includes(quote.state) && (
-          <button type="button" disabled={busy || expired} onClick={confirm}>Retomar compra</button>
-        )}
-        {quote && <Steps state={quote.state} />}
-        {quote && !STEPS.some(([k]) => k === quote.state) && <p className="small">Compra: <b>{STATE[quote.state] ?? quote.state}</b></p>}
+        {!converting && progress}
       </div>
 
       {data.intents.length > 0 && (
@@ -244,7 +289,7 @@ export default function Marizetes({ ctx }) {
           <h3>Histórico</h3>
           {data.intents.map((i) => (
             <div className="li" key={i.id}>
-              <span className="grow">{i.label}</span>
+              <span className="grow">{i.product === DIAMONDS ? `${i.quantity} Diamantes` : i.label}</span>
               <span className="small muted">{i.price} {i.currency}</span>
               <span className="tag">{STATE[i.state] ?? i.state}</span>
             </div>

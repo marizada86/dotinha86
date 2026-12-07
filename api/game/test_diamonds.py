@@ -8,8 +8,9 @@ from django.db import close_old_connections
 from django.test import TestCase, TransactionTestCase, override_settings, skipUnlessDBFeature
 from django.utils import timezone
 
-from . import diamonds as D, wallet as W
+from . import diamond_gate as GATE, diamonds as D, wallet as W
 from . import auctions, trades
+from .management.commands.diamond_export import export
 from .models import Auction, Card, DiamondEntry, ProfilePreference, Trade, WalletDelivery, WalletIntent
 from .services import GameError
 from .test_account import CENTRAL, FakeCentral, make_player
@@ -59,7 +60,12 @@ class ConversionCentral(FakeCentral):
             return super().call(path, data=data, token=token)
 
 
-@override_settings(**{**CENTRAL, "LOCAL": True})
+# porta aberta como no dota86-dev: Loja VIP ligada e saldo de teste aceito
+OPEN = {**CENTRAL, "VIP_SHOP_ENABLED": True, "VIP_SHOP_SANDBOX": False, "DIAMOND_SOURCE": "marizetes",
+        "DIAMOND_ACCEPT_TEST": True}
+
+
+@override_settings(**OPEN)
 class ConversionTests(TestCase):
     def setUp(self):
         self.player = make_player()
@@ -90,19 +96,86 @@ class ConversionTests(TestCase):
         self.assertNotEqual(self.quote(9)["id"], quote["id"])
         for result in (self.confirm(quote), self.confirm(quote)):
             self.assertEqual(result.json()["intent"]["state"], "delivered")
-        history = D.summary(self.player, sandbox=True)
+        history = D.summary(self.player)
         self.assertEqual((self.central.balance, history["available"], len(history["history"])), (93, 7, 1))
         self.assertEqual(history["history"][0]["source"], "marizetes_conversion")
+        self.assertEqual(D.summary(self.player, sandbox=True)["balance"], 0)
         with patch.object(W, "configured_wallet", return_value=self.central):
             actual = self.client.get("/api/wallet").json()["diamonds"]
-        self.assertEqual(actual, {"balance": 0, "reserved": 0, "available": 0, "history": [], "conversion_available": False})
+        self.assertEqual((actual["available"], actual["conversion_available"]), (7, True))
+        self.assertEqual(self.client.get("/api/me").json()["vip_shop"]["available"], 7)
 
-    def test_real_conversion_is_closed_before_registering_an_intent(self):
-        with override_settings(LOCAL=False):
-            self.assertEqual(self.post("/api/wallet/intents", {"product": D.PRODUCT, "quantity": 5}).json(),
-                             {"error": "diamond_conversion_unavailable"})
+    def test_closed_gate_refuses_before_registering_an_intent(self):
+        for closed in ({"DIAMOND_SOURCE": ""}, {"DIAMOND_SOURCE": "outra"}, {"VIP_SHOP_ENABLED": False}):
+            with override_settings(**closed):
+                self.assertEqual(self.post("/api/wallet/intents", {"product": D.PRODUCT, "quantity": 5}).json(),
+                                 {"error": "diamond_conversion_unavailable"}, closed)
         self.assertFalse(WalletIntent.objects.exists())
         self.assertEqual(self.central.intents, {})
+
+    def test_gate_closed_after_the_quote_does_not_charge(self):
+        quote = self.quote(5)
+        with override_settings(DIAMOND_SOURCE=""):
+            self.assertEqual(self.confirm(quote).json(), {"error": "diamond_conversion_unavailable"})
+        self.assertEqual((self.central.balance, self.central.by_key), (100, {}))
+        self.assertEqual(WalletIntent.objects.get().state, "registered")
+
+    def test_gate_closed_after_the_charge_still_delivers_once(self):
+        quote = self.quote(8)
+        self.central.drop_reply = True
+        self.assertTrue(self.confirm(quote).json()["pending"])
+        with override_settings(DIAMOND_SOURCE="", VIP_SHOP_ENABLED=False):
+            self.assertTrue(self.confirm(quote).json()["pending"])
+            self.assertEqual(len(self.central.by_key), 1)
+            self.assertEqual(W.reconcile(self.central)["processed"], 1)
+        self.assertEqual((self.central.balance, D.summary(self.player)["balance"]), (92, 8))
+        self.assertEqual(self.confirm(quote).json()["intent"]["state"], "delivered")
+
+    def test_test_balance_needs_the_switch_and_paid_balance_does_not(self):
+        quote = self.quote(5)
+        with override_settings(DIAMOND_ACCEPT_TEST=False):
+            self.assertEqual(self.post("/api/wallet/intents", {"product": D.PRODUCT, "quantity": 6}).json(),
+                             {"error": "diamond_quote_refused"})
+            # mesmo que a Central cobrasse, o jogo não credita saldo de teste
+            self.assertEqual(self.confirm(quote).json(), {"error": "wallet_receipt_refused"})
+            self.assertEqual(W.reconcile(self.central), {"processed": 0, "pending_retry": 1})
+            self.assertFalse(DiamondEntry.objects.exists())
+            self.central.funding = "paid"
+            self.assertEqual(self.confirm(self.quote(3)).json()["intent"]["state"], "delivered")
+        self.assertEqual(D.summary(self.player)["balance"], 3)
+
+    def test_event_with_another_funding_than_the_receipt_is_refused(self):
+        quote = self.quote(4)
+        self.central.drop_ack = True
+        self.central.drop_reply = True
+        self.confirm(quote)
+        WalletIntent.objects.filter(pk=quote["id"]).update(receipt={"funding": "paid"}, state="pending_delivery")
+        self.assertEqual(W.reconcile(self.central), {"processed": 0, "pending_retry": 1})
+        self.assertFalse(DiamondEntry.objects.exists())
+
+    def test_switching_gates_keeps_balance_price_and_history(self):
+        self.assertEqual(self.confirm(self.quote(7)).json()["intent"]["state"], "delivered")
+        before = D.summary(self.player)
+        with patch.dict(GATE.GATES, {"ensaio": {"entry": "ensaio"}}), override_settings(DIAMOND_SOURCE="ensaio"):
+            self.assertEqual(D.summary(self.player), before)
+            quote = self.quote(2)
+            self.assertEqual((quote["price"], quote["quantity"]), (2, 2))
+        self.assertEqual(D.summary(self.player), before)
+
+    def test_central_switched_off_reads_as_unavailable(self):
+        with patch.object(self.central, "call", side_effect=W.WalletError("invalid_product", 409)):
+            response = self.post("/api/wallet/intents", {"product": D.PRODUCT, "quantity": 5})
+        self.assertEqual(response.json(), {"error": "diamond_conversion_unavailable"})
+
+    def test_export_has_balances_and_receipts_without_account_data(self):
+        self.confirm(self.quote(7))
+        data = export()
+        self.assertEqual([(a["balance"], a["matches_entries"], len(a["entries"])) for a in data["accounts"]],
+                         [(7, True, 1)])
+        self.assertEqual([(c["state"], c["quantity"], c["receipt"]["funding"]) for c in data["conversions"]],
+                         [("delivered", 7, "sandbox")])
+        self.assertNotIn("conta-1", str(data))
+        self.assertNotIn(WalletIntent.objects.get().fingerprint, str(data))
 
     def test_rejects_invalid_amount_unattested_funding_and_wrong_account(self):
         for amount in (0, -1, True, "5", 32768, 1.5):
@@ -124,15 +197,15 @@ class ConversionTests(TestCase):
         first = self.confirm(quote)
         self.assertTrue(first.json()["pending"])
         self.assertEqual(self.central.balance, 92)
-        self.assertEqual(D.summary(self.player, sandbox=True)["balance"], 0)
+        self.assertEqual(D.summary(self.player)["balance"], 0)
         self.assertEqual(self.confirm(quote).json()["intent"]["state"], "delivered")
         self.assertEqual(len(self.central.queue), 1)
         self.assertEqual(W.reconcile(self.central)["processed"], 1)
         self.assertEqual(self.central.queue, [])
-        self.assertEqual((self.central.balance, D.summary(self.player, sandbox=True)["balance"], DiamondEntry.objects.count()),
+        self.assertEqual((self.central.balance, D.summary(self.player)["balance"], DiamondEntry.objects.count()),
                          (92, 8, 1))
 
-    def test_compensation_retries_without_credit_and_synthetic_reset_is_isolated(self):
+    def test_compensation_retries_without_credit_and_weekly_refill_keeps_diamonds(self):
         quote = self.quote(6)
         self.central.void_instead_of_credit = self.central.drop_void_ack = True
         self.assertEqual(self.confirm(quote).json()["intent"]["state"], "void")
@@ -146,8 +219,8 @@ class ConversionTests(TestCase):
         self.confirm(self.quote(6))
         self.central.balance = 100  # Nova dotação de teste da Central simulada.
         self.confirm(self.quote(6))
-        self.assertEqual(D.summary(self.player, sandbox=True)["balance"], 12)
-        self.assertEqual(D.summary(self.player)["balance"], 0)
+        self.assertEqual(D.summary(self.player)["balance"], 12)
+        self.assertEqual(D.summary(self.player, sandbox=True)["balance"], 0)
 
 
 class DiamondLedgerTests(TestCase):
@@ -202,7 +275,7 @@ class DiamondLedgerTests(TestCase):
         self.assertEqual(DiamondEntry.objects.count(), 4)
 
 
-@override_settings(**{**CENTRAL, "LOCAL": True})
+@override_settings(**OPEN)
 class DiamondConcurrencyTests(TransactionTestCase):
     @skipUnlessDBFeature("has_select_for_update")
     def test_two_confirmations_debit_once_then_only_one_concurrent_spend_succeeds(self):
@@ -228,15 +301,15 @@ class DiamondConcurrencyTests(TransactionTestCase):
               patch.object(W, "delegated", return_value=("conta-1", "token"))):
             quote = W.prepare(None, player, D.PRODUCT, 9)["intent"]
             race(lambda: W.confirm(None, player, quote["id"], str(uuid.uuid4())))
-        self.assertEqual((central.balance, D.summary(player, sandbox=True)["available"]), (91, 9))
+        self.assertEqual((central.balance, D.summary(player)["available"]), (91, 9))
         self.assertEqual(DiamondEntry.objects.filter(kind=D.Kind.CREDIT).count(), 1)
 
         def spend():
             try:
-                D.record(player, D.Kind.SPEND, 6, reference=uuid.uuid4(), source="qa", sandbox=True)
+                D.record(player, D.Kind.SPEND, 6, reference=uuid.uuid4(), source="qa", sandbox=False)
                 return True
             except GameError:
                 return False
 
         self.assertCountEqual(race(spend), [True, False])
-        self.assertEqual(D.summary(player, sandbox=True)["available"], 3)
+        self.assertEqual(D.summary(player)["available"], 3)

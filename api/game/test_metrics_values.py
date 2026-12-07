@@ -221,9 +221,15 @@ class EconomyTests(TestCase):
             wi = WalletIntent.objects.create(player=self.p, subject="s", product="dota86_vip", fingerprint=uuid.uuid4().hex,
                                              expires_at=at(23), state=state)
             WalletIntent.objects.filter(pk=wi.pk).update(created=at(10))
-        self.assertEqual(M.economy(D)["wallet"], {"intents": None, "delivered": None, "void": None})
+        for state, quantity in (("delivered", 7), ("delivered", 2), ("compensated", 5), ("registered", 4)):
+            wi = WalletIntent.objects.create(player=self.p, subject="s", product="dota86_diamonds", quantity=quantity,
+                                             fingerprint=uuid.uuid4().hex, expires_at=at(23), state=state)
+            WalletIntent.objects.filter(pk=wi.pk).update(created=at(10))
+        self.assertEqual(M.economy(D)["wallet"], dict.fromkeys(M.WALLET_KEYS))
         with override_settings(WALLET_ENABLED=True):
-            self.assertEqual(M.economy(D)["wallet"], {"intents": 3, "delivered": 1, "void": 1})
+            self.assertEqual(M.economy(D)["wallet"], {
+                "intents": 3, "delivered": 1, "void": 1, "conversion_intents": 4, "conversion_delivered": 2,
+                "conversion_void": 1, "conversion_diamonds": 9})
 
 
 class CommunityTests(TestCase):

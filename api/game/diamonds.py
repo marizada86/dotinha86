@@ -1,4 +1,5 @@
-"""Saldo do jogo e lançamentos auditáveis. O saldo sintético tem carteira própria."""
+"""Saldo do jogo e lançamentos auditáveis. O saldo sintético tem carteira própria. A entrada de Diamantes
+comprados passa pela porta (`diamond_gate`)."""
 from django.db import transaction
 
 from .models import DiamondAccount, DiamondEntry
@@ -8,7 +9,6 @@ Kind = DiamondEntry.Kind
 MAX_CONVERSION = 32767  # WalletIntent.quantity é um PositiveSmallIntegerField.
 MAX_BALANCE = 2**53 - 1  # Inteiro exato também no cliente JavaScript.
 PRODUCT = "dota86_diamonds"
-FUNDING = "sandbox"
 DELTAS = {
     Kind.CREDIT: (1, 0), Kind.SPEND: (-1, 0), Kind.RESERVE: (0, 1),
     Kind.RELEASE: (0, -1), Kind.CAPTURE: (-1, -1), Kind.REFUND: (1, 0),

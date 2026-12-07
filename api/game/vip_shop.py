@@ -65,13 +65,15 @@ def offers():
 def profile(player):
     if not enabled():
         return None
+    from . import diamond_gate
+
     test_realm = sandbox()
     balance, reserved = DiamondAccount.objects.filter(player=player, sandbox=test_realm).values_list(
         "balance", "reserved").first() or (0, 0)
     return {"available": balance - reserved, "sandbox": test_realm,
             "skins": {f"{kind}:{card_id}": sku for kind, card_id, sku in
                       VipSkin.objects.filter(player=player, sandbox=test_realm, equipped=True)
-                      .values_list("kind", "card_id", "sku")}, "conversion_available": False}
+                      .values_list("kind", "card_id", "sku")}, "conversion_available": diamond_gate.offered()}
 
 
 def catalog(player):

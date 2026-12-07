@@ -25,6 +25,7 @@ from . import chat as CH
 from . import community as CM
 from . import clock as CK
 from . import combat as CBT
+from . import diamond_gate
 from . import diamonds as D
 from . import diamond_pvp as DP
 from . import federation as F
@@ -719,7 +720,8 @@ def wallet_view(request, p):
            "intents": [W.envelope(i) for i in p.wallet_intents.order_by("-created")[:10]], "snapshot": None,
            "legacy_open": [W.envelope(i) for i in VS.open_legacy(p).filter(price__isnull=False).order_by("-created")]
            if VS.enabled() else [],
-           "diamonds": {**D.summary(p), "conversion_available": False}}
+           "diamonds": {**D.summary(p), "conversion_available": diamond_gate.offered(),
+                        "conversion_test": settings.DIAMOND_ACCEPT_TEST}}
     if W.enabled():
         try:
             out["snapshot"] = W.snapshot(request).get("snapshot")

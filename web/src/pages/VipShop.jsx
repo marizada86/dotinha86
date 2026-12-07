@@ -40,20 +40,23 @@ export function useDiamondBuy(ctx, sku, { inline = false, onPurchase } = {}) {
       const previous = JSON.parse(sessionStorage.getItem(storageKey) ?? "null");
       const retry = previous?.price === item.price;
       if (inline && (!confirmInline || item.price !== quote?.price || (missing > 0 && !retry))) {
-        setQuote({ price: item.price, available: wallet.available, retry });
+        setQuote({ price: item.price, available: wallet.available, retry, convert: wallet.conversion_available });
         return;
       }
       const ok = inline || await ctx.confirm({
         title: item.label,
-        confirmLabel: missing > 0 && !retry ? "Entendi" : `Confirmar por ${diamonds(item.price)}`,
+        confirmLabel: missing > 0 && !retry ? (wallet.conversion_available ? "Converter Marizetes" : "Entendi")
+          : `Confirmar por ${diamonds(item.price)}`,
         body: <>
           {item.description && <p>{item.description}</p>}
           {item.benefits && <ul>{item.benefits.map((name) => <li key={name}>{name}</li>)}</ul>}
           {item.days && <p>Adiciona {item.days} dias ao Dotinha+.</p>}
           <p>Preço <b>{diamonds(item.price)}</b> · Saldo <b>{diamonds(wallet.available)}</b></p>
-          {missing > 0 && <p className="warn">Faltam {diamonds(missing)}. A conversão de Marizetes está indisponível.</p>}
+          {missing > 0 && <p className="warn">Faltam {diamonds(missing)}.{!wallet.conversion_available
+            && " A conversão de Marizetes está indisponível."}</p>}
         </>,
       });
+      if (ok && missing > 0 && !retry && wallet.conversion_available) ctx.go("marizetes");
       if (!ok || (missing > 0 && !retry)) return;
       const attempt = retry ? previous : { key: crypto.randomUUID(), price: item.price };
       sessionStorage.setItem(storageKey, JSON.stringify(attempt));
@@ -84,7 +87,8 @@ export function DiamondBuy({ ctx, sku, offer, label, onPurchase, inline = false 
         <span>Saldo <b>{diamonds(quote.available)}</b></span>
         {balanceAfter >= 0 && !quote.retry && <span>Saldo após a compra <b>{diamonds(balanceAfter)}</b></span>}
       </div>
-      {balanceAfter < 0 && !quote.retry && <p className="warn">Faltam {diamonds(-balanceAfter)}.</p>}
+      {balanceAfter < 0 && !quote.retry && <p className="warn">Faltam {diamonds(-balanceAfter)}.
+        {quote.convert && <> <a href="#/marizetes">Converter Marizetes</a></>}</p>}
       <div className="row">
         <button type="button" className="primary" disabled={busy || (balanceAfter < 0 && !quote.retry)} onClick={() => buy(true)}>
           {busy ? "Aguarde…" : `Confirmar compra por ${diamonds(quote.price)}`}
@@ -126,7 +130,7 @@ export default function VipShop({ ctx }) {
     {data?.enabled && <>
       <section className="panel row vip-wallet" aria-label="Carteira de Diamantes">
         <p><Glyph id="crystal" size={20} /> <b>{diamonds(data.available)}</b>{data.sandbox && " · saldo de teste"}</p>
-        <a href="#/marizetes">Carteira Marizverso</a>
+        <a href="#/marizetes">{data.conversion_available ? "Converter Marizetes" : "Carteira Marizverso"}</a>
       </section>
       <section className="grid" aria-labelledby="vip-plus">
         <h2 id="vip-plus">Dotinha+</h2>

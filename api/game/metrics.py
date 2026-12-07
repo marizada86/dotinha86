@@ -31,6 +31,7 @@ from django.utils import timezone
 from dota86 import pve
 from dota86 import rules as R
 
+from . import diamonds
 from . import guide as G
 from .models import (Achievement, Card, CharacterRequest, DailyActivity, Deck, DefenseDeck, Ledger, Match, Player,
                      PlaytestBatch, Rating, RequestVote, StateSnapshot, WalletIntent)
@@ -259,6 +260,11 @@ def combat(day: date) -> dict:
     }
 
 
+# Conversões em Diamantes têm chaves próprias e não entram nas três primeiras (decisão D5 do site).
+WALLET_KEYS = ("intents", "delivered", "void", "conversion_intents", "conversion_delivered", "conversion_void",
+               "conversion_diamonds")
+
+
 def economy(day: date) -> dict:
     start, end = day_bounds(day)
     qs = _ledger(start, end)
@@ -278,12 +284,18 @@ def economy(day: date) -> dict:
         "forges": count.get("forge", 0),
         "fusions": count.get("fuse", 0) + batch_pairs,
         "repairs": count.get("repair", 0) + count.get("auto_repair", 0),
-        "wallet": {"intents": None, "delivered": None, "void": None},
+        "wallet": dict.fromkeys(WALLET_KEYS),
     }
     if settings.WALLET_ENABLED:
         wi = WalletIntent.objects.filter(created__gte=start, created__lt=end, player__playtester=False)
-        out["wallet"] = {"intents": wi.count(), "delivered": wi.filter(state="delivered").count(),
-                         "void": wi.filter(state="void").count()}
+        buys, conv = wi.exclude(product=diamonds.PRODUCT), wi.filter(product=diamonds.PRODUCT)
+        out["wallet"] = {
+            "intents": buys.count(), "delivered": buys.filter(state="delivered").count(),
+            "void": buys.filter(state="void").count(),
+            "conversion_intents": conv.count(), "conversion_delivered": conv.filter(state="delivered").count(),
+            "conversion_void": conv.filter(state__in=("void", "compensated")).count(),
+            "conversion_diamonds": conv.filter(state="delivered").aggregate(n=Sum("quantity"))["n"] or 0,
+        }
     return out
 
 

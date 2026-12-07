@@ -105,6 +105,10 @@ WALLET_BUNDLES_ENABLED = os.environ.get("DOTA86_WALLET_BUNDLES_ENABLED") == "1"
 WALLET_PERKS_ENABLED = os.environ.get("DOTA86_WALLET_PERKS_ENABLED") == "1"
 VIP_SHOP_ENABLED = os.environ.get("DOTA86_VIP_SHOP_ENABLED") == "1"
 VIP_SHOP_SANDBOX = os.environ.get("DOTA86_VIP_SHOP_SANDBOX") == "1"
+# Porta de entrada dos Diamantes (PLAN-DOTA86-073 §4): vazio = fechada; "marizetes" = conversão 1:1 pela Central.
+DIAMOND_SOURCE = os.environ.get("DOTA86_DIAMOND_SOURCE", "")
+# Só no ambiente de testes: aceita Diamantes convertidos de saldo de teste. Na estreia fica desligado.
+DIAMOND_ACCEPT_TEST = os.environ.get("DOTA86_DIAMOND_ACCEPT_TEST") == "1"
 PVP_DIAMONDS_SANDBOX = os.environ.get("DOTA86_PVP_DIAMONDS_SANDBOX") == "1"
 # Arte das cartas (PLAN-DOTA86-009 C3): "official" mostra imagens de herói/item (© Valve) baixadas por
 # tools/art_fetch.py. Padrão "procedural": ligar só em desenvolvimento e no playtest fechado, nunca no beta aberto

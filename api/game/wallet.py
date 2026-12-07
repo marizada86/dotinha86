@@ -24,7 +24,7 @@ from django.utils import timezone
 from dota86 import economy as E
 from dota86 import perks as P
 
-from . import diamonds, federation
+from . import diamond_gate, diamonds, federation, vip_shop
 from . import services as S
 from .models import Ledger, Player, WalletDelivery, WalletIntent
 
@@ -87,7 +87,9 @@ class CentralWallet:
                     if response.status_code not in (200, 201, 202):
                         code = result.get("code")
                         status = response.status_code if response.status_code in (401, 403, 404, 409, 429) else 503
-                        raise WalletError(code if code in SAFE_CODES else "wallet_unavailable", status)
+                        # conversão desligada na Central: só nela o "produto inválido" chega à tela
+                        off = code == "invalid_product" and (data or {}).get("product") == diamonds.PRODUCT
+                        raise WalletError(code if code in SAFE_CODES or off else "wallet_unavailable", status)
                     return result
         except WalletError:
             raise
@@ -106,17 +108,17 @@ def configured_wallet() -> CentralWallet:
 
 
 def conversion_provider() -> CentralWallet:
-    # A Central ainda precisa atestar a origem do saldo e a cobrança 1:1.
-    # Os ensaios injetam um provedor sintético. Nunca enviar conversões à carteira legada.
-    raise WalletError("diamond_conversion_unavailable", 503)
+    """Quem cobra a conversão. Separado para os ensaios trocarem por um provedor sintético."""
+    return configured_wallet()
 
 
 def provider_for(product: str):
-    if product != diamonds.PRODUCT:
-        return configured_wallet()
-    if not settings.LOCAL:
-        raise WalletError("diamond_conversion_unavailable", 503)
-    return conversion_provider()
+    return conversion_provider() if product == diamonds.PRODUCT else configured_wallet()
+
+
+def require_gate() -> None:
+    if not diamond_gate.is_open():
+        raise WalletError("diamond_conversion_unavailable", 409)
 
 
 def delegated(request) -> tuple[str, str]:
@@ -185,6 +187,8 @@ def prepare(request, player: Player, product: str, quantity=1) -> dict:
         raise WalletError("invalid_product")
     if type(quantity) is not int or not 1 <= quantity <= (diamonds.MAX_CONVERSION if conversion else 1):
         raise WalletError("wallet_invalid_quantity")
+    if conversion:
+        require_gate()
     client = provider_for(product) if conversion else None
     if migrated(product):
         raise WalletError("wallet_product_migrated", 409)
@@ -204,12 +208,17 @@ def prepare(request, player: Player, product: str, quantity=1) -> dict:
             intent.save()
     # o registro é idempotente no central; uma interrupção deixa a intenção pronta para nova tentativa
     registered = registration(intent)
-    quote = (client or configured_wallet()).call("/intents", data=registered)
+    try:
+        quote = (client or configured_wallet()).call("/intents", data=registered)
+    except WalletError as error:
+        if conversion and error.code == "invalid_product":    # a Central está com a conversão desligada
+            raise WalletError("diamond_conversion_unavailable", 409) from None
+        raise
     price = quote.get("price")
     if conversion:
         if (type(price) is not int or price != quantity or quote.get("currency") != "Marizetes"
                 or quote.get("intentId") != registered["intentId"] or quote.get("expiresAt") != registered["expiresAt"]
-                or quote.get("funding") != diamonds.FUNDING):
+                or not diamond_gate.accepts(quote.get("funding"))):
             raise WalletError("diamond_quote_refused", 409)
         updated = WalletIntent.objects.filter(pk=intent.pk, price__isnull=True, state="registered").update(price=price)
         intent.refresh_from_db()
@@ -235,6 +244,11 @@ def confirm(request, player: Player, intent_id: str, key: str) -> tuple[dict, in
         conversion = intent.product == diamonds.PRODUCT
         if intent.state in ("void", "compensated", "delivered"):
             return {"intent": envelope(intent)}, 200
+        if conversion and not diamond_gate.is_open():
+            if intent.state == "registered":
+                require_gate()
+            # porta fechada: nada de nova cobrança; o que já foi cobrado chega pela fila
+            return {"intent": envelope(intent), "pending": True}, 202
         client = provider_for(intent.product) if conversion else None
         if conversion:
             key = str(intent.pk)  # Retentativas e sessões concorrentes usam a mesma chave para a cobrança.
@@ -286,7 +300,7 @@ def remember(intent_id, result: dict) -> None:
                 or (intent.central_purchase_id and intent.central_purchase_id != purchase_id):
             raise WalletError("wallet_receipt_refused", 503)
         receipt = result["receipt"]
-        if intent.product == diamonds.PRODUCT and (receipt.get("funding") != diamonds.FUNDING
+        if intent.product == diamonds.PRODUCT and (not diamond_gate.accepts(receipt.get("funding"))
                 or type(receipt.get("price")) is not int or receipt["price"] != intent.quantity
                 or receipt.get("currency") != "Marizetes"):
             raise WalletError("wallet_receipt_refused", 503)
@@ -322,7 +336,7 @@ def project(event) -> str:
     fields = EVENT_FIELDS | {"funding"} if conversion else EVENT_FIELDS
     if not isinstance(event, dict) or set(event) != fields or event["action"] not in ("apply", "void"):
         raise WalletError("projection_refused", 409)
-    if conversion and (not settings.LOCAL or event["funding"] != diamonds.FUNDING):
+    if conversion and not diamond_gate.accepts(event["funding"]):
         raise WalletError("projection_refused", 409)
     try:
         event_id, purchase_id, intent_id = (uuid.UUID(str(event[k])) for k in ("eventId", "purchaseId", "intentId"))
@@ -335,7 +349,8 @@ def project(event) -> str:
         if (not player or not intent or intent.subject != event["subject"] or intent.product != event["product"]
                 or type(event["quantity"]) is not int or intent.quantity != event["quantity"]
                 or intent.fingerprint != event["fingerprint"] or intent.fingerprint != fingerprint(intent)
-                or (conversion and (intent.price != intent.quantity or intent.state == "registered"))
+                or (conversion and (intent.price != intent.quantity or intent.state == "registered"
+                                    or (intent.receipt or {}).get("funding") not in (None, event["funding"])))
                 or (intent.central_purchase_id and intent.central_purchase_id != purchase_id)):
             raise WalletError("projection_refused", 409)
         prior = WalletDelivery.objects.filter(event_id=event_id).first()
@@ -360,8 +375,10 @@ def project(event) -> str:
         if conversion:
             if not void:
                 try:
-                    diamonds.record(player, diamonds.Kind.CREDIT, intent.quantity, source="marizetes_conversion",
-                                    reference=purchase_id, sandbox=True)
+                    # carteira que a Loja VIP lê (a sintética só existe em ensaio local)
+                    diamonds.record(player, diamonds.Kind.CREDIT, intent.quantity,
+                                    source=diamond_gate.GATES["marizetes"]["entry"],
+                                    reference=purchase_id, sandbox=vip_shop.sandbox())
                 except S.GameError:
                     raise WalletError("diamond_credit_pending", 409) from None
         elif perk_id:
@@ -378,6 +395,8 @@ def project(event) -> str:
         Ledger.objects.create(player=player, action="marizetes_void" if void else "marizetes_delivery",
                               points_after=player.points, fragments_after=player.fragments,
                               detail={"product": intent.product, "purchase": str(purchase_id),
+                                      **({"quantity": intent.quantity, "funding": event["funding"]}
+                                         if conversion else {}),
                                       **({"perk": perk_id} if perk_id else {}),
                                       "subscriber_until": player.subscriber_until.isoformat()
                                       if player.subscriber_until else None})
