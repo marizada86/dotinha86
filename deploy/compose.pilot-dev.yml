@@ -31,3 +31,31 @@ services:
     mem_limit: 256m
     pids_limit: 64
     labels: {traefik.enable: "false"}
+  # faxina (PLAN-DOTA86-063): apaga o item quebrado há mais de 24 h, mesmo de quem não abre o jogo
+  janitor:
+    profiles: ["pilot-social"]
+    image: dota86-api:${DOTA86_COMMIT:?commit do pacote}
+    pull_policy: never
+    read_only: true
+    tmpfs: ["/tmp:size=16m,mode=1777"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+    logging: {driver: local, options: {max-size: 10m, max-file: "3"}}
+    env_file: [./secrets/api.env]
+    environment:
+      DJANGO_DEBUG: "0"
+      DJANGO_ALLOWED_HOSTS: dota86-dev.marizverso.com,api
+      DOTA86_PUBLIC_URL: https://dota86-dev.marizverso.com
+      DOTA86_FEDERATION_ENABLED: "0"
+      DOTA86_WALLET_ENABLED: "0"
+      DOTA86_WARM_CACHES: "0"
+      POSTGRES_HOST: db
+      POSTGRES_DB: dota86
+      POSTGRES_USER: dota86
+    command: ["python", "manage.py", "broken_expire", "--every", "900"]
+    depends_on: {api: {condition: service_healthy}}
+    networks: [db]
+    mem_limit: 256m
+    pids_limit: 64
+    labels: {traefik.enable: "false"}

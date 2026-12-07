@@ -1,6 +1,22 @@
 {
   "patches": [
     {
+      "version": "2026-12-07.5",
+      "date": "2026-12-07",
+      "title": "Carreira, Ranked e Decks",
+      "items": [
+        {"kind": "novidade", "text": "Carreira: o caminho de um time até o TI. Escolha a região e passe por Pro Net, Campeonato Regional, Eliminatórias Abertas e Fechadas, Road to TI e The International, com os times de 2026. Dá para começar sem deck salvo e trocar de região quando quiser. Contas antigas começam no Campeonato Regional."},
+        {"kind": "novidade", "text": "Coleção: 75 cartas novas de pro-player, de 15 times da Europa e da América do Norte."},
+        {"kind": "novidade", "text": "Missões diárias e recompensa semanal no Início."},
+        {"kind": "novidade", "text": "Decks: cartas do pro-player e do herói à vista e uma mochila de 6 espaços para Início, Mid e Late, cada uma com a sua loja."},
+        {"kind": "novidade", "text": "Batalha: chance estimada de vitória e os itens dos heróis adversários durante a partida."},
+        {"kind": "ajuste", "text": "Ranked: agora só abre com uma defesa ativa. As cartas na defesa não lutam em outro lugar nem podem ser desmontadas, fundidas, queimadas ou trocadas. Dá para tirar a defesa quando quiser."},
+        {"kind": "ajuste", "text": "Durabilidade dos itens: Comum 2 a 6 (antes 2 a 4), Rara 5 a 8 (antes 3 a 5), Épica 7 a 10 (antes 4 a 6) e Lendária 9 a 12 (antes 5 a 7)."},
+        {"kind": "ajuste", "text": "Item quebrado sai do deck e some em 24 horas se não for consertado na Oficina."},
+        {"kind": "ajuste", "text": "A partida vale desde o início: fechar a janela não cancela, e a tela fica travada até acabar o tempo do combate."}
+      ]
+    },
+    {
       "version": "2026-12-07.4",
       "date": "2026-12-07",
       "title": "Comunidade",
@@ -34,6 +50,16 @@
       "feature": "sponsorship",
       "items": [
         {"kind": "novidade", "text": "Patrocínio: cartas de time e de pro-player rendem Pontos em 4 janelas por dia. Toque em Resgatar no Início; os detalhes estão no Manual."}
+      ]
+    },
+    {
+      "version": "2026-12-05.1",
+      "date": "2026-12-05",
+      "title": "Coleções, Oficina e Roleta",
+      "items": [
+        {"kind": "novidade", "text": "A Roleta traz prêmios de 10, 25 e 50 Fragmentos. Consulte as chances na página e retome um giro interrompido pelo navegador."},
+        {"kind": "novidade", "text": "Expanda cada coleção para consultar suas cartas. Na Oficina, favorite itens para forjar ou reparar em lote."},
+        {"kind": "ajuste", "text": "Vire manualmente as cartas dos baús e dos pacotes. A Loja oferece até cinco avulsas diferentes por janela."}
       ]
     },
     {
