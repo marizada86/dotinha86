@@ -85,6 +85,7 @@ RARITY_ODDS = {"common": 0.70, "rare": 0.22, "epic": 0.07, "legendary": 0.01}
 #   ITEM_RARITY_ODDS: chances de raridade só para itens (iniciais e completos); None = as mesmas dos outros tipos.
 #   STARTER_ITEM_MAX_RARITY: teto de raridade dos itens dos baús do pacote inicial (ex.: "rare" = nenhum item Épico+); None = sem teto.
 #   PITY_NO_ITEM: a carta garantida da sorte acumulada nunca é item (senão a garantia desfaria o item raro).
+#                 Exceção: no Baú de Itens, que só traz itens, a garantida é um item (PLAN-DOTA86-074 A1).
 ITEM_RARITY_ODDS: dict | None = {"common": 0.90, "rare": 0.085, "epic": 0.013, "legendary": 0.002}
 STARTER_ITEM_MAX_RARITY: str | None = "rare"
 PITY_NO_ITEM = True

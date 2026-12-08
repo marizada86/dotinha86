@@ -11,20 +11,12 @@ body:has(.challenge-modal) { overflow: hidden; }
 .challenge h1, .challenge h2, .challenge h3, .challenge p { margin: 0; }
 .challenge-bar { justify-content: space-between; flex-wrap: nowrap; padding: 12px 16px; border-bottom: 1px solid var(--pedra-600); }
 .challenge-scroll { flex: 1 1 auto; align-content: start; overflow: auto; overscroll-behavior: contain; padding: 16px; min-height: 0; min-width: 0; }
-.challenge-head { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-.challenge-head > .grid { gap: 8px; }
-.challenge-opponent { border-inline-start: 1px solid var(--pedra-600); padding-inline-start: 20px; }
 .challenge-select { display: grid; gap: 4px; max-width: 310px; }
 .challenge-select select { min-width: 0; min-height: 40px; width: 100%; }
 .challenge-editor { min-width: 0; margin: 0; padding: 0; border: 0; }
 .challenge-editor [hidden] { display: none; }
 .challenge-build-head { justify-content: space-between; }
-.challenge-positions, .challenge-build { display: grid; gap: 8px; }
-.challenge-positions { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-.challenge-positions button { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 6px; text-align: start; }
-.challenge-position-name { display: grid; min-width: 0; overflow-wrap: anywhere; }
-.challenge-positions button small { color: var(--texto-2); }
-.challenge-positions button[aria-pressed="true"] { border-color: var(--ouro); box-shadow: inset 0 0 0 1px var(--ouro); }
+.challenge-build { display: grid; gap: 8px; }
 .challenge-build { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: stretch; }
 .challenge-phase { display: grid; align-content: start; min-width: 0; min-height: 320px; height: 320px; gap: 8px; overflow: auto; }
 .challenge-phase > button { justify-self: start; }
@@ -42,34 +34,17 @@ body:has(.challenge-modal) { overflow: hidden; }
 .challenge-power { display: inline-flex; align-items: baseline; gap: 6px; width: fit-content; font-variant-numeric: tabular-nums; }
 .challenge-power-you { color: var(--luz); }
 .challenge-power-opponent { color: var(--sombra); }
-.challenge-opponent > .pve-level { display: flex; width: fit-content; margin-top: 2px; }
-.challenge-opponent-heroes { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
-.challenge-opponent-hero { display: grid; justify-items: center; align-content: start; gap: 3px; min-width: 0; text-align: center; }
-.challenge-opponent-hero-name { display: grid; min-width: 0; max-width: 100%; line-height: 1.1; }
-.challenge-opponent-hero-name small { color: var(--texto-2); }
-.challenge-opponent-hero-name { align-content: end; min-height: 3.3em; }
-.challenge-opponent-pro { display: flex; flex-wrap: wrap; align-content: end; justify-content: center; column-gap: 3px; width: 100%; min-width: 0; min-height: 2.6em; font-size: 12px; line-height: 1.3; }
-.challenge-opponent-pro b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.challenge-opponent-pro small { color: var(--texto-2); }
 .challenge-build-note { justify-content: space-between; }
 .challenge-build-note p { margin: 0; flex: 1 1 220px; }
-.challenge-opponent-bag { display: grid; grid-template-columns: repeat(3, 14px); gap: 2px; }
-.challenge-opponent-bag i { width: 14px; height: 14px; border: 1px solid var(--pedra-600); border-radius: 2px; background: var(--pedra-800); }
-.challenge-opponent-hero-name b { display: -webkit-box; font-size: 12px; overflow: hidden; overflow-wrap: anywhere; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 
 @media (max-width: 850px) {
   .challenge-build { grid-template-columns: 1fr; }
-  .challenge-positions { grid-template-columns: repeat(auto-fit, minmax(115px, 1fr)); }
-  .challenge-opponent-heroes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
 @media (max-width: 480px) {
   .challenge-modal { padding: 6px; }
   .challenge-dialog { max-height: calc(100dvh - 12px); }
   .challenge-scroll { padding: 10px; }
-  .challenge-head { grid-template-columns: 1fr; gap: 12px; }
-  .challenge-opponent { border-inline-start: 0; border-top: 1px solid var(--pedra-600); padding: 10px 0 0; }
-  .challenge-opponent-heroes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .challenge-footer-actions { justify-content: stretch; }
   .challenge-footer-actions button { flex: 1 1 auto; }
 }
@@ -94,3 +69,24 @@ body:has(.challenge-modal) { overflow: hidden; }
 @media (max-width: 480px) {
   .shop-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
 }
+
+/* Campo único com as cartas completas e janela das lojas (PLAN-DOTA86-074, ajuste do playtest) */
+.challenge-tools { align-items: flex-end; gap: 12px; }
+.challenge-opponent { gap: 8px; }
+.challenge-mine { border-top: 1px solid var(--pedra-600); padding-top: 12px; }
+.challenge-opponent-head { align-items: baseline; gap: 4px 12px; }
+.challenge-opponent-head p { margin: 0; }
+.challenge-team { display: grid; grid-template-columns: repeat(5, minmax(168px, 1fr)); gap: 8px; overflow-x: auto; padding: 3px; }
+.challenge-column { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.challenge-column > .card { flex: 1 1 auto; }
+.challenge-column-pos { font-size: 12px; color: var(--texto-2); }
+.challenge-column .slot-empty { min-height: 236px; }
+.challenge-bag, .challenge button.challenge-bag { display: grid; grid-template-columns: repeat(3, 40px); gap: 3px; justify-content: center; padding: 6px; min-height: 0; background: var(--pedra-800); border: 1px solid var(--pedra-600); border-radius: var(--raio); }
+.challenge-bag i { width: 40px; height: 30px; border: 1px dashed var(--pedra-600); border-radius: var(--raio); }
+.challenge button.challenge-bag:hover { border-color: var(--ouro); }
+.hero-dialog { width: min(980px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: 0; color: var(--texto); background: var(--pedra-900); border: 1px solid var(--pedra-500); border-radius: var(--raio); }
+.hero-dialog::backdrop { background: color-mix(in srgb, var(--pedra-950) 82%, transparent); }
+.hero-dialog-body { padding: 16px; }
+.hero-dialog-head { justify-content: space-between; flex-wrap: nowrap; }
+.hero-dialog-head h3 { margin: 0; }
+.challenge-editor[hidden] { display: none; }

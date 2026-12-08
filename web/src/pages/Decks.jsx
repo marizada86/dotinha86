@@ -1,3 +1,4 @@
+import { tint } from "../tint.jsx";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Card from "../Card.jsx";
 import { api } from "../api.js";
@@ -39,7 +40,7 @@ function PositionCards({ cat, byId, slot, onPick }) {
     return (                                                       // a carta inteira; clicar nela também troca
       <div key={kind} className="deck-position-slot">
         <Card cat={cat} card={card} onClick={open} />
-        {roleMismatch && <small className="warn"><Glyph id="alert" size={12} /> Fora de posição</small>}
+        {roleMismatch && <small className="bad"><Glyph id="alert" size={12} /> Fora de posição</small>}
         <button type="button" className="small" aria-label={`Trocar ${label}: ${definition?.name}`} onClick={open}>Trocar {label}</button>
       </div>
     );
@@ -325,7 +326,7 @@ export default function Decks({ ctx }) {
           <select value={deck.tactic} onChange={(e) => setDeck({ ...deck, tactic: e.target.value })}>
             {Object.entries(cat.tactics).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
           </select>
-          <small className="muted">{tacticText(cat.rules, deck.tactic)}</small>
+          <small className="muted">{tint(tacticText(cat.rules, deck.tactic))}</small>
         </label>
         <div className="field">
           <span>Carta de time</span>

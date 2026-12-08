@@ -30,3 +30,23 @@ class PityNoItemTests(TestCase):
         self.assertIn(cards[0].kind, ("hero", "pro", "team"))
         self.assertEqual(cards[0].rarity, "epic")
         self.assertTrue(all(c.kind == "item" for c in cards[1:]))     # o resto do baú segue como sorteado
+
+
+class ItemChestGuaranteeTests(TestCase):
+    """PLAN-DOTA86-074 A1: no Baú de Itens a carta garantida é um item; nos outros temáticos nada muda."""
+
+    def open(self, theme, position=None):
+        p = make_player(f"tema_{theme}", points=1000)
+        p.pity_epic = E.PITY["epic"]
+        p.save(update_fields=["pity_epic"])
+        with mock.patch.object(E, "draw_rarity", lambda rng, kind=None: "common"):
+            return S.open_chest(p.pk, "themed", theme, position)
+
+    def test_item_chest_guarantee_is_an_item(self):
+        cards = self.open("items")
+        self.assertEqual((cards[0].kind, cards[0].rarity), ("item", "epic"))
+        self.assertTrue(all(c.kind == "item" for c in cards))
+
+    def test_hero_chest_guarantee_stays_a_hero(self):
+        cards = self.open("heroes")
+        self.assertEqual((cards[0].kind, cards[0].rarity), ("hero", "epic"))

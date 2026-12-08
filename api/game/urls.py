@@ -167,4 +167,5 @@ urlpatterns = [
     path("playtest/defenses", pv.defenses),
     path("matches/<int:match_id>", v.match_detail),
     path("matches/<int:match_id>/watched", v.match_watched),
+    path("matches/<int:match_id>/seen", v.match_seen),
 ]

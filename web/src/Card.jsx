@@ -4,6 +4,8 @@ import CardArt from "./CardArt.jsx";
 import { brokenDeadline } from "./brokenItem.js";
 import { ATTR_LABEL, ATTR_SHORT, PHASES, PHASE_LABEL, cardStats, fmt1, fmtPct } from "./cardStats.js";
 import { AttrGlyph, Glyph, PosGlyph } from "./Icons.jsx";
+import Tip from "./Tip.jsx";
+import { tint } from "./tint.jsx";
 
 // Carta do Dota86 (bíblia visual §6): moldura chanfrada na cor da raridade, gema com forma por raridade,
 // arte (procedural por enquanto), nome e os números que decidem o trunfo, já efetivos para a cópia.
@@ -52,7 +54,7 @@ export default function Card({ cat, card, selected, onClick, count, children, si
         <span className="name">{name}</span>
         {st.headline && (
           <span className={`head ${st.below ? "bad" : ""}`}>
-            <small>{st.headline.label}</small> {st.headline.value}
+            <small>{st.headline.label}</small> <span className={String(st.headline.value).startsWith("+") ? "ok" : undefined}>{st.headline.value}</span>
           </span>
         )}
         {children}
@@ -83,15 +85,17 @@ export default function Card({ cat, card, selected, onClick, count, children, si
 
       <span className="name" title={name}>{name}</span>
       <Sub st={st} />
-      <Band st={st} size={size} />
+      <Band st={st} size={size} xpBar={card.rarity !== "common" && card.xp !== null} />
       {size === "l" && <Rules st={st} card={card} />}
 
       <div className="c-foot">
         {st.below && (
-          <span className="small bad">potencial {Math.round(st.potential * 100)}% · requer {RARITY_LABEL[st.required]}</span>
+          <span className="small"><Tip text={`Potencial é quanto esta cópia vale hoje. A carta pede raridade ${RARITY_LABEL[st.required]}; abaixo disso perde 15% por degrau. Funda até ${RARITY_LABEL[st.required]} para chegar a 100%.`}>
+            <span className="bad">potencial {Math.round(st.potential * 100)}%</span> · <span className={`rar-name rar-${st.required}`}>requer {RARITY_LABEL[st.required]}</span></Tip></span>
         )}
         {st.kind === "pro" && st.cap < st.maxLevel && (
-          <span className="small muted">teto {st.cap} · {RARITY_LABEL[st.required]} libera {st.maxLevel}</span>
+          <span className="small muted"><Tip text={`Teto é o nível máximo que a raridade desta cópia aproveita: hoje ${st.cap}. Com raridade ${RARITY_LABEL[st.required]} o teto sobe para ${st.maxLevel}.`}>
+            teto {st.cap} · <span className={`rar-name rar-${st.required}`}>{RARITY_LABEL[st.required]} libera {st.maxLevel}</span></Tip></span>
         )}
         {card.durability_max ? <Durability card={card} /> : null}
         {(card.in_deck || card.in_defense || card.forged || card.locked || marks?.length > 0) && (
@@ -130,7 +134,7 @@ function Sub({ st }) {
 }
 
 // Faixa central por tipo (bíblia §6.2, PLAN-DOTA86-009 §2).
-function Band({ st, size }) {
+function Band({ st, size, xpBar }) {
   if (st.kind === "hero") {
     return (
       <div className="band">
@@ -143,7 +147,7 @@ function Band({ st, size }) {
           ))}
         </div>
         <span className="small muted">
-          <span className={st.strong ? "" : "hl"}>push {fmt1(st.push)}</span> · farm {fmt1(st.farm)}×
+          <span className={st.strong ? "" : "hl"}>push {fmt1(st.push)}</span> · <span className={Number(st.farm.toFixed(1)) > 1 ? "ok" : Number(st.farm.toFixed(1)) < 1 ? "bad" : ""}>farm {fmt1(st.farm)}×</span>
           {!st.strong && " · perfil push"}
         </span>
       </div>
@@ -155,12 +159,13 @@ function Band({ st, size }) {
     return (
       <div className="band">
         <span className="line">
-          <b className="num">nv {lvl}/{st.cap}</b> <span className="muted">+{fmtPct(st.levelBonus)} de poder</span>
+          <b className="num">nv {lvl}/{st.cap}</b> <span className="ok">+{fmtPct(st.levelBonus)} de poder</span>
         </span>
-        <div className="bar xp" title={`${st.xp}/${st.nextLevelXp ?? "?"} XP`}><i style={{ width: `${xpPct}%` }} /></div>
-        {st.level > st.cap && <span className="small muted">nível {st.level} limitado pelo teto</span>}
+        {xpBar && <div className="bar xp" title={`${st.xp}/${st.nextLevelXp ?? "?"} XP`}><i style={{ width: `${xpPct}%` }} /></div>}
+        {st.level > st.cap && <span className="small bad">nível {st.level} limitado pelo teto</span>}
         <span className="sigs" aria-label={`Assinaturas: ${st.signatures.map((s) => s.name).join(", ")}`}>
-          <small className="muted">assinatura +{fmtPct(st.signatureBonus)}</small>
+          <small className="muted"><Tip text={`Heróis de assinatura: ${st.signatures.map((s) => s.name).join(", ")}. Jogando com um deles, o poder sobe ${fmtPct(st.signatureBonus)}.`}>
+            assinatura <span className="ok">+{fmtPct(st.signatureBonus)}</span></Tip></small>
           {size === "l"
             ? <span className="small">{st.signatures.map((s) => s.name).join(", ")}</span>
             : st.signatures.map((s) => <span key={s.id} className="sig" title={s.name}>{monogram(s.name)}</span>)}
@@ -174,12 +179,12 @@ function Band({ st, size }) {
         <span className="chips">
           {st.attrs.map((a) => (
             <span key={a.attr} className="chip" title={ATTR_LABEL[a.attr]}>
-              <AttrGlyph attr={a.attr} size={12} /> <b className="num">+{fmt1(a.value)}</b> {ATTR_SHORT[a.attr]}
+              <AttrGlyph attr={a.attr} size={12} /> <b className="num ok">+{fmt1(a.value)}</b> {ATTR_SHORT[a.attr]}
             </span>
           ))}
         </span>
-        {st.passiveText && <span className="small">passiva <b>{st.passiveText}</b></span>}
-        {st.push > 0 && <span className="small muted">push +{fmt1(st.push)}</span>}
+        {st.passiveText && <span className="small">passiva <b className="ok">{st.passiveText}</b></span>}
+        {st.push > 0 && <span className="small muted">push <span className="ok">+{fmt1(st.push)}</span></span>}
       </div>
     );
   }
@@ -188,9 +193,10 @@ function Band({ st, size }) {
     const counts = size === "l" ? Object.entries(st.bonusByCount) : [["5", st.bonusByCount[5]]];
     return (
       <div className="band">
-        <span className="small">assinatura <b>+{fmtPct(st.signatureBonus)}</b>{fav}</span>
+        <span className="small"><Tip text={`Assinatura do time: usando no deck a tática ${st.tacticLabel}, o bônus de time cresce ${fmtPct(st.signatureBonus)}${fav}.`}>
+          assinatura <b className="ok">+{fmtPct(st.signatureBonus)}</b>{fav}</Tip></span>
         <span className="small">
-          {counts.map(([n, b]) => `${n} pro-players do time +${fmtPct(b)}`).join(" · ")}
+          {tint(counts.map(([n, b]) => `${n} pro-players do time +${fmtPct(b)}`).join(" · "))}
         </span>
       </div>
     );
@@ -228,13 +234,14 @@ function Durability({ card }) {
   const broken = card.durability === 0;
   const low = card.durability / card.durability_max <= 0.34;
   const range = card.durability_range;
-  const title = range ? `Durabilidade máxima ${card.durability_max} (${RARITY_LABEL[card.rarity]}: ${range[0]}–${range[1]})` : undefined;
+  const help = "Durabilidade é quantas partidas o item ainda aguenta: gasta quando é comprado na partida. Em zero ele quebra e precisa de reparo na Oficina."
+    + (range ? ` Máxima desta cópia: ${card.durability_max} (${RARITY_LABEL[card.rarity]}: ${range[0]}–${range[1]}).` : "");
   return (
     <>
-      <span className={`small ${broken ? "bad" : "muted"}`} title={title}>
+      <span className={`small ${broken || low ? "bad" : "muted"}`}>
         {(broken || low) && <Glyph id="gear-broken" size={13} />}{" "}
-        {broken ? `quebrado${brokenDeadline(card) ? ` · ${brokenDeadline(card)}` : ""}: repare na Oficina` : `durabilidade ${card.durability}/${card.durability_max}`}
-        {isTopDurability(card) && <> <span className="dur-top">resistente</span></>}
+        <Tip text={help}>{broken ? `quebrado${brokenDeadline(card) ? ` · ${brokenDeadline(card)}` : ""}: repare na Oficina` : `durabilidade ${card.durability}/${card.durability_max}`}</Tip>
+        {isTopDurability(card) && <> <span className="dur-top"><Tip text="Resistente: esta cópia saiu com a maior durabilidade máxima possível para a raridade dela.">resistente</Tip></span></>}
       </span>
       <span className={`segs ${low ? "low" : ""}`} aria-hidden="true">
         {Array.from({ length: card.durability_max }, (_, i) => <i key={i} className={i < card.durability ? "on" : ""} />)}

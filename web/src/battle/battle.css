@@ -196,3 +196,10 @@ body:has(.guide-balloon.sheet) .bt-ov { bottom: 240px; }
 .ub-notice p { margin: 0; flex: 1 1 260px; }
 .ub-actions { gap: 6px; flex-wrap: wrap; }
 @media (max-width: 520px) { .ub-notice { bottom: 68px; } .ub-actions { width: 100%; } .ub-actions button { flex: 1; } }
+
+/* Resultado em janela por cima da batalha (PLAN-DOTA86-074, ajuste do playtest) */
+.bt-pop { position: fixed; inset: 0; z-index: 5; display: grid; place-items: center; padding: 16px; background: color-mix(in srgb, var(--pedra-950) 78%, transparent); }
+.bt-pop-box { display: grid; gap: 12px; width: min(620px, 100%); max-height: calc(100dvh - 32px); overflow: auto; background: var(--pedra-900); border-radius: var(--raio); }
+.bt-pop-box:focus { outline: none; }
+.bt-reopen { justify-self: start; }
+.bt-pop-x { justify-self: end; min-width: 40px; min-height: 40px; }

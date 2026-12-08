@@ -1,3 +1,4 @@
+import { tint } from "../tint.jsx";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Card from "../Card.jsx";
 import Lane from "../DeckLanes.jsx";
@@ -227,7 +228,7 @@ export default function Playtest({ ctx }) {
           <select value={deck.tactic} onChange={(e) => setDeck({ ...deck, tactic: e.target.value })}>
             {Object.entries(cat.tactics).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
           </select>
-          <small className="muted">{tacticText(cat.rules, deck.tactic)}</small>
+          <small className="muted">{tint(tacticText(cat.rules, deck.tactic))}</small>
         </label>
         <div className="field">
           <span>Carta de time</span>

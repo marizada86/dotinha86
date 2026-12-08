@@ -131,5 +131,20 @@ class UnseenTests(TestCase):
         ids = [self.play()["id"] for _ in range(4)]
         self.assertEqual([x["id"] for x in self.unseen()], ids[::-1][:3])
 
+    def test_seen_result_clears_this_and_older_but_does_not_count_as_watched(self):
+        """Ajuste do playtest (PLAN-DOTA86-074): quem pula ou abre o resultado não acumula pilha de batalhas."""
+        ids = [self.play()["id"] for _ in range(3)]
+        self.assertEqual(post(self.client, f"matches/{ids[1]}/seen", {}).status_code, 200)
+        self.assertEqual([x["id"] for x in self.unseen()], [ids[2]])
+        self.assertFalse(Match.objects.filter(owner=self.player, watched=True).exists())
+
+    def test_seen_refuses_another_players_match(self):
+        mine = self.play()["id"]
+        other = make_player("nao_vista_intruso")
+        c = Client()
+        c.force_login(other.user)
+        self.assertEqual(post(c, f"matches/{mine}/seen", {}).status_code, 400)
+        self.assertEqual([x["id"] for x in self.unseen()], [mine])
+
     def test_needs_login(self):
         self.assertIn(Client().get("/api/matches/unseen").status_code, (401, 403))

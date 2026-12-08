@@ -1,5 +1,7 @@
+import { tint } from "../tint.jsx";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { api } from "../api.js";
+import Card from "../Card.jsx";
 import DeckBuild, { BuildThumbnail } from "../DeckBuild.jsx";
 import { CardSlot } from "../DeckLanes.jsx";
 import { Glyph, PosGlyph } from "../Icons.jsx";
@@ -8,10 +10,63 @@ import { defenseWarning } from "../defense.js";
 import { GUIDE_CHANGED } from "../guide/Guide.jsx";
 import { relativeLevel } from "../powerLevel.js";
 import ShopDialog from "../ShopDialog.jsx";
+import Tip from "../Tip.jsx";
 import { CardPicker, Skeleton } from "../ui.jsx";
 import ChallengeModal from "./ChallengeModal.jsx";
 
 const format = (number) => Math.round(number).toLocaleString("pt-BR");
+const POWER_HELP = "Power Deck soma a força das cinco posições nas três fases, com cartas, itens, níveis e tática. Serve para comparar times; não é chance de vitória.";
+
+// A mesma fileira para os dois lados, com as cartas completas (PLAN-DOTA86-074, ajuste do playtest). Do seu lado, tocar no
+// pro troca o pro; tocar no herói ou no inventário abre as lojas daquele herói.
+function TeamRow({ cat, columns, label, onPro, onHero }) {
+  const size = cat.rules.max_items ?? 6;
+  return (
+    <div className="challenge-team" role="list" aria-label={label}>
+      {columns.map(({ position, hero, pro, items }) => {
+        const name = hero ? cat.hero[hero.card_id]?.name ?? hero.card_id : "Sem herói";
+        const shown = items.slice(0, size);
+        const bag = (
+          <>
+            <span className="sr-only">{shown.length ? shown.map((card) => cat.item[card.card_id]?.name).join(", ") : "Sem itens"}</span>
+            {Array.from({ length: size }, (_, i) => (shown[i]
+              ? <BuildThumbnail key={i} cat={cat} card={shown[i]} width={40} height={30} />
+              : <i key={i} aria-hidden="true" />))}
+          </>
+        );
+        return (
+          <div className="challenge-column" role="listitem" key={position}>
+            <span className="challenge-column-pos"><PosGlyph pos={position} size={12} /> Pos {position} · {POS_NAME[position]}</span>
+            {pro ? <Card cat={cat} card={pro} onClick={onPro && (() => onPro(position, pro))} />
+              : <button type="button" className="slot-empty" disabled={!onPro} onClick={() => onPro(position)}>+ Pro-player</button>}
+            {hero ? <Card cat={cat} card={hero} onClick={onHero && (() => onHero(position))} />
+              : <button type="button" className="slot-empty" disabled={!onHero} onClick={() => onHero(position)}>+ Herói</button>}
+            {onHero ? <button type="button" className="challenge-bag" data-bag={position} aria-label={`Inventário e lojas de ${name}`} onClick={() => onHero(position)}>{bag}</button>
+              : <span className="challenge-bag" role="group" aria-label={`Itens de ${name}`}>{bag}</span>}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+// Janela das lojas de um herói. É um <dialog> nativo: a loja e o seletor abrem por cima dele.
+function HeroDialog({ title, onClose, children }) {
+  const ref = useRef(null);
+  useEffect(() => { if (!ref.current.open) ref.current.showModal(); }, []);
+  return (
+    <dialog ref={ref} className="hero-dialog" aria-label={title} onClose={onClose}
+      onClick={(event) => { if (event.target === ref.current) ref.current.close(); }}>
+      <div className="grid hero-dialog-body">
+        <header className="row hero-dialog-head">
+          <h3>{title}</h3>
+          <button type="button" className="ghost icon" aria-label="Fechar lojas" onClick={() => ref.current.close()}><Glyph id="close" size={18} /></button>
+        </header>
+        {children}
+      </div>
+    </dialog>
+  );
+}
 
 export default function Challenge({ ctx, decks, selected, mode, opponent, opponentDetails, opponentHeroes = [], opponentPros = [], opponentPower, career, training, tip, onCancel, onSaved, onStart }) {
   const { cat, confirm, setLeaveGuard, notify } = ctx;
@@ -20,6 +75,7 @@ export default function Challenge({ ctx, decks, selected, mode, opponent, oppone
   const [cards, setCards] = useState(null);
   const [cardError, setCardError] = useState("");
   const [position, setPosition] = useState(1);
+  const [heroOpen, setHeroOpen] = useState(false);
   const [lineup, setLineup] = useState(false);
   const [picker, setPicker] = useState(null);
   const [shop, setShop] = useState(null);
@@ -112,7 +168,12 @@ export default function Challenge({ ctx, decks, selected, mode, opponent, oppone
     if (result.error) setError(result.error);
     else setDraft(result.deck);
   };
-  const editCard = (kind, label, card) => setPicker({ kind, title: label, position: slot.position, keep: card });
+  const editCard = (kind, label, card, at = slot.position) => setPicker({ kind, title: label, position: at, keep: card });
+  const openHero = (at) => {
+    setPosition(at);
+    if (draft.slots.find((entry) => entry.position === at)?.hero) setHeroOpen(true);
+    else editCard("hero", "Escolher herói", undefined, at);
+  };
   // Loja da fase (B-018): a carta escolhida entra no fim da fila de onde a loja foi aberta e a preparação volta.
   const buy = (card, queue) => {
     const placed = placeCard(cat, draft, card, shop.position, undefined, queue);
@@ -134,8 +195,8 @@ export default function Challenge({ ctx, decks, selected, mode, opponent, oppone
         </button>
       </header>
       <div className="grid challenge-scroll">
-      <header className="panel challenge-head">
-        <div className="grid">
+      <div className="panel grid challenge-field">
+        <header className="challenge-tools row">
           <label className="challenge-select">Seu deck
             <select value={saved.id} disabled={!!busy} onChange={(event) => switchDeck(event.target.value)}>
               {decks.map((deck) => <option key={deck.id} value={deck.id}>{deck.name}</option>)}
@@ -144,99 +205,91 @@ export default function Challenge({ ctx, decks, selected, mode, opponent, oppone
           {provisional && <button type="button" disabled={!!busy} onClick={() => run("draw", async () => {
             if (await mayDiscard()) resetDraft(normalizeDeck((await api(training.path)).deck));
           })}>Sortear formação</button>}
-          {provisional && <span className="small muted">Cartas emprestadas só jogam no Pro Net e não recebem XP.</span>}
-          {tip && <span className="small muted">{tip}</span>}
+          <button type="button" aria-expanded={lineup} aria-controls="challenge-lineup" disabled={!cards} onClick={() => setLineup(!lineup)}>Time e tática</button>
           {preview?.completo && <span className="small challenge-power challenge-power-you">
-            <span>Power Deck</span> <b>{format(preview.potenciais.poder_efetivo)}</b>
+            <Tip text={POWER_HELP}>Power Deck</Tip> <b>{format(preview.potenciais.poder_efetivo)}</b>
           </span>}
-        </div>
-        <div className="challenge-opponent">
-          <span className="small muted">Adversário</span>
-          <h2 className={`pve-opponent-name ${level.tone}`}>{opponent}</h2>
-          <div className="small muted">{opponentDetails}</div>
-          {opponentPower != null && <span className="small challenge-power challenge-power-opponent">
-            <span>Power Deck adversário</span> <b>{format(opponentPower)}</b>
-          </span>}
-          {opponentPower != null && level.tone !== "unknown" && <span className={`small pve-level ${level.tone}`}><b aria-hidden="true">{level.icon}</b> {level.label}</span>}
-          {opponentHeroes.length > 0 && <p className="small muted">Inventário do adversário: os itens aparecem nas lojas da batalha.</p>}
-          {opponentHeroes.length > 0 && <div className="challenge-opponent-heroes" role="list" aria-label="Heróis, pro-players e inventários do adversário">
-            {opponentHeroes.map((heroId, index) => {
-              const name = cat.hero[heroId]?.name ?? heroId;
-              const pro = opponentPros[index];
-              const proName = pro && (cat.pro[pro.id]?.name ?? pro.id);
-              return <div className="challenge-opponent-hero" role="listitem" key={`${heroId}-${index}`} title={`${POS_NAME[index + 1] ?? `Posição ${index + 1}`} · ${name}`}>
-                {pro && <>
-                  <span className="challenge-opponent-pro" title={`Pro-player: ${proName} · nível ${pro.level}`}>
-                    <b>{proName}</b> <small>- Nv {pro.level}</small>
-                  </span>
-                  <BuildThumbnail cat={cat} card={{ kind: "pro", card_id: pro.id }} width={54} height={42} />
-                </>}
-                <span className="challenge-opponent-hero-name"><small>Pos {index + 1}</small><b>{name}</b></span>
-                <BuildThumbnail cat={cat} card={{ kind: "hero", card_id: heroId }} width={54} height={42} />
-                <span className="challenge-opponent-bag" role="group" aria-label={`Itens de ${name}`}>
-                  <span className="sr-only">Sem itens</span>
-                  {Array.from({ length: cat.rules.max_items ?? 6 }, (_, slotIndex) => <i key={slotIndex} aria-hidden="true" />)}
-                </span>
-              </div>;
-            })}
-          </div>}
-        </div>
-      </header>
-
-      {cardError && <p className="error" role="alert">Não foi possível carregar a coleção. {cardError}</p>}
-      {!cards && !cardError && <Skeleton lines={4} />}
-      {cards && (
-        <fieldset className="challenge-editor grid" disabled={!!busy}>
-          <legend className="sr-only">Editor de build</legend>
-          <div className="challenge-build-head row">
-            <h2>Build por herói</h2>
-            <button type="button" aria-expanded={lineup} aria-controls="challenge-lineup" onClick={() => setLineup(!lineup)}>Editar time e tática</button>
-          </div>
-          <div className="challenge-positions" aria-label="Posições do time" role="group">
-            {draft.slots.map((entry) => {
-              const hero = byId[entry.hero];
-              return (
-                <button type="button" key={entry.position} aria-pressed={entry.position === slot.position} onClick={() => setPosition(entry.position)}>
-                  {hero && <BuildThumbnail cat={cat} card={hero} width={48} height={38} />}
-                  <span className="challenge-position-name"><small><PosGlyph pos={entry.position} size={12} /> {POS_NAME[entry.position]}</small>
-                    <b>{cat.hero[hero?.card_id]?.name ?? "Escolher herói"}</b></span>
-                </button>
-              );
-            })}
-          </div>
-          {byId[slot.hero] && (
-            <div className="row challenge-selected-hero">
-              <BuildThumbnail cat={cat} card={byId[slot.hero]} width={96} height={54} />
-              <b>{cat.hero[byId[slot.hero].card_id]?.name}</b>
-            </div>
-          )}
-          <section className="panel grid" id="challenge-lineup" hidden={!lineup}>
+        </header>
+        {provisional && <span className="small muted">Cartas emprestadas só jogam no Pro Net e não recebem XP.</span>}
+        {tip && <span className="small muted">{tip}</span>}
+        {cards && (
+          <fieldset className="challenge-editor grid" id="challenge-lineup" hidden={!lineup} disabled={!!busy}>
+            <legend className="sr-only">Time e tática</legend>
             <div className="row">
-              <CardSlot cat={cat} card={byId[slot.pro]} label="Escolher pro-player" onPick={() => editCard("pro", "Escolher pro-player", slot.pro)} />
-              <CardSlot cat={cat} card={byId[slot.hero]} label="Escolher herói" onPick={() => editCard("hero", "Escolher herói", slot.hero)} />
-              {(byId[slot.pro]?.loan || byId[slot.hero]?.loan) && <small className="muted">
-                {byId[slot.pro]?.loan && byId[slot.hero]?.loan ? "Pro e herói emprestados" : byId[slot.pro]?.loan ? "Pro emprestado" : "Herói emprestado"}
-              </small>}
               <CardSlot cat={cat} card={byId[draft.team_card]} label="Escolher time" onPick={() => editCard("team", "Escolher time", draft.team_card)} />
               {draft.team_card && <button type="button" onClick={() => setDraft({ ...draft, team_card: null })}>Remover time</button>}
+              <label className="challenge-select">Tática
+                <select value={draft.tactic} onChange={(event) => setDraft({ ...draft, tactic: event.target.value })}>
+                  {Object.entries(cat.tactics).map(([id, name]) => <option key={id} value={id}>{name}</option>)}
+                </select>
+              </label>
             </div>
-            <label className="challenge-select">Tática
-              <select value={draft.tactic} onChange={(event) => setDraft({ ...draft, tactic: event.target.value })}>
-                {Object.entries(cat.tactics).map(([id, name]) => <option key={id} value={id}>{name}</option>)}
-              </select>
-            </label>
-            <span className="small muted">{tacticText(cat.rules, draft.tactic)}</span>
-          </section>
-          {previewError && <p className="error" role="status">Prévia indisponível. {previewError}</p>}
-          <DeckBuild key={slot.position} cat={cat} slot={slot} byId={byId} forecast={forecast?.[slot.position]} onSlot={updateSlot}
-            updating={result?.draft !== draft} forecastSlot={result?.draft.slots.find((entry) => entry.position === slot.position)}
-            onAdd={(queue, title) => setPicker({ kind: "item", queue, title, position: slot.position })}
-            onShop={(queue) => setShop({ queue, position: slot.position })}
-            actions={<button type="button" disabled={!itemIds(slot).length}
-              onClick={() => { setError(""); setDraft(clearItems(draft, slot.position)); }}>Limpar inventário</button>} />
-        </fieldset>
-      )}
+            <span className="small muted">{tint(tacticText(cat.rules, draft.tactic))}</span>
+          </fieldset>
+        )}
+
+        <section className="grid challenge-opponent">
+          <div className="row challenge-opponent-head">
+            <span className="small muted">Adversário</span>
+            <h2 className={`pve-opponent-name ${level.tone}`}>{opponent}</h2>
+            <div className="small muted">{opponentDetails}</div>
+            {opponentPower != null && <span className="small challenge-power challenge-power-opponent">
+              <Tip text={POWER_HELP}>Power Deck adversário</Tip> <b>{format(opponentPower)}</b>
+            </span>}
+            {opponentPower != null && level.tone !== "unknown" && <span className={`small pve-level ${level.tone}`}><b aria-hidden="true">{level.icon}</b> {level.label}</span>}
+          </div>
+          {opponentHeroes.length > 0 && <>
+            <p className="small muted">Os itens do adversário aparecem nas lojas da batalha.</p>
+            <TeamRow cat={cat} label="Heróis e pro-players do adversário" columns={opponentHeroes.map((heroId, index) => {
+              const pro = opponentPros[index];
+              return {
+                position: index + 1,
+                hero: { id: `opp-hero-${index}`, kind: "hero", card_id: heroId, rarity: pro?.hero_rarity ?? "common" },
+                pro: pro && { id: `opp-pro-${index}`, kind: "pro", card_id: pro.id, rarity: pro.rarity ?? "common", level: pro.level, xp: null },
+                items: [],
+              };
+            })} />
+          </>}
+        </section>
+
+        {cardError && <p className="error" role="alert">Não foi possível carregar a coleção. {cardError}</p>}
+        {!cards && !cardError && <Skeleton lines={4} />}
+        {cards && (
+          <fieldset className="challenge-editor grid challenge-mine" disabled={!!busy}>
+            <legend className="sr-only">Seu time</legend>
+            <h2>Seu time</h2>
+            <p className="small muted">Toque no herói ou no inventário para montar os itens; toque no pro-player para trocar.</p>
+            {(draft.slots.some((entry) => byId[entry.pro]?.loan || byId[entry.hero]?.loan)) && <small className="muted">Há cartas emprestadas nesta formação.</small>}
+            <TeamRow cat={cat} label="Seus heróis, pro-players e itens" onHero={openHero}
+              onPro={(at, card) => editCard("pro", "Escolher pro-player", card?.id, at)}
+              columns={draft.slots.map((entry) => ({
+                position: entry.position, hero: byId[entry.hero], pro: byId[entry.pro],
+                items: itemIds(entry).map((id) => byId[id]).filter(Boolean),
+              }))} />
+          </fieldset>
+        )}
+        {previewError && <p className="error" role="status">Prévia indisponível. {previewError}</p>}
       </div>
+      </div>
+
+      {cards && heroOpen && (
+        <HeroDialog title={`${cat.hero[byId[slot.hero]?.card_id]?.name ?? "Herói"} · Pos ${slot.position} · ${POS_NAME[slot.position]}`} onClose={() => setHeroOpen(false)}>
+          <fieldset className="challenge-editor grid" disabled={!!busy}>
+            <legend className="sr-only">Lojas do herói</legend>
+            <div className="row">
+              <button type="button" onClick={() => editCard("hero", "Escolher herói", slot.hero)}>Trocar herói</button>
+              <button type="button" onClick={() => editCard("pro", "Escolher pro-player", slot.pro)}>Trocar pro-player</button>
+            </div>
+            {error && <p className="error" role="alert">{error}</p>}
+            <DeckBuild key={slot.position} cat={cat} slot={slot} byId={byId} forecast={forecast?.[slot.position]} onSlot={updateSlot}
+              updating={result?.draft !== draft} forecastSlot={result?.draft.slots.find((entry) => entry.position === slot.position)}
+              onAdd={(queue, title) => setPicker({ kind: "item", queue, title, position: slot.position })}
+              onShop={(queue) => setShop({ queue, position: slot.position })}
+              actions={<button type="button" disabled={!itemIds(slot).length}
+                onClick={() => { setError(""); setDraft(clearItems(draft, slot.position)); }}>Limpar inventário</button>} />
+          </fieldset>
+        </HeroDialog>
+      )}
 
       <footer className="panel challenge-footer">
         {error && <p className="error" role="alert">{error}</p>}

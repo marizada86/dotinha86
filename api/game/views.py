@@ -700,6 +700,12 @@ def match_watched(request, p, match_id):
     return S.mark_watched(p, match_id)
 
 
+@require_POST
+@api
+def match_seen(request, p, match_id):
+    return S.mark_seen(p, match_id)
+
+
 @require_GET
 @api
 def match_detail(request, p, match_id):

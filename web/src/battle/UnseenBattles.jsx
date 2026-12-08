@@ -44,7 +44,12 @@ export default function UnseenBattles({ player, cat, perks = [] }) {
     catch (failure) { setError(failure.message); }
   };
   const close = () => { setOpen(null); load(); };
-  const dismiss = (m) => { dismissMatch(player, m.id); setTick((n) => n + 1); };
+  // um clique some com todas: marca a mais nova no servidor (vale para as anteriores) e esconde já neste navegador
+  const dismiss = (all) => {
+    for (const m of all) dismissMatch(player, m.id);
+    api(`matches/${Math.max(...all.map((m) => m.id))}/seen`, {}).catch(() => {});
+    setTick((n) => n + 1);
+  };
 
   return (
     <>
@@ -58,7 +63,7 @@ export default function UnseenBattles({ player, cat, perks = [] }) {
           <div className="row ub-actions">
             <button type="button" className="primary" onClick={() => show(first, true)}>Ver resultado</button>
             <button type="button" onClick={() => show(first, false)}>Assistir</button>
-            <button type="button" className="ghost" onClick={() => dismiss(first)}>Dispensar</button>
+            <button type="button" className="ghost" onClick={() => dismiss(shown)}>{shown.length > 1 ? "Dispensar todas" : "Dispensar"}</button>
           </div>
           {error && <p className="error" role="alert">{error}</p>}
         </aside>

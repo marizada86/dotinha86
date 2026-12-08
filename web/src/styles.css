@@ -695,3 +695,28 @@ select.mini option { color: var(--texto); }
 .pvp-challenge[data-tip]:hover::after { content: attr(data-tip); position: absolute; bottom: calc(100% + 6px); left: 0; right: 0; z-index: 5;
   padding: 6px 10px; text-align: center; font-size: 13px; line-height: 1.35; color: var(--texto-1, #f2f2f2); background: var(--pedra-900, #111);
   border: 1px solid var(--warn, #e0b13c); border-radius: 6px; pointer-events: none; }
+
+/* Raridade em carta equipada mostrada como miniatura: borda na cor e gema com a forma da raridade (PLAN-DOTA86-074 A7) */
+.rar-frame { position: relative; }
+.rar-frame.rar-common { --r: var(--comum); }
+.rar-frame.rar-rare { --r: var(--rara); }
+.rar-frame.rar-epic { --r: var(--epica); }
+.rar-frame.rar-legendary { --r: var(--lendaria); }
+.thumb.rar-frame, .bt-icon.rar-frame, .bt-itembtn.rar-frame, .challenge-opponent-bag i.rar-frame { border: 2px solid var(--r); }
+.rar-frame::after { content: ""; position: absolute; right: 1px; bottom: 1px; width: 7px; height: 7px; background: var(--r); z-index: 2; pointer-events: none; }
+.rar-frame.rar-common::after { border-radius: 50%; }
+.rar-frame.rar-rare::after { transform: rotate(45deg) scale(.85); }
+.rar-frame.rar-epic::after { clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%); }
+.rar-frame.rar-legendary::after { width: 9px; height: 9px; clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); }
+
+/* Explicação curta: só passar o mouse, ou o foco do teclado (PLAN-DOTA86-074 A8) */
+.tip { position: relative; display: inline-block; text-decoration: underline dotted; text-underline-offset: 3px; cursor: help; }
+.card:has(.tip:hover, .tip:focus-visible) { z-index: 5; }
+.tip-text { display: none; position: absolute; left: 0; bottom: calc(100% + 4px); z-index: 20; width: max-content; max-width: 200px; padding: 6px 8px; background: var(--pedra-950); border: 1px solid var(--pedra-500); border-radius: var(--raio); color: var(--texto); font: 400 12px/1.4 var(--fonte-texto); text-transform: none; letter-spacing: 0; text-align: start; white-space: normal; text-decoration: none; pointer-events: none; }
+.tip:hover > .tip-text, .tip:focus-visible > .tip-text { display: block; }
+
+/* Nome de raridade na cor dela (PLAN-DOTA86-074, ajuste do playtest) */
+.rar-name.rar-common { color: var(--comum); }
+.rar-name.rar-rare { color: var(--rara); }
+.rar-name.rar-epic { color: var(--epica); }
+.rar-name.rar-legendary { color: var(--lendaria); }

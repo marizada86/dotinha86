@@ -46,9 +46,10 @@ export default function MatchOutcome({ match, actions }) {
         </p>
       )}
       <span className="muted">
-        +{match.rewards.points} Pontos · +{match.rewards.fragments} Fragmentos · +{match.rewards.pro_xp ?? 0} XP por pro-player Rara ou melhor
-        {!match.rewards.full_reward && " · recompensa reduzida (limite diário)"} · {match.rewards.worn_cards.length} itens desgastados
-        {match.rewards.auto_repair > 0 && ` · reparo automático antes da partida: −${match.rewards.auto_repair} Fragmentos`}
+        <span className="ok">+{match.rewards.points} Pontos · +{match.rewards.fragments} Fragmentos · +{match.rewards.pro_xp ?? 0} XP por pro-player Rara ou melhor</span>
+        {!match.rewards.full_reward && <> · <span className="bad">recompensa reduzida (limite diário)</span></>}
+        {" · "}<span className={match.rewards.worn_cards.length ? "bad" : ""}>{match.rewards.worn_cards.length} itens desgastados</span>
+        {match.rewards.auto_repair > 0 && <> · <span className="bad">reparo automático antes da partida: −{match.rewards.auto_repair} Fragmentos</span></>}
       </span>
       {match.rewards.broken?.length > 0 && (
         <p className="small bad" role="status" data-broken-notice>
@@ -63,7 +64,7 @@ export default function MatchOutcome({ match, actions }) {
         <p><b>Presente: {match.rewards.vip_trial_days} dias de Dotinha+ de cortesia!</b> Recompensa +50% e limites maiores.</p>
       )}
       {match.rewards.first_clear && (
-        <p><b>1ª vitória na etapa!</b> +{match.rewards.first_clear.points} Pontos · +{match.rewards.first_clear.fragments} Fragmentos · próxima etapa liberada</p>
+        <p><b>1ª vitória na etapa!</b> <span className="ok">+{match.rewards.first_clear.points} Pontos · +{match.rewards.first_clear.fragments} Fragmentos · próxima etapa liberada</span></p>
       )}
       {match.rewards.circuit_clear && (
         <p><b>{match.rewards.circuit_clear.circuit} concluído!</b> {match.rewards.circuit_clear.chests} baú(s) abertos · +{match.rewards.circuit_clear.fragments} Fragmentos</p>

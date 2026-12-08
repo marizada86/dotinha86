@@ -148,11 +148,12 @@ def _pool(kind_key: str) -> list[str]:
     }[kind_key]
 
 
-def _pity(p: Player, cards: list[tuple]) -> list[tuple]:
+def _pity(p: Player, cards: list[tuple], *, item_only: bool = False) -> list[tuple]:
     """Sorte acumulada (PLAN-DOTA86-019 B-002): a garantia vira a 1ª carta do baú; os contadores contam as cartas
-    do baú. Anota no lançamento do baú (o último do jogador) quando a garantia foi usada."""
+    do baú. Anota no lançamento do baú (o último do jogador) quando a garantia foi usada.
+    `item_only`: baú que só traz itens (Baú de Itens); nele a carta garantida continua item."""
     rarities, counters, forced = E.pity_apply([c[2] for c in cards], {"epic": p.pity_epic, "legendary": p.pity_legendary})
-    if forced and E.PITY_NO_ITEM and cards and cards[0][0] == "item":
+    if forced and E.PITY_NO_ITEM and not item_only and cards and cards[0][0] == "item":
         # a carta garantida não pode ser item (PLAN-024 F1): vira pro, herói ou time, com a raridade garantida
         kind = E.draw_non_item_kind(_rng)
         cards = [(kind, _rng.choice(_pool(kind)), cards[0][2]), *cards[1:]]
@@ -330,14 +331,15 @@ def open_chest(player_id: int, source: str, theme: str | None = None, position: 
         return _give(p, chests.starter_chest(catalog(), _rng, index, owned), market_origin="starter")
     if source == "themed":
         try:
-            chests.themed_pool(catalog(), theme, position)
+            pool = chests.themed_pool(catalog(), theme, position)
         except ValueError as e:
             raise GameError("Baú temático inválido") from e
         if p.chests_bought >= E.limits(p.is_subscriber)["chests"]:
             raise GameError("Limite diário de baús atingido")
         p.chests_bought += 1
         _move(p, "chest_themed", points=-E.THEMED_CHEST_PRICE, theme=theme, position=position)
-        return _give(p, _pity(p, chests.themed_chest(catalog(), _rng, theme, position)), market_origin="shop")
+        cards = chests.themed_chest(catalog(), _rng, theme, position)
+        return _give(p, _pity(p, cards, item_only=all(kind == "item" for kind, _ in pool)), market_origin="shop")
     if source == "free":
         limit = E.limits(p.is_subscriber)["free_chests"]
         if p.free_chests_claimed >= limit:
@@ -430,6 +432,19 @@ def mark_watched(p: Player, match_id: int) -> dict:
     return {"watched": p.matches.filter(watched=True).count()}
 
 
+def mark_seen(p: Player, match_id: int) -> dict:
+    """O jogador viu o resultado (até o fim, pulando ou abrindo direto no fim): esta partida e as anteriores deixam de ser
+    cobradas como "não vista", em qualquer aparelho. Não conta como batalha assistida (essa é `mark_watched`)."""
+    if not p.matches.filter(pk=match_id).exists():
+        raise GameError("Partida inexistente")
+    since = timezone.now() - UNSEEN_WINDOW
+    old = list(p.matches.filter(pk__lte=match_id, watched=False, created__gte=since, rewards__result_seen__isnull=True))
+    for m in old:
+        m.rewards = {**m.rewards, "result_seen": True}
+    Match.objects.bulk_update(old, ["rewards"])
+    return {"seen": len(old)}
+
+
 UNSEEN_WINDOW = timedelta(hours=24)        # "batalha não vista": só as partidas das últimas 24 h
 UNSEEN_MAX = 3
 NONCE_RE = re.compile(r"^[A-Za-z0-9_-]{8,40}$")
@@ -459,7 +474,7 @@ def unseen_matches(p: Player, now=None) -> list[dict]:
     Não traz o resultado, para o aviso não dar spoiler. Partida de teste (casual) e partida sem replay por lutas ficam de fora."""
     now = now or timezone.now()
     qs = p.matches.filter(mode__in=["pve", "career", "pvp"], casual=False, watched=False, replay__version=2,
-                          created__gte=now - UNSEEN_WINDOW).order_by("-created")[:UNSEEN_MAX]
+                          created__gte=now - UNSEEN_WINDOW, rewards__result_seen__isnull=True).order_by("-created")[:UNSEEN_MAX]
     return [{"id": m.pk, "opponent": m.opponent, "mode": m.mode, "stage": m.stage, "created": m.created.isoformat()} for m in qs]
 
 
@@ -1397,7 +1412,8 @@ def _career_stage(stage: int, region: str | None = None) -> dict | None:
 def pros_of(lu) -> list[dict]:
     """Pro-player de cada posição com o nível que vale na partida (limitado pela raridade da carta)."""
     cat = catalog()
-    return [{"id": s.pro_id, "level": min(s.pro_level, pro_level_cap(s.pro_rarity, cat.pros[s.pro_id].required_rarity))}
+    return [{"id": s.pro_id, "level": min(s.pro_level, pro_level_cap(s.pro_rarity, cat.pros[s.pro_id].required_rarity)),
+             "rarity": s.pro_rarity, "hero_rarity": s.hero_rarity}          # para a carta completa no Preparar desafio
             for s in lu.slots]
 
 

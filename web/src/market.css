@@ -8,6 +8,7 @@
 .market-columns fieldset { min-width: 0; border: 1px solid var(--pedra-600); }
 .market-card { display: grid; grid-template-columns: 82px minmax(0, 1fr); align-items: center; gap: 8px; overflow-wrap: anywhere; }
 .market-tile { padding: 8px; background: var(--pedra-800); border: 1px solid var(--pedra-600); }
-.market-tile button { margin-top: 6px; }
+.market-tile { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0; }
+.market-thumb { width: 82px; height: 46px; }
 .market-choice { display: flex; align-items: center; gap: 8px; padding: 5px 0; }
 @media (max-width: 620px) { .market-columns { grid-template-columns: 1fr; } }

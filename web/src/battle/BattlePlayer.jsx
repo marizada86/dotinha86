@@ -73,9 +73,9 @@ function Team({ replay, side, name, fighting, dead }) {
 }
 
 // retrato pequeno; o nome vai no texto alternativo e na dica do mouse
-function Icon({ side, name, image, pos }) {
+function Icon({ side, name, image, pos, rarity }) {
   return (
-    <span className={`bt-icon ${side === "A" ? "you" : side === "B" ? "them" : ""}`} title={name}>
+    <span className={`bt-icon ${side === "A" ? "you" : side === "B" ? "them" : ""}${rarity ? ` rar-frame rar-${rarity}` : ""}`} title={name}>
       {image ? <img src={image} alt={name} width="24" height="24" />
         : <>{pos ? <PosGlyph pos={pos} size={14} /> : <i aria-hidden="true">{name.slice(0, 2)}</i>}<span className="sr-only">{name}</span></>}
     </span>
@@ -83,14 +83,15 @@ function Icon({ side, name, image, pos }) {
 }
 
 const heroIcon = (replay, side, pos, heroImage) =>
-  <Icon key={`${side}${pos}`} side={side} pos={pos} name={heroName(replay, side, pos)} image={heroImage?.(side, pos)} />;
+  <Icon key={`${side}${pos}`} side={side} pos={pos} name={heroName(replay, side, pos)} image={heroImage?.(side, pos)}
+    rarity={side === "A" ? replay.heroes.A.find((h) => h.pos === pos)?.rarity : undefined} />;
 
 const tone = (side) => (side === "A" ? "you" : side === "B" ? "them" : "");
 
 // Inventário como no Dota: seis espaços, três em cima e três embaixo. Com mais de seis, ficam os últimos comprados.
 const SLOTS = 6;
 
-function Inventory({ hero, bag, itemImage, onItem }) {
+function Inventory({ hero, bag, itemImage, onItem, rarities }) {
   const hidden = Math.max(0, bag.items.length - SLOTS);
   const shown = bag.items.slice(-SLOTS);
   const firstNew = shown.length - bag.fresh;
@@ -103,7 +104,7 @@ function Inventory({ hero, bag, itemImage, onItem }) {
         const label = `${hero}: ${name}${i >= firstNew ? " (novo)" : ""}`;
         const show = () => onItem(`${hero}: ${name}`);
         return (
-          <button key={i} type="button" className={`bt-itembtn ${i >= firstNew ? "new" : ""}`} title={name} aria-label={label}
+          <button key={i} type="button" className={`bt-itembtn ${i >= firstNew ? "new" : ""}${rarities?.[name] ? ` rar-frame rar-${rarities[name]}` : ""}`} title={name} aria-label={label}
             onClick={show} onFocus={show} onMouseEnter={show}>
             {itemImage?.(name) ? <img src={itemImage(name)} alt="" /> : <i aria-hidden="true">{name.slice(0, 2)}</i>}
           </button>
@@ -134,7 +135,7 @@ function TeamItems({ replay, side, fighting, dead, bags, frags, heroImage, itemI
                 <b>{k}</b>/{d}<span className="sr-only"> (abates e mortes)</span>
               </span>
             </span>
-            <Inventory hero={h.hero} bag={bags[`${side}${h.pos}`]} itemImage={itemImage} onItem={onItem} />
+            <Inventory hero={h.hero} bag={bags[`${side}${h.pos}`]} itemImage={itemImage} onItem={onItem} rarities={side === "A" ? h.items : undefined} />
           </li>
         );
       })}
@@ -234,7 +235,7 @@ function FightList({ replay, current, onPick }) {
 }
 
 export default function BattlePlayer({ match, cat, onFinish, actions, extra, startAtEnd = false, summaryOnly = false, controlRef,
-  locked = false, short = false, onWatched }) {
+  locked = false, short = false, onWatched, modalResult = false, onCloseAll }) {
   const replay = match.replay;
   const fullBeats = useMemo(() => buildBeats(replay), [replay]);
   const cut = useMemo(() => shortBeats(replay), [replay]);
@@ -277,8 +278,10 @@ export default function BattlePlayer({ match, cat, onFinish, actions, extra, sta
     return () => clearInterval(timer);
   }, [running, speed, holding, beats, firstRound, last]);
 
+  const [popup, setPopup] = useState(true);             // o resultado abre numa janela por cima da batalha
   const finish = () => {
     setDone(true);
+    setPopup(true);
     setReplaying(false);
     setFull(true);
     setClock(fullEnd);
@@ -290,7 +293,7 @@ export default function BattlePlayer({ match, cat, onFinish, actions, extra, sta
       finish();
     }
   }, [clock]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { if (done && !replaying && !startAtEnd) result.current?.focus({ preventScroll: false }); }, [done, replaying]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (done && !replaying && (modalResult || !startAtEnd)) result.current?.focus({ preventScroll: false }); }, [done, replaying]); // eslint-disable-line react-hooks/exhaustive-deps
   const blocked = locked && !done;                               // rever é sempre livre
   if (controlRef) controlRef.current = { done, skip: finish, blocked };
   const explain = () => {
@@ -329,9 +332,9 @@ export default function BattlePlayer({ match, cat, onFinish, actions, extra, sta
       </div>
 
       {done && !replaying && (
-        <div ref={result} tabIndex={-1} className="bt-result">
-          <MatchOutcome match={match} actions={actions} />
-          {extra}
+        <div ref={modalResult ? undefined : result} tabIndex={-1} className="bt-result">
+          {!modalResult && <><MatchOutcome match={match} actions={actions} />{extra}</>}
+          {modalResult && !popup && <button type="button" className="primary bt-reopen" onClick={() => setPopup(true)}>Ver o resultado</button>}
           <MatchStats replay={replay} opponent={match.opponent} heroImage={heroImage} />
         </div>
       )}
@@ -374,6 +377,16 @@ export default function BattlePlayer({ match, cat, onFinish, actions, extra, sta
       </div>
 
       {done && !replaying && <FightList replay={replay} current={look} onPick={pick} />}
+
+      {modalResult && done && !replaying && popup && (
+        <div className="bt-pop" role="dialog" aria-modal="true" aria-label="Resultado da partida">
+          <div className="bt-pop-box" ref={result} tabIndex={-1}>
+            {onCloseAll && <button type="button" className="ghost bt-pop-x" aria-label="Fechar a batalha" onClick={onCloseAll}><Glyph id="close" size={18} /></button>}
+            <MatchOutcome match={match} actions={<>{actions}<button type="button" className="ghost small" onClick={() => setPopup(false)}>Ver o resumo</button></>} />
+            {extra}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

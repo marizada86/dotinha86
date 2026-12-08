@@ -25,7 +25,11 @@ export default function BattleOverlay({ match, cat, onFinish, onClose, actions, 
     return () => setWatching(match.id, false);
   }, [match.id]); // eslint-disable-line react-hooks/exhaustive-deps
   // Quem já viu o resultado (batalha até o fim, pulada ou aberta no fim) não recebe o aviso de "batalha não vista".
-  const seen = () => { if (typeof match.id === "number" && lockPlayer() != null) dismissMatch(lockPlayer(), match.id); };
+  const seen = () => {
+    if (typeof match.id !== "number" || lockPlayer() == null) return;
+    dismissMatch(lockPlayer(), match.id);
+    api(`matches/${match.id}/seen`, {}).catch(() => {});
+  };
   useEffect(() => { if (startAtEnd) seen(); }, [match.id, startAtEnd]); // eslint-disable-line react-hooks/exhaustive-deps
   const finished = () => { seen(); clearLock(match.id); onFinish?.(); };
 
@@ -75,7 +79,7 @@ export default function BattleOverlay({ match, cat, onFinish, onClose, actions, 
         </header>
         <div className="bt-body">
           <BattlePlayer key={match.id} match={match} cat={cat} onFinish={finished} actions={actions} extra={extra}
-            startAtEnd={startAtEnd} controlRef={control} locked={!quick} short={short}
+            startAtEnd={startAtEnd} controlRef={control} modalResult onCloseAll={onClose} locked={!quick} short={short}
             onWatched={() => { if (typeof match.id === "number") api(`matches/${match.id}/watched`, {}).catch(() => {}); }} />
         </div>
       </section>

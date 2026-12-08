@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState } from "react";
+import { RARITY_LABEL } from "./api.js";
 import CardArt from "./CardArt.jsx";
 import { Glyph } from "./Icons.jsx";
 import { ITEM_QUEUES, moveDeckItem, queueCapacity } from "./deck.js";
@@ -12,9 +13,12 @@ const SHOPS = [
 ];
 const format = (number) => Math.round(number).toLocaleString("pt-BR");
 
+export const rarityFrame = (rarity) => (rarity ? ` rar-frame rar-${rarity}` : "");
+
 export function BuildThumbnail({ cat, card, width, height }) {
   return (
-    <span className={`thumb challenge-art${card?.in_defense ? " guarding" : ""}`} aria-hidden="true" title={card?.in_defense ? "Na defesa: não luta" : undefined} style={{ width, height }}>
+    <span className={`thumb challenge-art${card?.in_defense ? " guarding" : ""}${rarityFrame(card?.rarity)}`} aria-hidden="true"
+      title={[card?.rarity && RARITY_LABEL[card.rarity], card?.in_defense && "Na defesa: não luta"].filter(Boolean).join(" · ") || undefined} style={{ width, height }}>
       <CardArt as="span" cat={cat} card={card} width={width} height={height} />
     </span>
   );

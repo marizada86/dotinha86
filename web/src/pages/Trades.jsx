@@ -11,7 +11,7 @@ const moment = (value) => new Date(value).toLocaleString("pt-BR", { dateStyle: "
 
 export function MarketCard({ cat, card }) {
   return <span className="market-card">
-    <CardArt as="span" cat={cat} card={card} width={82} height={46} />
+    <span className={`thumb market-thumb rar-frame rar-${card.rarity}`}><CardArt as="span" cat={cat} card={card} width={82} height={46} /></span>
     <span><b>{cardInfo(cat, card).name}</b><br /><small>{RARITY_LABEL[card.rarity]} · {KIND_LABEL[card.kind]}
       {card.kind === "pro" && card.level != null ? ` · nível ${card.level}` : ""}
       {card.durability != null ? ` · ${card.durability}/${card.durability_max}` : ""}</small></span>
@@ -110,9 +110,12 @@ export default function Trades({ ctx, marketTarget }) {
           onChange={(event) => { const policy = event.target.value; void run(async () => { await api("market/trades/preferences", { policy }); await load(); }); }}>
           <option value="none">Ninguém</option><option value="friends">Só amigos</option><option value="public">Qualquer jogador</option>
         </select></label>
+        {data?.policy === "none" && <p className="small warn" id="market-policy-reason">Para disponibilizar cartas, escolha antes em "Quem pode propor" quem pode enviar propostas.</p>}
         <div className="market-cards">
           {own.map((card) => <article key={card.id} className="market-tile"><MarketCard cat={ctx.cat} card={card} />
-            <button type="button" disabled={busy || (!card.listed && (!card.eligible || data?.policy === "none"))} onClick={() => run(async () => {
+            {card.listed && !card.eligible && <p className="small warn">Parada: a carta está em deck, na defesa, travada ou quebrada.</p>}
+            <button type="button" disabled={busy || (!card.listed && (!card.eligible || data?.policy === "none"))}
+              aria-describedby={!card.listed && data?.policy === "none" ? "market-policy-reason" : undefined} onClick={() => run(async () => {
               await api("market/trades/listing", { card_id: card.id, listed: !card.listed }); await load();
             })}>{card.listed ? "Retirar da vitrine" : "Disponibilizar"}</button>
             {ctx.me.market_chat && card.listed && card.eligible && data?.policy !== "none" && <button type="button" onClick={() => {

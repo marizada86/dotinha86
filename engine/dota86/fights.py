@@ -371,7 +371,9 @@ class _Game:
                    "pw_total": dict(self.pw_total)})
         bought = {s: {p: {k: sorted(v) for k, v in o.items()} for p, o in self.state[s].owned.items()}
                   for s in SIDES}
-        heroes = {s: [{"pos": slot.position, "id": slot.hero_id, "hero": self.cat.heroes[slot.hero_id].name}
+        heroes = {s: [{"pos": slot.position, "id": slot.hero_id, "hero": self.cat.heroes[slot.hero_id].name,
+                       "rarity": slot.hero_rarity,          # só para a tela (PLAN-DOTA86-074 A7): não entra em conta nenhuma
+                       "items": {self.cat.items[i.item_id].name: i.rarity for i in (*slot.starting, *slot.mid_items, *slot.items)}}
                       for slot in self.state[s].lineup.slots] for s in SIDES}
         stats = {s: [{"pos": p, "kills": x["kills"], "deaths": x["deaths"], "assists": x["assists"],
                       "hero_damage": round(x["hero_damage"]), "tower_damage": _r1(x["tower_damage"]),

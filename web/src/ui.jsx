@@ -2,6 +2,7 @@
 // Botão, Tag e Painel são só CSS (button.primary/.danger/.ghost, .tag, .panel + h3); aqui ficam os que têm
 // comportamento: Moeda, Contador do dia, Abas, Modal de confirmação, Toast, Estado vazio, Esqueleto e Seletor
 // de carta.
+import { tint } from "./tint.jsx";
 import { createContext, useCallback, useContext, useEffect, useId, useMemo, useRef, useState } from "react";
 import Card from "./Card.jsx";
 import { RARITIES, RARITY_LABEL, cardInfo } from "./api.js";
@@ -263,7 +264,7 @@ export function CardPicker({ open, onClose, cat, cards, onPick, title = "Escolhe
           <div key={c.id} className={`pick ${blocked?.(c) ? "blocked" : ""}`}>
             <Card size="s" cat={cat} card={c} onClick={blocked?.(c) ? undefined : () => { onPick(c); onClose(); }} />
             {blocked?.(c) ? <span className="small why bad"><Glyph id="alert" size={12} /> {blocked(c)}</span>
-              : reason && <span className="small muted why">{reason(c)}</span>}
+              : reason && <span className="small muted why">{tint(reason(c))}</span>}
           </div>
         ))}
       </div>
