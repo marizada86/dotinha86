@@ -1,6 +1,20 @@
 {
   "patches": [
     {
+      "version": "2026-12-08.4",
+      "date": "2026-12-08",
+      "title": "Preparar desafio, cores e correções",
+      "items": [
+        {"kind": "novidade", "text": "Preparar desafio mostra os dois times com as cartas completas. Toque no herói ou no inventário para abrir as lojas."},
+        {"kind": "ajuste", "text": "O resultado da partida aparece numa janela, e batalhas já vistas não voltam a ser cobradas."},
+        {"kind": "ajuste", "text": "Cartas equipadas mostram a cor da raridade, também na batalha. Ganhos aparecem em verde e perdas em vermelho."},
+        {"kind": "ajuste", "text": "Passe o mouse em potencial, teto, assinatura, durabilidade e Power Deck para ver o que significam."},
+        {"kind": "ajuste", "text": "Coleção no modo Combate abre em \"Todos\"."},
+        {"kind": "correcao", "text": "Baú de Itens: a sorte acumulada agora entrega um item."},
+        {"kind": "correcao", "text": "Vitrine corrigida. Pro-player Comum não mostra mais a barra de XP."}
+      ]
+    },
+    {
       "version": "2026-12-08.3",
       "date": "2026-12-08",
       "title": "Patrocínio no menu",
