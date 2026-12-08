@@ -6,12 +6,12 @@ recuperação: é uma estimativa conservadora de quando cada item chega.
 from __future__ import annotations
 
 from . import rules as R
-from .builds import slot_problems
+from .builds import sale_problems, sales_by_target, slot_problems
 from .catalog import Catalog
 from .match_economy import lane_creeps
 from .model import Lineup
 from .power import effective_power, potential, pro_level_cap
-from .shops import buy_queue
+from .shops import buy_queue, next_purchase
 
 SHOP_LABEL = {None: "inicial", "early": "fim do early", "mid": "late"}
 
@@ -40,35 +40,95 @@ def expected_gold(catalog: Catalog, lineup: Lineup, position: int, minute: float
 
 
 def _forecast_v2(catalog: Catalog, lineup: Lineup) -> dict:
-    """Quando cada item deve chegar com a compra na hora. Os marcos usam os nomes das lojas que a tela já conhece:
-    "inicial" (na saída), "fim do early" (até 25 min) e "late" (até 40 min)."""
+    """Quando cada item deve chegar com a compra na hora, os 6 espaços, as vendas marcadas e os consumíveis.
+
+    Os marcos usam os nomes das lojas que a tela já conhece: "inicial" (na saída), "fim do early" (até 25 min) e
+    "late" (até 40 min)."""
     out = {}
     for slot in lineup.slots:
         pos = slot.position
         arrival = {queue: [None] * len(getattr(slot, queue)) for queue in R.BUILD_LISTS}
-        ignored = slot_problems(catalog, slot)
+        ignored, sales = slot_problems(catalog, slot), sales_by_target(catalog, slot)
         nxt = dict.fromkeys(R.BUILD_LISTS, 0)
         held: list = []
-        spent = 0.0
+        spent = 0.0                                          # compras menos o que as vendas devolveram
+        full = None
         for minute in range(int(R.FORECAST_MINUTES[-1]) + 1):
+            if minute == R.FIGHT_V2_EARLY_END:
+                held = [x for x in held if x not in R.CONSUMABLES]
             lists = R.BUILD_LISTS[:1 if minute < R.FIGHT_V2_EARLY_END else 2 if minute < R.FIGHT_MID_END else 3]
             name = "inicial" if minute == 0 else "fim do early" if minute <= R.FIGHT_MID_END else "late"
+            full = None
             for lst in lists:
                 queue = getattr(slot, lst)
-                gold = expected_gold(catalog, lineup, pos, minute) - spent
-                left, nxt[lst], bought, skipped = buy_queue(catalog, queue, nxt[lst], gold, ignored.get(lst, ()), held)
-                spent += gold - left
-                for index in bought:
+                while nxt[lst] < len(queue):
+                    index, inst = nxt[lst], queue[nxt[lst]]
+                    if index in ignored.get(lst, ()):
+                        nxt[lst] += 1
+                        continue
+                    if inst.durability <= 0:
+                        arrival[lst][index] = "quebrado"
+                        nxt[lst] += 1
+                        continue
+                    cost, consumed, sold, value, fits = next_purchase(catalog, inst.item_id, held, sales)
+                    if not fits:
+                        full = (lst, index)
+                        break
+                    if expected_gold(catalog, lineup, pos, minute) - spent + value < cost:
+                        break
+                    for gone in (*sold, *consumed):
+                        held.remove(gone)
+                    held.append(inst.item_id)
+                    spent += cost - value
                     arrival[lst][index] = name
-                for index in skipped:
-                    arrival[lst][index] = "quebrado"
+                    nxt[lst] += 1
                 if nxt[lst] < len(queue):
                     break
+        if full:
+            arrival[full[0]][full[1]] = "sem espaço"
         for lst, bad in ignored.items():
             for index in bad:
                 arrival[lst][index] = "fora da regra"
         out[pos] = _rows(catalog, slot, arrival)
     return out
+
+
+def build_sequence(catalog: Catalog, slot) -> dict:
+    """A sequência de compra e venda de um herói, sem contar o ouro (SPEC-DOTA86-075-D S9): preço de cada passo, o que
+    é vendido ou substituído e os espaços ocupados depois dele. `sales` traz o motivo de cada venda não valer."""
+    ignored, sales = slot_problems(catalog, slot), sales_by_target(catalog, slot)
+    held: list = []
+    steps, full, consumed_done = [], False, False
+    for queue in R.BUILD_LISTS:
+        expired: list = []
+        if queue != "starting" and not consumed_done:
+            consumed_done = True
+            expired = [x for x in held if x in R.CONSUMABLES]
+            held = [x for x in held if x not in R.CONSUMABLES]
+        for index, inst in enumerate(getattr(slot, queue)):
+            step = {"queue": queue, "index": index, "item": inst.item_id, "price": None, "sold": [], "replaces": [],
+                    "expired": expired, "problem": None}
+            expired = []
+            if index in ignored[queue]:
+                step["problem"] = ignored[queue][index]
+            elif inst.durability <= 0:
+                step["problem"] = "quebrado"
+            elif full:
+                step["problem"] = "espera o item anterior"
+            else:
+                cost, consumed, sold, _, fits = next_purchase(catalog, inst.item_id, held, sales)
+                step["price"] = cost
+                if fits:
+                    for gone in (*sold, *consumed):
+                        held.remove(gone)
+                    held.append(inst.item_id)
+                    step["sold"] = [{"item": x, "value": catalog.items[x].sell} for x in sold]
+                    step["replaces"] = list(consumed)
+                else:
+                    step["problem"], full = "sem espaço", True
+            step["inventory"] = list(held)
+            steps.append(step)
+    return {"steps": steps, "sales": sale_problems(catalog, slot)}
 
 
 def _rows(catalog: Catalog, slot, arrival) -> dict:

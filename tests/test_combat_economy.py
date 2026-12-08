@@ -215,7 +215,7 @@ class MatchTests(unittest.TestCase):
                     spent = sum(b["cost"] for b in replay["buys"] if b["side"] == side and b["pos"] == row["pos"])
                     self.assertAlmostEqual(spent, row["spent"], delta=4)
                     self.assertAlmostEqual(R.STARTING_GOLD + sum(row["gold_by"].values()), row["gold"], delta=4)
-                    self.assertAlmostEqual(row["gold"] - row["lost"] - row["spent"], row["left"], delta=4)
+                    self.assertAlmostEqual(row["gold"] + row["sold"] - row["lost"] - row["spent"], row["left"], delta=4)
                     self.assertGreaterEqual(row["left"], 0)
                     self.assertAlmostEqual(row["gold_by"]["passive"], 90 * r.minutes, delta=2)
 

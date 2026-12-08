@@ -140,10 +140,11 @@ replays.forEach((rp, n) => {
   const count = (i) => Object.values(inventory(rp, beats, i)).reduce((n, s) => n + s.items.length, 0);
   const end = score(rp, beats.at(-1), frame(rp, beats.at(-1), 1));
   for (const side of ["A", "B"]) for (const r of rp.stats[side]) check(end[`${side}${r.pos}`].k === r.kills && end[`${side}${r.pos}`].d === r.deaths, `${at}: frags de ${side}${r.pos} não batem com a tabela`);
-  const total = rp.buys ? rp.buys.reduce((n, b) => n + 1 - b.replaces.length, 0) : rp.shops.reduce((n, s) => n + s.bought.length, 0);
+  const total = rp.buys ? rp.buys.reduce((n, b) => n + 1 - b.replaces.length - (b.sold?.length ?? 0), 0) - (rp.expired?.length ?? 0)
+    : rp.shops.reduce((n, s) => n + s.bought.length, 0);
   check(count(0) === 0 && (rp.buys || beats.every((_, i) => i === 0 || count(i) >= count(i - 1))), `${at}: inventário encolhe`);
   check(count(beats.length - 1) === total, `${at}: inventário final não bate`);
-  check(Object.values(inventory(rp, beats, beats.length - 1)).every((s) => s.items.length <= 12), `${at}: mais de 12 itens num herói`);
+  check(Object.values(inventory(rp, beats, beats.length - 1)).every((s) => s.items.length <= (rp.expired ? 6 : 12)), `${at}: itens demais num herói`);
 });
 
 if (fails.length) {

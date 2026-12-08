@@ -2,6 +2,7 @@ import { tint } from "../tint.jsx";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Card from "../Card.jsx";
 import Lane from "../DeckLanes.jsx";
+import { droppedText, pruneSales } from "../sales.js";
 import { RARITIES, RARITY_LABEL, api } from "../api.js";
 import { candidates, ITEM_QUEUES, placeCard, tacticText } from "../deck.js";
 import { Glyph } from "../Icons.jsx";
@@ -22,7 +23,7 @@ const blank = (cat, name = "Novo deck") => fromSnapshot(cat, {
   v: 1, name, tactic: "balanced", team: null, team_rarity: "common", slots: [],
 });
 // Assinatura do rascunho para "alterações não salvas" (funciona com deck incompleto).
-const sig = (deck, pool) => JSON.stringify([deck.name, deck.tactic, ...[deck.team_card, ...deck.slots.flatMap((s) => [s.pro, s.hero, ...ITEM_QUEUES.flatMap((queue) => ["|", ...s[queue]]), "/"])]
+const sig = (deck, pool) => JSON.stringify([deck.name, deck.tactic, ...[deck.team_card, ...deck.slots.flatMap((s) => [s.pro, s.hero, ...ITEM_QUEUES.flatMap((queue) => ["|", ...s[queue]]), ...(s.sales?.length ? [`venda:${s.sales.join(";")}`] : []), "/"])]
   .map((id) => { const c = id && pool[id]; return c ? [c.kind, c.card_id, c.rarity, c.level ?? 0, c.durability ?? 0] : id; })]);
 const slug = (s) => (s || "deck").toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
@@ -71,13 +72,20 @@ export default function Playtest({ ctx }) {
     let alive = true;
     const h = setTimeout(() => {
       api("playtest/preview", { deck: snap })
-        .then((pv) => { if (alive) { setPreview(pv); setError(""); } })
+        .then((pv) => { if (alive) { setPreview({ ...pv, of: snap }); setError(""); } })
         .catch((e) => { if (alive) { setPreview(null); setError(e.message); } });
     }, 250);
     return () => { alive = false; clearTimeout(h); };
   }, [snap]);
 
   const setDeck = (fn) => setCur((c) => ({ ...c, deck: typeof fn === "function" ? fn(c.deck) : fn }));
+  useEffect(() => {                                        // vendas que deixaram de valer saem, com aviso
+    if (!preview || preview.of !== snap) return;
+    const cut = pruneSales(deck.slots, preview.sequencia);
+    if (!cut) return;
+    setDeck((d) => ({ ...d, slots: cut.slots }));
+    notify(droppedText(cat, cut.dropped));
+  }, [preview]); // eslint-disable-line react-hooks/exhaustive-deps
   const setSlot = (pos, patch) => setDeck((d) => ({ ...d, slots: d.slots.map((s) => (s.position === pos ? { ...s, ...patch } : s)) }));
   const moveItem = (pos, lst, from, to) => {
     const s = deck.slots.find((x) => x.position === pos);
@@ -303,6 +311,7 @@ export default function Playtest({ ctx }) {
         {deck.slots.map((s) => (
           <Lane key={s.position} cat={cat} slot={s} byId={pool} build={preview?.build?.[s.position]} tools={tools}
             lane={preview?.lanes?.[s.position]} setPicker={setPicker} moveItem={moveItem}
+            sequence={preview?.sequencia?.[s.position]} updating={preview?.of !== snap}
             setSlot={(pos, patch) => setCur((c) => {
               const nd = { ...c.deck, slots: c.deck.slots.map((x) => (x.position === pos ? { ...x, ...patch } : x)) };
               return { ...c, deck: nd, pool: prune(nd, c.pool) };

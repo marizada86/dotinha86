@@ -1,0 +1,15 @@
+/* Sequência de compra e venda (SPEC-DOTA86-075-D) */
+.seq-open { justify-self: start; }
+.modal.seq-dialog { width: min(560px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); overflow: auto; }
+.seq-dialog h3 { margin: 12px 0 6px; font-size: .95rem; }
+.seq-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.seq-steps > li { display: grid; gap: 4px; padding: 8px; background: var(--pedra-800); border: 1px solid var(--pedra-700); border-radius: var(--raio); }
+.seq-steps p { margin: 0; }
+.seq-buy, .seq-sale { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.seq-name { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
+.seq-moves { display: flex; gap: 2px; flex: none; }
+.seq-moves button, .seq-sale button { min-width: 36px; min-height: 36px; justify-content: center; }
+.seq-pick { justify-self: start; max-width: 100%; }
+.seq-bag { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; }
+.seq-bag li { font-size: .72rem; padding: 2px 4px; background: var(--pedra-900); border-radius: 2px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.seq-bag li.empty { color: var(--texto-2); text-align: center; }

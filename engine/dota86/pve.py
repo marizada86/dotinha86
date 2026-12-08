@@ -15,7 +15,7 @@ from pathlib import Path
 
 from . import rules as R
 from .builders import best_items, best_starting, fresh, pick_for
-from .builds import compatible
+from .builds import compatible, room_sales
 from .catalog import Catalog, item_fits_build_list
 from .collector import _hero_matching, usable_item
 from .model import ItemInstance, Lineup, Slot
@@ -353,8 +353,10 @@ def career_team_bot(catalog: Catalog, team_id: str, seed: int, snapshot_id: str 
         starting = [fresh(catalog, i, capped(catalog.items[i].required_rarity)) for i in start_ids]
         complete = [fresh(catalog, i, capped(catalog.items[i].required_rarity))
                     for i in best_items(catalog, hero_id, count, position=pos, taken=start_ids)]
-        slots.append(Slot(pos, pro.id, hero_id, complete, build.level, starting,
-                          capped(pro.required_rarity), capped(catalog.heroes[hero_id].required_rarity)))
+        slot = Slot(pos, pro.id, hero_id, complete, build.level, starting,
+                    capped(pro.required_rarity), capped(catalog.heroes[hero_id].required_rarity))
+        slot.sales = room_sales(catalog, slot)
+        slots.append(slot)
     team = catalog.teams[team_id]
     return Lineup(slots, team_id, team.signature_tactic, "bot", capped(team.required_rarity))
 
@@ -398,8 +400,10 @@ def _team_bot(catalog: Catalog, rng: random.Random, spec: BotSpec) -> Lineup:
         # os completos mais valiosos, comprados do mais barato ao mais caro
         it = [fresh(catalog, i, capped(catalog.items[i].required_rarity))
               for i in best_items(catalog, hero, spec.complete, position=pos, taken=start_ids)]
-        slots.append(Slot(pos, pro.id, hero, it, spec.level, st,
-                          capped(pro.required_rarity), capped(catalog.heroes[hero].required_rarity)))
+        slot = Slot(pos, pro.id, hero, it, spec.level, st,
+                    capped(pro.required_rarity), capped(catalog.heroes[hero].required_rarity))
+        slot.sales = room_sales(catalog, slot)
+        slots.append(slot)
     t = catalog.teams[team]
     tactic = t.signature_tactic if spec.team_card else rng.choice(sorted(R.TACTICS))
     return Lineup(slots, team if spec.team_card else None, tactic, "bot", capped(t.required_rarity))

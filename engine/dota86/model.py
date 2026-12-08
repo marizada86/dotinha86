@@ -88,6 +88,7 @@ class Slot:
     pro_rarity: str = "legendary"     # raridade das cartas possuídas (padrão: máxima = 100%)
     hero_rarity: str = "legendary"
     mid_items: list[ItemInstance] = field(default_factory=list)
+    sales: list[tuple[str, str]] = field(default_factory=list)   # (item vendido, item que a venda ajuda a comprar)
 
 
 @dataclass

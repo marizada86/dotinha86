@@ -23,7 +23,7 @@ from dota86 import fingerprint
 from dota86 import pve
 from dota86 import rules as R
 from dota86.catalog import CatalogError
-from dota86.forecast import card_potentials, forecast_build
+from dota86.forecast import build_sequence, card_potentials, forecast_build
 from dota86.match import play_match
 from dota86.power import effective_power, slot_power, synergy
 from dota86.snapshot import lineup_from_json, lineup_to_json
@@ -127,6 +127,8 @@ def preview(data, with_index: bool = False) -> dict:
                               "poder": {ph: round(slot_power(cat, lu, sl, ph).pw, 1) for ph in R.PHASES}}
     out = {"poder_efetivo": round(effective_power(cat, lu), 1), "potenciais": card_potentials(cat, lu),
            "build": forecast_build(cat, lu), "lanes": lanes}
+    if cat.combat_v2:
+        out["sequencia"] = {s.position: build_sequence(cat, s) for s in lu.slots}
     if with_index:                                         # ~0,5 s: só quando pedido
         out["index"] = strength_index(cat, lu)
     return out

@@ -4,7 +4,7 @@ from __future__ import annotations
 import random
 
 from . import rules as R
-from .builds import compatible
+from .builds import compatible, room_sales
 from .catalog import Catalog
 from .model import ItemInstance, Lineup, Slot
 from .power import item_attr_value
@@ -149,5 +149,7 @@ def smart_lineup(catalog: Catalog, team_id: str, rng: random.Random, level: int 
         hero = rng.choice(sorted(pool))
         taken.add(hero)
         items, starting = smart_slot_items(catalog, hero, rarity, pos)
-        slots.append(Slot(pos, pro.id, hero, items, level, starting))
+        slot = Slot(pos, pro.id, hero, items, level, starting)
+        slot.sales = room_sales(catalog, slot)
+        slots.append(slot)
     return Lineup(slots, team_id, tactic or catalog.teams[team_id].signature_tactic, f"critério {team_id}")

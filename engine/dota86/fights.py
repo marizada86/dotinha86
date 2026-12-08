@@ -41,6 +41,7 @@ class FightResult(MatchResult):
     stats: dict = field(default_factory=dict)
     win: dict = field(default_factory=dict)      # chance estimada de A: "start" e "shops" (cada confronto leva a sua)
     buys: list | None = None                     # combate novo: cada compra, na hora (no lugar das lojas fixas)
+    expired: list | None = None                  # combate novo: consumíveis que acabaram aos 12 min
 
     def replay(self) -> dict:
         """Replay versão 2: só dados do que aconteceu; o front não recalcula nada."""
@@ -49,7 +50,7 @@ class FightResult(MatchResult):
                 "structures": {"towers": list(R.FIGHT_TOWER_HP), "throne": R.FIGHT_THRONE_HP},
                 "lanes": list(R.FIGHT_LANES), "heroes": self.heroes, "events": self.fights, "shops": self.shops,
                 "stats": self.stats, "win": self.win,
-                **({} if self.buys is None else {"buys": self.buys})}
+                **({} if self.buys is None else {"buys": self.buys, "expired": self.expired})}
 
 
 class _Game:
@@ -120,16 +121,17 @@ class _Game:
     def shop(self):
         """Combate novo: compra na hora, sem loja fixa."""
         first = len(self.eco.buys)
-        self.eco.shop()
+        changed = self.eco.shop()
+        for side, pos in changed:                          # só muda o poder de quem comprou, vendeu ou consumiu
+            for phase in R.PHASES:
+                self._power.pop((side, pos, phase), None)
         bought = self.eco.buys[first:]
         if not bought:
             return
-        for side, pos in {(r["side"], r["pos"]) for r in bought}:      # só muda o poder de quem comprou
-            for phase in R.PHASES:
-                self._power.pop((side, pos, phase), None)
         for row in bought:
+            sold = f", vende {', '.join(row['sold'])} (+{fmt_gold(row['value'])})" if row.get("sold") else ""
             self.events.append(f"[COMPRA min {self.t:.0f}] {row['side']} pos{row['pos']} "
-                               f"{self.hero(row['side'], row['pos'])}: {row['item']} ({fmt_gold(row['cost'])})")
+                               f"{self.hero(row['side'], row['pos'])}: {row['item']} ({fmt_gold(row['cost'])}){sold}")
         if self.tracing:
             n = {s: sum(r["side"] == s for r in bought) for s in SIDES}
             self.emit("compra", self.fight_phase, f"Compras: A {n['A']}, B {n['B']}", {"purchases": bought})
@@ -466,7 +468,8 @@ class _Game:
                            minutes=self.t, fights=self.fights, heroes=heroes, stats=stats,
                            win={"start": W.estimate(*W.replay_features({"events": [], "shops": []})["start"]),
                                 "shops": self.win_shops},
-                           buys=None if self.eco is None else self.eco.buys)
+                           buys=None if self.eco is None else self.eco.buys,
+                           expired=None if self.eco is None else self.eco.expired)
 
 
 def play_fight_match(catalog: Catalog, a: Lineup, b: Lineup, seed: int | None = None,

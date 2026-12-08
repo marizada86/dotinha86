@@ -193,6 +193,9 @@ SHOPS = (
     ("late", "mid", "complete"),
 )
 BUILD_LISTS = ("starting", "mid_items", "items")
+# Combate novo (SPEC-DOTA86-075-D): consumíveis acabam no fim do early; só item inicial pode ser vendido.
+CONSUMABLES = ("tango", "healing_salve")
+MAX_SALES = 12
 SHOP_QUEUES = {"inicial": ("starting",), "fim do early": ("mid_items", "starting"), "late": ("items",)}
 MID_COMPLETE_ITEMS = frozenset({"drum_of_endurance", "vanguard"})
 # Regras de build do combate novo (SPEC-DOTA86-075-A). O Mid aceita qualquer completo, e o que sobra de uma lista é

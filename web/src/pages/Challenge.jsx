@@ -2,6 +2,7 @@ import { tint } from "../tint.jsx";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { api, RARITY_LABEL } from "../api.js";
 import DeckBuild, { BuildThumbnail, rarityFrame } from "../DeckBuild.jsx";
+import { droppedText, pruneSales } from "../sales.js";
 import { cardStats, fmtPct } from "../cardStats.js";
 import { Glyph, PosGlyph } from "../Icons.jsx";
 import MiniCard from "../MiniCard.jsx";
@@ -158,6 +159,14 @@ export default function Challenge({ ctx, decks, selected, mode, opponent, oppone
     }, 250);
     return () => { active = false; clearTimeout(timer); };
   }, [draft, cards, provisional, training]);
+
+  useEffect(() => {                                        // vendas que deixaram de valer saem, com aviso
+    if (result?.draft !== draft) return;
+    const cut = pruneSales(draft.slots, result.preview?.sequencia);
+    if (!cut) return;
+    setDraft((deck) => ({ ...deck, slots: cut.slots }));
+    notify(droppedText(cat, cut.dropped));
+  }, [result]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const updateSlot = (patch) => setDraft((deck) => ({ ...deck, slots: deck.slots.map((entry) => entry.position === slot.position ? { ...entry, ...patch } : entry) }));
   const mayDiscard = () => !dirty || confirm({ title: "Descartar alterações?", confirmLabel: "Descartar alterações", danger: true,
@@ -325,6 +334,7 @@ export default function Challenge({ ctx, decks, selected, mode, opponent, oppone
             {error && <p className="error" role="alert">{error}</p>}
             <DeckBuild key={slot.position} cat={cat} slot={slot} byId={byId} forecast={forecast?.[slot.position]} onSlot={updateSlot}
               updating={result?.draft !== draft} forecastSlot={result?.draft.slots.find((entry) => entry.position === slot.position)}
+              sequence={result?.preview?.sequencia?.[slot.position]}
               onAdd={(queue, title) => setPicker({ kind: "item", queue, title, position: slot.position })}
               onShop={(queue) => setShop({ queue, position: slot.position })}
               actions={<button type="button" disabled={!itemIds(slot).length}

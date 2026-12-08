@@ -48,6 +48,79 @@ def slot_problems(catalog, slot) -> dict[str, dict[int, str]]:
     return out
 
 
+NOT_SELLABLE = "só itens iniciais podem ser vendidos"
+NOT_IN_BUILD = "o item não está na build"
+SELL_BEFORE_BUY = "a venda vem antes da compra do item"
+SOLD_TWICE = "o item já foi vendido"
+SOLD_REPLACED = "a evolução já tomou o lugar do item"
+SOLD_EXPIRED = "o consumível já acabou aos 12 min"
+
+
+def sale_problems(catalog, slot) -> list[str | None]:
+    """Para cada venda marcada no slot, o motivo de ela não valer (None = vale)."""
+    if not catalog.combat_v2:
+        return [None] * len(slot.sales)
+    ignored = slot_problems(catalog, slot)
+    order = [(queue, inst.item_id) for queue in R.BUILD_LISTS for i, inst in enumerate(getattr(slot, queue))
+             if i not in ignored[queue]]
+    at = {item: n for n, (_, item) in enumerate(order)}
+    out, gone = [], set()
+    for sold, target in slot.sales:
+        reason = None
+        if sold not in at or target not in at:
+            reason = NOT_IN_BUILD
+        elif catalog.items[sold].tier != "initial":
+            reason = NOT_SELLABLE
+        elif at[sold] >= at[target]:
+            reason = SELL_BEFORE_BUY
+        elif sold in gone:
+            reason = SOLD_TWICE
+        elif any(sold in R.UPGRADES.get(item, ()) for _, item in order[at[sold] + 1:at[target] + 1]):
+            reason = SOLD_REPLACED
+        elif sold in R.CONSUMABLES and order[at[sold]][0] == "starting" and order[at[target]][0] != "starting":
+            reason = SOLD_EXPIRED
+        out.append(reason)
+        if reason is None:
+            gone.add(sold)
+    return out
+
+
+def room_sales(catalog, slot) -> list[tuple[str, str]]:
+    """As vendas que fazem a build caber nos 6 espaços (montador e bots): antes de cada compra sem espaço, sai o
+    inicial mais barato, e a bota só quando não há outro."""
+    if not catalog.combat_v2:
+        return []
+    boots = R.BOOT_UPGRADES | {R.BASIC_BOOT}
+    ignored = slot_problems(catalog, slot)
+    held, sales = [], []
+    for queue in R.BUILD_LISTS:
+        if queue != R.BUILD_LISTS[0]:
+            held = [x for x in held if x not in R.CONSUMABLES]
+        for index, inst in enumerate(getattr(slot, queue)):
+            if index in ignored[queue] or inst.durability <= 0:
+                continue
+            for base in price(catalog, inst.item_id, held)[1]:
+                held.remove(base)
+            if len(held) >= R.MAX_ITEMS:
+                spare = [x for x in held if catalog.items[x].tier == "initial"]
+                if not spare:
+                    return sales
+                out = min(spare, key=lambda x: (x in boots, catalog.items[x].cost, x))
+                held.remove(out)
+                sales.append((out, inst.item_id))
+            held.append(inst.item_id)
+    return sales
+
+
+def sales_by_target(catalog, slot) -> dict[str, tuple[str, ...]]:
+    """As vendas que valem: item comprado → itens vendidos junto da compra."""
+    out: dict[str, list[str]] = {}
+    for (sold, target), why in zip(slot.sales, sale_problems(catalog, slot)):
+        if why is None:
+            out.setdefault(target, []).append(sold)
+    return {k: tuple(v) for k, v in out.items()}
+
+
 def price(catalog, item_id: str, held=()) -> tuple[int, tuple[str, ...]]:
     """Quanto custa agora e quais itens o novo substitui: a evolução cobra só a diferença (D3)."""
     cost = catalog.items[item_id].cost

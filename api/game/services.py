@@ -19,9 +19,9 @@ from dota86 import economy as E
 from dota86 import pve
 from dota86 import rules as R
 from dota86 import sets as SE
-from dota86.builds import compatible, slot_problems
+from dota86.builds import compatible, sale_problems, slot_problems
 from dota86.catalog import CatalogError, item_fits_build_list, load_catalog
-from dota86.forecast import card_potentials, forecast_build
+from dota86.forecast import build_sequence, card_potentials, forecast_build
 from dota86.match import play_match
 from dota86.model import ItemInstance, Lineup, Slot
 from dota86.power import effective_power, pro_level_cap, slot_power, synergy
@@ -988,6 +988,11 @@ def _draft(p: Player, team_card_id: int | None, slots: list[dict], partial: bool
         groups = {queue: [need(i, "item", queue) for i in s.get(queue, [])] for queue in R.BUILD_LISTS}
         if len(groups["starting"]) + len(groups["mid_items"]) > R.MAX_ITEMS or len(groups["items"]) > R.MAX_ITEMS:
             raise GameError(f"No máximo {R.MAX_ITEMS} itens somados no Início e Mid, e {R.MAX_ITEMS} no Late, por posição")
+        sales = s.get("sales", [])
+        if not isinstance(sales, list) or len(sales) > R.MAX_SALES or any(
+                not isinstance(x, list) or len(x) != 2 or not all(isinstance(i, str) and i in cat.items for i in x)
+                for x in sales):
+            raise GameError("Sequência de compra e venda inválida")
         if hero is None or (pro is None and not partial):
             continue
         pos = int(s["position"])
@@ -997,7 +1002,8 @@ def _draft(p: Player, team_card_id: int | None, slots: list[dict], partial: bool
         items = {queue: [ItemInstance(c.card_id, c.rarity, c.durability, c.durability_max) for c in group]
                  for queue, group in groups.items()}
         eng_slots.append(Slot(pos, pro.card_id if pro else "", hero.card_id, pro_level=pro.level if pro else 1,
-                              pro_rarity=pro.rarity if pro else "common", hero_rarity=hero.rarity, **items))
+                              pro_rarity=pro.rarity if pro else "common", hero_rarity=hero.rarity,
+                              sales=[tuple(x) for x in sales], **items))
     return team, eng_slots, mapping
 
 
@@ -1029,6 +1035,16 @@ def _require_build_rules(lu: Lineup) -> None:
             for index, why in sorted(bad.items()):
                 name = cat.items[getattr(slot, queue)[index].item_id].name
                 raise GameError(f"Pos {slot.position}: {name} fere as regras de build ({why}). Ajuste os itens para salvar.")
+        for (sold, _), why in zip(slot.sales, sale_problems(cat, slot)):
+            if why:
+                raise GameError(f"Pos {slot.position}: a venda de {cat.items[sold].name} não vale ({why}). "
+                                "Ajuste a sequência de compra e venda para salvar.")
+
+
+def _sequences(lu: Lineup) -> dict:
+    """Combate novo (SPEC-DOTA86-075-D): a sequência de compra e venda de cada posição, para a tela de montagem."""
+    cat = catalog()
+    return {"sequencia": {s.position: build_sequence(cat, s) for s in lu.slots}} if cat.combat_v2 else {}
 
 
 def deck_draft_preview(p: Player, tactic: str, team_card: int | None, slots: list[dict], *, loans=None) -> dict:
@@ -1046,7 +1062,7 @@ def deck_draft_preview(p: Player, tactic: str, team_card: int | None, slots: lis
     if missing:
         team, eng_slots, _ = _draft(p, team_card, slots, partial=True, loans=loans)
         lu = Lineup(eng_slots, None, tactic, "jogador")
-        return {"completo": False, "faltam": missing, "build": forecast_build(cat, lu)}
+        return {"completo": False, "faltam": missing, "build": forecast_build(cat, lu), **_sequences(lu)}
     lu, _ = _lineup(p, tactic, team_card, slots, loans=loans)
     lanes = {}
     for sl in lu.slots:
@@ -1054,7 +1070,7 @@ def deck_draft_preview(p: Player, tactic: str, team_card: int | None, slots: lis
         lanes[sl.position] = {"sinergia": label,
                               "poder": {ph: round(slot_power(cat, lu, sl, ph).pw, 1) for ph in R.PHASES}}
     return {"completo": True, "faltam": [], "potenciais": card_potentials(cat, lu), "build": forecast_build(cat, lu),
-            "lanes": lanes}
+            "lanes": lanes, **_sequences(lu)}
 
 
 def career_region(state) -> str | None:
@@ -1223,7 +1239,17 @@ def save_deck(player_id: int, name: str, tactic: str, team_card: int | None, slo
         mid_by_position = {int(s["position"]): s["mid_items"] for s in deck.slots if s.get("mid_items")}
         slots = [{**s, "mid_items": mid_by_position[int(s["position"])]}
                  if "mid_items" not in s and int(s["position"]) in mid_by_position else s for s in slots]
-    _require_build_rules(_lineup(p, tactic, team_card, slots)[0])
+    # o mesmo vale para a sequência de venda: quem não a envia conserva a salva, só com o que ainda vale
+    kept = {int(s["position"]): s["sales"] for s in deck.slots if s.get("sales")} if deck_id else {}
+    carried = {int(s["position"]) for s in slots if "sales" not in s and int(s["position"]) in kept}
+    slots = [{**s, "sales": kept[int(s["position"])]} if int(s["position"]) in carried else s for s in slots]
+    lu = _lineup(p, tactic, team_card, slots)[0]
+    for slot in lu.slots:
+        if slot.position in carried:
+            slot.sales = [x for x, why in zip(slot.sales, sale_problems(catalog(), slot)) if why is None]
+            slots = [{**s, "sales": [list(x) for x in slot.sales]} if int(s["position"]) == slot.position else s
+                     for s in slots]
+    _require_build_rules(lu)
     if not deck_id and p.decks.count() >= deck_slots(p):
         raise GameError("Sem vaga para outro deck: exclua um ou compre uma vaga na aba Bancada da Oficina")
     changed_build = (deck.tactic, deck.team_card_id, deck.slots) != (tactic, team_card, slots)

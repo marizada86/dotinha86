@@ -50,7 +50,7 @@ def swap_sides(replay: dict) -> dict:
             out[key] = _swap_pair(out[key])
     if "events" in out:
         out["events"] = [swap_event(e) for e in out["events"]]
-    for key in ("shops", "buys"):
+    for key in ("shops", "buys", "expired"):
         if key in out:
             out[key] = [{**s, "side": FLIP[s["side"]]} if s.get("side") in FLIP else s for s in out[key]]
     win = out.get("win")

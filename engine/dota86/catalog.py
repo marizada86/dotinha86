@@ -80,6 +80,9 @@ class Catalog:
                 raise CatalogError(f"pro desconhecido: {s.pro_id}")
             if s.hero_id not in self.heroes:
                 raise CatalogError(f"herói desconhecido: {s.hero_id}")
+            if len(s.sales) > R.MAX_SALES or any(
+                    len(x) != 2 or not all(isinstance(i, str) for i in x) for x in s.sales):
+                raise CatalogError(f"slot {s.position}: sequência de venda inválida")
             if len(s.items) > R.MAX_ITEMS:
                 raise CatalogError(f"slot {s.position}: mais de {R.MAX_ITEMS} itens completos")
             if len(s.starting) + len(s.mid_items) > R.MAX_ITEMS:

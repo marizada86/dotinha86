@@ -202,7 +202,8 @@ export const shopRows = (replay, shop) => replay.shops.filter((s) => s.shop === 
   .sort((x, y) => x.side.localeCompare(y.side) || x.pos - y.pos);
 
 /** Itens de cada herói até a batida `at` (inclusive): { "A1": { items, fresh } }. `fresh` são os últimos,
- *  comprados desde a batida anterior. Não há venda; no combate novo a evolução tira o item que ela substitui. */
+ *  comprados desde a batida anterior. No combate novo saem o item que a evolução substitui, o vendido e o consumível
+ *  que acabou. */
 export function inventory(replay, beats, at) {
   const out = {};
   for (const side of SIDES) for (const h of replay.heroes[side]) out[`${side}${h.pos}`] = { items: [], fresh: 0 };
@@ -211,13 +212,17 @@ export function inventory(replay, beats, at) {
     if (!beat || beat.kind === "intro") return out;
     const upTo = beat.kind === "end" ? Infinity : beat.before;
     const prevUpTo = beat.kind === "shop" ? -1 : beats[at - 1].before;
-    for (const b of replay.buys) {
+    // na ordem do jogo: o consumível acaba antes das compras do mesmo momento
+    const moves = [...(replay.expired ?? []).map((e) => ({ ...e, ends: true })), ...replay.buys]
+      .sort((x, y) => x.after - y.after || Number(!x.ends) - Number(!y.ends));
+    for (const b of moves) {
       if (b.after > upTo) continue;
       const slot = out[`${b.side}${b.pos}`];
-      for (const name of b.replaces) {
+      for (const name of b.ends ? [b.item] : [...b.replaces, ...(b.sold ?? [])]) {
         const i = slot.items.indexOf(name);
         if (i >= 0) slot.items.splice(i, 1);
       }
+      if (b.ends) continue;
       slot.items.push(b.item);
       if (b.after > prevUpTo) slot.fresh += 1;
     }

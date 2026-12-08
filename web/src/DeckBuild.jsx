@@ -4,6 +4,7 @@ import { slotRows } from "./buildRules.js";
 import CardArt from "./CardArt.jsx";
 import { Glyph } from "./Icons.jsx";
 import { ITEM_QUEUES, moveDeckItem, queueCapacity } from "./deck.js";
+import SequenceButton from "./SequenceDialog.jsx";
 import { SHOP_INFO } from "./shop.js";
 import "./challenge.css";
 
@@ -28,7 +29,7 @@ export function BuildThumbnail({ cat, card, width, height }) {
 }
 
 // `onShop` (Preparar desafio): a fila abre a loja da fase em vez do seletor simples (`onAdd`).
-export default function DeckBuild({ cat, slot, byId, forecast, forecastSlot, updating, onAdd, onShop, onSlot, actions, editor = false }) {
+export default function DeckBuild({ cat, slot, byId, forecast, forecastSlot, updating, onAdd, onShop, onSlot, actions, sequence, editor = false }) {
   const buildRef = useRef(null);
   const moved = useRef(null);
   const drag = useRef(null);
@@ -71,6 +72,7 @@ export default function DeckBuild({ cat, slot, byId, forecast, forecastSlot, upd
               {problem && <span className="small bad">Fora da regra: {problem}. Não entra na partida.</span>}
               {(shop === "quebrado" || card?.durability === 0) && <span className="small bad">Item quebrado</span>}
               {shop === "não chega" && <span className="small bad">Fora do orçamento previsto</span>}
+              {shop === "sem espaço" && <span className="small bad">Sem espaço: marque uma venda na sequência</span>}
               {list === "starting" && shop === "fim do early" && <span className="small muted">Compra prevista no Mid</span>}
             </div>
             <div className="challenge-item-actions">
@@ -91,6 +93,7 @@ export default function DeckBuild({ cat, slot, byId, forecast, forecastSlot, upd
     (shop === "quebrado" || card?.durability === 0) && ["bad", "Item quebrado"],
     card?.durability > 0 && card.durability < card.durability_max && ["warn", `Desgaste · ${card.durability}/${card.durability_max}`],
     shop === "não chega" && ["bad", "Fora do orçamento previsto"],
+    shop === "sem espaço" && ["bad", "Sem espaço: marque uma venda na sequência"],
     list === "starting" && shop === "fim do early" && ["muted", "Compra prevista no Mid"],
     card?.in_defense && ["warn", "Na defesa: não luta"],
   ].filter(Boolean);
@@ -166,6 +169,8 @@ export default function DeckBuild({ cat, slot, byId, forecast, forecastSlot, upd
         </div>
       )}
       {updating && !editor && <p className="small muted">Atualizando previsão…</p>}
+      <SequenceButton cat={cat} slot={slot} byId={byId} sequence={sequence} updating={updating} onSlot={onSlot}
+        who={cat.hero?.[byId[slot.hero]?.card_id]?.name} />
       <div className="challenge-build">
         {SHOPS.map(({ key, title, label, icon, add }) => {
           const items = entries.filter((entry) => entry.list === key);

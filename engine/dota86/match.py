@@ -94,13 +94,16 @@ class _SideState:
         self.owned = {p: {queue: set() for queue in R.BUILD_LISTS} for p in pos}
         self.next_idx = {p: dict.fromkeys(R.BUILD_LISTS, 0) for p in pos}
         self.held = {p: [] for p in pos}      # inventário em ids, para a evolução cobrar a diferença
+        # combate novo: comprados que saíram do inventário (vendidos ou consumidos); a durabilidade ainda os gasta
+        self.gone = {p: {queue: set() for queue in R.BUILD_LISTS} for p in pos}
 
     def add_gold(self, pos: int, amount: float) -> None:
         self.gold[pos] += amount
         self.earned[pos] += amount
 
     def active(self, slot, phase):
-        o = self.owned[slot.position]
+        pos = slot.position
+        o = {queue: self.owned[pos][queue] - self.gone[pos][queue] for queue in R.BUILD_LISTS}
         return inventory(slot, phase, o["starting"], o["items"], o["mid_items"], self.catalog)
 
 

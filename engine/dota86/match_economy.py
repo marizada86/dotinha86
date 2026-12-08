@@ -8,8 +8,8 @@ from __future__ import annotations
 from bisect import bisect_right
 
 from . import rules as R
-from .builds import slot_problems
-from .shops import buy_queue
+from .builds import sales_by_target, slot_problems
+from .shops import next_purchase
 
 SIDES = ("A", "B")
 OTHER = {"A": "B", "B": "A"}
@@ -83,6 +83,10 @@ class Economy:
         self.income = {s: {p: dict.fromkeys(GOLD_SOURCES, 0.0) for p in positions} for s in SIDES}
         self.lost = {s: {p: 0.0 for p in positions} for s in SIDES}
         self.spent = {s: {p: 0.0 for p in positions} for s in SIDES}
+        self.sold = {s: {p: 0.0 for p in positions} for s in SIDES}     # ouro recebido por vendas
+        self._sales: dict = {}
+        self.expired: list[dict] = []
+        self._consumed = False                                           # os consumíveis acabam uma vez só
 
     # --- contas -----------------------------------------------------------
     def level(self, side, pos) -> int:
@@ -200,8 +204,10 @@ class Economy:
                     self.earn(side, p, tactic["tower_gold"], "tactic")
 
     # --- compra -----------------------------------------------------------
-    def shop(self) -> None:
-        """Cada herói compra, na ordem das listas já abertas, tudo o que o ouro paga agora."""
+    def shop(self) -> set:
+        """Cada herói compra, na ordem das listas já abertas, tudo o que o ouro paga agora.
+
+        Devolve os (lado, posição) cujo inventário mudou."""
         game = self.game
         phase = self.clock_phase(game.t)
         lists = ["starting"]
@@ -209,40 +215,78 @@ class Economy:
             lists.append("mid_items")
         if R.power_phase(phase) == "late":
             lists.append("items")
+        changed: set = set()
+        if phase != "early" and not self._consumed:
+            self._consumed = True
+            changed |= self._expire()
         for side in SIDES:
             state = game.state[side]
             for slot in state.lineup.slots:
-                self._buy(side, state, slot, lists)
+                if self._buy(side, state, slot, lists):
+                    changed.add((side, slot.position))
+        return changed
 
-    def _buy(self, side, state, slot, lists) -> None:
+    def _leave(self, state, slot, item_id) -> None:
+        """Tira o item do inventário; ele continua contando como comprado (durabilidade)."""
+        pos = slot.position
+        state.held[pos].remove(item_id)
+        for queue in R.BUILD_LISTS:
+            for i in state.owned[pos][queue] - state.gone[pos][queue]:
+                if getattr(slot, queue)[i].item_id == item_id:
+                    state.gone[pos][queue].add(i)
+                    return
+
+    def _expire(self) -> set:
+        changed = set()
+        for side in SIDES:
+            state = self.game.state[side]
+            for slot in state.lineup.slots:
+                for item_id in [x for x in state.held[slot.position] if x in R.CONSUMABLES]:
+                    self._leave(state, slot, item_id)
+                    changed.add((side, slot.position))
+                    self.expired.append({"after": len(self.game.fights), "t": round(self.game.t, 2), "side": side,
+                                         "pos": slot.position, "item": self.cat.items[item_id].name})
+        return changed
+
+    def _buy(self, side, state, slot, lists) -> bool:
         pos = slot.position
         if (side, pos) not in self._ignored:
             self._ignored[side, pos] = slot_problems(self.cat, slot)
-        ignored = self._ignored[side, pos]
-        held = state.held[pos]
+            self._sales[side, pos] = sales_by_target(self.cat, slot)
+        ignored, sales = self._ignored[side, pos], self._sales[side, pos]
+        held, changed = state.held[pos], False
         for lst in lists:
             queue = getattr(slot, lst)
             while state.next_idx[pos][lst] < len(queue):
-                start = state.next_idx[pos][lst]
-                before, pocket = list(held), self.pocket(side, pos)
-                left, index, taken, broken = buy_queue(self.cat, queue[:start + 1], start, pocket,
-                                                       ignored.get(lst, ()), held)
-                if index == start:
-                    return                                    # sem ouro: guarda, e a lista seguinte espera
-                state.next_idx[pos][lst] = index
-                for i in broken:
-                    self.skipped.append({"side": side, "pos": pos, "item": self.cat.items[queue[i].item_id].name})
-                for i in taken:
-                    cost = pocket - left
-                    self._pay(side, pos, cost)
-                    state.owned[pos][lst].add(i)
-                    gone = list(before)
-                    for item_id in held:
-                        if item_id in gone:
-                            gone.remove(item_id)
-                    self.buys.append({"after": len(self.game.fights), "t": round(self.game.t, 2), "side": side,
-                                      "pos": pos, "item": self.cat.items[queue[i].item_id].name,
-                                      "cost": round(cost), "replaces": [self.cat.items[x].name for x in gone]})
+                index = state.next_idx[pos][lst]
+                inst = queue[index]
+                if index in ignored.get(lst, ()):
+                    state.next_idx[pos][lst] += 1
+                    continue
+                if inst.durability <= 0:
+                    self.skipped.append({"side": side, "pos": pos, "item": self.cat.items[inst.item_id].name})
+                    state.next_idx[pos][lst] += 1
+                    continue
+                cost, consumed, sold, value, fits = next_purchase(self.cat, inst.item_id, held, sales)
+                if not fits or self.pocket(side, pos) + value < cost:
+                    return changed                            # sem espaço ou sem ouro: guarda, e o resto espera
+                for item_id in sold:                          # a venda só acontece junto da compra
+                    self._leave(state, slot, item_id)
+                self.unreliable[side][pos] += value
+                self.sold[side][pos] += value
+                for base in consumed:
+                    held.remove(base)
+                held.append(inst.item_id)
+                self._pay(side, pos, cost)
+                state.owned[pos][lst].add(index)
+                state.next_idx[pos][lst] += 1
+                changed = True
+                self.buys.append({"after": len(self.game.fights), "t": round(self.game.t, 2), "side": side,
+                                  "pos": pos, "item": self.cat.items[inst.item_id].name, "cost": round(cost),
+                                  "replaces": [self.cat.items[x].name for x in consumed],
+                                  **({"sold": [self.cat.items[x].name for x in sold], "value": value}
+                                     if sold else {})})
+        return changed
 
     def _pay(self, side, pos, cost: float) -> None:
         """Gasta primeiro o ouro que a morte leva."""
@@ -256,4 +300,5 @@ class Economy:
         return {"level": self.level(side, pos), "xp": round(self.xp[side][pos]), "lh": round(self.lh[side][pos]),
                 "gold_by": {k: round(v) for k, v in self.income[side][pos].items()},
                 "lost": round(self.lost[side][pos]), "spent": round(self.spent[side][pos]),
+                "sold": round(self.sold[side][pos]),
                 "left": round(self.pocket(side, pos))}

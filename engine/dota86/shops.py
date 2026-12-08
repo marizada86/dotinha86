@@ -1,5 +1,16 @@
 """Compra de uma fila, compartilhada entre as partidas e a previsão."""
+from . import rules as R
 from .builds import price
+
+
+def next_purchase(catalog, item_id, held, sales):
+    """Combate novo: o que acontece ao comprar `item_id` agora. `sales`: item comprado → itens vendidos para isso.
+
+    Devolve (preço, substituídos, vendidos, ouro das vendas, cabe nos 6 espaços). Nada é alterado aqui."""
+    cost, consumed = price(catalog, item_id, held)
+    sold = tuple(x for x in sales.get(item_id, ()) if x in held and x not in consumed)
+    value = sum(catalog.items[x].sell or 0 for x in sold)
+    return cost, consumed, sold, value, len(held) - len(consumed) - len(sold) + 1 <= R.MAX_ITEMS
 
 
 def buy_queue(catalog, queue, start, gold, ignored=(), held=None):

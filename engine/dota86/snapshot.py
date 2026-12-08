@@ -31,7 +31,8 @@ def lineup_to_json(lineup: Lineup) -> dict:
         "slots": [{"pos": s.position, "pro": s.pro_id, "pro_rarity": s.pro_rarity, "level": s.pro_level,
                    "hero": s.hero_id, "hero_rarity": s.hero_rarity,
                    "starting": _items(s.starting), "items": _items(s.items),
-                   **({"mid_items": _items(s.mid_items)} if s.mid_items else {})}
+                   **({"mid_items": _items(s.mid_items)} if s.mid_items else {}),
+                   **({"sales": [list(x) for x in s.sales]} if s.sales else {})}
                   for s in sorted(lineup.slots, key=lambda s: s.position)],
     }
 
@@ -52,7 +53,8 @@ def lineup_from_json(data: dict) -> Lineup:
         raise ValueError(f"versão de retrato desconhecida: {data.get('v')}")
     slots = [Slot(s["pos"], s["pro"], s["hero"], [_read_item(i) for i in s["items"]], s["level"],
                   [_read_item(i) for i in s["starting"]], s["pro_rarity"], s["hero_rarity"],
-                  mid_items=[_read_item(i) for i in s.get("mid_items", [])])
+                  mid_items=[_read_item(i) for i in s.get("mid_items", [])],
+                  sales=[tuple(x) for x in s.get("sales", [])])
              for s in data["slots"]]
     return Lineup(slots, data["team"], data["tactic"], data["name"], data["team_rarity"])
 

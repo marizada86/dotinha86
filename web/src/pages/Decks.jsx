@@ -6,6 +6,7 @@ import { PHASES, PHASE_LABEL } from "../cardStats.js";
 import DeckBuild, { BuildThumbnail } from "../DeckBuild.jsx";
 import { candidates, emptySlots, itemIds, normalizeDeck, tacticText, placeCard, POS_NAME, USE_CARD_KEY } from "../deck.js";
 import { saveDeck, savedDeck } from "../deckPower.jsx";
+import { droppedText, pruneSales } from "../sales.js";
 import ShopDialog from "../ShopDialog.jsx";
 import { Glyph, PosGlyph } from "../Icons.jsx";
 import { GUIDE_CHANGED, useGuideProgress } from "../guide/Guide.jsx";
@@ -149,6 +150,14 @@ export default function Decks({ ctx }) {
     }, 250);
     return () => { alive = false; clearTimeout(h); };
   }, [deck.tactic, deck.team_card, deck.slots, cards]);
+  // mudar as listas tira as vendas que deixaram de valer, com aviso (SPEC-DOTA86-075-D S8)
+  useEffect(() => {
+    if (!preview || preview.slots !== deck.slots) return;
+    const cut = pruneSales(deck.slots, preview.pv.sequencia);
+    if (!cut) return;
+    setDeck((d) => ({ ...d, slots: cut.slots }));
+    notify(droppedText(cat, cut.dropped));
+  }, [preview]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const byId = useMemo(() => Object.fromEntries((cards ?? []).map((c) => [c.id, c])), [cards]);
   const setSlot = (pos, patch) => setDeck((d) => ({ ...d, slots: d.slots.map((s) => (s.position === pos ? { ...s, ...patch } : s)) }));
@@ -376,6 +385,7 @@ export default function Decks({ ctx }) {
               </div>
               <DeckBuild key={slot.position} cat={cat} slot={slot} byId={byId} forecast={preview?.pv.build?.[slot.position]}
                 forecastSlot={preview?.slots.find((entry) => entry.position === slot.position)}
+                sequence={preview?.pv.sequencia?.[slot.position]}
                 updating={Boolean(slot.hero) && !fresh} onSlot={(patch) => setSlot(slot.position, patch)}
                 onShop={(queue) => setShop({ queue, position: slot.position })} editor />
             </div>

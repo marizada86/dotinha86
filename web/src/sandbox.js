@@ -82,6 +82,7 @@ export function fromSnapshot(cat, snap) {
       starting: items(s.starting),
       mid_items: items(s.mid_items),
       items: items(s.items),
+      ...(s.sales?.length ? { sales: s.sales } : {}),
     };
   });
   const team = snap.team ? put(makeCard(cat, "team", snap.team, snap.team_rarity)) : null;
@@ -107,7 +108,8 @@ export function toSnapshot(deck, pool) {
       const hero = pool[s.hero];
       return { pos: s.position, pro: pro.card_id, pro_rarity: pro.rarity, level: pro.level,
         hero: hero.card_id, hero_rarity: hero.rarity, starting: s.starting.map(item), items: s.items.map(item),
-        ...(s.mid_items?.length ? { mid_items: s.mid_items.map(item) } : {}) };
+        ...(s.mid_items?.length ? { mid_items: s.mid_items.map(item) } : {}),
+        ...(s.sales?.length ? { sales: s.sales } : {}) };
     }),
   };
 }

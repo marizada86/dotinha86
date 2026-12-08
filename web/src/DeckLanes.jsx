@@ -3,6 +3,7 @@ import Card from "./Card.jsx";
 import { PHASES, PHASE_LABEL } from "./cardStats.js";
 import { ITEM_QUEUES, POS_NAME, queueCapacity, SYNERGY_TAG } from "./deck.js";
 import { Glyph, PosGlyph } from "./Icons.jsx";
+import SequenceButton from "./SequenceDialog.jsx";
 
 // Lanes do editor de deck (SPEC-DOTA86-009 fase 2), compartilhadas entre Decks (coleção) e o sandbox do
 // playtester (catálogo inteiro, SPEC-DOTA86-012 PT3a). `byId` resolve o id de carta do rascunho na carta mostrada;
@@ -17,7 +18,7 @@ const MILESTONES = [
 const MINUTES = [["inicial", "Na saída", "tower-1"], ["fim do early", "Até 25 min", "tower-2"], ["late", "Até 40 min", "tower-3"]];
 const QUEUE_LABELS = { starting: "Itens iniciais", mid_items: "Itens de mid game", items: "Itens de late game" };
 
-export default function Lane({ cat, slot, byId, build, lane, setPicker, setSlot, moveItem, tools }) {
+export default function Lane({ cat, slot, byId, build, lane, setPicker, setSlot, moveItem, tools, sequence, updating }) {
   const pos = slot.position;
   const title = `Pos ${pos} · ${POS_NAME[pos]}`;
   return (
@@ -43,6 +44,8 @@ export default function Lane({ cat, slot, byId, build, lane, setPicker, setSlot,
       )}
 
       <Timeline cat={cat} slot={slot} byId={byId} build={build} />
+      <SequenceButton cat={cat} slot={slot} byId={byId} sequence={sequence} updating={updating}
+        onSlot={(patch) => setSlot(pos, patch)} who={cat.hero?.[byId[slot.hero]?.card_id]?.name} />
 
       {ITEM_QUEUES.map((queue) => (
         <ItemList key={queue} cat={cat} slot={slot} byId={byId} lst={queue} build={build}
@@ -66,8 +69,8 @@ function Timeline({ cat, slot, byId, build }) {
   const all = ITEM_QUEUES.flatMap((queue) => (build[queue] ?? []).map((x, i) => ({ ...x, id: slot[queue]?.[i] })))
     .filter((x) => x.id != null && byId[x.id]?.card_id === x.item);
   const at = (loja) => all.filter((x) => x.loja === loja);
-  const late = [...at("não chega"), ...at("quebrado"), ...at("fora da regra")];
-  const why = { quebrado: " (quebrado)", "fora da regra": " (fora da regra)" };
+  const late = [...at("não chega"), ...at("sem espaço"), ...at("quebrado"), ...at("fora da regra")];
+  const why = { quebrado: " (quebrado)", "fora da regra": " (fora da regra)", "sem espaço": " (sem espaço)" };
   const name = (x) => cat.item[byId[x.id]?.card_id]?.name ?? x.item;
   return (
     <ol className="rail" aria-label="Linha do tempo de build" data-guide="decks.rail">
@@ -118,6 +121,7 @@ function ItemList({ cat, slot, byId, lst, build, setPicker, setSlot, moveItem, t
               {tools?.(id, "item")}
               {fc?.loja === "quebrado" && <Glyph id="gear-broken" size={14} label="quebrado: não entra" className="bad" />}
               {fc?.loja === "não chega" && <Glyph id="alert" size={14} label="não chega: falta ouro" className="bad" />}
+              {fc?.loja === "sem espaço" && <Glyph id="alert" size={14} label="sem espaço: marque uma venda na sequência" className="bad" />}
               {fc?.loja === "fora da regra" && <Glyph id="alert" size={14} label="fora das regras de build: não entra" className="bad" />}
               <button type="button" className="ghost" disabled={i === 0} aria-label={`Subir ${def?.name}`} onClick={() => moveItem(pos, lst, i, i - 1)}>↑</button>
               <button type="button" className="ghost" disabled={i === ids.length - 1} aria-label={`Descer ${def?.name}`} onClick={() => moveItem(pos, lst, i, i + 1)}>↓</button>
