@@ -134,3 +134,22 @@ inventário deve ter 3 slots em cima e 3 em baixo"; "ao clicar para fechar a tel
 
 **Aceite do dono (2026-12-08):** "abriu, está aprovado", na versão compilada local (porta 5190) com os 3º e 4º ajustes.
 Commit local autorizado ("autorizado"), sem push; publicação é outra autorização.
+
+## Pacote das miniaturas (2026-12-08)
+
+Autorização: "Sim, preparar pacote".
+
+- Branch local `publicacao/074-miniaturas` (não enviada): `d82dcac` (no ar) + `1f38c81` (cherry-pick de `1bbf261`) +
+  `cfabfa5` (nota `2026-12-08.5`). Sem o PLAN-DOTA86-075. A nota ainda não está na `main`.
+- Na cópia: motor 269 OK; API 726 OK (1 pulado); web `test:*` e build OK.
+- `Dota86-cfabfa594b4f.tar` sha256 `c52d68c64ae30249673c55f74c991c940594856848c98c58c21cbc9d7248f7cd`.
+- Arte idêntica à publicada. Sem migração, Docker ou dependência nova. Sem push.
+- Publicação: feita (abaixo).
+
+## Publicação das miniaturas no dota86-dev (pelo dono, 2026-12-08)
+
+- 16:08 UTC: `PASS sobreposições reaplicadas`; os cinco serviços da aplicação em `cfabfa594b4f`, banco saudável, última
+  migração `0059`. A saída do atualizador (backup e sondas públicas) não foi colada.
+- 16:08 UTC, porta dos Diamantes: aberta na API e no worker, 0 pendências, 1 conversão `delivered` (16).
+- Nota `2026-12-08.5` levada à `main` (commit local autorizado, sem push).
+- Pendente: conferência das telas pelo dono.
