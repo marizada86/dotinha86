@@ -59,7 +59,7 @@ export function ClockMenu({ clock, page }) {
     <>
       <button type="button" ref={button} className={`clock-toggle ${open ? "on" : ""}`} aria-controls="relogio" aria-expanded={open}
         aria-label={label} title={label} onClick={() => setOpen((v) => !v)}>
-        <Glyph id="clock" size={16} /> {next ? hourText(next.at) : "Relógio"}
+        <Glyph id="clock" size={16} /> <span className="top-word">{next ? hourText(next.at) : "Relógio"}</span>
       </button>
       <div id="relogio" ref={drop} className="clock-drop" hidden={!open}>
         {open && <GameClock clock={clock} now={now} />}

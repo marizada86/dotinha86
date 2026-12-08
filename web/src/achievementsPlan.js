@@ -50,7 +50,7 @@ export const GO_LABEL = {
   "combate?fusao": "Ir para a Fusão",
   "elenco": "Ir para o Treino",
   "pve": "Ir para o Modo Carreira",
-  "pvp": "Ir para a Ranked",
+  "pvp": "Ir para o Competitivo",
 };
 
 export const ratio = (a) => (a.progress && a.progress.target > 0 ? Math.min(1, a.progress.value / a.progress.target) : 0);

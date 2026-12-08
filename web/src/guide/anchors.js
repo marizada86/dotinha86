@@ -5,18 +5,21 @@
 export const ANCHORS = {
   // menu
   "nav.menu": "botão do menu no celular",
-  "nav.inicio": "menu: Início", "nav.pve": "menu: Modo Carreira",
-  "nav.colecao": "menu: Coleção", "nav.decks": "menu: Decks", "nav.elenco": "menu: Elenco", "nav.guia": "topo: botão Guia (abre e fecha a lateral direita)", "pve.lock": "Modo Carreira trancado: conquista Primeiro deck e o que falta", "nav.pvp": "menu: Ranked", "nav.conquistas": "menu: Conquistas",
-  "nav.pedidos": "menu: Pedir personagem (PLAN-DOTA86-020)", "nav.loja": "menu: Loja", "nav.roleta": "menu: Roleta (só com ela ligada)", "nav.combate": "menu: Oficina", "nav.marizetes": "menu: Dotinha+",
+  "nav.inicio": "menu: Início", "nav.pve": "menu: Carreira",
+  "nav.colecao": "menu: Coleção", "nav.decks": "menu: Decks", "nav.elenco": "menu: Elenco", "nav.guia": "topo: botão Guia (abre e fecha a lateral direita)", "pve.lock": "Modo Carreira trancado: conquista Primeiro deck e o que falta", "nav.pvp": "menu: Competitivo", "nav.comunidade": "menu: Comunidade",
+  "nav.loja": "menu: Loja", "nav.combate": "menu: Oficina", "nav.trocas": "menu: Mercado",
+  // abas das seções (PLAN-DOTA86-074): aba.<rota>
+  "aba.conquistas": "aba Conquistas (em Comunidade)", "aba.pedidos": "aba Pedir personagem (em Comunidade)",
+  // topo
+  "topo.hoje": "topo: botão Agora",
   // Início
   "inicio.next": "cartão Próximo desafio",
   "inicio.challenge": "botão Desafiar do Próximo desafio",
-  "inicio.first-deck": "estado vazio: Montar meu primeiro time",
-  "inicio.tasks": "Tarefas do dia",
+  "inicio.first-deck": "próximo passo: Montar meu time",
+  "inicio.tasks": "lista Agora",
   "elenco.sponsorship": "painel Patrocínio no Elenco (só com o Patrocínio ligado)",
-  "inicio.invite": "convite do guia no 1º acesso (Mostrar · Agora não)",
-  "inicio.guide-next": "cartão Próximo passo do guia",
-  "inicio.starter": "estado vazio: Abrir o pacote inicial (PLAN-DOTA86-012)",
+  "inicio.invite": "convite do guia no 1º acesso, dentro do próximo passo",
+  "inicio.starter": "próximo passo: Abrir o pacote inicial (PLAN-DOTA86-012)",
   // Decks
   "decks.head": "cabeçalho do deck (nome, tática, carta de time)",
   "decks.tactic": "campo Tática",
@@ -72,8 +75,8 @@ export const ANCHORS = {
   "elenco.card": "carta de pro-player no Elenco",
   // Arena PvP (M2.3)
   "pvp.rating": "patente e posição", "pvp.defense": "deck de defesa", "pvp.opponents": "desafiar: lista de oponentes",
-  "pvp.result": "fim de partida da Ranked", "pvp.ranking": "tabela do ranking",
-  "pvp.lock": "Ranked trancada: conquista Pronto para a Ranked e o progresso (PLAN-DOTA86-013 D7)",
+  "pvp.result": "fim de partida do Competitivo", "pvp.ranking": "tabela do ranking",
+  "pvp.lock": "Competitivo trancado: conquista Pronto para o Competitivo e o progresso (PLAN-DOTA86-013 D7)",
   // Pedir personagem (PLAN-DOTA86-019 B-007)
   "pedidos.form": "formulário Novo pedido",
   // Conquistas (PLAN-DOTA86-013 K3)

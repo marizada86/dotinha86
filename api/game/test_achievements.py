@@ -150,7 +150,7 @@ class ArenaGateTests(TestCase):
         d = S.save_deck(p.pk, "d", "balanced", team, slots)
         for call in (lambda: P.set_defense(p.pk, d.pk), lambda: P.opponents(p.pk, d.pk),
                      lambda: P.battle(p.pk, d.pk, "bot", 1)):
-            with self.assertRaisesRegex(S.GameError, "Pronto para a Ranked"):
+            with self.assertRaisesRegex(S.GameError, "Pronto para o Competitivo"):
                 call()
         c = Client()
         c.force_login(p.user)

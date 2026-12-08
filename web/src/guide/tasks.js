@@ -17,9 +17,9 @@ const doneBy = (id) => (p) => Boolean(p?.done?.[id]);
 const OFICINA = { target: "nav.combate", advance: { route: "combate" },
   text: "Forja, Fusão, Reparo e Treino ficam na Oficina, no grupo Meu time do menu. Clique para abrir." };
 const LOJA = { target: "nav.loja", advance: { route: "loja" },
-  text: "A Loja fica no grupo Loja do menu. Clique para abrir." };
+  text: "A Loja fica no grupo Gastar do menu. Clique para abrir." };
 const PVE = { target: "nav.pve", advance: { route: "pve" },
-  text: "As partidas contra os bots ficam em Modo Carreira, no grupo Jogar do menu. Clique para abrir." };
+  text: "As partidas contra os bots ficam em Carreira, no grupo Jogar do menu. Clique para abrir." };
 const FUSE_STEPS = [
   OFICINA,
   { target: "combate.tabs.fusao", advance: { click: true },
@@ -191,23 +191,25 @@ export const CHAPTERS = [
           { target: "pve.rules", advance: "next",
             text: "Primeira vitória em cada etapa dá Pontos e Fragmentos. Fechar o circuito dá baús." },
           { advance: "next", title: "Campeonato Regional",
-            text: "Fechar o campeonato com o deck completo dá a conquista Pronto para a Ranked, que abre a Ranked." },
+            text: "Fechar o campeonato com o deck completo dá a conquista Pronto para o Competitivo, que abre o Competitivo." },
         ],
       },
       {
         id: "arena",
-        title: "Pronto para a Ranked",
-        why: "A Ranked abre com a conquista Pronto para a Ranked: deck completo e Campeonato Regional vencido.",
+        title: "Pronto para o Competitivo",
+        why: "O Competitivo abre com a conquista Pronto para o Competitivo: deck completo e Campeonato Regional vencido.",
         done: doneBy("arena"),
         steps: [
-          { target: "nav.conquistas", advance: { route: "conquistas" },
-            text: "As conquistas ficam no grupo Mais do menu. Clique para abrir." },
+          { target: "nav.comunidade", advance: { route: "comunidade" },
+            text: "As conquistas ficam em Comunidade, no grupo Social do menu. Clique para abrir." },
+          { target: "aba.conquistas", advance: { route: "conquistas" },
+            text: "Abra a aba Conquistas." },
           { target: "conquistas.list", advance: "next",
             text: "Cada conquista mostra a condição e o progresso. Conquistas dão títulos e nunca se perdem." },
           { target: "nav.pvp", advance: { route: "pvp" },
-            text: "A Ranked fica no grupo Jogar do menu. Clique para abrir." },
+            text: "O Competitivo fica no grupo Jogar do menu. Clique para abrir." },
           { target: "pvp.lock", advance: "next",
-            text: "Enquanto a Ranked estiver trancada, este painel mostra o que falta para a conquista." },
+            text: "Enquanto o Competitivo estiver trancado, este painel mostra o que falta para a conquista." },
         ],
       },
     ],
@@ -331,8 +333,10 @@ export const CHAPTERS = [
         why: "Falta um pro-player, herói, item ou time no catálogo? Peça: os outros jogadores apoiam e o dono decide.",
         done: doneBy("requests"),
         steps: [
-          { target: "nav.pedidos", advance: { route: "pedidos" },
-            text: "Pedir personagem fica no grupo Mais do menu. Clique para abrir." },
+          { target: "nav.comunidade", advance: { route: "comunidade" },
+            text: "Pedir personagem fica em Comunidade, no grupo Social do menu. Clique para abrir." },
+          { target: "aba.pedidos", advance: { route: "pedidos" },
+            text: "Abra a aba Pedir personagem." },
           { target: "pedidos.form", advance: "next",
             text: "Escolha o tipo, escreva o nome e envie. Há limites por dia, e outros jogadores podem dar +1 no seu pedido." },
           { advance: "next", title: "Só o dono decide",

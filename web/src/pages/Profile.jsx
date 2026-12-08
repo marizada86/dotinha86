@@ -116,7 +116,7 @@ function PublicProfile({ ctx, nick }) {
     <h1>{data.nick}</h1>
     <section className="panel grid">
       <div className="social-row"><FounderSeal founder={data.founder} /><TitleTag title={data.title} /></div>
-      <h2>Ranked</h2>
+      <h2>Competitivo</h2>
       {data.ranked ? <dl className="profile-list">
         <div><dt>Patente</dt><dd>{data.ranked.rank}</dd></div>
         <div><dt>Pontos</dt><dd>{data.ranked.rating.toLocaleString("pt-BR")}</dd></div>

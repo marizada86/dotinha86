@@ -1,11 +1,11 @@
 // Marcas ao lado dos itens do menu (PLAN-DOTA86-032 B-001, SPEC-DOTA86-026).
 import { pts } from "./sponsorship.js";
 
-/** Pontuação da Ranked, em vermelho (pedido do dono). Hoje é a pontuação atual; o MMR novo entra no B-009. */
+/** Pontuação do Competitivo, em vermelho (pedido do dono). Hoje é a pontuação atual; o MMR novo entra no B-009. */
 export function NavRating({ value }) {
   if (value == null) return null;
   return (
-    <span className="nav-num mmr" title="Sua pontuação na Ranked">
+    <span className="nav-num mmr" title="Sua pontuação no Competitivo">
       <span className="sr-only">: </span><small>MMR</small>{Math.round(value).toLocaleString("pt-BR")}
     </span>
   );
@@ -27,7 +27,7 @@ export function NavChestDot({ me }) {
 export function NavSponsorship({ sponsorship }) {
   if (!sponsorship) return null;
   const ready = sponsorship.windows > 0
-    ? `${sponsorship.windows === 1 ? "1 janela pronta" : `${sponsorship.windows} janelas prontas`} para resgatar no Elenco ou no Início` : "";
+    ? `${sponsorship.windows === 1 ? "1 janela pronta" : `${sponsorship.windows} janelas prontas`} para resgatar no Elenco` : "";
   const title = `Patrocínio: ${pts(sponsorship.daily_cp)} Pontos por dia${ready ? `, ${ready}` : ""}`;
   return (
     <>

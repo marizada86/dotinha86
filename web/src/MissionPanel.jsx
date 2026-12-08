@@ -49,10 +49,12 @@ export default function MissionPanel({ ctx }) {
   };
   if (data && !data.enabled) return null;
   const [cycle, ...previous] = data?.cycles ?? [];
+  const claimable = !data ? 0 : [...[cycle, ...previous].flatMap((item) => item?.rewards ?? []), ...(data.week ?? []), ...(data.month ?? [])]
+    .filter((reward) => reward.status === "claimable").length;
 
   return (
-    <section className="panel grid" aria-labelledby="mission-title">
-      <h3 id="mission-title" style={{ margin: 0 }}>Diárias e recompensas</h3>
+    <div className="grid mission-panel" role="group" aria-labelledby="mission-title">
+      <strong id="mission-title">Missões do dia</strong>
       {error && <p className="error" role="alert">{error}</p>}
       {!data && !error && <p className="small muted" role="status">Carregando missões…</p>}
       {data && <>
@@ -71,6 +73,8 @@ export default function MissionPanel({ ctx }) {
             </li>;
           })}
         </ul>
+        <details className="mission-more" open={claimable > 0 || undefined}>
+        <summary>Ciclo e prêmios{claimable > 0 && <span className="tag warn">{claimable} para resgatar</span>}</summary>
         {cycle ? <section className="grid" aria-label="Ciclo de recompensas">
           <strong>Ciclo de 28 dias · reinicia em {dateLabel(cycle.end)}</strong>
           <ol className="mission-list">
@@ -98,7 +102,7 @@ export default function MissionPanel({ ctx }) {
             </div>;
           })}
           {me.mission_chests > 0 && <a href="#/loja">Abrir baús de missão na Loja ({me.mission_chests})</a>}
-          {me.vip_shop?.available > 0 && <a href="#/loja-vip">Usar Diamantes na Loja VIP</a>}
+          {me.vip_shop?.available > 0 && <a href="#/loja-vip">Usar Diamantes na Loja</a>}
         </section> : data.cycle_start && <p className="small">
           O novo ciclo começa em {dateLabel(data.cycle_start)}. O prêmio mensal atual só pode ser conquistado se o mês encerrar antes da mudança.
         </p>}
@@ -120,7 +124,8 @@ export default function MissionPanel({ ctx }) {
             </div>
           ))}
         </div>
+        </details>
       </>}
-    </section>
+    </div>
   );
 }

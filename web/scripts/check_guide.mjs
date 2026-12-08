@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { ANCHORS, PENDING_ANCHORS } from "../src/guide/anchors.js";
 import { CHAPTERS, DEMO_TASK } from "../src/guide/tasks.js";
+import { SECTION_TABS } from "../src/sections.js";
 
 const SRC = fileURLToPath(new URL("../src/", import.meta.url));
 const MAX_TEXT = 160;
@@ -22,7 +23,12 @@ for (const m of code.matchAll(/(?:data-guide|guide)(?:=|"?:\s*)"([a-z0-9.-]+)"/g
 // dinâmicas: nav.<id> para cada item do menu em main.jsx
 const nav = readFileSync(join(SRC, "main.jsx"), "utf8");
 if (nav.includes("data-guide={`nav.${id}`}")) {
-  for (const m of nav.matchAll(/\["([a-z]+)", "[^"]+", [A-Z]\w+/g)) found.add(`nav.${m[1]}`);
+  const menu = nav.slice(nav.indexOf("const NAV = ["), nav.indexOf("const TAB_PAGES"));
+  for (const m of menu.matchAll(/\["([a-z]+)", "[^"]+", [A-Z]\w+/g)) found.add(`nav.${m[1]}`);
+}
+// aba.<rota> de cada aba das seções (sections.js)
+if (nav.includes("data-guide={`aba.${t.route}`}")) {
+  for (const tabs of Object.values(SECTION_TABS)) for (const [route] of tabs) found.add(`aba.${route}`);
 }
 
 // abas: <Tabs guide="x"> marca cada aba como x.<id>; os ids conferidos aqui são os das constantes das páginas

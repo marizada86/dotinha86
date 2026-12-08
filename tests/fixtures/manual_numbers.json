@@ -74,7 +74,7 @@
  "perks.auto_repair.fragments": 400,
  "perks.auto_repair.need": 30,
  "perks.card_marks.fragments": 150,
- "perks.card_marks.need": 1,
+ "perks.card_marks.need": 3,
  "perks.dashboard.fragments": 200,
  "perks.dashboard.need": 3,
  "perks.deck_helper.fragments": 250,

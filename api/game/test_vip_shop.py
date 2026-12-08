@@ -213,10 +213,10 @@ class VipShopCoexistenceTests(TestCase):
         with override_settings(DOTA86_WHEEL_ON=False):
             self.assertNotIn(P.product_id("wheel_multi"), self.offers())
             self.assertEqual(self.buy(P.product_id("wheel_multi"), 1).status_code, 400)
-        for perk in ("quick_sell", "sure", "dashboard", "card_marks", "deck_helper", "wheel_multi", "replay_fast"):
+        for perk in ("quick_sell", "sure", "card_marks", "deck_helper", "wheel_multi", "replay_fast"):
             self.assertEqual(self.buy(P.product_id(perk), 1).status_code, 200, perk)
             self.assertEqual(self.buy(P.product_id(perk), 1).status_code, 400, perk)
-        self.assertEqual(D.summary(self.player, sandbox=True)["balance"], 33)
+        self.assertEqual(D.summary(self.player, sandbox=True)["balance"], 34)
 
     def test_deck_slots_are_bought_one_by_one_up_to_the_limit(self):
         sku, key = P.product_id("deck_slots"), uuid.uuid4()
@@ -245,7 +245,7 @@ class VipShopCoexistenceTests(TestCase):
         self.assertEqual((self.central.balance, D.summary(self.player, sandbox=True)["balance"]), (99, 39))
 
     def test_unconfirmed_quote_does_not_hold_the_diamond_button_and_cannot_charge_later(self):
-        sku = P.product_id("dashboard")
+        sku = P.product_id("card_marks")
         quote = W.prepare(self.request, self.player, sku)["intent"]
         self.assertFalse(self.offers()[sku]["legacy_pending"])
         self.assertEqual(self.buy(sku, 1).status_code, 200)

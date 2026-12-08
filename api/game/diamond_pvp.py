@@ -1,4 +1,4 @@
-"""Ensaio independente da Ranked. A carteira usada aqui é sempre sintética."""
+"""Ensaio independente do Competitivo. A carteira usada aqui é sempre sintética."""
 import logging
 from datetime import timedelta
 from secrets import randbelow

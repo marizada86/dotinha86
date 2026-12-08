@@ -6,7 +6,8 @@
 .nav .nav-num.mmr { color: var(--sombra); }
 .nav .nav-num.sponsor { color: var(--ouro); }
 .nav .nav-dot { width: 8px; height: 8px; flex: none; margin-left: auto; border-radius: 50%; background: var(--ouro); }
-.nav .nav-num + .nav-dot { margin-left: 6px; }
+.nav .nav-num + .nav-dot, .nav .nav-dot + .nav-num { margin-left: 6px; }
+.main > .section-tabs { margin-bottom: var(--esp-3); }
 .nav-foot { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; column-gap: 8px; margin: 0 4px; }
 .nav-foot > .disclaimer { width: 100%; margin: 8px 4px 0; }
 .nav-presence { flex: 0 0 100%; min-width: 0; padding: 8px 4px 0; color: var(--texto-2); font-size: 12px; }

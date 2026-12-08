@@ -1,4 +1,4 @@
-"""Conquistas, títulos e as travas da Carreira e da Ranked (PLAN-DOTA86-013 D6–D11, K1; PLAN-DOTA86-073 §9-B).
+"""Conquistas, títulos e as travas da Carreira e do Competitivo (PLAN-DOTA86-013 D6–D11, K1; PLAN-DOTA86-073 §9-B).
 
 Os fatos saem do estado e do histórico do jogador (casual e sandbox não contam). `evaluate` grava as conquistas
 novas; elas nunca se perdem (D9). A conquista dá só título (D8): nada aqui mexe em moeda nem no Ledger.
@@ -162,7 +162,7 @@ def set_title(p: Player, achievement_id: str | None) -> dict | None:
     return title_of(p)
 
 
-# A Ranked continua trancada pela conquista "Pronto para a Arena".
+# O Competitivo continua trancado pela conquista "Pronto para a Arena".
 GATES = {"pvp": A.ARENA}
 
 

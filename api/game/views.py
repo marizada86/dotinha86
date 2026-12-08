@@ -235,7 +235,7 @@ def me(request, p):
             "arena": AC.has_arena(p),
             "market": MK.enabled_for(p),
             "market_chat": MK.enabled_for(p) and ChatMember.objects.filter(player=p, invited=True).exists(),
-            # pontuação da Ranked para o menu (SPEC-DOTA86-026); só leitura, sem criar o registro
+            # pontuação do Competitivo para o menu (SPEC-DOTA86-026); só leitura, sem criar o registro
             "rating": Rating.objects.filter(player=p).values_list("rating", flat=True).first()
                       or Rating._meta.get_field("rating").default,
             "locks": AC.locks(p),

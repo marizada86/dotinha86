@@ -22,7 +22,7 @@ export default function MatchOutcome({ match, actions }) {
             : d.won ? `+${d.prize - d.stake} Diamantes de teste (prêmio de ${d.prize}, com a participação de ${d.stake} de volta).`
             : `−${d.stake} Diamantes de teste (a participação foi para o adversário).`}
         </span>
-        <p className="small muted">Duelo de teste, sem Pontos, Fragmentos ou ranking. O resultado já valia desde o início.</p>
+        <p className="small muted">Desafio apostado de teste, sem Pontos, Fragmentos ou ranking. O resultado já valia desde o início.</p>
         {actions && <div className="row" style={{ marginTop: 8 }}>{actions}</div>}
       </div>
     );

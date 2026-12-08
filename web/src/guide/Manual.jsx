@@ -10,7 +10,7 @@ let cache = null;
 const load = () => (cache ??= api("manual").then((r) => withExample(r.numbers)).catch((e) => { cache = null; throw e; }));
 
 const SCREEN = { pve: "Modo Carreira", decks: "Decks", colecao: "Coleção", loja: "Loja", combate: "Oficina",
-  pvp: "Ranked", marizetes: "Dotinha+ e Marizetes", elenco: "Elenco" };
+  pvp: "Competitivo", marizetes: "Dotinha+ e Marizetes", elenco: "Elenco" };
 
 export default function Manual({ ctx, section, nonce, onClose }) {
   const [n, setN] = useState(null);

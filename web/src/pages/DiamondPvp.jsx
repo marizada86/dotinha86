@@ -99,7 +99,8 @@ export default function DiamondPvp({ ctx }) {
     {battle && <BattleOverlay match={battle.match} cat={ctx.cat} lock={battle.live} quick={!!ctx.me.perks?.includes("replay_fast")}
       onClose={() => setBattle(null)}
       actions={<button type="button" className="primary" onClick={() => setBattle(null)}>Continuar</button>} />}
-    <h1>Duelo com Diamantes de teste</h1>
+    <h1>Desafio apostado</h1>
+    <p className="muted" style={{ margin: 0 }}>Ensaio com Diamantes de teste: nada aqui vale Diamantes de verdade.</p>
     {error && <p className="error" role="alert">{error}</p>}
     {data && !data.enabled && <p>Ensaio indisponível neste ambiente.</p>}
     {data?.enabled && <>

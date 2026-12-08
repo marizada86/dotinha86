@@ -124,9 +124,9 @@ export default function VipShop({ ctx }) {
   const checkout = (item, inline = false) => <DiamondBuy ctx={ctx} sku={item.sku} offer={item} onPurchase={load} inline={inline} />;
 
   return <div className="grid vip-shop">
-    <header className="row page-head"><h1>Loja VIP</h1><HelpLink ctx={ctx} place="loja-vip" /></header>
+    <header className="row page-head"><h1>Diamantes</h1><HelpLink ctx={ctx} place="loja-vip" /></header>
     {error && <p className="error" role="alert">{error}</p>}
-    {data && !data.enabled && <p className="muted">Loja VIP indisponível neste ambiente.</p>}
+    {data && !data.enabled && <p className="muted">Compra em Diamantes indisponível neste ambiente.</p>}
     {data?.enabled && <>
       <section className="panel row vip-wallet" aria-label="Carteira de Diamantes">
         <p><Glyph id="crystal" size={20} /> <b>{diamonds(data.available)}</b>{data.sandbox && " · saldo de teste"}</p>
