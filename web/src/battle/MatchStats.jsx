@@ -6,6 +6,7 @@ import { LANE_NAME, PHASE_NAME, fmt, heroName } from "./timeline.js";
 const int = (x) => Number(x).toLocaleString("pt-BR");
 
 function Table({ replay, side, name, top, heroImage }) {
+  const economy = Boolean(replay.buys);          // combate novo: nível e last hits
   return (
     <table>
       <caption className={side === "A" ? "ok" : "bad"}>{name}</caption>
@@ -16,6 +17,8 @@ function Table({ replay, side, name, top, heroImage }) {
           <th scope="col">Dano</th>
           <th scope="col"><abbr title="Dano em torres e no trono">Torres</abbr></th>
           <th scope="col">Ouro</th>
+          {economy && <th scope="col"><abbr title="Nível ao fim da partida">Nv</abbr></th>}
+          {economy && <th scope="col"><abbr title="Last hits em creeps">LH</abbr></th>}
         </tr>
       </thead>
       <tbody>
@@ -30,6 +33,8 @@ function Table({ replay, side, name, top, heroImage }) {
               <td>{int(r.hero_damage)}</td>
               <td>{fmt(r.tower_damage)}</td>
               <td>{int(r.gold)}</td>
+              {economy && <td>{r.level}</td>}
+              {economy && <td>{r.lh}</td>}
             </tr>
           );
         })}

@@ -13,6 +13,8 @@ const MILESTONES = [
   ["fim do early", "Fim do early", "tower-2"],
   ["late", "Loja do late", "tower-3"],
 ];
+// combate novo: sem lojas fixas, os marcos são minutos da partida (a previsão usa as mesmas chaves)
+const MINUTES = [["inicial", "Na saída", "tower-1"], ["fim do early", "Até 25 min", "tower-2"], ["late", "Até 40 min", "tower-3"]];
 const QUEUE_LABELS = { starting: "Itens iniciais", mid_items: "Itens de mid game", items: "Itens de late game" };
 
 export default function Lane({ cat, slot, byId, build, lane, setPicker, setSlot, moveItem, tools }) {
@@ -69,7 +71,7 @@ function Timeline({ cat, slot, byId, build }) {
   const name = (x) => cat.item[byId[x.id]?.card_id]?.name ?? x.item;
   return (
     <ol className="rail" aria-label="Linha do tempo de build" data-guide="decks.rail">
-      {MILESTONES.map(([key, label, icon]) => (
+      {(cat.rules.builds ? MINUTES : MILESTONES).map(([key, label, icon]) => (
         <li key={key}>
           <span className="mark"><Glyph id={icon} size={12} /> {label}</span>
           <span className="chips">

@@ -11,6 +11,7 @@ sys.path.insert(0, str(ROOT / "engine"))
 
 from dota86 import load_catalog, pve  # noqa: E402
 from dota86 import rules as R  # noqa: E402
+from dota86 import fights  # noqa: E402
 from dota86 import winchance as W  # noqa: E402
 from dota86.builders import random_lineup  # noqa: E402
 from dota86.fights import play_fight_match  # noqa: E402
@@ -102,22 +103,19 @@ class FourPhaseTests(unittest.TestCase):
         waits(3.0)
 
     def test_superlate_uses_late_power_and_has_no_shop(self):
-        checked = 0
-        for r in matches(n=40, trace=True):
-            shops = [row["shop"] for row in r.shops]
-            self.assertEqual(sorted(set(shops), key=shops.index), r.shops_done)
-            self.assertLessEqual(set(shops), {"inicial", "fim do early", "late"})
-            late = {}
-            for ev in r.fights:
-                if ev["phase"] not in ("late", "superlate"):
-                    continue
-                for side, key, pw in (("A", "a", "pw_a"), ("B", "b", "pw_b")):
-                    group = (side, tuple(ev[key]))
-                    if group in late and ev["phase"] == "superlate":
-                        self.assertEqual(ev[pw], late[group])
-                        checked += 1
-                    late[group] = ev[pw]
-        self.assertGreater(checked, 0)
+        asked = set()
+        real = fights.slot_power
+
+        def spy(catalog, lineup, slot, phase, *args):
+            asked.add(phase)
+            return real(catalog, lineup, slot, phase, *args)
+
+        with mock.patch.object(fights, "slot_power", spy):
+            results = list(matches(n=40))
+        self.assertTrue(any(r.ended_phase == "superlate" for r in results))
+        self.assertEqual(asked, set(R.PHASES))                         # nunca pede um poder "superlate"
+        for r in results:
+            self.assertEqual((r.shops, r.shops_done), ([], []))       # sem loja fixa no combate novo
         self.assertEqual(W.SHOPS_DONE["superlate"], W.SHOPS_DONE["late"])
         self.assertEqual(W.estimate("superlate", (0.1, 0.1, 0.1, 0.1, 0.1, 0.1)),
                          W.estimate("late", (0.1, 0.1, 0.1, 0.1, 0.1, 0.1)))

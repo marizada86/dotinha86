@@ -12,6 +12,8 @@ const SHOPS = [
   { key: "mid_items", title: "Mid", label: "Loja do fim do Early", icon: "tower-2", add: "Item de mid game" },
   { key: "items", title: "Late", label: "Loja do Late", icon: "tower-3", add: "Item de late game" },
 ];
+// combate novo: a compra é na hora e cada lista abre na sua fase
+const OPENS = { starting: "Compra desde a saída", mid_items: "Abre aos 12 min", items: "Abre aos 25 min" };
 const format = (number) => Math.round(number).toLocaleString("pt-BR");
 
 export const rarityFrame = (rarity) => (rarity ? ` rar-frame rar-${rarity}` : "");
@@ -170,7 +172,7 @@ export default function DeckBuild({ cat, slot, byId, forecast, forecastSlot, upd
           return (
             <section className="panel challenge-phase" key={key} aria-label={title}>
               <h3><Glyph id={icon} size={17} /> {title}</h3>
-              <span className="small muted">{label}</span>
+              <span className="small muted">{cat.rules.builds ? OPENS[key] : label}</span>
               {editor ? <span className="small build-line" title={lineOf(key)}>{lineOf(key) || " "}</span>
                 : key === "starting" && <span className="small">{lineOf(key)}</span>}
               {editor ? renderIcons(items) : items.length ? renderItems(items) : <p className="small muted">Nenhum item na fila</p>}

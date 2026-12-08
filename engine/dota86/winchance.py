@@ -68,15 +68,20 @@ def replay_features(replay: dict) -> dict:
     """Variáveis de cada instante, recalculadas só com os dados do replay e sem olhar nada à frente: `start`, `shops`
     (por nome da loja) e `events` (um por confronto), cada uma como (fase, variáveis). A mesma conta que o motor faz
     ao jogar, então serve de prova de que o gravado usa só o passado e de entrada da calibração."""
-    rows, events = replay["shops"], replay["events"]
+    rows, events, buys = replay["shops"], replay["events"], replay.get("buys")
+
+    def gold(i, phase):
+        """Ouro gasto antes do confronto `i`: nas lojas já feitas ou, no combate novo, nas compras até ali."""
+        if buys is None:
+            return spent(rows, SHOPS_DONE[phase])
+        return {s: sum(b["cost"] for b in buys if b["side"] == s and b["after"] <= i) for s in SIDES}
     kills, power = [{s: 0 for s in SIDES}], [{s: 0.0 for s in SIDES}]
     for e in events:
         kills.append({s: kills[-1][s] + sum(k["side"] == s for k in e["kills"]) for s in SIDES})
         power.append({"A": power[-1]["A"] + e["pw_a"], "B": power[-1]["B"] + e["pw_b"]})
     nobody = {s: [] for s in SIDES}
     out = {"start": ("early", features(FULL_HP, kills[0], nobody, {s: 0.0 for s in SIDES}, power[0])),
-           "events": [(e["phase"], features(e["hp"], kills[i + 1], e["dead"], spent(rows, SHOPS_DONE[e["phase"]]),
-                                            power[i + 1]))
+           "events": [(e["phase"], features(e["hp"], kills[i + 1], e["dead"], gold(i, e["phase"]), power[i + 1]))
                       for i, e in enumerate(events)],
            "shops": {}}
     for name, phase in SHOP_PHASE.items():

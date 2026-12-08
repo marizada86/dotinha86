@@ -152,6 +152,31 @@ FIGHT_HERO_HP_PER_MIN = 40.0
 FIGHT_KILLER_SHARE = 0.6           # parte do dano de um abate que fica com quem matou (o resto: assistências)
 FIGHT_CHIP_DAMAGE = 0.25           # dano nos sobreviventes do outro lado, em fração da vida de cada um
 
+# Economia do combate novo (PLAN-075 §4 e §4A, SPEC-DOTA86-075-C). Referências do Dota 2, sem calibração.
+PASSIVE_GOLD = 90.0                # por minuto, confiável (a morte não leva)
+PASSIVE_XP = 50.0                  # por minuto, inclusive mortos
+# creep: (ouro médio, crescimento do ouro a cada CREEP_GROWTH_EVERY, XP)
+CREEPS = {"melee": (36.5, 1.5, 57), "ranged": (47.5, 6.0, 69), "siege": (87.0, 0.0, 88)}
+SUPER_CREEPS = {"melee": (23.0, 0.0, 25), "ranged": (22.0, 0.0, 22)}   # entram com as barracas (lote E)
+WAVE_MELEE, WAVE_RANGED, SIEGE_EVERY, WAVES_PER_MIN = 3, 1, 10, 2
+CREEP_GROWTH_EVERY = 7.5
+LH_PER_MIN = {"early": 6, "mid": 7, "late": 8, "superlate": 8}         # de quem está farmando
+EARLY_LANE_GROUPS = ((1, 5), (2,), (3, 4))
+FARM_AWAY = {"lane": 0.5, "skirmish": 0.75, "teamfight": 1.25}         # minutos sem farm depois de lutar (D15)
+KILL_GOLD_BASE, KILL_GOLD_PER_LEVEL, FIRST_BLOOD_GOLD = 100.0, 10.0, 100.0
+STREAK_GOLD = {3: 60, 4: 100, 5: 150, 6: 210, 7: 280, 8: 360, 9: 450, 10: 550}
+ASSIST_GOLD_BASE, ASSIST_GOLD_SHARED, ASSIST_NET_WORTH = 15.0, 50.0, 0.037
+DEATH_NET_WORTH_DIVISOR = 40.0
+KILL_XP_BASE, KILL_XP_SHARE = 100.0, 0.13
+TOWER_GOLD = ((100, 75), (125, 100), (150, 125))                       # (quem bate, cada aliado) em T1, T2, T3
+XP_TABLE = (0, 250, 650, 1200, 2000, 2850, 3775, 4825, 5975, 7200, 8500, 9875, 11325, 12850, 14450, 16125, 17875,
+            19700, 21600, 23600, 25800, 28200, 30800, 33600, 36600, 40600, 45600, 51600, 58600, 66600)   # 7.42
+LEVEL_POWER, ULT_POWER, ULT_LEVELS = 0.02, 0.04, (6, 12, 18)
+# previsão do montador: last hits acumulados esperados por posição aos 12, 25 e 40 min (medição da §4.4)
+FORECAST_MINUTES = (12.0, 25.0, 40.0)
+FORECAST_LAST_HITS = {1: (53, 111, 171), 2: (51, 110, 169), 3: (52, 111, 167), 4: (2, 33, 57), 5: (2, 21, 37)}
+
+
 def power_phase(phase: str) -> str:
     """Fase de poder de uma fase da partida: o super-late usa a de late."""
     return "late" if phase == SUPERLATE else phase

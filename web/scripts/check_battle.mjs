@@ -2,7 +2,7 @@
 // Uso: npm run test:battle   (amostras: python -B tools/battle_fixture.py)
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { MS, PHASE_NAME, buildBeats, frame, hitStructure, inventory, isTeamfight, outcome, pastEntries, reviewBeat, score, SHORT_MS, shortBeats, totalMs, verdict, winChance } from "../src/battle/timeline.js";
+import { MS, PHASE_NAME, highlights, levels, buildBeats, frame, hitStructure, inventory, isTeamfight, outcome, pastEntries, reviewBeat, score, SHORT_MS, shortBeats, totalMs, verdict, winChance } from "../src/battle/timeline.js";
 
 const load = (name) => JSON.parse(readFileSync(fileURLToPath(new URL(`../../tests/fixtures/${name}`, import.meta.url)), "utf8"));
 const v2 = load("battle_sample_v2.json");                        // combate novo: quatro fases (SPEC-DOTA86-075-B)
@@ -75,7 +75,7 @@ replays.forEach((rp, n) => {
   check(short.filter((b) => b.kind === "shop").length === beats.filter((b) => b.kind === "shop").length, `${at}: curta perdeu uma loja`);
   check(same(inventory(rp, short, short.length - 1), inventory(rp, beats, beats.length - 1)).valueOf(), `${at}: inventário da curta`);
   // B-017: chance estimada de vitória, vinda do motor por confronto e por loja; só o fim é definitivo
-  check(rp.win && rp.win.start === 50 && Object.keys(rp.win.shops).length >= 2, `${at}: sem a estimativa do motor`);
+  check(rp.win && rp.win.start === 50 && (rp.buys ? true : Object.keys(rp.win.shops).length >= 2), `${at}: sem a estimativa do motor`);
   check(ev.every((f) => typeof f.win === "number" && f.win >= 1 && f.win <= 99), `${at}: estimativa fora de 1 a 99`);
   for (const b of beats) {
     const where = `${at}, batida ${b.kind}`;
@@ -90,11 +90,11 @@ replays.forEach((rp, n) => {
       const first = ev[b.fights[0]];
       const turned = !prev || PHASES.indexOf(first.phase) > PHASES.indexOf(prev.phase);
       const shopName = { early: "inicial", mid: "fim do early", late: "late" }[first.phase];
-      const expected = turned && shopName ? rp.win.shops[shopName] : prev.win;        // a loja que acabou de abrir vale
+      const expected = (turned && shopName ? rp.win.shops[shopName] : null) ?? (prev ? prev.win : rp.win.start);   // a loja que acabou de abrir vale
       check(frame(rp, b, 0).win === expected, `${where}: antes do push vale a estimativa da loja ou do confronto anterior`);
     }
     if (b.kind === "fight") check(v.win === ev[b.fights.at(-1)].win, `${where}: depois do push vale a do confronto`);
-    if (b.kind === "shop") check(v.win === rp.win.shops[b.shop], `${where}: loja ${b.shop}`);
+    if (b.kind === "shop") check(v.win === (rp.win.shops[b.shop] ?? rp.win.start), `${where}: loja ${b.shop}`);
   }
   // a barra não volta atrás entre uma batida e a seguinte: o fim de uma é o começo da outra
   beats.slice(1).forEach((b, i) => {
@@ -124,13 +124,25 @@ replays.forEach((rp, n) => {
   const all = pastEntries(rp, beats, beats.length - 1);
   check(same(all.filter((e) => e.kind === "fight").map((e) => e.fight.seq), ev.map((f) => f.seq).reverse()), `${at}: fila sem todos os confrontos`);
   check(all.reduce((n, e) => n + (e.rows?.length ?? 0), 0) === rp.shops.filter((s) => s.bought.length).length, `${at}: fila sem todas as compras`);
+  if (rp.buys) {                                        // economia: compras na hora, níveis e destaques
+    check(rp.shops.length === 0 && rp.buys.length > 0 && !beats.some((b) => b.kind === "shop" && b.shop !== "inicial"), `${at}: combate novo ainda com loja fixa`);
+    const ranks = beats.map((b) => levels(rp, b));
+    check(ranks.every((r) => Object.keys(r).length === 10), `${at}: nível faltando`);
+    check(Object.keys(ranks[0]).every((k) => ranks.every((r, i) => i === 0 || r[k] >= ranks[i - 1][k])), `${at}: nível diminui`);
+    const notes = ev.flatMap((f) => highlights(rp, f).map((x) => x.text));
+    check(notes.some((t) => t.startsWith("Primeiro abate") || t.startsWith("Fim da sequência")), `${at}: sem destaque de abate`);
+    check(notes.some((t) => t.includes("nível 6")) && notes.every((t) => !/undefined|NaN/.test(t)), `${at}: destaques quebrados: ${notes[0]}`);
+  } else {
+    check(levels(rp, beats.at(-1)) === null && ev.every((f) => highlights(rp, f).length === 0), `${at}: replay antigo ganhou nível`);
+  }
   check(pastEntries(rp, beats, 0).length === 0, `${at}: fila começa vazia`);
   // itens em tempo real: começa vazio, só cresce e termina com tudo o que foi comprado, até 12 por herói
   const count = (i) => Object.values(inventory(rp, beats, i)).reduce((n, s) => n + s.items.length, 0);
   const end = score(rp, beats.at(-1), frame(rp, beats.at(-1), 1));
   for (const side of ["A", "B"]) for (const r of rp.stats[side]) check(end[`${side}${r.pos}`].k === r.kills && end[`${side}${r.pos}`].d === r.deaths, `${at}: frags de ${side}${r.pos} não batem com a tabela`);
-  check(count(0) === 0 && beats.every((_, i) => i === 0 || count(i) >= count(i - 1)), `${at}: inventário encolhe`);
-  check(count(beats.length - 1) === rp.shops.reduce((n, s) => n + s.bought.length, 0), `${at}: inventário final não bate`);
+  const total = rp.buys ? rp.buys.reduce((n, b) => n + 1 - b.replaces.length, 0) : rp.shops.reduce((n, s) => n + s.bought.length, 0);
+  check(count(0) === 0 && (rp.buys || beats.every((_, i) => i === 0 || count(i) >= count(i - 1))), `${at}: inventário encolhe`);
+  check(count(beats.length - 1) === total, `${at}: inventário final não bate`);
   check(Object.values(inventory(rp, beats, beats.length - 1)).every((s) => s.items.length <= 12), `${at}: mais de 12 itens num herói`);
 });
 

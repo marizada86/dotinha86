@@ -24,10 +24,11 @@ export function buildBeats(replay) {
     while (i < ev.length && ev[i].phase === "early" && ev[i].t === t) fights.push(i++);
     beats.push({ kind: "fight", fights, ms: atLeast(MS.round, fights.map((k) => ev[k])), before: fights[0], early: true });
   }
-  beats.push({ kind: "shop", shop: "fim do early", ms: MS.break, before: i });
+  // combate novo (replay com `buys`): a compra é na hora, só há a batida das compras da saída
+  if (!replay.buys) beats.push({ kind: "shop", shop: "fim do early", ms: MS.break, before: i });
   let late = false;
   for (; i < ev.length; i++) {
-    if (!late && ev[i].phase === "late") {
+    if (!replay.buys && !late && ev[i].phase === "late") {
       late = true;
       beats.push({ kind: "shop", shop: "late", ms: MS.break, before: i });
     }
@@ -201,10 +202,27 @@ export const shopRows = (replay, shop) => replay.shops.filter((s) => s.shop === 
   .sort((x, y) => x.side.localeCompare(y.side) || x.pos - y.pos);
 
 /** Itens de cada herói até a batida `at` (inclusive): { "A1": { items, fresh } }. `fresh` são os últimos,
- *  comprados nesta batida de loja. Não há venda: o que foi comprado fica. */
+ *  comprados desde a batida anterior. Não há venda; no combate novo a evolução tira o item que ela substitui. */
 export function inventory(replay, beats, at) {
   const out = {};
   for (const side of SIDES) for (const h of replay.heroes[side]) out[`${side}${h.pos}`] = { items: [], fresh: 0 };
+  if (replay.buys) {
+    const beat = beats[at];
+    if (!beat || beat.kind === "intro") return out;
+    const upTo = beat.kind === "end" ? Infinity : beat.before;
+    const prevUpTo = beat.kind === "shop" ? -1 : beats[at - 1].before;
+    for (const b of replay.buys) {
+      if (b.after > upTo) continue;
+      const slot = out[`${b.side}${b.pos}`];
+      for (const name of b.replaces) {
+        const i = slot.items.indexOf(name);
+        if (i >= 0) slot.items.splice(i, 1);
+      }
+      slot.items.push(b.item);
+      if (b.after > prevUpTo) slot.fresh += 1;
+    }
+    return out;
+  }
   beats.slice(0, at + 1).forEach((b, i) => {
     if (b.kind !== "shop") return;
     for (const r of shopRows(replay, b.shop)) {
@@ -213,6 +231,44 @@ export function inventory(replay, beats, at) {
       if (i === at) slot.fresh = r.bought.length;
     }
   });
+  return out;
+}
+
+/** Nível de cada herói no que a tela mostra: { "A1": 6 }. `null` em replay sem nível (antes do combate novo). */
+export function levels(replay, beat) {
+  if (!replay.buys) return null;
+  const out = {};
+  if (beat.kind === "end") {
+    for (const side of SIDES) for (const r of replay.stats[side]) out[`${side}${r.pos}`] = r.level;
+    return out;
+  }
+  const index = beat.fights ? beat.fights[beat.fights.length - 1] : Math.min(beat.before, replay.events.length - 1);
+  for (const side of SIDES) replay.events[index].levels[side].forEach((level, i) => { out[`${side}${i + 1}`] = level; });
+  return out;
+}
+
+const ULTIMATES = [6, 12, 18];
+
+/** Destaques de um confronto do combate novo: primeiro abate, sequência derrubada e quem chega com a ultimate nova. */
+export function highlights(replay, fight) {
+  if (!replay.buys) return [];
+  const out = [];
+  const index = fight.seq - 1;
+  for (const side of SIDES) {
+    for (const pos of side === "A" ? fight.a : fight.b) {
+      const now = fight.levels[side][pos - 1];
+      const before = replay.events.slice(0, index).reduce((top, f) => (
+        (side === "A" ? f.a : f.b).includes(pos) ? Math.max(top, f.levels[side][pos - 1]) : top), 0);
+      const reached = ULTIMATES.filter((u) => u <= now && u > before).pop();
+      if (reached) out.push({ side, text: `${heroName(replay, side, pos)} chega com o nível ${reached}.` });
+    }
+  }
+  for (const k of fight.kills) {
+    const killer = heroName(replay, k.side, k.killer);
+    const victim = heroName(replay, other(k.side), k.victim);
+    if (k.streak) out.push({ side: k.side, text: `Fim da sequência! ${killer} derruba ${victim}: +${k.gold} de ouro, +${k.xp} XP.` });
+    else if (k.first) out.push({ side: k.side, text: `Primeiro abate: ${killer} derruba ${victim}: +${k.gold} de ouro.` });
+  }
   return out;
 }
 

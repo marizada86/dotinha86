@@ -97,11 +97,11 @@ class RuleTests(unittest.TestCase):
             OFF.validate_lineup(lu)
 
     def test_leftover_of_a_list_is_bought_before_the_next(self):
-        # o que não coube no fim do early é o primeiro da loja do late, e a lista late espera por ele
+        # o que não coube até os 25 min é comprado depois, e a lista late espera por ele
         lu = lineup_with(5, [], ["refresher_orb"], ["glimmer_cape"])
         rows = forecast_build(ON, lu)[5]
         self.assertEqual(rows["mid_items"][0]["loja"], "late")
-        self.assertEqual(rows["items"][0]["loja"], "late")
+        self.assertEqual(rows["items"][0]["loja"], "não chega")       # a posição 5 não junta os dois até os 40
 
     def test_early_passive_of_a_complete_item_moves_to_mid(self):
         for key in ("armlet_of_mordiggian", "dagon", "swift_blink", "overwhelming_blink", "arcane_blink"):

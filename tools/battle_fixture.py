@@ -19,7 +19,7 @@ from fight_match import sample  # noqa: E402
 
 OUT = ROOT / "tests" / "fixtures" / "battle_sample.json"
 OUT_V2 = ROOT / "tests" / "fixtures" / "battle_sample_v2.json"
-SEEDS_V2 = (8, 70)         # chave do combate novo ligada; as duas passam do super-late
+SEEDS_V2 = (1, 11)         # chave do combate novo ligada; as duas passam do super-late
 SEEDS = (8, 259, 70)        # derrota comum, trono no mid, partida longa (com o catálogo de quando foram escolhidas)
 
 

@@ -11,11 +11,12 @@ desligado. Reaproveita do motor atual o poder por fase, o farm, as lojas e o for
 from __future__ import annotations
 
 import random
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 from . import rules as R
 from . import winchance as W
 from .catalog import Catalog
+from .match_economy import Economy, level_mult
 from .match import PHASE_LABEL, SIDES, MatchResult, _shop, _SideState, fmt_gold
 from .model import Lineup
 from .power import slot_power
@@ -39,6 +40,7 @@ class FightResult(MatchResult):
     heroes: dict = field(default_factory=dict)
     stats: dict = field(default_factory=dict)
     win: dict = field(default_factory=dict)      # chance estimada de A: "start" e "shops" (cada confronto leva a sua)
+    buys: list | None = None                     # combate novo: cada compra, na hora (no lugar das lojas fixas)
 
     def replay(self) -> dict:
         """Replay versão 2: só dados do que aconteceu; o front não recalcula nada."""
@@ -46,7 +48,8 @@ class FightResult(MatchResult):
                 "minutes": round(self.minutes, 2), "bar": _r1(self.bar),
                 "structures": {"towers": list(R.FIGHT_TOWER_HP), "throne": R.FIGHT_THRONE_HP},
                 "lanes": list(R.FIGHT_LANES), "heroes": self.heroes, "events": self.fights, "shops": self.shops,
-                "stats": self.stats, "win": self.win}
+                "stats": self.stats, "win": self.win,
+                **({} if self.buys is None else {"buys": self.buys})}
 
 
 class _Game:
@@ -76,6 +79,9 @@ class _Game:
         self._power: dict = {}                                     # só muda quando há loja
         self.stats = {s: {p: {"kills": 0, "deaths": 0, "assists": 0, "hero_damage": 0.0, "tower_damage": 0.0}
                           for p in R.POSITIONS} for s in SIDES}
+        self.eco = Economy(self) if catalog.combat_v2 else None    # SPEC-DOTA86-075-C
+        self.fight_phase = "early"
+        self.bounties: list = []
 
     # --- apoio ------------------------------------------------------------
     def emit(self, kind, phase, summary, detail):
@@ -94,9 +100,39 @@ class _Game:
             slot = st.lineup.slot(pos)
             sp = slot_power(self.cat, st.lineup, slot, phase, st.active(slot, phase), explain)
             if explain:
-                return sp
+                return self.leveled(side, pos, sp)
             self._power[key] = sp
-        return self._power[key]
+        return self.leveled(side, pos, self._power[key])
+
+    def leveled(self, side, pos, sp):
+        """No combate novo o nível do herói na partida entra no poder."""
+        if self.eco is None:
+            return sp
+        level = self.eco.level(side, pos)
+        mult = level_mult(level)
+        factors = sp.factors and {**sp.factors, "match_level": level, "match_level_mult": mult, "pw": sp.pw * mult}
+        return replace(sp, pw=sp.pw * mult, factors=factors)
+
+    def super_creeps(self, side, lane_index) -> bool:
+        """`side` enfrenta super creeps nesta trilha? Só quando as barracas existirem (lote E)."""
+        return False
+
+    def shop(self):
+        """Combate novo: compra na hora, sem loja fixa."""
+        first = len(self.eco.buys)
+        self.eco.shop()
+        bought = self.eco.buys[first:]
+        if not bought:
+            return
+        for side, pos in {(r["side"], r["pos"]) for r in bought}:      # só muda o poder de quem comprou
+            for phase in R.PHASES:
+                self._power.pop((side, pos, phase), None)
+        for row in bought:
+            self.events.append(f"[COMPRA min {self.t:.0f}] {row['side']} pos{row['pos']} "
+                               f"{self.hero(row['side'], row['pos'])}: {row['item']} ({fmt_gold(row['cost'])})")
+        if self.tracing:
+            n = {s: sum(r["side"] == s for r in bought) for s in SIDES}
+            self.emit("compra", self.fight_phase, f"Compras: A {n['A']}, B {n['B']}", {"purchases": bought})
 
     def alive(self, side) -> list[int]:
         return [p for p in R.POSITIONS if self.dead_until[side][p] <= self.t]
@@ -140,6 +176,8 @@ class _Game:
         bar = self.bar()
         self.bar_after_phase[phase] = bar
         self.emit("fase", phase, f"Fim do {PHASE_LABEL[phase].lower()}: barra {bar:+.1f}", {"bar": bar})
+        if self.eco is not None:
+            return                                            # o ouro corre com o relógio e a compra é na hora
         if phase in R.FARM_PHASES:
             behind = "B" if bar > 0 else ("A" if bar < 0 else None)
             farm = {}
@@ -185,7 +223,9 @@ class _Game:
             helpers = [p for p in up[killer] if p != taker]
             kills.append((killer, victim, taker, helpers))
             self.count_kill(killer, victim, taker, helpers, pw[killer])
-            if phase in R.FARM_PHASES:
+            if self.eco is not None:
+                self.bounties.append(self.eco.kill(killer, victim, taker, helpers, lane))
+            elif phase in R.FARM_PHASES:
                 bonus = R.TACTICS[self.state[killer].lineup.tactic]["mid_gold_bonus"] if lane == "mid" else 0.0
                 self.state[killer].add_gold(taker, R.FIGHT_KILL_GOLD * (1 + bonus))
             if not no_retreat and up[loser] and len(up[loser]) < len(up[killer]) and self.rng.random() < R.FIGHT_RETREAT:
@@ -263,7 +303,11 @@ class _Game:
             self.pw_total[s] += pw[s]
         factors = ({s: [self.power(s, p, phase, True).factors for p in pos[s]] for s in SIDES}
                    if self.tracing else None)
+        self.fight_phase, self.bounties = phase, []
+        levels = self.eco and {s: [self.eco.level(s, p) for p in R.POSITIONS] for s in SIDES}
         kills = self.fight(lane, pos, phase, no_retreat)
+        if self.eco is not None:
+            self.eco.fought(pos, phase)
         if phase == "early":                                 # na rota só conta quem estava nela
             alive = {s: sum(self.dead_until[s][p] <= self.t for p in pos[s]) for s in SIDES}
         else:                                                # depois, o time inteiro
@@ -292,13 +336,23 @@ class _Game:
                 self.stats[side][p]["tower_damage"] += dealt * v / sum(share.values())
             push = {"side": side, "lane": target, "damage": _r1(dealt), "ace": ace}
             fell = [{"side": OTHER[side], "lane": target, "structure": s} for s in down]
-            if tactic["tower_gold"] and phase in R.FARM_PHASES:
+            if self.eco is not None:
+                self.eco.towers(side, [int(s[1]) - 1 for s in down if s != THRONE], pos[side])
+            elif tactic["tower_gold"] and phase in R.FARM_PHASES:
                 for _ in (s for s in down if s != THRONE):
                     for p in R.POSITIONS:
                         self.state[side].add_gold(p, tactic["tower_gold"])
-        self.record(lane, pos, phase, pw, kills, alive, push, fell, factors)
+        self.record(lane, pos, phase, pw, kills, alive, push, fell, factors, levels)
+        if self.eco is not None and not self.winner:
+            self.shop()
 
-    def record(self, lane, pos, phase, pw, kills, alive, push, fell, factors):
+    def spent_so_far(self, phase) -> dict:
+        """Ouro gasto em itens por lado até aqui, para a estimativa de vitória."""
+        if self.eco is None:
+            return W.spent(self.shop_log, W.SHOPS_DONE[phase])
+        return {s: sum(self.eco.spent[s].values()) for s in SIDES}
+
+    def record(self, lane, pos, phase, pw, kills, alive, push, fell, factors, levels):
         bar = self.bar()
         heroes = {s: " + ".join(self.hero(s, p) for p in pos[s]) for s in SIDES}
         count = {s: sum(k == s for k, *_ in kills) for s in SIDES}
@@ -319,15 +373,18 @@ class _Game:
         self.events.append(line)
         entry = {"seq": len(self.fights) + 1, "t": round(self.t, 2), "phase": phase, "lane": lane,
                  "a": pos["A"], "b": pos["B"], "pw_a": _r1(pw["A"]), "pw_b": _r1(pw["B"]),
-                 "kills": [{"side": k, "victim": v, "killer": by, "assists": h} for k, v, by, h in kills],
+                 "kills": [{"side": k, "victim": v, "killer": by, "assists": h,
+                            **(self.bounties[i] if self.eco is not None else {})}
+                           for i, (k, v, by, h) in enumerate(kills)],
                  "alive": dict(alive),
                  "dead": {s: [p for p in R.POSITIONS if self.dead_until[s][p] > self.t] for s in SIDES},
-                 "push": push, "fell": fell, "hp": self.snapshot(), "bar": _r1(bar)}
+                 "push": push, "fell": fell, "hp": self.snapshot(), "bar": _r1(bar),
+                 **({} if levels is None else {"levels": levels})}
         for s in SIDES:
             self.kill_total[s] += count[s]
             self.win_power[s] += entry["pw_a" if s == "A" else "pw_b"]
         entry["win"] = W.estimate(phase, W.features(
-            entry["hp"], self.kill_total, entry["dead"], W.spent(self.shop_log, W.SHOPS_DONE[phase]), self.win_power))
+            entry["hp"], self.kill_total, entry["dead"], self.spent_so_far(phase), self.win_power))
         self.win_last = (entry["hp"], entry["dead"], dict(self.kill_total), dict(self.win_power))
         self.fights.append(entry)
         if self.tracing:
@@ -346,8 +403,14 @@ class _Game:
     def play(self) -> FightResult:
         v2 = self.cat.combat_v2
         early_end = R.FIGHT_V2_EARLY_END if v2 else R.FIGHT_EARLY_END
-        self.run_shop(None)
+        if v2:
+            self.shop()
+        else:
+            self.run_shop(None)
         for _ in range(R.FIGHT_V2_EARLY_ROUNDS if v2 else R.FIGHT_EARLY_ROUNDS):
+            if v2:
+                self.eco.advance(self.t)
+                self.shop()
             for lane, pos in R.FIGHT_LANES.items():
                 self.resolve(lane, pos["A"], pos["B"], "early")
             self.t += R.FIGHT_STEP["early"]
@@ -360,6 +423,10 @@ class _Game:
             while current != phase:                           # fecha as fases que o relógio deixou para trás
                 self.close_phase(current)
                 current = R.MATCH_PHASES[R.MATCH_PHASES.index(current) + 1]
+            if self.eco is not None:
+                self.eco.advance(self.t)
+                self.fight_phase = phase
+                self.shop()
             up = {s: self.alive(s) for s in SIDES}
             if up["A"] and up["B"]:                           # um time todo morto: só o relógio anda
                 forced = self.t >= R.FIGHT_FORCE_AT
@@ -390,14 +457,16 @@ class _Game:
                       for slot in self.state[s].lineup.slots] for s in SIDES}
         stats = {s: [{"pos": p, "kills": x["kills"], "deaths": x["deaths"], "assists": x["assists"],
                       "hero_damage": round(x["hero_damage"]), "tower_damage": _r1(x["tower_damage"]),
-                      "gold": round(self.state[s].earned[p])}
+                      "gold": round(self.state[s].earned[p]),
+                      **({} if self.eco is None else self.eco.totals(s, p))}
                      for p, x in self.stats[s].items()] for s in SIDES}
         return FightResult(self.winner, THRONE, phase, bar, self.pw_total, [], self.events, bought,
                            {s: dict(self.state[s].earned) for s in SIDES}, self.bar_after_phase, self.shops_done,
                            self.seed, self.shop_log, self.tr,
                            minutes=self.t, fights=self.fights, heroes=heroes, stats=stats,
                            win={"start": W.estimate(*W.replay_features({"events": [], "shops": []})["start"]),
-                                "shops": self.win_shops})
+                                "shops": self.win_shops},
+                           buys=None if self.eco is None else self.eco.buys)
 
 
 def play_fight_match(catalog: Catalog, a: Lineup, b: Lineup, seed: int | None = None,

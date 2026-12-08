@@ -6,7 +6,7 @@ import MatchOutcome from "../MatchOutcome.jsx";
 import { useGuide } from "../guide/Guide.jsx";
 import BattleMap from "./BattleMap.jsx";
 import MatchStats from "./MatchStats.jsx";
-import { IN_LANE, LANE_NAME, PHASE_NAME, buildBeats, fmt, frame, heroName, inventory, outcome, pastEntries, reviewBeat, score, verdict, shortBeats, winChance } from "./timeline.js";
+import { IN_LANE, LANE_NAME, PHASE_NAME, buildBeats, fmt, frame, heroName, highlights, inventory, levels, outcome, pastEntries, reviewBeat, score, verdict, shortBeats, winChance } from "./timeline.js";
 import "./battle.css";
 
 // Batalha ao vivo (SPEC-DOTA86-023): toca o replay versão 2 no minimapa e, no fim, mostra o resultado e a lista
@@ -116,7 +116,7 @@ function Inventory({ hero, bag, itemImage, onItem, rarities }) {
 }
 
 // metade da direita: os dois times com itens e frags, cada herói sempre no mesmo lugar
-function TeamItems({ replay, side, fighting, dead, bags, frags, heroImage, itemImage, onItem }) {
+function TeamItems({ replay, side, fighting, dead, bags, frags, ranks, heroImage, itemImage, onItem }) {
   return (
     <ul className={`bt-half ${tone(side)}`} aria-label={side === "A" ? "Seus heróis, frags e itens" : "Heróis, frags e itens do adversário"}>
       {replay.heroes[side].map((h) => {
@@ -134,6 +134,7 @@ function TeamItems({ replay, side, fighting, dead, bags, frags, heroImage, itemI
               <span className="bt-kd" title={`${h.hero}: ${k} abates, ${d} mortes`}>
                 <b>{k}</b>/{d}<span className="sr-only"> (abates e mortes)</span>
               </span>
+              {ranks && <span className="bt-lvl" title={`${h.hero}: nível ${ranks[`${side}${h.pos}`]}`}>nv {ranks[`${side}${h.pos}`]}</span>}
             </span>
             <Inventory hero={h.hero} bag={bags[`${side}${h.pos}`]} itemImage={itemImage} onItem={onItem} rarities={side === "A" ? h.items : undefined} />
           </li>
@@ -153,14 +154,16 @@ function FightCard({ replay, fight, live, heroImage }) {
       <span className="bt-icons">{fight.a.map((p) => hero("A", p))}<Glyph id="swords" size={11} />{fight.b.map((p) => hero("B", p))}</span>
       <b>{live ? "Luta em andamento…" : o.side === "A" ? "Você venceu" : o.side === "B" ? "Adversário venceu" : "Ninguém venceu"}</b>
       {o && <span className="muted">{o.detail}</span>}
+      {o && highlights(replay, fight).map((x) => <span key={x.text} className={`bt-note ${tone(x.side)}`}>{x.text}</span>)}
     </li>
   );
 }
 
 function Now({ replay, beat, view, past, bags, frags, heroImage, itemImage }) {
+  const ranks = levels(replay, beat);
   const [tip, setTip] = useState("");
   let title = "O confronto";
-  if (beat.kind === "shop") title = SHOP_TITLE[beat.shop] ?? "Loja";
+  if (beat.kind === "shop") title = replay.buys ? "Compras na saída" : SHOP_TITLE[beat.shop] ?? "Loja";
   if (beat.kind === "end") title = "O trono caiu";
   if (beat.kind === "fight") {
     const f = view.fights[0];
@@ -182,7 +185,7 @@ function Now({ replay, beat, view, past, bags, frags, heroImage, itemImage }) {
         <div className="bt-items">
           {[["A", "a"], ["B", "b"]].map(([side, key]) => (
             <TeamItems key={side} replay={replay} side={side} fighting={fighting(key)} dead={view.dead[side]} bags={bags}
-              frags={frags} heroImage={heroImage} itemImage={itemImage} onItem={setTip} />
+              frags={frags} ranks={ranks} heroImage={heroImage} itemImage={itemImage} onItem={setTip} />
           ))}
         </div>
       </div>

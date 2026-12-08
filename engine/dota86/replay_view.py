@@ -21,7 +21,7 @@ def swap_event(e: dict) -> dict:
             out[a], out[b] = e.get(b), e.get(a)
     if "kills" in e:
         out["kills"] = [{**k, "side": FLIP[k["side"]]} for k in e["kills"]]
-    for key in ("alive", "dead", "hp"):
+    for key in ("alive", "dead", "hp", "levels"):
         if key in e:
             out[key] = _swap_pair(e[key])
     if e.get("push"):
@@ -50,8 +50,9 @@ def swap_sides(replay: dict) -> dict:
             out[key] = _swap_pair(out[key])
     if "events" in out:
         out["events"] = [swap_event(e) for e in out["events"]]
-    if "shops" in out:
-        out["shops"] = [{**s, "side": FLIP[s["side"]]} if s.get("side") in FLIP else s for s in out["shops"]]
+    for key in ("shops", "buys"):
+        if key in out:
+            out[key] = [{**s, "side": FLIP[s["side"]]} if s.get("side") in FLIP else s for s in out[key]]
     win = out.get("win")
     if win:
         out["win"] = {**win, **({"start": _chance(win["start"])} if "start" in win else {}),

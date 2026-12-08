@@ -1,6 +1,6 @@
 # PLAN-DOTA86-075 · Lote B (quatro fases) · evidência (2026-12-08)
 
-Spec: `.atena/specs/SPEC-DOTA86-075/spec-lote-b.md`. Liberação: "Libera o lote B". Commit local pedido pelo dono depois do relatório; sem push. Playtest do dono ainda não relatado.
+Spec: `.atena/specs/SPEC-DOTA86-075/spec-lote-b.md`. Liberação: "Libera o lote B". Commit local pedido pelo dono depois do relatório; sem push. Playtest do dono: "playtest aprovado" (2026-12-08).
 
 ## O que mudou (só com `COMBAT_V2` ligada)
 
