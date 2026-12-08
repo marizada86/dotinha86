@@ -207,16 +207,6 @@ class CareerProgressionTests(TestCase):
         self.assertFalse(S._career_route_unlocked(closed, state))
         self.assertFalse(S._career_route_unlocked(weu[0], state))            # o Regional pede o Pro Net da região
 
-    def test_winning_against_shared_roster_card_in_any_phase_unlocks_it(self):
-        final = self.number("TI", 8)
-        bot, _ = S._career_bot_info(S._career_stage(final))
-        pro_id = bot.slots[0].pro_id
-        self.assertIn(pro_id, S.career_single_locks(self.player))
-        stages = S._career_pro_stages()[pro_id]
-        self.assertTrue(any(self.number("CLOSED_EU", 1) <= stage < self.number("CLOSED_CN", 1) for stage in stages))
-        self.player.career_progress["tracks"] = {"TI": 8}
-        self.assertNotIn(pro_id, S.career_single_locks(self.player))
-
     def test_manifest_changes_keep_stage_ids_decks_and_single_awards(self):
         opened, other = self.number("OPEN_SA", 1), self.number("OPEN_EU", 1)
         self.advance(REG_SA=5, REG_WEU=5)
@@ -532,12 +522,3 @@ class RegionalProNetTests(TestCase):
         self.assertFalse(next(c for c in data["circuits"] if c["id"] == "REG_NA")["locked"])
         with self.assertRaisesMessage(S.GameError, "só está disponível durante o Pro Net"):
             S.pronet_preparation(self.player, 10001)
-
-    def test_beating_a_regional_rival_unlocks_the_single_card_only_there(self):
-        bot = S.pve.career_pronet_bot(S.catalog(), 1, "SA")
-        pro_id = bot.slots[0].pro_id
-        self.assertIn(pro_id, S.career_single_locks(self.player))
-        self.choose("SA")
-        self.win(10001)
-        self.assertNotIn(pro_id, S.career_single_locks(self.player))
-

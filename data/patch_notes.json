@@ -1,6 +1,15 @@
 {
   "patches": [
     {
+      "version": "2026-12-08.8",
+      "date": "2026-12-08",
+      "title": "Loja nova e carta avulsa de quem você venceu",
+      "items": [
+        {"kind": "ajuste", "text": "A Loja ganhou um visual novo: pacote inicial em destaque, um cartão para cada baú e as chances ao passar o mouse."},
+        {"kind": "ajuste", "text": "Na carta avulsa, pro-player e time do Modo Carreira só aparecem depois que você os vence. Quem não joga na Carreira já pode ser comprado. Heróis e itens não mudam."}
+      ]
+    },
+    {
       "version": "2026-12-08.7",
       "date": "2026-12-08",
       "title": "Menu novo, botão Agora e Início",

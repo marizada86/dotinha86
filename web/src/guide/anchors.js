@@ -56,8 +56,8 @@ export const ANCHORS = {
   "colecao.starter": "aviso do pacote inicial ainda fechado",
   "colecao.detail": "detalhe da carta (gaveta)",
   // Loja
-  "loja.chests": "vitrine do Baú Dotinha86",
-  "loja.free-chest": "faixa Abrir o baú grátis de hoje",
+  "loja.chests": "cartão do Baú Dotinha86",
+  "loja.free-chest": "botão do cartão Baú grátis",
   "loja.opening": "abertura do baú (revelação)",
   "loja.starter": "pacote inicial (5 baús grátis e aleatórios; PLAN-DOTA86-013)",
   "loja.starter-open": "botão Abrir o próximo baú do pacote inicial",

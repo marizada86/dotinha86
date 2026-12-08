@@ -584,10 +584,8 @@ def buy_single(player_id: int, kind: str, card_id: str) -> Card:
     valid = {"pro": cat.pros, "hero": cat.heroes, "team": cat.teams, "item": cat.items}.get(kind, {})
     if card_id not in valid:
         raise GameError("Carta inexistente")
-    if kind == "pro":                       # só quem já foi vencido no Modo Carreira (pve.career_pros)
-        stage = locked_single_cards(p).get(card_id)
-        if stage:
-            raise GameError(f"Para comprar {cat.pros[card_id].name}, vença a etapa {stage} do Modo Carreira")
+    if kind in ("pro", "team") and card_id not in single_allowed(p)[kind]:  # PLAN-DOTA86-074 D4
+        raise GameError(f"Para comprar {valid[card_id].name}, vença primeiro no Modo Carreira")
     if (kind, card_id) in single_purchases(p, start, end):
         raise GameError("Você já comprou esta carta nesta janela")
     if p.singles_bought >= E.limits(p.is_subscriber)["singles"]:
@@ -1739,6 +1737,13 @@ def battle_career(player_id: int, deck_id: int | None, stage_number: int, *, dra
         rewards["wear_waived"] = True
     if repaired:
         rewards["auto_repair"] = repaired
+    # conta antiga é dispensada do Pro Net e joga fora de ordem: a vitória não move o cursor, mas libera o avulso
+    if won and stage["kind"] == "pro_net" and state.get("legacy_migrated"):
+        beaten = state.get("pro_net_won", {})
+        if progress_index not in beaten.get(region, []):
+            state["pro_net_won"] = {**beaten, region: sorted([*beaten.get(region, []), progress_index])}
+            p.career_progress = state
+            p.save(update_fields=["career_progress"])
     if first:
         rewards["advanced"] = True          # avançou, mesmo quando o prêmio da etapa já foi pago em outra região
         if stage["kind"] == "pro_net":
@@ -1805,62 +1810,57 @@ def battle_career(player_id: int, deck_id: int | None, stage_number: int, *, dra
                                 replay=result.replay(), rewards=rewards)
 
 
-@lru_cache(maxsize=1)
-def _career_pro_stages() -> dict[str, list[int]]:
-    stages: dict[str, list[int]] = {}
-    for pro_id, _region, number in _pronet_pro_stages():
-        stages.setdefault(pro_id, []).append(number)
-    for group, track in pve.career_routes().items():
-        for local, _team_id in enumerate(track["teams"], 1):
-            number = pve.career_stage_number(group, local)
-            stage = _career_stage(number)
-            bot, _ = _career_bot_info(stage)
-            for slot in bot.slots:
-                stages.setdefault(slot.pro_id, []).append(number)
-    return stages
+@lru_cache(maxsize=None)
+def _opponent_cards(number: int, region: str | None = None) -> tuple[tuple[str, ...], str | None]:
+    """(pro-players, carta de time) do adversário de uma etapa da Carreira. A região só vale no Pro Net."""
+    stage = _career_stage(number, region)
+    if stage is None:
+        return (), None
+    bot, _ = _career_bot_info(stage)
+    return tuple(slot.pro_id for slot in bot.slots), bot.team_id
 
 
 @lru_cache(maxsize=1)
-def _pronet_pro_stages() -> tuple[tuple[str, str, int], ...]:
-    """(pro, região, desafio) de todos os adversários do Pro Net."""
+def _career_cards() -> dict[str, frozenset[str]]:
+    """Pro-players e times que são adversário em alguma etapa da Carreira atual (Pro Net de cada região e trilhas)."""
+    stages = [(10000 + n, region) for region in pve.career_regions() for n in range(1, 41)]
+    stages += [(pve.career_stage_number(group, local), None)
+               for group, track in pve.career_routes().items() for local in range(1, len(track["teams"]) + 1)]
+    found = [_opponent_cards(number, region) for number, region in stages]
+    return {"pro": frozenset(x for ids, _ in found for x in ids), "team": frozenset(t for _, t in found if t)}
+
+
+def single_allowed(p: Player) -> dict[str, set[str]]:
+    """O que o pacote avulso vende de pro-player e time: quem o jogador já venceu e quem não é adversário em nenhuma
+    etapa da Carreira (não há como vencê-lo)."""
     cat = catalog()
-    return tuple((slot.pro_id, region, number)
-                 for region in pve.career_regions() for number in range(10001, 10041)
-                 for slot in pve.career_pronet_bot(cat, number - 10000, region).slots)
+    beaten, career = beaten_cards(p), _career_cards()
+    return {kind: beaten[kind] | (set(everyone) - career[kind]) for kind, everyone in (("pro", cat.pros), ("team", cat.teams))}
 
 
-def career_single_locks(p: Player) -> dict[str, str]:
-    """A primeira vitória contra a carta em qualquer rota libera a compra."""
+def beaten_cards(p: Player) -> dict[str, set[str]]:
+    """Pro-players e times que o jogador já venceu (PLAN-DOTA86-074 D4, regra do dono de 2026-12-08). Toda vitória
+    fica no progresso: cursores do Pro Net e das trilhas, escada antiga e `pro_net_won` (conta antiga). Derrota,
+    partida casual e o Pro Net dispensado a contas antigas não contam."""
+    cat = catalog()
     state = p.career_progress or {}
-    beaten = {pro_id for pro_id, region, number in _pronet_pro_stages()
-              if number <= 10000 + _pronet_cursor(state, region)}
-    cleared: set[int] = set()
-    tracks = state.get("tracks", {})
+    numbers: set[tuple[int, str | None]] = set()
+    for region in pve.career_regions():
+        cursor = range(1, min(int(state.get("pro_net", {}).get(region, 0)), 40) + 1)
+        numbers.update((10000 + n, region) for n in (*cursor, *state.get("pro_net_won", {}).get(region, [])))
     for group, track in pve.career_routes().items():
-        count = min(len(track["teams"]), int(tracks.get(track["id"], 0)))
-        cleared.update(pve.career_stage_number(group, local) for local in range(1, count + 1))
-    return {pro_id: _career_stage_label(numbers[0])
-            for pro_id, numbers in _career_pro_stages().items()
-            if pro_id not in beaten and cleared.isdisjoint(n for n in numbers if n >= pve.CAREER_ROUTE_START)}
-
-
-def _career_stage_label(number: int) -> str:
-    stage = _career_stage(number)
-    if stage["kind"] == "pro_net":
-        return f"Pro Net · desafio {number - 10000}"
-    return f"{stage['track']['name']} · desafio {stage['index']}"
-
-
-def locked_single_cards(p: Player) -> dict[str, int | str]:
-    """Combina bloqueios históricos e novos sem voltar a trancar cartas já liberadas no save antigo."""
-    cat = catalog()
-    old_first = pve.career_pros(cat)
-    locked = pve.locked_singles(cat, p.pve_cleared)
-    for pro_id, label in career_single_locks(p).items():
-        if pro_id in old_first and old_first[pro_id] <= p.pve_cleared:
-            continue
-        locked.setdefault(pro_id, label)
-    return locked
+        numbers.update((pve.career_stage_number(group, local), None) for local in range(1, _route_done(track, state) + 1))
+    pros: set[str] = set()
+    teams: set[str] = set()
+    for number, region in numbers:
+        ids, team = _opponent_cards(number, region)
+        pros.update(ids)
+        teams.add(team)
+    for number in range(1, min(p.pve_cleared, pve.STAGE_COUNT) + 1):
+        bot = pve.stage_bot(cat, number)
+        pros.update(slot.pro_id for slot in bot.slots)
+        teams.add(bot.team_id)
+    return {"pro": pros & set(cat.pros), "team": teams & set(cat.teams)}
 
 
 def _full_reward(p: Player) -> bool:

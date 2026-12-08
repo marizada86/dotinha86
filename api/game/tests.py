@@ -270,15 +270,6 @@ class SinglesRuleTests(TestCase):
         self.p.refresh_from_db()
         self.assertEqual((self.p.singles_bought, self.p.singles_window), (1, 1))
 
-    def test_career_pro_is_locked_until_the_stage_is_beaten(self):
-        pro, stage = next(iter(pve.career_pros(S.catalog()).items()))
-        with self.assertRaisesMessage(S.GameError, f"vença a etapa {stage}"):
-            S.buy_single(self.p.pk, "pro", pro)
-        self.p.refresh_from_db()
-        self.assertEqual((self.p.points, self.p.singles_bought), (100_000, 0))
-        Player.objects.filter(pk=self.p.pk).update(pve_cleared=stage)
-        S.buy_single(self.p.pk, "pro", pro)
-
     def test_legacy_purchase_blocks_repeat_and_appears_in_shop(self):
         entry = Ledger.objects.create(player=self.p, action="single_card", points_after=100_000,
                                       fragments_after=0, detail={"kind": "hero", "card_id": "lion"})

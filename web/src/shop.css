@@ -1,78 +1,115 @@
-/* Loja em vitrines (PLAN-DOTA86-028 B-002). Só tokens da bíblia visual. */
+/* Loja em fileiras (PLAN-DOTA86-074 lote C). Só tokens da bíblia visual. No computador cabe sem rolar. */
 .shop { max-width: 1040px; }
 .shop h3 { margin: 0; }
-.shop-jump { display: none; gap: 6px; }
-.shop-jump button { flex: 1; }
+.shop-page { gap: 10px; --card-art: 84px; --starter-art: 104px; --pack-art: 76px; }
+.shop-head { justify-content: space-between; align-items: center; gap: 8px 12px; }
 .shop-art { flex: none; filter: drop-shadow(0 2px 4px var(--pedra-950)); }
-.vitrine { scroll-margin-top: 8px; gap: 12px; }
 
-/* baú grátis: faixa de largura total; aberto, o próprio botão diz quando volta (texto continua legível) */
-button.shop-free { width: 100%; min-height: 52px; font-size: 16px; text-align: center; line-height: 1.25; }
-button.shop-free:disabled { opacity: 1; background: var(--pedra-800); border-color: var(--pedra-600); color: var(--texto-2); }
+/* pacote inicial: cinco baús grandes */
+.starter-pack { display: grid; gap: 8px; box-shadow: inset 0 0 0 1px var(--ouro); }
+.starter-chests { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; list-style: none; margin: 0; padding: 0; }
+.starter-chests li { display: grid; justify-items: center; gap: 2px; padding: 4px; background: var(--pedra-900);
+  border: 1px solid var(--pedra-600); border-radius: var(--raio); }
+.starter-chests li.next { border-color: var(--ouro); box-shadow: inset 0 0 0 1px var(--ouro); }
+.starter-chests li.done { opacity: .65; }
+.starter-chests .shop-art { max-width: 100%; }
 
-/* Baú Dotinha86: vitrine principal */
-.main-chest { --chest-art: 180px; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ouro) 45%, var(--pedra-600)); }
-.chest-body { display: grid; grid-template-columns: var(--chest-art) minmax(0, 1fr); gap: 20px; align-items: start; }
-.chest-info { gap: 12px; }
-.odds { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
-.odds-title { font-size: 13px; color: var(--texto-2); min-width: 132px; }
-.odds ul { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; margin: 0; padding: 0; }
-.odds li { display: inline-flex; align-items: center; gap: 6px; min-height: 26px; padding: 0 8px; font-size: 13px;
-  background: var(--pedra-900); border: 1px solid var(--pedra-600); border-radius: var(--raio); font-variant-numeric: tabular-nums; }
-.odds b { font: 700 14px var(--fonte-numero); }
+/* cartões de baú */
+.shop-row { display: grid; gap: 10px; align-items: stretch; }
+.shop-row-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.shop-row-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.chest-card { display: grid; grid-template-rows: auto 1fr; gap: 6px; padding: 8px 12px; background: var(--pedra-800);
+  border: 1px solid var(--pedra-600); border-radius: var(--raio); }
+.chest-card > header { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.chest-card-body { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.chest-card-body > .ico, .chest-card-body > svg { flex: none; color: var(--ouro); }
+.chest-card-info { display: grid; gap: 6px; flex: 1; min-width: 0; justify-items: stretch; align-content: center; }
+.chest-card-info p { margin: 0; }
+.chest-card-info button { min-height: 40px; line-height: 1.2; }
+.shop-row-3 .chest-card:nth-child(2) { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ouro) 45%, var(--pedra-600)); }
+button.shop-free:disabled { opacity: 1; background: var(--pedra-900); border-color: var(--pedra-600); color: var(--texto-2); }
+.buy-row { flex-wrap: nowrap; gap: 8px; }
+button.buy { flex: 1; padding: 4px 12px; font: 700 17px var(--fonte-numero); }
+button.buy:not(.primary) { border-color: var(--ouro); }
+.why-line { min-height: 0; }
+.why-line:empty { display: none; }
+
+/* chances sob demanda */
+.shop-odds { font-size: 12px; color: var(--texto-2); }
+.shop-odds .tip-text { left: auto; right: 0; bottom: auto; top: calc(100% + 4px); max-width: 240px; width: 220px; }
+.shop-odds .tip:focus > .tip-text { display: block; }
+.odds { display: grid; gap: 2px; }
+.odds + .odds, .odds-note { margin-top: 6px; }
+.odds-note { display: block; color: var(--texto-2); }
+.odds-title { color: var(--texto-2); }
+.odd { display: flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; }
+.odd b { margin-left: auto; font: 700 13px var(--fonte-numero); }
 /* gemas com a forma de cada raridade (bíblia §2.4): círculo, losango, hexágono, estrela */
 .rgem { width: 10px; height: 10px; flex: none; background: var(--comum); border-radius: 50%; }
-.odds .rare .rgem { background: var(--rara); border-radius: 0; transform: rotate(45deg) scale(.85); }
-.odds .epic .rgem { background: var(--epica); border-radius: 0; clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%); }
-.odds .legendary .rgem { width: 12px; height: 12px; background: var(--lendaria); border-radius: 0;
+.odd.rare .rgem { background: var(--rara); border-radius: 0; transform: rotate(45deg) scale(.85); }
+.odd.epic .rgem { background: var(--epica); border-radius: 0; clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%); }
+.odd.legendary .rgem { width: 12px; height: 12px; background: var(--lendaria); border-radius: 0;
   clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); }
-.chest-info .pity { gap: 4px; }
 
-/* seletor de quantidade: 8 em linha; no celular, duas linhas de 4 */
+.pity-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; padding-block: 6px; }
+.pity-strip .pity-row { flex: 1 1 320px; margin: 0; }
+
+/* temáticos */
+.shop-themed { display: grid; gap: 8px; }
+.lanes-pick { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+.chest-card-info .lanes-pick button { min-height: 26px; padding: 0; font: 700 14px var(--fonte-numero); }
+.lanes-pick button.on { border-color: var(--ouro); box-shadow: inset 0 0 0 1px var(--ouro);
+  background: color-mix(in srgb, var(--ouro) 18%, var(--pedra-700)); }
+.stepper { display: inline-flex; align-items: center; gap: 4px; flex: none; }
+.stepper button { width: 36px; min-height: 36px; padding: 0; font-size: 20px; }
+.stepper button[aria-disabled="true"] { opacity: .45; cursor: default; }
+.stepper output { min-width: 22px; text-align: center; font: 700 18px var(--fonte-numero); font-variant-numeric: tabular-nums; }
+
+/* escolher uma carta */
+.shop-single { display: grid; grid-template-columns: var(--pack-art) minmax(0, 1fr); gap: 14px; align-items: center; }
+.shop-single .grid { gap: 6px; }
+button.single-kind { min-width: 104px; min-height: 40px; }
+.gaps { gap: 6px; }
+.gaps button.chip { min-height: 32px; }
+
+/* telas baixas de computador: artes menores e tudo mais justo */
+@media (min-width: 821px) and (max-height: 820px) {
+  .shop-page { gap: 4px; --card-art: 56px; --starter-art: 36px; --pack-art: 52px; }
+  .shop-page h1 { font-size: 22px; }
+  .shop-page .panel { padding-block: 4px; }
+  .shop-page .chest-card { gap: 2px; padding: 6px 10px; }
+  .shop-page .chest-card-info { gap: 3px; }
+  .shop-page .chest-card-info button, .shop-page button.single-kind { min-height: 34px; }
+  .shop-page .stepper button { width: 32px; min-height: 32px; }
+  .shop-page .chest-card-info .lanes-pick button { min-height: 22px; }
+  .shop-page .shop-themed, .shop-page .shop-single .grid, .shop-page .starter-pack { gap: 4px; }
+  .shop-themed .chest-card-body > svg { width: 30px; height: 30px; }
+  .starter-chests li { display: flex; justify-content: center; align-items: center; gap: 8px; padding: 2px 4px; }
+}
+@media (max-width: 820px) {
+  .shop-row-3 { grid-template-columns: minmax(0, 1fr); }
+  .shop-row-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .shop-page { --card-art: 64px; --starter-art: 56px; --pack-art: 48px; }
+  .shop-row-4 .chest-card-body { flex-direction: column; }
+  .shop-row-4 .chest-card-info { align-self: stretch; }
+  .stepper button { width: 44px; min-height: 44px; }
+  .chest-card-info button, button.single-kind { min-height: 44px; }
+  .starter-chests { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .shop-single { gap: 10px; }
+}
+
+/* Usadas também pela Roleta e pela Bíblia visual. */
+.vitrine { scroll-margin-top: 8px; gap: 12px; }
+.main-chest { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ouro) 45%, var(--pedra-600)); }
 .qty { display: grid; grid-template-columns: repeat(8, 48px); gap: 6px; }
 .qty button { min-height: 44px; padding: 0; font: 700 17px var(--fonte-numero); }
-.qty button.on, .lanes-pick button.on { border-color: var(--ouro); box-shadow: inset 0 0 0 1px var(--ouro);
+.qty button.on { border-color: var(--ouro); box-shadow: inset 0 0 0 1px var(--ouro);
   background: color-mix(in srgb, var(--ouro) 18%, var(--pedra-700)); }
 .qty button:disabled { background: transparent; border-style: dashed; }
-.why-line { margin: -4px 0 0; }
-.why-line:empty { display: none; }
-.buy-row { gap: 12px; }
-button.buy { min-height: 44px; padding: 6px 18px; line-height: 1.25; }
-button.buy:not(.primary) { border-color: var(--ouro); }
-
-/* temáticos e avulso: blocos com ícone */
-.tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
-button.tile { position: relative; flex-direction: column; gap: 6px; min-height: 76px; padding: 10px 6px; text-align: center; line-height: 1.2; }
-button.tile.on { border-color: var(--ouro); box-shadow: inset 0 0 0 1px var(--ouro); background: color-mix(in srgb, var(--ouro) 16%, var(--pedra-700)); }
-button.tile.on::after { content: "✓"; position: absolute; top: 4px; right: 8px; color: var(--ouro); font-weight: 700; }
-.lanes-pick { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
-.lanes-pick button { min-height: 44px; padding: 0 4px; }
-.stepper { display: inline-flex; align-items: center; gap: 6px; }
-.stepper button { width: 44px; min-height: 44px; padding: 0; font-size: 20px; }
-.stepper button[aria-disabled="true"] { opacity: .45; cursor: default; }
-.stepper output { min-width: 28px; text-align: center; font: 700 19px var(--fonte-numero); font-variant-numeric: tabular-nums; }
-
-.single-body { --pack-art: 96px; display: grid; grid-template-columns: var(--pack-art) minmax(0, 1fr); gap: 16px; align-items: center; }
-.gaps { display: grid; gap: 6px; }
-.gaps button.chip { min-height: 40px; }
-
 .soldout { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; background: var(--pedra-900);
   border: 1px solid var(--pedra-600); border-left: 3px solid var(--ouro); border-radius: var(--raio); }
 .soldout > .ico { color: var(--ouro); flex: none; margin-top: 1px; }
 .soldout p { margin: 2px 0 0; color: var(--texto-2); }
-
-@media (max-width: 820px) {
-  .chest-body { grid-template-columns: minmax(0, 1fr); gap: 12px; justify-items: stretch; }
-  .main-chest { --chest-art: 128px; }
-  .chest-body > .shop-art { justify-self: center; margin: -12px 0; }
-}
-@media (max-width: 640px) {
-  .shop-jump { display: flex; }
-  .qty { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  button.tile { min-height: 64px; }
-  .lanes-pick { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .odds-title { min-width: 100%; }
-  .single-body { --pack-art: 64px; gap: 10px; }
-  .buy-row button.buy { width: 100%; }
-}
+@media (max-width: 640px) { .qty { grid-template-columns: repeat(4, minmax(0, 1fr)); } }

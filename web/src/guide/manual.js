@@ -119,10 +119,11 @@ export const SECTIONS = [
       { list: [
         "Baú comum: {chest_price} Pontos, {chest_cards} cartas. Cada baú comum, incluindo o grátis, tem {chest_bonus_rate|pct} de chance de trazer uma carta extra Rara ou melhor. O bônus nunca é item e fica fora da sorte acumulada.",
         "Baú temático (pro-players, heróis, itens ou de uma posição): {themed_chest_price} Pontos, {themed_chest_cards} cartas do tipo escolhido.",
-        "Pacote avulso: {single_card_price} Pontos, uma cópia Comum da carta que você escolher. Até {limits.free.singles} cartas diferentes por janela de {singles_reset_hours} h. Pro-player que é adversário no Modo Carreira só depois de você vencer a etapa dele.",
-        "Baú grátis: {limits.free.free_chests} por dia, no topo da Loja.",
+        "Pacote avulso (Escolher uma carta): {single_card_price} Pontos, uma cópia Comum da carta que você escolher. Até {limits.free.singles} cartas diferentes por janela de {singles_reset_hours} h. Herói e item: qualquer um. Pro-player e time que são adversários no Modo Carreira: só depois de você vencê-los; derrota não libera. Quem não é adversário em nenhuma etapa já pode ser comprado. O Pro Net não tem carta de time; os times da Carreira aparecem a partir do Campeonato Regional.",
+        "Baú grátis: {limits.free.free_chests} por dia, ao lado do baú comum na Loja.",
       ] },
       "A Loja tem quatro abas: Baús, Diamantes, Dotinha+ e Roleta. Diamantes e Roleta aparecem quando estão disponíveis.",
+      "A aba Baús tem, de cima para baixo: o pacote inicial (enquanto houver), o baú grátis, o comum e o de missão, os quatro temáticos e Escolher uma carta. Passe o mouse em Chances, no canto de cada baú, para ver as chances por raridade.",
       { h: "Agora" },
       "O botão Agora, no topo de qualquer tela, lista o que há para fazer e leva à tela certa; a mesma lista fica no Início. O número do botão conta o que é de graça ou está esperando por você: baús grátis, do pacote inicial e de missão, forjas, partidas com recompensa cheia, giros, janelas do Patrocínio, itens quebrados, coleções para resgatar, votações e respostas de pedidos. Fundir e comprar baús aparecem na lista, mas não entram no número.",
       "Numa compra só dá para levar vários baús, comuns ou temáticos: até {limits.free.chests} (Dotinha+: até {limits.vip.chests}). Eles abrem um de cada vez. Se faltarem Pontos ou limite para a quantidade pedida, nada é cobrado. Compra de mais de um baú, baú temático e pacote avulso pedem confirmação.",
