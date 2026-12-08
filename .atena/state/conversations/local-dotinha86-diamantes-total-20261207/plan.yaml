@@ -15,7 +15,7 @@ active_plan:
     evidence: "Aprovo D1 a D16 / plano aprovado, acrescente ele no nosso plano atual"
     date: 2026-12-07
 plan_cursor:
-  current: "dota86-dev em fa4e6f51f24c (2026-12-08 10:30 UTC), com o contador do Patrocínio no menu; conversão desligada."
-  next: "Telas conferidas. Sem autorização: 7a (Roleta paga Diamantes), 7b, 8 e 9. Playtest do Mural a partir de 10/12."
+  current: "dota86-dev em fa4e6f51f24c; onda 7a ligada (2026-12-08 10:36 UTC): Roleta paga Diamantes. Porta dos Diamantes fechada."
+  next: "7a conferida. Sem autorização: 7b (planejada para 2027-01-04, aviso uma semana antes), 8 (depende da Central) e 9. Playtest do Mural a partir de 10/12."
 suspension: null
 deferred_requests: []
