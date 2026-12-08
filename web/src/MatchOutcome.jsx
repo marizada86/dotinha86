@@ -3,6 +3,13 @@ import { Glyph } from "./Icons.jsx";
 const REASON = { throne: "por trono", bar: "por pontos, no tempo", pw: "no poder acumulado", tie_default: "no desempate" };
 const PHASE_NAME = { early: "Early", mid: "Mid", late: "Late", superlate: "Super-late" };
 
+/** Cor do resultado: "ok", "bad" ou "" (duelo empatado). A janela da batalha pinta a caixa inteira com ela. */
+export function outcomeTone(match) {
+  const d = match.rewards.duel;
+  if (d) return d.won ? "ok" : d.settled ? "bad" : "";
+  return match.won ? "ok" : "bad";
+}
+
 export default function MatchOutcome({ match, actions }) {
   const r = match.rewards;
   if (r.duel) {   // duelo com Diamantes de teste (PLAN-062 Lote C): o resultado já foi liquidado no início

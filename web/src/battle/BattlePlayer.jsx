@@ -2,7 +2,7 @@ import { api } from "../api.js";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { artFor } from "../art.js";
 import { Glyph, PosGlyph } from "../Icons.jsx";
-import MatchOutcome from "../MatchOutcome.jsx";
+import MatchOutcome, { outcomeTone } from "../MatchOutcome.jsx";
 import { useGuide } from "../guide/Guide.jsx";
 import BattleMap from "./BattleMap.jsx";
 import MatchStats from "./MatchStats.jsx";
@@ -383,7 +383,7 @@ export default function BattlePlayer({ match, cat, onFinish, actions, extra, sta
 
       {modalResult && done && !replaying && popup && (
         <div className="bt-pop" role="dialog" aria-modal="true" aria-label="Resultado da partida">
-          <div className="bt-pop-box" ref={result} tabIndex={-1}>
+          <div className={`bt-pop-box ${outcomeTone(match)}`} ref={result} tabIndex={-1}>
             {onCloseAll && <button type="button" className="ghost bt-pop-x" aria-label="Fechar a batalha" onClick={onCloseAll}><Glyph id="close" size={18} /></button>}
             <MatchOutcome match={match} actions={<>{actions}<button type="button" className="ghost small" onClick={() => setPopup(false)}>Ver o resumo</button></>} />
             {extra}

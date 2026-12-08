@@ -258,13 +258,14 @@ export default function Pve({ ctx, home, onHomeClose }) {
   };
   const rematch = stages.find((s) => s.stage === match?.stage) ?? current;
   const nextStage = nextStageOf(data);
-  const resultTarget = (match?.rewards.advanced || match?.rewards.first_clear) && nextStage ? nextStage : rematch;
+  const advanced = !!(match?.rewards.advanced || match?.rewards.first_clear) && !!nextStage;
+  const resultTarget = advanced ? nextStage : rematch;
   const actions = match && (
     <>
       {resultTarget && resultTarget.status !== "locked" && (
         <button className="primary" disabled={busy} onClick={() => prepare(resultTarget)}>
           <Glyph id="swords" size={16} />{" "}
-          {resultTarget === nextStage ? `Desafiar a próxima etapa (${nextStage.index}/${nextStage.of})` : match.won ? "Jogar de novo" : "Tentar de novo"}
+          {advanced ? `Desafiar a próxima etapa (${nextStage.index}/${nextStage.of})` : match.won ? "Jogar de novo" : "Tentar de novo"}
         </button>
       )}
       {match.casual && !battle && <a className="small" href={`#/pve?partida=${match.id}`}>Abrir no console</a>}
