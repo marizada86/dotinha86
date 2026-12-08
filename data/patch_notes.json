@@ -1,6 +1,14 @@
 {
   "patches": [
     {
+      "version": "2026-12-08.5",
+      "date": "2026-12-08",
+      "title": "Preparar desafio em miniaturas",
+      "items": [
+        {"kind": "ajuste", "text": "Preparar desafio mostra os dois times lado a lado, em miniaturas. Toque no herói ou no pro-player para trocar e no inventário para as lojas."}
+      ]
+    },
+    {
       "version": "2026-12-08.4",
       "date": "2026-12-08",
       "title": "Preparar desafio, cores e correções",
