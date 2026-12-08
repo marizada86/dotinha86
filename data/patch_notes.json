@@ -1,6 +1,15 @@
 {
   "patches": [
     {
+      "version": "2026-12-08.3",
+      "date": "2026-12-08",
+      "title": "Patrocínio no menu",
+      "feature": "sponsorship",
+      "items": [
+        {"kind": "ajuste", "text": "Os Pontos por dia do Patrocínio saíram da barra do topo e agora aparecem no menu, ao lado de Elenco. O ponto dourado marca janela pronta para resgatar."}
+      ]
+    },
+    {
       "version": "2026-12-08.2",
       "date": "2026-12-08",
       "title": "Limpar inventário por herói",

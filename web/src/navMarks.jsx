@@ -1,4 +1,5 @@
 // Marcas ao lado dos itens do menu (PLAN-DOTA86-032 B-001, SPEC-DOTA86-026).
+import { pts } from "./sponsorship.js";
 
 /** Pontuação da Ranked, em vermelho (pedido do dono). Hoje é a pontuação atual; o MMR novo entra no B-009. */
 export function NavRating({ value }) {
@@ -18,6 +19,21 @@ export function NavChestDot({ me }) {
     <>
       <span className="sr-only">: há baú grátis para abrir</span>
       <span className="nav-dot" title="Há baú grátis para abrir" aria-hidden="true" />
+    </>
+  );
+}
+
+/** Patrocínio (PLAN-DOTA86-064): Pontos por dia ao lado de Elenco; o ponto marca janela pronta para resgatar. */
+export function NavSponsorship({ sponsorship }) {
+  if (!sponsorship) return null;
+  const ready = sponsorship.windows > 0
+    ? `${sponsorship.windows === 1 ? "1 janela pronta" : `${sponsorship.windows} janelas prontas`} para resgatar no Elenco ou no Início` : "";
+  const title = `Patrocínio: ${pts(sponsorship.daily_cp)} Pontos por dia${ready ? `, ${ready}` : ""}`;
+  return (
+    <>
+      <span className="sr-only">: {title}</span>
+      <span className="nav-num sponsor" title={title} aria-hidden="true">+{pts(sponsorship.daily_cp)}<small>/dia</small></span>
+      {ready && <span className="nav-dot" title={title} aria-hidden="true" />}
     </>
   );
 }

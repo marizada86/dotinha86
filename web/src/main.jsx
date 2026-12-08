@@ -4,6 +4,7 @@ import { createRoot } from "react-dom/client";
 import "./styles.css";
 import "./own-art.css";
 import "./nav.css";
+import "./sponsorship.css";
 import { ERROR_TEXT, api, indexCatalog } from "./api.js";
 import Dashboard from "./pages/Dashboard.jsx";
 import Collection from "./pages/Collection.jsx";
@@ -26,8 +27,6 @@ import Log from "./pages/Log.jsx";
 import Playtest from "./pages/Playtest.jsx";
 import { Glyph, IconSprite } from "./Icons.jsx";
 import { skips } from "./sure.js";
-import { pts } from "./sponsorship.js";
-import "./sponsorship.css";
 import BattleLockGate from "./battle/BattleLockGate.jsx";
 import { ClockMenu, useClockRefresh } from "./GameClock.jsx";
 import { noteClock } from "./clock.js";
@@ -40,7 +39,7 @@ import { TitleTag } from "./Title.jsx";
 import LockedPage from "./Locked.jsx";
 import NickDialog from "./NickDialog.jsx";
 import { NavDeckPower } from "./deckPower.jsx";
-import { NavChestDot, NavPolls, NavQueue, NavRating, NavWheelSpins } from "./navMarks.jsx";
+import { NavChestDot, NavPolls, NavQueue, NavRating, NavSponsorship, NavWheelSpins } from "./navMarks.jsx";
 import AccountCard from "./AccountCard.jsx";
 import Community from "./pages/Community.jsx";
 import PanelCommunity from "./pages/PanelCommunity.jsx";
@@ -326,6 +325,7 @@ function Shell() {
                 {id === "loja" && <NavChestDot me={me} />}
                 {id === "comunidade" && <NavPolls community={me.community} />}
                 {id === "painel/mural" && <NavQueue posts={me.community?.posts} />}
+                {id === "elenco" && <NavSponsorship sponsorship={me.sponsorship} />}
                 {id === "roleta" && <NavWheelSpins wheel={me.wheel} />}
                 {me.locks?.[id] && <span className="nav-lock">trancada<span className="sr-only">: precisa da conquista {me.locks[id].name}</span></span>}
               </a>
@@ -360,16 +360,6 @@ function Shell() {
           hint={me.perks?.includes("quick_open") ? "Baú grátis do dia: um clique abre." : "Baú grátis do dia: abra na Loja."} />
         <DayCounter label="Partidas cheias" value={t.full_reward_matches} cap={t.full_reward_cap} doneText="esgotadas"
           hint={`Partidas de hoje com recompensa cheia. Depois do limite, a recompensa cai para ${Math.round(me.prices.after_cap_mult * 100)}%.${me.vip ? "" : ` Com Dotinha+: ${me.vip_offer.limits.full_reward_matches} por dia.`}`} />
-        {me.sponsorship && (
-          <a className="pill sponsor-pill" href="#/elenco"
-            title={me.sponsorship.windows > 0 ? `Patrocínio: ${me.sponsorship.windows === 1 ? "1 janela pronta" : `${me.sponsorship.windows} janelas prontas`} para resgatar no Elenco ou no Início.` : "Patrocínio: Pontos por dia das suas cartas de time e pro-player."}
-            aria-label={`Patrocínio: ${pts(me.sponsorship.daily_cp)} Pontos por dia${me.sponsorship.windows > 0 ? `, ${me.sponsorship.windows} para resgatar` : ""}. Abrir Elenco`}>
-            <Glyph id="coin" size={18} />
-            <b>+{pts(me.sponsorship.daily_cp)}</b>
-            <span className="sponsor-label">/dia</span>
-            {me.sponsorship.windows > 0 && <span className="sponsor-ready" aria-hidden="true" />}
-          </a>
-        )}
         <span className="spacer" />
         {me.title && <a href="#/conquistas" className="top-title" aria-label={`Título: ${me.title.text}. Abrir conquistas`}><TitleTag title={me.title} small /></a>}
         {me.vip_shop && <a className="pill vip-balance" href="#/loja-vip" aria-label={`${diamonds(me.vip_shop.available)}. Abrir Loja VIP`}>
