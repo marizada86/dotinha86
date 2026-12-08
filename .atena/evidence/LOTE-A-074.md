@@ -177,4 +177,4 @@ Autorização: "Sim, preparar pacote".
 - 21:13 UTC: `PASS ver` da porta dos Diamantes: aberta na API e no worker, 0 pendências, 1 conversão `delivered` (16).
 - O B-006 não estava no ar (a base era `cfabfa594b4f`): o pacote `8acd868a8606` não deve ser publicado e precisa ser
   refeito por cima de `e67083ae97d3`.
-- Pendente: conferência das telas pelo dono (roteiro em `LOTE-B-074.md`, na branch do lote B).
+- Playtest do lote B aprovado pelo dono em 2026-12-08 ("playtest do menu aprovado").
