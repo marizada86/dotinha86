@@ -15,7 +15,7 @@ active_plan:
     evidence: "Aprovo D1 a D16 / plano aprovado, acrescente ele no nosso plano atual"
     date: 2026-12-07
 plan_cursor:
-  current: "dota86-dev em de4cb3189b21. Contador do Patrocínio no menu commitado; pacote novo a publicar."
-  next: "Dono publica o pacote do ajuste e confere as telas. Sem autorização: 7a, 7b, 8 e 9."
+  current: "dota86-dev em fa4e6f51f24c (2026-12-08 10:30 UTC), com o contador do Patrocínio no menu; conversão desligada."
+  next: "Telas conferidas. Sem autorização: 7a (Roleta paga Diamantes), 7b, 8 e 9. Playtest do Mural a partir de 10/12."
 suspension: null
 deferred_requests: []
