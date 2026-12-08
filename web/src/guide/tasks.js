@@ -261,11 +261,11 @@ export const CHAPTERS = [
         steps: [
           LOJA,
           { target: "loja.chests", advance: "next",
-            text: "Baú Dotinha86: veja as chances por raridade. O comum e o grátis podem dar uma carta bônus Rara ou melhor. O grátis fica no topo da Loja." },
+            text: "Baú Dotinha86: passe o mouse em Chances para ver as raridades. O comum e o grátis podem dar uma carta bônus Rara ou melhor. O grátis fica ao lado." },
           { target: "loja.themed", advance: "next",
             text: "Baú temático: só Pro-players, só Heróis, só Itens ou uma posição. Custa mais que o comum e conta no limite de baús." },
           { advance: "next", title: "Pacote avulso",
-            text: "O pacote avulso, também na Loja, compra uma cópia Comum da carta que você escolher." },
+            text: "Escolher uma carta, também na Loja, compra uma cópia Comum. Pro-player e time que jogam na Carreira: só depois de você vencer." },
           { advance: "next", title: "Desmontar",
             text: "Na Coleção, o modo Desmontar troca repetidas por Fragmentos. O jogo sempre pede confirmação antes." },
           { advance: "next", title: "Sorte acumulada",
@@ -324,7 +324,7 @@ export const CHAPTERS = [
         steps: [
           LOJA,
           { target: "loja.themed", advance: "next",
-            text: "Escolha o tema ou a posição e quantos baús. O botão mostra o preço e o jogo pede confirmação; o guia não compra por você." },
+            text: "Escolha quantos baús e toque no preço do tema (ou da posição). O jogo pede confirmação; o guia não compra por você." },
         ],
       },
       {

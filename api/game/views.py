@@ -209,7 +209,7 @@ def me(request, p):
             "diamond_pvp": DP.available_to(p),
             "subscriber_until": p.subscriber_until.isoformat() if p.subscriber_until else None,
             "pve": {"cleared": S.career_progress_counts(p)[0], "total": S.career_progress_counts(p)[1]},
-            "single_locks": S.locked_single_cards(p),
+            "single_allowed": {k: sorted(v) for k, v in S.single_allowed(p).items()},   # avulso (PLAN-074 D4)
             "single_purchases": sorted(S.single_purchases(p, single_start, single_end)),
             "playtester": p.playtester,
             "moderation": CH.moderation_access(request.user),

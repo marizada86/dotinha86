@@ -3,20 +3,24 @@ import { FounderBanner } from "../Founder.jsx";
 import { KIND_LABEL, RARITIES, RARITY_LABEL, api, vipCap } from "../api.js";
 import { Glyph, PosGlyph } from "../Icons.jsx";
 import { CardPicker, Coin, DayCounter } from "../ui.jsx";
+import Tip from "../Tip.jsx";
 import HelpLink from "../guide/HelpLink.jsx";
 import { useGuideProgress } from "../guide/Guide.jsx";
 import OpeningOverlay from "../OpeningOverlay.jsx";
-import { OWN, ownSet, preloadOpening, reducedMotion } from "../ownArt.js";
+import { OWN, ownSet, preloadOpening } from "../ownArt.js";
 import "../shop.css";
 
-// Loja (Pontos) em três vitrines (PLAN-DOTA86-028 B-002, SPEC-DOTA86-024): baú grátis no topo, Baú Dotinha86 (1 a 8),
-// baús temáticos e pacote avulso. A compra de vários baús é uma chamada só, tudo ou nada (`count`).
+// Loja (Pontos) em fileiras (PLAN-DOTA86-074 lote C): pacote inicial em destaque; baú grátis, Dotinha86 e missão;
+// os quatro temáticos; e a escolha de uma carta (pacote avulso). A compra de vários baús é uma chamada só (`count`).
 // A abertura é uma sobreposição sobre o Altar (OpeningOverlay): um baú por vez.
 // Pacote inicial (PLAN-DOTA86-013, D1): 5 baús comuns aleatórios; me.starter.next é o número do próximo (1–5).
+// Pro-player e time no avulso: quem a conta já venceu na Carreira e quem não joga nela (me.single_allowed, do servidor).
 const POSITIONS = [1, 2, 3, 4, 5];
 const THEME_ICON = { pros: "swords", heroes: "shield-ok", items: "anvil" };
 const KIND_ICON = { pro: "swords", hero: "shield-ok", team: "throne", item: "anvil" };
-const MAX_SHORTCUTS = 6;
+const MAX_SHORTCUTS = 4;
+const SINGLE_LABEL = { pro: "Pro", hero: "Herói", team: "Time", item: "Item" };
+const BEATEN_ONLY = { pro: "pro-players", team: "times" };
 
 const pctOdd = (p) => `${(p * 100).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%`;
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
@@ -38,26 +42,49 @@ function PityBar({ label, x, tone }) {
   );
 }
 
-// Chances por carta: ficha com a gema de cada raridade (bíblia §2.4), sempre visíveis antes da compra.
-function Odds({ title, odds }) {
+// Chances por carta, só quando o jogador pede (mouse, teclado ou toque): gema de cada raridade (bíblia §2.4).
+function Odds({ groups, note }) {
   return (
-    <div className="odds">
-      <span className="odds-title">{title}</span>
-      <ul aria-label={`Chances por carta: ${title}`}>
-        {RARITIES.filter((r) => odds[r] != null).map((r) => (
-          <li key={r} className={r}><i className="rgem" aria-hidden="true" />{RARITY_LABEL[r]} <b>{pctOdd(odds[r])}</b></li>
-        ))}
-      </ul>
-    </div>
+    <span className="shop-odds">
+      <Tip text={(
+        <>
+          {groups.map(([title, odds]) => (
+            <span key={title} className="odds">
+              <span className="odds-title">{title} (por carta)</span>
+              {RARITIES.filter((r) => odds[r] != null).map((r) => (
+                <span key={r} className={`odd ${r}`}><i className="rgem" aria-hidden="true" />{RARITY_LABEL[r]} <b>{pctOdd(odds[r])}</b></span>
+              ))}
+            </span>
+          ))}
+          {note && <span className="odds-note">{note}</span>}
+        </>
+      )}>Chances</Tip>
+    </span>
   );
 }
 
-// Vitrine sem o que vender agora: diz o motivo e quando volta, no lugar de botões apagados.
-function SoldOut({ title, children }) {
+// Cartão de um baú: arte, nome, preço, o botão e as chances sob demanda.
+function ChestCard({ title, sub, art, odds, children, ...rest }) {
   return (
-    <div className="soldout">
-      <Glyph id="alert" size={18} />
-      <div><b>{title}</b><p className="small">{children}</p></div>
+    <article className="chest-card" {...rest}>
+      <header><h3>{title}</h3>{odds}</header>
+      <div className="chest-card-body">
+        {art}
+        <div className="chest-card-info">
+          {sub && <p className="small muted">{sub}</p>}
+          {children}
+        </div>
+      </div>
+    </article>
+  );
+}
+
+function Stepper({ label, value, max, onChange, why }) {
+  return (
+    <div className="stepper" role="group" aria-label={label} title={why || undefined}>
+      <button type="button" aria-label="Um baú a menos" aria-disabled={value <= 1} onClick={() => value > 1 && onChange(value - 1)}>−</button>
+      <output aria-live="polite">{value}</output>
+      <button type="button" aria-label="Um baú a mais" aria-disabled={value >= max} onClick={() => value < max && onChange(value + 1)}>+</button>
     </div>
   );
 }
@@ -76,13 +103,9 @@ export default function Shop({ ctx }) {
   const [error, setError] = useState("");
   const [sending, setSending] = useState(false);
   const [qty, setQty] = useState(1);
-  const [theme, setTheme] = useState("pros");
   const [themePos, setThemePos] = useState(1);
   const [themedQty, setThemedQty] = useState(1);
   const inFlight = useRef(false);
-  const chestsRef = useRef(null);
-  const themedRef = useRef(null);
-  const singleRef = useRef(null);
 
   const loadOwned = async () => {
     const [cs, forge] = await Promise.all([api("collection"), api("combat/forge")]);
@@ -146,17 +169,11 @@ export default function Shop({ ctx }) {
   const affordable = Math.floor(me.points / price);
   const maxBuy = Math.min(dayLeft, affordable);
   const q = Math.min(qty, Math.max(1, maxBuy));
-  const lockOf = (n) => {
-    if (n > t.chests_cap) return "só Dotinha+";
-    if (n > dayLeft) return `restam ${dayLeft} hoje`;
-    if (n > affordable) return `faltam ${n * price - me.points} Pontos`;
-    return null;
-  };
-  const lockNotes = [
-    t.chests_cap < maxChests && `${t.chests_cap + 1} a ${maxChests}: Dotinha+`,
-    dayLeft < t.chests_cap && `restam ${dayLeft} hoje`,
-    affordable < Math.min(dayLeft, t.chests_cap) && `para ${affordable + 1}: faltam ${(affordable + 1) * price - me.points} Pontos`,
-  ].filter(Boolean);
+  // por que o botão de comprar não passa daqui (ou nem funciona)
+  const buyWhy = (cost, max) => (dayLeft <= 0 ? `Limite de hoje atingido: volta às ${hour(t.resets_at)}`
+    : me.points < cost ? `Faltam ${cost - me.points} Pontos`
+    : max >= dayLeft ? `Máximo agora: restam ${dayLeft} hoje` : `Para ${max + 1}: faltam ${(max + 1) * cost - me.points} Pontos`);
+  const chestWhy = `${buyWhy(price, maxBuy)}${!me.vip && maxChests > t.chests_cap ? ` · Dotinha+: ${maxChests} por dia` : ""}`;
 
   const buyChests = async () => {
     if (q > 1) {
@@ -173,12 +190,9 @@ export default function Shop({ ctx }) {
   const themeShort = (k) => th.chests[k].replace(/^Baú (de )?/, "");
   const themedMax = th ? Math.min(dayLeft, Math.floor(me.points / th.price)) : 0;
   const tq = Math.min(themedQty, Math.max(1, themedMax));
-  const themeName = !th ? "" : theme === "position" ? `da Pos ${themePos}` : `de ${themeShort(theme)}`;
-  const themedWhy = !th || tq < themedMax ? ""
-    : themedMax >= dayLeft ? `máximo agora: restam ${dayLeft} hoje`
-    : `para ${themedMax + 1}: faltam ${(themedMax + 1) * th.price - me.points} Pontos`;
 
-  const buyThemed = async () => {
+  const buyThemed = async (theme) => {
+    const themeName = theme === "position" ? `da Pos ${themePos}` : `de ${themeShort(theme)}`;
     const what = `${plural(tq, "baú", "baús")} ${themeName}`;
     const ok = await confirm({ sure: "compras", title: "Comprar baú temático", confirmLabel: `Comprar por ${tq * th.price} Pontos`,
       body: <p><b>{what}</b>: {th.cards} cartas do tema{tq > 1 ? " em cada um" : ""}, com as chances normais de raridade, por
@@ -198,11 +212,16 @@ export default function Shop({ ctx }) {
     ...(itemGaps ? [{ key: "item", kind: "item", usable: true, label: `Escolher item (${plural(itemGaps, "lane sem", "lanes sem")})` }] : []),
   ];
   const isOwned = (kind, id) => !!owned?.has(`${kind}:${id}`);
-  const lockedPro = (c) => (c.kind === "pro" && me.single_locks?.[c.card_id] ? `vença a etapa ${me.single_locks[c.card_id]} do Modo Carreira` : null);
+  // pro-player e time: só os que o servidor vende entram na lista; herói e item, todos
+  const allowed = { pro: new Set(me.single_allowed?.pro), team: new Set(me.single_allowed?.team) };
+  const sellable = (kind, id) => !allowed[kind] || allowed[kind].has(id);
   const boughtSingles = new Set((me.single_purchases ?? []).map(([kind, id]) => `${kind}:${id}`));
-  const blockedSingle = (c) => boughtSingles.has(`${c.kind}:${c.card_id}`) ? "Já comprada nesta janela" : lockedPro(c);
+  const blockedSingle = (c) => (boughtSingles.has(`${c.kind}:${c.card_id}`) ? "Já comprada nesta janela" : null);
+  const singleWhy = singlesLeft <= 0 ? `Os ${t.singles_cap} pacotes desta janela já foram comprados: renova às ${hour(t.singles_resets_at)}`
+    : me.points < singlePrice ? `Faltam ${singlePrice - me.points} Pontos para um pacote` : "";
   // disponíveis primeiro, bloqueados no fim
   const pool = !picker ? [] : Object.values(cat[picker.kind])
+    .filter((d) => sellable(picker.kind, d.id))
     .filter((d) => !picker.pos || (picker.kind === "pro" ? d.position === picker.pos : d.positions?.includes(picker.pos)))
     .filter((d) => !picker.usable || d.tier === "complete" || d.cost <= cat.rules.starting_gold)
     .filter((d) => !picker.onlyNew || !isOwned(picker.kind, d.id))
@@ -217,194 +236,148 @@ export default function Shop({ ctx }) {
     send(async () => stage([[await api("shop/single", { kind: card.kind, card_id: card.card_id })]], false));
   };
 
-  const jump = (ref) => {
-    ref.current?.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "start" });
-    ref.current?.focus({ preventScroll: true });
-  };
+  const odds = me.prices;
+  const bonusNote = bonusRate > 0 ? `${pctOdd(bonusRate)} de chance de uma carta extra Rara ou melhor (nunca um item).` : "";
+  const bothOdds = [["Heróis, pros e times", odds.chest_odds], ["Itens", odds.item_odds]];
+  const themedOdds = { items: [["Itens", odds.item_odds]], pros: [["Pro-players", odds.chest_odds]],
+    heroes: [["Heróis", odds.chest_odds]], position: [["Pros e heróis", odds.chest_odds]] };
+  const missions = Math.min(me.mission_chests ?? 0, maxChests);
+  const opened = starter.total - starter.left;
 
   return (
-    <div className="grid shop">
-      <div className="row" style={{ justifyContent: "space-between" }}>
+    <div className="grid shop shop-page">
+      <div className="row shop-head">
         <div className="row page-head"><h1 style={{ margin: 0 }}>Loja</h1><HelpLink ctx={ctx} place="loja" /></div>
         <span className="small muted">Gasta Pontos · você tem <Coin kind="points" value={me.points} /></span>
       </div>
       <FounderBanner ctx={ctx} />
-      <nav className="shop-jump" aria-label="Ir para a vitrine">
-        <button type="button" onClick={() => jump(chestsRef)}>Baús</button>
-        {th && <button type="button" onClick={() => jump(themedRef)}>Temáticos</button>}
-        <button type="button" onClick={() => jump(singleRef)}>Avulso</button>
-      </nav>
       {error && <div className="error" role="alert"><Glyph id="alert" size={16} /> {error}</div>}
 
       {starter.left > 0 && (
-        <section className="panel grid starter-pack" data-guide="loja.starter">
-          <div className="row panel-head"><h3>Pacote inicial · {starter.total - starter.left}/{starter.total} abertos</h3><Art name={OWN.chest.closed} size="88px" /></div>
-          <p className="small muted" style={{ margin: 0 }}>
-            Seus primeiros {starter.total} baús são grátis e aleatórios. Eles trazem a base do time; o que faltar, o
-            Guia mostra como completar com a Forja, o pacote avulso e os baús temáticos.
-          </p>
-          <ol className="starter-steps">
+        <section className="panel starter-pack" data-guide="loja.starter" aria-labelledby="shop-starter-title">
+          <div className="row shop-head">
+            <h3 id="shop-starter-title">Pacote inicial · {opened}/{starter.total} abertos · grátis</h3>
+            <div className="row">
+              <button className="primary" data-guide="loja.starter-open" disabled={busy} onClick={() => send(async () => stage([await api("shop/chest", { source: "starter" })]))}>
+                <Glyph id="chest" size={16} /> Abrir o baú {starter.next}
+              </button>
+              {starter.left > 1 && <button disabled={busy} onClick={() => openChests("starter", starter.left)}>{starter.left === starter.total ? `Abrir os ${starter.left}` : `Abrir os ${starter.left} restantes`}</button>}
+            </div>
+          </div>
+          <ol className="starter-chests">
             {Array.from({ length: starter.total }, (_, i) => (
-              <li key={i} className={i < starter.total - starter.left ? "done" : i + 1 === starter.next ? "next" : ""}>
-                {i < starter.total - starter.left ? <span aria-hidden="true">✓</span> : <Glyph id="chest" size={14} />} Baú {i + 1}{i < starter.total - starter.left && <span className="sr-only"> (aberto)</span>}
+              <li key={i} className={i < opened ? "done" : i === opened ? "next" : ""}>
+                <Art name={i < opened ? OWN.chest.open : OWN.chest.closed} size="var(--starter-art)" />
+                <span className="small">Baú {i + 1} · {i < opened ? "aberto" : "fechado"}</span>
               </li>
             ))}
           </ol>
-          <div className="row">
-            <button className="primary" data-guide="loja.starter-open" disabled={busy} onClick={() => send(async () => stage([await api("shop/chest", { source: "starter" })]))}>
-              <Glyph id="chest" size={16} /> Abrir o baú {starter.next}
-            </button>
-            {starter.left > 1 && <button disabled={busy} onClick={() => openChests("starter", starter.left)}>{starter.left === starter.total ? `Abrir os ${starter.left}` : `Abrir os ${starter.left} restantes`}</button>}
-          </div>
         </section>
       )}
 
-      {me.mission_chests > 0 && (
-        <section className="panel grid" aria-labelledby="mission-chests-title">
-          <h3 id="mission-chests-title">Baús de missão</h3>
-          <button type="button" className="primary" disabled={busy}
-            onClick={() => openChests("mission", Math.min(me.mission_chests, maxChests))}>
-            <Glyph id="chest" size={16} />
-            {me.mission_chests > maxChests ? `Abrir ${maxChests} de ${me.mission_chests} baús de missão`
-              : me.mission_chests === 1 ? "Abrir baú de missão" : `Abrir ${me.mission_chests} baús de missão`}
+      <div className="shop-row shop-row-3">
+        <ChestCard title="Baú grátis" sub={`${odds.chest_cards} cartas · ${t.free_chests_cap} por dia`}
+          art={<Art name={freeLeft > 0 ? OWN.chest.closed : OWN.chest.open} size="var(--card-art)" />}
+          odds={<Odds groups={bothOdds} note={bonusNote} />}>
+          <button type="button" className="primary shop-free" data-guide="loja.free-chest" disabled={freeLeft <= 0 || busy}
+            onClick={() => openChests("free", freeLeft)}>
+            <Glyph id="chest" size={18} />
+            {freeLeft > 1 ? `Abrir os ${freeLeft} de hoje` : freeLeft === 1 ? "Abrir o de hoje" : `Aberto · volta às ${hour(t.resets_at)}`}
           </button>
-        </section>
-      )}
-      <button type="button" className="primary shop-free" data-guide="loja.free-chest" disabled={freeLeft <= 0 || busy}
-        onClick={() => openChests("free", freeLeft)}>
-        <Glyph id="chest" size={20} />
-        {freeLeft > 1 ? `Abrir os ${freeLeft} baús grátis de hoje` : freeLeft === 1 ? "Abrir o baú grátis de hoje"
-          : `Baú grátis de hoje aberto · volta às ${hour(t.resets_at)}`}
-      </button>
-      {bonusRate > 0 && <p className="small muted">Cada baú comum, incluindo o grátis, tem {pctOdd(bonusRate)} de chance de trazer uma carta extra Rara ou melhor. A carta extra nunca é um item.</p>}
+        </ChestCard>
 
-      <section ref={chestsRef} tabIndex={-1} className="panel grid vitrine main-chest" data-guide="loja.chests" aria-labelledby="shop-chest-title">
-        <h3 id="shop-chest-title">Baú Dotinha86 · {me.prices.chest_cards} cartas · {price} Pontos</h3>
-        <div className="chest-body">
-          <Art name={OWN.chest.closed} size="var(--chest-art)" />
-          <div className="grid chest-info">
-            <Odds title="Heróis, pros e times" odds={me.prices.chest_odds} />
-            <Odds title="Itens" odds={me.prices.item_odds} />
-            {me.pity?.enabled && (
-              <div className="pity grid" title="O pacote inicial e a carta bônus ficam fora da sorte acumulada. A garantia nunca cai no meio de um baú.">
-                <b className="small">Sorte acumulada</b>
-                <PityBar label="Épica ou melhor" x={me.pity.epic} tone="epica" />
-                <PityBar label="Lendária" x={me.pity.legendary} tone="lendaria" />
-              </div>
-            )}
-            {maxBuy > 0 ? (
-              <>
-                <div className="qty" role="group" aria-label="Quantos baús" aria-describedby="shop-qty-why">
-                  {Array.from({ length: maxChests }, (_, i) => i + 1).map((n) => (
-                    <button key={n} type="button" className={n === q ? "on" : ""} aria-pressed={n === q} disabled={!!lockOf(n)}
-                      aria-label={`${plural(n, "baú", "baús")}${lockOf(n) ? `, indisponível: ${lockOf(n)}` : ""}`}
-                      title={lockOf(n) ?? undefined} onClick={() => setQty(n)}>{n}</button>
-                  ))}
-                </div>
-                <p id="shop-qty-why" className="small muted why-line">{lockNotes.join(" · ")}</p>
-                <div className="row buy-row">
-                  <button type="button" className="primary buy" disabled={busy} onClick={buyChests}>
-                    <Glyph id="coin" size={18} /> Comprar {plural(q, "baú", "baús")} · {q * price} Pontos
-                  </button>
-                  <DayCounter label="Comprados hoje" value={t.chests_bought} cap={t.chests_cap} hint={`Baús comprados hoje${vipCap(me, "chests")}`} />
-                </div>
-              </>
-            ) : dayLeft <= 0 ? (
-              <SoldOut title={`Os ${t.chests_cap} baús de hoje já foram comprados`}>
-                Volta às {hour(t.resets_at)}. Comuns e temáticos contam juntos.{!me.vip && ` Dotinha+: ${maxChests} por dia.`}
-              </SoldOut>
-            ) : (
-              <SoldOut title={`Faltam ${price - me.points} Pontos para um baú`}>Os Pontos vêm das partidas.</SoldOut>
-            )}
+        <ChestCard title="Baú Dotinha86" data-guide="loja.chests" sub={<>{odds.chest_cards} cartas · {price} Pontos · <span title={`Baús comprados hoje, comuns e temáticos${vipCap(me, "chests")}`}>hoje {t.chests_bought}/{t.chests_cap}</span></>}
+          art={<Art name={OWN.chest.closed} size="var(--card-art)" />}
+          odds={<Odds groups={bothOdds} note={bonusNote} />}>
+          <div className="row buy-row">
+            <Stepper label="Quantos baús" value={q} max={maxBuy} onChange={setQty} why={chestWhy} />
+            <button type="button" className="primary buy" disabled={busy || maxBuy <= 0} onClick={buyChests}>
+              <Glyph id="coin" size={18} /> {q * price}
+              <span className="sr-only"> Pontos: comprar {plural(q, "baú", "baús")}</span>
+            </button>
           </div>
+          {maxBuy <= 0 && <p className="small muted">{chestWhy}</p>}
+        </ChestCard>
+
+        <ChestCard title="Baú de missão" sub={`${odds.chest_cards} cartas · ganho nas missões`}
+          art={<Art name={OWN.chest.closed} size="var(--card-art)" />}
+          odds={<Odds groups={bothOdds} note={bonusNote} />}>
+          <button type="button" className="primary" disabled={busy || missions <= 0} onClick={() => openChests("mission", missions)}>
+            <Glyph id="chest" size={18} />
+            {missions <= 0 ? "Nenhum para abrir" : me.mission_chests > maxChests ? `Abrir ${maxChests} de ${me.mission_chests}`
+              : missions === 1 ? "Abrir 1" : `Abrir os ${missions}`}
+          </button>
+        </ChestCard>
+      </div>
+
+      {me.pity?.enabled && (
+        <div className="panel pity-strip" title="Vale para todos os baús. O pacote inicial e a carta bônus ficam fora. A garantia nunca cai no meio de um baú.">
+          <b className="small">Sorte acumulada</b>
+          <PityBar label="Épica ou melhor" x={me.pity.epic} tone="epica" />
+          <PityBar label="Lendária" x={me.pity.legendary} tone="lendaria" />
         </div>
-      </section>
+      )}
 
       {th && (
-        <section ref={themedRef} tabIndex={-1} className="panel grid vitrine" data-guide="loja.themed" aria-labelledby="shop-themed-title">
-          <h3 id="shop-themed-title">Baús temáticos · {th.cards} cartas · {th.price} Pontos</h3>
-          <p className="small muted" style={{ margin: 0 }}>Cartas de um tipo só, com as chances normais de raridade. Contam no limite de baús do dia.</p>
-          <div className="tiles" role="group" aria-label="Tema do baú">
+        <section className="shop-themed" data-guide="loja.themed" aria-labelledby="shop-themed-title">
+          <div className="row shop-head">
+            <h3 id="shop-themed-title">Temáticos · {th.cards} cartas · {th.price} Pontos</h3>
+            <div className="row">
+              <span className="small muted">{themedMax > 0 ? (tq >= themedMax ? buyWhy(th.price, themedMax) : "Contam no limite de baús do dia") : buyWhy(th.price, themedMax)}</span>
+              <Stepper label="Quantos baús temáticos" value={tq} max={themedMax} onChange={setThemedQty} />
+            </div>
+          </div>
+          <div className="shop-row shop-row-4">
             {Object.keys(th.chests).map((k) => (
-              <button key={k} type="button" className={`tile ${theme === k ? "on" : ""}`} aria-pressed={theme === k} aria-label={themeShort(k)} onClick={() => setTheme(k)}>
-                {k === "position" ? <PosGlyph pos={themePos} size={28} /> : <Glyph id={THEME_ICON[k] ?? "chest"} size={28} />}
-                <span aria-hidden="true">{themeShort(k)}</span>
-              </button>
+              <ChestCard key={k} title={themeShort(k)}
+                art={k === "position" ? <PosGlyph pos={themePos} size={40} /> : <Glyph id={THEME_ICON[k] ?? "chest"} size={40} />}
+                odds={<Odds groups={themedOdds[k] ?? bothOdds} />}>
+                {k === "position" && (
+                  <div className="lanes-pick" role="group" aria-label="Posição">
+                    {POSITIONS.map((p) => (
+                      <button key={p} type="button" className={themePos === p ? "on" : ""} aria-pressed={themePos === p} aria-label={`Posição ${p}`} onClick={() => setThemePos(p)}>{p}</button>
+                    ))}
+                  </div>
+                )}
+                <button type="button" className="buy" disabled={busy || themedMax <= 0} onClick={() => buyThemed(k)}>
+                  <Glyph id="coin" size={18} /> {tq * th.price}
+                  <span className="sr-only"> Pontos: comprar {plural(tq, "baú", "baús")} de {themeShort(k)}</span>
+                </button>
+              </ChestCard>
             ))}
           </div>
-          {theme === "position" && (
-            <div className="lanes-pick" role="group" aria-label="Posição">
-              {POSITIONS.map((p) => (
-                <button key={p} type="button" className={themePos === p ? "on" : ""} aria-pressed={themePos === p} aria-label={`Posição ${p}`} onClick={() => setThemePos(p)}>
-                  <PosGlyph pos={p} size={20} /> <span aria-hidden="true">Pos {p}</span>
-                </button>
-              ))}
-            </div>
-          )}
-          {themedMax > 0 ? (
-            <>
-              <div className="row buy-row">
-                <div className="stepper" role="group" aria-label="Quantos baús temáticos">
-                  <span className="small" aria-hidden="true">Quantos?</span>
-                  <button type="button" aria-label="Um baú a menos" aria-disabled={tq <= 1} onClick={() => tq > 1 && setThemedQty(tq - 1)}>−</button>
-                  <output aria-live="polite">{tq}</output>
-                  <button type="button" aria-label="Um baú a mais" aria-disabled={tq >= themedMax} onClick={() => tq < themedMax && setThemedQty(tq + 1)}>+</button>
-                </div>
-                <button type="button" className="buy" disabled={busy} onClick={buyThemed}>
-                  <Glyph id="coin" size={18} /> Comprar {plural(tq, "baú", "baús")} {themeName} · {tq * th.price} Pontos
-                </button>
-              </div>
-              {themedWhy && <p className="small muted why-line">{themedWhy}</p>}
-            </>
-          ) : dayLeft <= 0 ? (
-            <SoldOut title="Limite de baús de hoje atingido">Volta às {hour(t.resets_at)}. Comuns e temáticos contam juntos.</SoldOut>
-          ) : (
-            <SoldOut title={`Faltam ${th.price - me.points} Pontos para um baú temático`}>Os Pontos vêm das partidas.</SoldOut>
-          )}
         </section>
       )}
 
-      <section ref={singleRef} tabIndex={-1} className="panel grid vitrine" aria-labelledby="shop-single-title">
-        <h3 id="shop-single-title">Pacote avulso · você escolhe a carta · {singlePrice} Pontos</h3>
-        <div className="single-body">
-          <Art name={OWN.pack.case} size="var(--pack-art)" />
-          <div className="grid">
-            <p className="small muted" style={{ margin: 0 }}>A cópia Comum da carta que você escolher. Pro-player que é adversário no
-              Modo Carreira só depois de você vencê-lo. O limite renova de 8 em 8 horas (00h, 08h e 16h de Brasília).</p>
-            <div className="row">
+      <section className="panel shop-single" aria-labelledby="shop-single-title">
+        <Art name={OWN.pack.case} size="var(--pack-art)" />
+        <div className="grid">
+          <div className="row shop-head">
+            <h3 id="shop-single-title">Escolher uma carta · {singlePrice} Pontos</h3>
+            <div className="row" title={`O limite renova de 8 em 8 horas (00h, 08h e 16h de Brasília). Próxima: ${hour(t.singles_resets_at)}`}>
               <DayCounter label="Nesta janela" value={t.singles_bought} cap={t.singles_cap} hint={`Até ${t.singles_cap} cartas diferentes por janela de 8 h`} />
               <span className="small muted">Renova às {hour(t.singles_resets_at)}</span>
             </div>
           </div>
-        </div>
-        {singlesLeft <= 0 ? (
-          <SoldOut title={`Os ${t.singles_cap} pacotes desta janela já foram comprados`}>Renova às {hour(t.singles_resets_at)}.</SoldOut>
-        ) : me.points < singlePrice ? (
-          <SoldOut title={`Faltam ${singlePrice - me.points} Pontos para um pacote`}>Os Pontos vêm das partidas.</SoldOut>
-        ) : (
-          <>
-            <div className="tiles">
-              {Object.entries(KIND_LABEL).map(([k, l]) => (
-                <button key={k} type="button" className="tile" disabled={busy} onClick={() => setPicker({ kind: k, onlyNew: false })}>
-                  <Glyph id={KIND_ICON[k]} size={28} />
-                  <span>Escolher {l.toLowerCase()}</span>
-                </button>
-              ))}
-            </div>
-            {shortcuts.length > 0 && (
-              <div className="gaps">
-                <b className="small">Falta no seu deck</b>
-                <div className="row">
-                  {shortcuts.slice(0, MAX_SHORTCUTS).map((s) => (
-                    <button key={s.key} type="button" className="chip" disabled={busy}
-                      onClick={() => setPicker({ kind: s.kind, pos: s.pos, usable: s.usable, onlyNew: s.kind !== "item" })}>{s.label}</button>
-                  ))}
-                  {shortcuts.length > MAX_SHORTCUTS && <span className="small muted">e mais {shortcuts.length - MAX_SHORTCUTS}: veja o Guia</span>}
-                </div>
-              </div>
+          <p className="small muted" style={{ margin: 0 }}>{singleWhy || "A cópia Comum que você escolher. Pro e Time da Carreira: só depois de vencer."}</p>
+          <div className="row">
+            {Object.entries(SINGLE_LABEL).map(([k, l]) => (
+              <button key={k} type="button" className="single-kind" disabled={busy || !!singleWhy} onClick={() => setPicker({ kind: k, onlyNew: false })}>
+                <Glyph id={KIND_ICON[k]} size={20} /> {l}
+              </button>
+            ))}
+            {!singleWhy && shortcuts.length > 0 && (
+              <span className="row gaps">
+                <b className="small">Falta no seu deck:</b>
+                {shortcuts.slice(0, MAX_SHORTCUTS).map((s) => (
+                  <button key={s.key} type="button" className="chip" disabled={busy}
+                    onClick={() => setPicker({ kind: s.kind, pos: s.pos, usable: s.usable, onlyNew: s.kind !== "item" })}>{s.label.replace(/^Escolher /, "")}</button>
+                ))}
+                {shortcuts.length > MAX_SHORTCUTS && <span className="small muted">e mais {shortcuts.length - MAX_SHORTCUTS}</span>}
+              </span>
             )}
-          </>
-        )}
+          </div>
+        </div>
       </section>
 
       {opening && (
@@ -420,10 +393,18 @@ export default function Shop({ ctx }) {
         title={picker ? `Pacote avulso: ${KIND_LABEL[picker.kind]}${picker.pos ? ` da Pos ${picker.pos}` : ""}` : "Pacote avulso"}
         cards={pool} onPick={buySingle} rarityFilter={false}
         toolbar={picker && (
-          <div className="chips">
-            <button type="button" className={`chip ${picker.onlyNew ? "on" : ""}`} aria-pressed={picker.onlyNew}
-              onClick={() => setPicker((p) => ({ ...p, onlyNew: !p.onlyNew }))}>Só as que não tenho</button>
-          </div>
+          <>
+            <div className="chips">
+              <button type="button" className={`chip ${picker.onlyNew ? "on" : ""}`} aria-pressed={picker.onlyNew}
+                onClick={() => setPicker((p) => ({ ...p, onlyNew: !p.onlyNew }))}>Só as que não tenho</button>
+            </div>
+            {BEATEN_ONLY[picker.kind] && (
+              <p className="small muted" style={{ margin: 0 }}>
+                Aqui estão os {BEATEN_ONLY[picker.kind]} que não jogam no Modo Carreira e os que você já venceu nele.
+                {picker.kind === "team" && " Times da Carreira aparecem a partir do Campeonato Regional."}
+              </p>
+            )}
+          </>
         )}
         blocked={blockedSingle}
         reason={(c) => (isOwned(c.kind, c.card_id) ? "você já tem" : "nova para o álbum")} />
