@@ -1,0 +1,19 @@
+version: 2
+conversation:
+  key: local-dotinha86-melhorias-ux-20261208
+  kind: local
+  evidence: "Pedido nesta conversa (2026-12-08): plano com recomendações para menu, Oficina, Loja, Melhorias, Combate, Cartas, Coleção, Diamantes, Trocas, Elenco, item quebrado e Início. Chave local."
+active_plan:
+  id: PLAN-DOTA86-074
+  plan: .atena/vault/drafts/PLAN-DOTA86-074-melhorias-menu-loja-oficina-r3.md
+  spec: .atena/specs/SPEC-DOTA86-074/spec-lote-a.md
+  status: AWAITING_APPROVAL
+  approval:
+    mode: per-batch
+    status: APPROVED
+    approved_batches: ["B-001 (lote A)"]
+plan_cursor:
+  current: "Lote A aceito pelo dono no playtest (2026-12-08) e commitado localmente; sem push e sem publicação."
+  next: "Lote B (menu e Início) exige nova autorização; publicação do lote A também."
+suspension: null
+deferred_requests: []
