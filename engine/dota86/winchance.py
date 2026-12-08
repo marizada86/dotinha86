@@ -15,11 +15,12 @@ import math
 from . import rules as R
 
 NAMES = ("towers", "throne", "kills", "alive", "gold", "power")
-PHASES = ("early", "mid", "late")
+PHASES = ("early", "mid", "late")     # fases com coeficientes; o super-late usa os de late
 MIN_PCT, MAX_PCT = 1.0, 99.0
 TOWERS_HP = len(R.FIGHT_LANES) * sum(R.FIGHT_TOWER_HP)
 # lojas já feitas quando um confronto de cada fase acontece
 SHOPS_DONE = {"early": ("inicial",), "mid": ("inicial", "fim do early"), "late": ("inicial", "fim do early", "late")}
+SHOPS_DONE[R.SUPERLATE] = SHOPS_DONE["late"]
 SHOP_PHASE = {"inicial": "early", "fim do early": "mid", "late": "late"}   # fase que a estimativa de uma loja usa
 SIDES = ("A", "B")
 
@@ -55,7 +56,7 @@ def estimate(phase: str, x) -> float:
     """Chance de A vencer, em % (uma casa), entre MIN_PCT e MAX_PCT."""
     from .winchance_data import MODEL
 
-    z = sum(w * v for w, v in zip(MODEL["coef"][phase], x))
+    z = sum(w * v for w, v in zip(MODEL["coef"][R.power_phase(phase)], x))
     pct = 100 / (1 + math.exp(-max(-30.0, min(30.0, z))))
     return round(min(MAX_PCT, max(MIN_PCT, pct)), 1)
 
@@ -81,7 +82,7 @@ def replay_features(replay: dict) -> dict:
     for name, phase in SHOP_PHASE.items():
         if not any(r["shop"] == name for r in rows):
             continue
-        n = sum(PHASES.index(e["phase"]) < PHASES.index(phase) for e in events)      # confrontos antes da loja
+        n = sum(R.MATCH_PHASES.index(e["phase"]) < R.MATCH_PHASES.index(phase) for e in events)      # confrontos antes da loja
         hp, dead = (events[n - 1]["hp"], events[n - 1]["dead"]) if n else (FULL_HP, {s: [] for s in SIDES})
         out["shops"][name] = (phase, features(hp, kills[n], dead, spent(rows, SHOPS_DONE[phase]), power[n]))
     return out

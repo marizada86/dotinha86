@@ -1,7 +1,7 @@
 // Fim de partida: resultado e recompensas. Usado pelo replay (Replay.jsx) e pela janela da batalha (battle/).
 import { Glyph } from "./Icons.jsx";
 const REASON = { throne: "por trono", bar: "por pontos, no tempo", pw: "no poder acumulado", tie_default: "no desempate" };
-const PHASE_NAME = { early: "Early", mid: "Mid", late: "Late" };
+const PHASE_NAME = { early: "Early", mid: "Mid", late: "Late", superlate: "Super-late" };
 
 export default function MatchOutcome({ match, actions }) {
   const r = match.rewards;

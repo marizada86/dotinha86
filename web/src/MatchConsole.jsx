@@ -8,7 +8,7 @@ import { LANES, TYPES, checkDuel, duelKey, filterEvents, heroProduct, n1, x2 } f
 // Console de eventos da partida de teste (PLAN-DOTA86-011 §4, SPEC-DOTA86-012 PT3b): a lista do Match.trace com
 // filtros e o detalhe do evento escolhido, com a conta completa do motor. `selected` é o seq do evento;
 // a seleção é compartilhada com o replay pelo componente pai (duelo ↔ linha do ReplayBoard).
-const PHASE = { early: "Early", mid: "Mid", late: "Late" };
+const PHASE = { early: "Early", mid: "Mid", late: "Late", superlate: "Super-late" };
 const TYPE_LABEL = Object.fromEntries(TYPES);
 const REASON = { throne: "trono derrubado", bar: "barra no fim do late", pw: "poder acumulado", tie_default: "desempate" };
 const SIDE = { A: "A (você)", B: "B" };

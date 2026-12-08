@@ -4,6 +4,7 @@ Motor novo, ao lado do de duelos (match.py). play_match só o usa com rules.MATC
 desligado. Reaproveita do motor atual o poder por fase, o farm, as lojas e o formato de MatchResult.
 
 - Early: rota contra rota. Mid e late: lutas sorteadas, de 1x1 a 5x5, em uma trilha.
+- Combate novo (catalog.combat_v2): early mais longo e um super-late, quase só 5x5 e com volta mais demorada.
 - Luta abate a abate. Quem tem mais gente viva depois dela empurra; o time inimigo inteiro morto acelera o push.
 - Cada lado tem T1, T2 e T3 por trilha e um trono, com vida que não se recupera. Vence quem derruba o trono.
 """
@@ -86,6 +87,7 @@ class _Game:
         return self.cat.heroes[self.state[side].lineup.slot(pos).hero_id].name
 
     def power(self, side, pos, phase, explain=False):
+        phase = R.power_phase(phase)
         key = (side, pos, phase)
         if explain or key not in self._power:
             st = self.state[side]
@@ -174,7 +176,10 @@ class _Game:
             loser = OTHER[killer]
             victim = self.rng.choices(up[loser], [1 / pw[loser][p] for p in up[loser]])[0]
             up[loser].remove(victim)
-            self.dead_until[loser][victim] = self.t + R.FIGHT_RESPAWN_BASE + self.t * R.FIGHT_RESPAWN_PER_MIN
+            wait = R.FIGHT_RESPAWN_BASE + self.t * R.FIGHT_RESPAWN_PER_MIN
+            if phase == R.SUPERLATE:
+                wait *= R.FIGHT_V2_SUPER_RESPAWN_MULT
+            self.dead_until[loser][victim] = self.t + wait
             # quem mata é sorteado com peso pelo poder (PLAN-030 E1): o carry forte mata mais e leva o ouro
             taker = self.rng.choices(up[killer], [pw[killer][p] for p in up[killer]])[0]
             helpers = [p for p in up[killer] if p != taker]
@@ -271,14 +276,14 @@ class _Game:
             ace = phase != "early" and min(alive.values()) == 0
             tactic = R.TACTICS[self.state[side].lineup.tactic]
             stat = sum(self.power(side, p, phase).push for p in pos[side]) / len(pos[side])
-            amount = adv * (1 + stat / 10 * R.PUSH_STAT_SCALE) * tactic["push_mult"][phase]
+            amount = adv * (1 + stat / 10 * R.PUSH_STAT_SCALE) * tactic["push_mult"][R.power_phase(phase)]
             if lane == "mid":
                 amount *= tactic["mid_lane_weight"]
             if ace:
                 amount *= R.FIGHT_ACE_MULT
             amount *= 1 + max(0.0, self.t - R.FIGHT_ESCALATE_AT) / R.FIGHT_ESCALATE_SPAN
             target = self.open_lane(side) if phase != "early" and (ace or adv >= 3) else lane
-            limit = {"early": 1, "mid": 4 if ace else 3, "late": 4}[phase]
+            limit = {"early": 1, "mid": 4 if ace else 3, "late": 4}[R.power_phase(phase)]
             dealt, down = self.push(side, target, amount, ace, limit)
             share = {p: max(self.power(side, p, phase).push, 0.0) for p in pos[side]}
             if not sum(share.values()):
@@ -332,34 +337,42 @@ class _Game:
                 self.emit("trono", phase, f"Trono derrubado por {self.winner}", {"winner": self.winner, "bar": bar})
 
     # --- partida ----------------------------------------------------------
+    def phase_at(self, t) -> str:
+        """Fase do relógio depois do early."""
+        if t < R.FIGHT_MID_END:
+            return "mid"
+        return R.SUPERLATE if self.cat.combat_v2 and t >= R.FIGHT_V2_LATE_END else "late"
+
     def play(self) -> FightResult:
+        v2 = self.cat.combat_v2
+        early_end = R.FIGHT_V2_EARLY_END if v2 else R.FIGHT_EARLY_END
         self.run_shop(None)
-        for _ in range(R.FIGHT_EARLY_ROUNDS):
+        for _ in range(R.FIGHT_V2_EARLY_ROUNDS if v2 else R.FIGHT_EARLY_ROUNDS):
             for lane, pos in R.FIGHT_LANES.items():
                 self.resolve(lane, pos["A"], pos["B"], "early")
             self.t += R.FIGHT_STEP["early"]
         self.close_phase("early")
-        self.t = max(self.t, R.FIGHT_EARLY_END)
+        self.t = max(self.t, early_end)
 
-        lanes, late = list(R.FIGHT_LANES), False
+        lanes, current = list(R.FIGHT_LANES), "mid"
         while not self.winner:
-            phase = "mid" if self.t < R.FIGHT_MID_END else "late"
-            if phase == "late" and not late:
-                self.close_phase("mid")
-                late = True
+            phase = self.phase_at(self.t)
+            while current != phase:                           # fecha as fases que o relógio deixou para trás
+                self.close_phase(current)
+                current = R.MATCH_PHASES[R.MATCH_PHASES.index(current) + 1]
             up = {s: self.alive(s) for s in SIDES}
             if up["A"] and up["B"]:                           # um time todo morto: só o relógio anda
                 forced = self.t >= R.FIGHT_FORCE_AT
                 if forced:
                     size = len(R.POSITIONS)
                 else:
-                    sizes, weights = zip(*R.FIGHT_SIZES[phase])
+                    sizes, weights = zip(*(R.FIGHT_V2_SUPER_SIZES if phase == R.SUPERLATE else R.FIGHT_SIZES[phase]))
                     size = self.rng.choices(sizes, weights)[0]
                 a = self.rng.sample(up["A"], min(size, len(up["A"])))
                 b = self.rng.sample(up["B"], min(size, len(up["B"])))
                 self.resolve(self.rng.choice(lanes), sorted(a), sorted(b), phase, forced)
             if not self.winner:
-                self.t += R.FIGHT_STEP[phase]
+                self.t += R.FIGHT_V2_SUPER_STEP if phase == R.SUPERLATE else R.FIGHT_STEP[phase]
         return self.result()
 
     def result(self) -> FightResult:

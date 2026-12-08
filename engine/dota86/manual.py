@@ -59,9 +59,9 @@ def tree() -> dict:
         "position_gold": {str(pos): g for pos, g in R.POSITION_GOLD.items()},
         # partida por lutas: `fights_on` diz ao Manual qual texto mostrar (SPEC-DOTA86-030)
         "fights_on": int(R.MATCH_ENGINE == "fights"),
-        "fight_early_end": R.FIGHT_EARLY_END,
+        "fight_early_end": R.FIGHT_V2_EARLY_END if R.COMBAT_V2 else R.FIGHT_EARLY_END,
         "fight_mid_end": R.FIGHT_MID_END,
-        "fight_early_rounds": R.FIGHT_EARLY_ROUNDS,
+        "fight_early_rounds": R.FIGHT_V2_EARLY_ROUNDS if R.COMBAT_V2 else R.FIGHT_EARLY_ROUNDS,
         # o duelo
         "syn_signature": R.SYN_SIGNATURE,
         "syn_apt": R.SYN_APT,

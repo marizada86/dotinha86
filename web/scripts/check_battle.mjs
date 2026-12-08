@@ -2,14 +2,20 @@
 // Uso: npm run test:battle   (amostras: python -B tools/battle_fixture.py)
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { MS, buildBeats, frame, hitStructure, inventory, isTeamfight, outcome, pastEntries, reviewBeat, score, SHORT_MS, shortBeats, totalMs, verdict, winChance } from "../src/battle/timeline.js";
+import { MS, PHASE_NAME, buildBeats, frame, hitStructure, inventory, isTeamfight, outcome, pastEntries, reviewBeat, score, SHORT_MS, shortBeats, totalMs, verdict, winChance } from "../src/battle/timeline.js";
 
-const replays = JSON.parse(readFileSync(fileURLToPath(new URL("../../tests/fixtures/battle_sample.json", import.meta.url)), "utf8"));
+const load = (name) => JSON.parse(readFileSync(fileURLToPath(new URL(`../../tests/fixtures/${name}`, import.meta.url)), "utf8"));
+const v2 = load("battle_sample_v2.json");                        // combate novo: quatro fases (SPEC-DOTA86-075-B)
+const replays = [...load("battle_sample.json"), ...v2];
+const PHASES = ["early", "mid", "late", "superlate"];
 const fails = [];
 const check = (ok, msg) => { if (!ok) fails.push(msg); };
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const sorted = (s) => [...s].sort((a, b) => a - b);
 let fights = 0;
+
+check(v2.every((rp) => rp.ended_phase === "superlate"), "amostras do combate novo sem super-late");
+check(PHASES.every((p) => PHASE_NAME[p]), "fase sem nome na tela");
 
 replays.forEach((rp, n) => {
   const at = `amostra ${n + 1}`;
@@ -20,7 +26,8 @@ replays.forEach((rp, n) => {
   check(beats[0].kind === "intro" && beats[1].shop === "inicial" && beats.at(-1).kind === "end", `${at}: abertura ou fim fora de ordem`);
   check(same(beats.flatMap((b) => b.fights ?? []), ev.map((_, i) => i)), `${at}: cada confronto uma vez, em ordem`);
   const early = beats.filter((b) => b.early);
-  check(early.length === 3 && early.every((b) => b.fights.length === 3 && b.ms >= MS.round), `${at}: early são 3 rodadas de 3 rotas`);
+  const rounds = v2.includes(rp) ? 4 : 3;
+  check(early.length === rounds && early.every((b) => b.fights.length === 3 && b.ms >= MS.round), `${at}: early são ${rounds} rodadas de 3 rotas`);
   for (const b of beats.filter((x) => x.kind === "fight" && !x.early)) {
     const f = ev[b.fights[0]];
     check(b.ms === Math.max(isTeamfight(f) ? MS.teamfight : MS.skirmish, MS.kill * (f.kills.length + 2)), `${at}: duração do confronto ${b.fights[0] + 1}`);
@@ -81,9 +88,9 @@ replays.forEach((rp, n) => {
     if (b.kind === "fight") {
       const prev = b.before ? ev[b.before - 1] : null;
       const first = ev[b.fights[0]];
-      const turned = !prev || ["early", "mid", "late"].indexOf(first.phase) > ["early", "mid", "late"].indexOf(prev.phase);
+      const turned = !prev || PHASES.indexOf(first.phase) > PHASES.indexOf(prev.phase);
       const shopName = { early: "inicial", mid: "fim do early", late: "late" }[first.phase];
-      const expected = turned ? rp.win.shops[shopName] : prev.win;                    // a loja que acabou de abrir vale
+      const expected = turned && shopName ? rp.win.shops[shopName] : prev.win;        // a loja que acabou de abrir vale
       check(frame(rp, b, 0).win === expected, `${where}: antes do push vale a estimativa da loja ou do confronto anterior`);
     }
     if (b.kind === "fight") check(v.win === ev[b.fights.at(-1)].win, `${where}: depois do push vale a do confronto`);

@@ -14,7 +14,7 @@ from .power import inventory, slot_power
 from .builds import price, slot_problems
 from .shops import buy_queue
 
-PHASE_LABEL = {"early": "EARLY", "mid": "MID", "late": "LATE"}
+PHASE_LABEL = {"early": "EARLY", "mid": "MID", "late": "LATE", R.SUPERLATE: "SUPER-LATE"}
 SIDES = ("A", "B")
 
 
@@ -63,7 +63,7 @@ class MatchResult:
 
     @property
     def throne_before_late(self) -> bool:
-        return self.reason == "throne" and self.ended_phase != "late"
+        return self.reason == "throne" and R.power_phase(self.ended_phase) != "late"
 
     def replay(self) -> dict:
         """Resumo estruturado para a tela de replay (SPEC-DOTA86-009 fase 3). A é você; barra positiva = rumo

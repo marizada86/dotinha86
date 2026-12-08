@@ -6,16 +6,16 @@ conversation:
 active_plan:
   id: PLAN-DOTA86-075
   plan: .atena/vault/drafts/PLAN-DOTA86-075-combate-itens-barracas-fases-r4.md
-  current_step: 'A'
+  current_step: 'B'
   total_steps: 11
   status: APPROVED
   approval:
     mode: per-batch
-    checkpoint: 'A'
+    checkpoint: 'B'
     status: APPROVED
-    approval_evidence: "Libera o lote A (2026-12-08; tabela da §10 como está)"
+    approval_evidence: "Libera o lote B (2026-12-08)"
 suspension: null
 deferred_requests: []
 plan_cursor:
-  current: "Lote A implementado e verificado no local (evidência .atena/evidence/LOTE-A-075.md); commit local pedido, sem push."
-  next: "Lote B só com nova liberação."
+  current: "Lote B implementado e verificado no local (evidência .atena/evidence/LOTE-B-075.md); commit local pedido, sem push; aguarda playtest do dono no ambiente dota86-075 (porta 5195)."
+  next: "Lote C só com nova liberação."

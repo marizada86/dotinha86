@@ -13,7 +13,7 @@ import HelpLink from "../guide/HelpLink.jsx";
 // Partida casual da conta playtester (PLAN-DOTA86-011 §1, SPEC-012 PT3c): selo Teste, filtro Reais/Teste, sem
 // moedas na ficha e, ao abrir, o replay com o console de eventos.
 const REASON = { throne: "por trono", bar: "por pontos", pw: "no poder", tie_default: "no desempate" };
-const PHASE = { early: "Early", mid: "Mid", late: "Late" };
+const PHASE = { early: "Early", mid: "Mid", late: "Late", superlate: "Super-late" };
 
 export function ago(iso) {
   const s = Math.max(0, (Date.now() - new Date(iso).getTime()) / 1000);

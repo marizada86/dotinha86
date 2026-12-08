@@ -240,6 +240,11 @@ def funnel(day: date, first_day: date | None) -> dict:
 
 # --- combate, economia, comunidade ----------------------------------------------------------------------------
 
+def _ended_phases(found: dict) -> tuple:
+    """O super-late só entra nas métricas com o combate novo ligado ou se já houver partida terminada nele."""
+    return PHASES + (("superlate",) if R.COMBAT_V2 or found.get("superlate") else ())
+
+
 def combat(day: date) -> dict:
     start, end = day_bounds(day)
     ms = _matches(start, end)
@@ -255,7 +260,7 @@ def combat(day: date) -> dict:
         "pve_win_rate": round(pve_ms.filter(won=True).count() / n_pve, 4) if n_pve else None,
         "pve_stage_matches": suppress({str(s): stages.get(s, {}).get("n", 0) for s in range(1, pve.STAGE_COUNT + 1)}),
         "pve_stage_wins": suppress({str(s): stages.get(s, {}).get("w", 0) for s in range(1, pve.STAGE_COUNT + 1)}),
-        "matches_ended_phase": suppress({ph: phases.get(ph, 0) for ph in PHASES}),
+        "matches_ended_phase": suppress({ph: phases.get(ph, 0) for ph in _ended_phases(phases)}),
         "matches_reason": suppress({**{r: reasons.get(r, 0) for r in REASONS}, "other": reasons.get("other", 0)}),
     }
 

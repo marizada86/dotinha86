@@ -263,7 +263,7 @@ def summarize(results: list) -> dict:
     """Agregado do lote. `results`: [(seed, MatchResult)]. Barra positiva = A empurrando (rumo ao trono de B)."""
     n = len(results)
     wins = sum(r.winner == "A" for _, r in results)
-    bars = {ph: [r.bar_after_phase[ph] for _, r in results if ph in r.bar_after_phase] for ph in R.PHASES}
+    bars = {ph: [r.bar_after_phase[ph] for _, r in results if ph in r.bar_after_phase] for ph in R.MATCH_PHASES}
     return {
         "n": n, "wins": wins, "win_rate": round(wins / n, 4) if n else 0.0,
         "reasons": dict(Counter(r.reason for _, r in results)),

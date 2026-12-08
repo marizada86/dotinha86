@@ -136,11 +136,26 @@ FIGHT_ESCALATE_AT = 45.0           # depois disso o push cresce (+100% a cada FI
 FIGHT_ESCALATE_SPAN = 10.0
 FIGHT_FORCE_AT = 70.0              # depois disso só lutas completas, sem fuga
 FIGHT_KILL_GOLD = 200.0
+# Quatro fases do combate novo (SPEC-DOTA86-075-B): early 0–12, mid 12–25, late 25–40, super-late daí em diante.
+# O super-late é fase da partida, sem número de poder novo: heróis, táticas, itens e pros usam o de late.
+SUPERLATE = "superlate"
+MATCH_PHASES = PHASES + (SUPERLATE,)
+FIGHT_V2_EARLY_END = 12.0
+FIGHT_V2_EARLY_ROUNDS = 4
+FIGHT_V2_LATE_END = 40.0
+FIGHT_V2_SUPER_STEP = 2.2
+FIGHT_V2_SUPER_SIZES = ((4, 10), (5, 90))      # quase só 5x5
+FIGHT_V2_SUPER_RESPAWN_MULT = 1.25
 # estatística de apresentação (PLAN-DOTA86-030): não muda o resultado da luta
 FIGHT_HERO_HP = 1000.0             # "vida" de um herói: base + por minuto de partida
 FIGHT_HERO_HP_PER_MIN = 40.0
 FIGHT_KILLER_SHARE = 0.6           # parte do dano de um abate que fica com quem matou (o resto: assistências)
 FIGHT_CHIP_DAMAGE = 0.25           # dano nos sobreviventes do outro lado, em fração da vida de cada um
+
+def power_phase(phase: str) -> str:
+    """Fase de poder de uma fase da partida: o super-late usa a de late."""
+    return "late" if phase == SUPERLATE else phase
+
 
 # --- Ouro da partida (PLAN-DOTA86-002) -----------------------------------
 FARM_PHASES = ("early", "mid")      # fases que geram ouro

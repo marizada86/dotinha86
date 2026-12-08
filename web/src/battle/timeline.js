@@ -3,7 +3,7 @@
 export const MS = { intro: 1200, shop: 1000, round: 1300, break: 1400, skirmish: 700, teamfight: 1600, end: 1600, kill: 320 };   // média de ~35 s em 1×
 export const LANE_NAME = { top: "rota de cima", mid: "meio", bot: "rota de baixo" };      // do seu ponto de vista
 export const IN_LANE = { top: "na rota de cima", mid: "no meio", bot: "na rota de baixo" };
-export const PHASE_NAME = { early: "Early", mid: "Mid", late: "Late" };
+export const PHASE_NAME = { early: "Early", mid: "Mid", late: "Late", superlate: "Super-late" };
 const SIDES = ["A", "B"];
 const other = (s) => (s === "A" ? "B" : "A");
 
@@ -66,7 +66,7 @@ export function fullHp(replay) {
 
 // A loja de cada fase abre antes do primeiro confronto dela (inicial, fim do early, late).
 const SHOP_OF_PHASE = { early: "inicial", mid: "fim do early", late: "late" };
-const PHASE_ORDER = ["early", "mid", "late"];
+const PHASE_ORDER = ["early", "mid", "late", "superlate"];
 
 /** Chance estimada ao começar o confronto `i`: a da última loja feita antes dele, se a fase mudou desde o confronto
  *  anterior; senão a desse confronto. Evita a barra voltar atrás entre a loja e a luta. */

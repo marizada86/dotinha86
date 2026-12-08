@@ -8,7 +8,7 @@ import { batchPackage, reportText } from "../report.js";
 // os mesmos lados da partida de teste. Mostra o agregado (vitórias, motivo, fase final, barra média por fase) e
 // abre qualquer seed do lote como partida de teste, com console. O servidor guarda os decks como estavam no lote.
 const REASON = { throne: "Trono", bar: "Barra no fim", pw: "Poder", tie_default: "Desempate" };
-const PHASE = { early: "Early", mid: "Mid", late: "Late" };
+const PHASE = { early: "Early", mid: "Mid", late: "Late", superlate: "Super-late" };
 const pct = (x) => `${(x * 100).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%`;
 const num = (x) => x.toLocaleString("pt-BR");
 const PAGE = 30;
