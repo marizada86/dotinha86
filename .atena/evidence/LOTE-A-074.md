@@ -82,3 +82,55 @@ Esperado de volta: passou / o que ajustar.
 - Coleção no modo Combate abre em "Todos".
 - Baú de Itens: a sorte acumulada agora entrega um item.
 - Vitrine corrigida. Pro-player Comum sem barra de XP.
+
+## Pacote para o dota86-dev (2026-12-08)
+
+Autorização: "Sim, publicar o lote A".
+
+- Nota `2026-12-08.4` no commit `d82dcac`; push `f9d265d..d82dcac` feito. Varredura de segredos sem achados.
+- Clone limpo de `d82dcac` (a árvore de trabalho tinha o PLAN-DOTA86-075 em andamento, fora do pacote): motor 269 OK;
+  API 726 OK (1 pulado); web `test:*` e build OK.
+- `Dota86-d82dcacab2d5.tar` sha256 `0017c64d86ee93413a1d4e839d5c03ebbe0819f6d296b557665ecfd48e64e9ea`.
+- Arte idêntica à publicada (sha256 `22cb4dcad7e246453126c24707a9fa74d95796681e430be977628e6e2f79b7d9`).
+- Contra `fa4e6f51f24c`: sem migração, Docker, compose, configuração ou dependência nova.
+- Publicação: feita (abaixo).
+
+## Publicação no dota86-dev (pelo dono, 2026-12-08, saídas coladas na conversa)
+
+- 14:36 UTC: `PASS dota86-dev atualizado: fa4e6f51f24c -> d82dcacab2d5`; nenhuma migração aplicada; sondas públicas ok.
+  Backup antes da troca: `dota86_dev-20261208T143431Z.dump` (850560 bytes, restauração conferida, 7 contas, cópia externa ok).
+- 14:38 UTC: `PASS sobreposições reaplicadas`; cinco serviços da aplicação em `d82dcacab2d5`, banco saudável.
+- 14:38 UTC, leitura da porta dos Diamantes: aberta na API e no worker, venda antiga encerrada na Central,
+  0 pendências, 1 conversão `delivered` (16).
+- Pendente: conferência das telas pelo dono, no computador e no celular.
+
+## 3º ajuste: miniaturas, times lado a lado (2026-12-08)
+
+Pedido do dono: "vamos refazer com miniatura das cartas, para caberem os 2 times lado a lado". Substitui R2.
+
+- Uma linha por posição: seu pro, herói e inventário à esquerda; herói e pro do adversário à direita (`Challenge.jsx`,
+  `MiniCard.jsx` novo, `challenge.css`, frase do Manual). A carta completa aparece ao passar o mouse; no toque, não.
+- Verificado numa cópia isolada (HEAD + estes arquivos, sem o PLAN-DOTA86-075 em andamento): build e `test:*` OK.
+  Tela: 1280×900 mostra as 5 posições sem rolar; prévia no mouse; toque no herói abre as lojas; 375×812 sem rolagem lateral.
+- Não conferido: Ranked, formação com vaga vazia, aparelho de toque real, partida iniciada a partir desta tela.
+- Sem commit e sem publicação. Pendente: playtest do dono.
+
+## 4º ajuste (2026-12-08, pedidos durante a conferência)
+
+Pedidos do dono: "ao clicar no herói, mostra os outros heróis para trocar. Escolher time deve estar em evidência"; "na tela do
+computador padrão, o jogador não tenha que scrollar"; "retire os botões Trocar herói e Trocar pro-player [no inventário]. Cada
+inventário deve ter 3 slots em cima e 3 em baixo"; "ao clicar para fechar a tela [...] deve ter o botão verde Salvar".
+
+- Tocar no herói abre a lista de heróis; só o inventário abre as lojas, sem os botões de troca.
+- Time e tática sempre à vista, num quadro dourado, com o bônus de pro-players do time; "+ Escolher time" quando vazio.
+- Em tela com até 920 px de altura as miniaturas ficam deitadas; inventário sempre 3 × 2.
+- Fechar com alterações: Cancelar, Descartar alterações e Salvar (verde); `ui.jsx` ganhou `saveLabel` opcional.
+  A formação sorteada do treino não é salvável e continua sem o Salvar.
+- Verificado na cópia isolada: build e `test:*` OK; sem rolagem em 1366×650 (com 3×2), e antes do 3×2 também em 1280×650,
+  1536×730 e 1920×950; Salvar ao fechar grava e fecha (conta local, tática restaurada).
+- Não conferido: lista com outros heróis (a conta de teste só tem os 5 em uso), quadro sem time, Ranked, toque real,
+  celular depois do 3×2.
+- Sem commit e sem publicação.
+
+**Aceite do dono (2026-12-08):** "abriu, está aprovado", na versão compilada local (porta 5190) com os 3º e 4º ajustes.
+Commit local autorizado ("autorizado"), sem push; publicação é outra autorização.

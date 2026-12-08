@@ -13,7 +13,7 @@ active_plan:
     status: APPROVED
     approved_batches: ["B-001 (lote A)"]
 plan_cursor:
-  current: "Lote A aceito pelo dono no playtest (2026-12-08) e commitado localmente; sem push e sem publicação."
-  next: "Lote B (menu e Início) exige nova autorização; publicação do lote A também."
+  current: "Lote A publicado no dota86-dev em d82dcacab2d5 (2026-12-08 14:38 UTC)."
+  next: "Preparar desafio em miniaturas commitado localmente; publicação e lote B aguardam autorização."
 suspension: null
 deferred_requests: []
