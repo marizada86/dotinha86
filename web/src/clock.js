@@ -81,7 +81,7 @@ export function laterText(clock, at) {
 
 /** Nome curto (linhas do painel) e o que cada ritmo renova (lista completa). */
 export const ITEMS = {
-  daily: ["Limites e missões do dia", "Baú grátis, baús comprados, Forja, partidas com recompensa cheia, missões diárias, XP de treino, defesas pagas e repetições contra o mesmo adversário na Ranked, pedidos e votos de personagem."],
+  daily: ["Limites e missões do dia", "Baú grátis, baús comprados, Forja, partidas com recompensa cheia, missões diárias, XP de treino, defesas pagas e repetições contra o mesmo adversário no Competitivo, pedidos e votos de personagem."],
   singles: ["Pacotes avulsos", "O limite de pacotes avulsos da Loja volta a zero."],
   wheel: ["Giros da Roleta", "Entram novos giros grátis, que se acumulam até o limite."],
   sponsorship: ["Patrocínio", "Fica pronta uma janela para resgatar no Início."],

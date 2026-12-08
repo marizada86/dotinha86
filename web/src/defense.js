@@ -11,7 +11,7 @@ export function defenseCards(deck, cards) {
 /** Decks que podem ser opção de ataque: todos menos os que são a defesa (`defending`, vindo da API). */
 export const attackDecks = (decks) => (decks ?? []).filter((d) => !d.defending);
 
-export const NO_ATTACK_DECK = "Seu deck está na defesa. Monte um deck de ataque com outras cartas ou tire a defesa na Ranked.";
+export const NO_ATTACK_DECK = "Seu deck está na defesa. Monte um deck de ataque com outras cartas ou tire a defesa no Competitivo.";
 
 const NAMES = { item: "item", hero: "hero", pro: "pro", team: "team" };
 
@@ -21,5 +21,5 @@ export function defenseWarning(cat, deck, cards) {
   if (!used.length) return "";
   const names = used.slice(0, 3).map((c) => cat?.[NAMES[c.kind]]?.[c.card_id]?.name ?? c.card_id);
   const more = used.length > 3 ? ` e mais ${used.length - 3}` : "";
-  return `Cartas na defesa não lutam: ${names.join(", ")}${more}. Tire a defesa na Ranked ou use outras cartas.`;
+  return `Cartas na defesa não lutam: ${names.join(", ")}${more}. Tire a defesa no Competitivo ou use outras cartas.`;
 }

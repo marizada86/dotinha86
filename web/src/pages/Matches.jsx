@@ -35,7 +35,7 @@ export function MatchChip({ m, compact = false, expanded, onToggle }) {
       <Glyph id={m.won ? "shield-ok" : "shield-broken"} size={18} />
       <span className="mchip-main">
         <span><b>{m.won ? "Vitória" : "Derrota"}</b> <span className="muted small">{REASON[m.reason] ?? ""} · {PHASE[m.ended_phase] ?? m.ended_phase}</span></span>
-        <span className="mchip-opp">{m.mode === "playtest" ? m.opponent : `vs ${m.opponent}`}{m.mode === "pvp" && <span className="tag">Ranked</span>}{m.casual && <span className="tag warn">Teste</span>}</span>
+        <span className="mchip-opp">{m.mode === "playtest" ? m.opponent : `vs ${m.opponent}`}{m.mode === "pvp" && <span className="tag">Competitivo</span>}{m.casual && <span className="tag warn">Teste</span>}</span>
       </span>
       {!compact && (m.casual ? <span className="mchip-rew small muted">nada creditado</span> : (
         <span className="mchip-rew">
@@ -59,13 +59,13 @@ function ModeTabs({ base, history }) {
   );
 }
 
-/** Envolve a página de um modo com as abas Jogar | Histórico. */
-export function withHistory(Page, mode, title) {
+/** Envolve a página de um modo com o histórico; `tabs` desenha as abas Jogar | Histórico (quando a seção não tem as dela). */
+export function withHistory(Page, mode, title, tabs = true) {
   return function ModePage({ ctx }) {
     const history = wantedId() !== null || query().get("aba") === "historico";
     return (
       <div className="grid">
-        <ModeTabs base={mode} history={history} />
+        {tabs && <ModeTabs base={mode} history={history} />}
         {history ? <History ctx={ctx} mode={mode} title={`${title}: histórico`} /> : <Page ctx={ctx} />}
       </div>
     );

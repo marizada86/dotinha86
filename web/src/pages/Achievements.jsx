@@ -7,7 +7,7 @@ import HelpLink from "../guide/HelpLink.jsx";
 import { GO_LABEL, PLAN, isNew, progressText, unlockedIds, upcoming, waitingFor } from "../achievementsPlan.js";
 
 // Conquistas e títulos (PLAN-DOTA86-013 §3, D8–D11). Conquista dá só título e nunca se perde; secreta mostra
-// "???" até ser desbloqueada. O título escolhido aparece ao lado do nome na Ranked e no topo.
+// "???" até ser desbloqueada. O título escolhido aparece ao lado do nome no Competitivo e no topo.
 // PLAN-DOTA86-031 B-003: a tela abre no próximo passo ("Próximas", com o botão que leva até lá), o título se troca
 // no alto, as feitas ficam em linha compacta com a data e as categorias viram filtro com contagem.
 const NEXT_SHOWN = 6;
@@ -145,7 +145,7 @@ export default function Achievements({ ctx }) {
           </div>
         </div>
         <p style={{ margin: 0 }}>
-          <span className="small muted">Como o seu nome aparece na Ranked: </span>
+          <span className="small muted">Como o seu nome aparece no Competitivo: </span>
           <b>{ctx.me.username || "seu nome"}</b> {st.title ? <TitleTag title={st.title} /> : <span className="small muted">(sem título)</span>}
         </p>
         {earned.length === 0

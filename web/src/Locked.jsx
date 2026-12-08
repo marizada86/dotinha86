@@ -2,11 +2,11 @@ import { Glyph } from "./Icons.jsx";
 import { TitleTag } from "./Title.jsx";
 
 // Página trancada por conquista (pedido do dono, 2026-12-01): o Modo Carreira abre com "Primeiro deck"
-// (PLAN-DOTA86-073 §9-B) e a Ranked com "Pronto para a Arena". Mostra a conquista que abre a página e quanto falta, passo a passo (GET /api/me locks).
+// (PLAN-DOTA86-073 §9-B) e o Competitivo com "Pronto para a Arena". Mostra a conquista que abre a página e quanto falta, passo a passo (GET /api/me locks).
 export function LockPanel({ lock, ctx, page, guide }) {
   return (
     <section className="panel lock-panel" data-guide={guide}>
-      <h3 style={{ margin: 0 }}><Glyph id="alert" size={16} /> {page} trancada</h3>
+      <h3 style={{ margin: 0 }}><Glyph id="alert" size={16} /> {page} trancado</h3>
       <p style={{ margin: 0 }}>
         Abre com a conquista <b>{lock.name}</b>: {lock.condition.replace(/ Destrava [^.]*\.$/, "")}
       </p>

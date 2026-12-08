@@ -15,7 +15,7 @@ export const SECTIONS = [
       { list: [
         "Abra o pacote inicial: são {starter_chests} baús na Loja, com {starter_kit_points} Pontos e {starter_kit_fragments} Fragmentos para começar. O pacote sempre traz pro-players e heróis diferentes o bastante para um time.",
         "Monte o deck: um pro-player, um herói e itens para cada uma das cinco posições (veja Montar o deck). Salvar o primeiro abre o Modo Carreira.",
-        "Jogue: primeiro o Modo Carreira (Pro Net e Campeonato Regional da sua região, depois as eliminatórias até o TI) e, depois, a Ranked, que abre por uma conquista.",
+        "Jogue: primeiro o Modo Carreira (Pro Net e Campeonato Regional da sua região, depois as eliminatórias até o TI) e, depois, o Competitivo, que abre por uma conquista.",
         "Evolua: desmonte as repetidas, funda cópias iguais, forje e repare na Oficina e treine os pro-players no Elenco. Os Pontos e os Fragmentos vêm das partidas.",
       ] },
       { h: "A partida" },
@@ -40,7 +40,7 @@ export const SECTIONS = [
       "O ouro compra os itens do deck pela prioridade de cada fila. A loja inicial abre antes do Early, a do Mid no fim do Early e a do Late no fim do Mid. A fila do Mid tem prioridade sobre os itens iniciais pendentes. Cada herói carrega até {max_items} itens.",
       "Ao preparar o desafio, o botão Abrir Loja das filas de Início e Mid e o Abrir Loja Secreta do Late listam os itens da sua coleção que aquela fila compra: nome, custo em ouro, cópias livres e avisos, como desgaste e raridade abaixo do potencial. Item quebrado aparece indisponível, com o prazo para consertar. A loja do Início só mostra o que cabe no ouro inicial de {starting_gold}. Escolher um item o coloca no fim da fila e volta ao herói. Cartas no deck ou à venda no Mercado aparecem indisponíveis.",
       "Limpar inventário, logo acima das filas ao preparar o desafio, tira os itens só do herói selecionado. Os itens dos outros heróis, os pro-players, os heróis, o time e a tática ficam, e nenhuma carta sai da coleção. Para guardar assim, use Salvar alterações; Descartar alterações traz os itens de volta.",
-      "Antes de iniciar, a preparação mostra os dois times lado a lado, posição por posição, com miniaturas do pro-player e do herói; passando o mouse numa miniatura, aparece a carta completa. Do seu lado, tocar no herói ou no pro-player mostra os outros para trocar, e tocar no inventário abre as lojas daquele herói. O time e a tática ficam em destaque no alto. Vale na Carreira e na Ranked.",
+      "Antes de iniciar, a preparação mostra os dois times lado a lado, posição por posição, com miniaturas do pro-player e do herói; passando o mouse numa miniatura, aparece a carta completa. Do seu lado, tocar no herói ou no pro-player mostra os outros para trocar, e tocar no inventário abre as lojas daquele herói. O time e a tática ficam em destaque no alto. Vale na Carreira e no Competitivo.",
     ],
   },
   {
@@ -122,11 +122,14 @@ export const SECTIONS = [
         "Pacote avulso: {single_card_price} Pontos, uma cópia Comum da carta que você escolher. Até {limits.free.singles} cartas diferentes por janela de {singles_reset_hours} h. Pro-player que é adversário no Modo Carreira só depois de você vencer a etapa dele.",
         "Baú grátis: {limits.free.free_chests} por dia, no topo da Loja.",
       ] },
+      "A Loja tem quatro abas: Baús, Diamantes, Dotinha+ e Roleta. Diamantes e Roleta aparecem quando estão disponíveis.",
+      { h: "Agora" },
+      "O botão Agora, no topo de qualquer tela, lista o que há para fazer e leva à tela certa; a mesma lista fica no Início. O número do botão conta o que é de graça ou está esperando por você: baús grátis, do pacote inicial e de missão, forjas, partidas com recompensa cheia, giros, janelas do Patrocínio, itens quebrados, coleções para resgatar, votações e respostas de pedidos. Fundir e comprar baús aparecem na lista, mas não entram no número.",
       "Numa compra só dá para levar vários baús, comuns ou temáticos: até {limits.free.chests} (Dotinha+: até {limits.vip.chests}). Eles abrem um de cada vez. Se faltarem Pontos ou limite para a quantidade pedida, nada é cobrado. Compra de mais de um baú, baú temático e pacote avulso pedem confirmação.",
       "Cada baú leva cinco segundos para mostrar as cartas de costas. Clique, toque ou pressione Enter ou Espaço em uma carta para revelar a frente. Os versos Raros, Épicos e Lendários brilham na cor da raridade. Com movimento reduzido, os versos aparecem de imediato.",
       "A melhoria Mãos extras, na Bancada da Oficina, libera \"Abrir todos\" para mostrar juntos os versos da fila. Pede {perks.open_all.need} baús abertos e custa {perks.open_all.fragments} Fragmentos.",
       "A melhoria Pular abertura permite saltar a animação de um baú. Pede {perks.skip_open.need} baús abertos e custa {perks.skip_open.fragments} Fragmentos. O atalho está sempre disponível para o pacote avulso. Fechar a janela mantém as cartas na Coleção.",
-      "Quando a Loja VIP está disponível, a Melhoria do Baú custa um Diamante e libera de uma vez Mãos extras, Pular abertura, Quick abrir e Virar todas. O desbloqueio aparece nos próprios botões trancados da abertura, com o preço e a confirmação. Virar todas mostra de uma vez as cartas do baú aberto e não entrega carta nova: elas já estão na Coleção. O que a conta já liberou por Fragmentos continua dela.",
+      "Quando a aba Diamantes da Loja está disponível, a Melhoria do Baú custa um Diamante e libera de uma vez Mãos extras, Pular abertura, Quick abrir e Virar todas. O desbloqueio aparece nos próprios botões trancados da abertura, com o preço e a confirmação. Virar todas mostra de uma vez as cartas do baú aberto e não entrega carta nova: elas já estão na Coleção. O que a conta já liberou por Fragmentos continua dela.",
       "No pacote avulso, \"Falta no seu deck\" abre a lista já filtrada no que falta para o deck completo.",
       "Chance de raridade de cada carta do baú: pro-players, heróis e times: Comum {rarity_odds.common|pct}, Rara {rarity_odds.rare|pct}, Épica {rarity_odds.epic|pct}, Lendária {rarity_odds.legendary|pct}. Itens: Comum {item_rarity_odds.common|pct}, Rara {item_rarity_odds.rare|pct}, Épica {item_rarity_odds.epic|pct}, Lendária {item_rarity_odds.legendary|pct}. Item forte vem sobretudo de carta avulsa e fusão. O pacote inicial não traz item Épico ou melhor, e a carta garantida da sorte acumulada não é item, exceto no Baú de Itens, que só traz itens.",
       { h: "Sorte acumulada" },
@@ -159,9 +162,9 @@ export const SECTIONS = [
         "Queimar sugeridas (Melhoria Triagem, que também libera \"Selecionar as repetidas\" na Coleção): as cópias da Forja que sobraram (fora de deck e sem trava) doam a durabilidade que têm aos itens mais gastos, em um só pedido.",
         "Treino em grupo (Melhoria, no Elenco): treina de uma vez os pro-players de um deck, pelo mesmo custo e limite de cada um; quem passaria do limite do dia fica de fora.",
         "Melhorias: cada uma pede uso feito à mão e custa Fragmentos, na aba Bancada, e vale para sempre. Com conta Marizverso e a venda ligada, há um segundo caminho: um Marizete libera na hora, sem o uso e sem Fragmentos (cada vaga de deck também). Bancada de reparo: {perks.repair_all.need} itens reparados e {perks.repair_all.fragments} Fragmentos. Prensa: {perks.fuse_batch.need} pares fundidos e {perks.fuse_batch.fragments}. Triagem: {perks.triage.need} cartas desmontadas e {perks.triage.fragments}. Fornalha: {perks.forge_repair.need} forjas e {perks.forge_repair.fragments}. Treino em grupo: {perks.train_all.need} treinos e {perks.train_all.fragments}.",
-        "Melhorias Quick (um clique, sem janela): Quick reparar no detalhe da carta, em Decks e no Início ({perks.quick_repair.fragments} Fragmentos, pede a Bancada de reparo); Quick fundir um par no detalhe ({perks.quick_fuse.need} pares fundidos um a um, {perks.quick_fuse.fragments}); Quick sell vende uma repetida no detalhe, e Rara ou melhor pede segurar o botão ({perks.quick_sell.need} desmontadas, {perks.quick_sell.fragments}); Quick abrir abre o baú grátis pelo contador do topo ({perks.quick_open.need} baús abertos, {perks.quick_open.fragments}).",
+        "Melhorias Quick (um clique, sem janela): Quick reparar no detalhe da carta, em Decks e no Início ({perks.quick_repair.fragments} Fragmentos, pede a Bancada de reparo); Quick fundir um par no detalhe ({perks.quick_fuse.need} pares fundidos um a um, {perks.quick_fuse.fragments}); Quick sell vende uma repetida no detalhe, e Rara ou melhor pede segurar o botão ({perks.quick_sell.need} desmontadas, {perks.quick_sell.fragments}); Quick abrir abre o baú grátis pelo botão Agora ({perks.quick_open.need} baús abertos, {perks.quick_open.fragments}).",
         "Sim, tenho certeza: você escolhe, na Bancada, quais rotinas não pedem confirmação ({perks.sure.need} compras, lotes e desmontes, {perks.sure.fragments} Fragmentos). Excluir deck, nick, defesa, desmontar Rara ou melhor ou a última cópia, queimar carta que não é da Forja e Marizetes sempre confirmam.",
-        "Painel e capacidade: Dashboard mostra as pendências no Início ({perks.dashboard.fragments} Fragmentos, {perks.dashboard.need} dias com o baú grátis); Monitor de cartas põe selos na Coleção, no botão Selos ({perks.card_marks.fragments}, pede o Dashboard); Montador refaz só os itens do deck ({perks.deck_helper.fragments}, {perks.deck_helper.need} decks salvos); Reparo automático repara o deck antes da partida, com reserva e teto por dia que você define na Bancada ({perks.auto_repair.fragments}, {perks.auto_repair.need} itens reparados).",
+        "Painel e capacidade: Monitor de cartas põe selos na Coleção, no botão Selos ({perks.card_marks.fragments} Fragmentos, {perks.card_marks.need} dias com o baú grátis); Montador refaz só os itens do deck ({perks.deck_helper.fragments}, {perks.deck_helper.need} decks salvos); Reparo automático repara o deck antes da partida, com reserva e teto por dia que você define na Bancada ({perks.auto_repair.fragments}, {perks.auto_repair.need} itens reparados).",
         "Vagas de deck: a conta começa com um deck e cada vaga a mais se compra na Bancada, até {deck_slots_max} (a primeira vaga extra custa {perks.deck_slots.fragments} Fragmentos, e o preço sobe). Excluir um deck libera a vaga.",
         "Treinar (no Elenco, toque na carta e depois em Evoluir): {training_xp_per_fragment} de XP para um pro-player por Fragmento, até o limite de XP de treino do dia.",
         "Só pro-player Rara ou melhor treina. Ao fundir duas cópias, a carta nova fica com o maior XP das duas e o da outra se perde; o jogo avisa antes. A fusão de pro também está no Elenco.",
@@ -184,23 +187,23 @@ export const SECTIONS = [
         "O Campeonato Regional não gasta durabilidade.",
       ] },
       { h: "Pedir personagem" },
-      "Falta um pro-player, herói, item ou time no catálogo? Em Pedir personagem (menu Cartas) você faz o pedido, e os outros jogadores dão o apoio deles. Só o dono decide: o pedido aprovado entra na próxima temporada do catálogo, não na hora. Vale {request_limits.new_per_day} pedidos novos por dia, {request_limits.open_max} abertos ao mesmo tempo e {request_limits.votes_per_day} apoios por dia, iguais para o gratuito e para o Dotinha+. A busca avisa antes se a carta já existe ou se alguém já pediu. Pedir não custa nada e não paga nada; ter um pedido aprovado dá só o título Olheiro.",
+      "Falta um pro-player, herói, item ou time no catálogo? Na aba Pedir personagem, em Comunidade, você faz o pedido, e os outros jogadores dão o apoio deles. Só o dono decide: o pedido aprovado entra na próxima temporada do catálogo, não na hora. Vale {request_limits.new_per_day} pedidos novos por dia, {request_limits.open_max} abertos ao mesmo tempo e {request_limits.votes_per_day} apoios por dia, iguais para o gratuito e para o Dotinha+. A busca avisa antes se a carta já existe ou se alguém já pediu. Pedir não custa nada e não paga nada; ter um pedido aprovado dá só o título Olheiro.",
       { h: "Conquistas e títulos" },
-      "Conquistas saem do que você faz no jogo e nunca se perdem. Cada uma dá um título para mostrar junto do seu nome. O Modo Carreira abre quando você salva o primeiro deck, com um pro-player e um herói em cada uma das cinco posições, em qualquer combinação; itens não são exigidos. Depois de aberto, não tranca de novo, e o Pro Net continua oferecendo cartas emprestadas. A conquista Pronto para a Ranked abre a Ranked.",
+      "Conquistas saem do que você faz no jogo e nunca se perdem. Cada uma dá um título para mostrar junto do seu nome. O Modo Carreira abre quando você salva o primeiro deck, com um pro-player e um herói em cada uma das cinco posições, em qualquer combinação; itens não são exigidos. Depois de aberto, não tranca de novo, e o Pro Net continua oferecendo cartas emprestadas. A conquista Pronto para o Competitivo abre o Competitivo.",
     ],
   },
   {
-    id: "arena", title: "Ranked", screen: "pvp",
+    id: "arena", title: "Competitivo", screen: "pvp",
     words: "pvp arena defesa ranking patente índice força oponente lista desafio",
     blocks: [
-      "Na Ranked você desafia a defesa de outros jogadores: um retrato congelado do deck deles. Sua defesa também fica congelada e não gasta durabilidade.",
-      "A Ranked só abre com uma defesa ativa. Enquanto defendem, as cartas dela não lutam em outro lugar, nem podem ser desmontadas, fundidas, queimadas, vendidas ou trocadas; reparar e treinar continuam valendo. Para atacar, use um deck com outras cartas. O botão Tirar defesa libera tudo na hora, e você pode definir outra quando quiser.",
+      "No Competitivo você desafia a defesa de outros jogadores: um retrato congelado do deck deles. Sua defesa também fica congelada e não gasta durabilidade.",
+      "O Competitivo só abre com uma defesa ativa. Enquanto defendem, as cartas dela não lutam em outro lugar, nem podem ser desmontadas, fundidas, queimadas, vendidas ou trocadas; reparar e treinar continuam valendo. Para atacar, use um deck com outras cartas. O botão Tirar defesa libera tudo na hora, e você pode definir outra quando quiser.",
       { list: [
         "A lista de oponentes traz gente com índice de força perto do seu e troca no máximo a cada {pvp_offer_hours} hora. Bots completam a lista quando falta gente.",
         "Ranking só conta contra jogadores, até {pvp_ranked_per_defender} vezes por dia contra a mesma pessoa.",
         "Defesa vencida numa partida que vale ranking rende {pvp_defense_win_points} Pontos, até {pvp_defense_daily} por dia.",
         "Quem não joga há {pvp_idle_days} dias sai da busca.",
-        "A partida da Ranked paga como a do Modo Carreira e divide o mesmo limite diário de recompensa cheia.",
+        "A partida do Competitivo paga como a do Modo Carreira e divide o mesmo limite diário de recompensa cheia.",
       ] },
     ],
   },
@@ -213,9 +216,9 @@ export const SECTIONS = [
         "Recompensa das partidas {vip_reward_mult|delta} (Pontos, Fragmentos e XP do pro-player) e 1ª vitória nas etapas {vip_first_clear_mult|delta}.",
         "Limites do dia maiores (veja Moedas e lojas).",
         "Fechar o Campeonato Regional dá {vip_trial_days} dias de cortesia, uma vez por conta.",
-        "Quando a Loja VIP está disponível, ela mostra os planos e os preços em Diamantes. Os dias somam ao que restar e não há renovação automática.",
+        "Quando a aba Diamantes da Loja está disponível, ela mostra os planos e os preços em Diamantes. Os dias somam ao que restar e não há renovação automática.",
       ] },
-      "Na Loja VIP, Diamantes também compram skins e melhorias elegíveis da Oficina. Marizetes ficam na carteira Marizverso. Cotações antigas mantêm o valor e a moeda da confirmação original.",
+      "Na aba Diamantes da Loja, eles também compram skins e melhorias elegíveis da Oficina. Marizetes ficam na carteira Marizverso. Cotações antigas mantêm o valor e a moeda da confirmação original.",
     ],
   },
 ];
@@ -332,7 +335,7 @@ const SPONSORSHIP_SECTION = {
       "Time: {sponsorship.team_factor|x} o valor do pro-player da mesma raridade (Comum {sponsorship.team.common|pts}, Rara {sponsorship.team.rare|pts}, Épica {sponsorship.team.epic|pts}, Lendária {sponsorship.team.legendary|pts}).",
     ] },
     { h: "Janelas e resgate" },
-    "A renda cai em {sponsorship.windows_per_day} janelas por dia, às {sponsorship.hours.0}, {sponsorship.hours.1}, {sponsorship.hours.2} e {sponsorship.hours.3} horas (Brasília). Toque em Resgatar no Elenco ou no Início. Uma janela que passar sem resgate vem junto no próximo resgate, mas só uma fica guardada: ficam no máximo {sponsorship.max_pending} janelas esperando.",
+    "A renda cai em {sponsorship.windows_per_day} janelas por dia, às {sponsorship.hours.0}, {sponsorship.hours.1}, {sponsorship.hours.2} e {sponsorship.hours.3} horas (Brasília). Toque em Resgatar no Elenco; o botão Agora avisa quando há janela pronta. Uma janela que passar sem resgate vem junto no próximo resgate, mas só uma fica guardada: ficam no máximo {sponsorship.max_pending} janelas esperando.",
     { h: "Por que coleção grande rende menos por carta" },
     "A soma do que suas cartas rendem passa por faixas, como no imposto de renda: os primeiros {sponsorship.ruler} Pontos por dia rendem {sponsorship.band_first|pct}, e as faixas seguintes rendem menos, até {sponsorship.band_last|pct}. Carta nova sempre rende alguma coisa. As faixas valem para todos, inclusive para quem tem Dotinha+.",
     "Carta comprada, fundida ou ganha antes do resgate só conta a partir do resgate seguinte; carta vendida ou trocada já reduz o resgate que vem. Carta anunciada em Trocas ou no Leilão continua rendendo até sair.",
@@ -345,7 +348,7 @@ const COMMUNITY_SECTION = {
   id: "comunidade", title: "Comunidade", screen: "comunidade",
   words: "comunidade aviso votacao votar voto enquete resultado decisao arte design carta fixado",
   blocks: [
-    "A página Comunidade, no grupo Social do menu, reúne os avisos fixados, as votações abertas, os demais avisos e as votações encerradas. O número no menu mostra quantas votações esperam o seu voto.",
+    "A Comunidade, no grupo Social do menu, reúne os avisos fixados, as votações abertas, os demais avisos e as votações encerradas, com abas para Amigos, Conquistas, Pedir personagem e Log. O número no menu mostra quantas votações esperam o seu voto.",
     { h: "Como votar" },
     "Cada conta com nick tem um voto por votação e pode trocar até o encerramento. A parcial aparece depois do seu voto; quando a votação encerra, o resultado fica visível para todos. Só aparecem os totais: ninguém vê o seu voto.",
     "Nas votações de arte, toque na imagem para ampliar. Dotinha+ e Pacote Fundador não dão peso extra, e votar não dá prêmio.",
@@ -379,7 +382,7 @@ const diamondBlock = (b) => {
     ? "{wheel.diamonds} Diamantes: {wheel.odds.vip|chance}." : line)) };
   if (b?.h === "Dotinha+ na Roleta") return { h: "Diamantes na Roleta" };
   if (typeof b === "string" && b.startsWith("Só para quem fechou o Campeonato Regional. São {wheel.vip_days}"))
-    return "Só para quem fechou o Campeonato Regional. São {wheel.diamonds} Diamantes, usados na Loja VIP, no máximo uma vez a cada {wheel.vip_cooldown_days} dias. Quando o prêmio fica indisponível, a chance dele é dividida entre os pacotes, os baús e a Carta da Semana.";
+    return "Só para quem fechou o Campeonato Regional. São {wheel.diamonds} Diamantes, usados na aba Diamantes da Loja, no máximo uma vez a cada {wheel.vip_cooldown_days} dias. Quando o prêmio fica indisponível, a chance dele é dividida entre os pacotes, os baús e a Carta da Semana.";
   return b;
 };
 const wheelSection = (n) => (n.wheel_diamonds ? { ...WHEEL_SECTION, blocks: WHEEL_SECTION.blocks.map(diamondBlock) } : WHEEL_SECTION);
@@ -387,9 +390,9 @@ const wheelSection = (n) => (n.wheel_diamonds ? { ...WHEEL_SECTION, blocks: WHEE
 // Porta dos Diamantes aberta (PLAN-DOTA86-073, L4): nada mais é vendido em Marizetes (`diamonds_only`).
 const DIAMOND_TEXT = [
   ["Com conta Marizverso e a venda ligada, há um segundo caminho: um Marizete libera na hora, sem o uso e sem Fragmentos (cada vaga de deck também).",
-    "Há um segundo caminho: na Loja VIP, um Diamante libera na hora, sem o uso e sem Fragmentos (cada vaga de deck também)."],
+    "Há um segundo caminho: na aba Diamantes da Loja, um Diamante libera na hora, sem o uso e sem Fragmentos (cada vaga de deck também)."],
   ["queimar carta que não é da Forja e Marizetes sempre confirmam.", "queimar carta que não é da Forja e gastar Diamantes sempre confirmam."],
-  ["Quando a Loja VIP está disponível, ela mostra os planos e os preços em Diamantes.", "O Dotinha+ é comprado com Diamantes, na Loja VIP."],
+  ["Quando a aba Diamantes da Loja está disponível, ela mostra os planos e os preços em Diamantes.", "O Dotinha+ é comprado com Diamantes, na aba Diamantes da Loja."],
   ["Marizetes ficam na carteira Marizverso. Cotações antigas mantêm o valor e a moeda da confirmação original.",
     "Marizetes servem só para virar Diamantes, um por um, na tela Dotinha+, sem volta. Compras antigas mantêm o valor e a moeda da confirmação original."],
 ];
@@ -421,7 +424,7 @@ export const GLOSSARY = [
   ["Baú grátis", "moedas", "Um baú por dia sem custo ({limits.vip.free_chests} no Dotinha+)."],
   ["Baú temático", "moedas", "Baú de um tipo só: pro-players, heróis, itens ou de uma posição."],
   ["Coleção completa", "cartas", "Conjunto do álbum com uma carta de cada membro; o prêmio, em Pontos e Fragmentos, vale uma vez."],
-  ["Defesa", "arena", "O deck que outros jogadores desafiam na Ranked, congelado."],
+  ["Defesa", "arena", "O deck que outros jogadores desafiam no Competitivo, congelado."],
   ["Desmontar", "oficina", "Transformar a carta em Fragmentos."],
   ["Durabilidade", "cartas", "Quantas partidas o item ainda aguenta. O máximo de cada carta é sorteado numa faixa da raridade."],
   ["Forja", "oficina", "Cópia Comum grátis de um item de raridade-base Rara da sua coleção."],

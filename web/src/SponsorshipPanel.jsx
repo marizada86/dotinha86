@@ -5,9 +5,9 @@ import { Skeleton } from "./ui.jsx";
 import { hourLabel, newRequestId, pts, wholePts } from "./sponsorship.js";
 import "./sponsorship.css";
 
-// Patrocínio (PLAN-DOTA86-064): no Elenco, `slim` (uma linha, resto recolhido; PLAN-DOTA86-066 U5); no Início, `compact` (valor, Resgatar e o atalho; PLAN-DOTA86-066 E4). Cartas de time e de pro-player rendem Pontos em 4 janelas por dia.
+// Patrocínio (PLAN-DOTA86-064): no Elenco, `slim` (uma linha, resto recolhido; PLAN-DOTA86-066 U5). No Início ele é uma linha de Agora (PLAN-DOTA86-074). Cartas de time e de pro-player rendem Pontos em 4 janelas por dia.
 // O servidor calcula e paga; aqui só se mostra e se resgata. Só existe com o Patrocínio ligado (`me.sponsorship`).
-export default function SponsorshipPanel({ ctx, compact = false, slim = false }) {
+export default function SponsorshipPanel({ ctx, slim = false }) {
   const { me, refresh, notify } = ctx;
   const [state, setState] = useState(null);
   const [error, setError] = useState("");
@@ -51,10 +51,9 @@ export default function SponsorshipPanel({ ctx, compact = false, slim = false })
         ? `${pending.windows} ${pending.windows === 1 ? "janela pronta" : "janelas prontas"} (guarda no máximo ${state.max_pending}).`
         : `Próxima janela às ${hourLabel(state.next_window_at)}.`}
       {lower && " Carta nova só passa a render no resgate seguinte."}
-      {compact && <>{" "}<a href="#/elenco">Ver no Elenco</a></>}
     </p>
   );
-  const table = !compact && !none && (
+  const table = !none && (
     <>
       <table className="sponsorship-table">
         <thead><tr><th scope="col">Carta</th><th scope="col">Cópias</th><th scope="col">Por dia</th></tr></thead>
@@ -76,7 +75,7 @@ export default function SponsorshipPanel({ ctx, compact = false, slim = false })
     </>
   );
   return (
-    <section className={`panel sponsorship${slim ? " slim" : ""}`} {...(compact ? {} : { "data-guide": "elenco.sponsorship" })} aria-labelledby="sponsorship-title">
+    <section className={`panel sponsorship${slim ? " slim" : ""}`} data-guide="elenco.sponsorship" aria-labelledby="sponsorship-title">
       <div className="sponsorship-head">
         <div>
           <h3 id="sponsorship-title" style={{ margin: 0 }}>Patrocínio</h3>

@@ -55,6 +55,15 @@ class PerksTest(TestCase):
         p.refresh_from_db()
         self.assertEqual(S.owned_perks(p), ["open_all"])
 
+    def test_retired_dashboard_is_not_sold_and_stays_for_who_has_it(self):
+        p = make_player("antigo", fragments=999)             # PLAN-DOTA86-074 §2.2: a informação virou o "Agora"
+        self.assertNotIn("dashboard", [x["id"] for x in S.perks_state(p)])
+        with self.assertRaisesMessage(S.GameError, "inexistente"):
+            S.buy_perk(p.pk, "dashboard")
+        p.perks = ["dashboard"]
+        p.save(update_fields=["perks"])
+        self.assertEqual(S.owned_perks(p), ["dashboard"])
+
     def test_endpoints(self):
         p = make_player(fragments=COST)
         opened(p, NEED)
@@ -105,7 +114,7 @@ class BatchLocksTest(TestCase):
                                ("forge", {}), ("train", {})):
             Ledger.objects.create(player=p, action=action, points_after=0, fragments_after=0, detail=detail)
         self.assertEqual(S.perk_progress(p), {"chests_opened": 0, "has_repair_all": 0, "pairs_by_hand": 1, "confirmed_actions": 3,
-                                              "has_dashboard": 0, "free_chest_days": 0, "decks_saved": 0, "items_for_auto": 0, "has_deck": 0,
+                                              "free_chest_days": 0, "decks_saved": 0, "items_for_auto": 0, "has_deck": 0,
                                               "items_repaired": 3, "pairs_fused": 3,
                                               "cards_dismantled": 3, "forges": 1, "trainings": 1, "battles_watched": 0, "wheel_spins": 0})
 

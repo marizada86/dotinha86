@@ -199,7 +199,7 @@ export default function Marizetes({ ctx }) {
             ? <p><b className="ok">Dotinha+ ativo</b>{data.subscriber_until && <> até <b>{date(data.subscriber_until)}</b></>}</p>
             : <p className="muted">Você não é assinante.</p>}
           <p className="small muted">
-            {vipOnly ? "O Dotinha+ é comprado com Diamantes, na Loja VIP." :
+            {vipOnly ? "O Dotinha+ é comprado com Diamantes, na aba Diamantes da Loja." :
               "Marizetes vêm de doações ao Marizverso e nunca compram Pontos, Fragmentos ou cartas avulsas."}
           </p>
           {!data.enabled && !me.vip_shop && <p className="small muted">A compra do Dotinha+ com Marizetes ainda não está disponível neste ambiente.</p>}
@@ -214,11 +214,11 @@ export default function Marizetes({ ctx }) {
         <div className="panel grid">
           <h3 style={{ margin: 0 }}>Converter Marizetes em Diamantes</h3>
           <p className="small muted" style={{ margin: 0 }}>
-            1 Marizete vira 1 Diamante, para usar na Loja VIP. Não dá para voltar atrás: Diamante não volta a ser Marizete.
+            1 Marizete vira 1 Diamante, para usar na aba Diamantes da Loja. Não dá para voltar atrás: Diamante não volta a ser Marizete.
             {data.diamonds?.conversion_test && " Nesta fase de testes, os Diamantes são zerados na estreia do jogo."}
           </p>
           {vipOnly && data.enabled && <div>{wallet}</div>}
-          {me.vip_shop && <p style={{ margin: 0 }}>Você tem <b>{me.vip_shop.available} Diamantes</b>. <a href="#/loja-vip">Ir à Loja VIP</a></p>}
+          {me.vip_shop && <p style={{ margin: 0 }}>Você tem <b>{me.vip_shop.available} Diamantes</b>. <a href="#/loja-vip">Ir à aba Diamantes</a></p>}
           {canConvert && (
             <form className="row" onSubmit={(e) => { e.preventDefault(); ask(DIAMONDS, wanted); }}>
               <label>Quantidade <input type="number" min="1" max={limit ?? 32767} step="1" inputMode="numeric" value={amount}
@@ -245,7 +245,7 @@ export default function Marizetes({ ctx }) {
           Cada compra soma os dias ao que restar da assinatura (mês de {plus.days} dias). Sem renovação automática e sem
           reembolso. Você compra dias de Dotinha+: se as regras do Dotinha+ mudarem, valem as novas.
         </p>
-        {me.vip_shop && <a href="#/loja-vip">Ver ofertas em Diamantes na Loja VIP</a>}
+        {me.vip_shop && <a href="#/loja-vip">Ver ofertas na aba Diamantes</a>}
         {!vipOnly && <div className="vip-offers">
           {offers.map(([id, o]) => {
             const save = o.full_price - o.price;

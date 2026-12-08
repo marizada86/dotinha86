@@ -364,7 +364,7 @@ export default function Pve({ ctx, home, onHomeClose }) {
       {picking && <RegionPicker regions={data.regions} active={data.region} busy={busy} onPick={pickRegion} onClose={() => setPicking(false)} />}
       <div ref={matchupRef}>
       {!data && !error ? <Skeleton lines={6} /> : decks.length === 0 && !current?.training_deck ? (
-        guarding ? <p data-no-attack-deck>{NO_ATTACK_DECK} <a href="#/decks">Abrir Decks</a> · <a href="#/pvp">Abrir Ranked</a></p> : ctx.me.starter?.left > 0
+        guarding ? <p data-no-attack-deck>{NO_ATTACK_DECK} <a href="#/decks">Abrir Decks</a> · <a href="#/pvp">Abrir o Competitivo</a></p> : ctx.me.starter?.left > 0
           ? <p>Primeiro abra o seu pacote inicial na <a href="#/loja">Loja</a>. Depois monte o time em <a href="#/decks">Decks</a>.</p>
           : <p>Monte um deck primeiro em <a href="#/decks">Decks</a> (o botão "Preencher com a coleção" faz isso em um clique).</p>
       ) : (

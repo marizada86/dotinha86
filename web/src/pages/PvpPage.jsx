@@ -70,7 +70,7 @@ function Defense({ cat, decks, defense, busy, onSet, onRemove, test }) {
         {test
           ? "Conta de playtester: a defesa fica congelada como numa conta normal, mas não aparece na busca de outros jogadores."
           : "O deck que outros jogadores desafiam. Fica congelado como está agora e não gasta durabilidade."}
-        {" "}Enquanto defendem, essas cartas não lutam em outro lugar, e a Ranked só abre com a defesa ativa.
+        {" "}Enquanto defendem, essas cartas não lutam em outro lugar, e o Competitivo só abre com a defesa ativa.
       </p>
       {defense ? (
         <div className="pvp-def">
@@ -126,7 +126,7 @@ function Ranking({ cat, data }) {
   if (!data.top.length) return <p className="small muted">Ninguém no ranking ainda. A primeira vitória contra outro jogador abre a tabela.</p>;
   return (
     <table className="pvp-table">
-      <caption className="sr-only">Ranking da Ranked: posição, jogador, patente, pontos e vitórias</caption>
+      <caption className="sr-only">Ranking do Competitivo: posição, jogador, patente, pontos e vitórias</caption>
       <thead><tr><th scope="col">#</th><th scope="col">Jogador</th><th scope="col">Patente</th><th scope="col">Pontos</th><th scope="col">V–D</th></tr></thead>
       <tbody>
         {data.top.map((r) => (
@@ -151,8 +151,8 @@ function ArenaLock({ ctx }) {
   useEffect(() => { api("pvp/ranking").then(setRank, () => {}); }, []);
   return (
     <div className="grid">
-      <h1>Ranked</h1>
-      {ctx.me.locks?.pvp && <LockPanel lock={ctx.me.locks.pvp} ctx={ctx} page="Ranked" guide="pvp.lock" />}
+      <h1>Competitivo</h1>
+      {ctx.me.locks?.pvp && <LockPanel lock={ctx.me.locks.pvp} ctx={ctx} page="Competitivo" guide="pvp.lock" />}
       <section className="panel grid" data-guide="pvp.ranking">
         <h3 style={{ margin: 0 }}>Ranking</h3>
         <Ranking cat={ctx.cat} data={rank} />
@@ -218,7 +218,7 @@ function Arena({ ctx }) {
   });
   const removeDef = async () => {
     const sure = await ctx.confirm({ title: "Tirar a defesa?", confirmLabel: "Tirar defesa",
-      body: <p>As cartas voltam a lutar. Você sai da lista de oponentes e não joga a Ranked até definir outra defesa.</p> });
+      body: <p>As cartas voltam a lutar. Você sai da lista de oponentes e não joga o Competitivo até definir outra defesa.</p> });
     if (!sure) return;
     await run("defense", async () => {
       await api("pvp/defense", {}, "DELETE");
@@ -252,7 +252,7 @@ function Arena({ ctx }) {
   const next = offer?.next_refresh ? new Date(offer.next_refresh) : null;
   const canRefresh = next && next <= new Date();
   const challenge = opponent && (
-    <Challenge ctx={ctx} decks={attack} selected={deck} mode={test ? "Ranked · Modo playtester" : "Ranked"} opponent={opponent.name}
+    <Challenge ctx={ctx} decks={attack} selected={deck} mode={test ? "Competitivo · Modo playtester" : "Competitivo"} opponent={opponent.name}
       opponentHeroes={opponent.heroes ?? []} opponentPros={opponent.pros}
       opponentDetails={<><Lineup cat={cat} o={opponent} /> <p className="small">
         {test ? "Partida de teste, sem gastos ou recompensas." : opponent.kind === "bot" ? "Bot do circuito. Esta partida não vale ranking."
@@ -265,7 +265,7 @@ function Arena({ ctx }) {
   return (
     <div className="grid">
       {challenge}
-      <div className="row page-head"><h1 style={{ margin: 0 }}>Ranked</h1><HelpLink ctx={ctx} place="pvp" /></div>
+      <div className="row page-head"><h1 style={{ margin: 0 }}>Competitivo</h1><HelpLink ctx={ctx} place="pvp" /></div>
       {error && <div className="error" role="alert"><Glyph id="alert" size={16} /> {error}</div>}
       {!decks ? <Skeleton lines={6} /> : decks.length === 0 ? (
         <EmptyState icon="swords" text="Para jogar contra outras pessoas você precisa de um deck salvo."
@@ -287,7 +287,7 @@ function Arena({ ctx }) {
             </div>
             {blocked && (
               <p id="pvp-needs-defense" className="small" role="status" data-pvp-needs-defense style={{ margin: 0 }}>
-                <Glyph id="alert" size={14} /> {!defense ? <><b>Defina sua defesa para jogar a Ranked.</b> As cartas da defesa não lutam, então
+                <Glyph id="alert" size={14} /> {!defense ? <><b>Defina sua defesa para jogar o Competitivo.</b> As cartas da defesa não lutam, então
                 o deck de ataque precisa usar outras.</> : <><b>{NO_ATTACK_DECK}</b> <a href="#/decks">Abrir Decks</a></>}
               </p>
             )}
@@ -338,7 +338,7 @@ function Arena({ ctx }) {
             <BattleOverlay match={match} cat={cat} startAtEnd={battleView === "result"} onFinish={reveal}
               quick={!!ctx.me.perks?.includes("replay_fast")}
               onClose={() => { setBattleView(null); reveal(); }}
-              actions={<button type="button" className="primary" onClick={() => { setBattleView(null); reveal(); }}>Voltar à Ranked</button>} />
+              actions={<button type="button" className="primary" onClick={() => { setBattleView(null); reveal(); }}>Voltar ao Competitivo</button>} />
           )}
 
           {/* U4: o ranking começa recolhido até a 1ª partida contra outro jogador */}

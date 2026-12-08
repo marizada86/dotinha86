@@ -30,12 +30,14 @@ export function NoticeBody({ n, fixed = false }) {
   );
 }
 
-// Início: o quadro de Avisos é sempre o primeiro campo abaixo do nome. O Pacote Fundador (se a conta o vê) fica fixado no
+// Início: o quadro de Avisos fica em Novidades, recolhido no fim (PLAN-DOTA86-074 §2.3). O Pacote Fundador (se a conta o vê) fica fixado no
 // topo; depois, os avisos fixados (sem "Entendi") e até 3 não lidos (o servidor escolhe). SPEC-DOTA86-050.
-export default function HomeNotices({ ctx }) {
+export default function HomeNotices({ ctx, onUnread }) {
   const [st, setSt] = useState(null);
   const [busy, setBusy] = useState(null);
   useEffect(() => { api("notices").then(setSt).catch(() => {}); }, []);
+  const unread = st?.home.filter((n) => !n.pinned).length;
+  useEffect(() => { if (unread != null) onUnread?.(unread); }, [unread]); // eslint-disable-line react-hooks/exhaustive-deps
   const read = async (id) => {
     setBusy(id);
     try { setSt(await api("notices", { read: id })); } catch { /* tenta de novo no próximo clique */ }

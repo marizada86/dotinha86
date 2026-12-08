@@ -26,7 +26,8 @@
     "test:broken": "node scripts/check_broken.mjs",
     "test:lock": "node scripts/check_battle_lock.mjs",
     "test:clock": "node scripts/check_clock.mjs",
-    "test:community": "node scripts/check_community.mjs"
+    "test:community": "node scripts/check_community.mjs",
+    "test:menu": "node scripts/check_menu.mjs"
   },
   "dependencies": {
     "react": "^19.0.0",

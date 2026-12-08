@@ -200,7 +200,7 @@ def broken_until(c: Card):
 
 
 def strip_from_decks(p: Player, pks) -> None:
-    """Tira as cartas dos decks do jogador (item que quebrou). A defesa da Ranked é um retrato congelado e não muda."""
+    """Tira as cartas dos decks do jogador (item que quebrou). A defesa do Competitivo é um retrato congelado e não muda."""
     gone = set(pks)
     for deck in p.decks.select_for_update():
         changed = False
@@ -239,7 +239,7 @@ def expire_broken(p: Player | None = None, now=None) -> int:
 # --- cartas na defesa (PLAN-DOTA86-067) ------------------------------------------------------------------
 
 def defense_card_ids(p: Player) -> set[int]:
-    """Cartas físicas que estão defendendo na Ranked: não lutam em outro lugar nem podem ser consumidas ou transferidas.
+    """Cartas físicas que estão defendendo no Competitivo: não lutam em outro lugar nem podem ser consumidas ou transferidas.
     Defesa antiga sem a lista usa o deck de origem se ele ainda tem as mesmas cartas do retrato; senão não reserva nada
     até ser recolocada (D6)."""
     from .models import DefenseDeck
@@ -290,7 +290,7 @@ def require_out_of_defense(p: Player, ids) -> None:
         return
     names = [_card_name(c) for c in Card.objects.filter(owner=p, pk__in=used).order_by("kind", "pk")]
     more = f" e mais {len(names) - 3}" if len(names) > 3 else ""
-    raise GameError(f"Cartas na defesa não lutam: {', '.join(names[:3])}{more}. Tire a defesa na Ranked ou use outras cartas.")
+    raise GameError(f"Cartas na defesa não lutam: {', '.join(names[:3])}{more}. Tire a defesa no Competitivo ou use outras cartas.")
 
 
 def draft_card_ids(team_card_id, slots) -> set[int]:
@@ -413,7 +413,7 @@ def perk_progress(p: Player) -> dict:
     owned = owned_perks(p)
     days = {timezone.localtime(t).date() for t in Ledger.progress(p).filter(action="chest_free").values_list("created", flat=True)}
     return {"chests_opened": chests_opened(p), "has_repair_all": int("repair_all" in owned),
-            "has_dashboard": int("dashboard" in owned), "free_chest_days": len(days), "decks_saved": p.decks_saved,
+            "free_chest_days": len(days), "decks_saved": p.decks_saved,
             "items_for_auto": have["items_repaired"] if "repair_all" in owned else 0,
             "has_deck": int(p.decks.exists()), "battles_watched": p.matches.filter(watched=True).count(),
             "wheel_spins": Ledger.progress(p).filter(action="wheel_spin").count(), **have}
@@ -491,7 +491,7 @@ def owned_perks(p: Player) -> list[str]:
 
 
 def perk_visible(perk_id: str) -> bool:
-    return (perk_id in P.PERKS and "pack" not in P.PERKS[perk_id]
+    return (perk_id in P.PERKS and "pack" not in P.PERKS[perk_id] and not P.PERKS[perk_id].get("retired")
             and (perk_id != "wheel_multi" or settings.DOTA86_WHEEL_ON))
 
 

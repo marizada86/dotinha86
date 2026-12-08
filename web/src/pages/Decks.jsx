@@ -222,8 +222,8 @@ export default function Decks({ ctx }) {
       body: (
         <>
           <p><b>{deck.name || "Sem nome"}</b> será excluído. As cartas dele continuam na sua coleção e as partidas antigas ficam no histórico.</p>
-          {isDefense && <p className="small">Este deck é a sua <b>defesa na Ranked</b>: ela continua como está até você definir outra.</p>}
-          {decks.length === 1 && <p className="small">É o seu único deck salvo. Alguns desafios da Carreira e a Ranked exigem um deck salvo.</p>}
+          {isDefense && <p className="small">Este deck é a sua <b>defesa no Competitivo</b>: ela continua como está até você definir outra.</p>}
+          {decks.length === 1 && <p className="small">É o seu único deck salvo. Alguns desafios da Carreira e o Competitivo exigem um deck salvo.</p>}
         </>
       ) });
     if (!ok) return;

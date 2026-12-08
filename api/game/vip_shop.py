@@ -114,7 +114,7 @@ def catalog(player):
 @transaction.atomic
 def checkout(player, sku, key, price):
     if not enabled():
-        raise S.GameError("Loja VIP indisponível.")
+        raise S.GameError("Compra em Diamantes indisponível.")
     key = UUID(str(key))
     player = Player.objects.select_for_update().get(pk=player.pk)
     test_realm = sandbox()
@@ -126,7 +126,7 @@ def checkout(player, sku, key, price):
 
     offer = offers().get(sku)
     if offer is None or type(price) is not int or offer["price"] != price:
-        raise S.GameError("Oferta ou preço inválido. Atualize a Loja VIP.")
+        raise S.GameError("Oferta ou preço inválido. Atualize a aba Diamantes.")
     if legacy_blocks(sku, blocking_legacy(player)):
         raise S.GameError("Conclua ou aguarde a compra em Marizetes antes de comprar em Diamantes.")
     perk, pack = offer.get("perk"), offer.get("pack")

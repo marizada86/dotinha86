@@ -33,10 +33,12 @@ export function Items({ patch }) {
   );
 }
 
-export default function PatchNotes() {
+export default function PatchNotes({ onUnread }) {
   const [st, setSt] = useState(null);
   const [busy, setBusy] = useState(false);
   useEffect(() => { api("patch-notes").then(setSt).catch(() => {}); }, []);
+  const unseen = st?.unseen;
+  useEffect(() => { if (unseen != null) onUnread?.(Boolean(unseen)); }, [unseen]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!st || !st.patches.length) return null;
 
   const [latest, ...older] = st.patches;

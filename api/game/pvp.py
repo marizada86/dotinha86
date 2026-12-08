@@ -8,7 +8,7 @@
   limite diário. Ranking (Elo) só contra humanos da faixa, no máximo `PVP_RANKED_PER_DEFENDER` por dia contra o mesmo
   defensor. Defesa vencida em partida ranqueada paga Pontos pequenos ao defensor (até `PVP_DEFENSE_DAILY` por dia).
 - Conta playtester (PLAN-DOTA86-011): o desafio é casual e não mexe no defensor (PT5).
-- Trava (PLAN-DOTA86-013 D7): defesa, lista e partida exigem a conquista "Pronto para a Ranked" (playtester entra).
+- Trava (PLAN-DOTA86-013 D7): defesa, lista e partida exigem a conquista "Pronto para o Competitivo" (playtester entra).
 Regras numéricas só em `dota86.economy` e `dota86.strength`.
 """
 from __future__ import annotations
@@ -235,8 +235,8 @@ def battle(player_id: int, deck_id: int, kind: str, opp_id: int) -> Match:
     deck = Deck.objects.filter(pk=deck_id, owner=p).first()
     if deck is None:
         raise GameError("Deck inexistente")
-    if not DefenseDeck.objects.filter(player=p).exists():      # só joga a Ranked quem está defendendo (PLAN-DOTA86-067 D8)
-        raise GameError("Ative uma defesa para jogar a Ranked")
+    if not DefenseDeck.objects.filter(player=p).exists():      # só joga o Competitivo quem está defendendo (PLAN-DOTA86-067 D8)
+        raise GameError("Ative uma defesa para jogar o Competitivo")
     cat = S.catalog()
     casual = playtest.is_casual(p)
     S.require_out_of_defense(p, deck.card_ids())

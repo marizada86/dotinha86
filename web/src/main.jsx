@@ -17,6 +17,8 @@ import Decks from "./pages/Decks.jsx";
 import Roster from "./pages/Roster.jsx";
 import Pve from "./pages/Pve.jsx";
 import { OldMatches, withHistory, withTestHistory } from "./pages/Matches.jsx";
+import { ALIAS, sectionOf, tabsFor } from "./sections.js";
+import { TodayMenu, useTodayRows } from "./Today.jsx";
 import GuidePage from "./pages/GuidePage.jsx";
 import Achievements from "./pages/Achievements.jsx";
 import Requests from "./pages/Requests.jsx";
@@ -57,30 +59,44 @@ import PanelAccounts from "./pages/PanelAccounts.jsx";
 
 // Modos com a aba "Histórico" (PLAN-DOTA86-025 M2).
 const PveMode = withHistory(Pve, "pve", "Modo Carreira");
-const PvpMode = withHistory(PvpPage, "pvp", "Ranked");
+const PvpMode = withHistory(PvpPage, "pvp", "Competitivo", false);   // as abas são as da seção
 const PlaytestMode = withTestHistory(Playtest);
 
-// Navegação agrupada (PLAN-DOTA86-032 B-001, SPEC-DOTA86-026): [grupo, [[id, rótulo, página, glifo?]]]. Grupo null =
-// sem título. A ordem é a de uso: jogar, cuidar do time, comprar, o resto.
+// Navegação agrupada (PLAN-DOTA86-032 B-001; 10 itens no PLAN-DOTA86-074 §2.1): [grupo, [[id, rótulo, página]]]. Grupo
+// null = sem título. As telas irmãs de um item viram abas (sections.js).
 const NAV = [
   [null, [["inicio", "Início", Dashboard]]],
-  ["Jogar", [["pve", "Modo Carreira", PveMode], ["pvp", "Ranked", PvpMode], ["pvp-diamantes", "Duelo de teste", DiamondPvp]]],
-  ["Meu time", [["decks", "Decks", Decks], ["colecao", "Coleção", Collection], ["elenco", "Elenco", Roster], ["combate", "Oficina", CombatShop]]],
-  ["Loja", [["loja", "Loja", Shop], ["loja-vip", "Loja VIP", VipShop, "crystal"], ["roleta", "Roleta", Wheel], ["marizetes", "Dotinha+", Marizetes, "crown-plus"]]],
-  ["Social", [["comunidade", "Comunidade", Community], ["amigos", "Amigos", Friends], ["trocas", "Trocas", Trades], ["leilao", "Leilão", Auctions]]],
-  ["Mais", [["conquistas", "Conquistas", Achievements], ["pedidos", "Pedir personagem", Requests], ["log", "Log", Log]]],
+  ["Jogar", [["pve", "Carreira", PveMode], ["pvp", "Competitivo", PvpMode]]],
+  ["Meu time", [["decks", "Decks", Decks], ["elenco", "Elenco", Roster], ["colecao", "Coleção", Collection], ["combate", "Oficina", CombatShop]]],
+  ["Gastar", [["loja", "Loja", Shop]]],
+  ["Social", [["trocas", "Mercado", Trades], ["comunidade", "Comunidade", Community]]],
 ];
+// Páginas que são aba de um item do menu: a rota continua a mesma de antes.
+const TAB_PAGES = [["pvp-diamantes", "Desafio apostado", DiamondPvp], ["loja-vip", "Diamantes", VipShop], ["roleta", "Roleta", Wheel],
+  ["marizetes", "Dotinha+", Marizetes], ["leilao", "Leilão", Auctions], ["amigos", "Amigos", Friends],
+  ["conquistas", "Conquistas", Achievements], ["pedidos", "Pedir personagem", Requests], ["log", "Log", Log]];
 // Modo playtester (PLAN-DOTA86-011, SPEC-012 PT3): grupo do menu só para contas com a permissão.
 const PLAYTEST_NAV = ["Teste", [["playtest", "Modo playtester", PlaytestMode]]];
 const PANEL_NAV = ["Painel", [["painel/moderacao", "Moderação", Moderation], ["painel/operacao", "Operação", PilotOperations],
   ["painel/contas", "Contas", PanelAccounts], ["painel/comunidade", "Comunidade", PanelCommunity],
   ["painel/mural", "Mural", PanelPosts]]];
-const PAGES = [...NAV, PLAYTEST_NAV, PANEL_NAV].flatMap(([, items]) => items);
-// Apelidos das rotas (PLAN-DOTA86-025 §13, Q13): as rotas internas continuam #/pve e #/pvp.
-const ALIAS = { carreira: "pve", ranked: "pvp", novidades: "log" };
+const PAGES = [...[...NAV, PLAYTEST_NAV, PANEL_NAV].flatMap(([, items]) => items), ...TAB_PAGES];
 // Rotas internas, fora do menu (guia vivo da bíblia visual, §12).
 const HIDDEN_PAGES = [["biblia", "Bíblia visual", Bible], ["partidas", "Partidas", OldMatches], ["avisos", "Avisos", Community],
   ["perfil", "Perfil", Profile]];
+
+// Abas das telas irmãs: links comuns, para cada uma manter a própria rota.
+function SectionTabs({ tabs }) {
+  if (tabs.length < 2) return null;
+  return (
+    <nav className="chips section-tabs" aria-label="Seções da página">
+      {tabs.map((t) => (
+        <a key={t.route} data-guide={`aba.${t.route}`} className={`chip ${t.on ? "on" : ""}`} href={`#/${t.route}`}
+          aria-current={t.on ? "page" : undefined}>{t.label}</a>
+      ))}
+    </nav>
+  );
+}
 
 const DISCLAIMER = "Dotinha86 é um fan game sem afiliação com a Valve. Dota 2 é marca da Valve Corporation.";
 
@@ -170,7 +186,7 @@ function Shell() {
   const confirm = useConfirm();
   const guide = useGuide();
   const guardRef = useRef(null);
-  const route = useHash(guardRef, confirm).split("?")[0];
+  const [route, query] = useHash(guardRef, confirm).split("?");
   const page = ALIAS[route] ?? route;
   const toasts = useToasts();
   const [navOpen, setNavOpen] = useState(false);
@@ -278,6 +294,7 @@ function Shell() {
   }, [freshKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => { setLockPlayer(state === "ready" ? me?.player : null); }, [state, me?.player]);   // trava da batalha é por conta
+  const todayRows = useTodayRows(state === "ready" ? me : null);
   if (state === "loading") return <p className="muted" style={{ padding: 20 }}>Carregando…</p>;
   if (state === "login") return <Login onDone={refresh} />;
   if (state === "error" || !me || !cat) return <p className="bad" style={{ padding: 20 }}>A API não respondeu. Ela está rodando?</p>;
@@ -291,11 +308,13 @@ function Shell() {
   const toggleGuide = () => { if (!guideOpen) guideWasOpen.current = "click"; setGuideOpen(!guideOpen); };
   // "Sim, tenho certeza": a janela de um grupo desligado já responde sim (o resultado sai no aviso de sempre)
   const ask = (opts) => (skips(me, opts.sure) ? Promise.resolve(true) : confirm(opts));
-  const ctx = { me, cat, refresh, notify, confirm: ask, guide: tour, touring: Boolean(guide.active), openNick: () => setNickOpen(true), logout: async () => { await api("auth/logout", {}); setState("login"); }, go: (id) => (window.location.hash = `/${id}`),
+  const ctx = { me, cat, refresh, todayRows, notify, confirm: ask, guide: tour, touring: Boolean(guide.active), openNick: () => setNickOpen(true), logout: async () => { await api("auth/logout", {}); setState("login"); }, go: (id) => (window.location.hash = `/${id}`),
     openGuide: () => { guideWasOpen.current = "click"; setGuideOpen(true); },
     openManual: (section) => { guideReturn.current = document.activeElement; guideWasOpen.current = "click"; setGuideView({ tab: "manual", section: section ?? null, nonce: Date.now() }); setGuideOpen(true); },
     setLeaveGuard: (fn) => { guardRef.current = fn; } };
   const t = me.today;
+  const history = /(^|&)(aba=historico|partida=)/.test(query ?? "");
+  const section = sectionOf(page);
   const panelPermissions = { "painel/moderacao": me.moderation?.view, "painel/operacao": me.pilot_operations,
     "painel/contas": me.manage_panel_accounts, "painel/comunidade": me.community?.manage,
     "painel/mural": me.community?.posts?.moderate };
@@ -315,21 +334,23 @@ function Shell() {
         {navigation.map(([group, items]) => (
           <div key={group ?? "inicio"} className="nav-group">
             {group && <span className="nav-title">{group}</span>}
-            {items.filter(([id]) => (id !== "roleta" || me.wheel) && (id !== "loja-vip" || me.vip_shop)
-              && (id !== "pvp-diamantes" || me.diamond_pvp) && (id !== "comunidade" || me.community)).map(([id, label, , icon]) => (
-              <a key={id} data-guide={`nav.${id}`} className={`nav ${page === id ? "on" : ""}`} href={`#/${id}`} aria-current={page === id ? "page" : undefined}>
-                <span>{label}</span>{icon && <Glyph id={icon} size={16} className="nav-ico" />}
-                {(id === "trocas" || id === "leilao") && !me.market && <span className="nav-lock">por convite</span>}
-                {id === "pve" && !me.locks?.pve && <NavDeckPower version={me} />}
-                {id === "pvp" && !me.locks?.pvp && <NavRating value={me.rating} />}
-                {id === "loja" && <NavChestDot me={me} />}
-                {id === "comunidade" && <NavPolls community={me.community} />}
-                {id === "painel/mural" && <NavQueue posts={me.community?.posts} />}
-                {id === "elenco" && <NavSponsorship sponsorship={me.sponsorship} />}
-                {id === "roleta" && <NavWheelSpins wheel={me.wheel} />}
-                {me.locks?.[id] && <span className="nav-lock">trancada<span className="sr-only">: precisa da conquista {me.locks[id].name}</span></span>}
-              </a>
-            ))}
+            {items.map(([id, label]) => {
+              // o item fica marcado em qualquer aba da sua seção; painel e playtester não têm abas
+              const on = page === id || section === id;
+              return (
+                <a key={id} data-guide={`nav.${id}`} className={`nav ${on ? "on" : ""}`} href={`#/${id}`} aria-current={on ? "page" : undefined}>
+                  <span>{label}</span>
+                  {id === "trocas" && !me.market && <span className="nav-lock">por convite</span>}
+                  {id === "pve" && !me.locks?.pve && <NavDeckPower version={me} />}
+                  {id === "pvp" && !me.locks?.pvp && <NavRating value={me.rating} />}
+                  {id === "loja" && <><NavChestDot me={me} /><NavWheelSpins wheel={me.wheel} /></>}
+                  {id === "comunidade" && <NavPolls community={me.community} />}
+                  {id === "painel/mural" && <NavQueue posts={me.community?.posts} />}
+                  {id === "elenco" && <NavSponsorship sponsorship={me.sponsorship} />}
+                  {me.locks?.[id] && <span className="nav-lock">trancado<span className="sr-only">: precisa da conquista {me.locks[id].name}</span></span>}
+                </a>
+              );
+            })}
           </div>
         ))}
         <div style={{ flex: 1 }} />
@@ -355,14 +376,12 @@ function Shell() {
         <span className="brand top-brand">Dotinha<span>86</span></span>
         <Coin kind="points" value={me.points} />
         <Coin kind="fragments" value={me.fragments} />
-        <DayCounter label="Baú grátis" value={t.free_chests_claimed} cap={t.free_chests_cap}
-          onClick={() => ctx.go(me.perks?.includes("quick_open") ? "loja?abrir-gratis" : "loja")}
-          hint={me.perks?.includes("quick_open") ? "Baú grátis do dia: um clique abre." : "Baú grátis do dia: abra na Loja."} />
+        <TodayMenu rows={todayRows} page={page} />
         <DayCounter label="Partidas cheias" value={t.full_reward_matches} cap={t.full_reward_cap} doneText="esgotadas"
           hint={`Partidas de hoje com recompensa cheia. Depois do limite, a recompensa cai para ${Math.round(me.prices.after_cap_mult * 100)}%.${me.vip ? "" : ` Com Dotinha+: ${me.vip_offer.limits.full_reward_matches} por dia.`}`} />
         <span className="spacer" />
         {me.title && <a href="#/conquistas" className="top-title" aria-label={`Título: ${me.title.text}. Abrir conquistas`}><TitleTag title={me.title} small /></a>}
-        {me.vip_shop && <a className="pill vip-balance" href="#/loja-vip" aria-label={`${diamonds(me.vip_shop.available)}. Abrir Loja VIP`}>
+        {me.vip_shop && <a className="pill vip-balance" href="#/loja-vip" aria-label={`${diamonds(me.vip_shop.available)}. Abrir a aba Diamantes`}>
           <Glyph id="crystal" size={18} />
           <b>{me.vip_shop.available}</b>
           <span className="vip-balance-label">{me.vip_shop.available === 1 ? "Diamante" : "Diamantes"}</span>
@@ -378,10 +397,11 @@ function Shell() {
         <ClockMenu clock={me.clock} page={page} />
         <button type="button" ref={guideBtnRef} data-guide="nav.guia" className={`guide-toggle ${guideOpen ? "on" : ""}`}
           aria-controls="guia" aria-expanded={guideOpen} onClick={toggleGuide}>
-          <Glyph id={guideOpen ? "close" : "pos"} size={16} /> Guia
+          <Glyph id={guideOpen ? "close" : "pos"} size={16} /> <span className="top-word">Guia</span>
         </button>
       </header>
       <main className="main" inert={navOpen || undefined}>
+        <SectionTabs tabs={tabsFor(page, me, history)} />
         {page === "pve" && me.locks?.pve
           ? <LockedPage ctx={ctx} lock={me.locks.pve} page="Modo Carreira" guide="pve.lock" />
           : <CardSkins.Provider value={page === "colecao" ? me.vip_shop?.skins : null}>

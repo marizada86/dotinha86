@@ -6,7 +6,7 @@ import { currentLock, isWatching, subscribe } from "./battleLock.js";
 import { dismissMatch, dismissedIds, visibleUnseen } from "./unseen.js";
 import "./battle.css";
 
-const MODE = { pve: "Carreira", career: "Carreira", pvp: "Ranked" };
+const MODE = { pve: "Carreira", career: "Carreira", pvp: "Competitivo" };
 
 /**
  * Aviso de batalha não vista: a partida já foi contada no servidor, mas a janela não chegou ao fim (janela ou aba fechada,

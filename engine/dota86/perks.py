@@ -89,7 +89,7 @@ PERKS = {
     "quick_open": {
         "name": "Quick abrir",
         "family": "Quick",
-        "description": "Abrir o baú grátis do dia de qualquer tela, pelo contador do topo.",
+        "description": "Abrir o baú grátis do dia de qualquer tela, pelo botão Agora.",
         "need": {"kind": "chests_opened", "count": 10},
         "need_text": "abrir baús",
         "unit": "baús abertos",
@@ -112,14 +112,15 @@ PERKS = {
         "need_text": "abrir o baú grátis",
         "unit": "dias com o baú grátis aberto",
         "fragments": 200,
+        "retired": True,                   # PLAN-DOTA86-074 §2.2: a informação virou o "Agora", livre para todos
     },
     "card_marks": {
         "name": "Monitor de cartas",
         "family": "Painel",
         "description": "Selos na Coleção: desgastada, pronta para fundir e repetida.",
-        "need": {"kind": "has_dashboard", "count": 1},
-        "need_text": "ter o Dashboard",
-        "unit": "Dashboard liberado",
+        "need": {"kind": "free_chest_days", "count": 3},
+        "need_text": "abrir o baú grátis",
+        "unit": "dias com o baú grátis aberto",
         "fragments": 150,
     },
     "deck_helper": {

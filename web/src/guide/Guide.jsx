@@ -6,6 +6,7 @@ import { createContext, useCallback, useContext, useEffect, useLayoutEffect, use
 import { api } from "../api.js";
 import { Glyph } from "../Icons.jsx";
 import { taskById } from "./tasks.js";
+import { sectionOf } from "../sections.js";
 import "./guide.css";
 
 const GuideCtx = createContext(null);
@@ -22,7 +23,9 @@ const WAIT_MS = 900;    // tempo esperando o alvo aparecer antes de mostrar o ba
 const SETTLE_MS = 1500; // tempo em que o tutorial ainda corrige a rolagem se o layout mudar
 
 const pageOf = () => window.location.hash.replace(/^#\/?/, "").split("?")[0] || "inicio";
-const routeDone = (step) => Boolean(step?.advance?.route) && step.advance.route === pageOf();
+// passo do menu: qualquer aba da seção já satisfaz (quem está em Conquistas não precisa voltar à Comunidade)
+const routeDone = (step) => Boolean(step?.advance?.route)
+  && (step.advance.route === pageOf() || (step.target?.startsWith("nav.") && step.advance.route === sectionOf(pageOf())));
 const isClick = (step) => Boolean(step?.advance?.click);
 
 function visible(el) {
