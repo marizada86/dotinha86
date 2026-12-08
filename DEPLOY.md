@@ -72,6 +72,10 @@ ele for um valor de desenvolvimento ou se `DOTA86_PUBLIC_URL` não for `https://
 | `DOTA86_WALLET_ENABLED` | | `0` | `0` | carteira (rc6b); exige a federação |
 | `DOTA86_WALLET_BUNDLES_ENABLED` | | `0` | `0` | pacotes de 3/6/12 meses |
 | `DOTA86_WALLET_PERKS_ENABLED` | | `0` | `0` | Melhorias por 1 Marizete; só depois dos produtos `dota86_perk_*` na Central |
+| `DOTA86_VIP_SHOP_ENABLED` | | `0` | `0` | Loja VIP em Diamantes; não desligar depois que existir Diamante |
+| `DOTA86_DIAMOND_SOURCE` | | vazio | vazio | porta de entrada dos Diamantes; `marizetes` = conversão 1:1 e fim da venda em Marizetes; exige a Loja VIP |
+| `DOTA86_DIAMOND_ACCEPT_TEST` | | `0` | `0` | `1` só em ambiente de testes: aceita saldo de teste; a API e o worker precisam do mesmo valor |
+| `DOTA86_WHEEL_DIAMONDS` | | `0` | `0` | Roleta paga Diamantes no lugar do mês de Dotinha+; exige a Loja VIP |
 | `DOTA86_WALLET_PROJECTOR_SECRET` | **sim** | — | gerada (rc6b) | ≥ 32 caracteres; obrigatória com a carteira ligada |
 | `DOTA86_ART` | | `procedural` | `official` | `official` liga imagens oficiais e fotos dos pros (vêm do pacote de arte); no beta aberto volta a `procedural` |
 | `DOTA86_WARM_CACHES` | | `0` | `1` | aquece o índice dos bots ao subir (grava em `/tmp`) |

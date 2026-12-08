@@ -76,7 +76,7 @@ export default function Manual({ ctx, section, nonce, onClose }) {
             <a className="small" href={`#/${s.screen}`} onClick={() => {
               // abaixo de 1600 px a lateral cobre a tela: fecha para a página aparecer
               if (onClose && window.matchMedia("(max-width: 1599px)").matches) onClose();
-            }}>Ver na tela: {SCREEN[s.screen]}</a>
+            }}>Ver na tela: {s.screen === "marizetes" && n?.diamonds_only ? "Dotinha+" : SCREEN[s.screen]}</a>
           )}
         </section>
       ))}

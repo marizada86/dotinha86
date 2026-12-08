@@ -7,6 +7,7 @@ from django.views.decorators.http import require_GET
 from dota86 import manual
 
 from . import community as CM
+from . import diamond_gate
 from . import founder
 from . import posts as PS
 from . import sponsorship as SPN
@@ -25,6 +26,8 @@ def manual_numbers(request, p):
         numbers["wheel_on"] = 1
         if WH.pays_diamonds():
             numbers["wheel_diamonds"] = 1
+    if diamond_gate.is_open():             # com a porta dos Diamantes aberta, o Manual deixa de vender em Marizetes
+        numbers["diamonds_only"] = 1
     if SPN.enabled():                      # idem o Patrocínio
         numbers["sponsorship_on"] = 1
     if CM.enabled():                       # idem a Comunidade

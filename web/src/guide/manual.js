@@ -384,9 +384,26 @@ const diamondBlock = (b) => {
 };
 const wheelSection = (n) => (n.wheel_diamonds ? { ...WHEEL_SECTION, blocks: WHEEL_SECTION.blocks.map(diamondBlock) } : WHEEL_SECTION);
 
+// Porta dos Diamantes aberta (PLAN-DOTA86-073, L4): nada mais é vendido em Marizetes (`diamonds_only`).
+const DIAMOND_TEXT = [
+  ["Com conta Marizverso e a venda ligada, há um segundo caminho: um Marizete libera na hora, sem o uso e sem Fragmentos (cada vaga de deck também).",
+    "Há um segundo caminho: na Loja VIP, um Diamante libera na hora, sem o uso e sem Fragmentos (cada vaga de deck também)."],
+  ["queimar carta que não é da Forja e Marizetes sempre confirmam.", "queimar carta que não é da Forja e gastar Diamantes sempre confirmam."],
+  ["Quando a Loja VIP está disponível, ela mostra os planos e os preços em Diamantes.", "O Dotinha+ é comprado com Diamantes, na Loja VIP."],
+  ["Marizetes ficam na carteira Marizverso. Cotações antigas mantêm o valor e a moeda da confirmação original.",
+    "Marizetes servem só para virar Diamantes, um por um, na tela Dotinha+, sem volta. Compras antigas mantêm o valor e a moeda da confirmação original."],
+];
+const diamondText = (text) => DIAMOND_TEXT.reduce((out, [from, to]) => out.replace(from, to), text);
+const diamondsOnly = (s) => ({
+  ...s,
+  ...(s.id === "dotaplus" ? { title: "Dotinha+" } : {}),
+  blocks: s.blocks.map((b) => (typeof b === "string" ? diamondText(b) : b.list ? { ...b, list: b.list.map(diamondText) } : b)),
+});
+
 export const sectionsFor = (n) => {
   const base = n?.fights_on ? SECTIONS.map(fightSection) : SECTIONS;
-  const sections = n?.founder_on ? base.map(founderSection) : base;
+  const founders = n?.founder_on ? base.map(founderSection) : base;
+  const sections = n?.diamonds_only ? founders.map(diamondsOnly) : founders;
   const withWheel = n?.wheel_on ? [...sections, wheelSection(n)] : sections;
   const withSponsorship = n?.sponsorship_on ? [...withWheel, SPONSORSHIP_SECTION] : withWheel;
   const withCommunity = n?.community_on ? [...withSponsorship, COMMUNITY_SECTION] : withSponsorship;

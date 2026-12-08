@@ -94,7 +94,8 @@ export default function Marizetes({ ctx }) {
     setBusy(false);
   };
 
-  const heading = <div className="row page-head"><h1 style={{ margin: 0 }}>Dotinha+ e Marizetes</h1><HelpLink ctx={ctx} place="marizetes" /></div>;
+  // com a porta aberta (`vip_only`) a tela é só do Dotinha+; a carteira Marizverso vira parte do bloco "Converter"
+  const heading = <div className="row page-head"><h1 style={{ margin: 0 }}>{data?.vip_only ? "Dotinha+" : "Dotinha+ e Marizetes"}</h1><HelpLink ctx={ctx} place="marizetes" /></div>;
   const founder = <FounderBanner ctx={ctx} />;
   if (!data) return <div className="grid">{heading}{founder}{error && <div className="error">{error}</div>}</div>;
   // `plans` traz o catálogo inteiro; `products` fica vazio quando os planos passam para a Loja VIP
@@ -146,6 +147,15 @@ export default function Marizetes({ ctx }) {
       {!STEPS.some(([k]) => k === quote.state) && <p className="small">{converting ? "Conversão" : "Compra"}: <b>{STATE[quote.state] ?? quote.state}</b></p>}
     </>
   );
+  const wallet = !central ? (
+    <p className="muted">Entre com a conta Marizverso para {vipOnly ? "converter" : "usar"} Marizetes.</p>
+  ) : (
+    <>
+      <div className="stat"><MarizeteIcon size={28} /> {data.snapshot?.balance ?? "—"} <span className="small muted">Marizetes</span></div>
+      {data.snapshot_error && <p className="small bad">{errorText(data.snapshot_error)}</p>}
+      {expired && <button type="button" className="primary" onClick={renew}>Renovar conta Marizverso</button>}
+    </>
+  );
   return (
     <div className="grid">
       {heading}
@@ -182,39 +192,32 @@ export default function Marizetes({ ctx }) {
         </table>
       </div>
       {error && <div className="error">{error}</div>}
-      <div className={`grid ${data.enabled ? "cols-2" : ""}`}>
+      <div className={`grid ${data.enabled && !vipOnly ? "cols-2" : ""}`}>
         <div className="panel">
           <h3>Sua assinatura</h3>
           {data.subscriber
             ? <p><b className="ok">Dotinha+ ativo</b>{data.subscriber_until && <> até <b>{date(data.subscriber_until)}</b></>}</p>
             : <p className="muted">Você não é assinante.</p>}
           <p className="small muted">
-            {vipOnly ? "Marizetes ficam na carteira Marizverso. A Loja VIP usa Diamantes." :
+            {vipOnly ? "O Dotinha+ é comprado com Diamantes, na Loja VIP." :
               "Marizetes vêm de doações ao Marizverso e nunca compram Pontos, Fragmentos ou cartas avulsas."}
           </p>
           {!data.enabled && !me.vip_shop && <p className="small muted">A compra do Dotinha+ com Marizetes ainda não está disponível neste ambiente.</p>}
         </div>
-        {data.enabled && <div className="panel">
+        {data.enabled && !vipOnly && <div className="panel">
           <h3>Carteira Marizverso</h3>
-          {!central ? (
-            <p className="muted">Entre com a conta Marizverso para usar Marizetes.</p>
-          ) : (
-            <>
-              <div className="stat"><MarizeteIcon size={28} /> {data.snapshot?.balance ?? "—"} <span className="small muted">Marizetes</span></div>
-              {data.snapshot_error && <p className="small bad">{errorText(data.snapshot_error)}</p>}
-              {expired && <button type="button" className="primary" onClick={renew}>Renovar conta Marizverso</button>}
-            </>
-          )}
+          {wallet}
         </div>}
       </div>
 
-      {(canConvert || unfinished.length > 0 || converting) && (
+      {(canConvert || unfinished.length > 0 || converting || (vipOnly && data.enabled)) && (
         <div className="panel grid">
           <h3 style={{ margin: 0 }}>Converter Marizetes em Diamantes</h3>
           <p className="small muted" style={{ margin: 0 }}>
             1 Marizete vira 1 Diamante, para usar na Loja VIP. Não dá para voltar atrás: Diamante não volta a ser Marizete.
             {data.diamonds?.conversion_test && " Nesta fase de testes, os Diamantes são zerados na estreia do jogo."}
           </p>
+          {vipOnly && data.enabled && <div>{wallet}</div>}
           {me.vip_shop && <p style={{ margin: 0 }}>Você tem <b>{me.vip_shop.available} Diamantes</b>. <a href="#/loja-vip">Ir à Loja VIP</a></p>}
           {canConvert && (
             <form className="row" onSubmit={(e) => { e.preventDefault(); ask(DIAMONDS, wanted); }}>

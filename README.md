@@ -13,7 +13,7 @@ O que o jogo tem:
 - partida **por lutas** em três trilhas, com torres e trono, vista numa janela de batalha;
 - Ranked (PvP assíncrono) por índice de força de 0 a 25, conquistas, Guia, Manual, conta Marizverso;
 - quadro de Avisos, notas de patch, Perfil, Coleção nos modos Colecionador e Combate;
-- assinatura Dotinha+ com Marizetes;
+- assinatura Dotinha+ e Melhorias por Marizetes ou, na Loja VIP, por Diamantes (com a porta dos Diamantes aberta, só por Diamantes);
 - Pacote Fundador por Pix, visível só para contas playtester (liberação manual).
 
 Catálogo: 346 cartas (60 heróis, 60 itens completos e 16 iniciais, 175 pro-players, 35 times).

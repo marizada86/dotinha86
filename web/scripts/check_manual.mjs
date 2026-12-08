@@ -60,6 +60,14 @@ check("Roleta em mês de Dotinha+", roleta(fights).includes("Um mês de Dotinha+
 check("Roleta em Diamantes", roleta(diamantes).includes("{wheel.diamonds} Diamantes: {wheel.odds.vip|chance}.")
   && roleta(diamantes).includes("Diamantes na Roleta") && !roleta(diamantes).includes("Um mês de Dotinha+")
   && !roleta(diamantes).includes("{wheel.vip_days}"));
+// PLAN-DOTA86-073 L4: com a porta aberta, o Manual não vende nada em Marizetes
+const tudo = (m) => sectionsFor(m).flatMap((s) => sectionText(s)).join(" ");
+const soDiamantes = { ...fights, diamonds_only: 1 };
+check("Porta fechada: segundo caminho em Marizete", tudo(fights).includes("um Marizete libera na hora"));
+check("Porta aberta: sem venda em Marizetes", !/um Marizete libera|e Marizetes sempre|Quando a Loja VIP está disponível, ela mostra/.test(tudo(soDiamantes)));
+check("Porta aberta: textos novos", ["um Diamante libera na hora", "gastar Diamantes sempre confirmam", "comprado com Diamantes",
+  "só para virar Diamantes"].every((t) => tudo(soDiamantes).includes(t)));
+check("Porta aberta: título", sectionsFor(soDiamantes).find((s) => s.id === "dotaplus").title === "Dotinha+");
 // PLAN-DOTA86-064: a seção do Patrocínio só aparece com ele ligado
 check("Patrocínio desligado", !sectionsFor(duels).some((s) => s.id === "patrocinio"));
 check("Patrocínio ligado", sectionsFor(fights).some((s) => s.id === "patrocinio"));

@@ -1,6 +1,15 @@
 {
   "patches": [
     {
+      "version": "2026-12-07.10",
+      "date": "2026-12-07",
+      "title": "Compras em Diamantes",
+      "feature": "diamonds_only",
+      "items": [
+        {"kind": "ajuste", "text": "Dotinha+ e Melhorias agora são comprados só com Diamantes, na Loja VIP. Marizetes viram Diamantes, um por um, na tela Dotinha+, sem volta. O que você já tinha continua na conta."}
+      ]
+    },
+    {
       "version": "2026-12-07.9",
       "date": "2026-12-07",
       "title": "Diamantes na Roleta",
