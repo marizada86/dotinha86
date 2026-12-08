@@ -153,3 +153,28 @@ Autorização: "Sim, preparar pacote".
 - 16:08 UTC, porta dos Diamantes: aberta na API e no worker, 0 pendências, 1 conversão `delivered` (16).
 - Nota `2026-12-08.5` levada à `main` (commit local autorizado, sem push).
 - Pendente: conferência das telas pelo dono.
+
+## Pacote do lote B e descarte do lote E (2026-12-08)
+
+- Lote E descartado pelo dono ("lote e pode descartar, não gostei, vou deixar como estar"); cópia fora do git em
+  `.atena/generated/descartados/lote-e-074/`.
+- Pacote do lote B autorizado ("Sim, preparar o pacote"). Branch local `publicacao/074-lote-b`: `cfabfa5` + `053de75`
+  (cherry-pick de `9c53335`) + `e67083a` (nota `2026-12-08.7`). Sem o PLAN-DOTA86-075.
+- Na cópia: motor 269 OK; API 727 OK (1 pulado); web `test:*` (22) e build OK.
+- `Dota86-e67083ae97d3.tar` sha256 `1d7b9514c23a8cce305b51302e0f8e21b923403010f9d18e3079964691c4a4ec`; arte igual;
+  sem migração, Docker ou dependência nova.
+- Atenção: o pacote B-006 (`8acd868a8606`, outra frente, nota `2026-12-08.6`) parte da mesma base; quem publicar depois
+  precisa ser refeito por cima do primeiro.
+- Publicação: feita (abaixo). Merge do lote B na `main`: pendente (`Pve.jsx` sem commit do PLAN-075).
+- Nota `2026-12-08.7` levada à `main` e registros commitados (commit local autorizado, sem push).
+
+## Publicação do lote B no dota86-dev (pelo dono, 2026-12-08)
+
+- 21:09 UTC: `PASS dota86-dev atualizado: cfabfa594b4f -> e67083ae97d3`; backup restaurado e enviado ao Drive, sem
+  migração aplicada, sondas públicas ok (arte oficial incluída).
+- 21:10 UTC: `PASS sobreposições reaplicadas`; os cinco serviços da aplicação em `e67083ae97d3`, banco saudável,
+  Comunidade, Mural, Mercado, Roleta, Fundador e carteira ligados, última migração `0059`.
+- 21:13 UTC: `PASS ver` da porta dos Diamantes: aberta na API e no worker, 0 pendências, 1 conversão `delivered` (16).
+- O B-006 não estava no ar (a base era `cfabfa594b4f`): o pacote `8acd868a8606` não deve ser publicado e precisa ser
+  refeito por cima de `e67083ae97d3`.
+- Pendente: conferência das telas pelo dono (roteiro em `LOTE-B-074.md`, na branch do lote B).

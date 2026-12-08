@@ -13,7 +13,7 @@ active_plan:
     status: APPROVED
     approved_batches: ["B-001 (lote A)"]
 plan_cursor:
-  current: "Miniaturas publicadas no dota86-dev em cfabfa594b4f (2026-12-08 16:08 UTC)."
-  next: "Dono confere as telas; lote B aguarda autorização; main sem push."
+  current: "Lote B no ar (e67083ae97d3, 2026-12-08 21:09 UTC). Lote E descartado."
+  next: "Dono confere as telas; B-006 refeito por cima de e67083ae97d3; pendente o merge do lote B na main."
 suspension: null
 deferred_requests: []
