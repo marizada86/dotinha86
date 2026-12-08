@@ -15,7 +15,7 @@ active_plan:
     evidence: "Aprovo D1 a D16 / plano aprovado, acrescente ele no nosso plano atual"
     date: 2026-12-07
 plan_cursor:
-  current: "L0 (onda 3-B) e L3 publicados no dota86-dev (6eec5dbf14ed), porta dos Diamantes fechada; playtest aprovado; conta do dono resetada."
-  next: "Onda 5 publicada (b48c38990184): interruptores desligados conferidos e telas aceitas: registros commitados. Sem autorização: onda 6, L4, onda 4 e push."
+  current: "Onda 5 publicada (b48c38990184) e onda 6 ligada: Loja VIP em convivência no dota86-dev, porta dos Diamantes fechada. Push feito até 877d7b9."
+  next: "Aprovados na ordem: onda 4 (Patrocínio) e L4. Falta o commit dos registros da onda 6. Sem autorização: 7a, 7b, 8 e 9."
 suspension: null
 deferred_requests: []
