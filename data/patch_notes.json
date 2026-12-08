@@ -1,6 +1,15 @@
 {
   "patches": [
     {
+      "version": "2026-12-08.1",
+      "date": "2026-12-08",
+      "title": "Preparar desafio",
+      "items": [
+        {"kind": "novidade", "text": "Limpar inventário: um botão acima das filas tira os itens das 5 posições de uma vez. Nenhuma carta sai da coleção, e dá para descartar antes de salvar."},
+        {"kind": "ajuste", "text": "Antes de iniciar, o adversário aparece posição por posição, com o pro-player, o nível que vale na partida, o herói e o inventário. Vale na Carreira e na Ranked."}
+      ]
+    },
+    {
       "version": "2026-12-07.10",
       "date": "2026-12-07",
       "title": "Compras em Diamantes",
