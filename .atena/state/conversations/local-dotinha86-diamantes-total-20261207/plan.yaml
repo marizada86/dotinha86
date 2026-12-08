@@ -16,6 +16,6 @@ active_plan:
     date: 2026-12-07
 plan_cursor:
   current: "dota86-dev em b48c38990184 com Loja VIP (onda 6) e Patrocínio (onda 4) ligados; porta dos Diamantes fechada. Push feito até 877d7b9."
-  next: "L4 (aprovado na ordem). 26b17ae (Preparar desafio, outra sessão) commitado e não publicado. Sem autorização: 7a, 7b, 8 e 9."
+  next: "L4 com suíte OK e playtest aprovado: falta autorizar o commit. Depois, pacote com L4 e 26b17ae (conversão desligada). Sem autorização: publicação, 7a, 7b, 8 e 9."
 suspension: null
 deferred_requests: []
