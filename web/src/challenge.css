@@ -70,23 +70,74 @@ body:has(.challenge-modal) { overflow: hidden; }
   .shop-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
 }
 
-/* Campo único com as cartas completas e janela das lojas (PLAN-DOTA86-074, ajuste do playtest) */
+/* Os dois times lado a lado em miniaturas e janela das lojas (PLAN-DOTA86-074, ajustes do playtest) */
 .challenge-tools { align-items: flex-end; gap: 12px; }
-.challenge-opponent { gap: 8px; }
-.challenge-mine { border-top: 1px solid var(--pedra-600); padding-top: 12px; }
-.challenge-opponent-head { align-items: baseline; gap: 4px 12px; }
-.challenge-opponent-head p { margin: 0; }
-.challenge-team { display: grid; grid-template-columns: repeat(5, minmax(168px, 1fr)); gap: 8px; overflow-x: auto; padding: 3px; }
-.challenge-column { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-.challenge-column > .card { flex: 1 1 auto; }
-.challenge-column-pos { font-size: 12px; color: var(--texto-2); }
-.challenge-column .slot-empty { min-height: 236px; }
-.challenge-bag, .challenge button.challenge-bag { display: grid; grid-template-columns: repeat(3, 40px); gap: 3px; justify-content: center; padding: 6px; min-height: 0; background: var(--pedra-800); border: 1px solid var(--pedra-600); border-radius: var(--raio); }
-.challenge-bag i { width: 40px; height: 30px; border: 1px dashed var(--pedra-600); border-radius: var(--raio); }
+.challenge-top { display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px 12px; }
+.challenge-top > .challenge-tools { flex: 0 1 auto; align-content: center; }
+.challenge-top > .challenge-editor { flex: 1 1 420px; }
+.challenge-lineup { height: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 8px; background: var(--pedra-800); border: 2px solid var(--ouro); border-radius: var(--raio); }
+.challenge button.challenge-teamcard { display: flex; align-items: center; gap: 10px; min-height: 52px; text-align: start; }
+.challenge button.challenge-teamcard.rar-frame { border: 2px solid var(--r); }
+.challenge-teamcard > span:not(.thumb) { display: grid; }
+.challenge .challenge-teamcard-action { margin-inline-start: 8px; color: var(--ouro); font-weight: 700; }
+.challenge-lineup.missing .challenge-teamcard { justify-content: center; min-width: 220px; font-size: 16px; }
+.challenge-tactic { flex: 1 1 200px; }
+.vs-board { gap: 8px; border-top: 1px solid var(--pedra-600); padding-top: 12px; }
+.vs-heads { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.vs-head { display: flex; flex-wrap: wrap; align-content: flex-start; align-items: baseline; gap: 4px 12px; min-width: 0; }
+.vs-head-theirs { justify-content: flex-end; text-align: end; }
+.vs-rows { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.vs-row { display: grid; grid-template-columns: minmax(0, 3fr) 64px minmax(0, 2fr); grid-template-areas: "mine pos theirs"; gap: 4px 10px; padding-top: 4px; border-top: 1px solid var(--pedra-600); }
+.vs-pos { grid-area: pos; place-self: center; font-size: 12px; text-align: center; color: var(--texto-2); }
+.vs-side { display: flex; align-items: stretch; gap: 6px; min-width: 0; }
+.vs-mine { grid-area: mine; }
+.vs-theirs { grid-area: theirs; }
+.mini, .challenge button.mini { display: flex; flex: 1 1 0; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 0; min-width: 0; padding: 2px 3px 3px; line-height: 1.3; text-align: start; color: var(--texto); background: var(--pedra-800); border: 2px solid var(--r, var(--pedra-600)); border-radius: var(--raio); }
+.challenge button.mini:hover { background: var(--pedra-700); border-color: var(--r, var(--ouro)); }
+.thumb.mini-art { display: block; width: 100%; height: 46px; overflow: hidden; border: 0; }
+.thumb.mini-art .art { display: block; width: 100%; border: 0; }
+.mini-text { display: grid; min-width: 0; }
+.mini-name { overflow: hidden; font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
+.mini-facts { display: flex; flex-wrap: wrap; gap: 0 6px; padding-inline-end: 8px; font-size: 11px; color: var(--texto-2); }
+.mini-facts b { color: var(--texto); font-variant-numeric: tabular-nums; }
+.mini-preview { position: fixed; z-index: 60; width: 196px; pointer-events: none; }
+.mini-preview .card { width: 100%; box-shadow: 0 8px 24px var(--pedra-950); }
+.challenge button.mini-empty { flex: 1 1 0; min-width: 0; min-height: 84px; }
+.challenge button.challenge-bag { display: grid; flex: none; grid-template-columns: repeat(3, 34px); gap: 3px; align-content: center; justify-content: center; padding: 4px; min-height: 0; background: var(--pedra-800); border: 1px solid var(--pedra-600); border-radius: var(--raio); }
+.challenge-bag i { width: 34px; height: 26px; border: 1px dashed var(--pedra-600); border-radius: var(--raio); }
 .challenge button.challenge-bag:hover { border-color: var(--ouro); }
+@media (max-width: 700px) {
+  .vs-heads { gap: 8px; }
+  .vs-row { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: "pos pos" "mine theirs"; gap: 4px 8px; }
+  .vs-side { flex-wrap: wrap; align-content: flex-start; gap: 4px; }
+  .mini-name { font-size: 11px; }
+  .thumb.mini-art { height: 40px; }
+  .challenge button.challenge-bag { flex: 1 1 100%; grid-template-columns: repeat(3, minmax(0, 40px)); gap: 2px; padding: 2px; }
+  .challenge-bag i, .challenge-bag .challenge-art { width: 100% !important; height: 24px !important; }
+}
 .hero-dialog { width: min(980px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: 0; color: var(--texto); background: var(--pedra-900); border: 1px solid var(--pedra-500); border-radius: var(--raio); }
 .hero-dialog::backdrop { background: color-mix(in srgb, var(--pedra-950) 82%, transparent); }
 .hero-dialog-body { padding: 16px; }
 .hero-dialog-head { justify-content: space-between; flex-wrap: nowrap; }
 .hero-dialog-head h3 { margin: 0; }
 .challenge-editor[hidden] { display: none; }
+/* Computador de tela baixa (notebook): miniaturas deitadas para caber tudo sem rolar (pedido do dono no playtest) */
+@media (min-width: 701px) and (max-height: 920px) {
+  .challenge-modal { padding: 8px; }
+  .challenge-dialog { max-height: calc(100dvh - 16px); }
+  .challenge-bar { padding: 4px 16px; }
+  .challenge-bar > div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 12px; }
+  .challenge-scroll { padding: 8px; }
+  .challenge-field { gap: 6px; padding: 8px; }
+  .challenge-footer { padding: 6px 16px; }
+  .challenge-lineup { padding: 4px 8px; }
+  .challenge button.challenge-teamcard { min-height: 44px; }
+  .vs-board { gap: 4px; padding-top: 6px; }
+  .vs-rows { gap: 3px; }
+  .vs-row { padding-top: 3px; }
+  .mini, .challenge button.mini { flex-direction: row; align-items: center; gap: 6px; padding: 2px 4px 2px 2px; }
+  .thumb.mini-art { flex: none; width: 54px; height: 40px; }
+  .challenge button.mini-empty { min-height: 46px; }
+  .challenge button.challenge-bag { grid-template-columns: repeat(3, 28px); gap: 2px; padding: 1px 4px; }
+  .challenge-bag i, .challenge-bag .challenge-art { width: 28px !important; height: 22px !important; }
+}

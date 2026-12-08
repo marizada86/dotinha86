@@ -1,10 +1,10 @@
 import { tint } from "../tint.jsx";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { api } from "../api.js";
-import Card from "../Card.jsx";
-import DeckBuild, { BuildThumbnail } from "../DeckBuild.jsx";
-import { CardSlot } from "../DeckLanes.jsx";
+import { api, RARITY_LABEL } from "../api.js";
+import DeckBuild, { BuildThumbnail, rarityFrame } from "../DeckBuild.jsx";
+import { cardStats, fmtPct } from "../cardStats.js";
 import { Glyph, PosGlyph } from "../Icons.jsx";
+import MiniCard from "../MiniCard.jsx";
 import { candidates, clearItems, itemIds, normalizeDeck, placeCard, POS_NAME, tacticText } from "../deck.js";
 import { defenseWarning } from "../defense.js";
 import { GUIDE_CHANGED } from "../guide/Guide.jsx";
@@ -17,35 +17,73 @@ import ChallengeModal from "./ChallengeModal.jsx";
 const format = (number) => Math.round(number).toLocaleString("pt-BR");
 const POWER_HELP = "Power Deck soma a força das cinco posições nas três fases, com cartas, itens, níveis e tática. Serve para comparar times; não é chance de vitória.";
 
-// A mesma fileira para os dois lados, com as cartas completas (PLAN-DOTA86-074, ajuste do playtest). Do seu lado, tocar no
-// pro troca o pro; tocar no herói ou no inventário abre as lojas daquele herói.
-function TeamRow({ cat, columns, label, onPro, onHero }) {
+// Os dois times lado a lado em miniaturas, uma linha por posição (PLAN-DOTA86-074, 2º ajuste do playtest): o seu à esquerda
+// e o adversário espelhado, herói contra herói. Do seu lado, tocar no pro ou no herói mostra os outros para trocar; tocar no
+// inventário abre as lojas daquele herói.
+function Matchup({ cat, mine, theirs, onPro, onHero, onBag }) {
   const size = cat.rules.max_items ?? 6;
+  const signs = (pro, hero) => Boolean(pro && hero && cat.pro[pro.card_id]?.signature_pool?.includes(hero.card_id));
+  const empty = (label, action) => <button type="button" className="slot-empty mini-empty" onClick={action}>{label}</button>;
   return (
-    <div className="challenge-team" role="list" aria-label={label}>
-      {columns.map(({ position, hero, pro, items }) => {
-        const name = hero ? cat.hero[hero.card_id]?.name ?? hero.card_id : "Sem herói";
-        const shown = items.slice(0, size);
-        const bag = (
-          <>
-            <span className="sr-only">{shown.length ? shown.map((card) => cat.item[card.card_id]?.name).join(", ") : "Sem itens"}</span>
-            {Array.from({ length: size }, (_, i) => (shown[i]
-              ? <BuildThumbnail key={i} cat={cat} card={shown[i]} width={40} height={30} />
-              : <i key={i} aria-hidden="true" />))}
-          </>
-        );
+    <ol className="vs-rows">
+      {[1, 2, 3, 4, 5].map((position) => {
+        const me = mine?.[position - 1];
+        const foe = theirs[position - 1];
+        const name = me?.hero ? cat.hero[me.hero.card_id]?.name ?? me.hero.card_id : "Sem herói";
+        const bag = me?.items.slice(0, size) ?? [];
         return (
-          <div className="challenge-column" role="listitem" key={position}>
-            <span className="challenge-column-pos"><PosGlyph pos={position} size={12} /> Pos {position} · {POS_NAME[position]}</span>
-            {pro ? <Card cat={cat} card={pro} onClick={onPro && (() => onPro(position, pro))} />
-              : <button type="button" className="slot-empty" disabled={!onPro} onClick={() => onPro(position)}>+ Pro-player</button>}
-            {hero ? <Card cat={cat} card={hero} onClick={onHero && (() => onHero(position))} />
-              : <button type="button" className="slot-empty" disabled={!onHero} onClick={() => onHero(position)}>+ Herói</button>}
-            {onHero ? <button type="button" className="challenge-bag" data-bag={position} aria-label={`Inventário e lojas de ${name}`} onClick={() => onHero(position)}>{bag}</button>
-              : <span className="challenge-bag" role="group" aria-label={`Itens de ${name}`}>{bag}</span>}
-          </div>
+          <li className="vs-row" key={position}>
+            <span className="vs-pos"><PosGlyph pos={position} size={14} /> Pos {position} · {POS_NAME[position]}</span>
+            <div className="vs-side vs-mine" role="group" aria-label={`Seu time, posição ${position}`}>
+              {me && <>
+                {me.pro ? <MiniCard cat={cat} card={me.pro} signature={signs(me.pro, me.hero)} onClick={() => onPro(position, me.pro)} />
+                  : empty("+ Pro-player", () => onPro(position))}
+                {me.hero ? <MiniCard cat={cat} card={me.hero} onClick={() => onHero(position, me.hero)} />
+                  : empty("+ Herói", () => onHero(position))}
+                <button type="button" className="challenge-bag" data-bag={position}
+                  aria-label={`Inventário e lojas de ${name}`} onClick={() => onBag(position)}>
+                  <span className="sr-only">{bag.length ? bag.map((card) => cat.item[card.card_id]?.name).join(", ") : "Sem itens"}</span>
+                  {Array.from({ length: size }, (_, i) => (bag[i]
+                    ? <BuildThumbnail key={i} cat={cat} card={bag[i]} width={34} height={26} />
+                    : <i key={i} aria-hidden="true" />))}
+                </button>
+              </>}
+            </div>
+            <div className="vs-side vs-theirs" role="group" aria-label={`Adversário, posição ${position}`}>
+              {foe && <>
+                <MiniCard cat={cat} card={foe.hero} />
+                {foe.pro && <MiniCard cat={cat} card={foe.pro} signature={signs(foe.pro, foe.hero)} />}
+              </>}
+            </div>
+          </li>
         );
       })}
+    </ol>
+  );
+}
+
+// O time fica sempre à vista, em destaque, junto da tática (pedido do dono no playtest). O bônus conta os pros do time no deck.
+function TeamPick({ cat, card, pros, onPick, onRemove, children }) {
+  const stats = card && cardStats(cat, card);
+  const count = card ? pros.filter((pro) => cat.pro[pro.card_id]?.team === card.card_id).length : 0;
+  return (
+    <div className={`challenge-lineup${card ? "" : " missing"}`}>
+      {card ? (
+        <button type="button" className={`challenge-teamcard${rarityFrame(card.rarity)}`} onClick={onPick}
+          aria-label={`Trocar time: ${cat.team[card.card_id]?.name}, ${RARITY_LABEL[card.rarity]}`}>
+          <BuildThumbnail cat={cat} card={card} width={56} height={40} />
+          <span>
+            <b>{cat.team[card.card_id]?.name}</b>
+            <small className={count >= 2 ? "ok" : "muted"}>{count >= 2 ? `${count} pro-players do time: +${fmtPct(stats.bonusByCount[Math.min(count, 5)])}`
+              : `${count} pro-player do time · o bônus pede 2`}</small>
+          </span>
+          <span className="challenge-teamcard-action">Trocar time</span>
+        </button>
+      ) : (
+        <button type="button" className="primary challenge-teamcard" onClick={onPick}>+ Escolher time</button>
+      )}
+      {card && <button type="button" onClick={onRemove}>Remover time</button>}
+      {children}
     </div>
   );
 }
@@ -76,7 +114,6 @@ export default function Challenge({ ctx, decks, selected, mode, opponent, oppone
   const [cardError, setCardError] = useState("");
   const [position, setPosition] = useState(1);
   const [heroOpen, setHeroOpen] = useState(false);
-  const [lineup, setLineup] = useState(false);
   const [picker, setPicker] = useState(null);
   const [shop, setShop] = useState(null);
   const [result, setResult] = useState(null);
@@ -135,11 +172,16 @@ export default function Challenge({ ctx, decks, selected, mode, opponent, oppone
     const next = decks.find((deck) => String(deck.id) === id);
     if (next && !lock.current && await mayDiscard()) resetDraft(normalizeDeck(next));
   };
+  // Fechar com alterações pendentes oferece as três saídas; a formação sorteada do treino não é um deck para salvar.
   const cancel = async () => {
-    if (!lock.current && await mayDiscard()) {
-      guarded.current = false;
-      onCancel();
+    if (lock.current) return;
+    if (dirty) {
+      const answer = await confirm({ title: "Fechar a preparação?", confirmLabel: "Descartar alterações", danger: true,
+        saveLabel: provisional ? undefined : "Salvar", body: <p>Há alterações em <b>{saved.name}</b> que ainda não foram salvas.</p> });
+      if (!answer || (answer === "save" && !await save())) return;
     }
+    guarded.current = false;
+    onCancel();
   };
   const run = async (action, fn) => {
     if (lock.current) return;
@@ -149,13 +191,18 @@ export default function Challenge({ ctx, decks, selected, mode, opponent, oppone
     try { await fn(); } catch (failure) { setError(failure.message); }
     finally { lock.current = false; setBusy(""); }
   };
-  const save = () => run("save", async () => {
-    const deck = normalizeDeck(await api("decks", draft));
-    resetDraft(deck);
-    onSaved(deck, preview?.potenciais?.poder_efetivo);
-    notify("Deck salvo");
-    window.dispatchEvent(new Event(GUIDE_CHANGED));
-  });
+  const save = async () => {
+    let done = false;
+    await run("save", async () => {
+      const deck = normalizeDeck(await api("decks", draft));
+      resetDraft(deck);
+      onSaved(deck, preview?.potenciais?.poder_efetivo);
+      notify("Deck salvo");
+      window.dispatchEvent(new Event(GUIDE_CHANGED));
+      done = true;
+    });
+    return done;
+  };
   const start = () => {
     if (provisional) run("start", () => onStart(draft, true));
     else if (dirty) {
@@ -169,6 +216,10 @@ export default function Challenge({ ctx, decks, selected, mode, opponent, oppone
     else setDraft(result.deck);
   };
   const editCard = (kind, label, card, at = slot.position) => setPicker({ kind, title: label, position: at, keep: card });
+  const swapHero = (at, card) => {
+    setPosition(at);
+    editCard("hero", "Escolher herói", card?.id, at);
+  };
   const openHero = (at) => {
     setPosition(at);
     if (draft.slots.find((entry) => entry.position === at)?.hero) setHeroOpen(true);
@@ -196,6 +247,7 @@ export default function Challenge({ ctx, decks, selected, mode, opponent, oppone
       </header>
       <div className="grid challenge-scroll">
       <div className="panel grid challenge-field">
+        <div className="challenge-top">
         <header className="challenge-tools row">
           <label className="challenge-select">Seu deck
             <select value={saved.id} disabled={!!busy} onChange={(event) => switchDeck(event.target.value)}>
@@ -205,69 +257,63 @@ export default function Challenge({ ctx, decks, selected, mode, opponent, oppone
           {provisional && <button type="button" disabled={!!busy} onClick={() => run("draw", async () => {
             if (await mayDiscard()) resetDraft(normalizeDeck((await api(training.path)).deck));
           })}>Sortear formação</button>}
-          <button type="button" aria-expanded={lineup} aria-controls="challenge-lineup" disabled={!cards} onClick={() => setLineup(!lineup)}>Time e tática</button>
-          {preview?.completo && <span className="small challenge-power challenge-power-you">
-            <Tip text={POWER_HELP}>Power Deck</Tip> <b>{format(preview.potenciais.poder_efetivo)}</b>
-          </span>}
         </header>
-        {provisional && <span className="small muted">Cartas emprestadas só jogam no Pro Net e não recebem XP.</span>}
-        {tip && <span className="small muted">{tip}</span>}
         {cards && (
-          <fieldset className="challenge-editor grid" id="challenge-lineup" hidden={!lineup} disabled={!!busy}>
+          <fieldset className="challenge-editor" disabled={!!busy}>
             <legend className="sr-only">Time e tática</legend>
-            <div className="row">
-              <CardSlot cat={cat} card={byId[draft.team_card]} label="Escolher time" onPick={() => editCard("team", "Escolher time", draft.team_card)} />
-              {draft.team_card && <button type="button" onClick={() => setDraft({ ...draft, team_card: null })}>Remover time</button>}
+            <TeamPick cat={cat} card={byId[draft.team_card]} pros={draft.slots.map((entry) => byId[entry.pro]).filter(Boolean)}
+              onPick={() => editCard("team", "Escolher time", draft.team_card)} onRemove={() => setDraft({ ...draft, team_card: null })}>
               <label className="challenge-select">Tática
                 <select value={draft.tactic} onChange={(event) => setDraft({ ...draft, tactic: event.target.value })}>
                   {Object.entries(cat.tactics).map(([id, name]) => <option key={id} value={id}>{name}</option>)}
                 </select>
               </label>
-            </div>
-            <span className="small muted">{tint(tacticText(cat.rules, draft.tactic))}</span>
+              <span className="small muted challenge-tactic">{tint(tacticText(cat.rules, draft.tactic))}</span>
+            </TeamPick>
           </fieldset>
         )}
-
-        <section className="grid challenge-opponent">
-          <div className="row challenge-opponent-head">
-            <span className="small muted">Adversário</span>
-            <h2 className={`pve-opponent-name ${level.tone}`}>{opponent}</h2>
-            <div className="small muted">{opponentDetails}</div>
-            {opponentPower != null && <span className="small challenge-power challenge-power-opponent">
-              <Tip text={POWER_HELP}>Power Deck adversário</Tip> <b>{format(opponentPower)}</b>
-            </span>}
-            {opponentPower != null && level.tone !== "unknown" && <span className={`small pve-level ${level.tone}`}><b aria-hidden="true">{level.icon}</b> {level.label}</span>}
-          </div>
-          {opponentHeroes.length > 0 && <>
-            <p className="small muted">Os itens do adversário aparecem nas lojas da batalha.</p>
-            <TeamRow cat={cat} label="Heróis e pro-players do adversário" columns={opponentHeroes.map((heroId, index) => {
-              const pro = opponentPros[index];
-              return {
-                position: index + 1,
-                hero: { id: `opp-hero-${index}`, kind: "hero", card_id: heroId, rarity: pro?.hero_rarity ?? "common" },
-                pro: pro && { id: `opp-pro-${index}`, kind: "pro", card_id: pro.id, rarity: pro.rarity ?? "common", level: pro.level, xp: null },
-                items: [],
-              };
-            })} />
-          </>}
-        </section>
+        </div>
+        {provisional && <span className="small muted">Cartas emprestadas só jogam no Pro Net e não recebem XP.</span>}
+        {tip && <span className="small muted">{tip}</span>}
 
         {cardError && <p className="error" role="alert">Não foi possível carregar a coleção. {cardError}</p>}
-        {!cards && !cardError && <Skeleton lines={4} />}
-        {cards && (
-          <fieldset className="challenge-editor grid challenge-mine" disabled={!!busy}>
-            <legend className="sr-only">Seu time</legend>
-            <h2>Seu time</h2>
-            <p className="small muted">Toque no herói ou no inventário para montar os itens; toque no pro-player para trocar.</p>
-            {(draft.slots.some((entry) => byId[entry.pro]?.loan || byId[entry.hero]?.loan)) && <small className="muted">Há cartas emprestadas nesta formação.</small>}
-            <TeamRow cat={cat} label="Seus heróis, pro-players e itens" onHero={openHero}
-              onPro={(at, card) => editCard("pro", "Escolher pro-player", card?.id, at)}
-              columns={draft.slots.map((entry) => ({
-                position: entry.position, hero: byId[entry.hero], pro: byId[entry.pro],
-                items: itemIds(entry).map((id) => byId[id]).filter(Boolean),
-              }))} />
+        <section className="grid vs-board">
+          <div className="vs-heads">
+            <div className="vs-head">
+              <h2>Seu time</h2>
+              {preview?.completo && <span className="small challenge-power challenge-power-you">
+                <Tip text={POWER_HELP}>Power Deck</Tip> <b>{format(preview.potenciais.poder_efetivo)}</b>
+              </span>}
+            </div>
+            <div className="vs-head vs-head-theirs">
+              <span className="small muted">Adversário</span>
+              <h2 className={`pve-opponent-name ${level.tone}`}>{opponent}</h2>
+              <div className="small muted">{opponentDetails}</div>
+              {opponentPower != null && <span className="small challenge-power challenge-power-opponent">
+                <Tip text={POWER_HELP}>Power Deck adversário</Tip> <b>{format(opponentPower)}</b>
+              </span>}
+              {opponentPower != null && level.tone !== "unknown" && <span className={`small pve-level ${level.tone}`}><b aria-hidden="true">{level.icon}</b> {level.label}</span>}
+            </div>
+          </div>
+          <p className="small muted">Toque no herói ou no pro-player para trocar; toque no inventário para montar os itens. Os itens do adversário aparecem nas lojas da batalha.</p>
+          {draft.slots.some((entry) => byId[entry.pro]?.loan || byId[entry.hero]?.loan) && <small className="muted">Há cartas emprestadas nesta formação.</small>}
+          {!cards && !cardError && <Skeleton lines={4} />}
+          <fieldset className="challenge-editor" disabled={!!busy}>
+          <legend className="sr-only">Confronto por posição</legend>
+          <Matchup cat={cat} onHero={swapHero} onBag={openHero}
+            onPro={(at, card) => editCard("pro", "Escolher pro-player", card?.id, at)}
+            mine={cards && draft.slots.map((entry) => ({
+              hero: byId[entry.hero], pro: byId[entry.pro], items: itemIds(entry).map((id) => byId[id]).filter(Boolean),
+            }))}
+            theirs={opponentHeroes.map((heroId, index) => {
+              const pro = opponentPros[index];
+              return {
+                hero: { id: `opp-hero-${index}`, kind: "hero", card_id: heroId, rarity: pro?.hero_rarity ?? "common" },
+                pro: pro && { id: `opp-pro-${index}`, kind: "pro", card_id: pro.id, rarity: pro.rarity ?? "common", level: pro.level, xp: null },
+              };
+            })} />
           </fieldset>
-        )}
+        </section>
         {previewError && <p className="error" role="status">Prévia indisponível. {previewError}</p>}
       </div>
       </div>
@@ -276,10 +322,6 @@ export default function Challenge({ ctx, decks, selected, mode, opponent, oppone
         <HeroDialog title={`${cat.hero[byId[slot.hero]?.card_id]?.name ?? "Herói"} · Pos ${slot.position} · ${POS_NAME[slot.position]}`} onClose={() => setHeroOpen(false)}>
           <fieldset className="challenge-editor grid" disabled={!!busy}>
             <legend className="sr-only">Lojas do herói</legend>
-            <div className="row">
-              <button type="button" onClick={() => editCard("hero", "Escolher herói", slot.hero)}>Trocar herói</button>
-              <button type="button" onClick={() => editCard("pro", "Escolher pro-player", slot.pro)}>Trocar pro-player</button>
-            </div>
             {error && <p className="error" role="alert">{error}</p>}
             <DeckBuild key={slot.position} cat={cat} slot={slot} byId={byId} forecast={forecast?.[slot.position]} onSlot={updateSlot}
               updating={result?.draft !== draft} forecastSlot={result?.draft.slots.find((entry) => entry.position === slot.position)}

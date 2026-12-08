@@ -129,6 +129,8 @@ export function ConfirmProvider({ children }) {
           <div className="modal-actions">
             <button type="button" className="ghost" onClick={() => close(false)} autoFocus>Cancelar</button>
             <button type="button" className={req.danger ? "danger" : "primary"} onClick={() => close(true)}>{req.confirmLabel ?? "Confirmar"}</button>
+            {/* terceira saída: fechar guardando o que mudou; a promessa responde "save" */}
+            {req.saveLabel && <button type="button" className="primary" onClick={() => close("save")}>{req.saveLabel}</button>}
           </div>
         </dialog>
       )}
