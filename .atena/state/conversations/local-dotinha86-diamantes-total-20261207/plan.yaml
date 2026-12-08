@@ -15,7 +15,7 @@ active_plan:
     evidence: "Aprovo D1 a D16 / plano aprovado, acrescente ele no nosso plano atual"
     date: 2026-12-07
 plan_cursor:
-  current: "dota86-dev em 7023bc2cfbfb (publicado 2026-12-08, chaves conferidas). Ajuste Limpar inventário por herói commitado; pacote novo a publicar."
+  current: "dota86-dev em de4cb3189b21. Contador do Patrocínio no menu commitado; pacote novo a publicar."
   next: "Dono publica o pacote do ajuste e confere as telas. Sem autorização: 7a, 7b, 8 e 9."
 suspension: null
 deferred_requests: []
