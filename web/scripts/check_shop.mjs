@@ -111,12 +111,14 @@ check("busca pelo nome", filterStock(lateStock.entries, cat.item[late.id].name.s
 check("busca sem resultado", filterStock(lateStock.entries, "zzzzzz", null).length === 0);
 check("categoria filtra", filterStock(lateStock.entries, "", lateStock.entries[0].category).every((e) => e.category === lateStock.entries[0].category));
 
-// ---- Limpar inventário: saem todos os itens das 5 posições; pro, herói, time e tática ficam
+// ---- Limpar inventário: saem os itens só da posição escolhida; o resto fica
 const packed = { ...deck, team_card: 99, slots: deck.slots.map((slot) => ({ ...slot, pro: 100 + slot.position, hero: 200 + slot.position,
   starting: [300 + slot.position], mid_items: [400 + slot.position], items: [500 + slot.position] })) };
-const cleared = clearItems(packed);
-check("limpar: nenhum item sobra", cleared.slots.every((slot) => !slot.starting.length && !slot.mid_items.length && !slot.items.length));
-check("limpar: pro, herói, time e tática ficam", usedIds(cleared).size === 11 && cleared.tactic === packed.tactic && cleared.team_card === 99);
+const cleared = clearItems(packed, 2);
+const empty = (slot) => !slot.starting.length && !slot.mid_items.length && !slot.items.length;
+check("limpar: a posição escolhida fica sem itens", empty(cleared.slots[1]));
+check("limpar: as outras posições mantêm os itens", cleared.slots.every((slot, i) => i === 1 || (slot.starting.length && slot.mid_items.length && slot.items.length)));
+check("limpar: pro, herói, time e tática ficam", usedIds(cleared).size === 23 && cleared.slots.every((slot) => slot.pro && slot.hero) && cleared.tactic === packed.tactic && cleared.team_card === 99);
 check("limpar: o deck de origem não muda", packed.slots.every((slot) => slot.items.length === 1));
 
 // ---- melhor cópia

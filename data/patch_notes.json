@@ -1,6 +1,14 @@
 {
   "patches": [
     {
+      "version": "2026-12-08.2",
+      "date": "2026-12-08",
+      "title": "Limpar inventário por herói",
+      "items": [
+        {"kind": "ajuste", "text": "Limpar inventário agora tira os itens só do herói selecionado. Os itens dos outros heróis ficam."}
+      ]
+    },
+    {
       "version": "2026-12-08.1",
       "date": "2026-12-08",
       "title": "Preparar desafio",

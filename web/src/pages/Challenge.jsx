@@ -232,8 +232,8 @@ export default function Challenge({ ctx, decks, selected, mode, opponent, oppone
             updating={result?.draft !== draft} forecastSlot={result?.draft.slots.find((entry) => entry.position === slot.position)}
             onAdd={(queue, title) => setPicker({ kind: "item", queue, title, position: slot.position })}
             onShop={(queue) => setShop({ queue, position: slot.position })}
-            actions={<button type="button" disabled={!draft.slots.some((entry) => itemIds(entry).length)}
-              onClick={() => { setError(""); setDraft(clearItems(draft)); }}>Limpar inventário</button>} />
+            actions={<button type="button" disabled={!itemIds(slot).length}
+              onClick={() => { setError(""); setDraft(clearItems(draft, slot.position)); }}>Limpar inventário</button>} />
         </fieldset>
       )}
       </div>
