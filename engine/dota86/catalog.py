@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import json
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 from . import rules as R
@@ -123,7 +123,19 @@ def _required(row: dict, kind: str) -> str:
     return r
 
 
-def load_catalog(path: str | Path = DEFAULT_SEED) -> Catalog:
+def _prices(path: Path, items: dict[str, Item]) -> dict[str, Item]:
+    """Preços do combate novo (SPEC-DOTA86-075-0): troca o custo e dá o valor de venda dos itens iniciais."""
+    with open(path / "prices_742.json", encoding="utf-8") as f:
+        cost = json.load(f)["cost"]
+    if set(cost) != set(items):
+        raise CatalogError(f"prices_742: itens sem preço ou desconhecidos: {sorted(set(cost) ^ set(items))}")
+    if any(not isinstance(v, int) or v <= 0 for v in cost.values()):
+        raise CatalogError("prices_742: custo inválido")
+    return {k: replace(i, cost=cost[k], sell=cost[k] // 2 if i.tier == "initial" else None) for k, i in items.items()}
+
+
+def load_catalog(path: str | Path = DEFAULT_SEED, combat_v2: bool | None = None) -> Catalog:
+    """`combat_v2` None segue a chave R.COMBAT_V2 (preços novos só com ela)."""
     path = Path(path)
     raw = {n: _load(path, n) for n in ("heroes", "items", "pros", "teams")}
     for kind, rows in raw.items():
@@ -193,5 +205,8 @@ def load_catalog(path: str | Path = DEFAULT_SEED) -> Catalog:
             raise CatalogError(f"pro {p['id']}: position_source inválido {psrc}")
         pros[p["id"]] = Pro(p["id"], p["name"], p["team"], p["position"], tuple(p["signature_pool"]),
                             p.get("edition", "historic"), _required(p, "pro"), p.get("art_key"), circ, psrc)
+
+    if R.COMBAT_V2 if combat_v2 is None else combat_v2:
+        items = _prices(path, items)
 
     return Catalog(heroes, items, pros, teams)

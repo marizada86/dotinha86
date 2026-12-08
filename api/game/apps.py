@@ -24,6 +24,9 @@ class GameConfig(AppConfig):
         if settings.DOTA86_MATCH_ENGINE in ("duels", "fights"):   # só com DEBUG (settings.py)
             from dota86 import rules
             rules.MATCH_ENGINE = settings.DOTA86_MATCH_ENGINE
+        if settings.DOTA86_COMBAT_V2:      # antes do primeiro catálogo carregado (services.catalog)
+            from dota86 import rules
+            rules.COMBAT_V2 = True
 
         if not _serving():
             return

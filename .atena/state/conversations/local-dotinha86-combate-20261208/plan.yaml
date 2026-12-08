@@ -1,0 +1,21 @@
+version: 2
+conversation:
+  key: local-dotinha86-combate-20261208
+  kind: local
+  evidence: "Conversa que pediu o plano para melhorar o combate: itens, barracas e fases (2026-12-08)."
+active_plan:
+  id: PLAN-DOTA86-075
+  plan: .atena/vault/drafts/PLAN-DOTA86-075-combate-itens-barracas-fases-r4.md
+  current_step: '0'
+  total_steps: 11
+  status: APPROVED
+  approval:
+    mode: per-batch
+    checkpoint: '0'
+    status: APPROVED
+    approval_evidence: "Aprovo, libera o lote 0 (2026-12-08; D1 a D26 como recomendado)"
+suspension: null
+deferred_requests: []
+plan_cursor:
+  current: "Lote 0 implementado e verificado no local (evidência .atena/evidence/LOTE-0-075.md); commit local autorizado, sem push."
+  next: "Lote A só com nova liberação e a tabela de itens por função (§10)."

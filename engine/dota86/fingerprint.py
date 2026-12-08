@@ -25,4 +25,5 @@ def _digest(files, extra: str = "") -> str:
 def versions() -> dict:
     """{"engine": hash do código do motor, "catalog": hash dos JSON do catálogo (inclui os bots do circuito)}."""
     key = "" if R.MATCH_ENGINE == "duels" else R.MATCH_ENGINE        # motor trocado sem mudar o código
+    key += "+combat_v2" if R.COMBAT_V2 else ""                       # idem para a chave do combate novo
     return {"engine": _digest(Path(__file__).resolve().parent.glob("*.py"), key), "catalog": _digest(CAT_DIR.glob("*.json"))}

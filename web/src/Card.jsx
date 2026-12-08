@@ -128,7 +128,7 @@ function Sub({ st }) {
   let text = null;
   if (st.kind === "hero") text = `Pos ${(st.positions ?? []).join(" · ")}`;
   if (st.kind === "pro") text = `Pos ${st.position} · ${st.team}`;
-  if (st.kind === "item") text = `${st.tier === "initial" ? "inicial" : "completo"} · ${gold(st.cost)} de ouro`;
+  if (st.kind === "item") text = `${st.tier === "initial" ? "inicial" : "completo"} · ${gold(st.cost)} de ouro${st.sell ? ` · venda ${gold(st.sell)}` : ""}`;
   if (st.kind === "team") text = `tática: ${st.tacticLabel}`;
   return text ? <span className="sub">{text}</span> : null;
 }

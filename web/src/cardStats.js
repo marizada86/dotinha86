@@ -50,7 +50,7 @@ export function cardStats(cat, card) {
     const main = attrs[0];
     return {
       ...out, attrs, push: def.push * pot, passive, passiveText: passive && passiveText(passive, passive.value),
-      cost: def.cost, tier: def.tier, category: def.category === "universal" ? "uni" : def.category,
+      cost: def.cost, sell: def.sell ?? null, tier: def.tier, category: def.category === "universal" ? "uni" : def.category,
       headline: main
         ? { label: ATTR_SHORT[main.attr] ?? main.attr, value: `+${Math.round(main.value)}` }
         : { label: "ouro", value: String(def.cost) },

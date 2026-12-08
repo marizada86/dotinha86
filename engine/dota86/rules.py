@@ -107,6 +107,9 @@ DUELS = {
 # Chave do motor: "fights" (em uso desde o B-007b, SPEC-DOTA86-031) ou "duels" (anterior). Números das lutas são chutes
 # iniciais, sem calibração: não publicar antes do B-008 recalibrar os bots.
 MATCH_ENGINE = "fights"
+# Combate novo (PLAN-DOTA86-075), entregue por lotes e desligado até o dono ligar. Hoje muda só os preços (lote 0):
+# compra pelo patch 7.42 (data/seed/prices_742.json) e venda pela metade nos itens iniciais.
+COMBAT_V2 = False
 # Trilhas do ponto de vista de A, com as posições de cada lado na rota (early).
 FIGHT_LANES = {
     "top": {"A": (3, 4), "B": (1, 5)},

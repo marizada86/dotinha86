@@ -43,7 +43,8 @@ def catalog_json(cat: Catalog) -> dict:
                    for h in cat.heroes.values()],
         "items": [{"id": i.id, "name": i.name, "category": i.category, "tier": i.tier, "cost": i.cost,
                    "attrs": i.attrs, "push": i.push, "passive": i.passive, "required_rarity": i.required_rarity,
-                   "art_key": i.art_key, "build_lists": [queue for queue in R.BUILD_LISTS if item_fits_build_list(i, queue)]}
+                   "art_key": i.art_key, "build_lists": [queue for queue in R.BUILD_LISTS if item_fits_build_list(i, queue)],
+                   **({} if i.sell is None else {"sell": i.sell})}
                   for i in cat.items.values()],
         "pros": [{"id": x.id, "name": x.name, "team": x.team, "position": x.position,
                   "signature_pool": list(x.signature_pool), "edition": x.edition,

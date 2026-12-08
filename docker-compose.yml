@@ -33,6 +33,7 @@ services:
       DOTA86_FOUNDER_UNTIL: ${DOTA86_FOUNDER_UNTIL:-}
       DOTA86_FOUNDER_AUDIENCE: ${DOTA86_FOUNDER_AUDIENCE:-}
       DOTA86_FOUNDER_TOKEN: ${DOTA86_FOUNDER_TOKEN:-}      # avisos de pagamento para o painel do site (SPEC-041)
+      DOTA86_COMBAT_V2: ${DOTA86_COMBAT_V2:-}              # dev: 1 liga o combate novo (PLAN-075); só preços até aqui
       DOTA86_MATCH_ENGINE: ${DOTA86_MATCH_ENGINE:-}   # dev: "fights" liga a partida por lutas (SPEC-023 J3)
     volumes:
       - .:/app
