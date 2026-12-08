@@ -55,11 +55,13 @@ class CombatPricesTests(unittest.TestCase):
         self.assertEqual((rows["wraith_band"]["cost"], rows["wraith_band"]["sell"]), (505, 252))
         self.assertNotIn("sell", rows["butterfly"])
 
-    def test_only_cost_and_sale_change(self):
+    def test_attributes_and_rarity_do_not_change(self):
+        # a fase de algumas passivas muda no lote A (tests/test_build_rules.py); o tipo e o valor, não
         for key, item in ON.items.items():
             old = OFF.items[key]
-            self.assertEqual((item.attrs, item.push, item.passive, item.required_rarity, item.tier),
-                             (old.attrs, old.push, old.passive, old.required_rarity, old.tier), key)
+            passive = lambda i: i.passive and (i.passive["type"], i.passive["value"])  # noqa: E731
+            self.assertEqual((item.attrs, item.push, passive(item), item.required_rarity, item.tier),
+                             (old.attrs, old.push, passive(old), old.required_rarity, old.tier), key)
 
     def test_what_the_starting_shop_sells_does_not_change(self):
         for key, item in ON.items.items():

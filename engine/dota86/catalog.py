@@ -28,8 +28,8 @@ class CatalogError(ValueError):
 def item_fits_build_list(item: Item, queue: str) -> bool:
     if queue == "starting":
         return item.tier == "initial"
-    if queue == "mid_items":
-        return item.tier == "initial" or item.id in R.MID_COMPLETE_ITEMS
+    if queue == "mid_items":      # com o combate novo (item com funções) o Mid aceita qualquer completo
+        return item.tier == "initial" or item.positions is not None or item.id in R.MID_COMPLETE_ITEMS
     return queue == "items" and item.tier == "complete"
 
 
@@ -39,6 +39,7 @@ class Catalog:
     items: dict[str, Item]
     pros: dict[str, Pro]
     teams: dict[str, Team]
+    combat_v2: bool = False       # preços e regras de build do PLAN-DOTA86-075
 
     # Circulação (PLAN-DOTA86-025 R3a): `pros`/`teams` seguem com tudo (contas antigas, drops, pedidos, replays);
     # `visible_*` é só o que está em circulação "beta", para telas e contagens que escondem as Lendas.
@@ -123,19 +124,32 @@ def _required(row: dict, kind: str) -> str:
     return r
 
 
-def _prices(path: Path, items: dict[str, Item]) -> dict[str, Item]:
-    """Preços do combate novo (SPEC-DOTA86-075-0): troca o custo e dá o valor de venda dos itens iniciais."""
+def _combat_v2(path: Path, items: dict[str, Item]) -> dict[str, Item]:
+    """Itens do combate novo (SPEC-DOTA86-075): preço, venda dos iniciais, funções e passivas que nunca ativavam."""
     with open(path / "prices_742.json", encoding="utf-8") as f:
         cost = json.load(f)["cost"]
     if set(cost) != set(items):
         raise CatalogError(f"prices_742: itens sem preço ou desconhecidos: {sorted(set(cost) ^ set(items))}")
     if any(not isinstance(v, int) or v <= 0 for v in cost.values()):
         raise CatalogError("prices_742: custo inválido")
-    return {k: replace(i, cost=cost[k], sell=cost[k] // 2 if i.tier == "initial" else None) for k, i in items.items()}
+    with open(path / "item_roles.json", encoding="utf-8") as f:
+        roles = json.load(f)["positions"]
+    if set(roles) != set(items):
+        raise CatalogError(f"item_roles: itens sem função ou desconhecidos: {sorted(set(roles) ^ set(items))}")
+    if any(not v or any(p not in R.POSITIONS for p in v) for v in roles.values()):
+        raise CatalogError("item_roles: posições inválidas")
+
+    def passive(i: Item):          # completo não existe no early: a passiva passa para o mid (lote A)
+        if i.tier == "complete" and i.passive and i.passive["phase"] == "early":
+            return {**i.passive, "phase": "mid"}
+        return i.passive
+
+    return {k: replace(i, cost=cost[k], sell=cost[k] // 2 if i.tier == "initial" else None,
+                       positions=tuple(roles[k]), passive=passive(i)) for k, i in items.items()}
 
 
 def load_catalog(path: str | Path = DEFAULT_SEED, combat_v2: bool | None = None) -> Catalog:
-    """`combat_v2` None segue a chave R.COMBAT_V2 (preços novos só com ela)."""
+    """`combat_v2` None segue a chave R.COMBAT_V2 (preços e regras de build novos só com ela)."""
     path = Path(path)
     raw = {n: _load(path, n) for n in ("heroes", "items", "pros", "teams")}
     for kind, rows in raw.items():
@@ -206,7 +220,8 @@ def load_catalog(path: str | Path = DEFAULT_SEED, combat_v2: bool | None = None)
         pros[p["id"]] = Pro(p["id"], p["name"], p["team"], p["position"], tuple(p["signature_pool"]),
                             p.get("edition", "historic"), _required(p, "pro"), p.get("art_key"), circ, psrc)
 
-    if R.COMBAT_V2 if combat_v2 is None else combat_v2:
-        items = _prices(path, items)
+    v2 = R.COMBAT_V2 if combat_v2 is None else combat_v2
+    if v2:
+        items = _combat_v2(path, items)
 
-    return Catalog(heroes, items, pros, teams)
+    return Catalog(heroes, items, pros, teams, v2)

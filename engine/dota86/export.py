@@ -35,6 +35,12 @@ def rules_json() -> dict:
     }
 
 
+def build_rules_json() -> dict:
+    """Regras de build para as lojas e o editor de deck (a conta é a mesma de dota86/builds.py)."""
+    return {"basic_boot": R.BASIC_BOOT, "boot_upgrades": sorted(R.BOOT_UPGRADES), "basic_blink": R.BASIC_BLINK,
+            "blink_upgrades": sorted(R.BLINK_UPGRADES), "upgrades": {k: list(v) for k, v in R.UPGRADES.items()}}
+
+
 def catalog_json(cat: Catalog) -> dict:
     return {
         "heroes": [{"id": h.id, "name": h.name, "attr": h.attr, "positions": list(h.positions),
@@ -44,7 +50,8 @@ def catalog_json(cat: Catalog) -> dict:
         "items": [{"id": i.id, "name": i.name, "category": i.category, "tier": i.tier, "cost": i.cost,
                    "attrs": i.attrs, "push": i.push, "passive": i.passive, "required_rarity": i.required_rarity,
                    "art_key": i.art_key, "build_lists": [queue for queue in R.BUILD_LISTS if item_fits_build_list(i, queue)],
-                   **({} if i.sell is None else {"sell": i.sell})}
+                   **({} if i.sell is None else {"sell": i.sell}),
+                   **({} if i.positions is None else {"positions": list(i.positions)})}
                   for i in cat.items.values()],
         "pros": [{"id": x.id, "name": x.name, "team": x.team, "position": x.position,
                   "signature_pool": list(x.signature_pool), "edition": x.edition,
@@ -55,5 +62,5 @@ def catalog_json(cat: Catalog) -> dict:
                   for t in cat.teams.values()],
         "tactics": {k: v["label"] for k, v in R.TACTICS.items()},
         "rarities": list(R.RARITIES),
-        "rules": rules_json(),
+        "rules": {**rules_json(), **({"builds": build_rules_json()} if cat.combat_v2 else {})},
     }

@@ -129,7 +129,7 @@ export default function Decks({ ctx }) {
     const card = cs.find((c) => c.id === use.id);
     if (!card) return;
     setDeck((cur) => {
-      const r = placeCard(cat, cur, card, use.pos);
+      const r = placeCard(cat, cur, card, use.pos, undefined, undefined, Object.fromEntries(cs.map((c) => [c.id, c])));
       if (r.error) { setError(r.error); return cur; }
       return r.deck;
     });

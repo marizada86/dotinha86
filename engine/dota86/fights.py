@@ -54,7 +54,7 @@ class _Game:
         self.seed = seed
         self.rng = random.Random(0 if seed is None else seed)      # sem seed, a partida continua reproduzível
         self.tracing = trace
-        self.state = {"A": _SideState(a), "B": _SideState(b)}
+        self.state = {"A": _SideState(a, catalog), "B": _SideState(b, catalog)}
         self.dead_until = {s: {p: 0.0 for p in R.POSITIONS} for s in SIDES}   # minuto em que cada herói volta
         self.towers = {s: {lane: list(R.FIGHT_TOWER_HP) for lane in R.FIGHT_LANES} for s in SIDES}
         self.throne = {s: float(R.FIGHT_THRONE_HP) for s in SIDES}

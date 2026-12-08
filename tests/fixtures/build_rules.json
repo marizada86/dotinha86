@@ -1,0 +1,9521 @@
+{
+ "cases": [
+  {
+   "items": [
+    "urn_of_shadows",
+    "urn_of_shadows",
+    "blink_dagger",
+    "urn_of_shadows",
+    "urn_of_shadows",
+    "boots_of_speed",
+    "mekansm",
+    "spirit_vessel"
+   ],
+   "paid": [
+    875,
+    null,
+    2250,
+    null,
+    null,
+    500,
+    1775,
+    1850
+   ],
+   "position": 4,
+   "problems": [
+    null,
+    "item repetido",
+    null,
+    "item repetido",
+    "item repetido",
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "crimson_guard",
+    "kaya_and_sange",
+    "boots_of_travel",
+    "blink_dagger",
+    "kaya_and_sange",
+    "urn_of_shadows"
+   ],
+   "paid": [
+    3725,
+    4000,
+    2500,
+    2250,
+    null,
+    875
+   ],
+   "position": 3,
+   "problems": [
+    null,
+    null,
+    null,
+    null,
+    "item repetido",
+    null
+   ]
+  },
+  {
+   "items": [
+    "boots_of_speed",
+    "refresher_orb",
+    "manta_style",
+    "assault_cuirass"
+   ],
+   "paid": [
+    500,
+    5000,
+    4550,
+    null
+   ],
+   "position": 2,
+   "problems": [
+    null,
+    null,
+    null,
+    "fora da função"
+   ]
+  },
+  {
+   "items": [
+    "diffusal_blade",
+    "overwhelming_blink"
+   ],
+   "paid": [
+    2500,
+    6800
+   ],
+   "position": 1,
+   "problems": [
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "boots_of_speed",
+    "yasha",
+    "swift_blink",
+    "boots_of_travel",
+    "abyssal_blade",
+    "blink_dagger"
+   ],
+   "paid": [
+    500,
+    2000,
+    6800,
+    2000,
+    6150,
+    null
+   ],
+   "position": 1,
+   "problems": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    "segunda Blink"
+   ]
+  },
+  {
+   "items": [
+    "pipe_of_insight",
+    "power_treads",
+    "boots_of_speed",
+    "sange_and_yasha",
+    "phase_boots",
+    "mekansm",
+    "sange",
+    "blink_dagger",
+    "phase_boots"
+   ],
+   "paid": [
+    3725,
+    1400,
+    null,
+    4000,
+    null,
+    1775,
+    2000,
+    2250,
+    null
+   ],
+   "position": 3,
+   "problems": [
+    null,
+    null,
+    "segunda bota",
+    null,
+    "segunda bota",
+    null,
+    null,
+    null,
+    "segunda bota"
+   ]
+  },
+  {
+   "items": [
+    "mekansm",
+    "nullifier",
+    "aeon_disk",
+    "spirit_vessel",
+    "mekansm",
+    "mekansm",
+    "boots_of_speed",
+    "arcane_blink",
+    "null_talisman"
+   ],
+   "paid": [
+    1775,
+    null,
+    3000,
+    2725,
+    null,
+    null,
+    500,
+    6800,
+    505
+   ],
+   "position": 5,
+   "problems": [
+    null,
+    "fora da função",
+    null,
+    null,
+    "item repetido",
+    "item repetido",
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "vanguard",
+    "boots_of_travel",
+    "diffusal_blade",
+    "eye_of_skadi",
+    "sange",
+    "swift_blink",
+    "disperser",
+    "abyssal_blade"
+   ],
+   "paid": [
+    1700,
+    2500,
+    2500,
+    5900,
+    2000,
+    6800,
+    3600,
+    6150
+   ],
+   "position": 1,
+   "problems": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "boots_of_speed",
+    "drum_of_endurance",
+    "helm_of_the_dominator",
+    "blink_dagger",
+    "blink_dagger",
+    "bracer",
+    "healing_salve"
+   ],
+   "paid": [
+    500,
+    1625,
+    2550,
+    2250,
+    null,
+    505,
+    100
+   ],
+   "position": 4,
+   "problems": [
+    null,
+    null,
+    null,
+    null,
+    "item repetido",
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "swift_blink",
+    "disperser"
+   ],
+   "paid": [
+    6800,
+    6100
+   ],
+   "position": 2,
+   "problems": [
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "boots_of_speed",
+    "scythe_of_vyse",
+    "arcane_blink",
+    "spirit_vessel",
+    "ethereal_blade",
+    "glimmer_cape",
+    "black_king_bar",
+    "tranquil_boots",
+    "guardian_greaves"
+   ],
+   "paid": [
+    500,
+    5200,
+    6800,
+    2725,
+    null,
+    2150,
+    null,
+    400,
+    null
+   ],
+   "position": 5,
+   "problems": [
+    null,
+    null,
+    null,
+    null,
+    "fora da função",
+    null,
+    "fora da função",
+    null,
+    "segunda bota"
+   ]
+  },
+  {
+   "items": [
+    "mjollnir",
+    "swift_blink"
+   ],
+   "paid": [
+    5500,
+    6800
+   ],
+   "position": 2,
+   "problems": [
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "phase_boots",
+    "necronomicon",
+    "boots_of_travel",
+    "boots_of_travel",
+    "phase_boots",
+    "power_treads",
+    "blink_dagger"
+   ],
+   "paid": [
+    1450,
+    2700,
+    null,
+    null,
+    null,
+    null,
+    2250
+   ],
+   "position": 2,
+   "problems": [
+    null,
+    null,
+    "segunda bota",
+    "segunda bota",
+    "item repetido",
+    "segunda bota",
+    null
+   ]
+  },
+  {
+   "items": [
+    "guardian_greaves",
+    "arcane_boots",
+    "orb_of_corrosion",
+    "blink_dagger",
+    "iron_branch",
+    "spirit_vessel",
+    "orb_of_corrosion",
+    "boots_of_speed"
+   ],
+   "paid": [
+    4350,
+    null,
+    880,
+    2250,
+    55,
+    2725,
+    null,
+    null
+   ],
+   "position": 4,
+   "problems": [
+    null,
+    "segunda bota",
+    null,
+    null,
+    null,
+    null,
+    "item repetido",
+    "segunda bota"
+   ]
+  },
+  {
+   "items": [
+    "swift_blink",
+    "disperser",
+    "black_king_bar"
+   ],
+   "paid": [
+    6800,
+    6100,
+    4050
+   ],
+   "position": 2,
+   "problems": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "arcane_boots",
+    "scythe_of_vyse",
+    "bracer",
+    "pipe_of_insight",
+    "spirit_vessel"
+   ],
+   "paid": [
+    1500,
+    5200,
+    505,
+    3725,
+    2725
+   ],
+   "position": 4,
+   "problems": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "spirit_vessel",
+    "tango"
+   ],
+   "paid": [
+    2725,
+    90
+   ],
+   "position": 4,
+   "problems": [
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "blink_dagger",
+    "sange_and_yasha",
+    "boots_of_travel"
+   ],
+   "paid": [
+    2250,
+    4000,
+    2500
+   ],
+   "position": 2,
+   "problems": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "urn_of_shadows",
+    "arcane_boots",
+    "boots_of_speed",
+    "guardian_greaves",
+    "healing_salve"
+   ],
+   "paid": [
+    875,
+    1500,
+    null,
+    null,
+    100
+   ],
+   "position": 4,
+   "problems": [
+    null,
+    null,
+    "segunda bota",
+    "segunda bota",
+    null
+   ]
+  },
+  {
+   "items": [
+    "mjollnir",
+    "blink_dagger",
+    "vanguard",
+    "blink_dagger"
+   ],
+   "paid": [
+    5500,
+    2250,
+    1700,
+    null
+   ],
+   "position": 1,
+   "problems": [
+    null,
+    null,
+    null,
+    "item repetido"
+   ]
+  },
+  {
+   "items": [
+    "monkey_king_bar",
+    "echo_sabre",
+    "mjollnir",
+    "sange_and_yasha"
+   ],
+   "paid": [
+    5000,
+    2700,
+    5500,
+    4000
+   ],
+   "position": 1,
+   "problems": [
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "arcane_blink",
+    "lotus_orb"
+   ],
+   "paid": [
+    6800,
+    3850
+   ],
+   "position": 5,
+   "problems": [
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "dagon",
+    "spirit_vessel"
+   ],
+   "paid": [
+    null,
+    2725
+   ],
+   "position": 5,
+   "problems": [
+    "fora da função",
+    null
+   ]
+  },
+  {
+   "items": [
+    "boots_of_speed",
+    "eul_s_scepter",
+    "boots_of_speed"
+   ],
+   "paid": [
+    500,
+    2600,
+    null
+   ],
+   "position": 4,
+   "problems": [
+    null,
+    null,
+    "item repetido"
+   ]
+  },
+  {
+   "items": [
+    "blink_dagger",
+    "diffusal_blade",
+    "phase_boots",
+    "yasha",
+    "linken_s_sphere",
+    "diffusal_blade",
+    "overwhelming_blink",
+    "mekansm",
+    "diffusal_blade"
+   ],
+   "paid": [
+    2250,
+    2500,
+    1450,
+    2000,
+    4800,
+    null,
+    4550,
+    null,
+    null
+   ],
+   "position": 1,
+   "problems": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    "item repetido",
+    null,
+    "fora da função",
+    "item repetido"
+   ]
+  },
+  {
+   "items": [
+    "mekansm",
+    "eul_s_scepter",
+    "scythe_of_vyse",
+    "bracer",
+    "guardian_greaves",
+    "scythe_of_vyse",
+    "abyssal_blade"
+   ],
+   "paid": [
+    1775,
+    2600,
+    5200,
+    505,
+    2575,
+    null,
+    null
+   ],
+   "position": 4,
+   "problems": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    "item repetido",
+    "fora da função"
+   ]
+  },
+  {
+   "items": [
+    "boots_of_travel",
+    "eye_of_skadi",
+    "boots_of_travel",
+    "sange_and_yasha",
+    "abyssal_blade"
+   ],
+   "paid": [
+    2500,
+    5900,
+    null,
+    4000,
+    6150
+   ],
+   "position": 1,
+   "problems": [
+    null,
+    null,
+    "item repetido",
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "sange_and_yasha",
+    "disperser",
+    "boots_of_travel",
+    "vanguard",
+    "power_treads"
+   ],
+   "paid": [
+    4000,
+    6100,
+    2500,
+    1700,
+    null
+   ],
+   "position": 1,
+   "problems": [
+    null,
+    null,
+    null,
+    null,
+    "segunda bota"
+   ]
+  },
+  {
+   "items": [
+    "vladmir_s_offering",
+    "phase_boots",
+    "boots_of_travel",
+    "diffusal_blade",
+    "diffusal_blade",
+    "vanguard",
+    "blink_dagger"
+   ],
+   "paid": [
+    2200,
+    1450,
+    null,
+    2500,
+    null,
+    1700,
+    2250
+   ],
+   "position": 1,
+   "problems": [
+    null,
+    null,
+    "segunda bota",
+    null,
+    "item repetido",
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "assault_cuirass",
+    "mekansm",
+    "phase_boots",
+    "lotus_orb",
+    "blink_dagger",
+    "heart_of_tarrasque",
+    "octarine_core",
+    "boots_of_speed",
+    "power_treads"
+   ],
+   "paid": [
+    5125,
+    1775,
+    1450,
+    3850,
+    2250,
+    5300,
+    5100,
+    null,
+    null
+   ],
+   "position": 3,
+   "problems": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    "segunda bota",
+    "segunda bota"
+   ]
+  },
+  {
+   "items": [
+    "yasha",
+    "power_treads",
+    "boots_of_travel",
+    "disperser"
+   ],
+   "paid": [
+    2000,
+    1400,
+    null,
+    6100
+   ],
+   "position": 1,
+   "problems": [
+    null,
+    null,
+    "segunda bota",
+    null
+   ]
+  },
+  {
+   "items": [
+    "guardian_greaves",
+    "sange_and_yasha",
+    "boots_of_travel",
+    "assault_cuirass",
+    "eul_s_scepter"
+   ],
+   "paid": [
+    4350,
+    4000,
+    null,
+    5125,
+    2600
+   ],
+   "position": 3,
+   "problems": [
+    null,
+    null,
+    "segunda bota",
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "guardian_greaves",
+    "guardian_greaves"
+   ],
+   "paid": [
+    4350,
+    null
+   ],
+   "position": 5,
+   "problems": [
+    null,
+    "item repetido"
+   ]
+  },
+  {
+   "items": [
+    "ethereal_blade",
+    "sange"
+   ],
+   "paid": [
+    5200,
+    2000
+   ],
+   "position": 2,
+   "problems": [
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "spirit_vessel",
+    "boots_of_speed",
+    "vanguard",
+    "heaven_s_halberd",
+    "urn_of_shadows",
+    "vanguard",
+    "mekansm",
+    "mekansm",
+    "necronomicon"
+   ],
+   "paid": [
+    2725,
+    500,
+    1700,
+    2400,
+    875,
+    null,
+    1775,
+    null,
+    2700
+   ],
+   "position": 3,
+   "problems": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    "item repetido",
+    null,
+    "item repetido",
+    null
+   ]
+  },
+  {
+   "items": [
+    "urn_of_shadows",
+    "guardian_greaves",
+    "arcane_blink",
+    "mekansm",
+    "arcane_blink",
+    "guardian_greaves",
+    "guardian_greaves"
+   ],
+   "paid": [
+    875,
+    4350,
+    6800,
+    1775,
+    null,
+    null,
+    null
+   ],
+   "position": 4,
+   "problems": [
+    null,
+    null,
+    null,
+    null,
+    "item repetido",
+    "item repetido",
+    "item repetido"
+   ]
+  },
+  {
+   "items": [
+    "mekansm",
+    "mekansm",
+    "spirit_vessel",
+    "urn_of_shadows"
+   ],
+   "paid": [
+    1775,
+    null,
+    2725,
+    875
+   ],
+   "position": 5,
+   "problems": [
+    null,
+    "item repetido",
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "aether_lens",
+    "iron_branch",
+    "iron_branch",
+    "blink_dagger",
+    "arcane_blink",
+    "mjollnir",
+    "refresher_orb"
+   ],
+   "paid": [
+    2100,
+    55,
+    null,
+    2250,
+    4550,
+    null,
+    5000
+   ],
+   "position": 4,
+   "problems": [
+    null,
+    null,
+    "item repetido",
+    null,
+    null,
+    "fora da função",
+    null
+   ]
+  },
+  {
+   "items": [
+    "vanguard",
+    "urn_of_shadows",
+    "blade_mail",
+    "necronomicon"
+   ],
+   "paid": [
+    1700,
+    875,
+    2350,
+    2700
+   ],
+   "position": 3,
+   "problems": [
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "blink_dagger",
+    "dagon"
+   ],
+   "paid": [
+    2250,
+    3000
+   ],
+   "position": 4,
+   "problems": [
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "sange_and_yasha",
+    "spirit_vessel",
+    "sange"
+   ],
+   "paid": [
+    4000,
+    2725,
+    2000
+   ],
+   "position": 3,
+   "problems": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "sange",
+    "vanguard",
+    "sange_and_yasha",
+    "blink_dagger",
+    "boots_of_speed",
+    "phase_boots"
+   ],
+   "paid": [
+    2000,
+    1700,
+    2000,
+    2250,
+    500,
+    950
+   ],
+   "position": 1,
+   "problems": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "boots_of_travel",
+    "vanguard",
+    "armlet_of_mordiggian",
+    "boots_of_travel",
+    "assault_cuirass",
+    "crimson_guard",
+    "overwhelming_blink"
+   ],
+   "paid": [
+    2500,
+    1700,
+    2500,
+    null,
+    5125,
+    null,
+    6800
+   ],
+   "position": 1,
+   "problems": [
+    null,
+    null,
+    null,
+    "item repetido",
+    null,
+    "fora da função",
+    null
+   ]
+  },
+  {
+   "items": [
+    "vanguard",
+    "kaya_and_sange",
+    "phase_boots",
+    "poor_man_s_shield",
+    "boots_of_travel",
+    "overwhelming_blink",
+    "helm_of_the_dominator",
+    "echo_sabre",
+    "kaya_and_sange"
+   ],
+   "paid": [
+    1700,
+    4000,
+    1450,
+    700,
+    null,
+    6800,
+    2550,
+    2700,
+    null
+   ],
+   "position": 3,
+   "problems": [
+    null,
+    null,
+    null,
+    null,
+    "segunda bota",
+    null,
+    null,
+    null,
+    "item repetido"
+   ]
+  },
+  {
+   "items": [
+    "arcane_blink",
+    "mekansm",
+    "scythe_of_vyse",
+    "spirit_vessel",
+    "mekansm",
+    "vladmir_s_offering",
+    "urn_of_shadows",
+    "urn_of_shadows"
+   ],
+   "paid": [
+    6800,
+    1775,
+    5200,
+    2725,
+    null,
+    2200,
+    875,
+    null
+   ],
+   "position": 5,
+   "problems": [
+    null,
+    null,
+    null,
+    null,
+    "item repetido",
+    null,
+    null,
+    "item repetido"
+   ]
+  },
+  {
+   "items": [
+    "sange_and_yasha",
+    "vanguard",
+    "boots_of_travel",
+    "diffusal_blade",
+    "phase_boots",
+    "sange",
+    "disperser"
+   ],
+   "paid": [
+    4000,
+    1700,
+    2500,
+    2500,
+    null,
+    2000,
+    3600
+   ],
+   "position": 1,
+   "problems": [
+    null,
+    null,
+    null,
+    null,
+    "segunda bota",
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "desolator",
+    "armlet_of_mordiggian",
+    "sange_and_yasha",
+    "lotus_orb",
+    "disperser",
+    "vanguard",
+    "boots_of_travel",
+    "silver_edge"
+   ],
+   "paid": [
+    3500,
+    2500,
+    4000,
+    null,
+    6100,
+    1700,
+    2500,
+    5700
+   ],
+   "position": 1,
+   "problems": [
+    null,
+    null,
+    null,
+    "fora da função",
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "diffusal_blade",
+    "swift_blink",
+    "phase_boots",
+    "eul_s_scepter",
+    "swift_blink",
+    "sange_and_yasha"
+   ],
+   "paid": [
+    2500,
+    6800,
+    1450,
+    2600,
+    null,
+    4000
+   ],
+   "position": 2,
+   "problems": [
+    null,
+    null,
+    null,
+    null,
+    "item repetido",
+    null
+   ]
+  },
+  {
+   "items": [
+    "helm_of_the_dominator",
+    "kaya_and_sange",
+    "blink_dagger",
+    "urn_of_shadows",
+    "vanguard",
+    "boots_of_travel",
+    "echo_sabre",
+    "vanguard"
+   ],
+   "paid": [
+    2550,
+    4000,
+    2250,
+    875,
+    1700,
+    2500,
+    2700,
+    null
+   ],
+   "position": 3,
+   "problems": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    "item repetido"
+   ]
+  },
+  {
+   "items": [
+    "mekansm",
+    "mekansm",
+    "urn_of_shadows",
+    "boots_of_speed",
+    "spirit_vessel",
+    "helm_of_the_dominator"
+   ],
+   "paid": [
+    1775,
+    null,
+    875,
+    500,
+    1850,
+    2550
+   ],
+   "position": 5,
+   "problems": [
+    null,
+    "item repetido",
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "phase_boots",
+    "kaya_and_sange",
+    "disperser",
+    "disperser",
+    "butterfly",
+    "diffusal_blade"
+   ],
+   "paid": [
+    1450,
+    4000,
+    6100,
+    null,
+    5000,
+    2500
+   ],
+   "position": 2,
+   "problems": [
+    null,
+    null,
+    null,
+    "item repetido",
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "boots_of_speed",
+    "boots_of_travel",
+    "kaya",
+    "sange",
+    "boots_of_travel",
+    "butterfly"
+   ],
+   "paid": [
+    500,
+    2000,
+    2000,
+    2000,
+    null,
+    5000
+   ],
+   "position": 2,
+   "problems": [
+    null,
+    null,
+    null,
+    null,
+    "item repetido",
+    null
+   ]
+  },
+  {
+   "items": [
+    "boots_of_travel",
+    "octarine_core",
+    "disperser",
+    "yasha",
+    "arcane_blink",
+    "kaya_and_sange",
+    "urn_of_shadows"
+   ],
+   "paid": [
+    2500,
+    5100,
+    6100,
+    2000,
+    6800,
+    4000,
+    null
+   ],
+   "position": 2,
+   "problems": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    "fora da função"
+   ]
+  },
+  {
+   "items": [
+    "phase_boots",
+    "diffusal_blade",
+    "bracer",
+    "sange",
+    "linken_s_sphere",
+    "aeon_disk"
+   ],
+   "paid": [
+    1450,
+    2500,
+    505,
+    2000,
+    4800,
+    3000
+   ],
+   "position": 2,
+   "problems": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "disperser",
+    "boots_of_speed",
+    "vanguard",
+    "disperser",
+    "yasha",
+    "diffusal_blade",
+    "diffusal_blade",
+    "vanguard",
+    "yasha"
+   ],
+   "paid": [
+    6100,
+    500,
+    1700,
+    null,
+    2000,
+    2500,
+    null,
+    null,
+    null
+   ],
+   "position": 1,
+   "problems": [
+    null,
+    null,
+    null,
+    "item repetido",
+    null,
+    null,
+    "item repetido",
+    "item repetido",
+    "item repetido"
+   ]
+  },
+  {
+   "items": [
+    "power_treads",
+    "phase_boots",
+    "disperser"
+   ],
+   "paid": [
+    1400,
+    null,
+    6100
+   ],
+   "position": 2,
+   "problems": [
+    null,
+    "segunda bota",
+    null
+   ]
+  },
+  {
+   "items": [
+    "urn_of_shadows",
+    "arcane_blink",
+    "guardian_greaves"
+   ],
+   "paid": [
+    875,
+    6800,
+    4350
+   ],
+   "position": 5,
+   "problems": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "urn_of_shadows",
+    "orb_of_corrosion",
+    "arcane_blink"
+   ],
+   "paid": [
+    875,
+    880,
+    6800
+   ],
+   "position": 4,
+   "problems": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "battle_fury",
+    "power_treads",
+    "monkey_king_bar",
+    "power_treads",
+    "heart_of_tarrasque",
+    "yasha",
+    "iron_branch",
+    "boots_of_speed",
+    "blink_dagger"
+   ],
+   "paid": [
+    3900,
+    1400,
+    5000,
+    null,
+    5300,
+    2000,
+    55,
+    null,
+    2250
+   ],
+   "position": 1,
+   "problems": [
+    null,
+    null,
+    null,
+    "item repetido",
+    null,
+    null,
+    null,
+    "segunda bota",
+    null
+   ]
+  },
+  {
+   "items": [
+    "mekansm",
+    "mekansm",
+    "null_talisman",
+    "spirit_vessel",
+    "eul_s_scepter",
+    "arcane_blink",
+    "urn_of_shadows",
+    "mekansm"
+   ],
+   "paid": [
+    1775,
+    null,
+    505,
+    2725,
+    2600,
+    6800,
+    875,
+    null
+   ],
+   "position": 4,
+   "problems": [
+    null,
+    "item repetido",
+    null,
+    null,
+    null,
+    null,
+    null,
+    "item repetido"
+   ]
+  },
+  {
+   "items": [
+    "disperser",
+    "vanguard",
+    "diffusal_blade",
+    "linken_s_sphere"
+   ],
+   "paid": [
+    6100,
+    1700,
+    2500,
+    4800
+   ],
+   "position": 1,
+   "problems": [
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "swift_blink",
+    "magic_wand",
+    "phase_boots",
+    "power_treads"
+   ],
+   "paid": [
+    6800,
+    460,
+    1450,
+    null
+   ],
+   "position": 2,
+   "problems": [
+    null,
+    null,
+    null,
+    "segunda bota"
+   ]
+  },
+  {
+   "items": [
+    "sange",
+    "linken_s_sphere",
+    "diffusal_blade",
+    "blink_dagger",
+    "mjollnir",
+    "boots_of_travel"
+   ],
+   "paid": [
+    2000,
+    4800,
+    2500,
+    2250,
+    5500,
+    2500
+   ],
+   "position": 2,
+   "problems": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "power_treads",
+    "kaya"
+   ],
+   "paid": [
+    1400,
+    2000
+   ],
+   "position": 2,
+   "problems": [
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "eul_s_scepter",
+    "boots_of_speed",
+    "yasha",
+    "sange",
+    "yasha",
+    "blink_dagger",
+    "arcane_blink",
+    "aghanim_s_scepter",
+    "spirit_vessel"
+   ],
+   "paid": [
+    2600,
+    500,
+    2000,
+    2000,
+    null,
+    2250,
+    4550,
+    4200,
+    null
+   ],
+   "position": 2,
+   "problems": [
+    null,
+    null,
+    null,
+    null,
+    "item repetido",
+    null,
+    null,
+    null,
+    "fora da função"
+   ]
+  },
+  {
+   "items": [
+    "boots_of_speed",
+    "spirit_vessel"
+   ],
+   "paid": [
+    500,
+    2725
+   ],
+   "position": 5,
+   "problems": [
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "arcane_blink",
+    "mekansm",
+    "guardian_greaves"
+   ],
+   "paid": [
+    6800,
+    1775,
+    2575
+   ],
+   "position": 4,
+   "problems": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "octarine_core",
+    "arcane_blink",
+    "nullifier",
+    "kaya",
+    "sange",
+    "blink_dagger"
+   ],
+   "paid": [
+    5100,
+    6800,
+    4350,
+    2000,
+    2000,
+    null
+   ],
+   "position": 2,
+   "problems": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    "segunda Blink"
+   ]
+  },
+  {
+   "items": [
+    "spirit_vessel",
+    "phase_boots",
+    "crimson_guard",
+    "spirit_vessel",
+    "sange"
+   ],
+   "paid": [
+    2725,
+    1450,
+    3725,
+    null,
+    2000
+   ],
+   "position": 3,
+   "problems": [
+    null,
+    null,
+    null,
+    "item repetido",
+    null
+   ]
+  },
+  {
+   "items": [
+    "blink_dagger",
+    "shiva_s_guard",
+    "arcane_blink",
+    "crimson_guard",
+    "blink_dagger",
+    "orb_of_corrosion"
+   ],
+   "paid": [
+    2250,
+    null,
+    4550,
+    null,
+    null,
+    880
+   ],
+   "position": 4,
+   "problems": [
+    null,
+    "fora da função",
+    null,
+    "fora da função",
+    "item repetido",
+    null
+   ]
+  },
+  {
+   "items": [
+    "butterfly",
+    "arcane_blink"
+   ],
+   "paid": [
+    null,
+    6800
+   ],
+   "position": 4,
+   "problems": [
+    "fora da função",
+    null
+   ]
+  },
+  {
+   "items": [
+    "disperser",
+    "boots_of_travel",
+    "swift_blink",
+    "phase_boots",
+    "power_treads",
+    "phase_boots",
+    "bloodstone",
+    "diffusal_blade",
+    "disperser"
+   ],
+   "paid": [
+    6100,
+    2500,
+    6800,
+    null,
+    null,
+    null,
+    4700,
+    2500,
+    null
+   ],
+   "position": 2,
+   "problems": [
+    null,
+    null,
+    null,
+    "segunda bota",
+    "segunda bota",
+    "segunda bota",
+    null,
+    null,
+    "item repetido"
+   ]
+  },
+  {
+   "items": [
+    "blink_dagger",
+    "guardian_greaves"
+   ],
+   "paid": [
+    2250,
+    4350
+   ],
+   "position": 5,
+   "problems": [
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "spirit_vessel",
+    "aether_lens",
+    "urn_of_shadows",
+    "mekansm",
+    "arcane_blink",
+    "urn_of_shadows",
+    "urn_of_shadows",
+    "aghanim_s_scepter",
+    "spirit_vessel"
+   ],
+   "paid": [
+    2725,
+    2100,
+    875,
+    1775,
+    6800,
+    null,
+    null,
+    4200,
+    null
+   ],
+   "position": 5,
+   "problems": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    "item repetido",
+    "item repetido",
+    null,
+    "item repetido"
+   ]
+  },
+  {
+   "items": [
+    "assault_cuirass",
+    "solar_crest"
+   ],
+   "paid": [
+    null,
+    2575
+   ],
+   "position": 4,
+   "problems": [
+    "fora da função",
+    null
+   ]
+  },
+  {
+   "items": [
+    "yasha",
+    "power_treads",
+    "phase_boots",
+    "blink_dagger",
+    "disperser",
+    "mjollnir"
+   ],
+   "paid": [
+    2000,
+    1400,
+    null,
+    2250,
+    6100,
+    5500
+   ],
+   "position": 1,
+   "problems": [
+    null,
+    null,
+    "segunda bota",
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "boots_of_speed",
+    "boots_of_speed",
+    "arcane_blink",
+    "spirit_vessel",
+    "lotus_orb",
+    "boots_of_speed",
+    "orb_of_corrosion",
+    "blink_dagger",
+    "urn_of_shadows"
+   ],
+   "paid": [
+    500,
+    null,
+    6800,
+    2725,
+    3850,
+    null,
+    880,
+    null,
+    875
+   ],
+   "position": 4,
+   "problems": [
+    null,
+    "item repetido",
+    null,
+    null,
+    null,
+    "item repetido",
+    null,
+    "segunda Blink",
+    null
+   ]
+  },
+  {
+   "items": [
+    "boots_of_speed",
+    "helm_of_the_dominator",
+    "spirit_vessel",
+    "spirit_vessel",
+    "guardian_greaves"
+   ],
+   "paid": [
+    500,
+    2550,
+    2725,
+    null,
+    3850
+   ],
+   "position": 4,
+   "problems": [
+    null,
+    null,
+    null,
+    "item repetido",
+    null
+   ]
+  },
+  {
+   "items": [
+    "spirit_vessel",
+    "poor_man_s_shield",
+    "phase_boots",
+    "sange_and_yasha",
+    "iron_branch",
+    "sange_and_yasha",
+    "necronomicon"
+   ],
+   "paid": [
+    2725,
+    700,
+    1450,
+    4000,
+    55,
+    null,
+    2700
+   ],
+   "position": 3,
+   "problems": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    "item repetido",
+    null
+   ]
+  },
+  {
+   "items": [
+    "diffusal_blade",
+    "power_treads",
+    "blink_dagger",
+    "wraith_band"
+   ],
+   "paid": [
+    2500,
+    1400,
+    2250,
+    505
+   ],
+   "position": 1,
+   "problems": [
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "mekansm",
+    "guardian_greaves",
+    "boots_of_speed"
+   ],
+   "paid": [
+    1775,
+    2575,
+    null
+   ],
+   "position": 5,
+   "problems": [
+    null,
+    null,
+    "segunda bota"
+   ]
+  },
+  {
+   "items": [
+    "vanguard",
+    "boots_of_speed",
+    "boots_of_speed",
+    "mekansm",
+    "urn_of_shadows",
+    "mekansm",
+    "black_king_bar",
+    "kaya_and_sange"
+   ],
+   "paid": [
+    1700,
+    500,
+    null,
+    1775,
+    875,
+    null,
+    4050,
+    4000
+   ],
+   "position": 3,
+   "problems": [
+    null,
+    null,
+    "item repetido",
+    null,
+    null,
+    "item repetido",
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "sange_and_yasha",
+    "guardian_greaves",
+    "blink_dagger",
+    "guardian_greaves",
+    "mekansm",
+    "sange",
+    "kaya",
+    "sange",
+    "daedalus"
+   ],
+   "paid": [
+    4000,
+    4350,
+    2250,
+    null,
+    1775,
+    2000,
+    null,
+    null,
+    null
+   ],
+   "position": 3,
+   "problems": [
+    null,
+    null,
+    null,
+    "item repetido",
+    null,
+    null,
+    "fora da função",
+    "item repetido",
+    "fora da função"
+   ]
+  },
+  {
+   "items": [
+    "sange",
+    "healing_salve",
+    "power_treads",
+    "boots_of_speed",
+    "arcane_blink",
+    "hurricane_pike",
+    "arcane_blink",
+    "diffusal_blade"
+   ],
+   "paid": [
+    2000,
+    100,
+    1400,
+    null,
+    6800,
+    4550,
+    null,
+    2500
+   ],
+   "position": 2,
+   "problems": [
+    null,
+    null,
+    null,
+    "segunda bota",
+    null,
+    null,
+    "item repetido",
+    null
+   ]
+  },
+  {
+   "items": [
+    "solar_crest",
+    "vanguard",
+    "sange_and_yasha",
+    "vanguard",
+    "power_treads",
+    "phase_boots",
+    "swift_blink"
+   ],
+   "paid": [
+    null,
+    1700,
+    4000,
+    null,
+    1400,
+    null,
+    6800
+   ],
+   "position": 1,
+   "problems": [
+    "fora da função",
+    null,
+    null,
+    "item repetido",
+    null,
+    "segunda bota",
+    null
+   ]
+  },
+  {
+   "items": [
+    "sange",
+    "power_treads",
+    "iron_branch"
+   ],
+   "paid": [
+    2000,
+    1400,
+    55
+   ],
+   "position": 2,
+   "problems": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "guardian_greaves",
+    "urn_of_shadows"
+   ],
+   "paid": [
+    4350,
+    875
+   ],
+   "position": 4,
+   "problems": [
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "mekansm",
+    "blink_dagger",
+    "tranquil_boots",
+    "overwhelming_blink",
+    "power_treads",
+    "urn_of_shadows",
+    "kaya_and_sange"
+   ],
+   "paid": [
+    1775,
+    2250,
+    900,
+    4550,
+    null,
+    875,
+    4000
+   ],
+   "position": 3,
+   "problems": [
+    null,
+    null,
+    null,
+    null,
+    "segunda bota",
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "lotus_orb",
+    "heart_of_tarrasque",
+    "boots_of_speed",
+    "drum_of_endurance",
+    "spirit_vessel",
+    "urn_of_shadows",
+    "null_talisman",
+    "guardian_greaves"
+   ],
+   "paid": [
+    3850,
+    null,
+    500,
+    1625,
+    2725,
+    875,
+    505,
+    3850
+   ],
+   "position": 4,
+   "problems": [
+    null,
+    "fora da função",
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "solar_crest",
+    "arcane_boots",
+    "disperser",
+    "silver_edge",
+    "disperser",
+    "black_king_bar",
+    "vanguard",
+    "blink_dagger",
+    "swift_blink"
+   ],
+   "paid": [
+    null,
+    null,
+    6100,
+    5700,
+    null,
+    4050,
+    1700,
+    2250,
+    4550
+   ],
+   "position": 1,
+   "problems": [
+    "fora da função",
+    "fora da função",
+    null,
+    null,
+    "item repetido",
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "spirit_vessel",
+    "healing_salve",
+    "bracer",
+    "vanguard",
+    "sange"
+   ],
+   "paid": [
+    2725,
+    100,
+    505,
+    1700,
+    2000
+   ],
+   "position": 3,
+   "problems": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "blink_dagger",
+    "crimson_guard",
+    "crimson_guard",
+    "spirit_vessel",
+    "solar_crest",
+    "sange"
+   ],
+   "paid": [
+    2250,
+    3725,
+    null,
+    2725,
+    2575,
+    2000
+   ],
+   "position": 3,
+   "problems": [
+    null,
+    null,
+    "item repetido",
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "sange",
+    "power_treads",
+    "power_treads",
+    "urn_of_shadows",
+    "boots_of_speed",
+    "sange_and_yasha",
+    "kaya_and_sange"
+   ],
+   "paid": [
+    2000,
+    1400,
+    null,
+    875,
+    null,
+    2000,
+    4000
+   ],
+   "position": 3,
+   "problems": [
+    null,
+    null,
+    "item repetido",
+    null,
+    "segunda bota",
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "iron_branch",
+    "yasha",
+    "sange_and_yasha"
+   ],
+   "paid": [
+    55,
+    2000,
+    2000
+   ],
+   "position": 1,
+   "problems": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "mekansm",
+    "mekansm",
+    "boots_of_speed",
+    "boots_of_speed",
+    "spirit_vessel",
+    "boots_of_speed"
+   ],
+   "paid": [
+    1775,
+    null,
+    500,
+    null,
+    2725,
+    null
+   ],
+   "position": 4,
+   "problems": [
+    null,
+    "item repetido",
+    null,
+    "item repetido",
+    null,
+    "item repetido"
+   ]
+  },
+  {
+   "items": [
+    "sange_and_yasha",
+    "power_treads",
+    "assault_cuirass",
+    "sange",
+    "vladmir_s_offering"
+   ],
+   "paid": [
+    4000,
+    1400,
+    5125,
+    2000,
+    2200
+   ],
+   "position": 1,
+   "problems": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "mekansm",
+    "boots_of_speed",
+    "blink_dagger",
+    "arcane_blink",
+    "aether_lens",
+    "mekansm",
+    "boots_of_speed",
+    "blink_dagger",
+    "blink_dagger"
+   ],
+   "paid": [
+    1775,
+    500,
+    2250,
+    4550,
+    2100,
+    null,
+    null,
+    null,
+    null
+   ],
+   "position": 4,
+   "problems": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    "item repetido",
+    "item repetido",
+    "item repetido",
+    "item repetido"
+   ]
+  },
+  {
+   "items": [
+    "yasha",
+    "kaya",
+    "wraith_band",
+    "disperser",
+    "eye_of_skadi",
+    "sange_and_yasha",
+    "diffusal_blade",
+    "swift_blink"
+   ],
+   "paid": [
+    2000,
+    2000,
+    505,
+    6100,
+    5900,
+    2000,
+    2500,
+    6800
+   ],
+   "position": 2,
+   "problems": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "arcane_blink",
+    "arcane_blink"
+   ],
+   "paid": [
+    6800,
+    null
+   ],
+   "position": 5,
+   "problems": [
+    null,
+    "item repetido"
+   ]
+  },
+  {
+   "items": [
+    "urn_of_shadows",
+    "spirit_vessel"
+   ],
+   "paid": [
+    875,
+    1850
+   ],
+   "position": 4,
+   "problems": [
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "poor_man_s_shield",
+    "abyssal_blade",
+    "boots_of_travel",
+    "boots_of_travel",
+    "null_talisman",
+    "boots_of_speed",
+    "heart_of_tarrasque",
+    "diffusal_blade",
+    "orb_of_corrosion"
+   ],
+   "paid": [
+    700,
+    6150,
+    2500,
+    null,
+    null,
+    null,
+    5300,
+    2500,
+    880
+   ],
+   "position": 1,
+   "problems": [
+    null,
+    null,
+    null,
+    "item repetido",
+    "fora da função",
+    "segunda bota",
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "glimmer_cape",
+    "blink_dagger",
+    "blink_dagger",
+    "urn_of_shadows",
+    "urn_of_shadows",
+    "guardian_greaves",
+    "pipe_of_insight"
+   ],
+   "paid": [
+    2150,
+    2250,
+    null,
+    875,
+    null,
+    4350,
+    3725
+   ],
+   "position": 4,
+   "problems": [
+    null,
+    null,
+    "item repetido",
+    null,
+    "item repetido",
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "sange_and_yasha",
+    "boots_of_travel"
+   ],
+   "paid": [
+    4000,
+    2500
+   ],
+   "position": 2,
+   "problems": [
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "magic_wand",
+    "sange",
+    "black_king_bar",
+    "sange",
+    "desolator",
+    "guardian_greaves"
+   ],
+   "paid": [
+    460,
+    2000,
+    4050,
+    null,
+    3500,
+    4350
+   ],
+   "position": 3,
+   "problems": [
+    null,
+    null,
+    null,
+    "item repetido",
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "blink_dagger",
+    "black_king_bar",
+    "power_treads",
+    "swift_blink",
+    "boots_of_travel",
+    "heart_of_tarrasque",
+    "sange_and_yasha"
+   ],
+   "paid": [
+    2250,
+    4050,
+    1400,
+    4550,
+    null,
+    5300,
+    4000
+   ],
+   "position": 1,
+   "problems": [
+    null,
+    null,
+    null,
+    null,
+    "segunda bota",
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "healing_salve",
+    "kaya_and_sange"
+   ],
+   "paid": [
+    100,
+    4000
+   ],
+   "position": 2,
+   "problems": [
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "crimson_guard",
+    "sange",
+    "aeon_disk",
+    "kaya_and_sange",
+    "sange",
+    "battle_fury",
+    "boots_of_speed",
+    "mekansm",
+    "vanguard"
+   ],
+   "paid": [
+    3725,
+    2000,
+    null,
+    2000,
+    null,
+    null,
+    500,
+    1775,
+    1700
+   ],
+   "position": 3,
+   "problems": [
+    null,
+    null,
+    "fora da função",
+    null,
+    "item repetido",
+    "fora da função",
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "orb_of_corrosion",
+    "boots_of_speed",
+    "mekansm",
+    "arcane_blink"
+   ],
+   "paid": [
+    null,
+    500,
+    1775,
+    6800
+   ],
+   "position": 5,
+   "problems": [
+    "fora da função",
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "guardian_greaves",
+    "solar_crest",
+    "force_staff",
+    "boots_of_speed",
+    "spirit_vessel",
+    "arcane_blink",
+    "urn_of_shadows",
+    "blink_dagger"
+   ],
+   "paid": [
+    4350,
+    2575,
+    2200,
+    null,
+    2725,
+    6800,
+    875,
+    null
+   ],
+   "position": 4,
+   "problems": [
+    null,
+    null,
+    null,
+    "segunda bota",
+    null,
+    null,
+    null,
+    "segunda Blink"
+   ]
+  },
+  {
+   "items": [
+    "blink_dagger",
+    "abyssal_blade",
+    "blink_dagger",
+    "octarine_core",
+    "diffusal_blade",
+    "phase_boots"
+   ],
+   "paid": [
+    2250,
+    6150,
+    null,
+    null,
+    2500,
+    1450
+   ],
+   "position": 1,
+   "problems": [
+    null,
+    null,
+    "item repetido",
+    "fora da função",
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "crimson_guard",
+    "sange",
+    "spirit_vessel",
+    "boots_of_speed"
+   ],
+   "paid": [
+    3725,
+    2000,
+    2725,
+    500
+   ],
+   "position": 3,
+   "problems": [
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "boots_of_speed",
+    "guardian_greaves",
+    "iron_branch",
+    "urn_of_shadows",
+    "refresher_orb",
+    "octarine_core",
+    "blink_dagger",
+    "arcane_blink"
+   ],
+   "paid": [
+    500,
+    3850,
+    55,
+    875,
+    5000,
+    5100,
+    2250,
+    4550
+   ],
+   "position": 4,
+   "problems": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "helm_of_the_dominator",
+    "guardian_greaves",
+    "crimson_guard",
+    "mekansm",
+    "power_treads",
+    "urn_of_shadows",
+    "aether_lens"
+   ],
+   "paid": [
+    2550,
+    4350,
+    3725,
+    1775,
+    null,
+    875,
+    null
+   ],
+   "position": 3,
+   "problems": [
+    null,
+    null,
+    null,
+    null,
+    "segunda bota",
+    null,
+    "fora da função"
+   ]
+  },
+  {
+   "items": [
+    "guardian_greaves",
+    "power_treads",
+    "solar_crest",
+    "poor_man_s_shield",
+    "guardian_greaves",
+    "boots_of_travel",
+    "urn_of_shadows"
+   ],
+   "paid": [
+    4350,
+    null,
+    2575,
+    700,
+    null,
+    null,
+    875
+   ],
+   "position": 3,
+   "problems": [
+    null,
+    "segunda bota",
+    null,
+    null,
+    "item repetido",
+    "segunda bota",
+    null
+   ]
+  },
+  {
+   "items": [
+    "phase_boots",
+    "mekansm",
+    "boots_of_travel",
+    "guardian_greaves",
+    "phase_boots",
+    "bracer",
+    "boots_of_travel",
+    "boots_of_speed",
+    "wraith_band"
+   ],
+   "paid": [
+    1450,
+    1775,
+    null,
+    null,
+    null,
+    505,
+    null,
+    null,
+    null
+   ],
+   "position": 3,
+   "problems": [
+    null,
+    null,
+    "segunda bota",
+    "segunda bota",
+    "item repetido",
+    null,
+    "segunda bota",
+    "segunda bota",
+    "fora da função"
+   ]
+  },
+  {
+   "items": [
+    "refresher_orb",
+    "tango",
+    "healing_salve",
+    "boots_of_speed"
+   ],
+   "paid": [
+    5000,
+    90,
+    100,
+    500
+   ],
+   "position": 5,
+   "problems": [
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "sange",
+    "monkey_king_bar",
+    "sange",
+    "sange"
+   ],
+   "paid": [
+    2000,
+    null,
+    null,
+    null
+   ],
+   "position": 3,
+   "problems": [
+    null,
+    "fora da função",
+    "item repetido",
+    "item repetido"
+   ]
+  },
+  {
+   "items": [
+    "orb_of_corrosion",
+    "blink_dagger",
+    "drum_of_endurance",
+    "spirit_vessel"
+   ],
+   "paid": [
+    880,
+    2250,
+    1625,
+    2725
+   ],
+   "position": 3,
+   "problems": [
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "tango",
+    "monkey_king_bar",
+    "silver_edge",
+    "phase_boots",
+    "power_treads",
+    "boots_of_travel",
+    "disperser"
+   ],
+   "paid": [
+    90,
+    5000,
+    5700,
+    1450,
+    null,
+    null,
+    6100
+   ],
+   "position": 1,
+   "problems": [
+    null,
+    null,
+    null,
+    null,
+    "segunda bota",
+    "segunda bota",
+    null
+   ]
+  },
+  {
+   "items": [
+    "power_treads",
+    "crimson_guard",
+    "vanguard",
+    "guardian_greaves",
+    "blink_dagger",
+    "null_talisman"
+   ],
+   "paid": [
+    1400,
+    3725,
+    1700,
+    null,
+    2250,
+    null
+   ],
+   "position": 3,
+   "problems": [
+    null,
+    null,
+    null,
+    "segunda bota",
+    null,
+    "fora da função"
+   ]
+  },
+  {
+   "items": [
+    "urn_of_shadows",
+    "boots_of_speed",
+    "force_staff"
+   ],
+   "paid": [
+    875,
+    500,
+    2200
+   ],
+   "position": 4,
+   "problems": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "assault_cuirass",
+    "sange",
+    "black_king_bar",
+    "sange_and_yasha"
+   ],
+   "paid": [
+    5125,
+    2000,
+    4050,
+    2000
+   ],
+   "position": 1,
+   "problems": [
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "kaya",
+    "disperser"
+   ],
+   "paid": [
+    2000,
+    6100
+   ],
+   "position": 2,
+   "problems": [
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "guardian_greaves",
+    "boots_of_speed",
+    "abyssal_blade",
+    "blink_dagger",
+    "vanguard"
+   ],
+   "paid": [
+    4350,
+    null,
+    6150,
+    2250,
+    1700
+   ],
+   "position": 3,
+   "problems": [
+    null,
+    "segunda bota",
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "swift_blink",
+    "echo_sabre",
+    "yasha",
+    "power_treads",
+    "yasha",
+    "silver_edge"
+   ],
+   "paid": [
+    6800,
+    2700,
+    2000,
+    1400,
+    null,
+    5700
+   ],
+   "position": 1,
+   "problems": [
+    null,
+    null,
+    null,
+    null,
+    "item repetido",
+    null
+   ]
+  },
+  {
+   "items": [
+    "kaya_and_sange",
+    "monkey_king_bar"
+   ],
+   "paid": [
+    4000,
+    5000
+   ],
+   "position": 2,
+   "problems": [
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "swift_blink",
+    "sange_and_yasha"
+   ],
+   "paid": [
+    6800,
+    4000
+   ],
+   "position": 1,
+   "problems": [
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "vladmir_s_offering",
+    "magic_wand",
+    "daedalus",
+    "eye_of_skadi",
+    "power_treads",
+    "echo_sabre",
+    "daedalus"
+   ],
+   "paid": [
+    2200,
+    460,
+    5200,
+    5900,
+    1400,
+    2700,
+    null
+   ],
+   "position": 1,
+   "problems": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    "item repetido"
+   ]
+  },
+  {
+   "items": [
+    "tranquil_boots",
+    "mekansm",
+    "spirit_vessel",
+    "guardian_greaves",
+    "spirit_vessel"
+   ],
+   "paid": [
+    900,
+    1775,
+    2725,
+    null,
+    null
+   ],
+   "position": 5,
+   "problems": [
+    null,
+    null,
+    null,
+    "segunda bota",
+    "item repetido"
+   ]
+  },
+  {
+   "items": [
+    "diffusal_blade",
+    "overwhelming_blink",
+    "power_treads",
+    "desolator"
+   ],
+   "paid": [
+    2500,
+    6800,
+    1400,
+    3500
+   ],
+   "position": 1,
+   "problems": [
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "arcane_blink",
+    "guardian_greaves",
+    "magic_wand",
+    "boots_of_speed",
+    "boots_of_speed"
+   ],
+   "paid": [
+    6800,
+    4350,
+    460,
+    null,
+    null
+   ],
+   "position": 5,
+   "problems": [
+    null,
+    null,
+    null,
+    "segunda bota",
+    "segunda bota"
+   ]
+  },
+  {
+   "items": [
+    "black_king_bar",
+    "sange_and_yasha",
+    "phase_boots"
+   ],
+   "paid": [
+    4050,
+    4000,
+    1450
+   ],
+   "position": 1,
+   "problems": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "blink_dagger",
+    "scythe_of_vyse",
+    "manta_style",
+    "boots_of_speed",
+    "manta_style"
+   ],
+   "paid": [
+    2250,
+    5200,
+    4550,
+    500,
+    null
+   ],
+   "position": 2,
+   "problems": [
+    null,
+    null,
+    null,
+    null,
+    "item repetido"
+   ]
+  },
+  {
+   "items": [
+    "crimson_guard",
+    "tango",
+    "boots_of_speed",
+    "sange",
+    "boots_of_speed"
+   ],
+   "paid": [
+    3725,
+    90,
+    500,
+    2000,
+    null
+   ],
+   "position": 3,
+   "problems": [
+    null,
+    null,
+    null,
+    null,
+    "item repetido"
+   ]
+  },
+  {
+   "items": [
+    "spirit_vessel",
+    "mekansm",
+    "mekansm",
+    "boots_of_speed",
+    "urn_of_shadows",
+    "diffusal_blade",
+    "monkey_king_bar",
+    "mekansm",
+    "guardian_greaves"
+   ],
+   "paid": [
+    2725,
+    1775,
+    null,
+    500,
+    875,
+    null,
+    null,
+    null,
+    2075
+   ],
+   "position": 5,
+   "problems": [
+    null,
+    null,
+    "item repetido",
+    null,
+    null,
+    "fora da função",
+    "fora da função",
+    "item repetido",
+    null
+   ]
+  },
+  {
+   "items": [
+    "boots_of_speed",
+    "bloodstone",
+    "vanguard",
+    "crimson_guard",
+    "mekansm",
+    "lotus_orb",
+    "sange",
+    "vladmir_s_offering"
+   ],
+   "paid": [
+    500,
+    4700,
+    1700,
+    2025,
+    1775,
+    3850,
+    2000,
+    2200
+   ],
+   "position": 3,
+   "problems": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "kaya",
+    "sange",
+    "sange_and_yasha",
+    "magic_wand",
+    "sange",
+    "blink_dagger",
+    "yasha",
+    "arcane_blink",
+    "diffusal_blade"
+   ],
+   "paid": [
+    2000,
+    2000,
+    2000,
+    460,
+    null,
+    2250,
+    2000,
+    4550,
+    2500
+   ],
+   "position": 2,
+   "problems": [
+    null,
+    null,
+    null,
+    null,
+    "item repetido",
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "power_treads",
+    "sange_and_yasha",
+    "eye_of_skadi",
+    "blade_mail"
+   ],
+   "paid": [
+    1400,
+    4000,
+    5900,
+    2350
+   ],
+   "position": 2,
+   "problems": [
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "aeon_disk",
+    "power_treads",
+    "nullifier",
+    "sange",
+    "swift_blink",
+    "kaya_and_sange",
+    "guardian_greaves",
+    "tango"
+   ],
+   "paid": [
+    3000,
+    1400,
+    4350,
+    2000,
+    6800,
+    2000,
+    null,
+    90
+   ],
+   "position": 2,
+   "problems": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    "fora da função",
+    null
+   ]
+  },
+  {
+   "items": [
+    "sange",
+    "linken_s_sphere",
+    "battle_fury",
+    "yasha",
+    "blink_dagger",
+    "bracer",
+    "satanic"
+   ],
+   "paid": [
+    2000,
+    4800,
+    3900,
+    2000,
+    2250,
+    null,
+    5050
+   ],
+   "position": 1,
+   "problems": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    "fora da função",
+    null
+   ]
+  },
+  {
+   "items": [
+    "desolator",
+    "scythe_of_vyse",
+    "solar_crest",
+    "guardian_greaves"
+   ],
+   "paid": [
+    null,
+    5200,
+    2575,
+    4350
+   ],
+   "position": 5,
+   "problems": [
+    "fora da função",
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "blink_dagger",
+    "spirit_vessel",
+    "blink_dagger",
+    "arcane_blink",
+    "mekansm",
+    "boots_of_speed"
+   ],
+   "paid": [
+    2250,
+    2725,
+    null,
+    4550,
+    1775,
+    500
+   ],
+   "position": 4,
+   "problems": [
+    null,
+    null,
+    "item repetido",
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "arcane_blink",
+    "aether_lens",
+    "urn_of_shadows",
+    "boots_of_speed",
+    "spirit_vessel"
+   ],
+   "paid": [
+    6800,
+    2100,
+    875,
+    500,
+    1850
+   ],
+   "position": 4,
+   "problems": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "disperser",
+    "kaya_and_sange",
+    "sange_and_yasha",
+    "arcane_blink",
+    "swift_blink"
+   ],
+   "paid": [
+    6100,
+    4000,
+    4000,
+    6800,
+    null
+   ],
+   "position": 2,
+   "problems": [
+    null,
+    null,
+    null,
+    null,
+    "segunda Blink"
+   ]
+  },
+  {
+   "items": [
+    "urn_of_shadows",
+    "spirit_vessel",
+    "arcane_blink",
+    "urn_of_shadows",
+    "spirit_vessel",
+    "urn_of_shadows"
+   ],
+   "paid": [
+    875,
+    1850,
+    6800,
+    null,
+    null,
+    null
+   ],
+   "position": 5,
+   "problems": [
+    null,
+    null,
+    null,
+    "item repetido",
+    "item repetido",
+    "item repetido"
+   ]
+  },
+  {
+   "items": [
+    "swift_blink",
+    "bracer",
+    "boots_of_speed",
+    "boots_of_travel",
+    "blink_dagger"
+   ],
+   "paid": [
+    6800,
+    505,
+    500,
+    2000,
+    null
+   ],
+   "position": 2,
+   "problems": [
+    null,
+    null,
+    null,
+    null,
+    "segunda Blink"
+   ]
+  },
+  {
+   "items": [
+    "dagon",
+    "urn_of_shadows",
+    "spirit_vessel"
+   ],
+   "paid": [
+    3000,
+    875,
+    1850
+   ],
+   "position": 4,
+   "problems": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "refresher_orb",
+    "mekansm",
+    "urn_of_shadows",
+    "arcane_blink",
+    "mekansm",
+    "force_staff",
+    "echo_sabre",
+    "force_staff",
+    "blink_dagger"
+   ],
+   "paid": [
+    5000,
+    1775,
+    875,
+    6800,
+    null,
+    2200,
+    null,
+    null,
+    null
+   ],
+   "position": 5,
+   "problems": [
+    null,
+    null,
+    null,
+    null,
+    "item repetido",
+    null,
+    "fora da função",
+    "item repetido",
+    "segunda Blink"
+   ]
+  },
+  {
+   "items": [
+    "blink_dagger",
+    "mekansm",
+    "wraith_band",
+    "guardian_greaves"
+   ],
+   "paid": [
+    2250,
+    1775,
+    null,
+    2575
+   ],
+   "position": 4,
+   "problems": [
+    null,
+    null,
+    "fora da função",
+    null
+   ]
+  },
+  {
+   "items": [
+    "glimmer_cape",
+    "guardian_greaves",
+    "solar_crest",
+    "arcane_blink"
+   ],
+   "paid": [
+    2150,
+    4350,
+    2575,
+    6800
+   ],
+   "position": 4,
+   "problems": [
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "spirit_vessel",
+    "eul_s_scepter",
+    "urn_of_shadows",
+    "boots_of_speed",
+    "arcane_boots",
+    "blink_dagger",
+    "guardian_greaves"
+   ],
+   "paid": [
+    2725,
+    2600,
+    875,
+    500,
+    1000,
+    2250,
+    null
+   ],
+   "position": 5,
+   "problems": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    "segunda bota"
+   ]
+  },
+  {
+   "items": [
+    "kaya_and_sange",
+    "boots_of_speed"
+   ],
+   "paid": [
+    4000,
+    500
+   ],
+   "position": 3,
+   "problems": [
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "dagon",
+    "kaya_and_sange",
+    "blink_dagger",
+    "kaya",
+    "phase_boots"
+   ],
+   "paid": [
+    3000,
+    4000,
+    2250,
+    2000,
+    1450
+   ],
+   "position": 2,
+   "problems": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "yasha",
+    "disperser"
+   ],
+   "paid": [
+    2000,
+    6100
+   ],
+   "position": 2,
+   "problems": [
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "solar_crest",
+    "vanguard",
+    "guardian_greaves",
+    "aghanim_s_scepter",
+    "vanguard",
+    "crimson_guard",
+    "black_king_bar",
+    "mekansm"
+   ],
+   "paid": [
+    2575,
+    1700,
+    4350,
+    4200,
+    null,
+    2025,
+    4050,
+    1775
+   ],
+   "position": 3,
+   "problems": [
+    null,
+    null,
+    null,
+    null,
+    "item repetido",
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "yasha",
+    "diffusal_blade",
+    "butterfly",
+    "magic_wand"
+   ],
+   "paid": [
+    2000,
+    2500,
+    5000,
+    460
+   ],
+   "position": 2,
+   "problems": [
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "assault_cuirass",
+    "black_king_bar",
+    "power_treads",
+    "urn_of_shadows",
+    "diffusal_blade",
+    "hurricane_pike"
+   ],
+   "paid": [
+    null,
+    4050,
+    1400,
+    null,
+    2500,
+    4550
+   ],
+   "position": 2,
+   "problems": [
+    "fora da função",
+    null,
+    null,
+    "fora da função",
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "blink_dagger",
+    "manta_style"
+   ],
+   "paid": [
+    2250,
+    4550
+   ],
+   "position": 1,
+   "problems": [
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "guardian_greaves",
+    "crimson_guard"
+   ],
+   "paid": [
+    4350,
+    3725
+   ],
+   "position": 3,
+   "problems": [
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "arcane_blink",
+    "guardian_greaves"
+   ],
+   "paid": [
+    6800,
+    4350
+   ],
+   "position": 4,
+   "problems": [
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "boots_of_speed",
+    "blink_dagger",
+    "mekansm",
+    "guardian_greaves"
+   ],
+   "paid": [
+    500,
+    2250,
+    1775,
+    2075
+   ],
+   "position": 5,
+   "problems": [
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "arcane_blink",
+    "healing_salve",
+    "arcane_blink",
+    "diffusal_blade",
+    "diffusal_blade"
+   ],
+   "paid": [
+    6800,
+    100,
+    null,
+    2500,
+    null
+   ],
+   "position": 2,
+   "problems": [
+    null,
+    null,
+    "item repetido",
+    null,
+    "item repetido"
+   ]
+  },
+  {
+   "items": [
+    "urn_of_shadows",
+    "arcane_blink",
+    "blink_dagger"
+   ],
+   "paid": [
+    875,
+    6800,
+    null
+   ],
+   "position": 4,
+   "problems": [
+    null,
+    null,
+    "segunda Blink"
+   ]
+  },
+  {
+   "items": [
+    "mekansm",
+    "refresher_orb",
+    "spirit_vessel"
+   ],
+   "paid": [
+    1775,
+    5000,
+    2725
+   ],
+   "position": 4,
+   "problems": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "swift_blink",
+    "linken_s_sphere",
+    "boots_of_travel"
+   ],
+   "paid": [
+    6800,
+    4800,
+    2500
+   ],
+   "position": 1,
+   "problems": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "spirit_vessel",
+    "boots_of_speed",
+    "guardian_greaves"
+   ],
+   "paid": [
+    2725,
+    500,
+    3850
+   ],
+   "position": 5,
+   "problems": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "spirit_vessel",
+    "tango",
+    "mekansm",
+    "spirit_vessel",
+    "armlet_of_mordiggian",
+    "blink_dagger",
+    "eul_s_scepter",
+    "blink_dagger"
+   ],
+   "paid": [
+    2725,
+    90,
+    1775,
+    null,
+    null,
+    2250,
+    2600,
+    null
+   ],
+   "position": 4,
+   "problems": [
+    null,
+    null,
+    null,
+    "item repetido",
+    "fora da função",
+    null,
+    null,
+    "item repetido"
+   ]
+  },
+  {
+   "items": [
+    "disperser",
+    "daedalus",
+    "power_treads",
+    "assault_cuirass"
+   ],
+   "paid": [
+    6100,
+    5200,
+    1400,
+    5125
+   ],
+   "position": 1,
+   "problems": [
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "sange",
+    "heaven_s_halberd",
+    "diffusal_blade",
+    "boots_of_travel",
+    "boots_of_travel",
+    "sange",
+    "hurricane_pike",
+    "octarine_core",
+    "kaya_and_sange"
+   ],
+   "paid": [
+    2000,
+    null,
+    2500,
+    2500,
+    null,
+    null,
+    4550,
+    5100,
+    2000
+   ],
+   "position": 2,
+   "problems": [
+    null,
+    "fora da função",
+    null,
+    null,
+    "item repetido",
+    "item repetido",
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "spirit_vessel",
+    "boots_of_speed"
+   ],
+   "paid": [
+    2725,
+    500
+   ],
+   "position": 4,
+   "problems": [
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "power_treads",
+    "spirit_vessel",
+    "urn_of_shadows",
+    "urn_of_shadows",
+    "guardian_greaves"
+   ],
+   "paid": [
+    1400,
+    2725,
+    875,
+    null,
+    null
+   ],
+   "position": 3,
+   "problems": [
+    null,
+    null,
+    null,
+    "item repetido",
+    "segunda bota"
+   ]
+  },
+  {
+   "items": [
+    "blink_dagger",
+    "phase_boots",
+    "boots_of_travel",
+    "sange_and_yasha",
+    "phase_boots",
+    "phase_boots"
+   ],
+   "paid": [
+    2250,
+    1450,
+    null,
+    4000,
+    null,
+    null
+   ],
+   "position": 1,
+   "problems": [
+    null,
+    null,
+    "segunda bota",
+    null,
+    "item repetido",
+    "item repetido"
+   ]
+  },
+  {
+   "items": [
+    "scythe_of_vyse",
+    "guardian_greaves",
+    "eul_s_scepter",
+    "mekansm",
+    "arcane_blink"
+   ],
+   "paid": [
+    5200,
+    4350,
+    2600,
+    1775,
+    6800
+   ],
+   "position": 5,
+   "problems": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "heart_of_tarrasque",
+    "nullifier",
+    "sange",
+    "boots_of_travel"
+   ],
+   "paid": [
+    5300,
+    4350,
+    2000,
+    2500
+   ],
+   "position": 1,
+   "problems": [
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "vanguard",
+    "vanguard",
+    "swift_blink"
+   ],
+   "paid": [
+    1700,
+    null,
+    6800
+   ],
+   "position": 1,
+   "problems": [
+    null,
+    "item repetido",
+    null
+   ]
+  },
+  {
+   "items": [
+    "sange",
+    "blink_dagger",
+    "poor_man_s_shield",
+    "vladmir_s_offering",
+    "boots_of_speed"
+   ],
+   "paid": [
+    2000,
+    2250,
+    700,
+    2200,
+    500
+   ],
+   "position": 3,
+   "problems": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "shiva_s_guard",
+    "urn_of_shadows",
+    "pipe_of_insight"
+   ],
+   "paid": [
+    4500,
+    875,
+    3725
+   ],
+   "position": 3,
+   "problems": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "sange",
+    "vanguard",
+    "kaya_and_sange",
+    "kaya_and_sange",
+    "vanguard",
+    "necronomicon",
+    "urn_of_shadows",
+    "boots_of_speed",
+    "null_talisman"
+   ],
+   "paid": [
+    2000,
+    1700,
+    2000,
+    null,
+    null,
+    2700,
+    875,
+    500,
+    null
+   ],
+   "position": 3,
+   "problems": [
+    null,
+    null,
+    null,
+    "item repetido",
+    "item repetido",
+    null,
+    null,
+    null,
+    "fora da função"
+   ]
+  },
+  {
+   "items": [
+    "tango",
+    "diffusal_blade",
+    "yasha",
+    "boots_of_travel",
+    "yasha",
+    "hurricane_pike"
+   ],
+   "paid": [
+    90,
+    2500,
+    2000,
+    2500,
+    null,
+    4550
+   ],
+   "position": 2,
+   "problems": [
+    null,
+    null,
+    null,
+    null,
+    "item repetido",
+    null
+   ]
+  },
+  {
+   "items": [
+    "arcane_blink",
+    "blink_dagger",
+    "guardian_greaves",
+    "arcane_blink",
+    "urn_of_shadows",
+    "guardian_greaves",
+    "boots_of_speed",
+    "arcane_blink"
+   ],
+   "paid": [
+    6800,
+    null,
+    4350,
+    null,
+    875,
+    null,
+    null,
+    null
+   ],
+   "position": 5,
+   "problems": [
+    null,
+    "segunda Blink",
+    null,
+    "item repetido",
+    null,
+    "item repetido",
+    "segunda bota",
+    "item repetido"
+   ]
+  },
+  {
+   "items": [
+    "blink_dagger",
+    "mekansm"
+   ],
+   "paid": [
+    2250,
+    1775
+   ],
+   "position": 3,
+   "problems": [
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "power_treads",
+    "vanguard",
+    "silver_edge",
+    "sange_and_yasha"
+   ],
+   "paid": [
+    1400,
+    1700,
+    5700,
+    4000
+   ],
+   "position": 3,
+   "problems": [
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "blink_dagger",
+    "crimson_guard",
+    "blink_dagger",
+    "sange_and_yasha",
+    "spirit_vessel",
+    "boots_of_travel",
+    "power_treads"
+   ],
+   "paid": [
+    2250,
+    3725,
+    null,
+    4000,
+    2725,
+    2500,
+    null
+   ],
+   "position": 3,
+   "problems": [
+    null,
+    null,
+    "item repetido",
+    null,
+    null,
+    null,
+    "segunda bota"
+   ]
+  },
+  {
+   "items": [
+    "diffusal_blade",
+    "disperser"
+   ],
+   "paid": [
+    2500,
+    3600
+   ],
+   "position": 2,
+   "problems": [
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "spirit_vessel",
+    "spirit_vessel",
+    "arcane_blink",
+    "guardian_greaves",
+    "orb_of_corrosion",
+    "octarine_core",
+    "urn_of_shadows",
+    "guardian_greaves"
+   ],
+   "paid": [
+    2725,
+    null,
+    6800,
+    4350,
+    null,
+    null,
+    875,
+    null
+   ],
+   "position": 5,
+   "problems": [
+    null,
+    "item repetido",
+    null,
+    null,
+    "fora da função",
+    "fora da função",
+    null,
+    "item repetido"
+   ]
+  },
+  {
+   "items": [
+    "arcane_blink",
+    "magic_wand",
+    "boots_of_speed"
+   ],
+   "paid": [
+    6800,
+    460,
+    500
+   ],
+   "position": 5,
+   "problems": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "mekansm",
+    "spirit_vessel",
+    "arcane_blink",
+    "mekansm",
+    "mekansm",
+    "helm_of_the_dominator",
+    "blink_dagger",
+    "blink_dagger",
+    "yasha"
+   ],
+   "paid": [
+    1775,
+    2725,
+    6800,
+    null,
+    null,
+    2550,
+    null,
+    null,
+    null
+   ],
+   "position": 4,
+   "problems": [
+    null,
+    null,
+    null,
+    "item repetido",
+    "item repetido",
+    null,
+    "segunda Blink",
+    "segunda Blink",
+    "fora da função"
+   ]
+  },
+  {
+   "items": [
+    "spirit_vessel",
+    "urn_of_shadows",
+    "mekansm",
+    "arcane_blink"
+   ],
+   "paid": [
+    2725,
+    875,
+    1775,
+    6800
+   ],
+   "position": 5,
+   "problems": [
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "boots_of_speed",
+    "spirit_vessel"
+   ],
+   "paid": [
+    500,
+    2725
+   ],
+   "position": 4,
+   "problems": [
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "mekansm",
+    "vanguard",
+    "aether_lens",
+    "octarine_core",
+    "phase_boots",
+    "echo_sabre",
+    "power_treads",
+    "boots_of_travel"
+   ],
+   "paid": [
+    1775,
+    1700,
+    null,
+    5100,
+    1450,
+    2700,
+    null,
+    null
+   ],
+   "position": 3,
+   "problems": [
+    null,
+    null,
+    "fora da função",
+    null,
+    null,
+    null,
+    "segunda bota",
+    "segunda bota"
+   ]
+  },
+  {
+   "items": [
+    "vanguard",
+    "tango",
+    "urn_of_shadows",
+    "crimson_guard",
+    "sange",
+    "kaya_and_sange",
+    "vanguard",
+    "vanguard"
+   ],
+   "paid": [
+    1700,
+    90,
+    875,
+    2025,
+    2000,
+    2000,
+    null,
+    null
+   ],
+   "position": 3,
+   "problems": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    "item repetido",
+    "item repetido"
+   ]
+  },
+  {
+   "items": [
+    "solar_crest",
+    "solar_crest",
+    "blink_dagger"
+   ],
+   "paid": [
+    2575,
+    null,
+    2250
+   ],
+   "position": 5,
+   "problems": [
+    null,
+    "item repetido",
+    null
+   ]
+  },
+  {
+   "items": [
+    "disperser",
+    "sange_and_yasha"
+   ],
+   "paid": [
+    6100,
+    4000
+   ],
+   "position": 2,
+   "problems": [
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "power_treads",
+    "sange_and_yasha",
+    "mekansm",
+    "blink_dagger",
+    "sange"
+   ],
+   "paid": [
+    1400,
+    4000,
+    1775,
+    2250,
+    2000
+   ],
+   "position": 3,
+   "problems": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "tranquil_boots",
+    "guardian_greaves",
+    "urn_of_shadows"
+   ],
+   "paid": [
+    900,
+    null,
+    875
+   ],
+   "position": 5,
+   "problems": [
+    null,
+    "segunda bota",
+    null
+   ]
+  },
+  {
+   "items": [
+    "urn_of_shadows",
+    "mekansm"
+   ],
+   "paid": [
+    875,
+    1775
+   ],
+   "position": 5,
+   "problems": [
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "arcane_blink",
+    "kaya",
+    "bracer",
+    "satanic"
+   ],
+   "paid": [
+    6800,
+    2000,
+    505,
+    5050
+   ],
+   "position": 2,
+   "problems": [
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "arcane_blink",
+    "phase_boots",
+    "blade_mail",
+    "sange_and_yasha",
+    "swift_blink",
+    "crimson_guard"
+   ],
+   "paid": [
+    null,
+    1450,
+    2350,
+    4000,
+    null,
+    3725
+   ],
+   "position": 3,
+   "problems": [
+    "fora da função",
+    null,
+    null,
+    null,
+    "fora da função",
+    null
+   ]
+  },
+  {
+   "items": [
+    "sange",
+    "nullifier"
+   ],
+   "paid": [
+    2000,
+    4350
+   ],
+   "position": 2,
+   "problems": [
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "boots_of_speed",
+    "silver_edge",
+    "diffusal_blade",
+    "arcane_blink",
+    "ethereal_blade",
+    "bloodstone",
+    "swift_blink"
+   ],
+   "paid": [
+    500,
+    5700,
+    2500,
+    6800,
+    5200,
+    4700,
+    null
+   ],
+   "position": 2,
+   "problems": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    "segunda Blink"
+   ]
+  },
+  {
+   "items": [
+    "guardian_greaves",
+    "boots_of_speed",
+    "blink_dagger",
+    "null_talisman",
+    "urn_of_shadows",
+    "kaya",
+    "null_talisman"
+   ],
+   "paid": [
+    4350,
+    null,
+    2250,
+    505,
+    875,
+    null,
+    null
+   ],
+   "position": 4,
+   "problems": [
+    null,
+    "segunda bota",
+    null,
+    null,
+    null,
+    "fora da função",
+    "item repetido"
+   ]
+  },
+  {
+   "items": [
+    "phase_boots",
+    "mekansm",
+    "spirit_vessel",
+    "blink_dagger",
+    "arcane_blink",
+    "arcane_blink",
+    "drum_of_endurance"
+   ],
+   "paid": [
+    null,
+    1775,
+    2725,
+    2250,
+    4550,
+    null,
+    null
+   ],
+   "position": 5,
+   "problems": [
+    "fora da função",
+    null,
+    null,
+    null,
+    null,
+    "item repetido",
+    "fora da função"
+   ]
+  },
+  {
+   "items": [
+    "boots_of_speed",
+    "urn_of_shadows",
+    "blink_dagger",
+    "aeon_disk",
+    "mekansm",
+    "sange_and_yasha",
+    "boots_of_speed",
+    "urn_of_shadows"
+   ],
+   "paid": [
+    500,
+    875,
+    2250,
+    3000,
+    1775,
+    null,
+    null,
+    null
+   ],
+   "position": 4,
+   "problems": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    "fora da função",
+    "item repetido",
+    "item repetido"
+   ]
+  },
+  {
+   "items": [
+    "yasha",
+    "swift_blink",
+    "diffusal_blade",
+    "vanguard",
+    "phase_boots",
+    "yasha",
+    "swift_blink",
+    "boots_of_speed"
+   ],
+   "paid": [
+    2000,
+    6800,
+    2500,
+    1700,
+    1450,
+    null,
+    null,
+    null
+   ],
+   "position": 1,
+   "problems": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    "item repetido",
+    "item repetido",
+    "segunda bota"
+   ]
+  },
+  {
+   "items": [
+    "spirit_vessel",
+    "guardian_greaves",
+    "arcane_blink",
+    "urn_of_shadows"
+   ],
+   "paid": [
+    2725,
+    4350,
+    6800,
+    875
+   ],
+   "position": 4,
+   "problems": [
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "boots_of_travel",
+    "kaya",
+    "boots_of_speed",
+    "boots_of_speed",
+    "phase_boots"
+   ],
+   "paid": [
+    2500,
+    2000,
+    null,
+    null,
+    null
+   ],
+   "position": 2,
+   "problems": [
+    null,
+    null,
+    "segunda bota",
+    "segunda bota",
+    "segunda bota"
+   ]
+  },
+  {
+   "items": [
+    "sange",
+    "power_treads",
+    "mjollnir",
+    "sange"
+   ],
+   "paid": [
+    2000,
+    1400,
+    5500,
+    null
+   ],
+   "position": 1,
+   "problems": [
+    null,
+    null,
+    null,
+    "item repetido"
+   ]
+  },
+  {
+   "items": [
+    "arcane_blink",
+    "diffusal_blade"
+   ],
+   "paid": [
+    6800,
+    null
+   ],
+   "position": 4,
+   "problems": [
+    null,
+    "fora da função"
+   ]
+  },
+  {
+   "items": [
+    "blink_dagger",
+    "null_talisman",
+    "arcane_blink",
+    "glimmer_cape"
+   ],
+   "paid": [
+    2250,
+    505,
+    4550,
+    2150
+   ],
+   "position": 4,
+   "problems": [
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "swift_blink",
+    "swift_blink"
+   ],
+   "paid": [
+    6800,
+    null
+   ],
+   "position": 1,
+   "problems": [
+    null,
+    "item repetido"
+   ]
+  },
+  {
+   "items": [
+    "octarine_core",
+    "sange"
+   ],
+   "paid": [
+    5100,
+    2000
+   ],
+   "position": 3,
+   "problems": [
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "blade_mail",
+    "mekansm",
+    "urn_of_shadows"
+   ],
+   "paid": [
+    null,
+    1775,
+    875
+   ],
+   "position": 4,
+   "problems": [
+    "fora da função",
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "disperser",
+    "swift_blink",
+    "diffusal_blade",
+    "blink_dagger",
+    "swift_blink",
+    "diffusal_blade"
+   ],
+   "paid": [
+    6100,
+    6800,
+    2500,
+    null,
+    null,
+    null
+   ],
+   "position": 1,
+   "problems": [
+    null,
+    null,
+    null,
+    "segunda Blink",
+    "item repetido",
+    "item repetido"
+   ]
+  },
+  {
+   "items": [
+    "blink_dagger",
+    "overwhelming_blink"
+   ],
+   "paid": [
+    2250,
+    4550
+   ],
+   "position": 3,
+   "problems": [
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "crimson_guard",
+    "bloodstone",
+    "boots_of_travel"
+   ],
+   "paid": [
+    3725,
+    4700,
+    2500
+   ],
+   "position": 3,
+   "problems": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "kaya",
+    "sange_and_yasha"
+   ],
+   "paid": [
+    2000,
+    4000
+   ],
+   "position": 2,
+   "problems": [
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "spirit_vessel",
+    "blink_dagger",
+    "urn_of_shadows",
+    "boots_of_speed",
+    "arcane_blink",
+    "magic_wand",
+    "blink_dagger",
+    "urn_of_shadows"
+   ],
+   "paid": [
+    2725,
+    2250,
+    875,
+    500,
+    4550,
+    460,
+    null,
+    null
+   ],
+   "position": 4,
+   "problems": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    "item repetido",
+    "item repetido"
+   ]
+  },
+  {
+   "items": [
+    "blink_dagger",
+    "sange_and_yasha",
+    "boots_of_speed"
+   ],
+   "paid": [
+    2250,
+    4000,
+    500
+   ],
+   "position": 1,
+   "problems": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "spirit_vessel",
+    "orb_of_corrosion",
+    "sange",
+    "sange",
+    "sange",
+    "sange_and_yasha"
+   ],
+   "paid": [
+    2725,
+    880,
+    2000,
+    null,
+    null,
+    2000
+   ],
+   "position": 3,
+   "problems": [
+    null,
+    null,
+    null,
+    "item repetido",
+    "item repetido",
+    null
+   ]
+  },
+  {
+   "items": [
+    "desolator",
+    "sange",
+    "shiva_s_guard",
+    "yasha"
+   ],
+   "paid": [
+    3500,
+    2000,
+    null,
+    2000
+   ],
+   "position": 1,
+   "problems": [
+    null,
+    null,
+    "fora da função",
+    null
+   ]
+  },
+  {
+   "items": [
+    "boots_of_speed",
+    "helm_of_the_dominator",
+    "boots_of_speed",
+    "guardian_greaves",
+    "boots_of_speed",
+    "mekansm",
+    "arcane_blink",
+    "arcane_boots"
+   ],
+   "paid": [
+    500,
+    2550,
+    null,
+    3850,
+    null,
+    1775,
+    6800,
+    null
+   ],
+   "position": 5,
+   "problems": [
+    null,
+    null,
+    "item repetido",
+    null,
+    "item repetido",
+    null,
+    null,
+    "segunda bota"
+   ]
+  },
+  {
+   "items": [
+    "boots_of_speed",
+    "arcane_blink",
+    "blink_dagger",
+    "mekansm",
+    "boots_of_speed",
+    "mekansm",
+    "tango"
+   ],
+   "paid": [
+    500,
+    6800,
+    null,
+    1775,
+    null,
+    null,
+    90
+   ],
+   "position": 5,
+   "problems": [
+    null,
+    null,
+    "segunda Blink",
+    null,
+    "item repetido",
+    "item repetido",
+    null
+   ]
+  },
+  {
+   "items": [
+    "refresher_orb",
+    "urn_of_shadows",
+    "urn_of_shadows",
+    "helm_of_the_dominator",
+    "urn_of_shadows",
+    "arcane_blink",
+    "spirit_vessel"
+   ],
+   "paid": [
+    5000,
+    875,
+    null,
+    2550,
+    null,
+    6800,
+    1850
+   ],
+   "position": 4,
+   "problems": [
+    null,
+    null,
+    "item repetido",
+    null,
+    "item repetido",
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "crimson_guard",
+    "power_treads",
+    "vladmir_s_offering",
+    "iron_branch"
+   ],
+   "paid": [
+    3725,
+    1400,
+    2200,
+    55
+   ],
+   "position": 3,
+   "problems": [
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "arcane_blink",
+    "spirit_vessel",
+    "arcane_blink",
+    "blink_dagger",
+    "boots_of_speed",
+    "scythe_of_vyse",
+    "mjollnir",
+    "mjollnir"
+   ],
+   "paid": [
+    6800,
+    2725,
+    null,
+    null,
+    500,
+    5200,
+    null,
+    null
+   ],
+   "position": 5,
+   "problems": [
+    null,
+    null,
+    "item repetido",
+    "segunda Blink",
+    null,
+    null,
+    "fora da função",
+    "fora da função"
+   ]
+  },
+  {
+   "items": [
+    "spirit_vessel",
+    "boots_of_speed",
+    "vanguard",
+    "healing_salve"
+   ],
+   "paid": [
+    2725,
+    500,
+    null,
+    100
+   ],
+   "position": 5,
+   "problems": [
+    null,
+    null,
+    "fora da função",
+    null
+   ]
+  },
+  {
+   "items": [
+    "urn_of_shadows",
+    "mekansm"
+   ],
+   "paid": [
+    875,
+    1775
+   ],
+   "position": 4,
+   "problems": [
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "spirit_vessel",
+    "boots_of_speed"
+   ],
+   "paid": [
+    2725,
+    500
+   ],
+   "position": 3,
+   "problems": [
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "urn_of_shadows",
+    "arcane_blink",
+    "urn_of_shadows"
+   ],
+   "paid": [
+    875,
+    6800,
+    null
+   ],
+   "position": 4,
+   "problems": [
+    null,
+    null,
+    "item repetido"
+   ]
+  },
+  {
+   "items": [
+    "arcane_blink",
+    "urn_of_shadows",
+    "urn_of_shadows",
+    "boots_of_speed",
+    "solar_crest",
+    "mekansm",
+    "ethereal_blade",
+    "guardian_greaves"
+   ],
+   "paid": [
+    6800,
+    875,
+    null,
+    500,
+    2575,
+    1775,
+    5200,
+    2075
+   ],
+   "position": 4,
+   "problems": [
+    null,
+    null,
+    "item repetido",
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "arcane_blink",
+    "guardian_greaves",
+    "aeon_disk",
+    "aether_lens",
+    "aether_lens",
+    "arcane_blink"
+   ],
+   "paid": [
+    6800,
+    4350,
+    3000,
+    2100,
+    null,
+    null
+   ],
+   "position": 5,
+   "problems": [
+    null,
+    null,
+    null,
+    null,
+    "item repetido",
+    "item repetido"
+   ]
+  },
+  {
+   "items": [
+    "monkey_king_bar",
+    "iron_branch",
+    "swift_blink",
+    "shiva_s_guard",
+    "yasha",
+    "mjollnir",
+    "yasha"
+   ],
+   "paid": [
+    5000,
+    55,
+    6800,
+    4500,
+    2000,
+    5500,
+    null
+   ],
+   "position": 2,
+   "problems": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    "item repetido"
+   ]
+  },
+  {
+   "items": [
+    "arcane_blink",
+    "mekansm",
+    "spirit_vessel",
+    "arcane_boots",
+    "blink_dagger",
+    "arcane_blink"
+   ],
+   "paid": [
+    6800,
+    1775,
+    2725,
+    1500,
+    null,
+    null
+   ],
+   "position": 5,
+   "problems": [
+    null,
+    null,
+    null,
+    null,
+    "segunda Blink",
+    "item repetido"
+   ]
+  },
+  {
+   "items": [
+    "boots_of_speed",
+    "sange",
+    "vanguard",
+    "boots_of_speed",
+    "black_king_bar",
+    "vanguard",
+    "sange_and_yasha"
+   ],
+   "paid": [
+    500,
+    2000,
+    1700,
+    null,
+    4050,
+    null,
+    2000
+   ],
+   "position": 1,
+   "problems": [
+    null,
+    null,
+    null,
+    "item repetido",
+    null,
+    "item repetido",
+    null
+   ]
+  },
+  {
+   "items": [
+    "blade_mail",
+    "kaya_and_sange",
+    "urn_of_shadows",
+    "boots_of_speed",
+    "black_king_bar",
+    "poor_man_s_shield",
+    "vanguard",
+    "black_king_bar"
+   ],
+   "paid": [
+    2350,
+    4000,
+    875,
+    500,
+    4050,
+    700,
+    1700,
+    null
+   ],
+   "position": 3,
+   "problems": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    "item repetido"
+   ]
+  },
+  {
+   "items": [
+    "magic_wand",
+    "guardian_greaves",
+    "urn_of_shadows",
+    "guardian_greaves",
+    "guardian_greaves",
+    "urn_of_shadows",
+    "urn_of_shadows",
+    "tango"
+   ],
+   "paid": [
+    460,
+    4350,
+    875,
+    null,
+    null,
+    null,
+    null,
+    90
+   ],
+   "position": 5,
+   "problems": [
+    null,
+    null,
+    null,
+    "item repetido",
+    "item repetido",
+    "item repetido",
+    "item repetido",
+    null
+   ]
+  },
+  {
+   "items": [
+    "spirit_vessel",
+    "guardian_greaves",
+    "force_staff",
+    "spirit_vessel",
+    "urn_of_shadows",
+    "mekansm"
+   ],
+   "paid": [
+    2725,
+    4350,
+    2200,
+    null,
+    875,
+    1775
+   ],
+   "position": 5,
+   "problems": [
+    null,
+    null,
+    null,
+    "item repetido",
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "octarine_core",
+    "desolator",
+    "heaven_s_halberd",
+    "urn_of_shadows",
+    "urn_of_shadows",
+    "solar_crest"
+   ],
+   "paid": [
+    5100,
+    3500,
+    2400,
+    875,
+    null,
+    2575
+   ],
+   "position": 3,
+   "problems": [
+    null,
+    null,
+    null,
+    null,
+    "item repetido",
+    null
+   ]
+  },
+  {
+   "items": [
+    "phase_boots",
+    "butterfly"
+   ],
+   "paid": [
+    1450,
+    5000
+   ],
+   "position": 2,
+   "problems": [
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "phase_boots",
+    "power_treads",
+    "boots_of_speed",
+    "crimson_guard",
+    "magic_wand",
+    "urn_of_shadows",
+    "power_treads",
+    "glimmer_cape",
+    "tranquil_boots"
+   ],
+   "paid": [
+    1450,
+    null,
+    null,
+    3725,
+    460,
+    875,
+    null,
+    null,
+    null
+   ],
+   "position": 3,
+   "problems": [
+    null,
+    "segunda bota",
+    "segunda bota",
+    null,
+    null,
+    null,
+    "segunda bota",
+    "fora da função",
+    "segunda bota"
+   ]
+  },
+  {
+   "items": [
+    "manta_style",
+    "solar_crest",
+    "boots_of_speed",
+    "mekansm",
+    "guardian_greaves",
+    "boots_of_speed",
+    "guardian_greaves",
+    "drum_of_endurance"
+   ],
+   "paid": [
+    null,
+    2575,
+    500,
+    1775,
+    2075,
+    null,
+    null,
+    1625
+   ],
+   "position": 4,
+   "problems": [
+    "fora da função",
+    null,
+    null,
+    null,
+    null,
+    "item repetido",
+    "item repetido",
+    null
+   ]
+  },
+  {
+   "items": [
+    "spirit_vessel",
+    "spirit_vessel",
+    "butterfly",
+    "boots_of_speed",
+    "blink_dagger",
+    "arcane_blink",
+    "boots_of_speed",
+    "blink_dagger",
+    "arcane_blink"
+   ],
+   "paid": [
+    2725,
+    null,
+    null,
+    500,
+    2250,
+    4550,
+    null,
+    null,
+    null
+   ],
+   "position": 4,
+   "problems": [
+    null,
+    "item repetido",
+    "fora da função",
+    null,
+    null,
+    null,
+    "item repetido",
+    "item repetido",
+    "item repetido"
+   ]
+  },
+  {
+   "items": [
+    "tango",
+    "swift_blink",
+    "yasha",
+    "blink_dagger"
+   ],
+   "paid": [
+    90,
+    6800,
+    2000,
+    null
+   ],
+   "position": 1,
+   "problems": [
+    null,
+    null,
+    null,
+    "segunda Blink"
+   ]
+  },
+  {
+   "items": [
+    "arcane_blink",
+    "guardian_greaves"
+   ],
+   "paid": [
+    null,
+    4350
+   ],
+   "position": 3,
+   "problems": [
+    "fora da função",
+    null
+   ]
+  },
+  {
+   "items": [
+    "urn_of_shadows",
+    "solar_crest",
+    "boots_of_speed",
+    "guardian_greaves",
+    "tango",
+    "urn_of_shadows",
+    "boots_of_speed",
+    "spirit_vessel",
+    "blink_dagger"
+   ],
+   "paid": [
+    875,
+    2575,
+    500,
+    3850,
+    90,
+    null,
+    null,
+    1850,
+    2250
+   ],
+   "position": 4,
+   "problems": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    "item repetido",
+    "item repetido",
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "healing_salve",
+    "guardian_greaves",
+    "boots_of_speed"
+   ],
+   "paid": [
+    100,
+    4350,
+    null
+   ],
+   "position": 5,
+   "problems": [
+    null,
+    null,
+    "segunda bota"
+   ]
+  },
+  {
+   "items": [
+    "spirit_vessel",
+    "orb_of_corrosion",
+    "urn_of_shadows",
+    "guardian_greaves",
+    "spirit_vessel",
+    "spirit_vessel",
+    "boots_of_speed"
+   ],
+   "paid": [
+    2725,
+    null,
+    875,
+    4350,
+    null,
+    null,
+    null
+   ],
+   "position": 5,
+   "problems": [
+    null,
+    "fora da função",
+    null,
+    null,
+    "item repetido",
+    "item repetido",
+    "segunda bota"
+   ]
+  },
+  {
+   "items": [
+    "phase_boots",
+    "solar_crest",
+    "vladmir_s_offering",
+    "spirit_vessel",
+    "guardian_greaves",
+    "kaya_and_sange"
+   ],
+   "paid": [
+    1450,
+    2575,
+    2200,
+    2725,
+    null,
+    4000
+   ],
+   "position": 3,
+   "problems": [
+    null,
+    null,
+    null,
+    null,
+    "segunda bota",
+    null
+   ]
+  },
+  {
+   "items": [
+    "abyssal_blade",
+    "magic_wand",
+    "drum_of_endurance",
+    "sange"
+   ],
+   "paid": [
+    6150,
+    460,
+    1625,
+    2000
+   ],
+   "position": 3,
+   "problems": [
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "vladmir_s_offering",
+    "urn_of_shadows"
+   ],
+   "paid": [
+    2200,
+    875
+   ],
+   "position": 3,
+   "problems": [
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "blink_dagger",
+    "blade_mail",
+    "solar_crest",
+    "urn_of_shadows",
+    "urn_of_shadows",
+    "magic_wand"
+   ],
+   "paid": [
+    2250,
+    null,
+    2575,
+    875,
+    null,
+    460
+   ],
+   "position": 5,
+   "problems": [
+    null,
+    "fora da função",
+    null,
+    null,
+    "item repetido",
+    null
+   ]
+  },
+  {
+   "items": [
+    "crimson_guard",
+    "yasha",
+    "refresher_orb"
+   ],
+   "paid": [
+    3725,
+    null,
+    5000
+   ],
+   "position": 3,
+   "problems": [
+    null,
+    "fora da função",
+    null
+   ]
+  },
+  {
+   "items": [
+    "blink_dagger",
+    "heart_of_tarrasque",
+    "blade_mail",
+    "kaya_and_sange",
+    "phase_boots",
+    "power_treads",
+    "phase_boots",
+    "urn_of_shadows"
+   ],
+   "paid": [
+    2250,
+    5300,
+    2350,
+    4000,
+    1450,
+    null,
+    null,
+    875
+   ],
+   "position": 3,
+   "problems": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    "segunda bota",
+    "item repetido",
+    null
+   ]
+  },
+  {
+   "items": [
+    "kaya_and_sange",
+    "kaya_and_sange",
+    "vanguard",
+    "drum_of_endurance"
+   ],
+   "paid": [
+    4000,
+    null,
+    1700,
+    1625
+   ],
+   "position": 3,
+   "problems": [
+    null,
+    "item repetido",
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "spirit_vessel",
+    "boots_of_travel",
+    "eye_of_skadi",
+    "arcane_boots",
+    "sange_and_yasha"
+   ],
+   "paid": [
+    2725,
+    2500,
+    null,
+    null,
+    4000
+   ],
+   "position": 3,
+   "problems": [
+    null,
+    null,
+    "fora da função",
+    "segunda bota",
+    null
+   ]
+  },
+  {
+   "items": [
+    "blink_dagger",
+    "arcane_blink",
+    "arcane_boots",
+    "guardian_greaves",
+    "boots_of_speed"
+   ],
+   "paid": [
+    2250,
+    4550,
+    1500,
+    null,
+    null
+   ],
+   "position": 4,
+   "problems": [
+    null,
+    null,
+    null,
+    "segunda bota",
+    "segunda bota"
+   ]
+  },
+  {
+   "items": [
+    "bloodthorn",
+    "diffusal_blade"
+   ],
+   "paid": [
+    6250,
+    2500
+   ],
+   "position": 2,
+   "problems": [
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "refresher_orb",
+    "guardian_greaves",
+    "magic_wand",
+    "spirit_vessel",
+    "arcane_blink"
+   ],
+   "paid": [
+    5000,
+    4350,
+    460,
+    2725,
+    6800
+   ],
+   "position": 5,
+   "problems": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "magic_wand",
+    "manta_style"
+   ],
+   "paid": [
+    460,
+    4550
+   ],
+   "position": 2,
+   "problems": [
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "diffusal_blade",
+    "vanguard",
+    "vladmir_s_offering",
+    "yasha"
+   ],
+   "paid": [
+    2500,
+    1700,
+    2200,
+    2000
+   ],
+   "position": 1,
+   "problems": [
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "aghanim_s_scepter",
+    "soul_ring",
+    "spirit_vessel",
+    "urn_of_shadows",
+    "force_staff",
+    "blink_dagger",
+    "arcane_blink"
+   ],
+   "paid": [
+    4200,
+    null,
+    2725,
+    875,
+    2200,
+    2250,
+    4550
+   ],
+   "position": 4,
+   "problems": [
+    null,
+    "fora da função",
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "disperser",
+    "sange_and_yasha",
+    "kaya_and_sange",
+    "boots_of_speed",
+    "vanguard",
+    "vladmir_s_offering"
+   ],
+   "paid": [
+    6100,
+    4000,
+    null,
+    500,
+    1700,
+    2200
+   ],
+   "position": 1,
+   "problems": [
+    null,
+    null,
+    "fora da função",
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "spirit_vessel",
+    "power_treads",
+    "vanguard",
+    "spirit_vessel"
+   ],
+   "paid": [
+    2725,
+    1400,
+    1700,
+    null
+   ],
+   "position": 3,
+   "problems": [
+    null,
+    null,
+    null,
+    "item repetido"
+   ]
+  },
+  {
+   "items": [
+    "boots_of_speed",
+    "kaya_and_sange",
+    "diffusal_blade",
+    "phase_boots",
+    "radiance",
+    "kaya",
+    "sange_and_yasha"
+   ],
+   "paid": [
+    500,
+    4000,
+    2500,
+    950,
+    null,
+    2000,
+    4000
+   ],
+   "position": 2,
+   "problems": [
+    null,
+    null,
+    null,
+    null,
+    "fora da função",
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "kaya_and_sange",
+    "mekansm",
+    "bracer",
+    "boots_of_speed",
+    "sange",
+    "boots_of_travel",
+    "phase_boots",
+    "spirit_vessel"
+   ],
+   "paid": [
+    4000,
+    1775,
+    505,
+    500,
+    2000,
+    2000,
+    null,
+    2725
+   ],
+   "position": 3,
+   "problems": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    "segunda bota",
+    null
+   ]
+  },
+  {
+   "items": [
+    "mekansm",
+    "power_treads",
+    "guardian_greaves"
+   ],
+   "paid": [
+    1775,
+    null,
+    2575
+   ],
+   "position": 4,
+   "problems": [
+    null,
+    "fora da função",
+    null
+   ]
+  },
+  {
+   "items": [
+    "blink_dagger",
+    "scythe_of_vyse",
+    "arcane_blink",
+    "eye_of_skadi"
+   ],
+   "paid": [
+    2250,
+    5200,
+    4550,
+    null
+   ],
+   "position": 4,
+   "problems": [
+    null,
+    null,
+    null,
+    "fora da função"
+   ]
+  },
+  {
+   "items": [
+    "blink_dagger",
+    "guardian_greaves"
+   ],
+   "paid": [
+    2250,
+    4350
+   ],
+   "position": 4,
+   "problems": [
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "aghanim_s_scepter",
+    "desolator",
+    "sange",
+    "blink_dagger",
+    "vanguard",
+    "abyssal_blade",
+    "boots_of_speed",
+    "desolator"
+   ],
+   "paid": [
+    4200,
+    3500,
+    2000,
+    2250,
+    1700,
+    6150,
+    500,
+    null
+   ],
+   "position": 3,
+   "problems": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    "item repetido"
+   ]
+  },
+  {
+   "items": [
+    "sange_and_yasha",
+    "vladmir_s_offering",
+    "swift_blink"
+   ],
+   "paid": [
+    4000,
+    2200,
+    6800
+   ],
+   "position": 1,
+   "problems": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "sange",
+    "tango",
+    "kaya_and_sange",
+    "arcane_blink",
+    "yasha",
+    "blink_dagger",
+    "kaya"
+   ],
+   "paid": [
+    2000,
+    90,
+    2000,
+    6800,
+    2000,
+    null,
+    2000
+   ],
+   "position": 2,
+   "problems": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    "segunda Blink",
+    null
+   ]
+  },
+  {
+   "items": [
+    "kaya",
+    "disperser",
+    "sange_and_yasha",
+    "swift_blink",
+    "diffusal_blade",
+    "swift_blink"
+   ],
+   "paid": [
+    2000,
+    6100,
+    4000,
+    6800,
+    2500,
+    null
+   ],
+   "position": 2,
+   "problems": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    "item repetido"
+   ]
+  },
+  {
+   "items": [
+    "guardian_greaves",
+    "urn_of_shadows",
+    "octarine_core",
+    "blink_dagger",
+    "guardian_greaves",
+    "boots_of_speed",
+    "spirit_vessel",
+    "blink_dagger",
+    "boots_of_speed"
+   ],
+   "paid": [
+    4350,
+    875,
+    5100,
+    2250,
+    null,
+    null,
+    1850,
+    null,
+    null
+   ],
+   "position": 4,
+   "problems": [
+    null,
+    null,
+    null,
+    null,
+    "item repetido",
+    "segunda bota",
+    null,
+    "item repetido",
+    "segunda bota"
+   ]
+  },
+  {
+   "items": [
+    "disperser",
+    "kaya_and_sange",
+    "diffusal_blade",
+    "kaya_and_sange",
+    "kaya_and_sange",
+    "null_talisman",
+    "arcane_blink",
+    "boots_of_travel",
+    "yasha"
+   ],
+   "paid": [
+    6100,
+    4000,
+    2500,
+    null,
+    null,
+    505,
+    6800,
+    2500,
+    2000
+   ],
+   "position": 2,
+   "problems": [
+    null,
+    null,
+    null,
+    "item repetido",
+    "item repetido",
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "echo_sabre",
+    "vladmir_s_offering",
+    "sange",
+    "phase_boots",
+    "sange_and_yasha",
+    "blade_mail",
+    "orb_of_corrosion"
+   ],
+   "paid": [
+    2700,
+    2200,
+    2000,
+    1450,
+    2000,
+    2350,
+    880
+   ],
+   "position": 3,
+   "problems": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "boots_of_speed",
+    "guardian_greaves",
+    "arcane_blink",
+    "arcane_blink"
+   ],
+   "paid": [
+    500,
+    3850,
+    6800,
+    null
+   ],
+   "position": 5,
+   "problems": [
+    null,
+    null,
+    null,
+    "item repetido"
+   ]
+  },
+  {
+   "items": [
+    "eul_s_scepter",
+    "blink_dagger",
+    "glimmer_cape",
+    "healing_salve",
+    "boots_of_speed",
+    "arcane_blink"
+   ],
+   "paid": [
+    2600,
+    2250,
+    2150,
+    100,
+    500,
+    4550
+   ],
+   "position": 4,
+   "problems": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "kaya_and_sange",
+    "scythe_of_vyse"
+   ],
+   "paid": [
+    4000,
+    5200
+   ],
+   "position": 2,
+   "problems": [
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "kaya_and_sange",
+    "mekansm",
+    "radiance",
+    "boots_of_speed",
+    "urn_of_shadows",
+    "sange_and_yasha",
+    "spirit_vessel",
+    "boots_of_speed"
+   ],
+   "paid": [
+    4000,
+    1775,
+    4700,
+    500,
+    875,
+    4000,
+    1850,
+    null
+   ],
+   "position": 3,
+   "problems": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    "item repetido"
+   ]
+  },
+  {
+   "items": [
+    "helm_of_the_dominator",
+    "mekansm"
+   ],
+   "paid": [
+    2550,
+    1775
+   ],
+   "position": 3,
+   "problems": [
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "phase_boots",
+    "blink_dagger",
+    "heart_of_tarrasque",
+    "crimson_guard",
+    "daedalus",
+    "boots_of_speed",
+    "guardian_greaves",
+    "eul_s_scepter"
+   ],
+   "paid": [
+    1450,
+    2250,
+    5300,
+    3725,
+    null,
+    null,
+    null,
+    2600
+   ],
+   "position": 3,
+   "problems": [
+    null,
+    null,
+    null,
+    null,
+    "fora da função",
+    "segunda bota",
+    "segunda bota",
+    null
+   ]
+  },
+  {
+   "items": [
+    "crimson_guard",
+    "arcane_boots",
+    "arcane_blink",
+    "eul_s_scepter",
+    "boots_of_speed",
+    "boots_of_speed"
+   ],
+   "paid": [
+    null,
+    1500,
+    6800,
+    2600,
+    null,
+    null
+   ],
+   "position": 5,
+   "problems": [
+    "fora da função",
+    null,
+    null,
+    null,
+    "segunda bota",
+    "segunda bota"
+   ]
+  },
+  {
+   "items": [
+    "mekansm",
+    "drum_of_endurance",
+    "spirit_vessel"
+   ],
+   "paid": [
+    1775,
+    1625,
+    2725
+   ],
+   "position": 4,
+   "problems": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "satanic",
+    "overwhelming_blink",
+    "blink_dagger"
+   ],
+   "paid": [
+    5050,
+    6800,
+    null
+   ],
+   "position": 1,
+   "problems": [
+    null,
+    null,
+    "segunda Blink"
+   ]
+  },
+  {
+   "items": [
+    "urn_of_shadows",
+    "aghanim_s_scepter"
+   ],
+   "paid": [
+    875,
+    4200
+   ],
+   "position": 5,
+   "problems": [
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "blink_dagger",
+    "guardian_greaves",
+    "drum_of_endurance",
+    "guardian_greaves",
+    "arcane_blink"
+   ],
+   "paid": [
+    2250,
+    4350,
+    1625,
+    null,
+    4550
+   ],
+   "position": 4,
+   "problems": [
+    null,
+    null,
+    null,
+    "item repetido",
+    null
+   ]
+  },
+  {
+   "items": [
+    "kaya_and_sange",
+    "helm_of_the_dominator",
+    "boots_of_speed",
+    "spirit_vessel",
+    "helm_of_the_dominator",
+    "shiva_s_guard",
+    "vanguard",
+    "drum_of_endurance",
+    "soul_ring"
+   ],
+   "paid": [
+    4000,
+    2550,
+    500,
+    2725,
+    null,
+    4500,
+    1700,
+    1625,
+    805
+   ],
+   "position": 3,
+   "problems": [
+    null,
+    null,
+    null,
+    null,
+    "item repetido",
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "pipe_of_insight",
+    "heart_of_tarrasque",
+    "phase_boots",
+    "helm_of_the_dominator",
+    "yasha",
+    "blink_dagger",
+    "urn_of_shadows",
+    "boots_of_travel",
+    "disperser"
+   ],
+   "paid": [
+    3725,
+    5300,
+    1450,
+    2550,
+    null,
+    2250,
+    875,
+    null,
+    null
+   ],
+   "position": 3,
+   "problems": [
+    null,
+    null,
+    null,
+    null,
+    "fora da função",
+    null,
+    null,
+    "segunda bota",
+    "fora da função"
+   ]
+  },
+  {
+   "items": [
+    "power_treads",
+    "boots_of_travel",
+    "disperser",
+    "aeon_disk",
+    "orb_of_corrosion",
+    "satanic",
+    "disperser",
+    "boots_of_speed",
+    "diffusal_blade"
+   ],
+   "paid": [
+    1400,
+    null,
+    6100,
+    3000,
+    null,
+    5050,
+    null,
+    null,
+    2500
+   ],
+   "position": 2,
+   "problems": [
+    null,
+    "segunda bota",
+    null,
+    null,
+    "fora da função",
+    null,
+    "item repetido",
+    "segunda bota",
+    null
+   ]
+  },
+  {
+   "items": [
+    "sange_and_yasha",
+    "mekansm",
+    "crimson_guard",
+    "urn_of_shadows",
+    "sange",
+    "vladmir_s_offering",
+    "blink_dagger"
+   ],
+   "paid": [
+    4000,
+    1775,
+    3725,
+    875,
+    2000,
+    2200,
+    2250
+   ],
+   "position": 3,
+   "problems": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "power_treads",
+    "vladmir_s_offering",
+    "vanguard",
+    "sange_and_yasha",
+    "boots_of_speed"
+   ],
+   "paid": [
+    1400,
+    2200,
+    1700,
+    4000,
+    null
+   ],
+   "position": 3,
+   "problems": [
+    null,
+    null,
+    null,
+    null,
+    "segunda bota"
+   ]
+  },
+  {
+   "items": [
+    "blink_dagger",
+    "refresher_orb",
+    "crimson_guard"
+   ],
+   "paid": [
+    2250,
+    5000,
+    3725
+   ],
+   "position": 3,
+   "problems": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "swift_blink",
+    "satanic",
+    "phase_boots"
+   ],
+   "paid": [
+    6800,
+    5050,
+    1450
+   ],
+   "position": 2,
+   "problems": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "boots_of_speed",
+    "blink_dagger",
+    "tranquil_boots",
+    "blink_dagger",
+    "glimmer_cape",
+    "blink_dagger",
+    "drum_of_endurance"
+   ],
+   "paid": [
+    500,
+    2250,
+    400,
+    null,
+    2150,
+    null,
+    1625
+   ],
+   "position": 4,
+   "problems": [
+    null,
+    null,
+    null,
+    "item repetido",
+    null,
+    "item repetido",
+    null
+   ]
+  },
+  {
+   "items": [
+    "mekansm",
+    "sange",
+    "sange_and_yasha",
+    "sange_and_yasha",
+    "solar_crest",
+    "spirit_vessel",
+    "boots_of_travel"
+   ],
+   "paid": [
+    1775,
+    2000,
+    2000,
+    null,
+    2575,
+    2725,
+    2500
+   ],
+   "position": 3,
+   "problems": [
+    null,
+    null,
+    null,
+    "item repetido",
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "power_treads",
+    "sange_and_yasha",
+    "boots_of_speed",
+    "manta_style"
+   ],
+   "paid": [
+    1400,
+    4000,
+    null,
+    4550
+   ],
+   "position": 2,
+   "problems": [
+    null,
+    null,
+    "segunda bota",
+    null
+   ]
+  },
+  {
+   "items": [
+    "force_staff",
+    "aeon_disk",
+    "guardian_greaves",
+    "force_staff",
+    "urn_of_shadows",
+    "magic_wand",
+    "spirit_vessel",
+    "arcane_blink",
+    "spirit_vessel"
+   ],
+   "paid": [
+    2200,
+    3000,
+    4350,
+    null,
+    875,
+    460,
+    1850,
+    6800,
+    null
+   ],
+   "position": 4,
+   "problems": [
+    null,
+    null,
+    null,
+    "item repetido",
+    null,
+    null,
+    null,
+    null,
+    "item repetido"
+   ]
+  },
+  {
+   "items": [
+    "mekansm",
+    "lotus_orb"
+   ],
+   "paid": [
+    1775,
+    3850
+   ],
+   "position": 5,
+   "problems": [
+    null,
+    null
+   ]
+  },
+  {
+   "items": [
+    "scythe_of_vyse",
+    "soul_ring",
+    "diffusal_blade",
+    "arcane_blink",
+    "sange",
+    "power_treads",
+    "blink_dagger"
+   ],
+   "paid": [
+    5200,
+    805,
+    2500,
+    6800,
+    2000,
+    1400,
+    null
+   ],
+   "position": 2,
+   "problems": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    "segunda Blink"
+   ]
+  },
+  {
+   "items": [
+    "solar_crest",
+    "arcane_blink",
+    "urn_of_shadows",
+    "tango"
+   ],
+   "paid": [
+    2575,
+    6800,
+    875,
+    90
+   ],
+   "position": 5,
+   "problems": [
+    null,
+    null,
+    null,
+    null
+   ]
+  }
+ ],
+ "catalog": {
+  "heroes": [],
+  "items": [
+   {
+    "art_key": "abyssal_blade",
+    "attrs": {
+     "agi": 5,
+     "int": 0,
+     "str": 15
+    },
+    "build_lists": [
+     "mid_items",
+     "items"
+    ],
+    "category": "str",
+    "cost": 6150,
+    "id": "abyssal_blade",
+    "name": "Abyssal Blade",
+    "passive": null,
+    "positions": [
+     1,
+     3
+    ],
+    "push": 0.0,
+    "required_rarity": "legendary",
+    "tier": "complete"
+   },
+   {
+    "art_key": "aeon_disk",
+    "attrs": {
+     "agi": 3,
+     "int": 3,
+     "str": 3
+    },
+    "build_lists": [
+     "mid_items",
+     "items"
+    ],
+    "category": "universal",
+    "cost": 3000,
+    "id": "aeon_disk",
+    "name": "Aeon Disk",
+    "passive": {
+     "phase": "late",
+     "type": "phase_flat",
+     "value": 4
+    },
+    "positions": [
+     2,
+     4,
+     5
+    ],
+    "push": 0.0,
+    "required_rarity": "rare",
+    "tier": "complete"
+   },
+   {
+    "art_key": "aether_lens",
+    "attrs": {
+     "agi": 0,
+     "int": 5,
+     "str": 0
+    },
+    "build_lists": [
+     "mid_items",
+     "items"
+    ],
+    "category": "int",
+    "cost": 2100,
+    "id": "aether_lens",
+    "name": "Aether Lens",
+    "passive": null,
+    "positions": [
+     2,
+     4,
+     5
+    ],
+    "push": 0.0,
+    "required_rarity": "common",
+    "tier": "complete"
+   },
+   {
+    "art_key": "ultimate_scepter",
+    "attrs": {
+     "agi": 3,
+     "int": 10,
+     "str": 3
+    },
+    "build_lists": [
+     "mid_items",
+     "items"
+    ],
+    "category": "int",
+    "cost": 4200,
+    "id": "aghanim_s_scepter",
+    "name": "Aghanim's Scepter",
+    "passive": null,
+    "positions": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "push": 0.0,
+    "required_rarity": "rare",
+    "tier": "complete"
+   },
+   {
+    "art_key": "arcane_blink",
+    "attrs": {
+     "agi": 0,
+     "int": 16,
+     "str": 0
+    },
+    "build_lists": [
+     "mid_items",
+     "items"
+    ],
+    "category": "int",
+    "cost": 6800,
+    "id": "arcane_blink",
+    "name": "Arcane Blink",
+    "passive": {
+     "phase": "mid",
+     "type": "phase_flat",
+     "value": 2
+    },
+    "positions": [
+     2,
+     4,
+     5
+    ],
+    "push": 0.0,
+    "required_rarity": "legendary",
+    "tier": "complete"
+   },
+   {
+    "art_key": "arcane_boots",
+    "attrs": {
+     "agi": 0,
+     "int": 6,
+     "str": 0
+    },
+    "build_lists": [
+     "starting",
+     "mid_items"
+    ],
+    "category": "int",
+    "cost": 1500,
+    "id": "arcane_boots",
+    "name": "Arcane Boots",
+    "passive": null,
+    "positions": [
+     3,
+     4,
+     5
+    ],
+    "push": 0.0,
+    "required_rarity": "common",
+    "sell": 750,
+    "tier": "initial"
+   },
+   {
+    "art_key": "armlet",
+    "attrs": {
+     "agi": 1,
+     "int": 0,
+     "str": 6
+    },
+    "build_lists": [
+     "mid_items",
+     "items"
+    ],
+    "category": "str",
+    "cost": 2500,
+    "id": "armlet_of_mordiggian",
+    "name": "Armlet of Mordiggian",
+    "passive": {
+     "phase": "mid",
+     "type": "phase_flat",
+     "value": 3
+    },
+    "positions": [
+     1,
+     3
+    ],
+    "push": 0.0,
+    "required_rarity": "common",
+    "tier": "complete"
+   },
+   {
+    "art_key": "assault",
+    "attrs": {
+     "agi": 4,
+     "int": 0,
+     "str": 12
+    },
+    "build_lists": [
+     "mid_items",
+     "items"
+    ],
+    "category": "str",
+    "cost": 5125,
+    "id": "assault_cuirass",
+    "name": "Assault Cuirass",
+    "passive": null,
+    "positions": [
+     1,
+     3
+    ],
+    "push": 2.0,
+    "required_rarity": "epic",
+    "tier": "complete"
+   },
+   {
+    "art_key": "bfury",
+    "attrs": {
+     "agi": 10,
+     "int": 0,
+     "str": 2
+    },
+    "build_lists": [
+     "mid_items",
+     "items"
+    ],
+    "category": "agi",
+    "cost": 3900,
+    "id": "battle_fury",
+    "name": "Battle Fury",
+    "passive": {
+     "phase": "mid",
+     "type": "phase_flat",
+     "value": 3
+    },
+    "positions": [
+     1
+    ],
+    "push": 1.0,
+    "required_rarity": "rare",
+    "tier": "complete"
+   },
+   {
+    "art_key": "black_king_bar",
+    "attrs": {
+     "agi": 0,
+     "int": 2,
+     "str": 10
+    },
+    "build_lists": [
+     "mid_items",
+     "items"
+    ],
+    "category": "str",
+    "cost": 4050,
+    "id": "black_king_bar",
+    "name": "Black King Bar",
+    "passive": {
+     "phase": "late",
+     "type": "phase_mult",
+     "value": 0.08
+    },
+    "positions": [
+     1,
+     2,
+     3
+    ],
+    "push": 0.0,
+    "required_rarity": "rare",
+    "tier": "complete"
+   },
+   {
+    "art_key": "blade_mail",
+    "attrs": {
+     "agi": 0,
+     "int": 2,
+     "str": 5
+    },
+    "build_lists": [
+     "mid_items",
+     "items"
+    ],
+    "category": "str",
+    "cost": 2350,
+    "id": "blade_mail",
+    "name": "Blade Mail",
+    "passive": null,
+    "positions": [
+     2,
+     3
+    ],
+    "push": 0.0,
+    "required_rarity": "common",
+    "tier": "complete"
+   },
+   {
+    "art_key": "blink",
+    "attrs": {
+     "agi": 2,
+     "int": 2,
+     "str": 2
+    },
+    "build_lists": [
+     "mid_items",
+     "items"
+    ],
+    "category": "universal",
+    "cost": 2250,
+    "id": "blink_dagger",
+    "name": "Blink Dagger",
+    "passive": {
+     "phase": "mid",
+     "type": "phase_flat",
+     "value": 3
+    },
+    "positions": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "push": 0.0,
+    "required_rarity": "common",
+    "tier": "complete"
+   },
+   {
+    "art_key": "bloodstone",
+    "attrs": {
+     "agi": 0,
+     "int": 11,
+     "str": 3
+    },
+    "build_lists": [
+     "mid_items",
+     "items"
+    ],
+    "category": "int",
+    "cost": 4700,
+    "id": "bloodstone",
+    "name": "Bloodstone",
+    "passive": null,
+    "positions": [
+     2,
+     3
+    ],
+    "push": 0.0,
+    "required_rarity": "rare",
+    "tier": "complete"
+   },
+   {
+    "art_key": "bloodthorn",
+    "attrs": {
+     "agi": 2,
+     "int": 15,
+     "str": 0
+    },
+    "build_lists": [
+     "mid_items",
+     "items"
+    ],
+    "category": "int",
+    "cost": 6250,
+    "id": "bloodthorn",
+    "name": "Bloodthorn",
+    "passive": null,
+    "positions": [
+     2
+    ],
+    "push": 0.0,
+    "required_rarity": "legendary",
+    "tier": "complete"
+   },
+   {
+    "art_key": "boots",
+    "attrs": {
+     "agi": 1,
+     "int": 1,
+     "str": 1
+    },
+    "build_lists": [
+     "starting",
+     "mid_items"
+    ],
+    "category": "universal",
+    "cost": 500,
+    "id": "boots_of_speed",
+    "name": "Boots of Speed",
+    "passive": null,
+    "positions": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "push": 1.0,
+    "required_rarity": "common",
+    "sell": 250,
+    "tier": "initial"
+   },
+   {
+    "art_key": "travel_boots",
+    "attrs": {
+     "agi": 5,
+     "int": 5,
+     "str": 5
+    },
+    "build_lists": [
+     "mid_items",
+     "items"
+    ],
+    "category": "universal",
+    "cost": 2500,
+    "id": "boots_of_travel",
+    "name": "Boots of Travel",
+    "passive": null,
+    "positions": [
+     1,
+     2,
+     3
+    ],
+    "push": 5.0,
+    "required_rarity": "epic",
+    "tier": "complete"
+   },
+   {
+    "art_key": "bracer",
+    "attrs": {
+     "agi": 0,
+     "int": 0,
+     "str": 2
+    },
+    "build_lists": [
+     "starting",
+     "mid_items"
+    ],
+    "category": "str",
+    "cost": 505,
+    "id": "bracer",
+    "name": "Bracer",
+    "passive": null,
+    "positions": [
+     2,
+     3,
+     4
+    ],
+    "push": 0.0,
+    "required_rarity": "common",
+    "sell": 252,
+    "tier": "initial"
+   },
+   {
+    "art_key": "butterfly",
+    "attrs": {
+     "agi": 12,
+     "int": 0,
+     "str": 0
+    },
+    "build_lists": [
+     "mid_items",
+     "items"
+    ],
+    "category": "agi",
+    "cost": 5000,
+    "id": "butterfly",
+    "name": "Butterfly",
+    "passive": null,
+    "positions": [
+     1,
+     2
+    ],
+    "push": 0.0,
+    "required_rarity": "epic",
+    "tier": "complete"
+   },
+   {
+    "art_key": "crimson_guard",
+    "attrs": {
+     "agi": 0,
+     "int": 2,
+     "str": 9
+    },
+    "build_lists": [
+     "mid_items",
+     "items"
+    ],
+    "category": "str",
+    "cost": 3725,
+    "id": "crimson_guard",
+    "name": "Crimson Guard",
+    "passive": null,
+    "positions": [
+     3
+    ],
+    "push": 0.0,
+    "required_rarity": "rare",
+    "tier": "complete"
+   },
+   {
+    "art_key": "greater_crit",
+    "attrs": {
+     "agi": 12,
+     "int": 0,
+     "str": 2
+    },
+    "build_lists": [
+     "mid_items",
+     "items"
+    ],
+    "category": "agi",
+    "cost": 5200,
+    "id": "daedalus",
+    "name": "Daedalus",
+    "passive": {
+     "phase": "late",
+     "type": "phase_mult",
+     "value": 0.06
+    },
+    "positions": [
+     1,
+     2
+    ],
+    "push": 0.0,
+    "required_rarity": "epic",
+    "tier": "complete"
+   },
+   {
+    "art_key": "dagon",
+    "attrs": {
+     "agi": 0,
+     "int": 6,
+     "str": 0
+    },
+    "build_lists": [
+     "mid_items",
+     "items"
+    ],
+    "category": "int",
+    "cost": 3000,
+    "id": "dagon",
+    "name": "Dagon",
+    "passive": {
+     "phase": "mid",
+     "type": "phase_flat",
+     "value": 3
+    },
+    "positions": [
+     2,
+     4
+    ],
+    "push": 0.0,
+    "required_rarity": "common",
+    "tier": "complete"
+   },
+   {
+    "art_key": "desolator",
+    "attrs": {
+     "agi": 8,
+     "int": 0,
+     "str": 0
+    },
+    "build_lists": [
+     "mid_items",
+     "items"
+    ],
+    "category": "agi",
+    "cost": 3500,
+    "id": "desolator",
+    "name": "Desolator",
+    "passive": null,
+    "positions": [
+     1,
+     2,
+     3
+    ],
+    "push": 2.0,
+    "required_rarity": "rare",
+    "tier": "complete"
+   },
+   {
+    "art_key": "diffusal_blade",
+    "attrs": {
+     "agi": 6,
+     "int": 2,
+     "str": 0
+    },
+    "build_lists": [
+     "mid_items",
+     "items"
+    ],
+    "category": "agi",
+    "cost": 2500,
+    "id": "diffusal_blade",
+    "name": "Diffusal Blade",
+    "passive": null,
+    "positions": [
+     1,
+     2
+    ],
+    "push": 0.0,
+    "required_rarity": "common",
+    "tier": "complete"
+   },
+   {
+    "art_key": "disperser",
+    "attrs": {
+     "agi": 15,
+     "int": 6,
+     "str": 0
+    },
+    "build_lists": [
+     "mid_items",
+     "items"
+    ],
+    "category": "agi",
+    "cost": 6100,
+    "id": "disperser",
+    "name": "Disperser",
+    "passive": null,
+    "positions": [
+     1,
+     2
+    ],
+    "push": 0.0,
+    "required_rarity": "legendary",
+    "tier": "complete"
+   },
+   {
+    "art_key": "ancient_janggo",
+    "attrs": {
+     "agi": 2,
+     "int": 2,
+     "str": 2
+    },
+    "build_lists": [
+     "mid_items",
+     "items"
+    ],
+    "category": "universal",
+    "cost": 1625,
+    "id": "drum_of_endurance",
+    "name": "Drum of Endurance",
+    "passive": null,
+    "positions": [
+     3,
+     4
+    ],
+    "push": 3.0,
+    "required_rarity": "common",
+    "tier": "complete"
+   },
+   {
+    "art_key": "echo_sabre",
+    "attrs": {
+     "agi": 0,
+     "int": 2,
+     "str": 6
+    },
+    "build_lists": [
+     "mid_items",
+     "items"
+    ],
+    "category": "str",
+    "cost": 2700,
+    "id": "echo_sabre",
+    "name": "Echo Sabre",
+    "passive": null,
+    "positions": [
+     1,
+     2,
+     3
+    ],
+    "push": 0.0,
+    "required_rarity": "common",
+    "tier": "complete"
+   },
+   {
+    "art_key": "ethereal_blade",
+    "attrs": {
+     "agi": 7,
+     "int": 7,
+     "str": 0
+    },
+    "build_lists": [
+     "mid_items",
+     "items"
+    ],
+    "category": "agi",
+    "cost": 5200,
+    "id": "ethereal_blade",
+    "name": "Ethereal Blade",
+    "passive": null,
+    "positions": [
+     2,
+     4
+    ],
+    "push": 0.0,
+    "required_rarity": "epic",
+    "tier": "complete"
+   },
+   {
+    "art_key": "cyclone",
+    "attrs": {
+     "agi": 1,
+     "int": 6,
+     "str": 0
+    },
+    "build_lists": [
+     "mid_items",
+     "items"
+    ],
+    "category": "int",
+    "cost": 2600,
+    "id": "eul_s_scepter",
+    "name": "Eul's Scepter",
+    "passive": null,
+    "positions": [
+     2,
+     3,
+     4,
+     5
+    ],
+    "push": 0.0,
+    "required_rarity": "common",
+    "tier": "complete"
+   },
+   {
+    "art_key": "skadi",
+    "attrs": {
+     "agi": 13,
+     "int": 4,
+     "str": 4
+    },
+    "build_lists": [
+     "mid_items",
+     "items"
+    ],
+    "category": "agi",
+    "cost": 5900,
+    "id": "eye_of_skadi",
+    "name": "Eye of Skadi",
+    "passive": null,
+    "positions": [
+     1,
+     2
+    ],
+    "push": 0.0,
+    "required_rarity": "epic",
+    "tier": "complete"
+   },
+   {
+    "art_key": "force_staff",
+    "attrs": {
+     "agi": 0,
+     "int": 5,
+     "str": 1
+    },
+    "build_lists": [
+     "mid_items",
+     "items"
+    ],
+    "category": "int",
+    "cost": 2200,
+    "id": "force_staff",
+    "name": "Force Staff",
+    "passive": null,
+    "positions": [
+     3,
+     4,
+     5
+    ],
+    "push": 0.0,
+    "required_rarity": "common",
+    "tier": "complete"
+   },
+   {
+    "art_key": "glimmer_cape",
+    "attrs": {
+     "agi": 1,
+     "int": 5,
+     "str": 0
+    },
+    "build_lists": [
+     "mid_items",
+     "items"
+    ],
+    "category": "int",
+    "cost": 2150,
+    "id": "glimmer_cape",
+    "name": "Glimmer Cape",
+    "passive": null,
+    "positions": [
+     4,
+     5
+    ],
+    "push": 0.0,
+    "required_rarity": "common",
+    "tier": "complete"
+   },
+   {
+    "art_key": "guardian_greaves",
+    "attrs": {
+     "agi": 5,
+     "int": 5,
+     "str": 5
+    },
+    "build_lists": [
+     "mid_items",
+     "items"
+    ],
+    "category": "universal",
+    "cost": 4350,
+    "id": "guardian_greaves",
+    "name": "Guardian Greaves",
+    "passive": null,
+    "positions": [
+     3,
+     4,
+     5
+    ],
+    "push": 2.0,
+    "required_rarity": "epic",
+    "tier": "complete"
+   },
+   {
+    "art_key": "flask",
+    "attrs": {
+     "agi": 0,
+     "int": 0,
+     "str": 0
+    },
+    "build_lists": [
+     "starting",
+     "mid_items"
+    ],
+    "category": "universal",
+    "cost": 100,
+    "id": "healing_salve",
+    "name": "Healing Salve",
+    "passive": {
+     "phase": "early",
+     "type": "phase_flat",
+     "value": 1
+    },
+    "positions": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "push": 0.0,
+    "required_rarity": "common",
+    "sell": 50,
+    "tier": "initial"
+   },
+   {
+    "art_key": "heart",
+    "attrs": {
+     "agi": 0,
+     "int": 0,
+     "str": 12
+    },
+    "build_lists": [
+     "mid_items",
+     "items"
+    ],
+    "category": "str",
+    "cost": 5300,
+    "id": "heart_of_tarrasque",
+    "name": "Heart of Tarrasque",
+    "passive": {
+     "phase": "late",
+     "type": "phase_flat",
+     "value": 6
+    },
+    "positions": [
+     1,
+     3
+    ],
+    "push": 0.0,
+    "required_rarity": "epic",
+    "tier": "complete"
+   },
+   {
+    "art_key": "heavens_halberd",
+    "attrs": {
+     "agi": 2,
+     "int": 0,
+     "str": 9
+    },
+    "build_lists": [
+     "mid_items",
+     "items"
+    ],
+    "category": "str",
+    "cost": 2400,
+    "id": "heaven_s_halberd",
+    "name": "Heaven's Halberd",
+    "passive": null,
+    "positions": [
+     3
+    ],
+    "push": 0.0,
+    "required_rarity": "rare",
+    "tier": "complete"
+   },
+   {
+    "art_key": "helm_of_the_dominator",
+    "attrs": {
+     "agi": 3,
+     "int": 3,
+     "str": 3
+    },
+    "build_lists": [
+     "mid_items",
+     "items"
+    ],
+    "category": "universal",
+    "cost": 2550,
+    "id": "helm_of_the_dominator",
+    "name": "Helm of the Dominator",
+    "passive": null,
+    "positions": [
+     3,
+     4,
+     5
+    ],
+    "push": 4.0,
+    "required_rarity": "common",
+    "tier": "complete"
+   },
+   {
+    "art_key": "hurricane_pike",
+    "attrs": {
+     "agi": 11,
+     "int": 2,
+     "str": 2
+    },
+    "build_lists": [
+     "mid_items",
+     "items"
+    ],
+    "category": "agi",
+    "cost": 4550,
+    "id": "hurricane_pike",
+    "name": "Hurricane Pike",
+    "passive": null,
+    "positions": [
+     1,
+     2,
+     5
+    ],
+    "push": 0.0,
+    "required_rarity": "epic",
+    "tier": "complete"
+   },
+   {
+    "art_key": "branches",
+    "attrs": {
+     "agi": 0,
+     "int": 0,
+     "str": 0
+    },
+    "build_lists": [
+     "starting",
+     "mid_items"
+    ],
+    "category": "universal",
+    "cost": 55,
+    "id": "iron_branch",
+    "name": "Iron Branch",
+    "passive": {
+     "phase": "early",
+     "type": "phase_flat",
+     "value": 0.5
+    },
+    "positions": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "push": 0.0,
+    "required_rarity": "common",
+    "sell": 27,
+    "tier": "initial"
+   },
+   {
+    "art_key": "kaya",
+    "attrs": {
+     "agi": 0,
+     "int": 5,
+     "str": 0
+    },
+    "build_lists": [
+     "mid_items",
+     "items"
+    ],
+    "category": "int",
+    "cost": 2000,
+    "id": "kaya",
+    "name": "Kaya",
+    "passive": null,
+    "positions": [
+     2
+    ],
+    "push": 0.0,
+    "required_rarity": "common",
+    "tier": "complete"
+   },
+   {
+    "art_key": "kaya_and_sange",
+    "attrs": {
+     "agi": 0,
+     "int": 6,
+     "str": 6
+    },
+    "build_lists": [
+     "mid_items",
+     "items"
+    ],
+    "category": "int",
+    "cost": 4000,
+    "id": "kaya_and_sange",
+    "name": "Kaya and Sange",
+    "passive": null,
+    "positions": [
+     2,
+     3
+    ],
+    "push": 0.0,
+    "required_rarity": "rare",
+    "tier": "complete"
+   },
+   {
+    "art_key": "sphere",
+    "attrs": {
+     "agi": 5,
+     "int": 5,
+     "str": 5
+    },
+    "build_lists": [
+     "mid_items",
+     "items"
+    ],
+    "category": "universal",
+    "cost": 4800,
+    "id": "linken_s_sphere",
+    "name": "Linken's Sphere",
+    "passive": null,
+    "positions": [
+     1,
+     2
+    ],
+    "push": 0.0,
+    "required_rarity": "epic",
+    "tier": "complete"
+   },
+   {
+    "art_key": "lotus_orb",
+    "attrs": {
+     "agi": 4,
+     "int": 4,
+     "str": 4
+    },
+    "build_lists": [
+     "mid_items",
+     "items"
+    ],
+    "category": "universal",
+    "cost": 3850,
+    "id": "lotus_orb",
+    "name": "Lotus Orb",
+    "passive": null,
+    "positions": [
+     3,
+     4,
+     5
+    ],
+    "push": 0.0,
+    "required_rarity": "rare",
+    "tier": "complete"
+   },
+   {
+    "art_key": "magic_wand",
+    "attrs": {
+     "agi": 1,
+     "int": 1,
+     "str": 1
+    },
+    "build_lists": [
+     "starting",
+     "mid_items"
+    ],
+    "category": "universal",
+    "cost": 460,
+    "id": "magic_wand",
+    "name": "Magic Wand",
+    "passive": {
+     "phase": "mid",
+     "type": "phase_flat",
+     "value": 1
+    },
+    "positions": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "push": 0.0,
+    "required_rarity": "common",
+    "sell": 230,
+    "tier": "initial"
+   },
+   {
+    "art_key": "manta",
+    "attrs": {
+     "agi": 11,
+     "int": 1,
+     "str": 2
+    },
+    "build_lists": [
+     "mid_items",
+     "items"
+    ],
+    "category": "agi",
+    "cost": 4550,
+    "id": "manta_style",
+    "name": "Manta Style",
+    "passive": null,
+    "positions": [
+     1,
+     2
+    ],
+    "push": 0.0,
+    "required_rarity": "epic",
+    "tier": "complete"
+   },
+   {
+    "art_key": "mekansm",
+    "attrs": {
+     "agi": 2,
+     "int": 2,
+     "str": 2
+    },
+    "build_lists": [
+     "mid_items",
+     "items"
+    ],
+    "category": "universal",
+    "cost": 1775,
+    "id": "mekansm",
+    "name": "Mekansm",
+    "passive": {
+     "phase": "mid",
+     "type": "phase_flat",
+     "value": 2
+    },
+    "positions": [
+     3,
+     4,
+     5
+    ],
+    "push": 0.0,
+    "required_rarity": "common",
+    "tier": "complete"
+   },
+   {
+    "art_key": "mjollnir",
+    "attrs": {
+     "agi": 13,
+     "int": 1,
+     "str": 0
+    },
+    "build_lists": [
+     "mid_items",
+     "items"
+    ],
+    "category": "agi",
+    "cost": 5500,
+    "id": "mjollnir",
+    "name": "Mjollnir",
+    "passive": null,
+    "positions": [
+     1,
+     2
+    ],
+    "push": 0.0,
+    "required_rarity": "legendary",
+    "tier": "complete"
+   },
+   {
+    "art_key": "monkey_king_bar",
+    "attrs": {
+     "agi": 12,
+     "int": 0,
+     "str": 1
+    },
+    "build_lists": [
+     "mid_items",
+     "items"
+    ],
+    "category": "agi",
+    "cost": 5000,
+    "id": "monkey_king_bar",
+    "name": "Monkey King Bar",
+    "passive": null,
+    "positions": [
+     1,
+     2
+    ],
+    "push": 0.0,
+    "required_rarity": "epic",
+    "tier": "complete"
+   },
+   {
+    "art_key": "necronomicon",
+    "attrs": {
+     "agi": 5,
+     "int": 5,
+     "str": 5
+    },
+    "build_lists": [
+     "mid_items",
+     "items"
+    ],
+    "category": "universal",
+    "cost": 2700,
+    "id": "necronomicon",
+    "name": "Necronomicon",
+    "passive": null,
+    "positions": [
+     2,
+     3
+    ],
+    "push": 6.0,
+    "required_rarity": "epic",
+    "tier": "complete"
+   },
+   {
+    "art_key": "null_talisman",
+    "attrs": {
+     "agi": 0,
+     "int": 2,
+     "str": 0
+    },
+    "build_lists": [
+     "starting",
+     "mid_items"
+    ],
+    "category": "int",
+    "cost": 505,
+    "id": "null_talisman",
+    "name": "Null Talisman",
+    "passive": null,
+    "positions": [
+     2,
+     4,
+     5
+    ],
+    "push": 0.0,
+    "required_rarity": "common",
+    "sell": 252,
+    "tier": "initial"
+   },
+   {
+    "art_key": "nullifier",
+    "attrs": {
+     "agi": 10,
+     "int": 0,
+     "str": 1
+    },
+    "build_lists": [
+     "mid_items",
+     "items"
+    ],
+    "category": "agi",
+    "cost": 4350,
+    "id": "nullifier",
+    "name": "Nullifier",
+    "passive": null,
+    "positions": [
+     1,
+     2
+    ],
+    "push": 0.0,
+    "required_rarity": "rare",
+    "tier": "complete"
+   },
+   {
+    "art_key": "octarine_core",
+    "attrs": {
+     "agi": 0,
+     "int": 12,
+     "str": 3
+    },
+    "build_lists": [
+     "mid_items",
+     "items"
+    ],
+    "category": "int",
+    "cost": 5100,
+    "id": "octarine_core",
+    "name": "Octarine Core",
+    "passive": null,
+    "positions": [
+     2,
+     3,
+     4
+    ],
+    "push": 0.0,
+    "required_rarity": "epic",
+    "tier": "complete"
+   },
+   {
+    "art_key": "orb_of_corrosion",
+    "attrs": {
+     "agi": 3,
+     "int": 0,
+     "str": 0
+    },
+    "build_lists": [
+     "starting",
+     "mid_items"
+    ],
+    "category": "agi",
+    "cost": 880,
+    "id": "orb_of_corrosion",
+    "name": "Orb of Corrosion",
+    "passive": {
+     "phase": "early",
+     "type": "phase_flat",
+     "value": 1
+    },
+    "positions": [
+     1,
+     3,
+     4
+    ],
+    "push": 0.0,
+    "required_rarity": "common",
+    "sell": 440,
+    "tier": "initial"
+   },
+   {
+    "art_key": "overwhelming_blink",
+    "attrs": {
+     "agi": 0,
+     "int": 0,
+     "str": 16
+    },
+    "build_lists": [
+     "mid_items",
+     "items"
+    ],
+    "category": "str",
+    "cost": 6800,
+    "id": "overwhelming_blink",
+    "name": "Overwhelming Blink",
+    "passive": {
+     "phase": "mid",
+     "type": "phase_flat",
+     "value": 2
+    },
+    "positions": [
+     1,
+     3
+    ],
+    "push": 0.0,
+    "required_rarity": "legendary",
+    "tier": "complete"
+   },
+   {
+    "art_key": "phase_boots",
+    "attrs": {
+     "agi": 6,
+     "int": 0,
+     "str": 1
+    },
+    "build_lists": [
+     "starting",
+     "mid_items"
+    ],
+    "category": "agi",
+    "cost": 1450,
+    "id": "phase_boots",
+    "name": "Phase Boots",
+    "passive": null,
+    "positions": [
+     1,
+     2,
+     3
+    ],
+    "push": 0.0,
+    "required_rarity": "common",
+    "sell": 725,
+    "tier": "initial"
+   },
+   {
+    "art_key": "pipe",
+    "attrs": {
+     "agi": 4,
+     "int": 4,
+     "str": 4
+    },
+    "build_lists": [
+     "mid_items",
+     "items"
+    ],
+    "category": "universal",
+    "cost": 3725,
+    "id": "pipe_of_insight",
+    "name": "Pipe of Insight",
+    "passive": {
+     "phase": "late",
+     "type": "phase_mult",
+     "value": 0.05
+    },
+    "positions": [
+     3,
+     4,
+     5
+    ],
+    "push": 0.0,
+    "required_rarity": "rare",
+    "tier": "complete"
+   },
+   {
+    "art_key": "poor_mans_shield",
+    "attrs": {
+     "agi": 0,
+     "int": 0,
+     "str": 3
+    },
+    "build_lists": [
+     "starting",
+     "mid_items"
+    ],
+    "category": "str",
+    "cost": 700,
+    "id": "poor_man_s_shield",
+    "name": "Poor Man's Shield",
+    "passive": null,
+    "positions": [
+     1,
+     3
+    ],
+    "push": 0.0,
+    "required_rarity": "common",
+    "sell": 350,
+    "tier": "initial"
+   },
+   {
+    "art_key": "power_treads",
+    "attrs": {
+     "agi": 2,
+     "int": 2,
+     "str": 2
+    },
+    "build_lists": [
+     "starting",
+     "mid_items"
+    ],
+    "category": "universal",
+    "cost": 1400,
+    "id": "power_treads",
+    "name": "Power Treads",
+    "passive": null,
+    "positions": [
+     1,
+     2,
+     3
+    ],
+    "push": 1.0,
+    "required_rarity": "common",
+    "sell": 700,
+    "tier": "initial"
+   },
+   {
+    "art_key": "radiance",
+    "attrs": {
+     "agi": 2,
+     "int": 0,
+     "str": 11
+    },
+    "build_lists": [
+     "mid_items",
+     "items"
+    ],
+    "category": "str",
+    "cost": 4700,
+    "id": "radiance",
+    "name": "Radiance",
+    "passive": null,
+    "positions": [
+     1,
+     3
+    ],
+    "push": 1.0,
+    "required_rarity": "epic",
+    "tier": "complete"
+   },
+   {
+    "art_key": "refresher",
+    "attrs": {
+     "agi": 0,
+     "int": 12,
+     "str": 2
+    },
+    "build_lists": [
+     "mid_items",
+     "items"
+    ],
+    "category": "int",
+    "cost": 5000,
+    "id": "refresher_orb",
+    "name": "Refresher Orb",
+    "passive": {
+     "phase": "late",
+     "type": "phase_mult",
+     "value": 0.08
+    },
+    "positions": [
+     2,
+     3,
+     4,
+     5
+    ],
+    "push": 0.0,
+    "required_rarity": "epic",
+    "tier": "complete"
+   },
+   {
+    "art_key": "sange",
+    "attrs": {
+     "agi": 1,
+     "int": 0,
+     "str": 5
+    },
+    "build_lists": [
+     "mid_items",
+     "items"
+    ],
+    "category": "str",
+    "cost": 2000,
+    "id": "sange",
+    "name": "Sange",
+    "passive": null,
+    "positions": [
+     1,
+     2,
+     3
+    ],
+    "push": 0.0,
+    "required_rarity": "common",
+    "tier": "complete"
+   },
+   {
+    "art_key": "sange_and_yasha",
+    "attrs": {
+     "agi": 6,
+     "int": 0,
+     "str": 6
+    },
+    "build_lists": [
+     "mid_items",
+     "items"
+    ],
+    "category": "str",
+    "cost": 4000,
+    "id": "sange_and_yasha",
+    "name": "Sange and Yasha",
+    "passive": null,
+    "positions": [
+     1,
+     2,
+     3
+    ],
+    "push": 0.0,
+    "required_rarity": "rare",
+    "tier": "complete"
+   },
+   {
+    "art_key": "satanic",
+    "attrs": {
+     "agi": 3,
+     "int": 0,
+     "str": 12
+    },
+    "build_lists": [
+     "mid_items",
+     "items"
+    ],
+    "category": "str",
+    "cost": 5050,
+    "id": "satanic",
+    "name": "Satanic",
+    "passive": null,
+    "positions": [
+     1,
+     2
+    ],
+    "push": 0.0,
+    "required_rarity": "epic",
+    "tier": "complete"
+   },
+   {
+    "art_key": "sheepstick",
+    "attrs": {
+     "agi": 3,
+     "int": 14,
+     "str": 0
+    },
+    "build_lists": [
+     "mid_items",
+     "items"
+    ],
+    "category": "int",
+    "cost": 5200,
+    "id": "scythe_of_vyse",
+    "name": "Scythe of Vyse",
+    "passive": null,
+    "positions": [
+     2,
+     4,
+     5
+    ],
+    "push": 0.0,
+    "required_rarity": "legendary",
+    "tier": "complete"
+   },
+   {
+    "art_key": "shivas_guard",
+    "attrs": {
+     "agi": 0,
+     "int": 12,
+     "str": 3
+    },
+    "build_lists": [
+     "mid_items",
+     "items"
+    ],
+    "category": "int",
+    "cost": 4500,
+    "id": "shiva_s_guard",
+    "name": "Shiva's Guard",
+    "passive": null,
+    "positions": [
+     2,
+     3
+    ],
+    "push": 1.0,
+    "required_rarity": "epic",
+    "tier": "complete"
+   },
+   {
+    "art_key": "silver_edge",
+    "attrs": {
+     "agi": 9,
+     "int": 0,
+     "str": 6
+    },
+    "build_lists": [
+     "mid_items",
+     "items"
+    ],
+    "category": "agi",
+    "cost": 5700,
+    "id": "silver_edge",
+    "name": "Silver Edge",
+    "passive": {
+     "phase": "mid",
+     "type": "phase_flat",
+     "value": 2
+    },
+    "positions": [
+     1,
+     2,
+     3
+    ],
+    "push": 0.0,
+    "required_rarity": "legendary",
+    "tier": "complete"
+   },
+   {
+    "art_key": "solar_crest",
+    "attrs": {
+     "agi": 3,
+     "int": 3,
+     "str": 3
+    },
+    "build_lists": [
+     "mid_items",
+     "items"
+    ],
+    "category": "universal",
+    "cost": 2575,
+    "id": "solar_crest",
+    "name": "Solar Crest",
+    "passive": null,
+    "positions": [
+     3,
+     4,
+     5
+    ],
+    "push": 1.0,
+    "required_rarity": "common",
+    "tier": "complete"
+   },
+   {
+    "art_key": "soul_ring",
+    "attrs": {
+     "agi": 0,
+     "int": 0,
+     "str": 3
+    },
+    "build_lists": [
+     "starting",
+     "mid_items"
+    ],
+    "category": "str",
+    "cost": 805,
+    "id": "soul_ring",
+    "name": "Soul Ring",
+    "passive": null,
+    "positions": [
+     2,
+     3
+    ],
+    "push": 0.0,
+    "required_rarity": "common",
+    "sell": 402,
+    "tier": "initial"
+   },
+   {
+    "art_key": "spirit_vessel",
+    "attrs": {
+     "agi": 3,
+     "int": 3,
+     "str": 3
+    },
+    "build_lists": [
+     "mid_items",
+     "items"
+    ],
+    "category": "universal",
+    "cost": 2725,
+    "id": "spirit_vessel",
+    "name": "Spirit Vessel",
+    "passive": null,
+    "positions": [
+     3,
+     4,
+     5
+    ],
+    "push": 1.0,
+    "required_rarity": "common",
+    "tier": "complete"
+   },
+   {
+    "art_key": "swift_blink",
+    "attrs": {
+     "agi": 16,
+     "int": 0,
+     "str": 0
+    },
+    "build_lists": [
+     "mid_items",
+     "items"
+    ],
+    "category": "agi",
+    "cost": 6800,
+    "id": "swift_blink",
+    "name": "Swift Blink",
+    "passive": {
+     "phase": "mid",
+     "type": "phase_flat",
+     "value": 2
+    },
+    "positions": [
+     1,
+     2
+    ],
+    "push": 0.0,
+    "required_rarity": "legendary",
+    "tier": "complete"
+   },
+   {
+    "art_key": "tango",
+    "attrs": {
+     "agi": 0,
+     "int": 0,
+     "str": 0
+    },
+    "build_lists": [
+     "starting",
+     "mid_items"
+    ],
+    "category": "universal",
+    "cost": 90,
+    "id": "tango",
+    "name": "Tango",
+    "passive": {
+     "phase": "early",
+     "type": "phase_flat",
+     "value": 1
+    },
+    "positions": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "push": 0.0,
+    "required_rarity": "common",
+    "sell": 45,
+    "tier": "initial"
+   },
+   {
+    "art_key": "tranquil_boots",
+    "attrs": {
+     "agi": 1,
+     "int": 1,
+     "str": 1
+    },
+    "build_lists": [
+     "starting",
+     "mid_items"
+    ],
+    "category": "universal",
+    "cost": 900,
+    "id": "tranquil_boots",
+    "name": "Tranquil Boots",
+    "passive": {
+     "phase": "mid",
+     "type": "phase_flat",
+     "value": 2
+    },
+    "positions": [
+     3,
+     4,
+     5
+    ],
+    "push": 0.0,
+    "required_rarity": "common",
+    "sell": 450,
+    "tier": "initial"
+   },
+   {
+    "art_key": "urn_of_shadows",
+    "attrs": {
+     "agi": 1,
+     "int": 1,
+     "str": 1
+    },
+    "build_lists": [
+     "starting",
+     "mid_items"
+    ],
+    "category": "universal",
+    "cost": 875,
+    "id": "urn_of_shadows",
+    "name": "Urn of Shadows",
+    "passive": {
+     "phase": "mid",
+     "type": "phase_flat",
+     "value": 1
+    },
+    "positions": [
+     3,
+     4,
+     5
+    ],
+    "push": 1.0,
+    "required_rarity": "common",
+    "sell": 437,
+    "tier": "initial"
+   },
+   {
+    "art_key": "vanguard",
+    "attrs": {
+     "agi": 0,
+     "int": 0,
+     "str": 4
+    },
+    "build_lists": [
+     "mid_items",
+     "items"
+    ],
+    "category": "str",
+    "cost": 1700,
+    "id": "vanguard",
+    "name": "Vanguard",
+    "passive": null,
+    "positions": [
+     1,
+     3
+    ],
+    "push": 0.0,
+    "required_rarity": "common",
+    "tier": "complete"
+   },
+   {
+    "art_key": "vladmir",
+    "attrs": {
+     "agi": 3,
+     "int": 3,
+     "str": 3
+    },
+    "build_lists": [
+     "mid_items",
+     "items"
+    ],
+    "category": "universal",
+    "cost": 2200,
+    "id": "vladmir_s_offering",
+    "name": "Vladmir's Offering",
+    "passive": null,
+    "positions": [
+     1,
+     3,
+     5
+    ],
+    "push": 3.0,
+    "required_rarity": "common",
+    "tier": "complete"
+   },
+   {
+    "art_key": "wraith_band",
+    "attrs": {
+     "agi": 2,
+     "int": 0,
+     "str": 0
+    },
+    "build_lists": [
+     "starting",
+     "mid_items"
+    ],
+    "category": "agi",
+    "cost": 505,
+    "id": "wraith_band",
+    "name": "Wraith Band",
+    "passive": null,
+    "positions": [
+     1,
+     2
+    ],
+    "push": 0.0,
+    "required_rarity": "common",
+    "sell": 252,
+    "tier": "initial"
+   },
+   {
+    "art_key": "yasha",
+    "attrs": {
+     "agi": 5,
+     "int": 0,
+     "str": 1
+    },
+    "build_lists": [
+     "mid_items",
+     "items"
+    ],
+    "category": "agi",
+    "cost": 2000,
+    "id": "yasha",
+    "name": "Yasha",
+    "passive": null,
+    "positions": [
+     1,
+     2
+    ],
+    "push": 0.0,
+    "required_rarity": "common",
+    "tier": "complete"
+   }
+  ],
+  "pros": [],
+  "rules": {
+   "builds": {
+    "basic_blink": "blink_dagger",
+    "basic_boot": "boots_of_speed",
+    "blink_upgrades": [
+     "arcane_blink",
+     "overwhelming_blink",
+     "swift_blink"
+    ],
+    "boot_upgrades": [
+     "arcane_boots",
+     "boots_of_travel",
+     "guardian_greaves",
+     "phase_boots",
+     "power_treads",
+     "tranquil_boots"
+    ],
+    "upgrades": {
+     "arcane_blink": [
+      "blink_dagger"
+     ],
+     "arcane_boots": [
+      "boots_of_speed"
+     ],
+     "boots_of_travel": [
+      "boots_of_speed"
+     ],
+     "crimson_guard": [
+      "vanguard"
+     ],
+     "disperser": [
+      "diffusal_blade"
+     ],
+     "guardian_greaves": [
+      "boots_of_speed",
+      "mekansm"
+     ],
+     "kaya_and_sange": [
+      "kaya",
+      "sange"
+     ],
+     "overwhelming_blink": [
+      "blink_dagger"
+     ],
+     "phase_boots": [
+      "boots_of_speed"
+     ],
+     "power_treads": [
+      "boots_of_speed"
+     ],
+     "sange_and_yasha": [
+      "sange",
+      "yasha"
+     ],
+     "spirit_vessel": [
+      "urn_of_shadows"
+     ],
+     "swift_blink": [
+      "blink_dagger"
+     ],
+     "tranquil_boots": [
+      "boots_of_speed"
+     ]
+    }
+   },
+   "max_items": 6,
+   "starting_gold": 600
+  },
+  "teams": []
+ }
+}

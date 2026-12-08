@@ -40,7 +40,7 @@ def built_lineup(cat, rng) -> Lineup:
         pool = sorted(h for h in pro.signature_pool if pos in cat.heroes[h].positions and h not in taken)
         hero = rng.choice(pool or sorted(h.id for h in cat.heroes.values() if pos in h.positions and h.id not in taken))
         taken.add(hero)
-        items, starting = smart_slot_items(cat, hero)
+        items, starting = smart_slot_items(cat, hero, position=pos)
         slots.append(Slot(pos, pro.id, hero, items, 10, starting))
     return Lineup(slots, rng.choice(sorted(cat.bot_teams())), rng.choice(sorted(R.TACTICS)), "build otimizada")
 

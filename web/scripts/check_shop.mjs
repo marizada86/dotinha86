@@ -3,6 +3,7 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { indexCatalog } from "../src/api.js";
+import { buildPrices, buildProblems } from "../src/buildRules.js";
 import { candidates, clearItems, placeCard, sellsIn, usedIds } from "../src/deck.js";
 import { SHOP_INFO, SHOP_ORDER, bestCopy, copiesText, filterStock, shopStock } from "../src/shop.js";
 
@@ -128,6 +129,33 @@ check("melhor cópia: vazia", bestCopy([]) === null);
 // ---- textos das lojas
 check("botões por fila", SHOP_INFO.starting.open === "Abrir Loja" && SHOP_INFO.mid_items.open === "Abrir Loja" && SHOP_INFO.items.open === "Abrir Loja Secreta");
 check("nomes por fila", SHOP_INFO.starting.phase === "Início" && SHOP_INFO.mid_items.phase === "Mid" && SHOP_INFO.items.phase === "Late");
+
+// ---- combate novo (SPEC-DOTA86-075-A): mesmas regras do motor e lojas por função
+const v2 = JSON.parse(readFileSync(fileURLToPath(new URL("../../tests/fixtures/build_rules.json", import.meta.url)), "utf8"));
+const cat2 = indexCatalog(v2.catalog);
+for (const { position, items, problems, paid } of v2.cases) {
+  const mine = buildProblems(cat2, position, items);
+  check("motivo igual ao motor", JSON.stringify(mine) === JSON.stringify(problems), `pos ${position} ${items} → ${mine}`);
+  check("preço igual ao motor", JSON.stringify(buildPrices(cat2, items, mine)) === JSON.stringify(paid), `pos ${position} ${items}`);
+}
+const own = (id, itemId) => make(id, itemId);
+const bag2 = [own(1, "boots_of_speed"), own(2, "power_treads"), own(3, "phase_boots"), own(4, "butterfly"), own(5, "butterfly"),
+  own(6, "glimmer_cape"), own(7, "battle_fury")];
+const deck2 = (slot) => ({ ...deck, slots: deck.slots.map((s) => (s.position === 1 ? { ...s, ...slot } : s)) });
+const look = (queue, slot = {}) => shopStock(cat2, bag2, deck2(slot), { position: 1, queue });
+check("loja só mostra a função", !look("items").entries.some((e) => e.id === "glimmer_cape") && look("items").entries.some((e) => e.id === "butterfly"));
+check("Mid vende completo", look("mid_items").entries.some((e) => e.id === "battle_fury"));
+const second = look("items", { items: [4] }).entries.find((e) => e.id === "butterfly");
+check("repetido fica bloqueado com o motivo", !second.available && second.reason.includes("item repetido"), second.reason);
+const boot = look("mid_items", { mid_items: [2] }).entries.find((e) => e.id === "phase_boots");
+check("segunda bota bloqueada", !boot.available && boot.reason.includes("segunda bota"), boot.reason);
+const upgrade = look("mid_items", { starting: [1] }).entries.find((e) => e.id === "power_treads");
+check("evolução mostra a diferença", upgrade.tags.some((t) => t.text.startsWith("Evolução: paga")), JSON.stringify(upgrade.tags));
+check("seletor não oferece o que fere a regra",
+  !candidates(cat2, bag2, deck2({ items: [4] }), { kind: "item", queue: "items", position: 1 }).some(({ card }) => card.card_id === "butterfly" || card.card_id === "glimmer_cape"));
+check("usar no deck recusa fora da função", Boolean(placeCard(cat2, deck2({}), bag2[5], 1).error));
+const byId2 = Object.fromEntries(bag2.map((c) => [c.id, c]));
+check("usar no deck recusa repetido", Boolean(placeCard(cat2, deck2({ items: [4] }), bag2[4], 1, undefined, "items", byId2).error));
 
 if (fails.length) {
   console.error(fails.map((line) => `✗ ${line}`).join("\n"));

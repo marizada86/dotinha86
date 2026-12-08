@@ -4,6 +4,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from . import rules as R
+from .builds import replaced, slot_problems
 from .catalog import Catalog
 from .model import Hero, Item, Lineup, Slot
 
@@ -76,17 +77,29 @@ class SlotPower:
     factors: dict | None = None   # conta do poder (só com explain=True; console do playtester, PLAN-DOTA86-011)
 
 
-def inventory(slot: Slot, phase: str, starting_idx=None, items_idx=None, mid_idx=None) -> list:
+def inventory(slot: Slot, phase: str, starting_idx=None, items_idx=None, mid_idx=None, catalog=None) -> list:
     """Itens ativos na fase (inventário de 6 slots).
 
     Itens comprados no Mid entram a partir do Mid. No Late, a fila do Late ocupa os slots primeiro.
-    Índices None = tudo (potencial da build).
+    Índices None = tudo (potencial da build). Com o combate novo (`catalog.combat_v2`) ficam de fora os itens que
+    ferem as regras e os já substituídos por uma evolução.
     """
-    starting = slot.starting if starting_idx is None else [slot.starting[i] for i in sorted(starting_idx)]
-    complete = slot.items if items_idx is None else [slot.items[i] for i in sorted(items_idx)]
+    v2 = catalog is not None and catalog.combat_v2
+    ignored = slot_problems(catalog, slot) if v2 else {}
+
+    def take(queue, picked):
+        rows = getattr(slot, queue)
+        wanted = range(len(rows)) if picked is None else sorted(picked)
+        return [rows[i] for i in wanted if i not in ignored.get(queue, ())]
+
+    starting = take("starting", starting_idx)
+    mid = [] if phase == "early" else take("mid_items", mid_idx)
+    complete = take("items", items_idx) if phase == "late" else []
+    if v2:
+        gone = replaced(starting + mid + complete)
+        starting, mid, complete = ([x for x in rows if id(x) not in gone] for rows in (starting, mid, complete))
     if phase == "early":
         return starting[:R.MAX_ITEMS]
-    mid = slot.mid_items if mid_idx is None else [slot.mid_items[i] for i in sorted(mid_idx)]
     early_build = mid + starting
     if phase == "mid":
         return early_build[:R.MAX_ITEMS]
@@ -107,7 +120,7 @@ def slot_power(catalog: Catalog, lineup: Lineup, slot: Slot, phase: str,
     mult_passive = 1.0
     push = hero.push
     items = [] if explain else None
-    for inst in (inventory(slot, phase) if active is None else active):
+    for inst in (inventory(slot, phase, catalog=catalog) if active is None else active):
         if inst.durability <= 0:
             continue  # carta quebrada não entra
         item = catalog.items[inst.item_id]

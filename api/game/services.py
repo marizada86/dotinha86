@@ -19,6 +19,7 @@ from dota86 import economy as E
 from dota86 import pve
 from dota86 import rules as R
 from dota86 import sets as SE
+from dota86.builds import compatible, slot_problems
 from dota86.catalog import CatalogError, item_fits_build_list, load_catalog
 from dota86.forecast import card_potentials, forecast_build
 from dota86.match import play_match
@@ -1019,6 +1020,17 @@ def _lineup(p: Player, tactic: str, team_card_id: int | None, slots: list[dict],
     return lu, mapping
 
 
+def _require_build_rules(lu: Lineup) -> None:
+    """Combate novo (SPEC-DOTA86-075-A R7): deck que fere uma regra de build não salva. Os já salvos seguem jogando,
+    com o item que fere a regra ignorado pelo motor."""
+    cat = catalog()
+    for slot in lu.slots:
+        for queue, bad in slot_problems(cat, slot).items():
+            for index, why in sorted(bad.items()):
+                name = cat.items[getattr(slot, queue)[index].item_id].name
+                raise GameError(f"Pos {slot.position}: {name} fere as regras de build ({why}). Ajuste os itens para salvar.")
+
+
 def deck_draft_preview(p: Player, tactic: str, team_card: int | None, slots: list[dict], *, loans=None) -> dict:
     """Prévia ao vivo do rascunho, sem salvar (PLAN-DOTA86-008 §2.6, SPEC-DOTA86-009 fase 2).
 
@@ -1172,12 +1184,9 @@ def _pronet_graduation(p: Player, preferred, region: str) -> Deck | None:
         return None
     loans = _pronet_loan_catalog(region)
     draft = _pronet_draft(p, 10040, loans, preferred)
-    items = iter(p.cards.filter(kind="item", durability__gt=0, market_reserved=False,
-                               card_id__in=_pool("item_initial")).order_by("pk")[:len(R.POSITIONS)])
-    basic_item = min(
-        (item for item in catalog().items.values() if item.tier == "initial" and sum(item.attrs.values()) > 0),
-        key=lambda item: item.cost,
-    )
+    cat = catalog()
+    items = list(p.cards.filter(kind="item", durability__gt=0, market_reserved=False,
+                                card_id__in=_pool("item_initial")).order_by("pk"))
     granted = []
     for slot in draft["slots"]:
         for kind in ("pro", "hero"):
@@ -1185,8 +1194,13 @@ def _pronet_graduation(p: Player, preferred, region: str) -> Deck | None:
                 card = _new_card(p, kind, loans[slot[kind]].card_id, "common")
                 slot[kind] = card.pk
                 granted.append(card.pk)
-        item = next(items, None)
-        if item is None:
+        pos = slot["position"]
+        item = next((c for c in items if compatible(cat, pos, [], c.card_id)), None)
+        if item is not None:
+            items.remove(item)
+        else:
+            basic_item = min((i for i in cat.items.values() if i.tier == "initial" and sum(i.attrs.values()) > 0
+                              and compatible(cat, pos, [], i.id)), key=lambda i: i.cost)
             item = _new_card(p, "item", basic_item.id, "common")
             granted.append(item.pk)
         slot["starting"] = [item.pk]
@@ -1209,7 +1223,7 @@ def save_deck(player_id: int, name: str, tactic: str, team_card: int | None, slo
         mid_by_position = {int(s["position"]): s["mid_items"] for s in deck.slots if s.get("mid_items")}
         slots = [{**s, "mid_items": mid_by_position[int(s["position"])]}
                  if "mid_items" not in s and int(s["position"]) in mid_by_position else s for s in slots]
-    _lineup(p, tactic, team_card, slots)
+    _require_build_rules(_lineup(p, tactic, team_card, slots)[0])
     if not deck_id and p.decks.count() >= deck_slots(p):
         raise GameError("Sem vaga para outro deck: exclua um ou compre uma vaga na aba Bancada da Oficina")
     changed_build = (deck.tactic, deck.team_card_id, deck.slots) != (tactic, team_card, slots)
@@ -1328,9 +1342,25 @@ def fill_items(p: Player, tactic: str, slots: list[dict]) -> list[dict]:
         raise GameError("Escolha os heróis das lanes antes de preencher os itens")
     rows = [(c.kind, c.card_id, c.rarity, c.durability, c.durability_max) for c in cards]
     _, keys = pve.autofill(catalog(), rows, tactic, partial=True, fixed=fixed)
-    return [{"position": pos, "starting": [cards[i].pk for i in k["starting"][:R.MAX_ITEMS - len(mid_by_position[pos])]],
-             "items": [cards[i].pk for i in k["items"]]}
-            for pos, k in keys["slots"].items()]
+    mid_ids = {c.pk: c.card_id for c in p.cards.filter(pk__in=reserved)}
+
+    def allowed(pos, queues):
+        """Com o combate novo, o que o montador escolheu tem de valer junto do Mid que o jogador já pôs."""
+        have = [mid_ids[pk] for pk in mid_by_position.get(pos, []) if pk in mid_ids]
+        out = {}
+        for queue, picked in queues.items():
+            out[queue] = []
+            for i in picked:
+                if compatible(catalog(), pos, have, cards[i].card_id):
+                    have.append(cards[i].card_id)
+                    out[queue].append(cards[i].pk)
+        return out
+
+    result = []
+    for pos, k in keys["slots"].items():
+        room = R.MAX_ITEMS - len(mid_by_position[pos])
+        result.append({"position": pos, **allowed(pos, {"starting": k["starting"][:room], "items": k["items"]})})
+    return result
 
 
 # --- PvE: circuito em escada (SPEC-DOTA86-005) -----------------------------------

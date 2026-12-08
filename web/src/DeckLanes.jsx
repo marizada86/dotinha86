@@ -64,7 +64,8 @@ function Timeline({ cat, slot, byId, build }) {
   const all = ITEM_QUEUES.flatMap((queue) => (build[queue] ?? []).map((x, i) => ({ ...x, id: slot[queue]?.[i] })))
     .filter((x) => x.id != null && byId[x.id]?.card_id === x.item);
   const at = (loja) => all.filter((x) => x.loja === loja);
-  const late = [...at("não chega"), ...at("quebrado")];
+  const late = [...at("não chega"), ...at("quebrado"), ...at("fora da regra")];
+  const why = { quebrado: " (quebrado)", "fora da regra": " (fora da regra)" };
   const name = (x) => cat.item[byId[x.id]?.card_id]?.name ?? x.item;
   return (
     <ol className="rail" aria-label="Linha do tempo de build" data-guide="decks.rail">
@@ -81,7 +82,7 @@ function Timeline({ cat, slot, byId, build }) {
         <li className="miss">
           <span className="mark"><Glyph id="alert" size={12} /> Não chega</span>
           <span className="chips">
-            {late.map((x) => <span key={x.id} className="chip-item bad">{name(x)}{x.loja === "quebrado" ? " (quebrado)" : ""}</span>)}
+            {late.map((x) => <span key={x.id} className="chip-item bad">{name(x)}{why[x.loja] ?? ""}</span>)}
           </span>
         </li>
       )}
@@ -115,6 +116,7 @@ function ItemList({ cat, slot, byId, lst, build, setPicker, setSlot, moveItem, t
               {tools?.(id, "item")}
               {fc?.loja === "quebrado" && <Glyph id="gear-broken" size={14} label="quebrado: não entra" className="bad" />}
               {fc?.loja === "não chega" && <Glyph id="alert" size={14} label="não chega: falta ouro" className="bad" />}
+              {fc?.loja === "fora da regra" && <Glyph id="alert" size={14} label="fora das regras de build: não entra" className="bad" />}
               <button type="button" className="ghost" disabled={i === 0} aria-label={`Subir ${def?.name}`} onClick={() => moveItem(pos, lst, i, i - 1)}>↑</button>
               <button type="button" className="ghost" disabled={i === ids.length - 1} aria-label={`Descer ${def?.name}`} onClick={() => moveItem(pos, lst, i, i + 1)}>↓</button>
               <button type="button" className="ghost" aria-label={`Tirar ${def?.name}`} onClick={() => setSlot(pos, { [lst]: ids.filter((x) => x !== id) })}>×</button>

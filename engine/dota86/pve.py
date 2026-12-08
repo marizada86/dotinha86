@@ -14,7 +14,8 @@ from functools import lru_cache
 from pathlib import Path
 
 from . import rules as R
-from .builders import best_items, best_starting, fresh
+from .builders import best_items, best_starting, fresh, pick_for
+from .builds import compatible
 from .catalog import Catalog, item_fits_build_list
 from .collector import _hero_matching, usable_item
 from .model import ItemInstance, Lineup, Slot
@@ -190,8 +191,13 @@ def _starter_bot(catalog: Catalog, rng: random.Random, spec: BotSpec) -> Lineup:
         pro = rng.choice(sorted(x.id for x in catalog.bot_pros().values() if x.position == pos))
         hero = rng.choice(sorted(h.id for h in catalog.heroes.values() if pos in h.positions and h.id not in heroes))
         heroes.add(hero)
-        st = [fresh(catalog, i, spec.rarity) for i in rng.sample(initial, spec.initial)]
-        it = [fresh(catalog, i, spec.rarity) for i in rng.sample(complete, spec.complete)]
+        if catalog.combat_v2:
+            start_ids = pick_for(catalog, pos, rng.sample(initial, len(initial)), spec.initial)
+            late_ids = pick_for(catalog, pos, rng.sample(complete, len(complete)), spec.complete, start_ids)
+        else:
+            start_ids, late_ids = rng.sample(initial, spec.initial), rng.sample(complete, spec.complete)
+        st = [fresh(catalog, i, spec.rarity) for i in start_ids]
+        it = [fresh(catalog, i, spec.rarity) for i in late_ids]
         slots.append(Slot(pos, pro, hero, it, spec.level, st, spec.rarity, spec.rarity))
     team = rng.choice(sorted(catalog.bot_teams())) if spec.team_card else None
     return Lineup(slots, team, rng.choice(sorted(R.TACTICS)), "bot", spec.rarity)
@@ -250,9 +256,16 @@ def career_pronet_bot(catalog: Catalog, stage: int, region: str) -> Lineup:
         used_heroes.add(hero.id)
 
         has_mid, has_late = index < build, index < build - len(R.POSITIONS)
-        starting = [fresh(catalog, rng.choice(initial_pool), "common")] if has_mid else []
-        mid = [fresh(catalog, rng.choice(mid_pool), "common")] if has_mid and mid_pool else []
-        late = [fresh(catalog, rng.choice(late_pool), "common")] if has_late and late_pool else []
+        if catalog.combat_v2:
+            taken: list[str] = []
+            for wanted, pool in ((has_mid, initial_pool), (has_mid, mid_pool), (has_late, late_pool)):
+                one = pick_for(catalog, pos, rng.sample(pool, len(pool)), int(bool(wanted)), taken)
+                taken += one or [""]
+            starting, mid, late = ([fresh(catalog, i, "common")] if i else [] for i in taken)
+        else:
+            starting = [fresh(catalog, rng.choice(initial_pool), "common")] if has_mid else []
+            mid = [fresh(catalog, rng.choice(mid_pool), "common")] if has_mid and mid_pool else []
+            late = [fresh(catalog, rng.choice(late_pool), "common")] if has_late and late_pool else []
         slots.append(Slot(pos, pro.id, hero.id, items=late, pro_level=level, starting=starting, mid_items=mid,
                           pro_rarity="common", hero_rarity="common"))
 
@@ -336,10 +349,10 @@ def career_team_bot(catalog: Catalog, team_id: str, seed: int, snapshot_id: str 
         hero_id = rng.choice(sorted(pool))
         used.add(hero_id)
         count = min(R.MAX_ITEMS, build.items // len(R.POSITIONS) + (index < build.items % len(R.POSITIONS)))
-        starting = [fresh(catalog, i, capped(catalog.items[i].required_rarity))
-                    for i in best_starting(catalog, hero_id)[:1]] if count else []
+        start_ids = best_starting(catalog, hero_id, position=pos)[:1] if count else []
+        starting = [fresh(catalog, i, capped(catalog.items[i].required_rarity)) for i in start_ids]
         complete = [fresh(catalog, i, capped(catalog.items[i].required_rarity))
-                    for i in best_items(catalog, hero_id, count)]
+                    for i in best_items(catalog, hero_id, count, position=pos, taken=start_ids)]
         slots.append(Slot(pos, pro.id, hero_id, complete, build.level, starting,
                           capped(pro.required_rarity), capped(catalog.heroes[hero_id].required_rarity)))
     team = catalog.teams[team_id]
@@ -380,11 +393,11 @@ def _team_bot(catalog: Catalog, rng: random.Random, spec: BotSpec) -> Lineup:
             or [h.id for h in catalog.heroes.values() if pos in h.positions and h.id not in taken]
         hero = rng.choice(sorted(pool))
         taken.add(hero)
-        st = [fresh(catalog, i, capped(catalog.items[i].required_rarity))
-              for i in best_starting(catalog, hero)[:spec.initial]]
+        start_ids = best_starting(catalog, hero, position=pos)[:spec.initial]
+        st = [fresh(catalog, i, capped(catalog.items[i].required_rarity)) for i in start_ids]
         # os completos mais valiosos, comprados do mais barato ao mais caro
         it = [fresh(catalog, i, capped(catalog.items[i].required_rarity))
-              for i in best_items(catalog, hero, spec.complete)]
+              for i in best_items(catalog, hero, spec.complete, position=pos, taken=start_ids)]
         slots.append(Slot(pos, pro.id, hero, it, spec.level, st,
                           capped(pro.required_rarity), capped(catalog.heroes[hero].required_rarity)))
     t = catalog.teams[team]
@@ -542,9 +555,13 @@ def autofill(catalog: Catalog, cards: list[tuple], tactic: str = "balanced",
     items = [i for i, c in pool if i not in used and c[0] == "item" and (c[3] or 0) > 0]
     # 1º um item utilizável por lane (deck completo), depois o resto por valor
     staffed = [pos for pos in R.POSITIONS if chosen[pos][1] is not None]     # itens só vão para lane com herói
+    def fits(pos: int, i: int) -> bool:
+        have = [cards[j][1] for t in ("initial", "complete") for j in bags[(pos, t)]]
+        return compatible(catalog, pos, have, cards[i][1])
+
     for pos in staffed:
         hero_id = cards[chosen[pos][1]][1]
-        first = max((i for i in items if i not in used and usable_item(catalog, cards[i][1], cards[i][3])),
+        first = max((i for i in items if i not in used and usable_item(catalog, cards[i][1], cards[i][3]) and fits(pos, i)),
                     key=lambda i: (value(hero_id, cards[i][1]), -order[cards[i][2]], -i), default=None)
         if first is not None:
             used.add(first)
@@ -554,7 +571,7 @@ def autofill(catalog: Catalog, cards: list[tuple], tactic: str = "balanced",
     for _, _, i, pos in pairs:
         tier = catalog.items[cards[i][1]].tier
         bag = bags[(pos, tier)]
-        if i in used or len(bag) >= ITEMS_PER_LIST:
+        if i in used or len(bag) >= ITEMS_PER_LIST or not fits(pos, i):
             continue
         used.add(i)
         bag.append(i)

@@ -6,6 +6,7 @@ recuperação: é uma estimativa conservadora de quando cada item chega.
 from __future__ import annotations
 
 from . import rules as R
+from .builds import slot_problems
 from .catalog import Catalog
 from .model import Lineup
 from .power import effective_power, potential, pro_level_cap
@@ -29,15 +30,23 @@ def forecast_build(catalog: Catalog, lineup: Lineup) -> dict:
         gold = float(R.STARTING_GOLD)
         nxt = dict.fromkeys(R.BUILD_LISTS, 0)
         arrival = {queue: [None] * len(getattr(slot, queue)) for queue in R.BUILD_LISTS}
+        ignored = slot_problems(catalog, slot) if catalog.combat_v2 else {}
+        held: list = []
         for name, after, _tier in R.SHOPS:
             if after is not None:
                 gold += expected_income(catalog, lineup, pos, after)
-            for lst in R.SHOP_QUEUES[name]:
-                gold, nxt[lst], bought, skipped = buy_queue(catalog, getattr(slot, lst), nxt[lst], gold)
+            for lst in (R.SHOP_QUEUES_V2 if catalog.combat_v2 else R.SHOP_QUEUES)[name]:
+                queue = getattr(slot, lst)
+                gold, nxt[lst], bought, skipped = buy_queue(catalog, queue, nxt[lst], gold, ignored.get(lst, ()), held)
                 for index in bought:
                     arrival[lst][index] = name
                 for index in skipped:
                     arrival[lst][index] = "quebrado"
+                if catalog.combat_v2 and nxt[lst] < len(queue):
+                    break
+        for lst, bad in ignored.items():
+            for index in bad:
+                arrival[lst][index] = "fora da regra"
         out[pos] = {
             lst: [{"item": inst.item_id, "loja": arrival[lst][i] or "não chega",
                    "potencial": potential(inst.rarity, catalog.items[inst.item_id].required_rarity)}

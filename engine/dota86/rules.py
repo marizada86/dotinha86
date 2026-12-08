@@ -107,8 +107,8 @@ DUELS = {
 # Chave do motor: "fights" (em uso desde o B-007b, SPEC-DOTA86-031) ou "duels" (anterior). Números das lutas são chutes
 # iniciais, sem calibração: não publicar antes do B-008 recalibrar os bots.
 MATCH_ENGINE = "fights"
-# Combate novo (PLAN-DOTA86-075), entregue por lotes e desligado até o dono ligar. Hoje muda só os preços (lote 0):
-# compra pelo patch 7.42 (data/seed/prices_742.json) e venda pela metade nos itens iniciais.
+# Combate novo (PLAN-DOTA86-075), entregue por lotes e desligado até o dono ligar. Já muda os preços (lote 0:
+# data/seed/prices_742.json e venda pela metade) e as regras de build (lote A: dota86/builds.py).
 COMBAT_V2 = False
 # Trilhas do ponto de vista de A, com as posições de cada lado na rota (early).
 FIGHT_LANES = {
@@ -155,6 +155,24 @@ SHOPS = (
 BUILD_LISTS = ("starting", "mid_items", "items")
 SHOP_QUEUES = {"inicial": ("starting",), "fim do early": ("mid_items", "starting"), "late": ("items",)}
 MID_COMPLETE_ITEMS = frozenset({"drum_of_endurance", "vanguard"})
+# Regras de build do combate novo (SPEC-DOTA86-075-A). O Mid aceita qualquer completo, e o que sobra de uma lista é
+# comprado antes da seguinte.
+SHOP_QUEUES_V2 = {"inicial": ("starting",), "fim do early": ("starting", "mid_items"), "late": BUILD_LISTS}
+BASIC_BOOT = "boots_of_speed"
+BOOT_UPGRADES = frozenset({"power_treads", "phase_boots", "arcane_boots", "tranquil_boots", "boots_of_travel",
+                           "guardian_greaves"})
+BASIC_BLINK = "blink_dagger"
+BLINK_UPGRADES = frozenset({"swift_blink", "overwhelming_blink", "arcane_blink"})
+UPGRADES = {                         # evolução → itens que ela substitui, cobrando a diferença de preço
+    **{boot: (BASIC_BOOT,) for boot in sorted(BOOT_UPGRADES)},
+    **{blink: (BASIC_BLINK,) for blink in sorted(BLINK_UPGRADES)},
+    "guardian_greaves": (BASIC_BOOT, "mekansm"),
+    "sange_and_yasha": ("sange", "yasha"),
+    "kaya_and_sange": ("kaya", "sange"),
+    "spirit_vessel": ("urn_of_shadows",),
+    "disperser": ("diffusal_blade",),
+    "crimson_guard": ("vanguard",),
+}
 POSITION_GOLD = {                   # renda base por posição e fase (prioridade de farm)
     1: {"early": 4500, "mid": 15400},
     2: {"early": 4000, "mid": 13300},

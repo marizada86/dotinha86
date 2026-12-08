@@ -11,6 +11,7 @@ from . import rules as R
 from .catalog import Catalog
 from .model import Lineup
 from .power import inventory, slot_power
+from .builds import price, slot_problems
 from .shops import buy_queue
 
 PHASE_LABEL = {"early": "EARLY", "mid": "MID", "late": "LATE"}
@@ -84,13 +85,15 @@ class MatchResult:
 
 
 class _SideState:
-    def __init__(self, lineup: Lineup):
+    def __init__(self, lineup: Lineup, catalog: Catalog | None = None):
         self.lineup = lineup
+        self.catalog = catalog
         pos = [s.position for s in lineup.slots]
         self.gold = {p: float(R.STARTING_GOLD) for p in pos}
         self.earned = {p: float(R.STARTING_GOLD) for p in pos}
         self.owned = {p: {queue: set() for queue in R.BUILD_LISTS} for p in pos}
         self.next_idx = {p: dict.fromkeys(R.BUILD_LISTS, 0) for p in pos}
+        self.held = {p: [] for p in pos}      # inventário em ids, para a evolução cobrar a diferença
 
     def add_gold(self, pos: int, amount: float) -> None:
         self.gold[pos] += amount
@@ -98,7 +101,7 @@ class _SideState:
 
     def active(self, slot, phase):
         o = self.owned[slot.position]
-        return inventory(slot, phase, o["starting"], o["items"], o["mid_items"])
+        return inventory(slot, phase, o["starting"], o["items"], o["mid_items"], self.catalog)
 
 
 def _side_power(catalog, st: _SideState, positions, phase, explain: bool = False):
@@ -135,23 +138,28 @@ def _shop(catalog, side: str, st: _SideState, shop_name: str, tier: str, out: li
         start = st.gold[pos]
         bought, skipped = [], []
         next_item = None
-        has_items = False
-        for lst in R.SHOP_QUEUES[shop_name]:
+        queues = (R.SHOP_QUEUES_V2 if catalog.combat_v2 else R.SHOP_QUEUES)[shop_name]
+        has_items = any(getattr(slot, lst) for lst in queues)
+        ignored = slot_problems(catalog, slot) if catalog.combat_v2 else {}
+        for lst in queues:
             queue = getattr(slot, lst)
-            has_items |= bool(queue)
-            st.gold[pos], index, taken, broken = buy_queue(catalog, queue, st.next_idx[pos][lst], st.gold[pos])
+            st.gold[pos], index, taken, broken = buy_queue(catalog, queue, st.next_idx[pos][lst], st.gold[pos],
+                                                           ignored.get(lst, ()), st.held[pos])
             st.next_idx[pos][lst] = index
             st.owned[pos][lst].update(taken)
             bought.extend(catalog.items[queue[i].item_id].name for i in taken)
             skipped.extend(catalog.items[queue[i].item_id].name for i in broken)
             if next_item is None and index < len(queue):
                 next_item = catalog.items[queue[index].item_id]
+                if catalog.combat_v2:
+                    break                     # guarda o ouro: a lista seguinte espera esta (SPEC-075-A R5)
         what = "compra " + ", ".join(bought) if bought else "não compra"
         if skipped:
             what += " | pula (quebrado): " + ", ".join(skipped)
         if next_item is not None:
-            tail = (f"próximo: {next_item.name} ({fmt_gold(next_item.cost)}), "
-                    f"faltam {fmt_gold(max(0.0, next_item.cost - st.gold[pos]))}")
+            due = price(catalog, next_item.id, st.held[pos])[0]
+            tail = (f"próximo: {next_item.name} ({fmt_gold(due)}), "
+                    f"faltam {fmt_gold(max(0.0, due - st.gold[pos]))}")
         elif has_items:
             tail = "lista completa"
         else:
@@ -179,7 +187,7 @@ def play_match(catalog: Catalog, a: Lineup, b: Lineup, seed: int | None = None, 
     rng = random.Random(seed) if seed is not None else None
     catalog.validate_lineup(a)
     catalog.validate_lineup(b)
-    state = {"A": _SideState(a), "B": _SideState(b)}
+    state = {"A": _SideState(a, catalog), "B": _SideState(b, catalog)}
     bar = 0.0
     pw_total = {"A": 0.0, "B": 0.0}
     duels: list[Duel] = []

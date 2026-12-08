@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { RARITY_LABEL } from "./api.js";
+import { slotRows } from "./buildRules.js";
 import CardArt from "./CardArt.jsx";
 import { Glyph } from "./Icons.jsx";
 import { ITEM_QUEUES, moveDeckItem, queueCapacity } from "./deck.js";
@@ -38,28 +39,34 @@ export default function DeckBuild({ cat, slot, byId, forecast, forecastSlot, upd
     }
     moved.current = null;
   }, [slot, forecast, updating]);
+  const rules = Object.fromEntries(slotRows(cat, slot, byId).map((row) => [row.id, row]));
+  const priceText = (id, item) => {
+    const paid = rules[id]?.price;
+    return paid != null && paid < item.cost ? `${format(paid)} ouro (evolução)` : `${format(item.cost)} ouro`;
+  };
   const entries = ITEM_QUEUES.flatMap((list) => slot[list].map((id, index) => {
     const card = byId[id];
     const item = cat.item[card?.card_id];
     const forecastIndex = forecastSlot?.[list]?.indexOf(id);
     const shop = forecast?.[list]?.[forecastIndex]?.loja;
-    return { id, card, item, list, index, shop };
+    return { id, card, item, list, index, shop, problem: rules[id]?.problem };
   }));
-  const initialCost = entries.filter((entry) => entry.shop === "inicial").reduce((sum, entry) => sum + (entry.item?.cost ?? 0), 0);
+  const initialCost = entries.filter((entry) => entry.shop === "inicial").reduce((sum, entry) => sum + (rules[entry.id]?.price ?? entry.item?.cost ?? 0), 0);
   const reorder = (id, list, from, to) => {
     moved.current = id;
     onSlot({ [list]: moveDeckItem(slot[list], from, to) });
   };
   const renderItems = (items) => (
     <ul className="challenge-items">
-      {items.map(({ id, card, item, list, index, shop }) => {
+      {items.map(({ id, card, item, list, index, shop, problem }) => {
         const name = item?.name ?? "Carta indisponível";
         return (
           <li key={id} className="challenge-item" data-build-item={id}>
             {card && <BuildThumbnail cat={cat} card={card} width={38} height={34} />}
             <div className="challenge-item-name">
               <b>{name}</b>
-              <span className="small muted">{item && `${format(item.cost)} ouro · `}Prioridade {index + 1}</span>
+              <span className="small muted">{item && `${priceText(id, item)} · `}Prioridade {index + 1}</span>
+              {problem && <span className="small bad">Fora da regra: {problem}. Não entra na partida.</span>}
               {(shop === "quebrado" || card?.durability === 0) && <span className="small bad">Item quebrado</span>}
               {shop === "não chega" && <span className="small bad">Fora do orçamento previsto</span>}
               {list === "starting" && shop === "fim do early" && <span className="small muted">Compra prevista no Mid</span>}
@@ -77,7 +84,8 @@ export default function DeckBuild({ cat, slot, byId, forecast, forecastSlot, upd
       })}
     </ul>
   );
-  const warningsOf = ({ card, list, shop }) => [
+  const warningsOf = ({ card, list, shop, problem }) => [
+    problem && ["bad", `Fora da regra: ${problem}`],
     (shop === "quebrado" || card?.durability === 0) && ["bad", "Item quebrado"],
     card?.durability > 0 && card.durability < card.durability_max && ["warn", `Desgaste · ${card.durability}/${card.durability_max}`],
     shop === "não chega" && ["bad", "Fora do orçamento previsto"],
@@ -95,7 +103,7 @@ export default function DeckBuild({ cat, slot, byId, forecast, forecastSlot, upd
             const { id, card, item, list, index } = entry;
             const warnings = warningsOf(entry);
             const tone = ["bad", "warn", "muted"].find((t) => warnings.some(([kind]) => kind === t)) ?? "";
-            const label = [item?.name ?? "Carta indisponível", item && `${format(item.cost)} ouro`, `Prioridade ${index + 1}`,
+            const label = [item?.name ?? "Carta indisponível", item && priceText(id, item), `Prioridade ${index + 1}`,
               ...warnings.map(([, text]) => text)].filter(Boolean).join(" · ");
             return (
               <li key={id} data-build-item={id} draggable
@@ -123,7 +131,7 @@ export default function DeckBuild({ cat, slot, byId, forecast, forecastSlot, upd
         </ul>
         {open && (
           <div className="build-picked">
-            <span><b>{openName}</b>{open.item && <span className="muted"> · {format(open.item.cost)} ouro</span>}</span>
+            <span><b>{openName}</b>{open.item && <span className="muted"> · {priceText(open.id, open.item)}</span>}</span>
             {warningsOf(open).map(([tone, text]) => <span key={text} className={`small ${tone}`}>{text}</span>)}
             <div className="build-picked-actions">
               <button type="button" aria-label={`Subir ${openName}`} disabled={open.index === 0}

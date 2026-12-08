@@ -2,6 +2,7 @@
 // Funções puras; os números vêm de cat.rules (motor), nunca copiados aqui.
 import { RARITIES } from "./api.js";
 import { attrOf } from "./art.js";
+import { forPosition, wouldBreak } from "./buildRules.js";
 import { ATTR_SHORT, PHASE_LABEL, cardStats, fmt1, fmtPct } from "./cardStats.js";
 
 export const POS_NAME = { 1: "Safe", 2: "Mid", 3: "Off", 4: "Suporte", 5: "Hard suporte" };
@@ -68,7 +69,7 @@ export const USE_CARD_KEY = "dota86.use-card";
  * "Usar no deck" (Coleção, modo Combate): coloca a carta na posição, tirando-a de onde estivesse. Não salva.
  * Devolve { deck } ou { error } quando a lista de itens já está cheia.
  */
-export function placeCard(cat, deck, card, position, max = cat.rules?.max_items ?? 6, queue) {
+export function placeCard(cat, deck, card, position, max = cat.rules?.max_items ?? 6, queue, byId = null) {
   if (card.kind === "team") return { deck: { ...deck, team_card: card.id } };
   const without = (list) => list.filter((x) => x !== card.id);
   const slots = deck.slots.map((s) => ({ ...s, pro: s.pro === card.id ? null : s.pro, hero: s.hero === card.id ? null : s.hero,
@@ -79,6 +80,8 @@ export function placeCard(cat, deck, card, position, max = cat.rules?.max_items 
     const item = cat.item[card.card_id];
     const list = queue ?? defaultQueue(item);
     if (!fitsQueue(item, list)) return { error: "Item indisponível nessa fase" };
+    const why = !forPosition(item, position) ? "fora da função" : byId && wouldBreak(cat, slot, byId, list, card.card_id);
+    if (why) return { error: `${item.name} fere as regras de build: ${why}` };
     const capacity = queueCapacity(slot, list, max);
     if (slot[list].length >= capacity) return { error: `Limite de itens na posição ${position}: tire um antes` };
     slot[list] = [...slot[list], card.id];
@@ -133,6 +136,7 @@ export function candidates(cat, cards, deck, place, keep) {
       const def = cat.item[c.card_id];
       const queue = place.queue ?? (place.tier === "initial" ? "starting" : "items");
       if (!sellsIn(def, queue, rules.starting_gold) || c.durability === 0) continue;     // quebrado não se equipa (PLAN-063)
+      if (!forPosition(def, place.position) || wouldBreak(cat, slot, byId, queue, c.card_id, keep)) continue;
       const st = cardStats(cat, c);
       const cat2 = st.category;
       const fits = heroAttr && (cat2 === heroAttr || cat2 === "uni" || heroAttr === "uni");

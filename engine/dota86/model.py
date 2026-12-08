@@ -32,6 +32,7 @@ class Item:
     required_rarity: str = "common"
     art_key: str | None = None        # nome interno no Dota 2: chave da imagem oficial (PLAN-009 C3)
     sell: int | None = None   # venda: só iniciais, com R.COMBAT_V2 (PLAN-075 D2)
+    positions: tuple | None = None   # posições que equipam o item, com R.COMBAT_V2 (PLAN-075 §10)
 
 
 @dataclass(frozen=True)
