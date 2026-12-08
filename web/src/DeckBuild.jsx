@@ -21,7 +21,7 @@ export function BuildThumbnail({ cat, card, width, height }) {
 }
 
 // `onShop` (Preparar desafio): a fila abre a loja da fase em vez do seletor simples (`onAdd`).
-export default function DeckBuild({ cat, slot, byId, forecast, forecastSlot, updating, onAdd, onShop, onSlot, editor = false }) {
+export default function DeckBuild({ cat, slot, byId, forecast, forecastSlot, updating, onAdd, onShop, onSlot, actions, editor = false }) {
   const buildRef = useRef(null);
   const moved = useRef(null);
   const drag = useRef(null);
@@ -145,7 +145,12 @@ export default function DeckBuild({ cat, slot, byId, forecast, forecastSlot, upd
   };
   return (
     <div className="grid" ref={buildRef} aria-busy={updating} data-guide={editor ? "decks.rail" : undefined}>
-      {!editor && <p className="small muted">A ordem dos itens define a prioridade de compra. A fase prevista depende do ouro acumulado.</p>}
+      {!editor && (
+        <div className="row challenge-build-note">
+          <p className="small muted">A ordem dos itens define a prioridade de compra. A fase prevista depende do ouro acumulado.</p>
+          {actions}
+        </div>
+      )}
       {updating && !editor && <p className="small muted">Atualizando previsão…</p>}
       <div className="challenge-build">
         {SHOPS.map(({ key, title, label, icon, add }) => {

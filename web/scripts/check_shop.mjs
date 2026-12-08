@@ -3,7 +3,7 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { indexCatalog } from "../src/api.js";
-import { candidates, placeCard, sellsIn } from "../src/deck.js";
+import { candidates, clearItems, placeCard, sellsIn, usedIds } from "../src/deck.js";
 import { SHOP_INFO, SHOP_ORDER, bestCopy, copiesText, filterStock, shopStock } from "../src/shop.js";
 
 const fx = JSON.parse(readFileSync(fileURLToPath(new URL("../../tests/fixtures/shop_catalog.json", import.meta.url)), "utf8"));
@@ -110,6 +110,14 @@ const lateStock = stock("items");
 check("busca pelo nome", filterStock(lateStock.entries, cat.item[late.id].name.slice(0, 4).toUpperCase(), null).some((e) => e.id === late.id));
 check("busca sem resultado", filterStock(lateStock.entries, "zzzzzz", null).length === 0);
 check("categoria filtra", filterStock(lateStock.entries, "", lateStock.entries[0].category).every((e) => e.category === lateStock.entries[0].category));
+
+// ---- Limpar inventário: saem todos os itens das 5 posições; pro, herói, time e tática ficam
+const packed = { ...deck, team_card: 99, slots: deck.slots.map((slot) => ({ ...slot, pro: 100 + slot.position, hero: 200 + slot.position,
+  starting: [300 + slot.position], mid_items: [400 + slot.position], items: [500 + slot.position] })) };
+const cleared = clearItems(packed);
+check("limpar: nenhum item sobra", cleared.slots.every((slot) => !slot.starting.length && !slot.mid_items.length && !slot.items.length));
+check("limpar: pro, herói, time e tática ficam", usedIds(cleared).size === 11 && cleared.tactic === packed.tactic && cleared.team_card === 99);
+check("limpar: o deck de origem não muda", packed.slots.every((slot) => slot.items.length === 1));
 
 // ---- melhor cópia
 check("melhor cópia: funcionando antes de quebrada", bestCopy([make(1, "x", { durability: 0 }), make(2, "x", { durability: 1 })]).id === 2);

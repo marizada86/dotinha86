@@ -23,7 +23,7 @@ from dota86.catalog import CatalogError, item_fits_build_list, load_catalog
 from dota86.forecast import card_potentials, forecast_build
 from dota86.match import play_match
 from dota86.model import ItemInstance, Lineup, Slot
-from dota86.power import effective_power, slot_power, synergy
+from dota86.power import effective_power, pro_level_cap, slot_power, synergy
 
 from . import playtest
 from .models import Card, Deck, ItemDiscovery, Ledger, Match, Player, SetClaim
@@ -1394,6 +1394,13 @@ def _career_stage(stage: int, region: str | None = None) -> dict | None:
     return None
 
 
+def pros_of(lu) -> list[dict]:
+    """Pro-player de cada posição com o nível que vale na partida (limitado pela raridade da carta)."""
+    cat = catalog()
+    return [{"id": s.pro_id, "level": min(s.pro_level, pro_level_cap(s.pro_rarity, cat.pros[s.pro_id].required_rarity))}
+            for s in lu.slots]
+
+
 def _career_bot_info(stage: dict) -> tuple[Lineup, dict]:
     cat = catalog()
     if stage["kind"] == "pro_net":
@@ -1412,6 +1419,7 @@ def _career_bot_info(stage: dict) -> tuple[Lineup, dict]:
         "complete": sum(len(s.mid_items) + len(s.items) for s in bot.slots),
         "heroes": [cat.heroes[s.hero_id].name for s in bot.slots],
         "hero_ids": [s.hero_id for s in bot.slots],
+        "pros": pros_of(bot),
         "power": round(effective_power(cat, bot), 1),
     }
     if stage["kind"] == "pro_net":

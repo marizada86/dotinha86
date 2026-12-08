@@ -95,8 +95,9 @@ def bot_indexes() -> dict[int, float]:
 
 
 def _summary(lu) -> dict:
-    """O que o desafiante vê do oponente antes de desafiar: time, tática e heróis (SPEC-008 §3)."""
-    return {"team": lu.team_id, "tactic": lu.tactic, "heroes": [s.hero_id for s in lu.slots]}
+    """O que o desafiante vê do oponente antes de desafiar: time, tática, heróis (SPEC-008 §3) e pro-players com
+    nível (pedido do dono em 2026-12-07)."""
+    return {"team": lu.team_id, "tactic": lu.tactic, "heroes": [s.hero_id for s in lu.slots], "pros": S.pros_of(lu)}
 
 
 # --- defesa ----------------------------------------------------------------------------------------------

@@ -3,7 +3,7 @@ import { api } from "../api.js";
 import DeckBuild, { BuildThumbnail } from "../DeckBuild.jsx";
 import { CardSlot } from "../DeckLanes.jsx";
 import { Glyph, PosGlyph } from "../Icons.jsx";
-import { candidates, normalizeDeck, placeCard, POS_NAME, tacticText } from "../deck.js";
+import { candidates, clearItems, itemIds, normalizeDeck, placeCard, POS_NAME, tacticText } from "../deck.js";
 import { defenseWarning } from "../defense.js";
 import { GUIDE_CHANGED } from "../guide/Guide.jsx";
 import { relativeLevel } from "../powerLevel.js";
@@ -13,7 +13,7 @@ import ChallengeModal from "./ChallengeModal.jsx";
 
 const format = (number) => Math.round(number).toLocaleString("pt-BR");
 
-export default function Challenge({ ctx, decks, selected, mode, opponent, opponentDetails, opponentHeroes = [], opponentPower, career, training, tip, onCancel, onSaved, onStart }) {
+export default function Challenge({ ctx, decks, selected, mode, opponent, opponentDetails, opponentHeroes = [], opponentPros = [], opponentPower, career, training, tip, onCancel, onSaved, onStart }) {
   const { cat, confirm, setLeaveGuard, notify } = ctx;
   const [saved, setSaved] = useState(() => normalizeDeck(decks.find((deck) => String(deck.id) === selected) ?? decks[0]));
   const [draft, setDraft] = useState(saved);
@@ -159,10 +159,18 @@ export default function Challenge({ ctx, decks, selected, mode, opponent, oppone
           </span>}
           {opponentPower != null && level.tone !== "unknown" && <span className={`small pve-level ${level.tone}`}><b aria-hidden="true">{level.icon}</b> {level.label}</span>}
           {opponentHeroes.length > 0 && <p className="small muted">Inventário do adversário: os itens aparecem nas lojas da batalha.</p>}
-          {opponentHeroes.length > 0 && <div className="challenge-opponent-heroes" role="list" aria-label="Heróis e inventários do adversário">
+          {opponentHeroes.length > 0 && <div className="challenge-opponent-heroes" role="list" aria-label="Heróis, pro-players e inventários do adversário">
             {opponentHeroes.map((heroId, index) => {
               const name = cat.hero[heroId]?.name ?? heroId;
+              const pro = opponentPros[index];
+              const proName = pro && (cat.pro[pro.id]?.name ?? pro.id);
               return <div className="challenge-opponent-hero" role="listitem" key={`${heroId}-${index}`} title={`${POS_NAME[index + 1] ?? `Posição ${index + 1}`} · ${name}`}>
+                {pro && <>
+                  <span className="challenge-opponent-pro" title={`Pro-player: ${proName} · nível ${pro.level}`}>
+                    <b>{proName}</b> <small>- Nv {pro.level}</small>
+                  </span>
+                  <BuildThumbnail cat={cat} card={{ kind: "pro", card_id: pro.id }} width={54} height={42} />
+                </>}
                 <span className="challenge-opponent-hero-name"><small>Pos {index + 1}</small><b>{name}</b></span>
                 <BuildThumbnail cat={cat} card={{ kind: "hero", card_id: heroId }} width={54} height={42} />
                 <span className="challenge-opponent-bag" role="group" aria-label={`Itens de ${name}`}>
@@ -223,7 +231,9 @@ export default function Challenge({ ctx, decks, selected, mode, opponent, oppone
           <DeckBuild key={slot.position} cat={cat} slot={slot} byId={byId} forecast={forecast?.[slot.position]} onSlot={updateSlot}
             updating={result?.draft !== draft} forecastSlot={result?.draft.slots.find((entry) => entry.position === slot.position)}
             onAdd={(queue, title) => setPicker({ kind: "item", queue, title, position: slot.position })}
-            onShop={(queue) => setShop({ queue, position: slot.position })} />
+            onShop={(queue) => setShop({ queue, position: slot.position })}
+            actions={<button type="button" disabled={!draft.slots.some((entry) => itemIds(entry).length)}
+              onClick={() => { setError(""); setDraft(clearItems(draft)); }}>Limpar inventário</button>} />
         </fieldset>
       )}
       </div>

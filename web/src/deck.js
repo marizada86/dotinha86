@@ -9,6 +9,8 @@ export const ITEM_QUEUES = ["starting", "mid_items", "items"];
 export const emptySlots = () => [1, 2, 3, 4, 5].map((position) => ({ position, pro: null, hero: null, starting: [], mid_items: [], items: [] }));
 export const normalizeDeck = (deck) => ({ ...deck, slots: deck.slots.map((slot) => ({ starting: [], mid_items: [], items: [], ...slot })) });
 export const itemIds = (slot) => ITEM_QUEUES.flatMap((queue) => slot[queue] ?? []);
+/** "Limpar inventário" (Preparar desafio): tira todos os itens das 5 posições. As cartas seguem na coleção. */
+export const clearItems = (deck) => ({ ...deck, slots: deck.slots.map((slot) => ({ ...slot, starting: [], mid_items: [], items: [] })) });
 export function queueCapacity(slot, queue, max) {
   if (queue === "items") return max;
   return max - (slot[queue === "starting" ? "mid_items" : "starting"]?.length ?? 0);

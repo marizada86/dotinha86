@@ -253,7 +253,7 @@ function Arena({ ctx }) {
   const canRefresh = next && next <= new Date();
   const challenge = opponent && (
     <Challenge ctx={ctx} decks={attack} selected={deck} mode={test ? "Ranked · Modo playtester" : "Ranked"} opponent={opponent.name}
-      opponentHeroes={opponent.heroes ?? []}
+      opponentHeroes={opponent.heroes ?? []} opponentPros={opponent.pros}
       opponentDetails={<><Lineup cat={cat} o={opponent} /> <p className="small">
         {test ? "Partida de teste, sem gastos ou recompensas." : opponent.kind === "bot" ? "Bot do circuito. Esta partida não vale ranking."
           : "Mudar a build ou o deck pode afetar se esta partida vale ranking. O jogo usa a força do deck final."}

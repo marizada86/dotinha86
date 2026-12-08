@@ -58,7 +58,7 @@ class DefenseAsSideBTests(TestCase):
         ids = [d["id"] for d in out["defenses"]]
         self.assertEqual(ids, [self.b.pk])                       # sem a própria e sem a de outro playtester
         self.assertIsNotNone(out["index"])
-        self.assertTrue({"name", "index", "team", "tactic", "heroes"} <= set(out["defenses"][0]))
+        self.assertTrue({"name", "index", "team", "tactic", "heroes", "pros"} <= set(out["defenses"][0]))
         self.assertEqual(self.post("/api/playtest/battle", {"a": {"sandbox": self.sb}, "b": {"defense": self.other_pt.pk}}).status_code, 400)
         self.assertEqual(self.post("/api/playtest/battle", {"a": {"sandbox": self.sb}, "b": {"defense": self.p.pk}}).status_code, 400)
         other = make_player("pt5b_sem_permissao")

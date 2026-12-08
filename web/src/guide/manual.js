@@ -39,6 +39,8 @@ export const SECTIONS = [
       "Cada herói começa com {starting_gold} de ouro. No early e no mid entra ouro de farm (mais para o carry, na posição 1, e menos para o suporte, na posição 5) e de cada duelo vencido. O lado que termina a fase atrás na barra recebe {comeback_gold_mult|delta} de farm.",
       "O ouro compra os itens do deck pela prioridade de cada fila. A loja inicial abre antes do Early, a do Mid no fim do Early e a do Late no fim do Mid. A fila do Mid tem prioridade sobre os itens iniciais pendentes. Cada herói carrega até {max_items} itens.",
       "Ao preparar o desafio, o botão Abrir Loja das filas de Início e Mid e o Abrir Loja Secreta do Late listam os itens da sua coleção que aquela fila compra: nome, custo em ouro, cópias livres e avisos, como desgaste e raridade abaixo do potencial. Item quebrado aparece indisponível, com o prazo para consertar. A loja do Início só mostra o que cabe no ouro inicial de {starting_gold}. Escolher um item o coloca no fim da fila e volta ao herói. Cartas no deck ou à venda no Mercado aparecem indisponíveis.",
+      "Limpar inventário, logo acima das filas ao preparar o desafio, tira todos os itens de todos os heróis de uma vez. Pro-players, heróis, time e tática ficam, e nenhuma carta sai da coleção. Para guardar assim, use Salvar alterações; Descartar alterações traz os itens de volta.",
+      "Antes de iniciar, a preparação mostra o adversário posição por posição: o pro-player, com o nível que vale na partida, o herói e o inventário. Vale na Carreira e na Ranked.",
     ],
   },
   {

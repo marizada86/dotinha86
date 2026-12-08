@@ -400,6 +400,23 @@ class CareerProgressionTests(TestCase):
             self.assertEqual(circuits["REG_SA"]["circuit_clear"]["chests"] > 0, old_cursor < 5)
 
 
+class OpponentProsTests(TestCase):
+    """Preparar desafio mostra o pro-player de cada posição do adversário, com o nível que vale na partida."""
+
+    def test_stage_info_lists_pros_in_position_order(self):
+        bot, info = S._career_bot_info(S._career_stage(10001, "SA"))
+        self.assertEqual([pro["id"] for pro in info["pros"]], [slot.pro_id for slot in bot.slots])
+        self.assertEqual(len(info["pros"]), len(info["hero_ids"]))
+
+    def test_level_is_limited_by_card_rarity(self):
+        bot, _ = S._career_bot_info(S._career_stage(10001, "SA"))
+        slot = bot.slots[0]
+        slot.pro_id = next(p.id for p in S.catalog().pros.values() if p.required_rarity == "epic")
+        slot.pro_level, slot.pro_rarity = 20, "common"
+        shown = S.pros_of(bot)[0]["level"]
+        self.assertEqual(shown, 10)
+
+
 class RegionalProNetTests(TestCase):
     """PLAN-DOTA86-069: o Pro Net é da região, o avanço fica guardado em cada uma e o prêmio sai uma vez."""
 

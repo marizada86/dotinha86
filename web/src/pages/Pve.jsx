@@ -297,7 +297,7 @@ export default function Pve({ ctx, home, onHomeClose }) {
     <Challenge ctx={ctx} decks={training ? [training.deck, ...decks] : decks} selected={deck || training?.deck.id}
       mode={`${preparing.circuit_name} · Etapa ${preparing.index}/${preparing.of}`} opponent={preparing.team ?? "Time sem carta"}
       opponentDetails={cat.tactics[preparing.tactic] ?? preparing.tactic}
-      opponentHeroes={preparing.hero_ids ?? []} opponentPower={preparing.power}
+      opponentHeroes={preparing.hero_ids ?? []} opponentPros={preparing.pros} opponentPower={preparing.power}
       training={training} tip={preparationTip}
       career
       onCancel={cancelPreparation}

@@ -48,9 +48,14 @@ body:has(.challenge-modal) { overflow: hidden; }
 .challenge-opponent-hero-name { display: grid; min-width: 0; max-width: 100%; line-height: 1.1; }
 .challenge-opponent-hero-name small { color: var(--texto-2); }
 .challenge-opponent-hero-name { align-content: end; min-height: 3.3em; }
+.challenge-opponent-pro { display: flex; flex-wrap: wrap; align-content: end; justify-content: center; column-gap: 3px; width: 100%; min-width: 0; min-height: 2.6em; font-size: 12px; line-height: 1.3; }
+.challenge-opponent-pro b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.challenge-opponent-pro small { color: var(--texto-2); }
+.challenge-build-note { justify-content: space-between; }
+.challenge-build-note p { margin: 0; flex: 1 1 220px; }
 .challenge-opponent-bag { display: grid; grid-template-columns: repeat(3, 14px); gap: 2px; }
 .challenge-opponent-bag i { width: 14px; height: 14px; border: 1px solid var(--pedra-600); border-radius: 2px; background: var(--pedra-800); }
-.challenge-opponent-hero-name b { display: -webkit-box; overflow: hidden; overflow-wrap: anywhere; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.challenge-opponent-hero-name b { display: -webkit-box; font-size: 12px; overflow: hidden; overflow-wrap: anywhere; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 
 @media (max-width: 850px) {
   .challenge-build { grid-template-columns: 1fr; }
