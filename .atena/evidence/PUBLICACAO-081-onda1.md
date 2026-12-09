@@ -1,0 +1,37 @@
+# PLAN-DOTA86-081 · Onda 1: pacote da `main` com tudo desligado (2026-12-09)
+
+Plano: `vault/drafts/PLAN-DOTA86-081-subir-tudo-pendente-r1.md`. Autorizações do dono: "Sim, seguir", "Sim, commitar" (nota `2026-12-09.2`), "Sim, preparar" (este registro).
+
+## Pacote
+- Commit `6736bb4` (`main`, já em `origin/main` até `faadca5`; a nota `2026-12-09.2` é o único commit a mais, ainda sem push).
+- Gerado numa worktree limpa do HEAD, com build das imagens e arte oficial (`package_prod.py` sem `--no-build`).
+- `Dota86-6736bb4076a2.tar` (6,9 MB) sha256 `282f6d9c8fd25d34e5e30f3a5213c6d161e6678bc73fc0a4555c344d2441b75f`.
+- `Dota86-art-20261209.tar` (22,8 MB) sha256 `36f3f826383e676e280ac249f7a29395b3c8985333dab57c801e2a7561a38169`
+  (a VPS tem a de `20261202`; esta traz as imagens da entrega visual PLAN-079).
+- Arquivos em `.atena/generated/pacotes/`, com `MANIFEST-6736bb4076a2.txt`. Última migração `0060_drop_feed` (aditiva).
+- Substitui o `Dota86-31ff563ff6d3` (lote C, ramo `publicacao/074-lote-c`), que fica descartado: o lote C já está na `main`.
+
+## O que muda para o jogador (sem chave)
+Loja em fileiras e avulso após vencer (074 C), "Gema" no lugar de "Diamante" no texto (078), entrega visual (079), nota `2026-12-09.2`.
+
+## Desligado no pacote
+`DOTA86_COMBAT_V2` (padrão 0: combate novo, mapa, farm, Guia, nota `2026-12-09.1`), `DOTA86_MARKET_FEED_ON` (padrão 0: Feed de drops).
+
+## Testes antes do pacote
+Teste de batalha, build do front, `test_patch_notes`, `test_guide_combat`, `test_sponsorship` (chave desligada). A suíte completa
+não foi rodada na cópia (diferente do lote C).
+
+## Conferir no ar depois da publicação (sem chave)
+1. Atualizador termina com `PASS dota86-dev atualizado: e67083ae97d3 -> 6736bb4076a2`.
+2. Loja nova; "Gema" no texto; Roleta, baús e mapa da Carreira com arte; nota `2026-12-09.2` na janela de novidades.
+3. Sem aba "Feed de drops" no Mercado; sem seção de combate novo no Manual; sem tarefa "Entender o combate novo".
+4. Migração `0060` aplicada; API saudável.
+
+## Reversão
+Voltar ao pacote `e67083ae97d3`. A `0060` só cria tabela, então não bloqueia a volta; confirmar com o backup do atualizador.
+
+## Antes de publicar
+Colar o aviso `AVISO-para-o-site-gema-20261209-r1.md` na conversa do site (só troca de nome exibido).
+
+## Publicação
+Pendente: aguarda o log `PASS` do dono.
