@@ -7,7 +7,7 @@ import { useGuide } from "../guide/Guide.jsx";
 import BattleMap, { CreepLegend } from "./BattleMap.jsx";
 import FarmCell from "./FarmCell.jsx";
 import MatchStats from "./MatchStats.jsx";
-import { goldDeltas, slotVar, streaks } from "./heroState.js";
+import { fightFeed, goldDeltas, slotVar, streaks } from "./heroState.js";
 import { IN_LANE, LANE_NAME, PHASE_NAME, buildBeats, farmFor, fmt, frame, heroName, highlights, inventory, levels, outcome, pastEntries, reviewBeat, score, verdict, shortBeats, winChance } from "./timeline.js";
 import "./battle.css";
 
@@ -50,21 +50,6 @@ function Advantage({ view }) {
         <b className="bad">{chance.them}% Adversário</b>
       </span>
     </div>
-  );
-}
-
-// Faixa curta com os anúncios de sequência, multi-abate e primeiro abate dos abates já mostrados (sem som)
-function Announcer({ replay, announce }) {
-  const shown = announce.slice(-2);
-  if (!shown.length) return null;
-  return (
-    <ol className="bt-announce" aria-live="polite" aria-label="Anúncios">
-      {shown.map((a, i) => (
-        <li key={`${a.kind}${a.side}${a.pos}${a.text}${i}`} className={a.kind} style={{ "--slot": slotVar(a.pos) }}>
-          <b>{heroName(replay, a.side, a.pos)}</b> {a.text}{a.n ? ` · ${a.n}` : ""}
-        </li>
-      ))}
-    </ol>
   );
 }
 
@@ -173,7 +158,29 @@ function TeamItems({ replay, side, fighting, dead, bags, frags, ranks, heroImage
 }
 
 // metade da esquerda: o resultado de cada combate, o mais recente em cima
-function FightCard({ replay, fight, live, heroImage }) {
+// Abates da luta, na ordem, com os anúncios de sequência logo abaixo do abate que os causou
+function KillFeed({ replay, fight, shown }) {
+  const rows = fightFeed(replay, fight, shown);
+  if (!rows.length) return null;
+  return (
+    <ol className="bt-feed" aria-label="Abates da luta">
+      {rows.map((r, i) => r.type === "kill" ? (
+        <li key={i} className={`bt-kill ${tone(r.side)}`}>
+          <b style={{ color: r.killerPos ? slotVar(r.killerPos) : undefined }}>{r.killerPos ? heroName(replay, r.side, r.killerPos) : "Torre"}</b>
+          {" derruba "}
+          <b style={{ color: slotVar(r.victimPos) }}>{heroName(replay, r.side === "A" ? "B" : "A", r.victimPos)}</b>
+          {r.gold ? <span className="muted"> · +{r.gold} de ouro</span> : null}
+        </li>
+      ) : (
+        <li key={i} className={`bt-say ${r.kind}`} style={{ "--slot": slotVar(r.pos) }}>
+          <Glyph id="swords" size={11} /> <b>{heroName(replay, r.side, r.pos)}</b> {r.text}{r.n ? ` · ${r.n}` : ""}
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+function FightCard({ replay, fight, live, heroImage, shown }) {
   const o = live ? null : outcome(fight);
   const hero = (side, pos) => heroIcon(replay, side, pos, heroImage);
   return (
@@ -182,6 +189,7 @@ function FightCard({ replay, fight, live, heroImage }) {
       <span className="bt-icons">{fight.a.map((p) => hero("A", p))}<Glyph id="swords" size={11} />{fight.b.map((p) => hero("B", p))}</span>
       <b>{live ? "Luta em andamento…" : o.side === "A" ? "Você venceu" : o.side === "B" ? "Adversário venceu" : "Ninguém venceu"}</b>
       {o && <span className="muted">{o.detail}</span>}
+      <KillFeed replay={replay} fight={fight} shown={live ? shown : undefined} />
       {o && highlights(replay, fight).map((x) => <span key={x.text} className={`bt-note ${tone(x.side)}`}>{x.text}</span>)}
     </li>
   );
@@ -206,7 +214,7 @@ function Now({ replay, beat, view, past, bags, frags, heroImage, itemImage }) {
       <div className="bt-field">
         <ol className="bt-results" tabIndex={0} aria-label="Resultados dos combates">
           {beat.kind === "end" && <li className="bt-verdict">{replay.winner === "A" ? "Você derrubou o trono do adversário." : "O seu trono caiu."}</li>}
-          {view.fights.map((f) => <FightCard key={f.seq} replay={replay} fight={f} live={!view.applied} heroImage={heroImage} />)}
+          {view.fights.map((f) => <FightCard key={f.seq} replay={replay} fight={f} live={!view.applied} shown={view.kills} heroImage={heroImage} />)}
           {done.map((e) => <FightCard key={e.fight.seq} replay={replay} fight={e.fight} heroImage={heroImage} />)}
           {!view.fights.length && !done.length && <li className="muted">Os resultados aparecem depois do primeiro combate.</li>}
         </ol>
@@ -380,7 +388,6 @@ export default function BattlePlayer({ match, cat, onFinish, actions, extra, sta
       <div className="bt-main" ref={mapBox}>
         <div className="bt-mapbox" data-guide="replay.map">
           <BattleMap structures={replay.structures} lanes={replay.lanes} view={view} heroImage={heroImage} farm={farmFor(replay, beat, view)} />
-          <Announcer replay={replay} announce={streaks(replay, beat, view).announce} />
           <CreepLegend lanes={replay.lanes} farm={farmFor(replay, beat, view)} />
         </div>
         <BeatPanel replay={replay} beat={beat} view={view} past={past} bags={bags} opponent={match.opponent} heroImage={heroImage} itemImage={itemImage} />

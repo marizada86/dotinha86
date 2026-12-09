@@ -55,6 +55,25 @@ export function streaks(replay, beat, view) {
   return { streak, announce };
 }
 
+/** Feed de abates de uma luta, para o log: cada abate e, logo abaixo dele, os anúncios que ele causou (primeiro abate,
+ *  multi-abate, sequência e sequência cortada). `shown` limita aos abates já mostrados na tela (luta em andamento). */
+export function fightFeed(replay, fight, shown = fight.kills) {
+  const index = fight.seq - 1;
+  const before = replay.events.slice(0, index).map(whole);
+  const mine = shown.filter((k) => k.seq === undefined || k.seq === fight.seq);
+  const { records } = walk([...before, { f: fight, kills: mine, shots: [] }]);
+  const rows = [];
+  for (const r of records.filter((x) => x.part === before.length)) {
+    rows.push({ type: "kill", side: r.side, killerPos: r.killerPos, victimPos: r.victimPos, gold: r.gold });
+    const say = (kind, text, n) => rows.push({ type: "say", kind, side: r.side, pos: r.killerPos, text, n });
+    if (r.first) say("first", "Primeiro abate");
+    if (r.multi >= 2) say("multi", multiName(r.multi));
+    if (r.now >= 3) say("streak", streakName(r.now), r.now);
+    if (r.ended >= 3) say("shutdown", `Sequência cortada (${r.ended})`);
+  }
+  return rows;
+}
+
 /** Maior sequência e maior multi-abate de cada herói na partida inteira. */
 export function streakSummary(replay) {
   const best = {};

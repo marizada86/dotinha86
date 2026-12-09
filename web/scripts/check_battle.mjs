@@ -3,7 +3,7 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { AT, ANC, BASE, PATHS, PLATEAU, RACKS_AT, RAMP_AT, TREES, VIEW, fightSpot, inPolygon, onPlateau, point, ramp } from "../src/battle/mapGeometry.js";
-import { advantageSeries, creepLabel, goldDeltas, multiName, slotVar, streakName, streakSummary, streaks, timelineEvents, walk } from "../src/battle/heroState.js";
+import { advantageSeries, creepLabel, fightFeed, goldDeltas, multiName, slotVar, streakName, streakSummary, streaks, timelineEvents, walk } from "../src/battle/heroState.js";
 import { MS, PHASE_NAME, farmFor, highlights, levels, buildBeats, frame, hitStructure, inventory, isTeamfight, outcome, pastEntries, reviewBeat, score, SHORT_MS, shortBeats, totalMs, verdict, winChance } from "../src/battle/timeline.js";
 
 const load = (name) => JSON.parse(readFileSync(fileURLToPath(new URL(`../../tests/fixtures/${name}`, import.meta.url)), "utf8"));
@@ -135,7 +135,14 @@ replays.forEach((rp, n) => {
     check(ranks.every((r) => Object.keys(r).length === 10), `${at}: nível faltando`);
     check(Object.keys(ranks[0]).every((k) => ranks.every((r, i) => i === 0 || r[k] >= ranks[i - 1][k])), `${at}: nível diminui`);
     const notes = ev.flatMap((f) => highlights(rp, f).map((x) => x.text));
-    check(notes.some((t) => t.startsWith("Primeiro abate") || t.startsWith("Fim da sequência")), `${at}: sem destaque de abate`);
+    // o log da luta traz os abates e os anúncios (feed), e não repete nada disso nos destaques
+    check(!notes.some((t) => t.startsWith("Primeiro abate") || t.startsWith("Fim da sequência")), `${at}: destaque repete o feed`);
+    const feeds = ev.map((f) => fightFeed(rp, f));
+    check(feeds.every((rows, i) => rows.filter((r) => r.type === "kill").length === ev[i].kills.length), `${at}: feed sem todos os abates`);
+    check(feeds.every((rows) => rows.every((r, i) => r.type === "kill" || (i > 0 && rows[i - 1].type !== undefined))), `${at}: anúncio solto, sem abate acima`);
+    check(feeds.some((rows) => rows.some((r) => r.type === "say" && r.kind === "first")), `${at}: feed sem primeiro abate`);
+    const half = ev.find((f) => f.kills.length >= 2);
+    if (half) check(fightFeed(rp, half, half.kills.slice(0, 1)).filter((r) => r.type === "kill").length === 1, `${at}: feed ao vivo passa dos abates mostrados`);
     check(rp.structures.barracks > 0 && notes.some((t) => /^(Super|Mega) creeps/.test(t)), `${at}: sem aviso de barraca`);
     check(ev.some((f) => f.waves) && ev.filter((f) => f.waves).every((f) => verdict(f).includes("creeps") && outcome(f).detail.includes("creeps")), `${at}: onda fora da frase`);
     check(rp.structures.ancient?.length === 2 && ev.every((f) => f.hp.A.ancient.length === 2), `${at}: torres do ancient fora do replay`);

@@ -288,7 +288,8 @@ export function levels(replay, beat) {
 
 const ULTIMATES = [6, 12, 18];
 
-/** Destaques de um confronto do combate novo: primeiro abate, sequência derrubada e quem chega com a ultimate nova. */
+/** Destaques de um confronto do combate novo: estruturas, high-ground, counters, itens e quem chega com a ultimate nova.
+ *  Abates, primeiro abate e sequências ficam no feed da luta (`fightFeed`, heroState.js). */
 export function highlights(replay, fight) {
   if (!replay.buys) return [];
   const out = [];
@@ -338,12 +339,6 @@ export function highlights(replay, fight) {
       const reached = ULTIMATES.filter((u) => u <= now && u > before).pop();
       if (reached) out.push({ side, text: `${heroName(replay, side, pos)} chega com o nível ${reached}.` });
     }
-  }
-  for (const k of fight.kills) {
-    const killer = heroName(replay, k.side, k.killer);
-    const victim = heroName(replay, other(k.side), k.victim);
-    if (k.streak) out.push({ side: k.side, text: `Fim da sequência! ${killer} derruba ${victim}: +${k.gold} de ouro, +${k.xp} XP.` });
-    else if (k.first) out.push({ side: k.side, text: `Primeiro abate: ${killer} derruba ${victim}: +${k.gold} de ouro.` });
   }
   return out;
 }
