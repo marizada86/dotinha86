@@ -33,5 +33,11 @@ Voltar ao pacote `e67083ae97d3`. A `0060` só cria tabela, então não bloqueia 
 ## Antes de publicar
 Colar o aviso `AVISO-para-o-site-gema-20261209-r1.md` na conversa do site (só troca de nome exibido).
 
-## Publicação
-Pendente: aguarda o log `PASS` do dono.
+## Publicação (pelo dono, 2026-12-09)
+- 19:43:20 UTC: `PASS dota86-dev atualizado: e67083ae97d3 -> 6736bb4076a2`. Log na VPS: `~/atena-ops/dota86-dev-atualizar-20261209T193903Z.log`.
+- Conferências do kit e dos dois `.tar`: OK. Arte oficial (273 arquivos). API sem root. Carteira no `.env`: 1.
+- Backup antes da migração: `dota86_dev-20261209T193951Z.dump` (989.785 bytes; restaurado: auth_user=10, django_migrations=77; offsite ok, 48 no Drive).
+- Migração aplicada: `game.0060_drop_feed` (única). `DEBUG=False`; `manage.py check` sem problemas.
+- API, web e worker saudáveis com a imagem `6736bb4076a2`; Central alcançada; sondas públicas ok (200, noindex, `/api/health` 200, login de desenvolvimento recusado, arte oficial).
+- Reversão registrada pelo kit: `DOTA86_COMMIT=e67083ae97d3` no `.env` e `up -d --wait api web`; com migração, restaurar o dump acima.
+- **Ainda não conferido em tela (jogador):** Loja nova, "Gema" no texto, arte nova, nota `2026-12-09.2`, ausência de Feed e de combate novo.

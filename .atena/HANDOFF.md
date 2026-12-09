@@ -2,10 +2,10 @@ Atena, vamos continuar o Dotinha86. Leia este contexto antes de qualquer ação.
 
 ## Estado em 2026-12-09: Subir tudo (PLAN-DOTA86-081)
 
-- Plano: `vault/drafts/PLAN-DOTA86-081-subir-tudo-pendente-r1.md`. **Onda 1 empacotada, não publicada:** `Dota86-6736bb4076a2.tar` + `Dota86-art-20261209.tar`
+- Plano: `vault/drafts/PLAN-DOTA86-081-subir-tudo-pendente-r1.md`. **Onda 1 PUBLICADA no dota86-dev em 2026-12-09 19:43 UTC (`e67083ae97d3 -> 6736bb4076a2`, migração `0060`, backup ok; falta conferir as telas):** `Dota86-6736bb4076a2.tar` + `Dota86-art-20261209.tar`
   (`.atena/generated/pacotes/`; registro em `evidence/PUBLICACAO-081-onda1.md`). Pacote da `main` com combate novo e Feed **desligados**; visíveis: Loja (074 C), Gema (078), visual (079), nota `2026-12-09.2`.
 - `origin/main` em `faadca5` (push feito); `6736bb4` (nota de patch) ainda sem push.
-- **Falta, cada um com autorização:** colar o aviso da Gema no site, publicar (`scp` + atualizador, log `PASS`), depois Onda 3 (ligar `DOTA86_COMBAT_V2=1` em janela marcada, com `warm_index --reindex`) e Onda 4 (Feed).
+- **Falta, cada um com autorização:** confirmar que o aviso da Gema foi colado no site, depois Onda 3 (ligar `DOTA86_COMBAT_V2=1` em janela marcada, com `warm_index --reindex`) e Onda 4 (Feed).
 - No ar antes disso: `e67083ae97d3` (lote B do 074), confirmar no log da VPS se o `8acd868a8606` (B-006) foi publicado.
 
 ## Estado em 2026-12-09: Feed de drops no Mercado (PLAN-DOTA86-080)
