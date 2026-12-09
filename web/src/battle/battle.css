@@ -28,7 +28,7 @@ body:has(.guide-balloon.sheet) .bt-ov { bottom: 240px; }
 .bt-adv-track b { position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; background: var(--texto); opacity: .6; }
 
 /* o mapa nunca passa da altura da janela: em telas baixas encolhe em vez de empurrar os controles para fora */
-.bt-main { --bt-h: clamp(500px, 100dvh - 260px, 600px); display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 16px; align-items: start; scroll-margin: 8px; }
+.bt-main { --bt-h: clamp(500px, 100dvh - 260px, 600px); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 16px; align-items: start; scroll-margin: 8px; }
 .bt-mapbox { width: 100%; max-width: min(560px, var(--bt-h)); justify-self: center; }
 .bt-killline { stroke-width: 5; stroke-linecap: round; }
 
@@ -92,6 +92,7 @@ body:has(.guide-balloon.sheet) .bt-ov { bottom: 240px; }
 
 .bt-now { border: 1px solid var(--pedra-600); border-radius: var(--raio); background: var(--pedra-950); padding: 6px 8px; min-width: 0; }
 .bt-now { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; gap: 4px; }
+.bt-now { container: bt-now / inline-size; }
 .bt-now h3, .bt-now p { margin: 0; }
 .bt-now h3 { flex: none; font-size: .9rem; line-height: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .bt-results, .bt-half { list-style: none; margin: 0; padding: 0; }
@@ -263,3 +264,14 @@ body:has(.guide-balloon.sheet) .bt-ov { bottom: 240px; }
 .bt-chart text { fill: var(--texto-2); font-size: 11px; }
 .bt-timeline li.A { color: var(--luz); } .bt-timeline li.B { color: var(--sombra); }
 @media (prefers-reduced-motion: reduce) { .bt-delta { animation: none; } }
+
+/* painel estreito: os itens encolhem para o log ficar com a largura de que precisa */
+@container bt-now (max-width: 480px) {
+  .bt-field { gap: 4px; }
+  .bt-items { gap: 4px; padding-left: 4px; }
+  .bt-half + .bt-half { padding-left: 4px; }
+  .bt-who { width: 28px; }
+  .bt-row5 .bt-hero .bt-icon { width: 22px; height: 22px; }
+  .bt-bag { grid-template-columns: repeat(3, 18px); grid-template-rows: repeat(2, 14px); gap: 1px; }
+  .bt-itembtn, .bt-void { width: 18px; height: 14px; }
+}
