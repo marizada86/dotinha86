@@ -9,7 +9,9 @@ Atena, vamos continuar o Dotinha86. Leia este contexto antes de qualquer ação.
 - **Counters (2026-12-09):** lista aprovada pelo dono e commitada (`a02084c`): 50 relacoes do Dotabuff (ranked, cruzando as duas paginas
   de cada par; limiar 2,5 pontos e 15 mil partidas; `strong` a partir de 3,5). Motivos escritos por mecanica, de memoria: revisao fina e do dono.
   Montador e previa do adversario ainda nao mostram a vantagem (so a batalha mostra).
-- **Pendencias:** decidir duracao (tiro das torres, high-ground, x0,5 nas torres); 11 itens com numero chutado (`data/seed/item_fx.json`, lista na evidencia);
+- **Duracao (2026-12-09): mantida como esta.** Medida em 1.500 partidas por variante (`generated/duracao_075.py`): mediana 52 min, p95 60,8, max 67,4,
+  1% acima de 65 min; tiro das torres -40%, high-ground das torres 0,75 e da barraca 0,90 tiram no maximo ~2 min da mediana. Decisao do dono: nao mexer.
+- **Pendencias:** 11 itens com numero chutado (`data/seed/item_fx.json`, lista na evidencia);
   `winchance` e indice de forca sem recalibrar (`python -B tools/win_chance_fit.py --write`); Manual, Guia e nota de patch
   (`vault/drafts/NOTA-DOTA86-006-patch-combate-novo.md`, so rascunho); regra de item quebrado (D26) nao existe no meio da partida.
 - **Falta, com autorizacao propria:** ligar a chave, push, pacote e publicacao. Ambiente do playtest: `.atena/generated/combate-075.yml` (porta 5195).
