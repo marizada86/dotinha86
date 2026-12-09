@@ -5,7 +5,7 @@ export const SECTION_TABS = {
   pvp: [["pvp", "Ranqueado"], ["pvp-diamantes", "Desafio apostado", (me) => Boolean(me.diamond_pvp)], ["pvp?aba=historico", "Histórico"]],
   loja: [["loja", "Baús"], ["loja-vip", "VIP", (me) => Boolean(me.vip_shop)], ["marizetes", "Dotinha+"],
     ["roleta", "Roleta", (me) => Boolean(me.wheel)]],
-  trocas: [["trocas", "Trocas"], ["leilao", "Leilão"]],
+  trocas: [["trocas", "Trocas"], ["feed", "Feed de drops", (me) => Boolean(me.market_feed)], ["leilao", "Leilão"]],
   comunidade: [["comunidade", "Comunidade"], ["amigos", "Amigos"], ["conquistas", "Conquistas"], ["pedidos", "Pedir personagem"], ["log", "Log"]],
 };
 

@@ -30,3 +30,9 @@ Estado: implementado **local**, sem commit, push nem publicação. Interruptor `
 - Texto de privacidade e nota de patch: texto do Manual é proposta; **nota de patch não criada** (fora de `data/patch_notes.json`).
 - Leitor de tela e teclado: só a estrutura (lista, rótulos); não testei com leitor.
 - Existe um limite de varredura (240 entradas por consulta): com "Só negociáveis" e muitos drops parados, a página pode vir com menos de 30 e o cursor continua.
+
+## Ajuste pós-playtest (2026-12-09): Feed vira aba do Mercado
+O dono achou ruim o Feed escondido num botão dentro de Trocas. Agora é uma **aba própria** (rota `#/feed`) ao lado de Trocas e Leilão
+(`sections.js`, `pages/FeedPage.jsx`, `main.jsx`); o botão interno saiu de `Trades.jsx`. "Propor troca" vai para `#/trocas/<nick>/<id da carta>` e a proposta
+abre com aquela carta marcada. `test:menu`, `test:manual` e `vite build` passam; conferido no navegador (aba, entradas, proposta pré-preenchida).
+Ainda sem novo commit. Ambiente de playtest: http://localhost:5380 (`.atena/generated/feed-080.ps1`).

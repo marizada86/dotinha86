@@ -65,7 +65,6 @@ export default function MarketFeed({ ctx, onPropose }) {
   }
 
   return <section className="panel grid market-feed">
-    <h2>Feed de drops</h2>
     <p className="muted">Cartas Raras ou melhores que jogadores de perfil público tiraram nos últimos 7 dias. Só dá para propor troca quando o dono colocou a carta na vitrine.</p>
     {error && <p className="bad" role="alert">{error}</p>}
     <form className="market-actions" onSubmit={(event) => { event.preventDefault(); setApplied(filter); }}>

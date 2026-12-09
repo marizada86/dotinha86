@@ -52,6 +52,7 @@ import Friends from "./pages/Friends.jsx";
 import Chat from "./Chat.jsx";
 import Trades from "./pages/Trades.jsx";
 import Auctions from "./pages/Auctions.jsx";
+import FeedPage from "./pages/FeedPage.jsx";
 import Wheel from "./pages/Wheel.jsx";
 import Moderation from "./pages/Moderation.jsx";
 import PilotOperations from "./pages/PilotOperations.jsx";
@@ -73,7 +74,7 @@ const NAV = [
 ];
 // Páginas que são aba de um item do menu: a rota continua a mesma de antes.
 const TAB_PAGES = [["pvp-diamantes", "Desafio apostado", DiamondPvp], ["loja-vip", "VIP", VipShop], ["roleta", "Roleta", Wheel],
-  ["marizetes", "Dotinha+", Marizetes], ["leilao", "Leilão", Auctions], ["amigos", "Amigos", Friends],
+  ["marizetes", "Dotinha+", Marizetes], ["feed", "Feed de drops", FeedPage], ["leilao", "Leilão", Auctions], ["amigos", "Amigos", Friends],
   ["conquistas", "Conquistas", Achievements], ["pedidos", "Pedir personagem", Requests], ["log", "Log", Log]];
 // Modo playtester (PLAN-DOTA86-011, SPEC-012 PT3): grupo do menu só para contas com a permissão.
 const PLAYTEST_NAV = ["Teste", [["playtest", "Modo playtester", PlaytestMode]]];
@@ -300,7 +301,9 @@ function Shell() {
   if (state === "error" || !me || !cat) return <p className="bad" style={{ padding: 20 }}>A API não respondeu. Ela está rodando?</p>;
 
   const profileNick = page.startsWith("perfil/") ? page.slice("perfil/".length) : null;
-  const marketTarget = page.startsWith("trocas/") ? page.slice("trocas/".length) : null;
+  const market = /^trocas\/([^/]+)(?:\/([1-9]\d{0,17}))?$/.exec(page);       // trocas/<nick>[/<id da carta pedida>]
+  const marketTarget = market ? market[1] : null;
+  const marketCard = market?.[2] ? Number(market[2]) : null;
   const auctionKey = /^leilao\/([1-9]\d{0,17})$/.exec(page)?.[1] ?? null;
   const Page = profileNick !== null ? Profile : marketTarget !== null ? Trades : auctionKey !== null ? Auctions :
     ([...PAGES, ...HIDDEN_PAGES].find(([id]) => id === page) ?? PAGES[0])[2];
@@ -405,7 +408,7 @@ function Shell() {
         {page === "pve" && me.locks?.pve
           ? <LockedPage ctx={ctx} lock={me.locks.pve} page="Modo Carreira" guide="pve.lock" />
           : <CardSkins.Provider value={page === "colecao" ? me.vip_shop?.skins : null}>
-            <Page ctx={ctx} profileNick={profileNick} marketTarget={marketTarget} auctionKey={auctionKey} key={marketTarget ?? auctionKey ?? undefined} />
+            <Page ctx={ctx} profileNick={profileNick} marketTarget={marketTarget} marketCard={marketCard} auctionKey={auctionKey} key={marketTarget ? `${marketTarget}/${marketCard}` : auctionKey ?? undefined} />
           </CardSkins.Provider>}
       </main>
       <Chat key={me.player} cat={cat} marketEnabled={me.market} hidden={navOpen || Boolean(guide.active)} />
