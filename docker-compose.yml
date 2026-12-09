@@ -29,6 +29,7 @@ services:
       DOTA86_SPONSORSHIP_ON: ${DOTA86_SPONSORSHIP_ON:-}    # Patrocínio (PLAN-064): desligado por padrão
       DOTA86_COMMUNITY_ON: ${DOTA86_COMMUNITY_ON:-}        # Comunidade (PLAN-068): desligada por padrão
       DOTA86_POSTS_ON: ${DOTA86_POSTS_ON:-}                # Mural (PLAN-071): desligado por padrão
+      DOTA86_MARKET_FEED_ON: ${DOTA86_MARKET_FEED_ON:-}    # Feed de drops do Mercado (PLAN-080): desligado por padrão
       DOTA86_FOUNDER_ON: ${DOTA86_FOUNDER_ON:-}            # Pacote Fundador (PLAN-033): desligado por padrão
       DOTA86_FOUNDER_UNTIL: ${DOTA86_FOUNDER_UNTIL:-}
       DOTA86_FOUNDER_AUDIENCE: ${DOTA86_FOUNDER_AUDIENCE:-}

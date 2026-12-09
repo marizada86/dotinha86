@@ -91,6 +91,7 @@ ele for um valor de desenvolvimento ou se `DOTA86_PUBLIC_URL` não for `https://
 | `DOTA86_WHEEL_ON` | | `0` | `0` | Roleta (SPEC-DOTA86-047): `1` mostra a página e liga a API. Antes de ligar: medir a economia, avisar nas notas de patch e decidir (B-004). Migração `0034`, aditiva |
 | `DOTA86_COMMUNITY_ON` | | `0` | `0` | Comunidade (PLAN-DOTA86-068): `1` mostra a página, o painel e liga a API. Migração `0057`, aditiva. A imagem da API ganhou Pillow: reconstruir antes de subir. Quem cria votações: grupo `Dotinha86 · Admin` (painel de Contas). Imagens das votações ficam no banco e vão no mesmo backup |
 | `DOTA86_POSTS_ON` | | `0` | `0` | Mural da comunidade (PLAN-DOTA86-071): só vale com `DOTA86_COMMUNITY_ON=1`. Migração `0058`, aditiva. Quem modera: grupos `Dotinha86 · Admin` e `Moderador`; resposta oficial, só Admin. Imagens dos posts (migração `0059`) ficam no banco e vão no mesmo backup. **Antes de abrir ao público: análise jurídica das imagens** |
+| `DOTA86_MARKET_FEED_ON` | | `0` | `0` | Feed de drops do Mercado (PLAN-DOTA86-080): só vale com `DOTA86_MARKET_ENABLED=1`. Migração `0060`, aditiva (`DropFeedEntry` e `feed_autolist`). Mostra nick e carta de quem tem perfil público; o texto de privacidade do Manual precisa estar publicado junto |
 
 ## Métricas agregadas (painel do site)
 

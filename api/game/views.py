@@ -32,6 +32,7 @@ from . import federation as F
 from . import founder as FD
 from . import guide as G
 from . import market as MK
+from . import market_feed as MF
 from . import nick as N
 from . import notices as NT
 from . import patch_notes as PN
@@ -234,6 +235,7 @@ def me(request, p):
             "sponsorship": SPN.summary(p),                   # None com o Patrocínio desligado (PLAN-DOTA86-064)
             "arena": AC.has_arena(p),
             "market": MK.enabled_for(p),
+            "market_feed": MF.enabled_for(p),
             "market_chat": MK.enabled_for(p) and ChatMember.objects.filter(player=p, invited=True).exists(),
             # pontuação do Competitivo para o menu (SPEC-DOTA86-026); só leitura, sem criar o registro
             "rating": Rating.objects.filter(player=p).values_list("rating", flat=True).first()

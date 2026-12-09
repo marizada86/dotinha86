@@ -6,7 +6,7 @@ from django.db import transaction
 from django.db.models import Q
 from django.utils import timezone
 
-from . import auctions, chat
+from . import auctions, chat, market_feed
 from .models import Auction, PilotOperation, Trade
 
 logger = logging.getLogger(__name__)
@@ -26,6 +26,7 @@ def settle_market():
     cutoff = timezone.now() - timedelta(days=90)
     Trade.objects.filter(Q(closed_at__lte=cutoff) | Q(status=Trade.Status.PENDING, expires__lte=cutoff)).delete()
     Auction.objects.exclude(status=Auction.Status.OPEN).filter(closed_at__lte=cutoff).delete()
+    market_feed.prune()
     return {"settled": settled}
 
 

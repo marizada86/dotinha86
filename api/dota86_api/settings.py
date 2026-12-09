@@ -8,6 +8,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = os.environ["DJANGO_SECRET_KEY"]
 DEBUG = os.environ.get("DJANGO_DEBUG") == "1"
 DOTA86_MARKET_ENABLED = os.environ.get("DOTA86_MARKET_ENABLED") == "1"
+DOTA86_MARKET_FEED_ON = os.environ.get("DOTA86_MARKET_FEED_ON") == "1"     # Feed de drops (PLAN-DOTA86-080); pede o Mercado
 _market_pilot = os.environ.get("DOTA86_MARKET_PILOT_IDS", "")
 DOTA86_MARKET_PILOT_IDS = (None if _market_pilot.strip() == "*" or (DEBUG and not _market_pilot) else
                            frozenset(int(value.strip()) for value in _market_pilot.split(",") if value.strip()))

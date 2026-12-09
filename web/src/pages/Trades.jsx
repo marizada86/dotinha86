@@ -3,6 +3,7 @@ import CardArt from "../CardArt.jsx";
 import { OWN } from "../ownArt.js";
 import { EmptyState } from "../ui.jsx";
 import { api, cardInfo, KIND_LABEL, RARITY_LABEL } from "../api.js";
+import MarketFeed from "./MarketFeed.jsx";
 import "../market.css";
 
 const STATUS = { pending: "Pendente", accepted: "Aceita", declined: "Recusada", cancelled: "Cancelada",
@@ -26,6 +27,7 @@ export default function Trades({ ctx, marketTarget }) {
   const [query, setQuery] = useState(marketTarget || "");
   const [other, setOther] = useState(null);
   const [tab, setTab] = useState("in");
+  const [view, setView] = useState("trades");
   const [page, setPage] = useState(1);
   const [filter, setFilter] = useState(DEFAULT_FILTER);
   const [applied, setApplied] = useState(DEFAULT_FILTER);
@@ -81,6 +83,12 @@ export default function Trades({ ctx, marketTarget }) {
     setSelected(null);
   }
 
+  function proposeFromFeed(entry) {
+    setView("trades");
+    compose({ nick: entry.nick, cards: [entry.card] });
+    setDraft((old) => ({ ...old, requested: [entry.card.id] }));
+  }
+
   function toggle(side, id) {
     setDraft((old) => ({ ...old, [side]: old[side].includes(id) ? old[side].filter((key) => key !== id) : [...old[side], id] }));
   }
@@ -89,8 +97,15 @@ export default function Trades({ ctx, marketTarget }) {
   let rows = [];
   if (data) rows = tab === "history" ? data.history : data.pending.filter((trade) => trade.sent === (tab === "out"));
 
+  const sections = ctx.me.market_feed && <nav className="market-tabs" aria-label="Seção do Mercado">{[["trades", "Trocas"], ["feed", "Feed de drops"]].map(([key, label]) =>
+    <button key={key} type="button" aria-pressed={view === key} onClick={() => setView(key)}>{label}</button>)}</nav>;
+  if (view === "feed" && ctx.me.market_feed) return <div className="grid market-page"><h1>Trocas</h1>{sections}
+    {error && <p className="bad" role="alert">{error}</p>}
+    <MarketFeed ctx={ctx} onPropose={proposeFromFeed} /></div>;
+
   return <div className="grid market-page">
     <h1>Trocas</h1>
+    {sections}
     {error && <p className="bad" role="alert">{error}</p>}
     {status && <p role="status">{status}</p>}
     <section className="panel grid">

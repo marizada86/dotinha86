@@ -377,6 +377,20 @@ const WALL_SECTION = {
   ],
 };
 
+// --- Feed de drops do Mercado (PLAN-DOTA86-080) ------------------------------------------------------------------
+// A seção só existe com o Feed ligado (`feed_on`).
+const FEED_SECTION = {
+  id: "feed-de-drops", title: "Feed de drops do Mercado", screen: "trocas",
+  words: "feed drops mercado trocas troca proposta vitrine perfil publico privacidade rara epica lendaria baú bau anunciar",
+  blocks: [
+    "No Mercado, a aba Feed de drops mostra as cartas Raras, Épicas e Lendárias que jogadores de perfil público tiraram de baús da Loja e da Carreira nos últimos {feed_days} dias. O pacote inicial não entra.",
+    { h: "Propor troca" },
+    "Propor troca só aparece quando o dono colocou a carta na vitrine e aceita propostas suas. A proposta segue as regras de sempre: vale ao menos o que você pede, expira em {feed_proposal_hours} horas e o dono pode recusar. Cartas que já mudaram de dono, estão em deck ou quebraram ficam sem o botão.",
+    { h: "Privacidade" },
+    "Quem tem o perfil público aparece no Feed com nick, carta e hora do drop. Com o perfil só para amigos ou privado, seus drops não aparecem e os que já estavam somem do Feed. Em Quem pode propor você escolhe quem pode te enviar propostas, e a opção de colocar na vitrine as cartas Raras ou melhores automaticamente fica desligada até você ligar.",
+  ],
+};
+
 // Roleta pagando Gemas (PLAN-DOTA86-073): muda só o prêmio que antes era o mês de Dotinha+ (`wheel_diamonds`).
 const diamondBlock = (b) => {
   if (b?.list) return { ...b, list: b.list.map((line) => (line.startsWith("Um mês de Dotinha+")
@@ -411,7 +425,8 @@ export const sectionsFor = (n) => {
   const withWheel = n?.wheel_on ? [...sections, wheelSection(n)] : sections;
   const withSponsorship = n?.sponsorship_on ? [...withWheel, SPONSORSHIP_SECTION] : withWheel;
   const withCommunity = n?.community_on ? [...withSponsorship, COMMUNITY_SECTION] : withSponsorship;
-  return n?.posts_on ? [...withCommunity, WALL_SECTION] : withCommunity;
+  const withPosts = n?.posts_on ? [...withCommunity, WALL_SECTION] : withCommunity;
+  return n?.feed_on ? [...withPosts, FEED_SECTION] : withPosts;
 };
 export const glossaryFor = (n) => (n?.fights_on
   ? GLOSSARY.map((g) => (g[0] in FIGHT_TERMS ? FIGHT_TERMS[g[0]] : g)).filter(Boolean)

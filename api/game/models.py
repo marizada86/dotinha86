@@ -89,6 +89,7 @@ class ProfilePreference(models.Model):
     player = models.OneToOneField(Player, on_delete=models.CASCADE, related_name="profile_preference")
     visibility = models.CharField(max_length=7, choices=Visibility.choices, default=Visibility.PUBLIC)
     trade_visibility = models.CharField(max_length=7, default="none", db_default="none")
+    feed_autolist = models.BooleanField(default=False, db_default=False)   # Feed de drops (PLAN-DOTA86-080)
 
 
 class Friendship(models.Model):
@@ -313,6 +314,18 @@ class TradeCard(models.Model):
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=["trade", "card_pk"], name="market_trade_card_unique")]
+
+
+class DropFeedEntry(models.Model):
+    """Drop de baú (Rara ou melhor) de jogador com perfil público, para o Feed do Mercado (PLAN-DOTA86-080)."""
+    owner = models.ForeignKey(Player, on_delete=models.CASCADE, related_name="feed_entries")
+    card = models.ForeignKey("Card", null=True, on_delete=models.SET_NULL, related_name="+")
+    kind = models.CharField(max_length=8)
+    code = models.CharField(max_length=128)
+    rarity = models.CharField(max_length=10, db_index=True)
+    origin = models.CharField(max_length=12)
+    snapshot = models.JSONField()
+    created = models.DateTimeField(default=timezone.now, db_index=True)
 
 
 class AuctionRoom(models.Model):

@@ -9,7 +9,9 @@ from dota86 import manual
 from . import community as CM
 from . import diamond_gate
 from . import founder
+from . import market_feed as MF
 from . import posts as PS
+from . import trades
 from . import sponsorship as SPN
 from . import wheel as WH
 from .views import api
@@ -34,4 +36,6 @@ def manual_numbers(request, p):
         numbers["community_on"] = 1
     if PS.enabled():                       # idem o Mural, com os limites lidos do código
         numbers.update(PS.manual_numbers())
+    if MF.enabled() and settings.DOTA86_MARKET_ENABLED:      # idem o Feed de drops do Mercado
+        numbers.update(feed_on=1, feed_days=MF.RETENTION.days, feed_proposal_hours=int(trades.LIFETIME.total_seconds() // 3600))
     return {"numbers": numbers}

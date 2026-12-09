@@ -14,8 +14,8 @@ const check = (where, cond, extra = "") => { if (!cond) fails.push(`${where} ${e
 // Algarismos permitidos fora de marcador: posições, formatos de luta, "1ª", "n+1" e o nome DOTA86.
 const ALLOWED = [/posiç(?:ão|ões) [\d, e]+/g, /\b\dv\d\b/g, /\b5 posições\b/g, /1ª/g, /\bn\+1\b/g, /DOTA86/g];
 // números que não vêm do motor: o servidor os acrescenta com o recurso ligado
-const EXTRA = { founder_days: 90, posts_age_days: 3, posts_per_day: 2, posts_pending: 3, posts_hot_days: 30, posts_hold: 3 };
-const fights = { ...n, ...EXTRA, fights_on: 1, founder_on: 1, wheel_on: 1, sponsorship_on: 1, community_on: 1, posts_on: 1 };
+const EXTRA = { founder_days: 90, posts_age_days: 3, posts_per_day: 2, posts_pending: 3, posts_hot_days: 30, posts_hold: 3, feed_days: 7, feed_proposal_hours: 24 };
+const fights = { ...n, ...EXTRA, fights_on: 1, founder_on: 1, wheel_on: 1, sponsorship_on: 1, community_on: 1, posts_on: 1, feed_on: 1 };
 const duels = { ...n, fights_on: 0 };
 const diamantes = { ...fights, wheel_diamonds: 1 };
 const texts = [duels, fights, diamantes].flatMap((m) => [

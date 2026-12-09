@@ -94,6 +94,8 @@ urlpatterns = [
     path("market/trades/listing", mk.trade_listing),
     path("market/trades/create", mk.trade_create),
     path("market/trades/action", mk.trade_action),
+    path("market/feed", mk.feed_state),
+    path("market/feed/preferences", mk.feed_preferences),
     path("market/auctions", mk.auction_state),
     path("market/auctions/<int:auction_id>", mk.auction_detail),
     path("market/auctions/create", mk.auction_create),

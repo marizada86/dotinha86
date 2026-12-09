@@ -26,7 +26,7 @@ from dota86.match import play_match
 from dota86.model import ItemInstance, Lineup, Slot
 from dota86.power import effective_power, pro_level_cap, slot_power, synergy
 
-from . import playtest
+from . import market_feed, playtest
 from .models import Card, Deck, ItemDiscovery, Ledger, Match, Player, SetClaim
 
 _rng = random.SystemRandom()
@@ -118,7 +118,9 @@ def ensure_player(user) -> Player:
 
 
 def _give(p: Player, cards, *, market_origin="") -> list[Card]:
-    return [_new_card(p, kind, cid, rarity, market_origin=market_origin) for kind, cid, rarity in cards]
+    given = [_new_card(p, kind, cid, rarity, market_origin=market_origin) for kind, cid, rarity in cards]
+    market_feed.record(p, given, market_origin)       # Feed de drops (PLAN-080): nunca derruba o baú
+    return given
 
 
 # --- cartas ------------------------------------------------------------------
@@ -365,6 +367,7 @@ def open_chest(player_id: int, source: str, theme: str | None = None, position: 
     cards = _draw_chest(p, E.SHOP_CHEST_CARDS, market_origin="shop")
     if bonus:
         cards.append(_new_card(p, *bonus, market_origin="shop"))
+        market_feed.record(p, cards[-1:], "shop")
     return cards
 
 

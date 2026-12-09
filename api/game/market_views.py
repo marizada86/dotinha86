@@ -6,7 +6,7 @@ from django.http import Http404
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_POST
 
-from . import auctions, market, trades
+from . import auctions, market, market_feed, trades
 from .services import GameError
 from .views import _body, api
 
@@ -149,3 +149,35 @@ def auction_bid(request, player):
 @market_view
 def auction_cancel(request, player):
     return auctions.cancel(player, key(payload(request).get("auction_id")))
+
+
+def feed_view(view):
+    @wraps(view)
+    def checked(request, player, *args, **kwargs):
+        if not market_feed.enabled():
+            raise Http404("Feed indisponível.")
+        return view(request, player, *args, **kwargs)
+    return market_view(checked)
+
+
+@require_GET
+@feed_view
+def feed_state(request, player):
+    data = request.GET
+    raw = data.get("before", "")
+    if raw and (not raw.isascii() or not raw.isdecimal() or len(raw) > 18):
+        raise GameError("Página inválida.")
+    rarity, kind = data.get("rarity", ""), data.get("kind", "")
+    if rarity not in ("", *market_feed.RARITIES) or kind not in ("", *market_feed.KINDS) or data.get("tradable", "1") not in ("0", "1"):
+        raise GameError("Filtro inválido.")
+    return market_feed.state(player, before=int(raw) if raw else None, rarity=rarity, kind=kind,
+                             name=data.get("q", "").strip()[:65], only_tradable=data.get("tradable", "1") == "1")
+
+
+@require_POST
+@feed_view
+def feed_preferences(request, player):
+    value = payload(request).get("autolist")
+    if not isinstance(value, bool):
+        raise GameError("Informe se os drops raros devem ser anunciados.")
+    return market_feed.preferences(player, value)
