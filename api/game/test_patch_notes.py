@@ -82,3 +82,24 @@ class PlansOnScreenTests(TestCase):
         with override_settings(WALLET_BUNDLES_ENABLED=True):
             plans = c.get("/api/wallet").json()["plans"]
         self.assertTrue(all(v["available"] for v in plans.values()))
+
+
+class CombatV2PatchTests(TestCase):
+    """A nota e a seção do Manual do combate novo só aparecem com a chave ligada (PLAN-DOTA86-075)."""
+
+    VERSION = "2026-12-09.1"
+
+    def versions(self, c):
+        return [p["version"] for p in c.get("/api/patch-notes").json()["patches"]]
+
+    def test_the_patch_follows_the_combat_switch(self):
+        from unittest import mock
+
+        from dota86 import rules as R
+        p, c = login()
+        with mock.patch.object(R, "COMBAT_V2", False):
+            self.assertNotIn(self.VERSION, self.versions(c))
+            self.assertNotIn("combat_v2_on", c.get("/api/manual").json()["numbers"])
+        with mock.patch.object(R, "COMBAT_V2", True):
+            self.assertIn(self.VERSION, self.versions(c))
+            self.assertEqual(c.get("/api/manual").json()["numbers"]["combat_v2_on"], 1)

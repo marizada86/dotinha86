@@ -418,8 +418,39 @@ const diamondsOnly = (s) => ({
   blocks: s.blocks.map((b) => (typeof b === "string" ? diamondText(b) : b.list ? { ...b, list: b.list.map(diamondText) } : b)),
 });
 
+// --- Combate novo (PLAN-DOTA86-075) ------------------------------------------------------------------------------
+// A seção e os termos só existem com a chave ligada no servidor (`combat_v2_on`).
+export const COMBAT_SECTION = {
+  id: "combate-novo", title: "Barracas, ancient e vantagens", screen: "pve",
+  words: "barraca ancient high-ground mega creeps super creeps farm last hit vantagem counter herói torre tiro log abate sequência item luta",
+  blocks: [
+    { h: "Barracas e creeps" },
+    "Cada trilha tem uma barraca entre a terceira torre e o trono. Derrubar uma barraca libera os super creeps naquela trilha. Derrubando as três, os mega creeps ficam liberados e empurram com {mega_push_mult|x} de força.",
+    { h: "Ancient e high-ground" },
+    "Atrás das barracas ficam as duas torres do ancient. Elas atiram em quem luta perto delas. Enquanto o defensor tiver uma barraca em pé, o ancient dele tem high-ground: as torres levam só {ancient_hg_tower_mult|pct} do dano. Com as três barracas caídas, o high-ground some.",
+    "O high-ground também vale na barraca: com o defensor vivo na trilha, o dano na barraca cai para {barracks_hg_damage|pct}, e o poder de quem defende pesa {barracks_hg_fight|x} na luta. Para vencer rápido, leve as três barracas.",
+    { h: "Farm e log da batalha" },
+    "A batalha mostra os last hits, o ouro e o nível de cada herói enquanto acontece. Quem farma melhor chega mais forte às fases seguintes.",
+    "Cada luta no log traz os abates, na ordem. Logo abaixo do abate que os causou aparecem os anúncios: primeiro abate, multi-abates (de Duplo abate a Massacre) e sequências, como Sequência e Dominando.",
+    { h: "Vantagens entre heróis" },
+    "Alguns heróis têm vantagem sobre outros, como o Anti-Mage contra a Medusa, que perde a mana do escudo. Cada herói com vantagem sobre quem enfrenta soma {counter.light|pct} de poder (leve) ou {counter.strong|pct} (forte). A soma de cada lado fica em no máximo {counter.cap|pct}, e o ajuste final é a diferença entre os dois lados.",
+    "Ao preparar o desafio, o painel Vantagens entre heróis mostra os pares dos dois times, o motivo e o ajuste. As marcas ▲ e ▼ ao lado de cada posição dizem quem tem vantagem ou desvantagem.",
+    { h: "Itens na luta" },
+    "Alguns itens mudam a luta: salvam da morte, controlam o alvo, iniciam, curam ou ajudam o time a empurrar. O log da luta diz quando isso acontece.",
+  ],
+};
+const COMBAT_TERMS = [
+  ["Ancient", "combate-novo", "As duas torres atrás das barracas, que protegem o trono e atiram em quem luta perto."],
+  ["Barraca", "combate-novo", "Uma por trilha; derrubada, libera os super creeps naquela trilha."],
+  ["High-ground", "combate-novo", "Vantagem de quem defende: o ancient com barraca em pé leva menos dano."],
+  ["Mega creeps", "combate-novo", "Liberados quando as três barracas caem; empurram com {mega_push_mult|x} de força."],
+  ["Vantagem entre heróis", "combate-novo", "Herói que leva vantagem sobre outro: soma poder, leve ou forte, até {counter.cap|pct} por lado."],
+];
+
 export const sectionsFor = (n) => {
-  const base = n?.fights_on ? SECTIONS.map(fightSection) : SECTIONS;
+  const fights = n?.fights_on ? SECTIONS.map(fightSection) : SECTIONS;
+  const at = fights.findIndex((s) => s.id === "partida") + 1;
+  const base = n?.combat_v2_on ? [...fights.slice(0, at), COMBAT_SECTION, ...fights.slice(at)] : fights;
   const founders = n?.founder_on ? base.map(founderSection) : base;
   const sections = n?.diamonds_only ? founders.map(diamondsOnly) : founders;
   const withWheel = n?.wheel_on ? [...sections, wheelSection(n)] : sections;
@@ -428,10 +459,11 @@ export const sectionsFor = (n) => {
   const withPosts = n?.posts_on ? [...withCommunity, WALL_SECTION] : withCommunity;
   return n?.feed_on ? [...withPosts, FEED_SECTION] : withPosts;
 };
-export const glossaryFor = (n) => (n?.fights_on
-  ? GLOSSARY.map((g) => (g[0] in FIGHT_TERMS ? FIGHT_TERMS[g[0]] : g)).filter(Boolean)
-      .sort((a, b) => a[0].localeCompare(b[0], "pt-BR"))
-  : GLOSSARY);
+export const glossaryFor = (n) => {
+  const base = n?.fights_on ? GLOSSARY.map((g) => (g[0] in FIGHT_TERMS ? FIGHT_TERMS[g[0]] : g)).filter(Boolean) : GLOSSARY;
+  return n?.combat_v2_on ? [...base, ...COMBAT_TERMS].sort((a, b) => a[0].localeCompare(b[0], "pt-BR")) : (n?.fights_on
+    ? base.sort((a, b) => a[0].localeCompare(b[0], "pt-BR")) : base);
+};
 
 /** Glossário: [termo, seção, definição curta]. */
 export const GLOSSARY = [

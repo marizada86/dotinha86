@@ -20,7 +20,8 @@ VERSION = re.compile(r"^[0-9A-Za-z._-]{1,32}$")
 # Patch de um recurso com interruptor só aparece quando o recurso está ligado (PLAN-DOTA86-064 B-005).
 FEATURES = {"sponsorship": lambda: _sponsorship_on(), "community": lambda: _community_on(),
             "posts": lambda: _posts_on(), "vip_shop": lambda: _vip_shop_on(),
-            "wheel_diamonds": lambda: _wheel_diamonds_on(), "diamonds_only": lambda: _diamonds_only()}
+            "wheel_diamonds": lambda: _wheel_diamonds_on(), "diamonds_only": lambda: _diamonds_only(),
+            "combat_v2": lambda: _combat_v2_on()}
 _cache: dict = {"mtime": None, "patches": []}
 
 
@@ -83,6 +84,11 @@ def _vip_shop_on() -> bool:
 def _wheel_diamonds_on() -> bool:
     from . import wheel
     return wheel.enabled() and wheel.pays_diamonds()
+
+
+def _combat_v2_on() -> bool:
+    from dota86 import rules
+    return bool(rules.COMBAT_V2)
 
 
 def _diamonds_only() -> bool:

@@ -1,6 +1,19 @@
 {
   "patches": [
     {
+      "version": "2026-12-09.1",
+      "date": "2026-12-09",
+      "title": "Combate novo: barracas, ancient e vantagens entre heróis",
+      "feature": "combat_v2",
+      "items": [
+        {"kind": "novidade", "text": "Cada trilha ganhou uma barraca. Derrubar uma libera os super creeps naquela trilha; derrubar as três libera os mega creeps. Atrás delas ficam duas torres do ancient, que atiram em quem luta perto."},
+        {"kind": "novidade", "text": "Enquanto o adversário tiver uma barraca em pé, o ancient dele tem high-ground e as torres levam menos dano. Para vencer rápido, leve as três barracas."},
+        {"kind": "novidade", "text": "Alguns heróis têm vantagem sobre outros, como o Anti-Mage contra a Medusa. Ao preparar o desafio, os dois times mostram as vantagens, o motivo e quanto elas pesam."},
+        {"kind": "novidade", "text": "A batalha mostra last hits, ouro e nível de cada herói enquanto acontece. O log de cada luta traz os abates, os multi-abates e as sequências."},
+        {"kind": "ajuste", "text": "Itens passaram a mudar a luta: salvam da morte, controlam, iniciam e ajudam o time. As partidas ficam mais longas, perto de 50 minutos em 1×."}
+      ]
+    },
+    {
       "version": "2026-12-08.8",
       "date": "2026-12-08",
       "title": "Loja nova e carta avulsa de quem você venceu",

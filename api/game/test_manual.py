@@ -13,7 +13,8 @@ class ManualRouteTests(TestCase):
         c.force_login(p.user)
         r = c.get("/api/manual")
         self.assertEqual(r.status_code, 200, r.content)
-        self.assertEqual(r.json()["numbers"], manual.numbers())
+        served = {k: v for k, v in r.json()["numbers"].items() if k != "combat_v2_on"}      # a chave do combate novo é do servidor
+        self.assertEqual(served, manual.numbers())
 
     def test_needs_login(self):
         self.assertEqual(Client().get("/api/manual").status_code, 401)

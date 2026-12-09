@@ -62,6 +62,12 @@ def tree() -> dict:
         "fight_early_end": R.FIGHT_V2_EARLY_END if R.COMBAT_V2 else R.FIGHT_EARLY_END,
         "fight_mid_end": R.FIGHT_MID_END,
         "fight_early_rounds": R.FIGHT_V2_EARLY_ROUNDS if R.COMBAT_V2 else R.FIGHT_EARLY_ROUNDS,
+        # combate novo (PLAN-DOTA86-075): barracas, ancient, high-ground e vantagens entre heróis
+        "counter": {"light": R.COUNTER_FORCE["light"], "strong": R.COUNTER_FORCE["strong"], "cap": R.COUNTER_CAP},
+        "mega_push_mult": R.MEGA_PUSH_MULT,
+        "barracks_hg_damage": R.BARRACKS_HG_DAMAGE,
+        "barracks_hg_fight": R.BARRACKS_HG_FIGHT,
+        "ancient_hg_tower_mult": R.ANCIENT_HG_TOWER_MULT,
         # o duelo
         "syn_signature": R.SYN_SIGNATURE,
         "syn_apt": R.SYN_APT,

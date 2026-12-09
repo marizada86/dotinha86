@@ -5,6 +5,7 @@ from django.conf import settings
 from django.views.decorators.http import require_GET
 
 from dota86 import manual
+from dota86 import rules as R
 
 from . import community as CM
 from . import diamond_gate
@@ -24,6 +25,8 @@ def manual_numbers(request, p):
     # PLAN-DOTA86-033: o parágrafo promete o pacote, então fica de fora enquanto só playtesters veem (eles não recebem)
     if founder.sees(p) and settings.DOTA86_FOUNDER_AUDIENCE == "all":
         numbers.update(founder_on=1, founder_days=founder.VIP_DAYS)
+    if R.COMBAT_V2:                        # a seção do combate novo só entra com a chave ligada (PLAN-DOTA86-075)
+        numbers["combat_v2_on"] = 1
     if WH.enabled():                       # a seção da Roleta só entra com ela ligada
         numbers["wheel_on"] = 1
         if WH.pays_diamonds():

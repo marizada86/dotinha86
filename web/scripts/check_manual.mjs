@@ -18,15 +18,16 @@ const EXTRA = { founder_days: 90, posts_age_days: 3, posts_per_day: 2, posts_pen
 const fights = { ...n, ...EXTRA, fights_on: 1, founder_on: 1, wheel_on: 1, sponsorship_on: 1, community_on: 1, posts_on: 1, feed_on: 1 };
 const duels = { ...n, fights_on: 0 };
 const diamantes = { ...fights, wheel_diamonds: 1 };
-const texts = [duels, fights, diamantes].flatMap((m) => [
+const novo = { ...fights, combat_v2_on: 1 };   // combate novo (PLAN-DOTA86-075): a seção entra só com a chave ligada
+const texts = [duels, fights, diamantes, novo].flatMap((m) => [
   ...sectionsFor(m).flatMap((s) => sectionText(s).map((t) => [s.id, t])),
   ...glossaryFor(m).map(([term, sec, def]) => [`glossário:${term}`, `${term} ${def}`]),
 ]);
 // SPEC-DOTA86-030: com a partida por lutas, o Manual não fala em duelo nem em barra
-for (const s of sectionsFor(fights)) {
+for (const s of sectionsFor(novo)) {
   for (const t of sectionText(s)) check(`lutas ${s.id}`, !/duelo|\bbarra\b|high ground/i.test(t), t.slice(0, 90));
 }
-for (const [term, , def] of glossaryFor(fights)) check(`lutas glossário ${term}`, !/duelo|\bbarra\b|high ground/i.test(`${term} ${def}`));
+for (const [term, , def] of glossaryFor(novo)) check(`lutas glossário ${term}`, !/duelo|\bbarra\b|high ground/i.test(`${term} ${def}`));
 
 // MN2: todo marcador tem número; nenhum algarismo solto
 let marks = 0;
@@ -68,6 +69,13 @@ check("Porta aberta: sem venda em Marizetes", !/um Marizete libera|e Marizetes s
 check("Porta aberta: textos novos", ["uma Gema libera na hora", "gastar Gemas sempre confirmam", "comprado com Gemas",
   "só para virar Gemas"].every((t) => tudo(soGemas).includes(t)));
 check("Porta aberta: título", sectionsFor(soGemas).find((s) => s.id === "dotaplus").title === "Dotinha+");
+// PLAN-DOTA86-075: a seção do combate novo só aparece com a chave ligada, logo depois de "A partida", e traz seus termos
+check("Combate novo desligado", !sectionsFor(fights).some((s) => s.id === "combate-novo") && !glossaryFor(fights).some((g) => g[1] === "combate-novo"));
+const ordem = sectionsFor(novo).map((s) => s.id);
+check("Combate novo ligado, depois de A partida", ordem.indexOf("combate-novo") === ordem.indexOf("partida") + 1);
+check("Combate novo: termos no glossário", ["Ancient", "Barraca", "High-ground", "Mega creeps", "Vantagem entre heróis"].every((t) => glossaryFor(novo).some((g) => g[0] === t && g[1] === "combate-novo")));
+check("Combate novo: glossário em ordem", glossaryFor(novo).map((g) => g[0]).join("|") === [...glossaryFor(novo).map((g) => g[0])].sort((a, b) => a.localeCompare(b, "pt-BR")).join("|"));
+check("Combate novo: busca acha a seção", search("barraca", novo).includes("combate-novo") && search("vantagem", novo).includes("combate-novo") && !search("barraca", fights).includes("combate-novo"));
 // PLAN-DOTA86-064: a seção do Patrocínio só aparece com ele ligado
 check("Patrocínio desligado", !sectionsFor(duels).some((s) => s.id === "patrocinio"));
 check("Patrocínio ligado", sectionsFor(fights).some((s) => s.id === "patrocinio"));
@@ -81,7 +89,7 @@ check("busca vazia mostra tudo", search("", n).length === SECTIONS.length);
 check("busca sem resultado", search("zzzz", n).length === 0);
 
 // MN6: toda ligação aponta para uma seção que existe; todo "?" usado nas telas está declarado; tarefas do Guia
-const secIds = new Set([...SECTIONS, ...sectionsFor(fights)].map((s) => s.id));   // inclui as seções de recurso ligado (Roleta, Patrocínio)
+const secIds = new Set([...SECTIONS, ...sectionsFor(novo)].map((s) => s.id));   // inclui as seções de recurso ligado (Roleta, Patrocínio)
 for (const [place, sec] of Object.entries(HELP_PLACES)) check(`"?" ${place}`, secIds.has(sec), `→ ${sec}`);
 const taskIds = new Set(CHAPTERS.flatMap((c) => c.tasks.map((t) => t.id)));
 for (const [task, sec] of Object.entries(TASK_SECTION)) {
@@ -101,7 +109,7 @@ check("exemplo do duelo", Math.abs(n["example.pw"] - n["example.raw"] * n.syn_si
 // PLAN-DOTA86-078: a moeda premium se chama Gema no jogo (`diamond` segue só nos identificadores). Nenhum texto
 // visível pode dizer Diamante: Manual em todas as combinações, telas (fora de comentários) e notas de atualização.
 const semDiamante = (where, text) => check(`texto visível com "Diamante" em ${where}`, !/Diamant/.test(text));
-for (const m of [duels, fights, diamantes, soGemas]) semDiamante("Manual", tudo(m));
+for (const m of [duels, fights, diamantes, soGemas, novo]) semDiamante("Manual", tudo(m));
 const srcRoot = fileURLToPath(new URL("../src/", import.meta.url));
 const telas = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((e) => e.isDirectory() ? telas(`${dir}${e.name}/`)
   : /\.(jsx?|mjs)$/.test(e.name) ? [`${dir}${e.name}`] : []);
