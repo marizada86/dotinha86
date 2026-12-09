@@ -44,6 +44,7 @@ class Catalog:
     item_fx: dict = field(default_factory=dict)    # mecânicas dos itens na luta (lotes G e H, só com combat_v2)
     counters: dict = field(default_factory=dict)   # (herói com vantagem, herói contra) -> força (E-F, só com combat_v2)
     farm_profile: dict = field(default_factory=dict)   # herói -> (índice de last hits, índice de XP) (PLAN-077 N1, só com combat_v2)
+    counter_notes: dict = field(default_factory=dict)  # (herói com vantagem, herói contra) -> motivo, para as telas (só com combat_v2)
 
     # Circulação (PLAN-DOTA86-025 R3a): `pros`/`teams` seguem com tudo (contas antigas, drops, pedidos, replays);
     # `visible_*` é só o que está em circulação "beta", para telas e contagens que escondem as Lendas.
@@ -185,6 +186,12 @@ def _counters(path: Path, heroes) -> dict:
     return out
 
 
+def _counter_notes(path: Path) -> dict:
+    """Motivo de cada vantagem de `counters.json`, só para mostrar ao jogador."""
+    with open(path / "counters.json", encoding="utf-8") as f:
+        return {(p["adv"], p["vs"]): p.get("reason", "") for p in json.load(f)["pairs"]}
+
+
 def load_catalog(path: str | Path = DEFAULT_SEED, combat_v2: bool | None = None) -> Catalog:
     """`combat_v2` None segue a chave R.COMBAT_V2 (preços e regras de build novos só com ela)."""
     path = Path(path)
@@ -262,4 +269,5 @@ def load_catalog(path: str | Path = DEFAULT_SEED, combat_v2: bool | None = None)
         items = _combat_v2(path, items)
 
     return Catalog(heroes, items, pros, teams, v2, load_item_fx(path, items) if v2 else {},
-                   _counters(path, heroes) if v2 else {}, _farm_profile(path, heroes) if v2 else {})
+                   _counters(path, heroes) if v2 else {}, _farm_profile(path, heroes) if v2 else {},
+                   _counter_notes(path) if v2 else {})

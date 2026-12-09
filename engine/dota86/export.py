@@ -63,4 +63,9 @@ def catalog_json(cat: Catalog) -> dict:
         "tactics": {k: v["label"] for k, v in R.TACTICS.items()},
         "rarities": list(R.RARITIES),
         "rules": {**rules_json(), **({"builds": build_rules_json()} if cat.combat_v2 else {})},
+        # vantagens entre heróis (PLAN-075 lote F): só com o combate novo; as telas mostram antes da luta
+        **({"counters": {"cap": R.COUNTER_CAP, "force": dict(R.COUNTER_FORCE),
+                         "pairs": [{"adv": a, "vs": v, "force": next(k for k, x in R.COUNTER_FORCE.items() if x == f),
+                                    "reason": cat.counter_notes.get((a, v), "")} for (a, v), f in cat.counters.items()]}}
+           if cat.combat_v2 else {}),
     }

@@ -91,6 +91,17 @@ body:has(.challenge-modal) { overflow: hidden; }
 .vs-pos { grid-area: pos; place-self: center; font-size: 12px; text-align: center; color: var(--texto-2); }
 .vs-side { display: flex; align-items: stretch; gap: 6px; min-width: 0; }
 .vs-mine { grid-area: mine; }
+/* vantagem entre heróis (combate novo): marca ▲/▼ na linha e painel com os motivos */
+.vs-edge { align-self: center; flex: none; font-size: .72rem; font-weight: 800; font-family: var(--fonte-numero); white-space: nowrap; }
+.vs-edge.up { color: var(--luz); }
+.vs-edge.down { color: var(--sombra); }
+.vs-counters { display: grid; gap: 4px; padding-top: 8px; border-top: 1px solid var(--pedra-600); font-size: .82rem; }
+.vs-counters h3, .vs-counters p { margin: 0; }
+.vs-counters h3 { font-size: .9rem; }
+.vs-counters ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.vs-counters li { padding-left: 8px; border-left: 3px solid var(--pedra-600); }
+.vs-counters li.mine { border-left-color: var(--luz); }
+.vs-counters li.theirs { border-left-color: var(--sombra); }
 .vs-theirs { grid-area: theirs; }
 .mini, .challenge button.mini { display: flex; flex: 1 1 0; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 0; min-width: 0; padding: 2px 3px 3px; line-height: 1.3; text-align: start; color: var(--texto); background: var(--pedra-800); border: 2px solid var(--r, var(--pedra-600)); border-radius: var(--raio); }
 .challenge button.mini:hover { background: var(--pedra-700); border-color: var(--r, var(--ouro)); }

@@ -4,6 +4,7 @@ import { api, RARITY_LABEL } from "../api.js";
 import DeckBuild, { BuildThumbnail, rarityFrame } from "../DeckBuild.jsx";
 import { droppedText, pruneSales } from "../sales.js";
 import { cardStats, fmtPct } from "../cardStats.js";
+import { counterEdge, counterMarks, counterRows } from "../counters.js";
 import { Glyph, PosGlyph } from "../Icons.jsx";
 import MiniCard from "../MiniCard.jsx";
 import { candidates, clearItems, itemIds, normalizeDeck, placeCard, POS_NAME, tacticText } from "../deck.js";
@@ -22,7 +23,7 @@ const POWER_HELP = "Power Deck soma a força das cinco posições nas três fase
 // Os dois times lado a lado em miniaturas, uma linha por posição (PLAN-DOTA86-074, 2º ajuste do playtest): o seu à esquerda
 // e o adversário espelhado, herói contra herói. Do seu lado, tocar no pro ou no herói mostra os outros para trocar; tocar no
 // inventário abre as lojas daquele herói.
-function Matchup({ cat, mine, theirs, onPro, onHero, onBag }) {
+function Matchup({ cat, mine, theirs, marks, onPro, onHero, onBag }) {
   const size = cat.rules.max_items ?? 6;
   const signs = (pro, hero) => Boolean(pro && hero && cat.pro[pro.card_id]?.signature_pool?.includes(hero.card_id));
   const empty = (label, action) => <button type="button" className="slot-empty mini-empty" onClick={action}>{label}</button>;
@@ -37,6 +38,7 @@ function Matchup({ cat, mine, theirs, onPro, onHero, onBag }) {
           <li className="vs-row" key={position}>
             <span className="vs-pos"><PosGlyph pos={position} size={14} /> Pos {position} · {POS_NAME[position]}</span>
             <div className="vs-side vs-mine" role="group" aria-label={`Seu time, posição ${position}`}>
+              <EdgeMark mark={marks?.mine[position]} />
               {me && <>
                 {me.pro ? <MiniCard cat={cat} card={me.pro} signature={signs(me.pro, me.hero)} onClick={() => onPro(position, me.pro)} />
                   : empty("+ Pro-player", () => onPro(position))}
@@ -53,6 +55,7 @@ function Matchup({ cat, mine, theirs, onPro, onHero, onBag }) {
             </div>
             <div className="vs-side vs-theirs" role="group" aria-label={`Adversário, posição ${position}`}>
               {foe && <>
+                <EdgeMark mark={marks?.theirs[position]} />
                 <MiniCard cat={cat} card={foe.hero} />
                 {foe.pro && <MiniCard cat={cat} card={foe.pro} signature={signs(foe.pro, foe.hero)} />}
               </>}
@@ -61,6 +64,36 @@ function Matchup({ cat, mine, theirs, onPro, onHero, onBag }) {
         );
       })}
     </ol>
+  );
+}
+
+// Marca de vantagem (▲) ou desvantagem (▼) do herói da posição contra o time do outro lado (combate novo)
+function EdgeMark({ mark }) {
+  if (!mark) return null;
+  const text = [mark.up ? `${mark.up} vantagem${mark.up > 1 ? "s" : ""}` : "", mark.down ? `${mark.down} desvantagem${mark.down > 1 ? "s" : ""}` : ""].filter(Boolean).join(" e ");
+  return <span className={`vs-edge${mark.up >= mark.down ? " up" : " down"}`} title={text} role="img" aria-label={text}>{mark.up ? `▲${mark.up}` : ""}{mark.down ? `▼${mark.down}` : ""}</span>;
+}
+
+// Vantagens entre os heróis dos dois times, com o motivo e o ajuste de poder que a luta aplica (combate novo)
+function CounterPanel({ cat, rows, edge, name }) {
+  if (!rows.length) return null;
+  const hero = (id) => cat.hero[id]?.name ?? id;
+  const pct = (value) => `${value > 0 ? "+" : ""}${Math.round(value * 100)}%`;
+  return (
+    <section className="vs-counters" aria-label="Vantagens entre heróis">
+      <h3>Vantagens entre heróis</h3>
+      <ul>
+        {rows.map((row) => (
+          <li key={`${row.side}${row.pos}${row.vsPos}`} className={row.side}>
+            <b>{hero(row.hero)}</b> {row.side === "mine" ? "tem vantagem sobre" : "leva vantagem sobre"} <b>{hero(row.vs)}</b>
+            {row.reason ? `: ${row.reason}` : ""} <span className="muted">· {row.force === "strong" ? "forte" : "leve"} {pct(row.value)}</span>
+          </li>
+        ))}
+      </ul>
+      <p className="small muted">
+        Ajuste de poder na luta: <b className={edge.mine >= 0 ? "ok" : ""}>você {pct(edge.mine)}</b> · {name} {pct(edge.theirs)}. Vale para os heróis que se enfrentam; cada lado soma no máximo 12%.
+      </p>
+    </section>
   );
 }
 
@@ -136,6 +169,12 @@ export default function Challenge({ ctx, decks, selected, mode, opponent, oppone
   const available = useMemo(() => provisional && cards ? [...cards, ...training.loans] : cards, [cards, provisional, training]);
   const byId = useMemo(() => Object.fromEntries((available ?? []).map((card) => [card.id, card])), [available]);
   const guarding = defenseWarning(cat, draft, available);           // cartas na defesa não lutam (PLAN-DOTA86-067)
+  const counters = useMemo(() => {                               // vantagens entre heróis (só com o combate novo)
+    const mine = draft.slots.map((entry) => ({ pos: entry.position, hero: byId[entry.hero]?.card_id }));
+    const theirs = opponentHeroes.map((hero, index) => ({ pos: index + 1, hero }));
+    const rows = counterRows(cat, mine, theirs);
+    return { rows, edge: counterEdge(cat, rows), marks: counterMarks(rows) };
+  }, [cat, draft.slots, byId, opponentHeroes]);
   const choices = picker && available ? candidates(cat, available, draft, picker, picker.keep) : [];
   const reasons = new Map(choices.map(({ card, reason }) => [card.id, card.loan ? `Empréstimo · ${reason}` : reason]));
 
@@ -313,7 +352,7 @@ export default function Challenge({ ctx, decks, selected, mode, opponent, oppone
           {!cards && !cardError && <Skeleton lines={4} />}
           <fieldset className="challenge-editor" disabled={!!busy}>
           <legend className="sr-only">Confronto por posição</legend>
-          <Matchup cat={cat} onHero={swapHero} onBag={openHero}
+          <Matchup cat={cat} marks={counters.marks} onHero={swapHero} onBag={openHero}
             onPro={(at, card) => editCard("pro", "Escolher pro-player", card?.id, at)}
             mine={cards && draft.slots.map((entry) => ({
               hero: byId[entry.hero], pro: byId[entry.pro], items: itemIds(entry).map((id) => byId[id]).filter(Boolean),
@@ -326,6 +365,7 @@ export default function Challenge({ ctx, decks, selected, mode, opponent, oppone
               };
             })} />
           </fieldset>
+          <CounterPanel cat={cat} rows={counters.rows} edge={counters.edge} name={opponent} />
         </section>
         {previewError && <p className="error" role="status">Prévia indisponível. {previewError}</p>}
       </div>

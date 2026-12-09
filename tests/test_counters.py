@@ -97,3 +97,17 @@ class CounterEffectTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class CounterExportTests(unittest.TestCase):
+    """O catálogo das telas traz as vantagens só com o combate novo (PLAN-075 lote F, telas)."""
+
+    def test_catalog_json_carries_the_pairs_only_with_the_new_combat(self):
+        from dota86.export import catalog_json
+        self.assertNotIn("counters", catalog_json(OFF))
+        data = catalog_json(ON)["counters"]
+        self.assertEqual(len(data["pairs"]), len(ON.counters))
+        self.assertEqual(data["cap"], R.COUNTER_CAP)
+        self.assertEqual(data["force"], R.COUNTER_FORCE)
+        self.assertTrue(all(p["force"] in R.COUNTER_FORCE and p["reason"] for p in data["pairs"]))
+        self.assertTrue(all(ON.counters[(p["adv"], p["vs"])] == R.COUNTER_FORCE[p["force"]] for p in data["pairs"]))

@@ -28,7 +28,8 @@
     "test:clock": "node scripts/check_clock.mjs",
     "test:community": "node scripts/check_community.mjs",
     "test:menu": "node scripts/check_menu.mjs",
-    "test:sales": "node scripts/check_sales.mjs"
+    "test:sales": "node scripts/check_sales.mjs",
+    "test:counters": "node scripts/check_counters.mjs"
   },
   "dependencies": {
     "react": "^19.0.0",
