@@ -1,6 +1,6 @@
-# VISUAL-077-A · Lote A da entrega visual de 2026-12-09
+# VISUAL-079-A · Lote A da entrega visual de 2026-12-09
 
-Plano: `vault/drafts/PLAN-DOTA86-077-entrega-visual-2026-12-09-r1.md` (na árvore principal, ainda não rastreado).
+Plano: `vault/drafts/PLAN-DOTA86-079-entrega-visual-2026-12-09-r1.md` (na árvore principal, ainda não rastreado).
 Aprovação do dono em 2026-12-09: "Aprovo e libero o A" (D1 a D6 na opção A, Lote A).
 
 ## Origem

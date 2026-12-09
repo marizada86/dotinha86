@@ -1,15 +1,15 @@
 Atena, vamos continuar o Dotinha86. Leia este contexto antes de qualquer ação.
 
-## Estado em 2026-12-09: Entrega visual do zip de 09/12 (PLAN-DOTA86-077)
+## Estado em 2026-12-09: Entrega visual do zip de 09/12 (PLAN-DOTA86-079; era 077, renumerado por choque com o PLAN-077 de farm por herói)
 
-- Plano: `vault/drafts/PLAN-DOTA86-077-entrega-visual-2026-12-09-r1.md` (D1 a D6 na opção A; Lotes A a D aprovados).
+- Plano: `vault/drafts/PLAN-DOTA86-079-entrega-visual-2026-12-09-r1.md` (D1 a D6 na opção A; Lotes A a D aprovados).
   **Playtest aceito pelo dono** ("Aceito"). Tudo na branch `visual-077` (worktree `.claude/worktrees/visual-077`,
-  base `45eef2b`), **em commit local na branch** (autorizado em 2026-12-09), sem merge na `main` nem push. Evidências: `evidence/VISUAL-077-A.md` a `-D.md` (na worktree).
+  base `45eef2b`), **em commit local na branch** (autorizado em 2026-12-09), sem merge na `main` nem push. Evidências: `evidence/VISUAL-079-A.md` a `-D.md` (na worktree).
 - Entrou: 47 WebP, 7 prompts, manifesto; lote 02 (Roleta, baús temáticos, mapa da Carreira, insígnias) e lote 01 (arena,
   emblemas, estados vazios, verso de pedra, retorno de foco) portados por merge de 3 vias sobre as telas atuais.
 - **Ficou de fora:** batalha do lote 01 (`BattlePlayer.jsx`, `MatchStats.jsx`, `battle.css`), porque o PLAN-076
-  editava esses arquivos sem commit; e os leiautes antigos já substituídos (lista em `VISUAL-077-C.md`).
-- Nota de patch proposta: `vault/drafts/NOTA-PATCH-077-visual-r1.md` (fora de `data/patch_notes.json`).
+  editava esses arquivos sem commit; e os leiautes antigos já substituídos (lista em `VISUAL-079-C.md`).
+- Nota de patch proposta: `vault/drafts/NOTA-PATCH-079-visual-r1.md` (fora de `data/patch_notes.json`).
 - **Falta, com autorização própria:** merge na `main` e publicação. Antes do merge: o PLAN-076 commitado (a branch
   muda `styles.css` e 1 linha de `BattlePlayer.jsx`), e apagar da `main` as cópias não rastreadas do plano e da nota
   em `vault/drafts/` e reverter este bloco do HANDOFF, que já estão na branch. A pasta não rastreada `art/Dotinha86-entrega-visual/` foi mantida (guarda `HISTORICO.md` e

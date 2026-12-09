@@ -1,4 +1,4 @@
-# Nota de patch proposta · PLAN-DOTA86-077 (r1, DRAFT)
+# Nota de patch proposta · PLAN-DOTA86-079 (r1, DRAFT)
 
 Não está em `data/patch_notes.json`. Entra lá só quando o dono aprovar o commit e a publicação; o número da versão
 (`2026-12-09.N`) é escolhido nessa hora, depois da última nota publicada.

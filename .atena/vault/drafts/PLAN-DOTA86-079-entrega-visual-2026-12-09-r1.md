@@ -1,4 +1,4 @@
-# PLAN-DOTA86-077 · Integrar a entrega visual de 2026-12-09 (r1, DRAFT)
+# PLAN-DOTA86-079 · Integrar a entrega visual de 2026-12-09 (r1, DRAFT)
 
 Papéis consultados: 🦉 Atena (integração de entrega, ADD), 🔥 Prometeus (assets), 🧑‍💻 Indiano (código e patch).
 Execução sequencial pelo mesmo assistente; não é revisão independente.
@@ -51,7 +51,7 @@ Também vieram: prompts em `art/prompts/` (13 novos), evidências do outro proje
 **D3 · O que entra no repositório**
 - ✅ A) Só os WebP em `web/public/art/own/`, `art_own.json`, `MANIFEST.md` regenerado e os prompts em `art/prompts/`.
   PNG mestres ficam em `art/raw/` (local, ignorado); evidências do outro projeto viram **um** registro nosso
-  (`evidence/VISUAL-077-*.md`) com link para o zip, sem copiar a metodologia, o `AGENTS.md` nem as capturas.
+  (`evidence/VISUAL-079-*.md`) com link para o zip, sem copiar a metodologia, o `AGENTS.md` nem as capturas.
 - B) Copiar também as evidências e capturas do autor para `.atena/evidence/`.
 
 **D4 · Lote 01 contra telas que mudaram depois**
@@ -61,7 +61,7 @@ Também vieram: prompts em `art/prompts/` (13 novos), evidências do outro proje
 
 **D5 · Interruptor**
 - ✅ A) Sem interruptor: é só visual e não muda regra. Mapa da Carreira e Roleta nova entram direto na branch.
-- B) Atrás de uma chave `VISUAL_077`, como o COMBAT_V2.
+- B) Atrás de uma chave `VISUAL_079`, como o COMBAT_V2.
 
 **D6 · Pasta não rastreada `art/Dotinha86-entrega-visual/`**
 - ✅ A) Substituir pela referência ao zip no registro de evidência e apagar a pasta antiga (pede sua confirmação, pois
@@ -88,7 +88,7 @@ Pronto quando: `npm run build` e as `test:*` do web passam; roteiro do README do
 Pronto quando: build e testes passam; foco volta ao fechar a abertura; lista do que foi descartado.
 
 **D · Conferência e registro**
-- Capturas desktop/celular em `evidence/VISUAL-077-*.md`, nota de patch proposta (sem publicar), playtest do dono.
+- Capturas desktop/celular em `evidence/VISUAL-079-*.md`, nota de patch proposta (sem publicar), playtest do dono.
 Pronto quando: o dono aceita no playtest. Commit, merge e publicação seguem `add.yaml` (autorização a cada vez).
 
 ## 5. Riscos
@@ -104,16 +104,19 @@ Recomendado: **D1-A, D2-A, D3-A, D4-A, D5-A, D6-A e liberar o Lote A.** Os Lotes
 ## 7. Registro
 
 - 2026-12-09: o dono aprovou D1 a D6 (opção A) e liberou o Lote A ("Aprovo e libero o A").
-- 2026-12-09: Lote A feito na branch `visual-077`, sem commit ([VISUAL-077-A](../../evidence/VISUAL-077-A.md), na
+- 2026-12-09: Lote A feito na branch `visual-077`, sem commit ([VISUAL-079-A](../../evidence/VISUAL-079-A.md), na
   worktree). D6 adiado: a pasta antiga guarda `HISTORICO.md` e `METODOLOGIA.md` que o zip cita e não traz.
 - 2026-12-09: o dono liberou o Lote B ("Libero o B"). Feito na mesma branch, sem commit
-  ([VISUAL-077-B](../../evidence/VISUAL-077-B.md), na worktree): 1 conflito (Shop.jsx) resolvido mantendo a Loja em
+  ([VISUAL-079-B](../../evidence/VISUAL-079-B.md), na worktree): 1 conflito (Shop.jsx) resolvido mantendo a Loja em
   fileiras; build, 23 testes e conferência em tela com API real local.
 - 2026-12-09: o dono liberou o Lote C ("Libero o C"). Feito na mesma branch, sem commit
-  ([VISUAL-077-C](../../evidence/VISUAL-077-C.md), na worktree): arte e acessibilidade nas telas atuais; batalha e
+  ([VISUAL-079-C](../../evidence/VISUAL-079-C.md), na worktree): arte e acessibilidade nas telas atuais; batalha e
   leiautes antigos ficaram de fora (lista na evidência).
 - 2026-12-09: o dono liberou o Lote D ("Libero o D"). Conferência no celular (1 ajuste de recuo no Início), nota de
-  patch proposta (`NOTA-PATCH-077-visual-r1.md`) e roteiro do playtest ([VISUAL-077-D](../../evidence/VISUAL-077-D.md),
+  patch proposta (`NOTA-PATCH-079-visual-r1.md`) e roteiro do playtest ([VISUAL-079-D](../../evidence/VISUAL-079-D.md),
   na worktree). Falta o playtest do dono.
 - 2026-12-09: **playtest aceito pelo dono ("Aceito")**. Lotes A a D concluídos na branch `visual-077`, sem commit.
   Falta, com autorização própria: commit, merge na `main` e publicação (com a nota de patch).
+- 2026-12-09: commit local `023e369` na branch, autorizado pelo dono. Renumerado de 077 para **079** a pedido do dono,
+  porque outra conversa já usava PLAN-DOTA86-077 (farm por herói) e a 078 também estava tomada. A branch, a worktree,
+  o Docker `visual077` e as contas de teste mantêm o nome antigo; a mensagem do commit `023e369` cita PLAN-077.

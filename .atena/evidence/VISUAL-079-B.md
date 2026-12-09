@@ -1,7 +1,7 @@
-# VISUAL-077-B · Lote B: lote 02 do autor portado
+# VISUAL-079-B · Lote B: lote 02 do autor portado
 
-Plano: `vault/drafts/PLAN-DOTA86-077-entrega-visual-2026-12-09-r1.md`. Aprovação do dono em 2026-12-09: "Libero o B".
-Branch `visual-077` (worktree `.claude/worktrees/visual-077`), base `45eef2b`, sobre o [Lote A](VISUAL-077-A.md). Sem commit.
+Plano: `vault/drafts/PLAN-DOTA86-079-entrega-visual-2026-12-09-r1.md`. Aprovação do dono em 2026-12-09: "Libero o B".
+Branch `visual-077` (worktree `.claude/worktrees/visual-077`), base `45eef2b`, sobre o [Lote A](VISUAL-079-A.md). Sem commit.
 
 ## Método
 

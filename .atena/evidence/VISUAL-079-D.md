@@ -1,6 +1,6 @@
-# VISUAL-077-D · Conferência, nota de patch e playtest do dono
+# VISUAL-079-D · Conferência, nota de patch e playtest do dono
 
-Plano: `vault/drafts/PLAN-DOTA86-077-entrega-visual-2026-12-09-r1.md`. Aprovação do dono em 2026-12-09: "Libero o D".
+Plano: `vault/drafts/PLAN-DOTA86-079-entrega-visual-2026-12-09-r1.md`. Aprovação do dono em 2026-12-09: "Libero o D".
 Branch `visual-077`, sobre os Lotes A, B e C. Sem commit.
 
 ## Conferência no celular (375 × 812)
@@ -16,7 +16,7 @@ Depois da correção: `vite build` passa (só CSS mudou desde a última rodada d
 
 ## Nota de patch
 
-Proposta em `vault/drafts/NOTA-PATCH-077-visual-r1.md`, fora de `data/patch_notes.json` até a publicação.
+Proposta em `vault/drafts/NOTA-PATCH-079-visual-r1.md`, fora de `data/patch_notes.json` até a publicação.
 
 ## Roteiro do playtest do dono
 
