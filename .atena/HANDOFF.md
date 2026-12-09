@@ -37,11 +37,16 @@ Atena, vamos continuar o Dotinha86. Leia este contexto antes de qualquer ação.
   ficam ~7x mais lentos). Perfil: sem ponto quente unico (resolve 5 s de 7: luta 2, poder 1,5, economia 1, itemfx 0,5; 32 lutas por partida
   contra 25). Cortei o desperdicio sem mudar resultado (memoria do inventario em `_SideState.active` e do poder por nivel em `_Game.power`):
   13,1 s → 10,4 s por deck (-20%), indices identicos nos 18 decks de referencia, 401 testes passam. Ainda ~5x mais lento que desligada.
+- **Escala do indice, 2a medicao (2026-12-09, seed 87, 300 decks, 2000 pares de 20 partidas, chave ligada):** erro 0,0114 com 2,2;
+  0,0108 com 2,5; melhor 2,7 com 0,0107. Concorda com a 1a medicao (melhor 2,74). Ganho de ~6%, ainda acima do limite 0,01 de
+  `tools/index_sim.py`, que foi pensado para o combate antigo (parte do erro e ruido de 20 partidas por par). `LOGISTIC_SCALE` e uma
+  constante so (chance mostrada e Elo), entao mudar o valor mexeria tambem com a chave desligada (melhor 2,26). **Decisao: nao mudar agora;**
+  se for mudar, valor proprio para a chave ligada, junto da calibracao geral. Indice fechado como medido.
 - **Cache do indice do deck e `warm_index` (2026-12-09):** `pvp.deck_index(cat, lu)` guarda o indice por (motor+catalogo, retrato) em memoria e em
   `/tmp`; usado em salvar defesa, lista de oponentes, batalha, diamond_pvp e `reindex_defenses`. Comando `manage.py warm_index [--reindex]`
   para rodar no deploy antes de subir (documentado em `DEPLOY.md`). **Falta, com sua autorizacao:** chamar o comando no `CMD`/entrada do
   `Dockerfile.api` (hoje so documentado).
-- **Pendencias:** recalibrar escala do indice e reduzir o custo dele com a chave ligada; Guia sem tarefa nova para o combate novo; regra de item quebrado (D26) nao existe no meio da partida.
+- **Pendencias:** escala do indice so na calibracao geral (valor proprio com a chave ligada); Guia sem tarefa nova para o combate novo; regra de item quebrado (D26) nao existe no meio da partida.
 - **Falta, com autorizacao propria:** ligar a chave, push, pacote e publicacao. Ambiente do playtest: `.atena/generated/combate-075.yml` (porta 5195).
 
 ## Estado em 2026-12-09: Entrega visual do zip de 09/12 (PLAN-DOTA86-079; era 077, renumerado por choque com o PLAN-077 de farm por herói)
