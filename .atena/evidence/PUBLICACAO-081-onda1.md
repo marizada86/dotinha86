@@ -41,3 +41,10 @@ Colar o aviso `AVISO-para-o-site-gema-20261209-r1.md` na conversa do site (só t
 - API, web e worker saudáveis com a imagem `6736bb4076a2`; Central alcançada; sondas públicas ok (200, noindex, `/api/health` 200, login de desenvolvimento recusado, arte oficial).
 - Reversão registrada pelo kit: `DOTA86_COMMIT=e67083ae97d3` no `.env` e `up -d --wait api web`; com migração, restaurar o dump acima.
 - **Ainda não conferido em tela (jogador):** Loja nova, "Gema" no texto, arte nova, nota `2026-12-09.2`, ausência de Feed e de combate novo.
+
+## Pacote seguinte (Onda 4, gerado 2026-12-09, não publicado)
+- `Dota86-b986327e93ba.tar` sha256 `5458de20e73949df39f87e1b639bfc1c71dcefccbb5cfe42dd446cb0d7f573f7` (6,9 MB), commit `b986327`, última migração `0060`.
+- Traz a nota `2026-12-09.3` (Feed, só com o Feed ligado) e o `start_period` de 900 s no `docker-compose.prod.yml`. Substitui o `376a1158a600`, descartado
+  depois do incidente (`evidence/INCIDENTE-081-publicacao-com-combate-novo.md`).
+- Arte: usar a da VPS (`Dota86-art-20261209.tar`, sha `36f3f826383e676e280ac249f7a29395b3c8985333dab57c801e2a7561a38169`); o `.tar` de arte local foi regerado com hash diferente (só metadados) e não é o da VPS.
+- Condição para publicar: o site confirmar o novo `start_period` do kit (pedido no vault). Com a chave `DOTA86_COMBAT_V2=1` ligada e o prazo de 60 s, o atualizador falha e faz rollback.
