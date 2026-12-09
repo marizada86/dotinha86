@@ -13,7 +13,7 @@ active_plan:
     status: APPROVED
     approved_batches: ["B-001 (lote A)"]
 plan_cursor:
-  current: "Lote B no ar (e67083ae97d3, 2026-12-08 21:09 UTC). Lote E descartado."
-  next: "Playtest do lote B aprovado; B-006 refeito por cima de e67083ae97d3; pendente o merge do lote B na main."
+  current: "Execução noturna (PLAN-DOTA86-074-EXEC, aprovada 2026-12-08): lotes D, F, G e H implementados e commitados nos ramos claude/lote-d-oficina-432fb5, claude/lote-f-elenco, claude/lote-g-trocas e claude/lote-h-melhorias (encadeados); lote E dispensado pelo dono; sem merge, push ou publicação."
+  next: "Playtest e aceite de D, F, G e H; merge na ordem D, F, G, H; publicação do lote C e dos demais; lote I (Diamantes) depende do site; chave DOTA86_AREA_PACKS_ON só depois do lote I. Resumo: .atena/evidence/RESUMO-074-EXEC.md (no ramo do lote H)."
 suspension: null
 deferred_requests: []

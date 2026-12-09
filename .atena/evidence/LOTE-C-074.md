@@ -73,3 +73,13 @@ Esperado de volta: passou / o que ajustar.
 ## Ambiente local
 
 Projeto Docker próprio `lotec074`, usado no playtest e removido com `down -v` depois do aceite.
+
+## Pacote de publicação (2026-12-08)
+
+- Autorização: "Sim, preparar o pacote".
+- Branch local `publicacao/074-lote-c`: `e67083a` (no ar) + `31ff563` (cherry-pick de `2e7d7d8`, com a nota
+  `2026-12-08.8`). Sem o PLAN-DOTA86-075.
+- Na cópia: motor 269 OK; API 731 OK (1 pulado); web `test:*` (22) e build OK.
+- `Dota86-31ff563ff6d3.tar` sha256 `74f1f841df37e7e5bed7d57f160ac004aaf2e21a7d2183e3c57c75455a570c70`; 632 arquivos,
+  arte igual (`22cb4dca...`); sem migração, Docker ou dependência nova. Sem push.
+- Publicação: pendente.

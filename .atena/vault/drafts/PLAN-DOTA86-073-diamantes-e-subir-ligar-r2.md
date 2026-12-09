@@ -456,3 +456,15 @@ sudo ls -1t ~/atena-ops | head
 - **BLOCKING para L1:** suas decisões D4 e D6. **Para L2:** D2, D3, D5.
 - Não consultei a VPS, não abri o site e não rodei testes.
 - A renovação semanal e a recarga Pix desligada vêm de registros no repositório do site; o estado atual quem confirma é a conversa dele.
+
+## 18. Pedido do dono no teste da onda 8 (2026-12-08): botões de confirmar
+
+Palavras do dono: "adicione ao plano: botões de confirmar estão ruins". **Registrado; sem autorização para implementar.**
+
+- Visto na imagem enviada: confirmação "Dotinha+" por 3 Diamantes, no dota86-dev (`fa4e6f51f24c`). A janela ocupa quase
+  toda a altura da tela, com o texto e os botões no topo e um grande vazio abaixo; "Cancelar" quase não parece botão.
+- A leitura do defeito acima é da assistente; a causa não foi investigada, nem se outras confirmações têm o mesmo.
+- Lote próprio (**L6**): levantar as telas com confirmação, corrigir o componente, conferir no computador e no celular.
+  Aceite: playtest do dono. Não entra no meio da ativação.
+- O PLAN-DOTA86-074 (melhorias de menu, loja e oficina) não trata disto, pela busca feita; se o dono preferir, o item
+  passa para lá.

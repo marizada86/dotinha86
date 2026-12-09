@@ -1,0 +1,17 @@
+version: 2
+conversation:
+  key: local-dotinha86-subir-ligar-20261207
+  kind: local
+  evidence: "Pedido nesta conversa (2026-12-07): plano para subir e ligar tudo que falta no Dotinha86. Chave local."
+active_plan:
+  id: PLAN-DOTA86-072
+  plan: .atena/vault/drafts/PLAN-DOTA86-072-subir-e-ligar-r1.md
+  status: DRAFT
+  approval:
+    mode: per-batch
+    status: PENDING
+plan_cursor:
+  current: "Plano r1 apresentado; nada executado."
+  next: "Dono responde às decisões D1 a D13 e envia a leitura da VPS (seção 10)."
+suspension: null
+deferred_requests: []
