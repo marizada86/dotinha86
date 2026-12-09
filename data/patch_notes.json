@@ -17,7 +17,7 @@
         {"kind": "novidade", "text": "O botão Agora, no topo, reúne o que há para fazer no dia. É livre para todos."},
         {"kind": "ajuste", "text": "O menu ficou com 10 itens; as telas parecidas viraram abas."},
         {"kind": "ajuste", "text": "O Início mostra um próximo passo, a lista de hoje e a sua trilha."},
-        {"kind": "ajuste", "text": "Ranked agora se chama Competitivo, e a Loja VIP é a aba Diamantes."},
+        {"kind": "ajuste", "text": "Ranked agora se chama Competitivo, e a Loja VIP virou uma aba da Loja."},
         {"kind": "ajuste", "text": "A Melhoria Dashboard saiu da venda; Monitor de cartas passa a pedir 3 dias de baú grátis."}
       ]
     },
@@ -72,19 +72,19 @@
     {
       "version": "2026-12-07.10",
       "date": "2026-12-07",
-      "title": "Compras em Diamantes",
+      "title": "Compras em Gemas",
       "feature": "diamonds_only",
       "items": [
-        {"kind": "ajuste", "text": "Dotinha+ e Melhorias agora são comprados só com Diamantes, na Loja VIP. Marizetes viram Diamantes, um por um, na tela Dotinha+, sem volta. O que você já tinha continua na conta."}
+        {"kind": "ajuste", "text": "Dotinha+ e Melhorias agora são comprados só com Gemas, na Loja VIP. Marizetes viram Gemas, um por um, na tela Dotinha+, sem volta. O que você já tinha continua na conta."}
       ]
     },
     {
       "version": "2026-12-07.9",
       "date": "2026-12-07",
-      "title": "Diamantes na Roleta",
+      "title": "Gemas na Roleta",
       "feature": "wheel_diamonds",
       "items": [
-        {"kind": "ajuste", "text": "Roleta: o prêmio de um mês de Dotinha+ virou 3 Diamantes, com a mesma chance, a mesma espera de 90 dias e a mesma condição de ter fechado o Campeonato Regional."}
+        {"kind": "ajuste", "text": "Roleta: o prêmio de um mês de Dotinha+ virou 3 Gemas, com a mesma chance, a mesma espera de 90 dias e a mesma condição de ter fechado o Campeonato Regional."}
       ]
     },
     {
@@ -93,7 +93,7 @@
       "title": "Loja VIP",
       "feature": "vip_shop",
       "items": [
-        {"kind": "novidade", "text": "Loja VIP: Dotinha+, skins, as Melhorias e novas vagas de deck por Diamantes. Os caminhos por Fragmentos e por Marizetes continuam valendo."}
+        {"kind": "novidade", "text": "Loja VIP: Dotinha+, skins, as Melhorias e novas vagas de deck por Gemas. Os caminhos por Fragmentos e por Marizetes continuam valendo."}
       ]
     },
     {

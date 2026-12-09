@@ -12,7 +12,7 @@ import "./opening.css";
 // A animação entrega os versos. Os botões das cartas revelam cada frente.
 // A apresentação só lê as cartas já entregues pelo servidor.
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
-const CHEST_KIT_SKU = "dota86_perk_chest_kit";   // Melhoria do Baú: 1 Diamante libera Pular, Abrir todos, Virar todas e Quick abrir
+const CHEST_KIT_SKU = "dota86_perk_chest_kit";   // Melhoria do Baú: 1 Gema libera Pular, Abrir todos, Virar todas e Quick abrir
 const GUARD_MS = 400;     // depois que o botão principal muda de rótulo, cliques são ignorados (clique duplo)
 
 export default function OpeningOverlay({ cat, batches, isNew, forgeCount = 0, openAll = false, skipChest = false, flipAll = false, ctx, startAll = false, onClose, onSettled, returnFocus }) {
@@ -192,9 +192,9 @@ export default function OpeningOverlay({ cat, batches, isNew, forgeCount = 0, op
           ) : (
             <button ref={primary} type="button" className={`opening-main ${skipLocked ? "opening-locked" : "primary"} ${mode === "close" ? "opening-close" : ""}`}
               data-guide={mode === "close" ? "loja.opening-close" : undefined} aria-disabled={(skipLocked && !canBuy) || undefined} onClick={act}
-              aria-label={skipLocked && canBuy ? "Pular: desbloquear a Melhoria do Baú por 1 Diamante" : undefined}>
+              aria-label={skipLocked && canBuy ? "Pular: desbloquear a Melhoria do Baú por 1 Gema" : undefined}>
               {skipLocked
-                ? <><span><Glyph id="lock" size={12} /> Pular</span><small>{canBuy ? "1 Diamante" : "libere na Oficina › Bancada"}</small></>
+                ? <><span><Glyph id="lock" size={12} /> Pular</span><small>{canBuy ? "1 Gema" : "libere na Oficina › Bancada"}</small></>
                 : <>{mode === "next" && <Glyph id="chest" size={16} />} {label}</>}
             </button>
           )}
@@ -205,15 +205,15 @@ export default function OpeningOverlay({ cat, batches, isNew, forgeCount = 0, op
                   dispatch({ type: "flip", index: i });
                 }}>Virar todas</button>
               : <button type="button" className="ghost opening-locked" onClick={unlock}
-                  aria-label="Virar todas: desbloquear a Melhoria do Baú por 1 Diamante">
-                  <span><Glyph id="lock" size={12} /> Virar todas</span><small>1 Diamante</small>
+                  aria-label="Virar todas: desbloquear a Melhoria do Baú por 1 Gema">
+                  <span><Glyph id="lock" size={12} /> Virar todas</span><small>1 Gema</small>
                 </button>)}
             {!showAll && N > 1 && !isLast && (openAll
               ? <button type="button" className="ghost" onClick={() => dispatch({ type: "all" })}>Abrir todos</button>
               : canBuy
                 ? <button type="button" className="ghost opening-locked" onClick={unlock}
-                    aria-label="Abrir todos: desbloquear a Melhoria do Baú por 1 Diamante">
-                    <span><Glyph id="lock" size={12} /> Abrir todos</span><small>1 Diamante</small>
+                    aria-label="Abrir todos: desbloquear a Melhoria do Baú por 1 Gema">
+                    <span><Glyph id="lock" size={12} /> Abrir todos</span><small>1 Gema</small>
                   </button>
                 : <button type="button" className="ghost opening-locked" aria-disabled="true">
                     <span>Abrir todos</span><small>libere na Oficina › Bancada</small>

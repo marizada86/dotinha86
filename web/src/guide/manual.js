@@ -122,7 +122,7 @@ export const SECTIONS = [
         "Pacote avulso (Escolher uma carta): {single_card_price} Pontos, uma cópia Comum da carta que você escolher. Até {limits.free.singles} cartas diferentes por janela de {singles_reset_hours} h. Herói e item: qualquer um. Pro-player e time que são adversários no Modo Carreira: só depois de você vencê-los; derrota não libera. Quem não é adversário em nenhuma etapa já pode ser comprado. O Pro Net não tem carta de time; os times da Carreira aparecem a partir do Campeonato Regional.",
         "Baú grátis: {limits.free.free_chests} por dia, ao lado do baú comum na Loja.",
       ] },
-      "A Loja tem quatro abas: Baús, Diamantes, Dotinha+ e Roleta. Diamantes e Roleta aparecem quando estão disponíveis.",
+      "A Loja tem quatro abas: Baús, VIP, Dotinha+ e Roleta. VIP e Roleta aparecem quando estão disponíveis.",
       "A aba Baús tem, de cima para baixo: o pacote inicial (enquanto houver), o baú grátis, o comum e o de missão, os quatro temáticos e Escolher uma carta. Passe o mouse em Chances, no canto de cada baú, para ver as chances por raridade.",
       { h: "Agora" },
       "O botão Agora, no topo de qualquer tela, lista o que há para fazer e leva à tela certa; a mesma lista fica no Início. O número do botão conta o que é de graça ou está esperando por você: baús grátis, do pacote inicial e de missão, forjas, partidas com recompensa cheia, giros, janelas do Patrocínio, itens quebrados, coleções para resgatar, votações e respostas de pedidos. Fundir e comprar baús aparecem na lista, mas não entram no número.",
@@ -130,7 +130,7 @@ export const SECTIONS = [
       "Cada baú leva cinco segundos para mostrar as cartas de costas. Clique, toque ou pressione Enter ou Espaço em uma carta para revelar a frente. Os versos Raros, Épicos e Lendários brilham na cor da raridade. Com movimento reduzido, os versos aparecem de imediato.",
       "A melhoria Mãos extras, na Bancada da Oficina, libera \"Abrir todos\" para mostrar juntos os versos da fila. Pede {perks.open_all.need} baús abertos e custa {perks.open_all.fragments} Fragmentos.",
       "A melhoria Pular abertura permite saltar a animação de um baú. Pede {perks.skip_open.need} baús abertos e custa {perks.skip_open.fragments} Fragmentos. O atalho está sempre disponível para o pacote avulso. Fechar a janela mantém as cartas na Coleção.",
-      "Quando a aba Diamantes da Loja está disponível, a Melhoria do Baú custa um Diamante e libera de uma vez Mãos extras, Pular abertura, Quick abrir e Virar todas. O desbloqueio aparece nos próprios botões trancados da abertura, com o preço e a confirmação. Virar todas mostra de uma vez as cartas do baú aberto e não entrega carta nova: elas já estão na Coleção. O que a conta já liberou por Fragmentos continua dela.",
+      "Quando a aba VIP da Loja está disponível, a Melhoria do Baú custa uma Gema e libera de uma vez Mãos extras, Pular abertura, Quick abrir e Virar todas. O desbloqueio aparece nos próprios botões trancados da abertura, com o preço e a confirmação. Virar todas mostra de uma vez as cartas do baú aberto e não entrega carta nova: elas já estão na Coleção. O que a conta já liberou por Fragmentos continua dela.",
       "No pacote avulso, \"Falta no seu deck\" abre a lista já filtrada no que falta para o deck completo.",
       "Chance de raridade de cada carta do baú: pro-players, heróis e times: Comum {rarity_odds.common|pct}, Rara {rarity_odds.rare|pct}, Épica {rarity_odds.epic|pct}, Lendária {rarity_odds.legendary|pct}. Itens: Comum {item_rarity_odds.common|pct}, Rara {item_rarity_odds.rare|pct}, Épica {item_rarity_odds.epic|pct}, Lendária {item_rarity_odds.legendary|pct}. Item forte vem sobretudo de carta avulsa e fusão. O pacote inicial não traz item Épico ou melhor, e a carta garantida da sorte acumulada não é item, exceto no Baú de Itens, que só traz itens.",
       { h: "Sorte acumulada" },
@@ -210,16 +210,16 @@ export const SECTIONS = [
   },
   {
     id: "dotaplus", title: "Dotinha+ e Marizetes", screen: "marizetes",
-    words: "vip assinatura marizetes diamantes carteira pacote cortesia skin",
+    words: "vip assinatura marizetes gemas gema diamantes carteira pacote cortesia skin",
     blocks: [
       "Dotinha+ é a assinatura do jogo. Ela muda só a progressão; a conta do combate é a mesma para todos.",
       { list: [
         "Recompensa das partidas {vip_reward_mult|delta} (Pontos, Fragmentos e XP do pro-player) e 1ª vitória nas etapas {vip_first_clear_mult|delta}.",
         "Limites do dia maiores (veja Moedas e lojas).",
         "Fechar o Campeonato Regional dá {vip_trial_days} dias de cortesia, uma vez por conta.",
-        "Quando a aba Diamantes da Loja está disponível, ela mostra os planos e os preços em Diamantes. Os dias somam ao que restar e não há renovação automática.",
+        "Quando a aba VIP da Loja está disponível, ela mostra os planos e os preços em Gemas. Os dias somam ao que restar e não há renovação automática.",
       ] },
-      "Na aba Diamantes da Loja, eles também compram skins e melhorias elegíveis da Oficina. Marizetes ficam na carteira Marizverso. Cotações antigas mantêm o valor e a moeda da confirmação original.",
+      "Na aba VIP da Loja, eles também compram skins e melhorias elegíveis da Oficina. Marizetes ficam na carteira Marizverso. Cotações antigas mantêm o valor e a moeda da confirmação original.",
     ],
   },
 ];
@@ -243,7 +243,7 @@ const FIGHTS = {
       { h: "Chance estimada de vitória" },
       "A faixa colorida no alto da batalha mostra a chance estimada de cada time vencer, e as duas percentagens sempre somam cem. Ela usa só o que já aconteceu até aquele instante: torres e trono, heróis vivos, abates, itens comprados e a fase. No começo fica perto de meio a meio, porque o fim da partida pesa mais do que a largada. É uma estimativa e não uma garantia: só o fim da batalha mostra o resultado. Replays antigos, feitos antes dessa estimativa, mostram apenas a vantagem em dano nas torres.",
       { h: "Fechar a batalha no meio" },
-      "Depois que a partida começa, ela já está registrada: o resultado, as recompensas e o desgaste valem desde o primeiro instante. Fechar a janela não cancela nada nem encurta a espera. A tela fica travada com um contador até acabar o tempo do combate, e então o botão Resultado da Partida libera. Quem tem a Melhoria Batalha rápida pode pular a espera e ir direto ao resultado. A partida de ensaio com Diamantes de teste, entre dois jogadores, funciona igual: ao iniciar, o resultado já está decidido e a batalha abre; fechar a janela trava a tela até o fim do combate, e a lista dessas partidas tem o botão Ver batalha para rever sem trava.",
+      "Depois que a partida começa, ela já está registrada: o resultado, as recompensas e o desgaste valem desde o primeiro instante. Fechar a janela não cancela nada nem encurta a espera. A tela fica travada com um contador até acabar o tempo do combate, e então o botão Resultado da Partida libera. Quem tem a Melhoria Batalha rápida pode pular a espera e ir direto ao resultado. A partida de ensaio com Gemas de teste, entre dois jogadores, funciona igual: ao iniciar, o resultado já está decidido e a batalha abre; fechar a janela trava a tela até o fim do combate, e a lista dessas partidas tem o botão Ver batalha para rever sem trava.",
       "Se a aba fechar ou a conexão cair antes de a batalha terminar, a partida continua contada. Na próxima vez aparece o aviso de batalha não vista, com Ver resultado, Assistir e Dispensar. Ver o resultado de uma partida também limpa o aviso das anteriores. O aviso não adianta quem venceu e vale para as partidas do último dia.",
       { h: "Batalha rápida" },
       "Assista {perks.replay_fast.need} batalhas até o fim e use {perks.replay_fast.fragments} Fragmentos na Bancada para liberar a velocidade dobrada e Ir para o resultado nas batalhas novas. Rever pelo histórico tem os controles livres. Ao repetir uma etapa vencida da Carreira, a primeira exibição é resumida.",
@@ -324,7 +324,7 @@ const WHEEL_SECTION = {
 };
 
 // --- Patrocínio (PLAN-DOTA86-064) --------------------------------------------------------------------------------
-// A seção só existe com o Patrocínio ligado (`sponsorship_on`). Só Pontos; nada de Fragmentos, Diamantes ou Marizetes.
+// A seção só existe com o Patrocínio ligado (`sponsorship_on`). Só Pontos; nada de Fragmentos, Gemas ou Marizetes.
 const SPONSORSHIP_SECTION = {
   id: "patrocinio", title: "Patrocínio", screen: "elenco",
   words: "patrocinio renda passiva janela resgatar pontos time pro-player carta faixa",
@@ -377,25 +377,25 @@ const WALL_SECTION = {
   ],
 };
 
-// Roleta pagando Diamantes (PLAN-DOTA86-073): muda só o prêmio que antes era o mês de Dotinha+ (`wheel_diamonds`).
+// Roleta pagando Gemas (PLAN-DOTA86-073): muda só o prêmio que antes era o mês de Dotinha+ (`wheel_diamonds`).
 const diamondBlock = (b) => {
   if (b?.list) return { ...b, list: b.list.map((line) => (line.startsWith("Um mês de Dotinha+")
-    ? "{wheel.diamonds} Diamantes: {wheel.odds.vip|chance}." : line)) };
-  if (b?.h === "Dotinha+ na Roleta") return { h: "Diamantes na Roleta" };
+    ? "{wheel.diamonds} Gemas: {wheel.odds.vip|chance}." : line)) };
+  if (b?.h === "Dotinha+ na Roleta") return { h: "Gemas na Roleta" };
   if (typeof b === "string" && b.startsWith("Só para quem fechou o Campeonato Regional. São {wheel.vip_days}"))
-    return "Só para quem fechou o Campeonato Regional. São {wheel.diamonds} Diamantes, usados na aba Diamantes da Loja, no máximo uma vez a cada {wheel.vip_cooldown_days} dias. Quando o prêmio fica indisponível, a chance dele é dividida entre os pacotes, os baús e a Carta da Semana.";
+    return "Só para quem fechou o Campeonato Regional. São {wheel.diamonds} Gemas, usadas na aba VIP da Loja, no máximo uma vez a cada {wheel.vip_cooldown_days} dias. Quando o prêmio fica indisponível, a chance dele é dividida entre os pacotes, os baús e a Carta da Semana.";
   return b;
 };
 const wheelSection = (n) => (n.wheel_diamonds ? { ...WHEEL_SECTION, blocks: WHEEL_SECTION.blocks.map(diamondBlock) } : WHEEL_SECTION);
 
-// Porta dos Diamantes aberta (PLAN-DOTA86-073, L4): nada mais é vendido em Marizetes (`diamonds_only`).
+// Porta das Gemas aberta (PLAN-DOTA86-073, L4): nada mais é vendido em Marizetes (`diamonds_only`).
 const DIAMOND_TEXT = [
   ["Com conta Marizverso e a venda ligada, há um segundo caminho: um Marizete libera na hora, sem o uso e sem Fragmentos (cada vaga de deck também).",
-    "Há um segundo caminho: na aba Diamantes da Loja, um Diamante libera na hora, sem o uso e sem Fragmentos (cada vaga de deck também)."],
-  ["queimar carta que não é da Forja e Marizetes sempre confirmam.", "queimar carta que não é da Forja e gastar Diamantes sempre confirmam."],
-  ["Quando a aba Diamantes da Loja está disponível, ela mostra os planos e os preços em Diamantes.", "O Dotinha+ é comprado com Diamantes, na aba Diamantes da Loja."],
+    "Há um segundo caminho: na aba VIP da Loja, uma Gema libera na hora, sem o uso e sem Fragmentos (cada vaga de deck também)."],
+  ["queimar carta que não é da Forja e Marizetes sempre confirmam.", "queimar carta que não é da Forja e gastar Gemas sempre confirmam."],
+  ["Quando a aba VIP da Loja está disponível, ela mostra os planos e os preços em Gemas.", "O Dotinha+ é comprado com Gemas, na aba VIP da Loja."],
   ["Marizetes ficam na carteira Marizverso. Cotações antigas mantêm o valor e a moeda da confirmação original.",
-    "Marizetes servem só para virar Diamantes, um por um, na tela Dotinha+, sem volta. Compras antigas mantêm o valor e a moeda da confirmação original."],
+    "Marizetes servem só para virar Gemas, um por um, na tela Dotinha+, sem volta. Compras antigas mantêm o valor e a moeda da confirmação original."],
 ];
 const diamondText = (text) => DIAMOND_TEXT.reduce((out, [from, to]) => out.replace(from, to), text);
 const diamondsOnly = (s) => ({

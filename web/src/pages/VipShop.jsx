@@ -5,9 +5,9 @@ import { Glyph } from "../Icons.jsx";
 import HelpLink from "../guide/HelpLink.jsx";
 import "./vip-shop.css";
 
-export const diamonds = (price) => `${price} ${price === 1 ? "Diamante" : "Diamantes"}`;
+export const diamonds = (price) => `${price} ${price === 1 ? "Gema" : "Gemas"}`;
 
-// Compra em Diamantes com confirmação. O hook serve ao botão da Loja VIP e aos controles bloqueados de outras telas
+// Compra em Gemas com confirmação. O hook serve ao botão da Loja VIP e aos controles bloqueados de outras telas
 // (o baú, a Oficina): quem chama decide onde o gatilho fica, a regra de compra é uma só.
 export function useDiamondBuy(ctx, sku, { inline = false, onPurchase } = {}) {
   const active = useRef(false);
@@ -98,7 +98,7 @@ export function DiamondBuy({ ctx, sku, offer, label, onPurchase, inline = false 
     </section>;
   }
   return <button type="button" disabled={busy || offer?.owned} className="primary vip-buy" onClick={() => buy()}>
-    <Glyph id="crystal" size={15} /> {busy ? "Aguarde…" : label ?? `Comprar por ${diamonds(offer?.price ?? 1)}`}
+    <Glyph id="gem" size={15} /> {busy ? "Aguarde…" : label ?? `Comprar por ${diamonds(offer?.price ?? 1)}`}
   </button>;
 }
 
@@ -124,12 +124,12 @@ export default function VipShop({ ctx }) {
   const checkout = (item, inline = false) => <DiamondBuy ctx={ctx} sku={item.sku} offer={item} onPurchase={load} inline={inline} />;
 
   return <div className="grid vip-shop">
-    <header className="row page-head"><h1>Diamantes</h1><HelpLink ctx={ctx} place="loja-vip" /></header>
+    <header className="row page-head"><h1>VIP</h1><HelpLink ctx={ctx} place="loja-vip" /></header>
     {error && <p className="error" role="alert">{error}</p>}
-    {data && !data.enabled && <p className="muted">Compra em Diamantes indisponível neste ambiente.</p>}
+    {data && !data.enabled && <p className="muted">Compra em Gemas indisponível neste ambiente.</p>}
     {data?.enabled && <>
-      <section className="panel row vip-wallet" aria-label="Carteira de Diamantes">
-        <p><Glyph id="crystal" size={20} /> <b>{diamonds(data.available)}</b>{data.sandbox && " · saldo de teste"}</p>
+      <section className="panel row vip-wallet" aria-label="Carteira de Gemas">
+        <p><Glyph id="gem" size={20} /> <b>{diamonds(data.available)}</b>{data.sandbox && " · saldo de teste"}</p>
         <a href="#/marizetes">{data.conversion_available ? "Converter Marizetes" : "Carteira Marizverso"}</a>
       </section>
       <section className="grid" aria-labelledby="vip-plus">

@@ -43,6 +43,7 @@ class Catalog:
     combat_v2: bool = False       # preços e regras de build do PLAN-DOTA86-075
     item_fx: dict = field(default_factory=dict)    # mecânicas dos itens na luta (lotes G e H, só com combat_v2)
     counters: dict = field(default_factory=dict)   # (herói com vantagem, herói contra) -> força (E-F, só com combat_v2)
+    farm_profile: dict = field(default_factory=dict)   # herói -> (índice de last hits, índice de XP) (PLAN-077 N1, só com combat_v2)
 
     # Circulação (PLAN-DOTA86-025 R3a): `pros`/`teams` seguem com tudo (contas antigas, drops, pedidos, replays);
     # `visible_*` é só o que está em circulação "beta", para telas e contagens que escondem as Lendas.
@@ -154,6 +155,20 @@ def _combat_v2(path: Path, items: dict[str, Item]) -> dict[str, Item]:
                        positions=tuple(roles[k]), passive=passive(i)) for k, i in items.items()}
 
 
+def _farm_profile(path: Path, heroes) -> dict:
+    """PLAN-077 N1: quanto cada herói farma em relação à posição dele: { herói: (lh_index, xp_index) }."""
+    with open(path / "farm_profile.json", encoding="utf-8") as f:
+        rows = json.load(f)["heroes"]
+    out = {}
+    for hid, v in rows.items():
+        if hid not in heroes:
+            raise CatalogError(f"farm_profile: herói desconhecido {hid}")
+        if not (0.5 <= v["lh_index"] <= 1.5 and 0.8 <= v["xp_index"] <= 1.2):
+            raise CatalogError(f"farm_profile: índice fora da faixa em {hid}")
+        out[hid] = (float(v["lh_index"]), float(v["xp_index"]))
+    return out
+
+
 def _counters(path: Path, heroes) -> dict:
     """Vantagens entre heróis (PLAN-075 §5): { (quem tem vantagem, contra quem): 0,03 leve ou 0,06 forte }."""
     with open(path / "counters.json", encoding="utf-8") as f:
@@ -247,4 +262,4 @@ def load_catalog(path: str | Path = DEFAULT_SEED, combat_v2: bool | None = None)
         items = _combat_v2(path, items)
 
     return Catalog(heroes, items, pros, teams, v2, load_item_fx(path, items) if v2 else {},
-                   _counters(path, heroes) if v2 else {})
+                   _counters(path, heroes) if v2 else {}, _farm_profile(path, heroes) if v2 else {})

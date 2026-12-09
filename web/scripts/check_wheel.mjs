@@ -23,10 +23,10 @@ for (const table of [odds, withoutVip]) {
 }
 assert.equal(wheelStop(wheelSlices(odds), "fragments_1"), null);
 
-// PLAN-DOTA86-073: em Diamantes muda só o rótulo da fatia do prêmio; as fatias e a ordem são as mesmas
-const comDiamantes = wheelSlices(odds, undefined, 3);
-assert.deepEqual(comDiamantes.map(([id]) => id), wheelSlices(odds).map(([id]) => id));
-assert.deepEqual(comDiamantes.find(([id]) => id === "vip").slice(1, 3), ["3 Diam.", "3 Diamantes"]);
+// PLAN-DOTA86-073: em Gemas muda só o rótulo da fatia do prêmio; as fatias e a ordem são as mesmas
+const comGemas = wheelSlices(odds, undefined, 3);
+assert.deepEqual(comGemas.map(([id]) => id), wheelSlices(odds).map(([id]) => id));
+assert.deepEqual(comGemas.find(([id]) => id === "vip").slice(1, 3), ["3 Gemas", "3 Gemas"]);
 assert.equal(prizeName("vip", null), "1 mês de Dotinha+");
 
 const entries = new Map();

@@ -18,7 +18,7 @@ const TOKENS = [
   ["fragmento", "Fragmentos"], ["brasa", "marca e ornamento"], ["forca", "Força"], ["agilidade", "Agilidade"],
   ["inteligencia", "Inteligência"], ["comum", "Comum"], ["rara", "Rara"], ["epica", "Épica"], ["lendaria", "Lendária"],
 ];
-const ICONS = ["coin", "crystal", "chest", "anvil", "tower-1", "tower-2", "tower-3", "throne", "swords", "shield-ok",
+const ICONS = ["coin", "crystal", "gem", "chest", "anvil", "tower-1", "tower-2", "tower-3", "throne", "swords", "shield-ok",
   "shield-broken", "crown-plus", "gear-broken", "alert", "menu", "close"];
 
 // Guia vivo da bíblia visual (§12), rota interna #/biblia, fora do menu.

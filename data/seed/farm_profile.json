@@ -1,0 +1,246 @@
+{
+ "_fonte": "Dotabuff, heróis, visão Economia (7 dias, Escolha Livre, todas as faixas e posições), lida em 2026-12-09. Só índices derivados.",
+ "_metodo": "lh_index = (LH do herói / média da posição principal dele)^0,75, limitado a 0,6..1,4; xp_index = (XPM / média da posição)^0,5, limitado a 0,85..1,15. O filtro de posição do site não respondeu sem login: índices pela mistura de posições.",
+ "heroes": {
+  "anti_mage": {
+   "lh_index": 1.13,
+   "xp_index": 1.05
+  },
+  "spectre": {
+   "lh_index": 0.96,
+   "xp_index": 1.03
+  },
+  "medusa": {
+   "lh_index": 1.17,
+   "xp_index": 1.0
+  },
+  "phantom_assassin": {
+   "lh_index": 0.97,
+   "xp_index": 1.03
+  },
+  "juggernaut": {
+   "lh_index": 1.03,
+   "xp_index": 1.01
+  },
+  "faceless_void": {
+   "lh_index": 1.0,
+   "xp_index": 1.01
+  },
+  "luna": {
+   "lh_index": 1.22,
+   "xp_index": 1.03
+  },
+  "drow_ranger": {
+   "lh_index": 0.93,
+   "xp_index": 0.97
+  },
+  "kez": {
+   "lh_index": 0.95,
+   "xp_index": 1.02
+  },
+  "gyrocopter": {
+   "lh_index": 0.7,
+   "xp_index": 0.91
+  },
+  "terrorblade": {
+   "lh_index": 1.05,
+   "xp_index": 0.96
+  },
+  "lone_druid": {
+   "lh_index": 0.85,
+   "xp_index": 0.96
+  },
+  "invoker": {
+   "lh_index": 0.79,
+   "xp_index": 0.95
+  },
+  "storm_spirit": {
+   "lh_index": 1.04,
+   "xp_index": 1.02
+  },
+  "ember_spirit": {
+   "lh_index": 0.93,
+   "xp_index": 1.0
+  },
+  "puck": {
+   "lh_index": 0.94,
+   "xp_index": 1.0
+  },
+  "queen_of_pain": {
+   "lh_index": 0.95,
+   "xp_index": 1.0
+  },
+  "templar_assassin": {
+   "lh_index": 1.28,
+   "xp_index": 1.05
+  },
+  "shadow_fiend": {
+   "lh_index": 1.16,
+   "xp_index": 1.02
+  },
+  "tinker": {
+   "lh_index": 1.26,
+   "xp_index": 1.07
+  },
+  "pangolier": {
+   "lh_index": 1.0,
+   "xp_index": 0.99
+  },
+  "lina": {
+   "lh_index": 0.95,
+   "xp_index": 0.98
+  },
+  "windranger": {
+   "lh_index": 0.75,
+   "xp_index": 0.94
+  },
+  "tiny": {
+   "lh_index": 0.9,
+   "xp_index": 0.97
+  },
+  "axe": {
+   "lh_index": 0.94,
+   "xp_index": 1.01
+  },
+  "mars": {
+   "lh_index": 0.99,
+   "xp_index": 1.01
+  },
+  "centaur_warrunner": {
+   "lh_index": 0.93,
+   "xp_index": 0.96
+  },
+  "tidehunter": {
+   "lh_index": 0.92,
+   "xp_index": 0.99
+  },
+  "dark_seer": {
+   "lh_index": 1.09,
+   "xp_index": 0.99
+  },
+  "timbersaw": {
+   "lh_index": 1.04,
+   "xp_index": 1.03
+  },
+  "nature_s_prophet": {
+   "lh_index": 1.28,
+   "xp_index": 0.99
+  },
+  "underlord": {
+   "lh_index": 0.96,
+   "xp_index": 0.98
+  },
+  "doom": {
+   "lh_index": 0.95,
+   "xp_index": 0.99
+  },
+  "largo": {
+   "lh_index": 0.69,
+   "xp_index": 0.94
+  },
+  "primal_beast": {
+   "lh_index": 0.99,
+   "xp_index": 1.02
+  },
+  "sand_king": {
+   "lh_index": 1.18,
+   "xp_index": 1.07
+  },
+  "tusk": {
+   "lh_index": 0.78,
+   "xp_index": 0.99
+  },
+  "pudge": {
+   "lh_index": 1.04,
+   "xp_index": 1.01
+  },
+  "clockwerk": {
+   "lh_index": 0.9,
+   "xp_index": 0.97
+  },
+  "earthshaker": {
+   "lh_index": 1.4,
+   "xp_index": 1.1
+  },
+  "rubick": {
+   "lh_index": 1.0,
+   "xp_index": 1.0
+  },
+  "earth_spirit": {
+   "lh_index": 1.1,
+   "xp_index": 1.02
+  },
+  "mirana": {
+   "lh_index": 1.12,
+   "xp_index": 1.0
+  },
+  "shadow_shaman": {
+   "lh_index": 0.8,
+   "xp_index": 0.96
+  },
+  "hoodwink": {
+   "lh_index": 0.94,
+   "xp_index": 0.99
+  },
+  "bounty_hunter": {
+   "lh_index": 0.6,
+   "xp_index": 0.97
+  },
+  "snapfire": {
+   "lh_index": 1.26,
+   "xp_index": 1.01
+  },
+  "dark_willow": {
+   "lh_index": 0.68,
+   "xp_index": 0.97
+  },
+  "lion": {
+   "lh_index": 0.85,
+   "xp_index": 1.02
+  },
+  "crystal_maiden": {
+   "lh_index": 1.04,
+   "xp_index": 1.02
+  },
+  "witch_doctor": {
+   "lh_index": 0.67,
+   "xp_index": 0.99
+  },
+  "ancient_apparition": {
+   "lh_index": 0.91,
+   "xp_index": 1.01
+  },
+  "dazzle": {
+   "lh_index": 0.87,
+   "xp_index": 1.0
+  },
+  "lich": {
+   "lh_index": 0.9,
+   "xp_index": 1.01
+  },
+  "jakiro": {
+   "lh_index": 1.18,
+   "xp_index": 1.01
+  },
+  "warlock": {
+   "lh_index": 1.26,
+   "xp_index": 0.96
+  },
+  "winter_wyvern": {
+   "lh_index": 0.9,
+   "xp_index": 1.0
+  },
+  "enchantress": {
+   "lh_index": 1.16,
+   "xp_index": 1.05
+  },
+  "chen": {
+   "lh_index": 1.14,
+   "xp_index": 0.93
+  },
+  "io": {
+   "lh_index": 1.07,
+   "xp_index": 1.0
+  }
+ }
+}

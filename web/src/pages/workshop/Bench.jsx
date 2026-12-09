@@ -76,7 +76,7 @@ export default function Bench({ ctx, run }) {
   return (
     <section className="panel grid">
       <p className="small muted" style={{ margin: 0 }}>Melhorias facilitam a rotina e nunca dão poder de combate. Cada uma pede uso e custa Fragmentos
-        {me.vip_shop && ". Também podem ser liberadas por 1 Diamante"}
+        {me.vip_shop && ". Também podem ser liberadas por 1 Gema"}
         {me.account === "marizverso" && perks.some((x) => x.marizetes)
           ? <>; se preferir, <MarizeteIcon size={14} /> 1 Marizete libera na hora.</> : "."}</p>
       {perks.map((x) => {
@@ -102,7 +102,7 @@ export default function Bench({ ctx, run }) {
                   {why && <span className="small muted">{why}</span>}
                 </div>
                 {eligible && <DiamondBuy ctx={ctx} sku={eligible.sku}
-                  label={kit ? `Desbloquear ${kit.label} por 1 Diamante` : "Desbloquear por 1 Diamante"}
+                  label={kit ? `Desbloquear ${kit.label} por 1 Gema` : "Desbloquear por 1 Gema"}
                   onPurchase={async () => setPerks(await api("perks"))} />}
                 {(!me.vip_shop || vip.length > 0) && me.account === "marizverso" && x.marizetes &&
                   <PaidPerk perk={x} paid={paid} />}

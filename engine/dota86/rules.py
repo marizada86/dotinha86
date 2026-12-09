@@ -185,6 +185,8 @@ SUPER_CREEPS = {"melee": (23.0, 0.0, 25), "ranged": (22.0, 0.0, 22)}   # quem pe
 WAVE_MELEE, WAVE_RANGED, SIEGE_EVERY, WAVES_PER_MIN = 3, 1, 10, 2
 CREEP_GROWTH_EVERY = 7.5
 LH_PER_MIN = {"early": 6, "mid": 7, "late": 8, "superlate": 8}         # de quem está farmando
+# PLAN-077 N1 (provisório, combate novo): aproxima a fatia de last hits por posição da do Dotabuff (33/26/22/11/8%)
+LH_POS_WEIGHT = {1: 1.08, 2: 0.96, 3: 0.79, 4: 1.25, 5: 1.35}
 EARLY_LANE_GROUPS = ((1, 5), (2,), (3, 4))
 FARM_AWAY = {"lane": 0.5, "skirmish": 0.75, "teamfight": 1.25}         # minutos sem farm depois de lutar (D15)
 KILL_GOLD_BASE, KILL_GOLD_PER_LEVEL, FIRST_BLOOD_GOLD = 100.0, 10.0, 100.0

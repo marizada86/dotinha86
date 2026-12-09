@@ -135,7 +135,7 @@ def _period(p, kind, start, end, counts, today, granted, linked):
     return {"period": start.isoformat(), "done": done, "target": target, "status": status,
             "days_remaining": max(0, (end - max(start, today)).days),
             "reward": E.CHEST_PRICE if kind == "week" else MONTHLY_PRIZE,
-            "currency": "Pontos" if kind == "week" else "Diamantes" if diamonds else "Marizetes"}
+            "currency": "Pontos" if kind == "week" else "Gemas" if diamonds else "Marizetes"}
 
 
 def _legacy(p, today, cutoff):

@@ -3,6 +3,7 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { AT, ANC, BASE, PATHS, PLATEAU, RACKS_AT, RAMP_AT, TREES, VIEW, fightSpot, inPolygon, onPlateau, point, ramp } from "../src/battle/mapGeometry.js";
+import { advantageSeries, creepLabel, goldDeltas, multiName, slotVar, streakName, streakSummary, streaks, timelineEvents, walk } from "../src/battle/heroState.js";
 import { MS, PHASE_NAME, farmFor, highlights, levels, buildBeats, frame, hitStructure, inventory, isTeamfight, outcome, pastEntries, reviewBeat, score, SHORT_MS, shortBeats, totalMs, verdict, winChance } from "../src/battle/timeline.js";
 
 const load = (name) => JSON.parse(readFileSync(fileURLToPath(new URL(`../../tests/fixtures/${name}`, import.meta.url)), "utf8"));
@@ -191,6 +192,56 @@ check(TREES.length > 50 && TREES.every((p) => !onPlateau("A", p) && !onPlateau("
   check(up.ramp && onPlateau("A", [up.x + up.t[0] * -30, up.y + up.t[1] * -30]) && !onPlateau("A", [up.x + up.t[0] * 30, up.y + up.t[1] * 30]), "mapa: luta com high-ground de A fora da rampa");
   check(upB.ramp && onPlateau("B", [upB.x + upB.t[0] * 30, upB.y + upB.t[1] * 30]), "mapa: luta com high-ground de B fora da rampa");
   check(inPolygon([10, 10], [[0, 0], [20, 0], [20, 20], [0, 20]]), "mapa: inPolygon");
+}
+
+// PLAN-DOTA86-077: cor de slot, sequências, multi-abates, variações de ouro, linha do tempo e gráfico.
+{
+  const css = readFileSync(fileURLToPath(new URL("../src/styles.css", import.meta.url)), "utf8");
+  const slots = [1, 2, 3, 4, 5].map((n) => css.match(new RegExp(`--slot-${n}: *(#[0-9a-fA-F]{6})`))?.[1]);
+  check(slots.every(Boolean), "slot sem cor em styles.css");
+  const lum = (hex) => {
+    const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  };
+  const dist = (a, b) => Math.hypot(...[1, 3, 5].map((i) => parseInt(a.slice(i, i + 2), 16) - parseInt(b.slice(i, i + 2), 16)));
+  for (const hex of slots.filter(Boolean)) check((lum(hex) + 0.05) / (lum("#1c1f24") + 0.05) >= 4.5, `slot ${hex} sem contraste 4,5:1 no fundo`);
+  for (let i = 0; i < 5; i++) for (let j = i + 1; j < 5; j++) if (slots[i] && slots[j]) check(dist(slots[i], slots[j]) > 100, `slots ${i + 1} e ${j + 1} parecidos demais`);
+  check(slotVar(3) === "var(--slot-3)", "slotVar");
+  check(streakName(2) === null && streakName(3) && streakName(10) === streakName(14) && multiName(1) === null && multiName(5) === multiName(7), "nomes de sequência e multi-abate");
+  check(creepLabel("mega") === "mega" && creepLabel("super") === "super" && creepLabel("x") === "normal", "creepLabel");
+  let ended3 = 0;
+  for (const rp of v2) {
+    const beats = buildBeats(rp);
+    const { records } = walk(rp.events.map((f) => ({ f, kills: f.kills, shots: f.shots ?? [] })));
+    const flat = rp.events.flatMap((f) => f.kills);
+    check(records.length === flat.length, "walk perdeu abates");
+    records.forEach((r, i) => {
+      if (r.ended >= 3) ended3 += 1;
+      check((flat[i].streak ?? 0) === (r.ended >= 3 ? r.ended : 0) || (flat[i].streak ?? 0) === r.ended, `sequência encerrada não bate com o motor (${r.ended} contra ${flat[i].streak})`);
+      check(r.now === 0 || r.now >= 1, "sequência negativa");
+    });
+    const best = streakSummary(rp);
+    check(Object.values(best).every((b) => b.streak >= 1 && b.multi >= 1), "resumo de sequências incompleto");
+    const series = advantageSeries(rp);
+    check(series.length === rp.events.length + 1 && series[0].gold === 0, "série de vantagem");
+    check(timelineEvents(rp, (side, pos) => `${side}${pos}`).every((e, i, a) => i === 0 || a[i - 1].t <= e.t), "linha do tempo fora de ordem");
+    // ouro: o que o cartão mostra bate com os abates do replay
+    beats.forEach((beat, bi) => {
+      if (beat.kind !== "fight") return;
+      const view = frame(rp, beat, 1);
+      const d = goldDeltas(rp, beat, view);
+      const got = Object.values(d).flat().filter((x) => x.kind === "kill").reduce((n, x) => n + x.amount, 0);
+      const want = view.kills.reduce((n, k) => n + (k.killer ? k.gold : 0), 0);
+      check(Math.abs(got - want) <= 5 * 3, `ouro de abate na batida ${bi}: ${got} contra ${want}`);
+      check(Object.values(d).flat().every((x) => x.kind !== "death" || x.amount < 0), "perda de ouro positiva");
+      const st = streaks(rp, beat, view);
+      check(Object.values(st.streak).every((n) => n >= 0), "sequência atual negativa");
+    });
+    const end = score(rp, beats.at(-1), frame(rp, beats.at(-1), 1));
+    for (const side of ["A", "B"]) for (const r of rp.stats[side]) check(end[`${side}${r.pos}`].a === r.assists, `assistências de ${side}${r.pos} não batem`);
+    for (const e of rp.events) for (const side of ["A", "B"]) check(e.farm.cash[side].every((c, i) => c >= 0 && c <= e.farm.gold[side][i] + 1), "ouro em caixa maior que o patrimônio");
+  }
+  check(ended3 > 0, "nenhuma sequência encerrada nas amostras: o teste não cobre o Shutdown");
 }
 
 if (fails.length) {

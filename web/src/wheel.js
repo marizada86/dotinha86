@@ -14,12 +14,12 @@ const PRIZES = [
 ];
 export const PRIZE_NAMES = Object.fromEntries(PRIZES.map(([id, , name]) => [id, name]));
 
-// Com a Roleta pagando Diamantes, a fatia "vip" troca só de rótulo (mesma chance). `diamonds` vem do servidor.
-export const prizeName = (id, diamonds) => (id === "vip" && diamonds ? `${diamonds} Diamantes` : PRIZE_NAMES[id] ?? id);
+// Com a Roleta pagando Gemas, a fatia "vip" troca só de rótulo (mesma chance). `diamonds` vem do servidor.
+export const prizeName = (id, diamonds) => (id === "vip" && diamonds ? `${diamonds} Gemas` : PRIZE_NAMES[id] ?? id);
 
 export function wheelSlices(odds, winner, diamonds) {
   return PRIZES.filter(([id]) => odds.has(id) || id === winner)
-    .map((slice) => (slice[0] === "vip" && diamonds ? ["vip", `${diamonds} Diam.`, prizeName("vip", diamonds), "vip"] : slice));
+    .map((slice) => (slice[0] === "vip" && diamonds ? ["vip", `${diamonds} Gemas`, prizeName("vip", diamonds), "vip"] : slice));
 }
 
 export function wheelStop(slices, winner, rotation = 0) {
