@@ -22,7 +22,7 @@ function prizeText(r) {
   if (!r) return "";
   if (r.amount) return `${r.amount} ${r.amount === 1 ? "Fragmento" : "Fragmentos"}`;
   if (r.prize === "pack_position") return `${NAME[r.prize]} (Pos ${r.position})`;
-  if (r.diamonds) return `${r.diamonds} Diamantes`;
+  if (r.diamonds) return `${r.diamonds} Gemas`;
   if (r.prize === "vip" && r.subscriber_until) return `1 mês de Dotinha+, válido até ${day(r.subscriber_until)}`;
   return NAME[r.prize] ?? r.prize;
 }
@@ -270,10 +270,10 @@ export default function Wheel({ ctx }) {
           </tbody>
         </table>
         {wheel.vip.reason === "amateur" && (
-          <p className="small muted">{diamonds ? `O prêmio de ${diamonds} Diamantes` : "O mês de Dotinha+"} entra na sua roda depois que você fechar o Campeonato Regional. Até lá, a chance dele é dividida entre os pacotes, os baús e a Carta da Semana.</p>
+          <p className="small muted">{diamonds ? `O prêmio de ${diamonds} Gemas` : "O mês de Dotinha+"} entra na sua roda depois que você fechar o Campeonato Regional. Até lá, a chance dele é dividida entre os pacotes, os baús e a Carta da Semana.</p>
         )}
         {wheel.vip.reason === "cooldown" && (
-          <p className="small muted">{diamonds ? `O prêmio de ${diamonds} Diamantes` : "O mês de Dotinha+"} volta à sua roda em {day(wheel.vip.again_on)}. Até lá, a chance dele é dividida entre os pacotes, os baús e a Carta da Semana.</p>
+          <p className="small muted">{diamonds ? `O prêmio de ${diamonds} Gemas` : "O mês de Dotinha+"} volta à sua roda em {day(wheel.vip.again_on)}. Até lá, a chance dele é dividida entre os pacotes, os baús e a Carta da Semana.</p>
         )}
         <p className="small muted" style={{ margin: 0 }}>
           Baús e pacotes da roleta não gastam o limite diário de baús e não contam na sorte acumulada. Giro não se compra.

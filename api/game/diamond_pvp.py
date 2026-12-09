@@ -98,7 +98,7 @@ def invite(player, nick, deck, stake, nonce, *, confirmed=False):
     if not available_to(player):
         raise S.GameError("Convites de teste indisponíveis.")
     if type(stake) is not int or not STAKE_STEP <= stake <= STAKE_MAX or stake % STAKE_STEP:
-        raise S.GameError("Escolha um múltiplo de 5 entre 5 e 25 Diamantes.")
+        raise S.GameError("Escolha um múltiplo de 5 entre 5 e 25 Gemas.")
     if type(deck) is not int or deck <= 0 or not isinstance(nick, str) or confirmed is not True:
         raise S.GameError("Informe o nick e o deck salvo e confirme os termos.")
     nonce = UUID(str(nonce))

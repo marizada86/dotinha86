@@ -151,7 +151,7 @@ def product_info(product: str) -> dict:
 
 
 def envelope(intent: WalletIntent) -> dict:
-    product = ({"label": "Diamantes", "price": intent.quantity} if intent.product == diamonds.PRODUCT
+    product = ({"label": "Gemas", "price": intent.quantity} if intent.product == diamonds.PRODUCT
                else product_info(intent.product))
     return {"id": str(intent.pk), "product": intent.product, "label": product["label"], "quantity": intent.quantity,
             "price": intent.price if intent.price is not None else product["price"], "currency": "Marizetes",

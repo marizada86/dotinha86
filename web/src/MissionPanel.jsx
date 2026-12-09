@@ -20,7 +20,7 @@ const dateLabel = (date) => date.split("-").reverse().join("/");
 const prizeLabel = ({ chests, fragments, diamonds }) => [
   chests ? `${chests} ${chests === 1 ? "baú" : "baús"}` : null,
   fragments ? `${fragments} Fragmentos` : null,
-  diamonds ? `${diamonds} Diamantes` : null,
+  diamonds ? `${diamonds} Gemas` : null,
 ].filter(Boolean).join(" + ");
 
 export default function MissionPanel({ ctx }) {
@@ -87,12 +87,12 @@ export default function MissionPanel({ ctx }) {
               </li>
             ))}
           </ol>
-          {cycle.diamond_lost && <p className="small warn">Uma semana ficou abaixo da meta. Os Diamantes voltam a ficar disponíveis no próximo ciclo.</p>}
+          {cycle.diamond_lost && <p className="small warn">Uma semana ficou abaixo da meta. As Gemas voltam a ficar disponíveis no próximo ciclo.</p>}
           {[cycle, ...previous].map((item) => {
             const rewards = item === cycle ? item.rewards : item.rewards.filter((reward) => reward.status === "claimable");
             return <div key={item.start} className="mission-period">
               <strong>{item === cycle ? "Recompensas do ciclo" : `Prêmios do ciclo de ${dateLabel(item.start)}`}</strong>
-              {item !== cycle && item.diamond_lost && <span className="small warn">Ciclo encerrado sem os Diamantes.</span>}
+              {item !== cycle && item.diamond_lost && <span className="small warn">Ciclo encerrado sem as Gemas.</span>}
               {rewards.map((reward) => <div className="row" key={reward.tier}>
                 <span>{reward.tier}ª semana qualificada · <b>{prizeLabel(reward)}</b></span>
                 {reward.status === "claimable" && <button type="button" className="small" disabled={Boolean(busy)}
@@ -102,7 +102,7 @@ export default function MissionPanel({ ctx }) {
             </div>;
           })}
           {me.mission_chests > 0 && <a href="#/loja">Abrir baús de missão na Loja ({me.mission_chests})</a>}
-          {me.vip_shop?.available > 0 && <a href="#/loja-vip">Usar Diamantes na Loja</a>}
+          {me.vip_shop?.available > 0 && <a href="#/loja-vip">Usar Gemas na Loja</a>}
         </section> : data.cycle_start && <p className="small">
           O novo ciclo começa em {dateLabel(data.cycle_start)}. O prêmio mensal atual só pode ser conquistado se o mês encerrar antes da mudança.
         </p>}
@@ -117,7 +117,7 @@ export default function MissionPanel({ ctx }) {
                   <span className="small">{period.done}/{period.target} dias completos{period.days_remaining > 0 && ` · ${period.days_remaining} dias contando hoje`}</span>
                   {period.status === "claimable"
                     ? <button type="button" className="small" disabled={Boolean(busy)} onClick={() => claim(kind, period.period)}>
-                      {kind === "week" ? "Resgatar Pontos" : period.currency === "Diamantes" ? "Resgatar Diamantes" : "Registrar prêmio mensal"}
+                      {kind === "week" ? "Resgatar Pontos" : period.currency === "Gemas" ? "Resgatar Gemas" : "Registrar prêmio mensal"}
                     </button>
                     : STATUS[period.status] && <span className="small muted">{STATUS[period.status]}</span>}
                 </div>)}

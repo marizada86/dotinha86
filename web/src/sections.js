@@ -3,7 +3,7 @@
 // Aba: [rota, rótulo, quando aparece?]. A chave da seção é a rota do item no menu.
 export const SECTION_TABS = {
   pvp: [["pvp", "Ranqueado"], ["pvp-diamantes", "Desafio apostado", (me) => Boolean(me.diamond_pvp)], ["pvp?aba=historico", "Histórico"]],
-  loja: [["loja", "Baús"], ["loja-vip", "Diamantes", (me) => Boolean(me.vip_shop)], ["marizetes", "Dotinha+"],
+  loja: [["loja", "Baús"], ["loja-vip", "Gemas", (me) => Boolean(me.vip_shop)], ["marizetes", "Dotinha+"],
     ["roleta", "Roleta", (me) => Boolean(me.wheel)]],
   trocas: [["trocas", "Trocas"], ["leilao", "Leilão"]],
   comunidade: [["comunidade", "Comunidade"], ["amigos", "Amigos"], ["conquistas", "Conquistas"], ["pedidos", "Pedir personagem"], ["log", "Log"]],

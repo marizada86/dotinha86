@@ -12,15 +12,15 @@ export function outcomeTone(match) {
 
 export default function MatchOutcome({ match, actions }) {
   const r = match.rewards;
-  if (r.duel) {   // duelo com Diamantes de teste (PLAN-062 Lote C): o resultado já foi liquidado no início
+  if (r.duel) {   // duelo com Gemas de teste (PLAN-062 Lote C): o resultado já foi liquidado no início
     const d = r.duel;
     return (
       <div className={`panel ${d.won ? "ok" : d.settled ? "bad" : ""}`}>
         <h2>{!d.settled ? "Empate" : d.won ? "Vitória" : "Derrota"} {REASON[match.reason] ?? ""}</h2>
         <span className="muted" data-duel-result>
-          {!d.settled ? "Participação devolvida: nenhum Diamante de teste mudou."
-            : d.won ? `+${d.prize - d.stake} Diamantes de teste (prêmio de ${d.prize}, com a participação de ${d.stake} de volta).`
-            : `−${d.stake} Diamantes de teste (a participação foi para o adversário).`}
+          {!d.settled ? "Participação devolvida: nenhuma Gema de teste mudou."
+            : d.won ? `+${d.prize - d.stake} Gemas de teste (prêmio de ${d.prize}, com a participação de ${d.stake} de volta).`
+            : `−${d.stake} Gemas de teste (a participação foi para o adversário).`}
         </span>
         <p className="small muted">Desafio apostado de teste, sem Pontos, Fragmentos ou ranking. O resultado já valia desde o início.</p>
         {actions && <div className="row" style={{ marginTop: 8 }}>{actions}</div>}

@@ -84,7 +84,7 @@ class MonthlyDiamondTests(MissionFixtures):
         self.full_february()
         with self.march():
             before = M.state(self.p)["month"][1]
-            self.assertEqual((before["status"], before["reward"], before["currency"]), ("claimable", 3, "Diamantes"))
+            self.assertEqual((before["status"], before["reward"], before["currency"]), ("claimable", 3, "Gemas"))
             for _ in range(2):
                 self.assertEqual(M.claim(self.p.pk, "month", "2028-02-01")["month"][1]["status"], "claimed")
         self.assertEqual(D.summary(self.p)["balance"], 3)

@@ -37,7 +37,7 @@ eq("Competitivo sem duelo", labels("pvp", nothing), ["Ranqueado*", "Histórico"]
 eq("Competitivo com duelo", labels("pvp-diamantes", all), ["Ranqueado", "Desafio apostado*", "Histórico"]);
 eq("Competitivo no histórico", labels("pvp", nothing, true), ["Ranqueado", "Histórico*"]);
 eq("Loja sem extras", labels("loja", nothing), ["Baús*", "Dotinha+"]);
-eq("Loja completa", labels("roleta", all), ["Baús", "Diamantes", "Dotinha+", "Roleta*"]);
+eq("Loja completa", labels("roleta", all), ["Baús", "Gemas", "Dotinha+", "Roleta*"]);
 eq("Mercado", labels("leilao/3", nothing), ["Trocas", "Leilão*"]);
 eq("Comunidade desligada", labels("avisos", nothing)[0], "Avisos*");
 eq("Comunidade ligada", labels("conquistas", all), ["Comunidade", "Amigos", "Conquistas*", "Pedir personagem", "Log"]);

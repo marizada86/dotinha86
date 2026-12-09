@@ -87,7 +87,7 @@ export default function Marizetes({ ctx }) {
         }, 2000);
       } else {
         sessionStorage.removeItem(store);
-        notify(intent.product === DIAMONDS ? `+${intent.quantity} Diamantes na sua conta` : `Compra entregue: ${intent.label}`);
+        notify(intent.product === DIAMONDS ? `+${intent.quantity} Gemas na sua conta` : `Compra entregue: ${intent.label}`);
       }
       await load(); await refresh();
     } catch (e) { fail(e); }
@@ -121,7 +121,7 @@ export default function Marizetes({ ctx }) {
     ["1ª vitória no Modo Carreira", "100%", `${Math.round(me.vip_offer.first_clear_mult * 100)}%`],
   ];
   const central = me.account === "marizverso";
-  const vipOnly = data.vip_only;           // planos só em Diamantes (conversão aberta); antes disso, os dois meios
+  const vipOnly = data.vip_only;           // planos só em Gemas (conversão aberta); antes disso, os dois meios
   const converting = quote?.product === DIAMONDS;
   const canConvert = data.enabled && data.diamonds?.conversion_available && central;
   const limit = data.snapshot?.convertible ?? data.snapshot?.balance;      // quanto este ambiente pode converter
@@ -133,7 +133,7 @@ export default function Marizetes({ ctx }) {
       {quote.state === "registered" && (
         <div className="row">
           <span>
-            {converting ? <>Converter <b>{quote.price} Marizetes</b> em <b>{quote.quantity} Diamantes</b></>
+            {converting ? <>Converter <b>{quote.price} Marizetes</b> em <b>{quote.quantity} Gemas</b></>
               : <>Orçamento ({quote.label}): <b>{quote.price} {quote.currency}</b></>} · <Countdown until={quote.expires_at} />
           </span>
           <button className="primary" disabled={busy} onClick={confirm}>{converting ? "Confirmar conversão" : "Confirmar compra"}</button>
@@ -199,7 +199,7 @@ export default function Marizetes({ ctx }) {
             ? <p><b className="ok">Dotinha+ ativo</b>{data.subscriber_until && <> até <b>{date(data.subscriber_until)}</b></>}</p>
             : <p className="muted">Você não é assinante.</p>}
           <p className="small muted">
-            {vipOnly ? "O Dotinha+ é comprado com Diamantes, na aba Diamantes da Loja." :
+            {vipOnly ? "O Dotinha+ é comprado com Gemas, na aba Gemas da Loja." :
               "Marizetes vêm de doações ao Marizverso e nunca compram Pontos, Fragmentos ou cartas avulsas."}
           </p>
           {!data.enabled && !me.vip_shop && <p className="small muted">A compra do Dotinha+ com Marizetes ainda não está disponível neste ambiente.</p>}
@@ -212,13 +212,13 @@ export default function Marizetes({ ctx }) {
 
       {(canConvert || unfinished.length > 0 || converting || (vipOnly && data.enabled)) && (
         <div className="panel grid">
-          <h3 style={{ margin: 0 }}>Converter Marizetes em Diamantes</h3>
+          <h3 style={{ margin: 0 }}>Converter Marizetes em Gemas</h3>
           <p className="small muted" style={{ margin: 0 }}>
-            1 Marizete vira 1 Diamante, para usar na aba Diamantes da Loja. Não dá para voltar atrás: Diamante não volta a ser Marizete.
-            {data.diamonds?.conversion_test && " Nesta fase de testes, os Diamantes são zerados na estreia do jogo."}
+            1 Marizete vira 1 Gema, para usar na aba Gemas da Loja. Não dá para voltar atrás: Gema não volta a ser Marizete.
+            {data.diamonds?.conversion_test && " Nesta fase de testes, as Gemas são zeradas na estreia do jogo."}
           </p>
           {vipOnly && data.enabled && <div>{wallet}</div>}
-          {me.vip_shop && <p style={{ margin: 0 }}>Você tem <b>{me.vip_shop.available} Diamantes</b>. <a href="#/loja-vip">Ir à aba Diamantes</a></p>}
+          {me.vip_shop && <p style={{ margin: 0 }}>Você tem <b>{me.vip_shop.available} Gemas</b>. <a href="#/loja-vip">Ir à aba Gemas</a></p>}
           {canConvert && (
             <form className="row" onSubmit={(e) => { e.preventDefault(); ask(DIAMONDS, wanted); }}>
               <label>Quantidade <input type="number" min="1" max={limit ?? 32767} step="1" inputMode="numeric" value={amount}
@@ -231,7 +231,7 @@ export default function Marizetes({ ctx }) {
           )}
           {unfinished.filter((i) => i.id !== quote?.id).map((i) => (
             <div className="row" key={i.id}>
-              <span>{i.quantity} Diamantes · {STATE[i.state]}</span>
+              <span>{i.quantity} Gemas · {STATE[i.state]}</span>
               <button type="button" disabled={busy || expired} onClick={() => { clear(); setQuote(i); }}>Acompanhar conversão</button>
             </div>
           ))}
@@ -245,7 +245,7 @@ export default function Marizetes({ ctx }) {
           Cada compra soma os dias ao que restar da assinatura (mês de {plus.days} dias). Sem renovação automática e sem
           reembolso. Você compra dias de Dotinha+: se as regras do Dotinha+ mudarem, valem as novas.
         </p>
-        {me.vip_shop && <a href="#/loja-vip">Ver ofertas na aba Diamantes</a>}
+        {me.vip_shop && <a href="#/loja-vip">Ver ofertas na aba Gemas</a>}
         {!vipOnly && <div className="vip-offers">
           {offers.map(([id, o]) => {
             const save = o.full_price - o.price;
@@ -294,7 +294,7 @@ export default function Marizetes({ ctx }) {
           <h3>Histórico</h3>
           {data.intents.map((i) => (
             <div className="li" key={i.id}>
-              <span className="grow">{i.product === DIAMONDS ? `${i.quantity} Diamantes` : i.label}</span>
+              <span className="grow">{i.product === DIAMONDS ? `${i.quantity} Gemas` : i.label}</span>
               <span className="small muted">{i.price} {i.currency}</span>
               <span className="tag">{STATE[i.state] ?? i.state}</span>
             </div>

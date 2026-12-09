@@ -29,14 +29,15 @@
 }
 .vip-skin-totals { gap: 0.5rem 1rem; }
 .vip-skin-totals b { white-space: nowrap; }
-.vip-buy svg, .vip-wallet svg, .vip-balance svg { color: #87ddf3; vertical-align: middle; }
+.vip-buy svg { vertical-align: middle; }
+.vip-wallet svg, .vip-balance svg { color: var(--brasa); vertical-align: middle; }   /* Gema em brasa (PLAN-DOTA86-078) */
 .top a.vip-balance {
   white-space: nowrap;
-  color: #b9edfa;
-  border-color: #42849a;
-  background: #12313e;
+  color: #f6c9ad;
+  border-color: #8f4a2a;
+  background: #331a10;
 }
-.top a.vip-balance:hover { border-color: #87ddf3; }
+.top a.vip-balance:hover { border-color: var(--brasa); }
 .vip-balance b { color: inherit; }
 @media (max-width: 420px) {
   .vip-balance-label { display: none; }
