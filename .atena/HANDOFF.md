@@ -6,8 +6,10 @@ Atena, vamos continuar o Dotinha86. Leia este contexto antes de qualquer ação.
   (**desligada**; com ela desligada o hash do motor nao muda). **Playtest unico aceito pelo dono (2026-12-09).**
   Evidencias: `evidence/LOTE-*-075.md` e `evidence/LOTES-E2B-J-075.md`; estado: `state/conversations/local-dotinha86-combate-20261208/plan.yaml`.
 - Mediana de ~52 min por partida (p95 58,6; max 65,2); 1.500/1.500 partidas terminam. Nada calibrado.
-- **Pendencias:** lista de counters do dono (`data/seed/counters.json` tem 10 relacoes provisorias; Montador e previa nao mostram a vantagem);
-  decidir duracao (tiro das torres, high-ground, x0,5 nas torres); 11 itens com numero chutado (`data/seed/item_fx.json`, lista na evidencia);
+- **Counters (2026-12-09):** lista aprovada pelo dono e commitada (`a02084c`): 50 relacoes do Dotabuff (ranked, cruzando as duas paginas
+  de cada par; limiar 2,5 pontos e 15 mil partidas; `strong` a partir de 3,5). Motivos escritos por mecanica, de memoria: revisao fina e do dono.
+  Montador e previa do adversario ainda nao mostram a vantagem (so a batalha mostra).
+- **Pendencias:** decidir duracao (tiro das torres, high-ground, x0,5 nas torres); 11 itens com numero chutado (`data/seed/item_fx.json`, lista na evidencia);
   `winchance` e indice de forca sem recalibrar (`python -B tools/win_chance_fit.py --write`); Manual, Guia e nota de patch
   (`vault/drafts/NOTA-DOTA86-006-patch-combate-novo.md`, so rascunho); regra de item quebrado (D26) nao existe no meio da partida.
 - **Falta, com autorizacao propria:** ligar a chave, push, pacote e publicacao. Ambiente do playtest: `.atena/generated/combate-075.yml` (porta 5195).

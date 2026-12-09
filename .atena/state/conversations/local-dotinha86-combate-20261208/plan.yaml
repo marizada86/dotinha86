@@ -31,4 +31,4 @@ playtest:
   accepted_by: owner
   accepted_on: 2026-12-09
   evidence: "Playtest unico do roteiro em .atena/evidence/LOTES-E2B-J-075.md aceito pelo dono. Commit local d9791ae; sem push nem publicacao; COMBAT_V2 segue desligada."
-  open_items: "counters (lista do dono), duracao (~52 min), itens com numero chutado, winchance/indice sem recalibrar, Manual/Guia/nota de patch, push e publicacao."
+  open_items: "duracao (~52 min), itens com numero chutado, winchance/indice sem recalibrar, Manual/Guia/nota de patch, push e publicacao."
