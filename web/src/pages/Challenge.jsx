@@ -71,7 +71,7 @@ function Matchup({ cat, mine, theirs, marks, onPro, onHero, onBag }) {
 function EdgeMark({ mark }) {
   if (!mark) return null;
   const text = [mark.up ? `${mark.up} vantagem${mark.up > 1 ? "s" : ""}` : "", mark.down ? `${mark.down} desvantagem${mark.down > 1 ? "s" : ""}` : ""].filter(Boolean).join(" e ");
-  return <span className={`vs-edge${mark.up >= mark.down ? " up" : " down"}`} title={text} role="img" aria-label={text}>{mark.up ? `▲${mark.up}` : ""}{mark.down ? `▼${mark.down}` : ""}</span>;
+  return <span data-guide="challenge.marks" className={`vs-edge${mark.up >= mark.down ? " up" : " down"}`} title={text} role="img" aria-label={text}>{mark.up ? `▲${mark.up}` : ""}{mark.down ? `▼${mark.down}` : ""}</span>;
 }
 
 // Vantagens entre os heróis dos dois times, com o motivo e o ajuste de poder que a luta aplica (combate novo)
@@ -80,7 +80,7 @@ function CounterPanel({ cat, rows, edge, name }) {
   const hero = (id) => cat.hero[id]?.name ?? id;
   const pct = (value) => `${value > 0 ? "+" : ""}${Math.round(value * 100)}%`;
   return (
-    <section className="vs-counters" aria-label="Vantagens entre heróis">
+    <section className="vs-counters" data-guide="challenge.counters" aria-label="Vantagens entre heróis">
       <h3>Vantagens entre heróis</h3>
       <ul>
         {rows.map((row) => (

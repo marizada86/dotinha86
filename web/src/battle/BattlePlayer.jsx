@@ -209,7 +209,7 @@ function Now({ replay, beat, view, past, bags, frags, heroImage, itemImage }) {
   const fighting = (key) => new Set(view.fights.flatMap((f) => f[key]));
   const done = past.filter((e) => e.kind === "fight");
   return (
-    <section className="bt-now" aria-label="Log de combate">
+    <section className="bt-now" data-guide="replay.log" aria-label="Log de combate">
       <h3 aria-live="polite">{tip || title}</h3>
       <div className="bt-field">
         <ol className="bt-results" tabIndex={0} aria-label="Resultados dos combates">

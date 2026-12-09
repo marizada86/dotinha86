@@ -266,6 +266,14 @@ class SponsorshipMenuTest(TestCase):
 
 # PLAN-DOTA86-064 B-005: tarefa do Guia e nota de patch só existem com o Patrocínio ligado.
 class SponsorshipGuideAndPatchTest(TestCase):
+    def setUp(self):                                  # a tarefa do combate novo é de outra chave: aqui ela fica sempre à vista
+        from unittest import mock
+
+        from dota86 import rules as R
+        patcher = mock.patch.object(R, "COMBAT_V2", True)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
     def _guide(self, p):
         from . import guide as G
         return G.progress(p)

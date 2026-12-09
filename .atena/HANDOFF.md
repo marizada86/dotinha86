@@ -46,7 +46,10 @@ Atena, vamos continuar o Dotinha86. Leia este contexto antes de qualquer ação.
   `/tmp`; usado em salvar defesa, lista de oponentes, batalha, diamond_pvp e `reindex_defenses`. Comando `manage.py warm_index [--reindex]`
   para rodar no deploy antes de subir (documentado em `DEPLOY.md`). **Falta, com sua autorizacao:** chamar o comando no `CMD`/entrada do
   `Dockerfile.api` (hoje so documentado).
-- **Pendencias:** escala do indice so na calibracao geral (valor proprio com a chave ligada); Guia sem tarefa nova para o combate novo; regra de item quebrado (D26) nao existe no meio da partida.
+- **Guia do combate novo (2026-12-09):** tarefa `combat-v2` "Entender o combate novo" (8 passos, fim de "Manter e evoluir"), so com `COMBAT_V2`
+  (`FEATURE_TASKS` e `SEEN_TASKS` em `api/game/guide.py`), fora das metricas; ancoras `challenge.counters`, `challenge.marks`, `replay.log`.
+  Desenho em `vault/drafts/GUIA-DOTA86-075-tarefa-combate-novo-r1.md`.
+- **Pendencias:** escala do indice so na calibracao geral (valor proprio com a chave ligada); regra de item quebrado (D26) nao existe no meio da partida.
 - **Falta, com autorizacao propria:** ligar a chave, push, pacote e publicacao. Ambiente do playtest: `.atena/generated/combate-075.yml` (porta 5195).
 
 ## Estado em 2026-12-09: Entrega visual do zip de 09/12 (PLAN-DOTA86-079; era 077, renumerado por choque com o PLAN-077 de farm por herói)

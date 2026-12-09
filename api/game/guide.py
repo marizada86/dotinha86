@@ -12,6 +12,7 @@ import logging
 
 from dota86 import achievements as DA
 from dota86 import pve
+from dota86 import rules as R
 
 from . import achievements as AC
 from . import sponsorship as SPN
@@ -24,18 +25,19 @@ log = logging.getLogger(__name__)
 CHAPTERS = [
     ("colecionavel", ["open-starter", "know-cards", "draft-deck", "fill-deck", "save-deck"]),
     ("missao-1", ["first-battle", "amateur", "arena"]),
-    ("rotina", ["free-chest", "forge", "fuse", "economy", "sets", "repair", "train", "themed", "requests", "sponsorship"]),
+    ("rotina", ["free-chest", "forge", "fuse", "economy", "sets", "repair", "train", "themed", "requests", "sponsorship", "combat-v2"]),
 ]
 TASK_IDS = [t for _, ts in CHAPTERS for t in ts]
 # Tarefas de um recurso com interruptor (PLAN-DOTA86-064 B-005): só existem para quem tem o recurso. Ficam fora da contagem,
 # do "próximo" e das métricas `guide_done` (o contrato metrics/v1 segue com as 17 tarefas até o dono pedir as linhas novas).
-FEATURE_TASKS = {"sponsorship": lambda p: SPN.enabled() and not p.playtester}
+FEATURE_TASKS = {"sponsorship": lambda p: SPN.enabled() and not p.playtester,
+                 "combat-v2": lambda p: bool(R.COMBAT_V2)}      # PLAN-DOTA86-075: só com o combate novo ligado
 CORE_TASK_IDS = [t for t in TASK_IDS if t not in FEATURE_TASKS]
 
 
 def active_ids(p: Player) -> list[str]:
     return [t for t in TASK_IDS if t not in FEATURE_TASKS or FEATURE_TASKS[t](p)]
-SEEN_TASKS = {"know-cards", "draft-deck", "fuse", "economy", "sets", "requests"}   # tarefas de leitura: feitas quando o roteiro chega ao fim
+SEEN_TASKS = {"know-cards", "draft-deck", "fuse", "economy", "sets", "requests", "combat-v2"}   # tarefas de leitura: feitas quando o roteiro chega ao fim
 DISMISSABLE = {"invite", "next-card"}
 
 
@@ -95,6 +97,7 @@ def _done_map(p: Player, evaluate: bool) -> tuple[dict, dict]:
         "train": "train" in acts,
         "themed": "chest_themed" in acts,
         "sponsorship": SPN.ACTION in acts,
+        "combat-v2": "combat-v2" in seen,
     }
     return done, deck
 
