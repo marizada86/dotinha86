@@ -5,8 +5,9 @@ import { Glyph, PosGlyph } from "../Icons.jsx";
 import MatchOutcome, { outcomeTone } from "../MatchOutcome.jsx";
 import { useGuide } from "../guide/Guide.jsx";
 import BattleMap from "./BattleMap.jsx";
+import FarmCell from "./FarmCell.jsx";
 import MatchStats from "./MatchStats.jsx";
-import { IN_LANE, LANE_NAME, PHASE_NAME, buildBeats, fmt, frame, heroName, highlights, inventory, levels, outcome, pastEntries, reviewBeat, score, verdict, shortBeats, winChance } from "./timeline.js";
+import { IN_LANE, LANE_NAME, PHASE_NAME, buildBeats, farmFor, fmt, frame, heroName, highlights, inventory, levels, outcome, pastEntries, reviewBeat, score, verdict, shortBeats, winChance } from "./timeline.js";
 import "./battle.css";
 
 // Batalha ao vivo (SPEC-DOTA86-023): toca o replay versão 2 no minimapa e, no fim, mostra o resultado e a lista
@@ -51,7 +52,7 @@ function Advantage({ view }) {
   );
 }
 
-function Team({ replay, side, name, fighting, dead }) {
+function Team({ replay, side, name, fighting, dead, farm, ranks }) {
   return (
     <div className={`bt-team ${side === "A" ? "you" : "them"}`}>
       <b><Glyph id={side === "A" ? "shield-ok" : "shield-broken"} size={14} /> {name}</b>
@@ -61,7 +62,11 @@ function Team({ replay, side, name, fighting, dead }) {
           const inFight = fighting.has(h.pos);
           return (
             <li key={h.pos} className={`${inFight ? "in" : ""} ${down ? "down" : ""}`}>
-              <PosGlyph pos={h.pos} size={13} /> {h.hero}
+              <PosGlyph pos={h.pos} size={13} /> <span className="bt-hname">{h.hero}</span>
+              {farm !== undefined && (
+                <FarmCell lh={farm?.lh[side][h.pos - 1] ?? 0} worth={farm?.gold[side][h.pos - 1] ?? 0}
+                  level={ranks?.[`${side}${h.pos}`]} farming={!down && Object.values(farm?.lanes ?? {}).some((l) => l[side].farmer === h.pos)} />
+              )}
               {down && <span className="sr-only"> (morto)</span>}
               {inFight && <span className="sr-only"> (nesta luta)</span>}
             </li>
@@ -198,6 +203,8 @@ const TABS = [["now", "Combate"], ["teams", "Times"]];
 function BeatPanel({ replay, beat, view, past, bags, opponent, heroImage, itemImage }) {
   const [tab, setTab] = useState("now");          // só no celular; a aba nunca muda sozinha
   const fighting = (key) => new Set(view.fights.flatMap((f) => f[key]));
+  const farm = farmFor(replay, beat, view);                   // undefined: replay sem farm; null: ainda sem confronto
+  const ranks = levels(replay, beat);
   return (
     <div className="bt-side" data-tab={tab}>
       <div className="bt-tabs" role="group" aria-label="O que ver">
@@ -206,8 +213,8 @@ function BeatPanel({ replay, beat, view, past, bags, opponent, heroImage, itemIm
         ))}
       </div>
       <div className="bt-teams">
-        <Team replay={replay} side="A" name="Você" fighting={fighting("a")} dead={view.dead.A} />
-        <Team replay={replay} side="B" name={opponent} fighting={fighting("b")} dead={view.dead.B} />
+        <Team replay={replay} side="A" name="Você" fighting={fighting("a")} dead={view.dead.A} farm={farm} ranks={ranks} />
+        <Team replay={replay} side="B" name={opponent} fighting={fighting("b")} dead={view.dead.B} farm={farm} ranks={ranks} />
       </div>
       <Now replay={replay} beat={beat} view={view} past={past} bags={bags} frags={score(replay, beat, view)}
         heroImage={heroImage} itemImage={itemImage} />
@@ -346,7 +353,7 @@ export default function BattlePlayer({ match, cat, onFinish, actions, extra, sta
       <Advantage view={view} />
       <div className="bt-main" ref={mapBox}>
         <div className="bt-mapbox" data-guide="replay.map">
-          <BattleMap structures={replay.structures} lanes={replay.lanes} view={view} heroImage={heroImage} />
+          <BattleMap structures={replay.structures} lanes={replay.lanes} view={view} heroImage={heroImage} farm={farmFor(replay, beat, view)} />
         </div>
         <BeatPanel replay={replay} beat={beat} view={view} past={past} bags={bags} opponent={match.opponent} heroImage={heroImage} itemImage={itemImage} />
       </div>

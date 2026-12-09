@@ -2,7 +2,7 @@
 // Uso: npm run test:battle   (amostras: python -B tools/battle_fixture.py)
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { MS, PHASE_NAME, highlights, levels, buildBeats, frame, hitStructure, inventory, isTeamfight, outcome, pastEntries, reviewBeat, score, SHORT_MS, shortBeats, totalMs, verdict, winChance } from "../src/battle/timeline.js";
+import { MS, PHASE_NAME, farmFor, highlights, levels, buildBeats, frame, hitStructure, inventory, isTeamfight, outcome, pastEntries, reviewBeat, score, SHORT_MS, shortBeats, totalMs, verdict, winChance } from "../src/battle/timeline.js";
 
 const load = (name) => JSON.parse(readFileSync(fileURLToPath(new URL(`../../tests/fixtures/${name}`, import.meta.url)), "utf8"));
 const v2 = load("battle_sample_v2.json");                        // combate novo: quatro fases (SPEC-DOTA86-075-B)
@@ -49,6 +49,7 @@ replays.forEach((rp, n) => {
       const foe = f.push.side === "A" ? "B" : "A";
       const hit = hitStructure(end.start, end.hp, f.push);
       const lost = hit === "throne" ? end.start[foe].throne - end.hp[foe].throne
+        : /^a\d$/.test(hit) ? end.start[foe].ancient[hit[1]] - end.hp[foe].ancient[hit[1]]
         : hit === "barracks" ? end.start[foe].barracks[f.push.lane] - end.hp[foe].barracks[f.push.lane]
           : end.start[foe][f.push.lane][hit] - end.hp[foe][f.push.lane][hit];
       check(lost > 0, `${where}: estrutura marcada não perdeu vida`);
@@ -68,7 +69,8 @@ replays.forEach((rp, n) => {
   for (const [side, foe] of [["A", "B"], ["B", "A"]]) {
     const sum = (s, key) => rp.stats[s].reduce((n, r) => n + r[key], 0);
     const kills = ev.reduce((n, f) => n + f.kills.filter((k) => k.side === side).length, 0);
-    check(sum(side, "kills") === kills && sum(foe, "deaths") === kills, `${at}: abates de ${side} não batem`);
+    const shot = ev.reduce((n, f) => n + (f.shots ?? []).filter((x) => x.side === side).length, 0);   // mortes pela torre
+    check(sum(side, "kills") === kills && sum(foe, "deaths") === kills + shot, `${at}: abates de ${side} não batem`);
   }
   const short = shortBeats(rp);                                                // versão curta (SPEC-DOTA86-045)
   check(totalMs(short) <= SHORT_MS && short.at(-1).kind === "end" && short[0].kind === "intro", `${at}: curta fora do tempo ou sem fim`);
@@ -134,6 +136,20 @@ replays.forEach((rp, n) => {
     check(notes.some((t) => t.startsWith("Primeiro abate") || t.startsWith("Fim da sequência")), `${at}: sem destaque de abate`);
     check(rp.structures.barracks > 0 && notes.some((t) => /^(Super|Mega) creeps/.test(t)), `${at}: sem aviso de barraca`);
     check(ev.some((f) => f.waves) && ev.filter((f) => f.waves).every((f) => verdict(f).includes("creeps") && outcome(f).detail.includes("creeps")), `${at}: onda fora da frase`);
+    check(rp.structures.ancient?.length === 2 && ev.every((f) => f.hp.A.ancient.length === 2), `${at}: torres do ancient fora do replay`);
+    check(ev.some((f) => f.fx?.length) && notes.some((t) => /abate|escapa|foge|salva|ignora|leva|controle/.test(t)), `${at}: sem destaque de item`);
+    check(ev.some((f) => f.high) && notes.some((t) => t.includes("high-ground")), `${at}: sem aviso de high-ground`);
+    check(ev.flatMap((f) => f.fell).some((x) => /^A\d$/.test(x.structure)) && notes.every((t) => !/undefined|NaN/.test(t)), `${at}: sem queda de torre do ancient`);
+    check(ev.every((f) => (f.shots ?? []).every((x) => (x.side === "A" ? f.b : f.a).includes(x.victim))), `${at}: tiro em quem não lutou`);
+    // E3: farm na tela, vindo do replay; os last hits só sobem e o do fim bate com a tabela (dentro do farm depois da última luta)
+    check(ev.every((f) => f.farm), `${at}: confronto sem farm`);
+    const lastFarm = farmFor(rp, beats.at(-1), frame(rp, beats.at(-1), 1));
+    check(lastFarm === ev.at(-1).farm && farmFor(rp, beats[0], frame(rp, beats[0], 0)) === null, `${at}: farm da batida errado`);
+    for (const side of ["A", "B"]) for (let i = 0; i < 5; i++) {
+      const series = beats.map((b) => farmFor(rp, b, frame(rp, b, 1))?.lh[side][i] ?? 0);
+      check(series.every((v, j) => j === 0 || v >= series[j - 1]) && series.at(-1) <= rp.stats[side][i].lh, `${at}: last hits de ${side}${i + 1}`);
+    }
+    check(ev.some((f) => Object.values(f.farm.lanes).some((l) => l.A.creeps === "mega" || l.B.creeps === "mega")), `${at}: sem mega creeps no farm`);
     check(notes.some((t) => t.includes("nível 6")) && notes.every((t) => !/undefined|NaN/.test(t)), `${at}: destaques quebrados: ${notes[0]}`);
   } else {
     check(levels(rp, beats.at(-1)) === null && ev.every((f) => highlights(rp, f).length === 0), `${at}: replay antigo ganhou nível`);

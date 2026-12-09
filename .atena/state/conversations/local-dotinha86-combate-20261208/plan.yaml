@@ -22,6 +22,7 @@ plan_cursor:
 addendum:
   id: PLAN-DOTA86-075-E2
   plan: .atena/vault/drafts/PLAN-DOTA86-075-ancient-e-multitrilha-r1.md
-  status: DECISIONS_APPROVED
+  status: ALL_IMPLEMENTED_LOCAL
   approval_evidence: "Recomendações aprovadas, D1 a D8 (2026-12-08). Lotes E2-a a E2-d ainda não liberados."
-  after: "commit do lote E"
+  after: "commit do lote E (ba745fb)"
+  plan_cursor: "E2-a a J implementados (execução única aprovada em 2026-12-08); evidência .atena/evidence/LOTES-E2B-J-075.md; playtest único pendente."

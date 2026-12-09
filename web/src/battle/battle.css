@@ -55,6 +55,18 @@ body:has(.guide-balloon.sheet) .bt-ov { bottom: 240px; }
 .bt-marker-pos { fill: var(--pedra-950); font-size: 15px; font-weight: 700; }
 .bt-fight { fill: color-mix(in srgb, var(--ouro) 16%, transparent); stroke: var(--ouro); stroke-width: 2; }
 .bt-damage { font-size: 22px; font-weight: 800; paint-order: stroke; stroke: var(--pedra-950); stroke-width: 5px; }
+.bt-hname { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.bt-farm { margin-left: auto; position: relative; flex: none; font-size: .72rem; color: var(--texto-2); font-variant-numeric: tabular-nums; }
+.bt-farm b { color: var(--texto); }
+.bt-farm.on b { color: var(--ouro); }
+.bt-farm-gain { position: absolute; right: 0; top: -12px; font-style: normal; font-weight: 700; color: var(--ouro); animation: bt-in var(--lento) var(--curva); }
+.bt-team li.down .bt-farm { opacity: .5; }
+.bt-creeps { pointer-events: none; }
+.bt-creeps circle { opacity: .85; }
+.bt-creeps text { font-size: 10px; font-weight: 700; }
+.bt-high { fill: none; stroke-width: 3; stroke-dasharray: 3 5; opacity: 0.9; }
+.bt-high-off { opacity: 0.35; }
+.bt-high-label { font-size: 11px; font-weight: 700; }
 .bt-hit { animation: bt-in var(--lento) var(--curva); }
 @keyframes bt-in { from { opacity: 0; } to { opacity: 1; } }
 

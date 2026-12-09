@@ -1,0 +1,67 @@
+{
+ "version": 1,
+ "provisional": true,
+ "note": "Rascunho do PLAN-075 §5.3; a lista curada é do dono e vai substituir esta.",
+ "pairs": [
+  {
+   "adv": "anti_mage",
+   "vs": "medusa",
+   "reason": "corta a mana que sustenta o escudo",
+   "force": "strong"
+  },
+  {
+   "adv": "anti_mage",
+   "vs": "storm_spirit",
+   "reason": "sem mana, Storm não se move",
+   "force": "strong"
+  },
+  {
+   "adv": "axe",
+   "vs": "phantom_assassin",
+   "reason": "puxa e devolve ataques",
+   "force": "light"
+  },
+  {
+   "adv": "earthshaker",
+   "vs": "terrorblade",
+   "reason": "ilusões ampliam o dano da ultimate",
+   "force": "strong"
+  },
+  {
+   "adv": "earthshaker",
+   "vs": "chen",
+   "reason": "creeps dominados ampliam o dano",
+   "force": "light"
+  },
+  {
+   "adv": "ancient_apparition",
+   "vs": "io",
+   "reason": "impede a cura",
+   "force": "strong"
+  },
+  {
+   "adv": "ancient_apparition",
+   "vs": "dazzle",
+   "reason": "impede a cura",
+   "force": "light"
+  },
+  {
+   "adv": "rubick",
+   "vs": "tidehunter",
+   "reason": "rouba a ultimate",
+   "force": "light"
+  },
+  {
+   "adv": "shadow_shaman",
+   "vs": "anti_mage",
+   "reason": "controle que o Blink não evita a tempo",
+   "force": "light"
+  },
+  {
+   "adv": "phantom_assassin",
+   "vs": "drow_ranger",
+   "reason": "chega em cima da atiradora",
+   "force": "light"
+  }
+ ]
+}

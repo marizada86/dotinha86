@@ -1,5 +1,6 @@
 """Quatro fases do combate novo (SPEC-DOTA86-075-B, F1 a F6 e F8). Só funcionamento, sem equilíbrio."""
 import json
+import dataclasses
 import random
 import sys
 import unittest
@@ -18,6 +19,7 @@ from dota86.fights import play_fight_match  # noqa: E402
 
 OFF = load_catalog(combat_v2=False)
 ON = load_catalog(combat_v2=True)
+NO_VOLTA = dataclasses.replace(ON, item_fx={k: {t: v for t, v in tags.items() if t != "VOLTA"} for k, tags in ON.item_fx.items()})
 
 
 def matches(cat=ON, n=150, **kw):
@@ -83,7 +85,7 @@ class FourPhaseTests(unittest.TestCase):
             """Volta de cada morto, lida pela regra: quem está fora num confronto não passou do tempo de volta."""
             with mock.patch.object(R, "FIGHT_V2_SUPER_RESPAWN_MULT", mult):
                 seen = 0
-                for r in matches(n=60):
+                for r in matches(NO_VOLTA, n=60):                     # VOLTA (itens) muda a espera: fora desta conta
                     until = {s: {p: 0.0 for p in R.POSITIONS} for s in "AB"}
                     for ev in r.fights:
                         for s, key in (("A", "a"), ("B", "b")):
@@ -93,6 +95,10 @@ class FourPhaseTests(unittest.TestCase):
                             loser = "B" if k["side"] == "A" else "A"
                             wait = R.FIGHT_RESPAWN_BASE + ev["t"] * R.FIGHT_RESPAWN_PER_MIN
                             until[loser][k["victim"]] = ev["t"] + wait * (mult if ev["phase"] == "superlate" else 1)
+                        for sh in ev.get("shots", []):                    # morto pela torre do ancient (E2-b)
+                            wait = R.FIGHT_RESPAWN_BASE + ev["t"] * R.FIGHT_RESPAWN_PER_MIN
+                            loser = "B" if sh["side"] == "A" else "A"
+                            until[loser][sh["victim"]] = ev["t"] + wait * (mult if ev["phase"] == "superlate" else 1)
                         for s in "AB":
                             down = sorted(p for p in R.POSITIONS if until[s][p] > ev["t"] + 0.01)
                             self.assertEqual(ev["dead"][s], down)

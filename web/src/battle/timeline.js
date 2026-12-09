@@ -62,9 +62,11 @@ export const reviewBeat = (index) => ({ kind: "fight", fights: [index], ms: 0, b
 
 export function fullHp(replay) {
   const racks = replay.structures.barracks;                                       // só o combate novo tem barracas
+  const ancient = replay.structures.ancient;                                      // e as torres do ancient
   const side = () => ({
     ...Object.fromEntries(replay.lanes.map((l) => [l, [...replay.structures.towers]])), throne: replay.structures.throne,
     ...(racks ? { barracks: Object.fromEntries(replay.lanes.map((l) => [l, racks])) } : {}),
+    ...(ancient ? { ancient: [...ancient] } : {}),
   });
   return { A: side(), B: side() };
 }
@@ -126,7 +128,9 @@ export function frame(replay, beat, progress = 1) {
   for (const side of SIDES) {
     // mortos ao começar a batida (os que não caem nela) mais os abates já mostrados
     const dying = fights.flatMap((f) => f.kills.filter((k) => other(k.side) === side).map((k) => k.victim));
-    out.dead[side] = new Set(last.dead[side].filter((p) => !dying.includes(p)));
+    const shot = fights.flatMap((f) => (f.shots ?? []).filter((x) => other(x.side) === side).map((x) => x.victim));
+    out.dead[side] = new Set(last.dead[side].filter((p) => !dying.includes(p) && !shot.includes(p)));
+    if (out.applied) for (const p of shot) out.dead[side].add(p);               // a torre abate depois da luta
   }
   for (const f of fights) {
     for (const k of f.kills.slice(0, shown)) {
@@ -140,6 +144,18 @@ export function frame(replay, beat, progress = 1) {
   return out;
 }
 
+/** Farm que a tela mostra na batida (E3): o bloco `farm` do último confronto já resolvido. `undefined` em replay sem farm
+ *  (formato antigo), `null` antes do primeiro confronto. */
+export function farmFor(replay, beat, view) {
+  const ev = replay.events;
+  if (!ev.length || !ev[0].farm) return undefined;
+  let i;
+  if (beat.kind === "end") i = ev.length - 1;
+  else if (beat.kind === "fight") i = view.applied ? beat.fights[beat.fights.length - 1] : beat.before - 1;
+  else i = (beat.before ?? 0) - 1;
+  return i >= 0 ? ev[i].farm : null;
+}
+
 /** Chance estimada de vitória para a tela, em inteiros que somam 100: { you, them }. `null` sem estimativa (replay antigo). */
 export function winChance(win) {
   if (typeof win !== "number" || Number.isNaN(win)) return null;
@@ -147,7 +163,8 @@ export function winChance(win) {
   return { you, them: 100 - you };
 }
 
-/** Estrutura atingida por um push: a 1ª da trilha que perdeu vida (índice 0 a 2 da torre, "barracks" ou "throne"). */
+/** Estrutura atingida por um push: a 1ª da trilha que perdeu vida (índice 0 a 2 da torre, "barracks", "a0" ou "a1" para as
+ *  torres do ancient, ou "throne"). */
 export function hitStructure(start, end, push) {
   const foe = other(push.side);
   const towers = start[foe][push.lane];
@@ -155,16 +172,20 @@ export function hitStructure(start, end, push) {
   if (hit >= 0) return hit;
   const racks = start[foe].barracks?.[push.lane];
   if (racks > end[foe].barracks?.[push.lane]) return "barracks";
+  const anc = start[foe].ancient;
+  const ancHit = anc ? anc.findIndex((v, i) => v > end[foe].ancient[i]) : -1;
+  if (ancHit >= 0) return `a${ancHit}`;
   if (start[foe].throne > end[foe].throne) return "throne";
   const standing = towers.findIndex((v) => v > 0);          // sem dano: a primeira de pé
-  return standing >= 0 ? standing : racks > 0 ? "barracks" : "throne";
+  const ancStanding = anc ? anc.findIndex((v) => v > 0) : -1;
+  return standing >= 0 ? standing : racks > 0 ? "barracks" : ancStanding >= 0 ? `a${ancStanding}` : "throne";
 }
 
 export const heroName =(replay, side, pos) => replay.heroes[side].find((h) => h.pos === pos)?.hero ?? `posição ${pos}`;
 
 const structureName = (f) => {
   if (f.structure === "throne") return f.side === "A" ? "o seu trono" : "o trono do adversário";
-  const what = f.structure === "barracks" ? "barraca" : f.structure;
+  const what = f.structure === "barracks" ? "barraca" : /^A\d$/.test(f.structure) ? `torre ${f.structure[1]} do ancient` : f.structure;
   const where = f.structure === "barracks" ? ` (${LANE_NAME[f.lane]})` : "";
   return f.side === "A" ? `a sua ${what}${where}` : `a ${what} do adversário${where}`;
 };
@@ -172,7 +193,7 @@ const structureName = (f) => {
 /** A onda dos super e mega creeps no trono e o que caiu no confronto, para somar à frase. */
 const aftermath = (f) => {
   const waves = (f.waves ?? []).map((w) => ` A onda dos ${w.mega ? "mega" : "super"} creeps ${
-    w.side === "A" ? "do seu time tira" : "do adversário tira"} ${fmt(w.damage)} do ${w.side === "A" ? "trono inimigo" : "seu trono"}.`);
+    w.side === "A" ? "do seu time tira" : "do adversário tira"} ${fmt(w.damage)} do ${w.side === "A" ? "ancient inimigo" : "seu ancient"}.`);
   return waves.join("") + (f.fell.length ? ` Caiu ${f.fell.map(structureName).join(", ")}.` : "");
 };
 
@@ -278,6 +299,37 @@ export function highlights(replay, fight) {
     const mega = Object.values(fight.hp[x.side].barracks).every((v) => v <= 0);
     out.push({ side, text: mega ? `Mega creeps ${team}!` : `Super creeps ${team} ${IN_LANE[x.lane]}.` });
   }
+  for (const h of fight.high ?? []) {
+    const mine = h.side === "A";
+    out.push({ side: h.side, text: h.at === "barracks"
+      ? `${mine ? "Você defende" : "O adversário defende"} a barraca ${IN_LANE[fight.lane]} no high-ground.`
+      : h.on ? `${mine ? "Seu ancient tem" : "O ancient do adversário tem"} high-ground: as torres atiram forte.`
+        : `Sem high-ground: ${mine ? "seu ancient perdeu" : "o ancient do adversário perdeu"} a vantagem para os mega creeps.` });
+  }
+  for (const c of fight.counters ?? []) {           // vantagem entre heróis (lote F): nunca fica escondida
+    const mine = c.side === "A";
+    out.push({ side: c.side, text: `${heroName(replay, c.side, c.pos)} tem vantagem sobre ${heroName(replay, mine ? "B" : "A", c.vs_pos)} (+${Math.round(c.force * 100)}% de poder).` });
+  }
+  for (const e of fight.fx ?? []) {                  // itens na luta (lotes G e H)
+    const who = heroName(replay, e.side, e.pos);
+    const foe = e.side === "A" ? "B" : "A";
+    const target = e.target ? heroName(replay, e.tag === "CURA" ? e.side : foe, e.target) : "";
+    const text = {
+      EXPLODE: `${who} abate ${target} logo no começo.`,
+      AREA: `${who} leva mais um: ${target}.`,
+      SALVA: `${who} escapa da morte.`,
+      FUGA: `${who} foge da luta com vida.`,
+      CURA: `${who} salva ${target}.`,
+      IMUNE: `${who} ignora o efeito inimigo.`,
+      REFLETE: `${who} leva ${target} junto.`,
+      TRAVA: `O controle de ${who} escolhe ${target}.`,
+    }[e.tag];
+    if (text) out.push({ side: e.side, text });
+  }
+  if (fight.split) out.push({ side: fight.split.side, text: `${fight.split.side === "A" ? "Seu time empurra" : "O adversário empurra"} ${IN_LANE[fight.split.lane]} enquanto a luta acontece: ${fmt(fight.split.damage)} de dano.` });
+  for (const s of fight.shots ?? []) {
+    out.push({ side: s.side, text: `A torre ${s.tower} do ancient ${s.side === "A" ? "do seu time" : "do adversário"} abate ${heroName(replay, s.side === "A" ? "B" : "A", s.victim)}.` });
+  }
   for (const side of SIDES) {
     for (const pos of side === "A" ? fight.a : fight.b) {
       const now = fight.levels[side][pos - 1];
@@ -305,5 +357,8 @@ export function score(replay, beat, view) {
     if (k.killer) out[`${k.side}${k.killer}`].k += 1;
     out[`${other(k.side)}${k.victim}`].d += 1;
   }
+  // mortes pelo tiro das torres do ancient: contam como morte, sem abate de ninguém
+  const shots = [...replay.events.slice(0, beat.before), ...(view.applied ? view.fights : [])].flatMap((f) => f.shots ?? []);
+  for (const s of new Set(shots)) out[`${other(s.side)}${s.victim}`].d += 1;
   return out;
 }

@@ -1,0 +1,289 @@
+{
+ "version": 1,
+ "note": "Mecânicas dos itens na luta (PLAN-075 §8.3 e §8.4). Valores provisórios, sem calibrar; só valem com COMBAT_V2.",
+ "items": {
+  "heart_of_tarrasque": {
+   "TANQUE": 0.35,
+   "VOLTA": 0.1
+  },
+  "black_king_bar": {
+   "IMUNE": 1.0
+  },
+  "assault_cuirass": {
+   "AURA": {
+    "TANQUE": 0.1
+   },
+   "CERCO": 0.2
+  },
+  "satanic": {
+   "SALVA": 0.3
+  },
+  "abyssal_blade": {
+   "TRAVA": 0.35,
+   "FURA": [
+    "IMUNE"
+   ]
+  },
+  "radiance": {
+   "AREA": 0.2,
+   "FARM": 0.1
+  },
+  "heaven_s_halberd": {
+   "TRAVA": 0.2
+  },
+  "crimson_guard": {
+   "AURA": {
+    "TANQUE": 0.1
+   },
+   "ANTI_CERCO": 0.15
+  },
+  "blade_mail": {
+   "REFLETE": 0.2
+  },
+  "armlet_of_mordiggian": {
+   "LETAL": 0.2,
+   "TANQUE": -0.1
+  },
+  "vanguard": {
+   "TANQUE": 0.1
+  },
+  "sange": {
+   "TANQUE": 0.1
+  },
+  "butterfly": {
+   "TANQUE": 0.35,
+   "LETAL": 0.1
+  },
+  "daedalus": {
+   "LETAL": 0.35
+  },
+  "eye_of_skadi": {
+   "TRAVA": 0.1,
+   "FURA": [
+    "CURA",
+    "SALVA"
+   ]
+  },
+  "manta_style": {
+   "FUGA": 0.2,
+   "CERCO": 0.1
+  },
+  "desolator": {
+   "CERCO": 0.25,
+   "LETAL": 0.1
+  },
+  "monkey_king_bar": {
+   "FURA": [
+    "TANQUE"
+   ],
+   "LETAL": 0.2
+  },
+  "battle_fury": {
+   "FARM": 0.2,
+   "AREA": 0.1
+  },
+  "mjollnir": {
+   "AREA": 0.25,
+   "CERCO": 0.1
+  },
+  "diffusal_blade": {
+   "TRAVA": 0.1,
+   "NERF": {
+    "SALVA": 0.5,
+    "RECARGA": 0.5
+   }
+  },
+  "yasha": {
+   "FUGA": 0.1
+  },
+  "disperser": {
+   "FUGA": 0.25,
+   "TRAVA": 0.1
+  },
+  "swift_blink": {
+   "INI": 0.2,
+   "LETAL": 0.1
+  },
+  "aghanim_s_scepter": {
+   "POWER3": 0.12
+  },
+  "refresher_orb": {
+   "RECARGA": 1.0
+  },
+  "scythe_of_vyse": {
+   "TRAVA": 0.35
+  },
+  "octarine_core": {
+   "RECARGA": 0.5,
+   "TANQUE": 0.1
+  },
+  "bloodstone": {
+   "SALVA": 0.2,
+   "VOLTA": 0.15
+  },
+  "shiva_s_guard": {
+   "AREA": 0.15,
+   "TRAVA": 0.1
+  },
+  "kaya": {
+   "AMP_EXPLODE_AREA": 0.5
+  },
+  "dagon": {
+   "EXPLODE": 0.2
+  },
+  "eul_s_scepter": {
+   "FUGA": 0.2,
+   "ANTI_INI": 1.0
+  },
+  "aether_lens": {
+   "AMP_TRAVA_EXPLODE": 0.25
+  },
+  "glimmer_cape": {
+   "CURA": 0.2
+  },
+  "force_staff": {
+   "FUGA": 0.2
+  },
+  "bloodthorn": {
+   "TRAVA": 0.2,
+   "FURA": [
+    "FUGA"
+   ],
+   "AURA": {
+    "LETAL": 0.1
+   }
+  },
+  "arcane_blink": {
+   "INI": 0.2,
+   "RECARGA": 0.2
+  },
+  "kaya_and_sange": {
+   "TANQUE": 0.1,
+   "AMP_EXPLODE_AREA": 0.5
+  },
+  "blink_dagger": {
+   "INI": 0.1
+  },
+  "boots_of_travel": {
+   "SPLIT": 0.3
+  },
+  "necronomicon": {
+   "TROPA": 0.35
+  },
+  "helm_of_the_dominator": {
+   "TROPA": 0.2,
+   "FARM": 0.1
+  },
+  "vladmir_s_offering": {
+   "AURA": {
+    "SALVA": 0.1
+   },
+   "CERCO": 0.1
+  },
+  "drum_of_endurance": {
+   "AURA": {
+    "INI": 0.05,
+    "FUGA": 0.05
+   }
+  },
+  "guardian_greaves": {
+   "CURA": 0.35
+  },
+  "mekansm": {
+   "CURA": 0.2
+  },
+  "pipe_of_insight": {
+   "AURA": {
+    "IMUNE": 0.5
+   }
+  },
+  "linken_s_sphere": {
+   "IMUNE": 1.0
+  },
+  "lotus_orb": {
+   "REFLETE": 0.2
+  },
+  "aeon_disk": {
+   "SALVA": 0.5
+  },
+  "solar_crest": {
+   "AURA": {
+    "LETAL": 0.05
+   },
+   "CERCO": 0.05
+  },
+  "spirit_vessel": {
+   "FURA": [
+    "SALVA",
+    "CURA"
+   ]
+  },
+  "echo_sabre": {
+   "INI": 0.05,
+   "LETAL": 0.1
+  },
+  "sange_and_yasha": {
+   "TANQUE": 0.1,
+   "FUGA": 0.1
+  },
+  "overwhelming_blink": {
+   "INI": 0.2,
+   "TRAVA": 0.1
+  },
+  "ethereal_blade": {
+   "EXPLODE": 0.2
+  },
+  "silver_edge": {
+   "INI": 0.1,
+   "FURA": [
+    "TANQUE"
+   ]
+  },
+  "hurricane_pike": {
+   "FUGA": 0.3
+  },
+  "nullifier": {
+   "FURA": [
+    "SALVA",
+    "FUGA"
+   ]
+  },
+  "tango": {
+   "CURA": 0.05
+  },
+  "healing_salve": {
+   "CURA": 0.05
+  },
+  "magic_wand": {
+   "SALVA": 0.1
+  },
+  "boots_of_speed": {
+   "FUGA": 0.05
+  },
+  "soul_ring": {
+   "FARM": 0.05
+  },
+  "orb_of_corrosion": {
+   "TRAVA": 0.05
+  },
+  "urn_of_shadows": {
+   "CURA": 0.1
+  },
+  "tranquil_boots": {
+   "CURA": 0.1,
+   "FARM": 0.05
+  },
+  "arcane_boots": {
+   "AURA": {
+    "TRAVA": 0.05,
+    "EXPLODE": 0.05
+   }
+  },
+  "phase_boots": {
+   "INI": 0.05
+  },
+  "poor_man_s_shield": {
+   "TANQUE": 0.05
+  }
+ }
+}

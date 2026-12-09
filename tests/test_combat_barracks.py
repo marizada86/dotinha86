@@ -2,8 +2,8 @@
 import json
 import sys
 import unittest
+import unittest.mock
 from pathlib import Path
-from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "engine"))
@@ -40,8 +40,32 @@ class StructureTests(unittest.TestCase):
         dealt, fell = g.push("A", "mid", 100, True, 3)                  # no mid sem o time morto: só até a barraca
         self.assertEqual((fell, dealt), (["barracks"], R.FIGHT_BARRACKS_HP))
         self.assertEqual(g.throne["B"], R.FIGHT_THRONE_HP)
-        dealt, fell = g.push("A", "mid", 2, False, 4)
-        self.assertEqual((fell, g.throne["B"]), ([], R.FIGHT_THRONE_HP - 2))
+        dealt, fell = g.push("A", "mid", 2, False, 4)                   # agora o golpe vai às torres do ancient
+        self.assertEqual((fell, g.throne["B"]), ([], R.FIGHT_THRONE_HP))
+        self.assertAlmostEqual(g.ancient["B"][0], R.FIGHT_ANCIENT_HP[0] - 2 / 3 * R.ANCIENT_HG_TOWER_MULT)
+
+    def test_the_throne_needs_both_ancient_towers_and_a_slice_of_damage_per_open_lane(self):
+        g = game()
+        self.assertEqual([round(x, 2) for x in g.ancient["B"]], [6.0, 6.0])
+        open_lane(g, "B", "mid")
+        self.assertAlmostEqual(g.ancient_mult("A"), 1 / 3)
+        open_lane(g, "B", "top")
+        self.assertAlmostEqual(g.ancient_mult("A"), 2 / 3)
+        open_lane(g, "B", "bot")
+        self.assertEqual(g.ancient_mult("A"), 1.0)
+        dealt, fell = g.push("A", "mid", 7, False, 4)
+        self.assertEqual((fell, g.ancient["B"]), (["A1"], [0.0, 6.0]))
+        self.assertEqual(g.throne["B"], R.FIGHT_THRONE_HP)
+        dealt, fell = g.push("A", "mid", 100, True, 4)                   # ace: sobra segue até o trono
+        self.assertEqual((fell, g.winner), (["A2", "throne"], "A"))
+
+    def test_ancient_replay_and_bar(self):
+        g = game()
+        self.assertEqual(g.snapshot()["A"]["ancient"], [6.0, 6.0])
+        before = g.bar()
+        g.ancient["B"][0] = 0.0
+        self.assertGreater(g.bar(), before)
+        self.assertNotIn("ancient", game(OFF).snapshot()["A"])
 
     def test_throne_needs_the_barracks_of_the_lane(self):
         g = game()
@@ -62,22 +86,19 @@ class StructureTests(unittest.TestCase):
 
 
 class TargetTests(unittest.TestCase):
-    def targets(self, chance, down):
+    def targets(self, down):
         g = game()
         for lane in down:
             open_lane(g, "B", lane)
-        with mock.patch.object(R, "NEXT_BARRACKS_CHANCE", chance):
-            return {g.open_lane("A") for _ in range(30)}
+        return {g.open_lane("A") for _ in range(30)}
 
-    def test_big_attack_may_go_after_another_barracks(self):
-        self.assertEqual(self.targets(0.0, ["mid"]), {"mid"})
-        self.assertNotIn("mid", self.targets(1.0, ["mid"]))
-        both = self.targets(R.NEXT_BARRACKS_CHANCE, ["mid"])
-        self.assertIn("mid", both)
-        self.assertGreater(len(both), 1)
+    def test_big_attack_always_goes_to_a_lane_with_a_standing_barracks(self):
+        self.assertNotIn("mid", self.targets(["mid"]))
+        self.assertEqual(self.targets(["mid", "top"]), {"bot"})
+        self.assertTrue(self.targets([]) <= {"top", "mid", "bot"})
 
-    def test_with_all_barracks_down_nothing_changes(self):
-        self.assertTrue(self.targets(1.0, LANES))
+    def test_with_all_barracks_down_any_lane_is_a_target(self):
+        self.assertTrue(self.targets(LANES))
 
 
 class WaveTests(unittest.TestCase):
@@ -90,24 +111,26 @@ class WaveTests(unittest.TestCase):
 
     def test_super_creeps_hit_when_the_attacker_has_no_fewer_alive(self):
         _, out = self.wave(["mid"])
-        self.assertEqual(out, [{"side": "A", "damage": 0.2, "mega": False}])
+        self.assertEqual(out, [{"side": "A", "damage": 0.1, "mega": False}])   # high-ground: as torres levam metade
         self.assertEqual(self.wave(["mid"], alive=(2, 3))[1], [])
-        self.assertEqual(self.wave(["mid", "top"])[1][0]["damage"], 0.4)
+        self.assertEqual(self.wave(["mid", "top"])[1][0]["damage"], 0.2)
 
     def test_mega_creeps_hit_without_condition_and_super_late_is_stronger(self):
         g, out = self.wave(LANES, alive=(0, 5))
         self.assertEqual(out, [{"side": "A", "damage": 0.8, "mega": True}])
-        self.assertAlmostEqual(g.throne["B"], R.FIGHT_THRONE_HP - 0.8)
+        self.assertAlmostEqual(g.ancient["B"][0], R.FIGHT_ANCIENT_HP[0] - 0.8)
+        self.assertEqual(g.throne["B"], R.FIGHT_THRONE_HP)
         self.assertEqual(self.wave(LANES, phase="superlate")[1][0]["damage"], 1.2)
 
     def test_no_wave_before_late(self):
         for phase in ("early", "mid"):
             self.assertEqual(self.wave(LANES, phase=phase)[1], [])
 
-    def test_wave_can_take_the_throne(self):
+    def test_wave_can_take_the_throne_once_the_ancient_towers_are_down(self):
         g = game()
         for lane in LANES:
             open_lane(g, "B", lane)
+        g.ancient["B"] = [0.0, 0.0]
         g.throne["B"] = 0.5
         _, fell = g.creep_waves({"A": 5, "B": 5}, "late")
         self.assertEqual((g.winner, [f["structure"] for f in fell]), ("A", ["throne"]))
@@ -206,7 +229,11 @@ class HighGroundTests(unittest.TestCase):
         self.assertEqual(g.high_ground("B", "mid"), R.BARRACKS_HG_FIGHT)
         self.assertEqual(g.high_ground("A", "mid"), 1.0)
         self.assertEqual(g.high_ground("B", "top"), 1.0)
-        g.racks["B"]["mid"] = 0.0
+        g.racks["B"]["mid"] = 0.0                                       # barraca caída: o high-ground passa ao ancient
+        self.assertEqual(g.high_kind("B", "mid"), "ancient")
+        self.assertEqual(g.high_ground("B", "mid"), R.BARRACKS_HG_FIGHT)
+        for lane in LANES:
+            g.racks["B"][lane] = 0.0                                    # mega creeps: sem high-ground
         self.assertEqual(g.high_ground("B", "mid"), 1.0)
 
     def test_switch_off_has_no_high_ground(self):
@@ -217,3 +244,48 @@ class HighGroundTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class AncientShotTests(unittest.TestCase):
+    def setup_lane(self):
+        g = game()
+        open_lane(g, "B", "mid")                                        # barraca do meio de B caída: o ancient alcança
+        return g
+
+    def shots(self, g, chance_roll):
+        up = {"A": [1, 2, 3], "B": [1, 2, 3]}
+        pw = {s: {p: 1.0 for p in up[s]} for s in ("A", "B")}
+        with unittest.mock.patch.object(g.rng, "random", return_value=chance_roll):
+            return g.tower_shots("B", "mid", up, pw, "late"), up
+
+    def test_each_living_tower_shoots_one_hero_with_the_high_ground_chance(self):
+        g = self.setup_lane()
+        out, up = self.shots(g, R.ANCIENT_SHOT_HIGH - 0.01)
+        self.assertEqual([s["tower"] for s in out], [1, 2])
+        self.assertEqual(len(up["A"]), 1)
+        self.assertTrue(all(s["side"] == "B" for s in out))
+        g2 = self.setup_lane()
+        out, _ = self.shots(g2, R.ANCIENT_SHOT_HIGH + 0.01)
+        self.assertEqual(out, [])
+
+    def test_mega_creeps_take_the_high_ground_away(self):
+        g = self.setup_lane()
+        for lane in LANES:
+            g.racks["B"][lane] = 0.0
+        self.assertFalse(g.ancient_high("B"))
+        self.assertEqual(self.shots(g, R.ANCIENT_SHOT_LOW + 0.01)[0], [])
+        out, _ = self.shots(g, R.ANCIENT_SHOT_LOW - 0.01)
+        self.assertEqual(len(out), 2)
+
+    def test_a_fallen_tower_does_not_shoot_and_no_ancient_no_shots(self):
+        g = self.setup_lane()
+        g.ancient["B"][0] = 0.0
+        self.assertEqual([s["tower"] for s in self.shots(g, 0.0)[0]], [2])
+        g.ancient["B"] = [0.0, 0.0]
+        self.assertEqual(self.shots(g, 0.0)[0], [])
+        self.assertEqual(game().tower_shots("B", "mid", {"A": [1], "B": [1]}, {"A": {1: 1.0}, "B": {1: 1.0}}, "late"), [])
+
+    def test_towers_take_half_damage_while_the_high_ground_stands(self):
+        g = self.setup_lane()
+        dealt, _ = g.push("A", "mid", 3, False, 4)
+        self.assertAlmostEqual(g.ancient["B"][0], R.FIGHT_ANCIENT_HP[0] - 1 * R.ANCIENT_HG_TOWER_MULT)

@@ -3,11 +3,12 @@ from __future__ import annotations
 
 import json
 import re
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 from . import rules as R
 from .model import Hero, Item, Lineup, Pro, Team
+from .itemfx import load_item_fx
 
 DEFAULT_SEED = Path(__file__).resolve().parents[2] / "data" / "seed"
 
@@ -40,6 +41,8 @@ class Catalog:
     pros: dict[str, Pro]
     teams: dict[str, Team]
     combat_v2: bool = False       # preços e regras de build do PLAN-DOTA86-075
+    item_fx: dict = field(default_factory=dict)    # mecânicas dos itens na luta (lotes G e H, só com combat_v2)
+    counters: dict = field(default_factory=dict)   # (herói com vantagem, herói contra) -> força (E-F, só com combat_v2)
 
     # Circulação (PLAN-DOTA86-025 R3a): `pros`/`teams` seguem com tudo (contas antigas, drops, pedidos, replays);
     # `visible_*` é só o que está em circulação "beta", para telas e contagens que escondem as Lendas.
@@ -151,6 +154,22 @@ def _combat_v2(path: Path, items: dict[str, Item]) -> dict[str, Item]:
                        positions=tuple(roles[k]), passive=passive(i)) for k, i in items.items()}
 
 
+def _counters(path: Path, heroes) -> dict:
+    """Vantagens entre heróis (PLAN-075 §5): { (quem tem vantagem, contra quem): 0,03 leve ou 0,06 forte }."""
+    with open(path / "counters.json", encoding="utf-8") as f:
+        pairs = json.load(f)["pairs"]
+    out = {}
+    for p in pairs:
+        if p["adv"] not in heroes or p["vs"] not in heroes or p["adv"] == p["vs"]:
+            raise CatalogError(f"counters: herói desconhecido ou repetido em {p}")
+        if p["force"] not in R.COUNTER_FORCE:
+            raise CatalogError(f"counters: força inválida em {p}")
+        if (p["vs"], p["adv"]) in out:
+            raise CatalogError(f"counters: relação contraditória em {p}")
+        out[(p["adv"], p["vs"])] = R.COUNTER_FORCE[p["force"]]
+    return out
+
+
 def load_catalog(path: str | Path = DEFAULT_SEED, combat_v2: bool | None = None) -> Catalog:
     """`combat_v2` None segue a chave R.COMBAT_V2 (preços e regras de build novos só com ela)."""
     path = Path(path)
@@ -227,4 +246,5 @@ def load_catalog(path: str | Path = DEFAULT_SEED, combat_v2: bool | None = None)
     if v2:
         items = _combat_v2(path, items)
 
-    return Catalog(heroes, items, pros, teams, v2)
+    return Catalog(heroes, items, pros, teams, v2, load_item_fx(path, items) if v2 else {},
+                   _counters(path, heroes) if v2 else {})

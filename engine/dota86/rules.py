@@ -123,7 +123,18 @@ FIGHT_BARRACKS_HP = 5.0
 SUPER_WAVE_DAMAGE = 0.2            # onda de super creeps no trono, por trilha aberta e por confronto
 MEGA_WAVE_DAMAGE = 0.8             # as três barracas caídas: mega creeps, sem condição de vivos
 MEGA_PUSH_MULT = 1.25
-NEXT_BARRACKS_CHANCE = 0.5         # com barraca já caída, chance de o ataque grande ir atrás de outra
+# Vantagens entre heróis (lote F): leve +3%, forte +6%; a soma do time fica em ±12%; na rota, 10% a mais de last hits
+COUNTER_FORCE = {"light": 0.03, "strong": 0.06}
+COUNTER_CAP = 0.12
+COUNTER_LH_MULT = 1.10
+# Itens de time e mapa (lote H): chutes, sem calibrar
+TROPA_PUSH = 0.5                  # dano por ponto de TROPA do time em estrutura
+SPLIT_PUSH = 0.5                  # empurrão de quem está fora da luta
+FIGHT_ANCIENT_HP = (6.0, 6.0)       # duas torres do ancient por lado, compartilhadas pelas trilhas (E2-a)
+# E2-b: high-ground do ancient e tiro das torres (chutes, sem calibrar)
+ANCIENT_SHOT_HIGH = 0.35           # chance de abate de cada tiro com o high-ground ativo (defensor ainda tem barraca)
+ANCIENT_SHOT_LOW = 0.10            # com as três barracas caídas (mega creeps)
+ANCIENT_HG_TOWER_MULT = 0.5        # com o high-ground ativo as torres do ancient levam metade do dano
 SUPERLATE_WAVE_MULT = 1.5
 # High-ground na barraca (pedido do dono, 2026-12-08): com defensor vivo, o dano na barraca cai; sem defensor, é cheio.
 BARRACKS_HG_DAMAGE = 0.75         # multiplicador do dano na barraca enquanto a defesa tem alguém vivo

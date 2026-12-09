@@ -11,6 +11,7 @@ const PATHS = {                       // sempre da sua base para a do adversári
 const AT = { A: [0.40, 0.27, 0.14], B: [0.60, 0.73, 0.86] };   // T1, T2, T3 ao longo da trilha
 const RACKS_AT = { A: 0.075, B: 0.925 };                       // barraca: entre a T3 e o trono
 const BASE = { A: [80, 520], B: [520, 80] };
+const ANC = { A: [[124, 506], [94, 476]], B: [[476, 94], [506, 124]] };   // as duas torres do ancient, ao lado do trono
 const COLOR = { A: "var(--luz)", B: "var(--sombra)" };
 const other = (s) => (s === "A" ? "B" : "A");
 
@@ -47,6 +48,18 @@ function Barracks({ lane, side, value, max }) {
   );
 }
 
+function AncientTower({ side, index, value, max }) {
+  const [x, y] = ANC[side][index];
+  const color = COLOR[side];
+  if (value <= 0) return <path className="bt-ruin" d={`M${x - 7} ${y - 7}l14 14M${x + 7} ${y - 7}l-14 14`} stroke={color} />;
+  return (
+    <g>
+      <path d={diamond(x, y, 13)} className="bt-tower" stroke={color} strokeWidth="3" />
+      <rect x={x - 6} y={y + 6 - 12 * (value / max)} width="12" height={12 * (value / max)} fill={color} />
+    </g>
+  );
+}
+
 function Structures({ structures, lanes, hp }) {
   return ["A", "B"].map((side) => {
     const color = COLOR[side];
@@ -70,12 +83,39 @@ function Structures({ structures, lanes, hp }) {
         {hp[side].barracks && lanes.map((lane) => (
           <Barracks key={lane} lane={lane} side={side} value={hp[side].barracks[lane]} max={structures.barracks} />
         ))}
+        {hp[side].ancient && hp[side].ancient.map((v, i) => (
+          <AncientTower key={i} side={side} index={i} value={v} max={structures.ancient[i]} />
+        ))}
         <circle cx={tx} cy={ty} r="32" className="bt-tower" stroke={color} strokeWidth="4" />
         <circle cx={tx} cy={ty} r={26 * Math.sqrt(Math.max(0, throne) / structures.throne)} fill={color} opacity="0.75" />
         <text x={tx} y={ty + 6} textAnchor="middle" className="bt-throne-label">{side === "A" ? "VOCÊ" : "ELE"}</text>
       </g>
     );
   });
+}
+
+// E3-c: as ondas de creeps de cada lado. Quem sofre super ou mega creeps vê a fileira do inimigo mais forte e maior.
+const WAVE = { normal: { n: 3, r: 2.5 }, super: { n: 4, r: 4.2 }, mega: { n: 5, r: 5.8 } };
+
+function Creeps({ lanes, farm }) {
+  return (
+    <g className="bt-creeps" aria-hidden="true">
+      {lanes.flatMap((lane) => ["A", "B"].map((side) => {
+        const state = farm.lanes?.[lane]?.[side]?.creeps ?? "normal";
+        const { n, r } = WAVE[state];
+        const sender = other(side);
+        const from = 0.5;                                              // a fileira marcha do meio da trilha para quem sofre
+        const dots = Array.from({ length: n }, (_, i) => point(lane, side === "A" ? from - 0.06 - i * 0.032 : from + 0.06 + i * 0.032));
+        const [lx, ly] = dots[0];
+        return (
+          <g key={`${lane}${side}`}>
+            {dots.map(([x, y], i) => <circle key={i} cx={x} cy={y} r={r} fill={COLOR[sender]} stroke={state === "normal" ? "none" : "var(--ouro)"} strokeWidth="1.5" />)}
+            {state !== "normal" && <text x={lx} y={ly - r - 4} textAnchor="middle" fill={COLOR[sender]}>{state === "mega" ? "Mega" : "Super"}</text>}
+          </g>
+        );
+      }))}
+    </g>
+  );
 }
 
 function Marker({ side, pos, x, y, down, image }) {
@@ -94,7 +134,7 @@ function Marker({ side, pos, x, y, down, image }) {
   );
 }
 
-export default function BattleMap({ structures, lanes, view, heroImage }) {
+export default function BattleMap({ structures, lanes, view, heroImage, farm }) {
   const { hp, start, dead, fights, latest, applied } = view;
   const where = fights.map((f) => IN_LANE[f.lane]).join(", ");
   return (
@@ -106,6 +146,7 @@ export default function BattleMap({ structures, lanes, view, heroImage }) {
       <text x="300" y="38" textAnchor="middle" className="bt-lane-label">rota de cima</text>
       <text x="300" y="580" textAnchor="middle" className="bt-lane-label">rota de baixo</text>
       <Structures structures={structures} lanes={lanes} hp={hp} />
+      {farm && <Creeps lanes={lanes} farm={farm} />}
       {fights.map((f) => {
         const [x, y] = point(f.lane, (front(start, "A", f.lane) + front(start, "B", f.lane)) / 2);
         const at = (side, list, pos) => {
@@ -119,6 +160,24 @@ export default function BattleMap({ structures, lanes, view, heroImage }) {
         return (
           <g key={f.seq}>
             <circle cx={x} cy={y} r="42" className="bt-fight" />
+            {(f.high ?? []).map((h) => (
+              <g key={`hg${h.side}`}>
+                <circle cx={x} cy={y} r={h.side === "A" ? 52 : 58} className={h.on ? "bt-high" : "bt-high bt-high-off"} stroke={COLOR[h.side]} />
+                <text x={x + (h.side === "A" ? -46 : 46)} y={y - 54} textAnchor="middle" className="bt-high-label" fill={COLOR[h.side]}>
+                  {h.on ? "HG" : "sem HG"}
+                </text>
+              </g>
+            ))}
+            {(f.shots ?? []).map((sh) => {
+              const list = sh.side === "A" ? f.b : f.a;
+              const [vx, vy] = at(other(sh.side), list, sh.victim);
+              const [sx, sy] = ANC[sh.side][sh.tower - 1];
+              return (
+                <g key={`shot${sh.tower}${sh.side}`} className="bt-hit">
+                  <line x1={sx} y1={sy} x2={vx} y2={vy} className="bt-killline" stroke={COLOR[sh.side]} strokeDasharray="4 6" />
+                </g>
+              );
+            })}
             {[["A", f.a], ["B", f.b]].flatMap(([side, list]) => list.map((pos) => {
               const [mx, my] = at(side, list, pos);
               return <Marker key={`${side}${pos}`} side={side} pos={pos} x={mx} y={my}
@@ -136,7 +195,9 @@ export default function BattleMap({ structures, lanes, view, heroImage }) {
       {applied && fights.filter((f) => f.push).map((f) => {
         const foe = other(f.push.side);
         const hit = hitStructure(start, hp, f.push);
-        const [px, py] = hit === "throne" ? BASE[foe] : point(f.push.lane, hit === "barracks" ? RACKS_AT[foe] : AT[foe][hit]);
+        const anc = typeof hit === "string" && /^a\d$/.test(hit);
+        const [px, py] = hit === "throne" ? BASE[foe] : anc ? ANC[foe][Number(hit[1])]
+          : point(f.push.lane, hit === "barracks" ? RACKS_AT[foe] : AT[foe][hit]);
         const color = COLOR[f.push.side];
         return (
           <g key={`push${f.seq}`} className="bt-hit">
