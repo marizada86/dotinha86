@@ -78,6 +78,7 @@ ele for um valor de desenvolvimento ou se `DOTA86_PUBLIC_URL` não for `https://
 | `DOTA86_WHEEL_DIAMONDS` | | `0` | `0` | Roleta paga Diamantes no lugar do mês de Dotinha+; exige a Loja VIP |
 | `DOTA86_WALLET_PROJECTOR_SECRET` | **sim** | — | gerada (rc6b) | ≥ 32 caracteres; obrigatória com a carteira ligada |
 | `DOTA86_ART` | | `procedural` | `official` | `official` liga imagens oficiais e fotos dos pros (vêm do pacote de arte); no beta aberto volta a `procedural` |
+| `DOTA86_COMBAT_V2` | | `0` | `0` | `1` liga o combate novo (PLAN-DOTA86-075: fases, itens, barracas, high-ground). Ligar antes do primeiro `warm_index` e, com defesas salvas, rodar `warm_index --reindex`; ver abaixo |
 | `DOTA86_WARM_CACHES` | | `0` | `1` | aquece o índice dos bots ao subir (grava em `/tmp`) |
 
 Com o combate novo (`DOTA86_COMBAT_V2`) o índice de força leva ~10 s por deck e alguns minutos para os 25 bots. Antes de subir o servidor, rode

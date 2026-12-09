@@ -80,8 +80,8 @@ STATIC_URL = "static/"
 # Motor da partida só para conferir no local (SPEC-DOTA86-023 J3): "fights" liga o motor por lutas. Sem DEBUG,
 # a variável é ignorada e vale o que está em dota86/rules.py.
 DOTA86_MATCH_ENGINE = os.environ.get("DOTA86_MATCH_ENGINE", "") if DEBUG else ""
-# Combate novo (PLAN-DOTA86-075): enquanto os lotes não fecham, só no local. Sem DEBUG, a variável é ignorada.
-DOTA86_COMBAT_V2 = DEBUG and os.environ.get("DOTA86_COMBAT_V2") == "1"
+# Combate novo (PLAN-DOTA86-075): desligado por padrão, em qualquer ambiente. Liga só com DOTA86_COMBAT_V2=1 (também em produção).
+DOTA86_COMBAT_V2 = os.environ.get("DOTA86_COMBAT_V2") == "1"
 
 # Login de desenvolvimento (só com DEBUG). A conta Marizverso entra por OIDC (abaixo).
 DOTA86_DEV_LOGIN = DEBUG
