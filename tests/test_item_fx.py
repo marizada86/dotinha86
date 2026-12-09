@@ -168,6 +168,47 @@ class MechanicTests(unittest.TestCase):
         self.assertTrue(fight(g))
 
 
+class RevisedItemTests(unittest.TestCase):
+    """Halberd, Vanguard e Pipe depois da revisão dos números chutados (PLAN-075)."""
+
+    def build(self, table, held, phase="late"):
+        import random
+        cat = dataclasses.replace(ON, item_fx=table)
+        return FightFx(cat.item_fx, ALL, lambda s, p: held.get((s, p), []), random.Random(1), phase)
+
+    def test_vanguard_is_stronger_before_the_late_game(self):
+        for phase, want in (("early", 0.15), ("mid", 0.15), ("late", 0.10), ("superlate", 0.10)):
+            fx = self.build({"v": ON.item_fx["vanguard"]}, {("A", 1): ["v"]}, phase)
+            self.assertAlmostEqual(fx.val("A", 1, "TANQUE"), want, msg=phase)
+
+    def test_pipe_aura_is_immunity_only_against_explode_and_area(self):
+        held = {("B", p): ["pipe"] for p in ALL["B"]}
+        table = {"x": {"EXPLODE": 1.0, "TRAVA": 1.0}, "pipe": ON.item_fx["pipe_of_insight"]}
+        self.assertEqual(table["pipe"]["AURA"], {"IMUNE_SPLASH": 0.5})
+        g = game({"x": {"EXPLODE": 1.0}, "pipe": {"IMUNE_SPLASH": 1.0}}, {("A", 1): ["x"], **held})
+        fight(g)
+        self.assertIn("IMUNE", [t[0] for t in tags_of(g)])               # segurou o estouro
+        g = game({"x": {"TRAVA": 1.0}, "pipe": {"IMUNE_SPLASH": 1.0}}, {("A", 1): ["x"], **held})
+        fight(g)
+        self.assertNotIn("IMUNE", [t[0] for t in tags_of(g)])            # a TRAVA passa
+
+    def test_halberd_targets_the_enemy_with_most_letal(self):
+        held = {("A", 1): ["h"], ("B", 3): ["d"]}
+        on_three = other = 0
+        for seed in range(12):                                          # a TRAVA tem teto de 60% e o lado A precisa matar
+            g = game({"h": {"TRAVA": 1.0, "TRAVA_LETAL": 1.0}, "d": {"LETAL": 0.35}}, held, seed=seed)
+            kills = fight(g)
+            first = [t["target"] for t in g.fx.events if t["tag"] == "TRAVA"][:1]
+            if not first:
+                continue
+            if first[0] == 3:
+                on_three += 1
+            else:                                                       # só se o 3 já tinha caído antes da TRAVA
+                other += 1
+                self.assertIn(3, [k[1] for k in kills if k[0] == "A"], seed)
+        self.assertGreater(on_three, other)
+
+
 class TeamTests(unittest.TestCase):
     def quiet(self, g, dead_b=()):
         """Luta sem abates, com alguns mortos do time B para dar vantagem de vivos."""

@@ -9,10 +9,14 @@ import json
 from collections import defaultdict
 from pathlib import Path
 
-ONCE = ("SALVA", "FUGA", "IMUNE", "EXPLODE", "AREA", "REFLETE", "CURA")
+from . import rules as R
+
+ONCE = ("SALVA", "FUGA", "IMUNE", "IMUNE_SPLASH", "EXPLODE", "AREA", "REFLETE", "CURA")
 TAGS = ("INI", "TRAVA", "LETAL", "TANQUE", "SALVA", "FUGA", "FURA", "IMUNE", "EXPLODE", "AREA", "REFLETE", "RECARGA",
-        "AURA", "CURA", "CERCO", "TROPA", "SPLIT", "FARM", "VOLTA")
-SPECIAL = ("AURA", "FURA", "NERF", "POWER3", "ANTI_CERCO", "ANTI_INI", "AMP_EXPLODE_AREA", "AMP_TRAVA_EXPLODE")
+        "AURA", "CURA", "CERCO", "TROPA", "SPLIT", "FARM", "VOLTA", "IMUNE_SPLASH")
+# TRAVA_LETAL: parte da TRAVA que escolhe o inimigo com mais LETAL (Heaven's Halberd); TANQUE_FASE: TANQUE por fase (Vanguard);
+# IMUNE_SPLASH: imunidade só contra EXPLODE e ÁREA (aura da Pipe)
+SPECIAL = ("AURA", "FURA", "NERF", "POWER3", "ANTI_CERCO", "ANTI_INI", "AMP_EXPLODE_AREA", "AMP_TRAVA_EXPLODE", "TRAVA_LETAL", "TANQUE_FASE")
 
 
 def load_item_fx(path: Path, items) -> dict:
@@ -33,8 +37,9 @@ def load_item_fx(path: Path, items) -> dict:
 class FightFx:
     """Etiquetas de cada herói de uma luta. `held(side, pos)` devolve os ids dos itens ativos."""
 
-    def __init__(self, fx: dict, pos: dict, held, rng):
+    def __init__(self, fx: dict, pos: dict, held, rng, phase: str = "late"):
         self.rng, self.pos = rng, pos
+        self.trava_letal = {s: 0.0 for s in pos}                           # parte da TRAVA do time que mira o mais LETAL
         self.tag = {s: {p: defaultdict(float) for p in pos[s]} for s in pos}
         self.fura = {s: set() for s in pos}
         self.extra = {s: defaultdict(float) for s in pos}                  # CERCO, TROPA... somas do time
@@ -55,6 +60,10 @@ class FightFx:
                         elif tag == "NERF":
                             for t, v in value.items():
                                 self.nerf[s][t] *= v
+                        elif tag == "TRAVA_LETAL":
+                            self.trava_letal[s] += value
+                        elif tag == "TANQUE_FASE":
+                            self.tag[s][p]["TANQUE"] += value.get(R.power_phase(phase), 0.0)
                         elif tag == "POWER3":
                             self.power3[s][p] += value
                         elif tag in ("ANTI_CERCO", "ANTI_INI"):

@@ -28,8 +28,10 @@ Atena, vamos continuar o Dotinha86. Leia este contexto antes de qualquer ação.
 - **Counters nas telas e Manual (2026-12-09):** vantagens entre herois na preparacao do desafio (marcas e painel; `web/src/counters.js`, `catalog_json` traz `counters`);
   secao "Barracas, ancient e vantagens" no Manual e patch `2026-12-09.1` em `data/patch_notes.json`, os dois so com `COMBAT_V2` ligada
   (`combat_v2_on` no `/api/manual`, recurso `combat_v2` nas notas). O rascunho `NOTA-DOTA86-006` esta obsoleto.
-- **Pendencias:** 11 itens com numero chutado (`data/seed/item_fx.json`, lista na evidencia);
-  indice de forca sem medir com a chave ligada; Guia sem tarefa nova para o combate novo; regra de item quebrado (D26) nao existe no meio da partida.
+- **Itens revisados (2026-12-09):** Halberd mira o inimigo com mais LETAL (`TRAVA_LETAL`), Vanguard 15% no early/mid e 10% no late
+  (`TANQUE_FASE`), Pipe so imuniza contra EXPLODE e AREA (`IMUNE_SPLASH`); os outros 10 ficaram como estavam
+  (`vault/drafts/REVISAO-ITENS-CHUTADOS-075-r1.md`).
+- **Pendencias:** indice de forca sem medir com a chave ligada; Guia sem tarefa nova para o combate novo; regra de item quebrado (D26) nao existe no meio da partida.
 - **Falta, com autorizacao propria:** ligar a chave, push, pacote e publicacao. Ambiente do playtest: `.atena/generated/combate-075.yml` (porta 5195).
 
 ## Estado em 2026-12-09: Entrega visual do zip de 09/12 (PLAN-DOTA86-079; era 077, renumerado por choque com o PLAN-077 de farm por herói)

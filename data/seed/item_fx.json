@@ -29,7 +29,8 @@
    "FARM": 0.1
   },
   "heaven_s_halberd": {
-   "TRAVA": 0.2
+   "TRAVA": 0.2,
+   "TRAVA_LETAL": 0.2
   },
   "crimson_guard": {
    "AURA": {
@@ -45,7 +46,11 @@
    "TANQUE": -0.1
   },
   "vanguard": {
-   "TANQUE": 0.1
+   "TANQUE_FASE": {
+    "early": 0.15,
+    "mid": 0.15,
+    "late": 0.1
+   }
   },
   "sange": {
    "TANQUE": 0.1
@@ -194,7 +199,7 @@
   },
   "pipe_of_insight": {
    "AURA": {
-    "IMUNE": 0.5
+    "IMUNE_SPLASH": 0.5
    }
   },
   "linken_s_sphere": {

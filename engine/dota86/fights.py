@@ -325,7 +325,7 @@ class _Game:
             hg = {s: hg[s] * (1 + edge[s]) for s in SIDES}
         fx = None
         if self.cat.item_fx:
-            fx = FightFx(self.cat.item_fx, pos, lambda s, p: self.held_ids(s, p, phase), self.rng)
+            fx = FightFx(self.cat.item_fx, pos, lambda s, p: self.held_ids(s, p, phase), self.rng, phase)
             for s in SIDES:
                 if len(pos[s]) >= 3:                                     # Aghanim: poder em luta 3x3 ou maior
                     for p in pos[s]:
@@ -339,12 +339,14 @@ class _Game:
 
         def immune(side, p, tag, killer_side) -> bool:
             """O herói `p` ignora este efeito (BKB, Linken, Pipe), uma vez por luta; a FURA do Abyssal atravessa."""
-            if fx is None or fx.pierces(killer_side, "IMUNE") or not fx.avail(side, p, "IMUNE"):
+            if fx is None or fx.pierces(killer_side, "IMUNE"):
                 return False
-            if self.rng.random() < fx.val(side, p, "IMUNE"):
-                fx.use(side, p, "IMUNE")
-                fx.note("IMUNE", side, p)
-                return True
+            # IMUNE vale contra tudo; IMUNE_SPLASH (aura da Pipe) só contra EXPLODE e ÁREA
+            for kind in ("IMUNE", "IMUNE_SPLASH") if tag in ("EXPLODE", "AREA") else ("IMUNE",):
+                if fx.avail(side, p, kind) and self.rng.random() < fx.val(side, p, kind):
+                    fx.use(side, p, kind)
+                    fx.note("IMUNE", side, p)
+                    return True
             return False
 
         def take(killer, victim, taker, helpers):
@@ -395,7 +397,11 @@ class _Game:
                 victim = None
                 trava = min(0.6, fx.team(killer, "TRAVA"))              # TRAVA: escolhe o alvo mais forte
                 if trava > 0 and self.rng.random() < trava:
-                    for t in sorted(up[loser], key=lambda q: -pw[loser][q]):
+                    order = sorted(up[loser], key=lambda q: -pw[loser][q])
+                    share = fx.trava_letal[killer] / max(fx.team(killer, "TRAVA"), 1e-9)       # Halberd: mira o mais LETAL
+                    if share > 0 and self.rng.random() < share:
+                        order = sorted(up[loser], key=lambda q: (-fx.val(loser, q, "LETAL"), -pw[loser][q]))
+                    for t in order:
                         if not immune(loser, t, "TRAVA", killer):
                             victim = t
                             fx.note("TRAVA", killer, up[killer][0], t)
