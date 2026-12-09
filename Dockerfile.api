@@ -26,10 +26,6 @@ USER dota86:dota86
 EXPOSE 8000
 
 # gthread: 2 processos × 4 threads cabem nos 768 MB do dota86-dev. --worker-tmp-dir /tmp: a raiz é somente leitura.
-CMD ["gunicorn", "dota86_api.wsgi:application", \
-     "--bind", "0.0.0.0:8000", \
-     "--workers", "2", "--threads", "4", "--worker-class", "gthread", \
-     "--worker-tmp-dir", "/tmp", \
-     "--timeout", "60", "--graceful-timeout", "20", \
-     "--access-logfile", "-", "--error-logfile", "-", \
-     "--forwarded-allow-ips", "*"]
+# Antes de subir, `warm_index` grava o cache do índice dos bots em /tmp (segundos com o cache feito; alguns minutos na primeira
+# subida com o combate novo ligado). Se falhar, a API sobe do mesmo jeito: o aquecimento em segundo plano refaz a conta.
+CMD ["sh", "-c", "python manage.py warm_index || echo 'warm_index falhou: seguindo sem o cache'; exec gunicorn dota86_api.wsgi:application --bind 0.0.0.0:8000 --workers 2 --threads 4 --worker-class gthread --worker-tmp-dir /tmp --timeout 60 --graceful-timeout 20 --access-logfile - --error-logfile - --forwarded-allow-ips '*'"]
