@@ -48,3 +48,12 @@ Colar o aviso `AVISO-para-o-site-gema-20261209-r1.md` na conversa do site (só t
   depois do incidente (`evidence/INCIDENTE-081-publicacao-com-combate-novo.md`).
 - Arte: usar a da VPS (`Dota86-art-20261209.tar`, sha `36f3f826383e676e280ac249f7a29395b3c8985333dab57c801e2a7561a38169`); o `.tar` de arte local foi regerado com hash diferente (só metadados) e não é o da VPS.
 - Condição para publicar: o site confirmar o novo `start_period` do kit (pedido no vault). Com a chave `DOTA86_COMBAT_V2=1` ligada e o prazo de 60 s, o atualizador falha e faz rollback.
+
+## Publicação do `b986327e93ba` (pelo dono, 2026-12-09)
+- 21:36:19 UTC: `PASS dota86-dev atualizado: 6736bb4076a2 -> b986327e93ba`. Log na VPS: `~/atena-ops/dota86-dev-atualizar-20261209T212659Z.log`.
+- Kit da VPS já com `start_period: 900s` e rollback que só restaura o banco se houve migração (aplicados pela conversa do site sobre os arquivos da VPS; cópias `*.pre-healthcheck-r1`).
+- Backup `dota86_dev-20261209T212711Z.dump` (1.039.090 bytes; restaurado: auth_user=10, django_migrations=78; offsite ok, 50 no Drive). Migração: "No migrations to apply".
+- Troca de api e web de 21:28:09 a ~21:36:04 (~8 min, o aquecimento do `warm_index`), sem rollback. API, web e worker saudáveis; sondas públicas ok.
+- Reversão: `DOTA86_COMMIT=6736bb4076a2` no `.env` e `up -d --wait api web`; sem migração, não restaurar o dump.
+- No ar: nota `2026-12-09.3` do Feed (só aparece com o Feed ligado). Feed desligado; combate novo ligado.
+- O site fica fora do ar enquanto a API aquece (~8 a 12 min): avisar jogadores antes de publicar com a chave ligada.
