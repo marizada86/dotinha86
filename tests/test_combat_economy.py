@@ -82,10 +82,11 @@ class LaneTests(unittest.TestCase):
         g.eco.advance(1.0)
         gold, xp = M.lane_creeps(0)
         for pos, farms, share in ((1, True, 2), (2, True, 1), (3, True, 2), (4, False, 2), (5, False, 2)):
-            self.assertAlmostEqual(g.eco.lh["A"][pos], 6 if farms else 0)
+            lh_w, xp_w = g.eco.farm_weight("A", pos)                    # índices do herói (PLAN-077 N1)
+            self.assertAlmostEqual(g.eco.lh["A"][pos], 6 * lh_w if farms else 0)
             self.assertAlmostEqual(g.eco.income["A"][pos]["passive"], 90)
-            self.assertAlmostEqual(g.eco.income["A"][pos]["creeps"], 6 * gold * hero_farm(g, "A", pos) if farms else 0)
-            self.assertAlmostEqual(g.eco.xp["A"][pos], 50 + xp / share)
+            self.assertAlmostEqual(g.eco.income["A"][pos]["creeps"], 6 * lh_w * gold * hero_farm(g, "A", pos) if farms else 0)
+            self.assertAlmostEqual(g.eco.xp["A"][pos], 50 + xp / share * xp_w)
         self.assertAlmostEqual(g.eco.reliable["A"][1], 90)             # só o passivo é protegido
 
     def test_farming_tactic_multiplies_last_hit_gold_until_mid(self):
@@ -107,9 +108,9 @@ class LaneTests(unittest.TestCase):
         g.eco.fought({"A": [1, 2], "B": [2]}, "early")
         self.assertEqual((g.eco.busy_until["A"][1], g.eco.busy_until["A"][2]), (2.5, 0.5))
         g.eco.advance(3.0)
-        self.assertAlmostEqual(g.eco.lh["A"][1], 0.5 * 6)              # volta no 2,5
-        self.assertAlmostEqual(g.eco.lh["A"][5], 2.5 * 6)              # o próximo da rota assume
-        self.assertAlmostEqual(g.eco.lh["A"][2], 2.5 * 6)
+        self.assertAlmostEqual(g.eco.lh["A"][1], 0.5 * 6 * g.eco.farm_weight("A", 1)[0])              # volta no 2,5
+        self.assertAlmostEqual(g.eco.lh["A"][5], 2.5 * 6 * g.eco.farm_weight("A", 5)[0])   # o próximo da rota assume
+        self.assertAlmostEqual(g.eco.lh["A"][2], 2.5 * 6 * g.eco.farm_weight("A", 2)[0])
         self.assertAlmostEqual(g.eco.income["A"][1]["passive"], 270)   # o passivo não para
         for size, away in ((3, 0.75), (4, 1.25)):
             g = game()

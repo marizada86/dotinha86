@@ -232,3 +232,32 @@ body:has(.guide-balloon.sheet) .bt-ov { bottom: 240px; }
 .bt-pop-box.bad { background: var(--sombra-fundo); box-shadow: inset 0 0 0 1px var(--sombra); }
 .bt-pop-box.ok > div:first-of-type, .bt-pop-box.bad > div:first-of-type { background: none; box-shadow: none; clip-path: none; }
 .bt-pop-box > .bt-pop-x + div { padding-top: 0; }
+
+/* PLAN-DOTA86-077: cor de slot, cartão do herói, sequências e selos de creep */
+.bt-mapbox { position: relative; }
+.bt-hero, .bt-who .bt-hero { border-color: var(--slot, transparent); border-width: 2px; }
+.bt-hero.in { box-shadow: 0 0 0 2px var(--ouro); }
+.bt-team li { color: var(--slot, inherit); }
+.bt-team li .bt-hname { color: var(--slot, inherit); }
+.bt-team li.down { color: var(--texto-2); }
+.bt-kda { flex: none; font-size: .72rem; font-variant-numeric: tabular-nums; color: var(--slot, var(--texto-2)); }
+.bt-kd, .bt-lvl { color: var(--slot, var(--texto-2)); }
+.bt-farm { color: var(--slot, var(--texto-2)); }
+.bt-farm b, .bt-farm.on b, .bt-cash { color: var(--slot, var(--texto)); }
+.bt-flame { flex: none; display: inline-flex; align-items: center; gap: 2px; font-size: .72rem; font-weight: 800; color: var(--brasa); }
+.bt-delta { position: absolute; top: -12px; font-style: normal; font-weight: 700; font-size: .72rem; color: var(--slot, var(--ouro)); animation: bt-in var(--lento) var(--curva); white-space: nowrap; }
+.bt-delta.neg { color: var(--sombra); }
+.bt-delta.buy { color: var(--texto-2); font-weight: 600; }
+.bt-announce { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); z-index: 2; margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; justify-items: center; pointer-events: none; }
+.bt-announce li { padding: 3px 10px; border: 2px solid var(--slot, var(--ouro)); border-radius: var(--raio); background: var(--pedra-950); color: var(--slot, var(--texto)); font-size: .85rem; font-weight: 700; white-space: nowrap; animation: bt-in var(--lento) var(--curva); }
+.bt-announce li.shutdown { border-color: var(--sombra); }
+.bt-creeps text { font-size: 11px; font-weight: 800; }
+.bt-legend { margin: 4px 0 0; font-size: .78rem; color: var(--texto-2); line-height: 1.3; }
+.bt-legend-row { white-space: nowrap; }
+.bt-chart { width: 100%; height: auto; display: block; }
+.bt-chart .gold { stroke: var(--ouro); } .bt-chart .xp { stroke: var(--fragmento); }
+.bt-chart polyline { fill: none; stroke-width: 2.5; }
+.bt-chart .axis { stroke: var(--pedra-600); stroke-width: 1; }
+.bt-chart text { fill: var(--texto-2); font-size: 11px; }
+.bt-timeline li.A { color: var(--luz); } .bt-timeline li.B { color: var(--sombra); }
+@media (prefers-reduced-motion: reduce) { .bt-delta, .bt-announce li { animation: none; } }

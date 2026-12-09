@@ -139,13 +139,13 @@ class Economy:
                 if farmer is None:
                     continue
                 gold, xp = lane_creeps(a, self.game.super_creeps(side, index))
-                last_hits = R.LH_PER_MIN[phase] * dt * self.lane_counter(side, phase, index, farmer)
+                last_hits = R.LH_PER_MIN[phase] * dt * self.lane_counter(side, phase, index, farmer) * self.farm_weight(side, farmer)[0]
                 hero = self.cat.heroes[lineup.slot(farmer).hero_id]
                 self.lh[side][farmer] += last_hits
                 self.earn(side, farmer, last_hits * gold * hero.farm * tactic * comeback
                           * (1 + self.farm_bonus(side, farmer, phase)), "creeps")
                 for p in group:
-                    self.xp[side][p] += xp * dt / len(group)
+                    self.xp[side][p] += xp * dt / len(group) * self.farm_weight(side, p)[1]
 
     # --- lutas, torres ----------------------------------------------------
     def fought(self, positions: dict, phase: str) -> None:
@@ -314,6 +314,13 @@ class Economy:
         self.spent[side][pos] += cost
 
     # --- resumo -----------------------------------------------------------
+    def farm_weight(self, side, pos) -> tuple[float, float]:
+        """PLAN-077 N1: (peso de last hits, peso de XP) do herói. 1,0 e 1,0 com a chave desligada."""
+        if not self.cat.farm_profile:
+            return 1.0, 1.0
+        lh, xp = self.cat.farm_profile.get(self.game.state[side].lineup.slot(pos).hero_id, (1.0, 1.0))
+        return lh * R.LH_POS_WEIGHT[pos], xp
+
     def farm_bonus(self, side, farmer, phase) -> float:
         """Lote H, FARM: mais ouro por last hit a quem leva Radiance, Battle Fury, Soul Ring e afins."""
         if not self.cat.item_fx:
@@ -341,11 +348,12 @@ class Economy:
         lado, quem está farmando e como estão os creeps (normal, super ou mega). Só leitura."""
         game = self.game
         phase = self.clock_phase(game.t)
-        out = {"lh": {}, "gold": {}, "xp": {}, "lanes": {lane: {} for lane in R.FIGHT_LANES}}
+        out = {"lh": {}, "gold": {}, "xp": {}, "cash": {}, "lanes": {lane: {} for lane in R.FIGHT_LANES}}
         for side in SIDES:
             out["lh"][side] = [round(self.lh[side][p]) for p in R.POSITIONS]
             out["gold"][side] = [round(self.net_worth(side, p)) for p in R.POSITIONS]
             out["xp"][side] = [round(self.xp[side][p]) for p in R.POSITIONS]
+            out["cash"][side] = [round(self.pocket(side, p)) for p in R.POSITIONS]
             free = [p for p in R.POSITIONS if self.busy_until[side][p] <= game.t + 1e-9 and game.dead_until[side][p] <= game.t + 1e-9]
             mega = game.racks is not None and len(game.super_lanes(OTHER[side])) == len(R.FIGHT_LANES)
             for index, (farmer, _) in enumerate(lane_groups(phase, free)):

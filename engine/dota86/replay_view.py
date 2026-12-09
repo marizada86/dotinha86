@@ -42,7 +42,7 @@ def swap_event(e: dict) -> dict:
         out["high"] = [{**x, "side": FLIP[x["side"]]} for x in e["high"]]
     if "farm" in e:
         f = e["farm"]
-        out["farm"] = {**{k: _swap_pair(f[k]) for k in ("lh", "gold", "xp") if k in f},
+        out["farm"] = {**{k: _swap_pair(f[k]) for k in ("lh", "gold", "xp", "cash") if k in f},
                        "lanes": {lane: _swap_pair(v) for lane, v in f["lanes"].items()}}
     if "bar" in e:
         out["bar"] = -e["bar"] if e["bar"] else e["bar"]

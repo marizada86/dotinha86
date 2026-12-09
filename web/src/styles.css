@@ -14,6 +14,8 @@
   --ouro: #e6b450; --fragmento: #5cc8d6; --brasa: #e8743b;
   --forca: #e0634a; --agilidade: #4cb865; --inteligencia: #4a9be8;
   --comum: #b4b8bf; --rara: #4f93f2; --epica: #a77cf5; --lendaria: #ff9a2e;
+  /* cores de slot (PLAN-077): uma por posição, iguais nos dois times; o lado do time é outro sinal */
+  --slot-1: #4d8dff; --slot-2: #4fe3c1; --slot-3: #c07cff; --slot-4: #e9f04a; --slot-5: #ff8c42;
   --chanfro: 6px; --raio: 4px;
   --esp-1: 4px; --esp-2: 8px; --esp-3: 12px; --esp-4: 16px; --esp-5: 24px; --esp-6: 32px; --esp-7: 48px;
   --fonte-titulo: "Cinzel", Georgia, serif;

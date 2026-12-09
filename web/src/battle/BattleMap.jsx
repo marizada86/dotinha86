@@ -1,4 +1,5 @@
 import { IN_LANE, fmt, hitStructure } from "./timeline.js";
+import { creepLabel } from "./heroState.js";
 import { ANC, AT, BASE, CAMPS, PATHS, PLATEAU, RACKS_AT, RAMP_AT, TERRACE, TREES, fightSpot, point, ramp } from "./mapGeometry.js";
 
 // Minimapa próprio (bíblia §1.2: sem o minimapa oficial e sem "Radiant/Dire"). Você embaixo à esquerda (verde),
@@ -120,25 +121,22 @@ function RampLabels({ hg }) {
   });
 }
 
-// E3-c: as ondas de creeps de cada lado. Quem sofre super ou mega creeps vê a fileira do inimigo mais forte e maior.
-const WAVE = { normal: { n: 3, r: 2.5 }, super: { n: 4, r: 4.2 }, mega: { n: 5, r: 5.8 } };
-
-function Creeps({ lanes, farm, hp }) {
+// PLAN-077 N4: sem creeps andando nas rotas. O estado de cada rota (super ou mega) vira um selo junto à barraca do lado que sofre.
+function CreepBadges({ lanes, farm }) {
   return (
     <g className="bt-creeps" aria-hidden="true">
       {lanes.flatMap((lane) => ["A", "B"].map((side) => {
         const state = farm.lanes?.[lane]?.[side]?.creeps ?? "normal";
-        const { n, r } = WAVE[state];
-        const sender = other(side);
-        const up = state !== "normal" && hp[side].barracks?.[lane] <= 0;   // barraca caída: a onda sobe a rampa até o platô
-        const from = up ? RAMP_AT[side] + (side === "A" ? 0.06 : -0.06) : 0.5;   // senão marcha do meio da trilha para quem sofre
-        const gap = up ? 0.022 : 0.032;
-        const dots = Array.from({ length: n }, (_, i) => point(lane, side === "A" ? from - 0.06 - i * gap : from + 0.06 + i * gap));
-        const [lx, ly] = dots[0];
+        if (state === "normal") return null;
+        const [x, y] = point(lane, RACKS_AT[side]);
+        const t = ramp(lane, side).t;
+        let n = [-t[1], t[0]];
+        if (n[0] * (300 - x) + n[1] * (300 - y) < 0) n = [-n[0], -n[1]];
+        const bx = x + n[0] * 26, by = y + n[1] * 26;
         return (
           <g key={`${lane}${side}`}>
-            {dots.map(([x, y], i) => <circle key={i} cx={x} cy={y} r={r} fill={COLOR[sender]} stroke={state === "normal" ? "none" : "var(--ouro)"} strokeWidth="1.5" />)}
-            {state !== "normal" && <text x={lx} y={ly - r - 4} textAnchor="middle" fill={COLOR[sender]}>{state === "mega" ? "Mega" : "Super"}</text>}
+            <circle cx={bx} cy={by} r="9" fill="var(--pedra-950)" stroke={COLOR[other(side)]} strokeWidth="2.5" />
+            <text x={bx} y={by + 4} textAnchor="middle" fill="var(--ouro)">{state === "mega" ? "M" : "S"}</text>
           </g>
         );
       }))}
@@ -146,11 +144,26 @@ function Creeps({ lanes, farm, hp }) {
   );
 }
 
+/** Legenda sob o mapa: como estão os creeps que cada lado enfrenta em cada rota. */
+export function CreepLegend({ lanes, farm }) {
+  if (!farm) return null;
+  const NAME = { top: "cima", mid: "meio", bot: "baixo" };
+  const row = (side, who) => (
+    <span className="bt-legend-row" key={side}>
+      <b className={side === "A" ? "ok" : "bad"}>{who}:</b>{" "}
+      {lanes.map((lane, i) => `${i ? " · " : ""}${NAME[lane]} ${creepLabel(farm.lanes?.[lane]?.[side]?.creeps ?? "normal")}`).join("")}
+    </span>
+  );
+  return <p className="bt-legend" aria-label="Creeps de cada rota">Creeps contra {row("A", "você")} {row("B", "ele")}</p>;
+}
+
 function Marker({ side, pos, x, y, down, image }) {
   const color = COLOR[side];
+  const ring = `var(--slot-${pos})`;               // anel na cor do slot; o lado do time fica no fio de dentro
   return (
     <g className="bt-marker">
-      <circle cx={x} cy={y} r="14" className="bt-tower" stroke={color} style={down || image ? undefined : { fill: color }} />
+      <circle cx={x} cy={y} r="14" className="bt-tower" stroke={ring} strokeWidth="4" style={down || image ? undefined : { fill: color }} />
+      <circle cx={x} cy={y} r="10.5" fill="none" stroke={color} strokeWidth="1.5" />
       {down ? (
         <path d={`M${x - 6} ${y - 6}l12 12M${x + 6} ${y - 6}l-12 12`} stroke={color} strokeWidth="3" />
       ) : image ? (
@@ -175,7 +188,7 @@ export default function BattleMap({ structures, lanes, view, heroImage, farm }) 
       <text x="300" y="38" textAnchor="middle" className="bt-lane-label">rota de cima</text>
       <text x="300" y="580" textAnchor="middle" className="bt-lane-label">rota de baixo</text>
       <Structures structures={structures} lanes={lanes} hp={hp} />
-      {farm && <Creeps lanes={lanes} farm={farm} hp={hp} />}
+      {farm && <CreepBadges lanes={lanes} farm={farm} />}
       {fights.map((f) => {
         const spot = fightSpot(f.lane, (f.high ?? []).length === 1 ? f.high[0].side : null, point(f.lane, (front(start, "A", f.lane) + front(start, "B", f.lane)) / 2));
         const { x, y } = spot;

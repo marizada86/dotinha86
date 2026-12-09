@@ -351,10 +351,11 @@ export function highlights(replay, fight) {
 /** Abates e mortes de cada herói até o que a tela já mostrou: { "A1": { k, d } }. */
 export function score(replay, beat, view) {
   const out = {};
-  for (const side of SIDES) for (const h of replay.heroes[side]) out[`${side}${h.pos}`] = { k: 0, d: 0 };
+  for (const side of SIDES) for (const h of replay.heroes[side]) out[`${side}${h.pos}`] = { k: 0, d: 0, a: 0 };
   const done = replay.events.slice(0, beat.before).flatMap((f) => f.kills);
   for (const k of [...done, ...view.kills]) {
     if (k.killer) out[`${k.side}${k.killer}`].k += 1;
+    for (const p of k.assists ?? []) out[`${k.side}${p}`].a += 1;
     out[`${other(k.side)}${k.victim}`].d += 1;
   }
   // mortes pelo tiro das torres do ancient: contam como morte, sem abate de ninguém

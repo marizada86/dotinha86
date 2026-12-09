@@ -4,9 +4,10 @@ import { artFor } from "../art.js";
 import { Glyph, PosGlyph } from "../Icons.jsx";
 import MatchOutcome, { outcomeTone } from "../MatchOutcome.jsx";
 import { useGuide } from "../guide/Guide.jsx";
-import BattleMap from "./BattleMap.jsx";
+import BattleMap, { CreepLegend } from "./BattleMap.jsx";
 import FarmCell from "./FarmCell.jsx";
 import MatchStats from "./MatchStats.jsx";
+import { goldDeltas, slotVar, streaks } from "./heroState.js";
 import { IN_LANE, LANE_NAME, PHASE_NAME, buildBeats, farmFor, fmt, frame, heroName, highlights, inventory, levels, outcome, pastEntries, reviewBeat, score, verdict, shortBeats, winChance } from "./timeline.js";
 import "./battle.css";
 
@@ -52,7 +53,26 @@ function Advantage({ view }) {
   );
 }
 
-function Team({ replay, side, name, fighting, dead, farm, ranks }) {
+// Faixa curta com os anúncios de sequência, multi-abate e primeiro abate dos abates já mostrados (sem som)
+function Announcer({ replay, announce }) {
+  const shown = announce.slice(-2);
+  if (!shown.length) return null;
+  return (
+    <ol className="bt-announce" aria-live="polite" aria-label="Anúncios">
+      {shown.map((a, i) => (
+        <li key={`${a.kind}${a.side}${a.pos}${a.text}${i}`} className={a.kind} style={{ "--slot": slotVar(a.pos) }}>
+          <b>{heroName(replay, a.side, a.pos)}</b> {a.text}{a.n ? ` · ${a.n}` : ""}
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+function Flame({ n }) {
+  return n >= 3 ? <span className="bt-flame" title={`${n} abates seguidos`}><Glyph id="swords" size={11} />{n}<span className="sr-only"> abates seguidos</span></span> : null;
+}
+
+function Team({ replay, side, name, fighting, dead, farm, ranks, frags, deltas, run }) {
   return (
     <div className={`bt-team ${side === "A" ? "you" : "them"}`}>
       <b><Glyph id={side === "A" ? "shield-ok" : "shield-broken"} size={14} /> {name}</b>
@@ -61,10 +81,13 @@ function Team({ replay, side, name, fighting, dead, farm, ranks }) {
           const down = dead.has(h.pos);
           const inFight = fighting.has(h.pos);
           return (
-            <li key={h.pos} className={`${inFight ? "in" : ""} ${down ? "down" : ""}`}>
+            <li key={h.pos} className={`${inFight ? "in" : ""} ${down ? "down" : ""}`} style={{ "--slot": slotVar(h.pos) }}>
               <PosGlyph pos={h.pos} size={13} /> <span className="bt-hname">{h.hero}</span>
+              {frags && <span className="bt-kda" title={`${h.hero}: abates, mortes e assistências`}>{frags[`${side}${h.pos}`].k}/{frags[`${side}${h.pos}`].d}/{frags[`${side}${h.pos}`].a}</span>}
+              <Flame n={run?.[`${side}${h.pos}`] ?? 0} />
               {farm !== undefined && (
-                <FarmCell lh={farm?.lh[side][h.pos - 1] ?? 0} worth={farm?.gold[side][h.pos - 1] ?? 0}
+                <FarmCell lh={farm?.lh[side][h.pos - 1] ?? 0} worth={farm?.gold[side][h.pos - 1] ?? 0} cash={farm?.cash?.[side][h.pos - 1]}
+                  deltas={deltas?.[`${side}${h.pos}`]}
                   level={ranks?.[`${side}${h.pos}`]} farming={!down && Object.values(farm?.lanes ?? {}).some((l) => l[side].farmer === h.pos)} />
               )}
               {down && <span className="sr-only"> (morto)</span>}
@@ -127,17 +150,17 @@ function TeamItems({ replay, side, fighting, dead, bags, frags, ranks, heroImage
       {replay.heroes[side].map((h) => {
         const inFight = fighting.has(h.pos);
         const down = dead.has(h.pos);
-        const { k, d } = frags[`${side}${h.pos}`];
+        const { k, d, a } = frags[`${side}${h.pos}`];
         return (
-          <li key={h.pos} className={`bt-row5 ${fighting.size && !inFight ? "out" : ""}`}>
+          <li key={h.pos} className={`bt-row5 ${fighting.size && !inFight ? "out" : ""}`} style={{ "--slot": slotVar(h.pos) }}>
             <span className="bt-who">
               <span className={`bt-hero ${inFight ? "in" : ""} ${down ? "down" : ""}`}>
                 {heroIcon(replay, side, h.pos, heroImage)}
                 {down && <span className="sr-only"> (morto)</span>}
                 {inFight && <span className="sr-only"> (nesta luta)</span>}
               </span>
-              <span className="bt-kd" title={`${h.hero}: ${k} abates, ${d} mortes`}>
-                <b>{k}</b>/{d}<span className="sr-only"> (abates e mortes)</span>
+              <span className="bt-kd" title={`${h.hero}: ${k} abates, ${d} mortes, ${a} assistências`}>
+                <b>{k}</b>/{d}/{a}<span className="sr-only"> (abates, mortes e assistências)</span>
               </span>
               {ranks && <span className="bt-lvl" title={`${h.hero}: nível ${ranks[`${side}${h.pos}`]}`}>nv {ranks[`${side}${h.pos}`]}</span>}
             </span>
@@ -205,6 +228,9 @@ function BeatPanel({ replay, beat, view, past, bags, opponent, heroImage, itemIm
   const fighting = (key) => new Set(view.fights.flatMap((f) => f[key]));
   const farm = farmFor(replay, beat, view);                   // undefined: replay sem farm; null: ainda sem confronto
   const ranks = levels(replay, beat);
+  const frags = score(replay, beat, view);
+  const deltas = goldDeltas(replay, beat, view);
+  const { streak } = streaks(replay, beat, view);
   return (
     <div className="bt-side" data-tab={tab}>
       <div className="bt-tabs" role="group" aria-label="O que ver">
@@ -213,10 +239,10 @@ function BeatPanel({ replay, beat, view, past, bags, opponent, heroImage, itemIm
         ))}
       </div>
       <div className="bt-teams">
-        <Team replay={replay} side="A" name="Você" fighting={fighting("a")} dead={view.dead.A} farm={farm} ranks={ranks} />
-        <Team replay={replay} side="B" name={opponent} fighting={fighting("b")} dead={view.dead.B} farm={farm} ranks={ranks} />
+        <Team replay={replay} side="A" name="Você" fighting={fighting("a")} dead={view.dead.A} farm={farm} ranks={ranks} frags={frags} deltas={deltas} run={streak} />
+        <Team replay={replay} side="B" name={opponent} fighting={fighting("b")} dead={view.dead.B} farm={farm} ranks={ranks} frags={frags} deltas={deltas} run={streak} />
       </div>
-      <Now replay={replay} beat={beat} view={view} past={past} bags={bags} frags={score(replay, beat, view)}
+      <Now replay={replay} beat={beat} view={view} past={past} bags={bags} frags={frags}
         heroImage={heroImage} itemImage={itemImage} />
     </div>
   );
@@ -354,6 +380,8 @@ export default function BattlePlayer({ match, cat, onFinish, actions, extra, sta
       <div className="bt-main" ref={mapBox}>
         <div className="bt-mapbox" data-guide="replay.map">
           <BattleMap structures={replay.structures} lanes={replay.lanes} view={view} heroImage={heroImage} farm={farmFor(replay, beat, view)} />
+          <Announcer replay={replay} announce={streaks(replay, beat, view).announce} />
+          <CreepLegend lanes={replay.lanes} farm={farmFor(replay, beat, view)} />
         </div>
         <BeatPanel replay={replay} beat={beat} view={view} past={past} bags={bags} opponent={match.opponent} heroImage={heroImage} itemImage={itemImage} />
       </div>
