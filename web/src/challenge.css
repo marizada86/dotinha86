@@ -92,7 +92,9 @@ body:has(.challenge-modal) { overflow: hidden; }
 .vs-side { display: flex; align-items: stretch; gap: 6px; min-width: 0; }
 .vs-mine { grid-area: mine; }
 /* vantagem entre heróis (combate novo): marca ▲/▼ na linha e painel com os motivos */
-.vs-edge { align-self: center; flex: none; font-size: .72rem; font-weight: 800; font-family: var(--fonte-numero); white-space: nowrap; }
+/* a marca fica sobre o canto do primeiro cartão, fora do fluxo: assim ela nunca desloca nem quebra a linha da posição */
+.vs-side { position: relative; }
+.vs-edge { position: absolute; top: -3px; left: -3px; z-index: 2; padding: 0 5px; border: 1px solid currentColor; border-radius: 9px; background: var(--pedra-900); font-size: .72rem; line-height: 1.35; font-weight: 800; font-family: var(--fonte-numero); white-space: nowrap; pointer-events: none; }
 .vs-edge.up { color: var(--luz); }
 .vs-edge.down { color: var(--sombra); }
 .vs-counters { display: grid; gap: 4px; padding-top: 8px; border-top: 1px solid var(--pedra-600); font-size: .82rem; }

@@ -1,6 +1,6 @@
 import { IN_LANE, fmt, hitStructure } from "./timeline.js";
 import { creepLabel } from "./heroState.js";
-import { ANC, AT, BASE, CAMPS, PATHS, PLATEAU, RACKS_AT, RAMP_AT, TERRACE, TREES, fightSpot, point, ramp } from "./mapGeometry.js";
+import { ANC, AT, BASE, CAMPS, PATHS, PLATEAU, RACKS_AT, TERRACE, TREES, fightSpot, point, ramp } from "./mapGeometry.js";
 
 // Minimapa próprio (bíblia §1.2: sem o minimapa oficial e sem "Radiant/Dire"). Você embaixo à esquerda (verde),
 // adversário em cima à direita (vermelho). O motor não tem posição: a luta é desenhada entre as torres de pé da
@@ -15,14 +15,17 @@ function front(hp, side, lane) {
 
 const diamond = (x, y, r) => `M${x} ${y - r}L${x + r} ${y}L${x} ${y + r}L${x - r} ${y}Z`;
 
+// A barraca é uma casinha (telhado e parede), para não se confundir com as torres (quadrado da trilha, losango do ancient)
+const house = (x, y, k) => `M${x - 11 * k} ${y + 8 * k}V${y - 2 * k}L${x} ${y - 11 * k}L${x + 11 * k} ${y - 2 * k}V${y + 8 * k}Z`;
+
 function Barracks({ lane, side, value, max }) {
   const [x, y] = point(lane, RACKS_AT[side]);
   const color = COLOR[side];
   if (value <= 0) return <path className="bt-ruin" d={`M${x - 6} ${y - 6}l12 12M${x + 6} ${y - 6}l-12 12`} stroke={color} />;
   return (
     <g>
-      <path d={diamond(x, y, 12)} className="bt-tower" stroke={color} />
-      <path d={diamond(x, y, 9 * Math.sqrt(value / max))} fill={color} />
+      <path d={house(x, y, 1)} className="bt-tower" stroke={color} strokeLinejoin="round" />
+      <path d={house(x, y, 0.75 * Math.sqrt(value / max))} fill={color} />
     </g>
   );
 }

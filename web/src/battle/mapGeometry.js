@@ -7,13 +7,16 @@ export const PATHS = {                       // sempre da sua base para a do adv
   bot: [[80, 520], [120, 534], [480, 534], [516, 516], [534, 480], [534, 120], [520, 80]],
 };
 export const AT = { A: [0.40, 0.27, 0.14], B: [0.60, 0.73, 0.86] };   // T1, T2, T3 ao longo da trilha
-export const RACKS_AT = { A: 0.075, B: 0.925 };                       // barraca: entre a rampa e o trono
-export const RAMP_AT = { A: 0.108, B: 0.892 };                        // rampa: entre a T3 e a barraca
+// Ordem em cada trilha, da base para fora: trono, torres do ancient (T4), barraca, T3, escada (rampa), T2, T1. A T3 e a barraca
+// ficam no alto; a escada é o que se sobe para chegar à T3.
+export const RACKS_AT = { A: 0.075, B: 0.925 };                       // barraca: entre a T3 e as torres do ancient
+export const RAMP_AT = { A: 0.19, B: 0.81 };                           // escada: entre a T2 e a T3
+export const HOLD_AT = { A: 0.105, B: 0.895 };                         // onde se luta pela barraca: logo à frente dela
 export const BASE = { A: [80, 520], B: [520, 80] };
 export const ANC = { A: [[124, 506], [94, 476]], B: [[476, 94], [506, 124]] };   // as duas torres do ancient
 
 const spin = ([x, y]) => [VIEW - x, VIEW - y];
-const PLATEAU_A = [[24, 426], [100, 426], [128, 468], [172, 512], [172, 576], [24, 576]];
+const PLATEAU_A = [[24, 354], [110, 354], [166, 432], [248, 530], [258, 576], [24, 576]];     // inclui a T3 e a barraca de cada trilha
 export const PLATEAU = { A: PLATEAU_A, B: PLATEAU_A.map(spin) };       // o terreno alto de cada base
 export const TERRACE = { A: [102, 498, 70], B: [498, 102, 70] };       // degrau interno do ancient (círculo recortado no platô)
 
@@ -59,8 +62,9 @@ export function ramp(lane, side) {
 // defensor no topo e o atacante na base. Sem defensor no alto, nada muda: os dois lados ficam no meio das frentes.
 export function fightSpot(lane, defender, mid) {
   if (!defender) return { x: mid[0], y: mid[1], ramp: false, t: null };
-  const r = ramp(lane, defender);
-  return { x: r.x, y: r.y, ramp: true, t: r.t };
+  const [x, y] = point(lane, HOLD_AT[defender]);
+  const [tx, ty] = tangent(lane, HOLD_AT[defender]);
+  return { x, y, ramp: true, t: [tx, ty] };
 }
 
 // ---- decoração (sem efeito de jogo): mata e bolsões de farm ----
