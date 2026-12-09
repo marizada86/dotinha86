@@ -21,7 +21,7 @@ VERSION = re.compile(r"^[0-9A-Za-z._-]{1,32}$")
 FEATURES = {"sponsorship": lambda: _sponsorship_on(), "community": lambda: _community_on(),
             "posts": lambda: _posts_on(), "vip_shop": lambda: _vip_shop_on(),
             "wheel_diamonds": lambda: _wheel_diamonds_on(), "diamonds_only": lambda: _diamonds_only(),
-            "combat_v2": lambda: _combat_v2_on()}
+            "combat_v2": lambda: _combat_v2_on(), "market_feed": lambda: _market_feed_on()}
 _cache: dict = {"mtime": None, "patches": []}
 
 
@@ -89,6 +89,13 @@ def _wheel_diamonds_on() -> bool:
 def _combat_v2_on() -> bool:
     from dota86 import rules
     return bool(rules.COMBAT_V2)
+
+
+def _market_feed_on() -> bool:
+    from django.conf import settings
+
+    from . import market_feed
+    return market_feed.enabled() and settings.DOTA86_MARKET_ENABLED
 
 
 def _diamonds_only() -> bool:

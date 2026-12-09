@@ -1,6 +1,17 @@
 {
   "patches": [
     {
+      "version": "2026-12-09.3",
+      "date": "2026-12-09",
+      "title": "Feed de drops no Mercado",
+      "feature": "market_feed",
+      "items": [
+        {"kind": "novidade", "text": "O Mercado ganhou a aba Feed de drops: as cartas Raras, Épicas e Lendárias que outros jogadores tiraram de baús da Loja e da Carreira nos últimos 7 dias."},
+        {"kind": "novidade", "text": "Se a carta estiver na vitrine do dono, dá para propor troca direto do Feed. A proposta segue as regras de sempre e o dono pode recusar."},
+        {"kind": "ajuste", "text": "Só aparecem os drops de quem tem o perfil público. Com o perfil só para amigos ou privado, seus drops não aparecem. Em Quem pode propor você escolhe quem te envia propostas, e anunciar automaticamente as cartas Raras ou melhores continua desligado até você ligar."}
+      ]
+    },
+    {
       "version": "2026-12-09.2",
       "date": "2026-12-09",
       "title": "Gemas, baús temáticos, Roleta e mapa da Carreira com arte nova",

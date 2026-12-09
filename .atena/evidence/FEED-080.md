@@ -36,3 +36,21 @@ O dono achou ruim o Feed escondido num botão dentro de Trocas. Agora é uma **a
 (`sections.js`, `pages/FeedPage.jsx`, `main.jsx`); o botão interno saiu de `Trades.jsx`. "Propor troca" vai para `#/trocas/<nick>/<id da carta>` e a proposta
 abre com aquela carta marcada. `test:menu`, `test:manual` e `vite build` passam; conferido no navegador (aba, entradas, proposta pré-preenchida).
 Ainda sem novo commit. Ambiente de playtest: http://localhost:5380 (`.atena/generated/feed-080.ps1`).
+
+## Preparação da Onda 4 (PLAN-081, 2026-12-09)
+
+**Medição (teste descartável na API do ambiente 080, 600 baús de missão, 4 rodadas alternando Feed desligado/ligado, banco de teste):**
+- Custo: 45,4 ms por baú com o Feed desligado e 53,0 ms ligado, **+7,6 ms por baú** (~17%). Ainda cabe folgado; um baú leva uma gravação em lote.
+- Frequência: **1,31 drops no Feed por baú** (rara 0,93, épica 0,33, lendária 0,06; inclui a carta de bônus e o piso do baú). Pelas chances do jogo
+  (rara 22%, épica 7%, lendária 1% para herói, pro e time; itens 8,5%, 1,3% e 0,2%) a conta dá ~1,1 por baú comum de 6 cartas.
+- Volume: com 50 jogadores de perfil público abrindo 3 baús por dia, ~200 entradas por dia e ~1.400 na janela de 7 dias. Tabela pequena; a poda roda em `settle_market`.
+- Limite conhecido: a varredura de 240 entradas por consulta ainda pode devolver páginas curtas com "Só negociáveis"; irrelevante nesse volume.
+
+**Nota de patch:** `2026-12-09.3`, recurso `market_feed` (aparece só com o Feed e o Mercado ligados). Código: `patch_notes.FEATURES`; teste `MarketFeedPatchTests`
+(8 testes de `game.test_patch_notes` passam).
+
+**Texto de privacidade do Manual (seção "Feed de drops do Mercado") revisado, sem mudança proposta de conteúdo:** diz que só aparece quem tem perfil público, que perfil
+amigos ou privado esconde os drops (e os antigos somem, o que o código faz na leitura), que as propostas seguem as regras de sempre e que a vitrine automática fica desligada.
+Conferir de novo, antes de ligar: (a) a janela de 7 dias está no texto (`{feed_days}`); (b) conta apagada ou inativa some do Feed (coberto por teste); (c) quem bloqueou não vê o bloqueado (coberto por teste).
+
+**Para ligar (Onda 4):** `DOTA86_MARKET_ENABLED=1` e `DOTA86_MARKET_FEED_ON=1` em `secrets/api.env` e recriar API e worker, depois de playtest do dono, no mesmo roteiro da Onda 3 (copia do arquivo e reversão por `0`).

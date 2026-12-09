@@ -84,6 +84,24 @@ class PlansOnScreenTests(TestCase):
         self.assertTrue(all(v["available"] for v in plans.values()))
 
 
+class MarketFeedPatchTests(TestCase):
+    """A nota do Feed de drops só aparece com o Feed e o Mercado ligados (PLAN-DOTA86-080)."""
+
+    VERSION = "2026-12-09.3"
+
+    def versions(self, c):
+        return [p["version"] for p in c.get("/api/patch-notes").json()["patches"]]
+
+    def test_the_patch_follows_the_feed_switch(self):
+        p, c = login()
+        with self.settings(DOTA86_MARKET_FEED_ON=False, DOTA86_MARKET_ENABLED=True):
+            self.assertNotIn(self.VERSION, self.versions(c))
+        with self.settings(DOTA86_MARKET_FEED_ON=True, DOTA86_MARKET_ENABLED=False):
+            self.assertNotIn(self.VERSION, self.versions(c))
+        with self.settings(DOTA86_MARKET_FEED_ON=True, DOTA86_MARKET_ENABLED=True):
+            self.assertIn(self.VERSION, self.versions(c))
+
+
 class CombatV2PatchTests(TestCase):
     """A nota e a seção do Manual do combate novo só aparecem com a chave ligada (PLAN-DOTA86-075)."""
 
