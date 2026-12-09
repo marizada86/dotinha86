@@ -1,66 +1,306 @@
 {
  "version": 1,
- "provisional": true,
- "note": "Rascunho do PLAN-075 §5.3; a lista curada é do dono e vai substituir esta.",
+ "provisional": false,
+ "note": "Lista aprovada pelo dono (2026-12-09): Dotabuff ranked, cruzando as duas páginas de cada par; limiar 2,5 pontos e 15 mil partidas; strong a partir de 3,5. Motivos escritos por mecânica; a revisão fina é do dono.",
  "pairs": [
   {
    "adv": "anti_mage",
    "vs": "medusa",
-   "reason": "corta a mana que sustenta o escudo",
+   "reason": "corta a mana que sustenta o Mana Shield",
+   "force": "strong"
+  },
+  {
+   "adv": "rubick",
+   "vs": "underlord",
+   "reason": "Spell Steal rouba a Dark Rift ou o Fiend's Gate",
+   "force": "strong"
+  },
+  {
+   "adv": "axe",
+   "vs": "anti_mage",
+   "reason": "Berserker's Call puxa o Anti-Mage para a luta, sem Blink que o salve",
+   "force": "strong"
+  },
+  {
+   "adv": "axe",
+   "vs": "terrorblade",
+   "reason": "Berserker's Call prende o alvo e o Culling Blade fecha a luta",
+   "force": "strong"
+  },
+  {
+   "adv": "puck",
+   "vs": "queen_of_pain",
+   "reason": "Phase Shift escapa do Sonic Wave e Dream Coil prende",
+   "force": "strong"
+  },
+  {
+   "adv": "timbersaw",
+   "vs": "winter_wyvern",
+   "reason": "dano puro e Reactive Armor aguentam a pressão do alcance",
+   "force": "strong"
+  },
+  {
+   "adv": "primal_beast",
+   "vs": "spectre",
+   "reason": "Onslaught e Pulverize prendem o Spectre antes de o Haunt chegar",
+   "force": "strong"
+  },
+  {
+   "adv": "anti_mage",
+   "vs": "tinker",
+   "reason": "queima a mana do Tinker e o Blink foge das Marches",
+   "force": "strong"
+  },
+  {
+   "adv": "mars",
+   "vs": "drow_ranger",
+   "reason": "Arena of Blood prende a atiradora no alcance do corpo a corpo",
+   "force": "strong"
+  },
+  {
+   "adv": "faceless_void",
+   "vs": "primal_beast",
+   "reason": "Chronosphere cancela o Onslaught e o Pulverize",
+   "force": "strong"
+  },
+  {
+   "adv": "timbersaw",
+   "vs": "tidehunter",
+   "reason": "Chakram e Reactive Armor passam por cima do Tidehunter",
+   "force": "strong"
+  },
+  {
+   "adv": "io",
+   "vs": "spectre",
+   "reason": "Relocate e Overcharge devolvem a luta ao Io, que sustenta a linha",
    "force": "strong"
   },
   {
    "adv": "anti_mage",
    "vs": "storm_spirit",
-   "reason": "sem mana, Storm não se move",
+   "reason": "Mana Break e Mana Void secam a mana de quem vive de Ball Lightning",
    "force": "strong"
+  },
+  {
+   "adv": "juggernaut",
+   "vs": "underlord",
+   "reason": "Omnislash e Blade Fury atravessam a pressão do Underlord",
+   "force": "strong"
+  },
+  {
+   "adv": "tidehunter",
+   "vs": "medusa",
+   "reason": "Ravage derruba a Medusa antes de a Stone Gaze virar a luta",
+   "force": "strong"
+  },
+  {
+   "adv": "anti_mage",
+   "vs": "largo",
+   "reason": "queima a mana de quem depende de magias",
+   "force": "light"
+  },
+  {
+   "adv": "spectre",
+   "vs": "templar_assassin",
+   "reason": "Dispersion devolve o dano que a Templar Assassin causa",
+   "force": "light"
+  },
+  {
+   "adv": "templar_assassin",
+   "vs": "phantom_assassin",
+   "reason": "Refraction anula os golpes do Phantom Assassin",
+   "force": "light"
+  },
+  {
+   "adv": "storm_spirit",
+   "vs": "ancient_apparition",
+   "reason": "Ball Lightning alcança o herói frágil antes do Ice Blast",
+   "force": "light"
+  },
+  {
+   "adv": "spectre",
+   "vs": "shadow_shaman",
+   "reason": "Haunt chega ao Shadow Shaman e Dispersion devolve o dano",
+   "force": "light"
+  },
+  {
+   "adv": "medusa",
+   "vs": "queen_of_pain",
+   "reason": "Mana Shield e Split Shot seguram o burst da Queen of Pain",
+   "force": "light"
+  },
+  {
+   "adv": "tinker",
+   "vs": "timbersaw",
+   "reason": "Laser e Matrix de longe; o Timbersaw não alcança",
+   "force": "light"
+  },
+  {
+   "adv": "invoker",
+   "vs": "spectre",
+   "reason": "Cold Snap e Tornado travam o Spectre",
+   "force": "light"
   },
   {
    "adv": "axe",
    "vs": "phantom_assassin",
-   "reason": "puxa e devolve ataques",
+   "reason": "Berserker's Call puxa e devolve os ataques",
    "force": "light"
   },
   {
-   "adv": "earthshaker",
-   "vs": "terrorblade",
-   "reason": "ilusões ampliam o dano da ultimate",
-   "force": "strong"
-  },
-  {
-   "adv": "earthshaker",
-   "vs": "chen",
-   "reason": "creeps dominados ampliam o dano",
+   "adv": "earth_spirit",
+   "vs": "drow_ranger",
+   "reason": "Stone Remnant silencia e puxa a atiradora",
    "force": "light"
   },
   {
-   "adv": "ancient_apparition",
-   "vs": "io",
-   "reason": "impede a cura",
-   "force": "strong"
+   "adv": "tinker",
+   "vs": "spectre",
+   "reason": "Laser cega o Spectre e Defense Matrix protege",
+   "force": "light"
   },
   {
-   "adv": "ancient_apparition",
-   "vs": "dazzle",
-   "reason": "impede a cura",
+   "adv": "puck",
+   "vs": "invoker",
+   "reason": "Waning Rift silencia e Phase Shift escapa do combo",
    "force": "light"
   },
   {
    "adv": "rubick",
-   "vs": "tidehunter",
-   "reason": "rouba a ultimate",
+   "vs": "crystal_maiden",
+   "reason": "Spell Steal rouba o Freezing Field",
+   "force": "light"
+  },
+  {
+   "adv": "lone_druid",
+   "vs": "anti_mage",
+   "reason": "Savage Roar e a Spirit Bear seguram o Anti-Mage",
+   "force": "light"
+  },
+  {
+   "adv": "sand_king",
+   "vs": "terrorblade",
+   "reason": "Epicenter acerta todas as ilusões de uma vez",
+   "force": "light"
+  },
+  {
+   "adv": "ancient_apparition",
+   "vs": "dazzle",
+   "reason": "Ice Blast impede a cura",
+   "force": "light"
+  },
+  {
+   "adv": "nature_s_prophet",
+   "vs": "doom",
+   "reason": "Teleport e Sprout evitam o Doom",
+   "force": "light"
+  },
+  {
+   "adv": "invoker",
+   "vs": "medusa",
+   "reason": "Sun Strike e Tornado pegam a Medusa sem escudo de mana",
+   "force": "light"
+  },
+  {
+   "adv": "ember_spirit",
+   "vs": "queen_of_pain",
+   "reason": "Searing Chains e Fire Remnant escapam do burst",
+   "force": "light"
+  },
+  {
+   "adv": "faceless_void",
+   "vs": "dark_seer",
+   "reason": "Chronosphere cancela o Vacuum e o Wall of Replica",
+   "force": "light"
+  },
+  {
+   "adv": "faceless_void",
+   "vs": "sand_king",
+   "reason": "Chronosphere cancela o Epicenter",
+   "force": "light"
+  },
+  {
+   "adv": "timbersaw",
+   "vs": "tusk",
+   "reason": "Whirling Death e Reactive Armor sustentam a luta",
+   "force": "light"
+  },
+  {
+   "adv": "earthshaker",
+   "vs": "anti_mage",
+   "reason": "Fissure e Echo Slam prendem o Anti-Mage fora de Blink",
+   "force": "light"
+  },
+  {
+   "adv": "rubick",
+   "vs": "jakiro",
+   "reason": "Spell Steal rouba o Macropyre",
+   "force": "light"
+  },
+  {
+   "adv": "puck",
+   "vs": "storm_spirit",
+   "reason": "Waning Rift silencia o Storm e Phase Shift escapa",
+   "force": "light"
+  },
+  {
+   "adv": "puck",
+   "vs": "ancient_apparition",
+   "reason": "Waning Rift silencia e corta o Ice Blast",
+   "force": "light"
+  },
+  {
+   "adv": "templar_assassin",
+   "vs": "earthshaker",
+   "reason": "Refraction e Meld anulam o burst do Earthshaker",
+   "force": "light"
+  },
+  {
+   "adv": "earth_spirit",
+   "vs": "spectre",
+   "reason": "Geomagnetic Grip silencia e Boulder Smash interrompe",
+   "force": "light"
+  },
+  {
+   "adv": "medusa",
+   "vs": "witch_doctor",
+   "reason": "Mana Shield e Split Shot aguentam a Witch Doctor frágil",
+   "force": "light"
+  },
+  {
+   "adv": "pangolier",
+   "vs": "invoker",
+   "reason": "Rolling Thunder e Swashbuckle caem em cima de herói frágil",
+   "force": "light"
+  },
+  {
+   "adv": "nature_s_prophet",
+   "vs": "puck",
+   "reason": "Sprout e Teleport prendem o herói de mobilidade",
+   "force": "light"
+  },
+  {
+   "adv": "juggernaut",
+   "vs": "crystal_maiden",
+   "reason": "Blade Fury ignora o controle da Crystal Maiden",
+   "force": "light"
+  },
+  {
+   "adv": "centaur_warrunner",
+   "vs": "windranger",
+   "reason": "Hoof Stomp e Stampede alcançam a Windranger",
+   "force": "light"
+  },
+  {
+   "adv": "queen_of_pain",
+   "vs": "mars",
+   "reason": "Blink e Sonic Wave escapam da Arena of Blood",
    "force": "light"
   },
   {
    "adv": "shadow_shaman",
-   "vs": "anti_mage",
-   "reason": "controle que o Blink não evita a tempo",
-   "force": "light"
-  },
-  {
-   "adv": "phantom_assassin",
-   "vs": "drow_ranger",
-   "reason": "chega em cima da atiradora",
+   "vs": "storm_spirit",
+   "reason": "Hex e Shackles param o Storm no meio do Ball Lightning",
    "force": "light"
   }
  ]
