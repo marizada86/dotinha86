@@ -1,5 +1,14 @@
 Atena, vamos continuar o Dotinha86. Leia este contexto antes de qualquer ação.
 
+## Estado em 2026-12-09: Feed de drops no Mercado (PLAN-DOTA86-080)
+
+- Plano: `vault/drafts/PLAN-DOTA86-080-feed-de-drops-no-mercado-r1.md`. **Aprovado por plano pelo dono**, com D1 alterada: entram **Rara, Épica e Lendária**.
+  Lotes A a C **implementados local, sem commit, push nem publicação** ([FEED-080](evidence/FEED-080.md); estado em `state/conversations/local-dotinha86-feed-20261209/plan.yaml`).
+- Interruptor `DOTA86_MARKET_FEED_ON` (desligado; pede `DOTA86_MARKET_ENABLED=1`). Migração `0060_drop_feed`. Só `shop` e `career`, só perfil público, 7 dias.
+  Aba "Feed de drops" em Mercado; "Propor troca" reaproveita `trades.create` sem mudar regra. Opção `feed_autolist` (desligada) anuncia os drops na vitrine.
+- **Falta:** playtest do dono; nota de patch (não criada); revisão do texto de privacidade do Manual; medição de frequência e custo por baú; commit, push e publicação, cada um com autorização.
+- Árvore ainda com trabalho alheio sem commit (`winchance*`, `package-lock.json`, planos): ao commitar o Feed, pegar só os arquivos do Feed (lista em FEED-080 e `git status`).
+
 ## Estado em 2026-12-09: Combate novo (PLAN-DOTA86-075)
 
 - Lotes 0 a J implementados e **commitados localmente** (`3fb71ae` a `167e889`, `ba745fb`, `d9791ae`), atras da chave `DOTA86_COMBAT_V2`

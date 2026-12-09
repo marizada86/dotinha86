@@ -1,0 +1,17 @@
+version: 2
+conversation:
+  key: local-dotinha86-feed-20261209
+  kind: local
+  evidence: "Pedido nesta conversa (2026-12-09): Feed no Mercado com os drops de perfil público para ofertar trocas. Aprovado por plano, D1 = Rara+."
+active_plan:
+  id: PLAN-DOTA86-080
+  plan: .atena/vault/drafts/PLAN-DOTA86-080-feed-de-drops-no-mercado-r1.md
+  status: DRAFT
+  approval:
+    mode: per-plan
+    status: APPROVED_BY_OWNER
+plan_cursor:
+  current: "Lotes A, B e C implementados localmente e verificados no navegador; sem commit, sem push, sem publicação, interruptor desligado."
+  next: "Playtest do dono (ambiente local com DOTA86_MARKET_ENABLED=1 e DOTA86_MARKET_FEED_ON=1). Depois: commit, push e publicação, cada um com autorização própria."
+suspension: null
+deferred_requests: []
