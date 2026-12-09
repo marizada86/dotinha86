@@ -5,6 +5,7 @@ cada confronto) a variável é só o que já aconteceu (engine/dota86/winchance.
 
 Uso: python -B tools/win_chance_fit.py [--train N] [--valid N] [--write]
   --write  grava os coeficientes em engine/dota86/winchance_data.py (sem ele, só mostra o relatório)
+  --v2     calibra com o combate novo ligado (R.COMBAT_V2) e grava MODEL_V2, mantendo o MODEL como está
 """
 from __future__ import annotations
 
@@ -21,6 +22,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 import random  # noqa: E402
 
 from dota86 import load_catalog, pve  # noqa: E402
+from dota86 import rules as R  # noqa: E402
 from dota86 import winchance as W  # noqa: E402
 from dota86.builders import random_lineup  # noqa: E402
 from dota86.fights import play_fight_match  # noqa: E402
@@ -129,7 +131,10 @@ def main() -> None:
     ap.add_argument("--train", type=int, default=4000)
     ap.add_argument("--valid", type=int, default=2000)
     ap.add_argument("--write", action="store_true")
+    ap.add_argument("--v2", action="store_true")
     args = ap.parse_args()
+    if args.v2:
+        R.COMBAT_V2 = True
     cat = load_catalog()
     pops = ("times", "mistos")
     train = [m for pop in pops for m in simulate(cat, TRAIN_FIRST, args.train // 2, pop)]
@@ -139,19 +144,19 @@ def main() -> None:
           f"{len(valid)} (a partir de {VALID_FIRST})")
     coef = {}
     for phase in W.PHASES:
-        coef[phase] = fit([(x, y) for pts, y in train for p, x, _ in pts if p == phase])
+        coef[phase] = fit([(x, y) for pts, y in train for p, x, _ in pts if R.power_phase(p) == phase])
         print(f"  {phase}: " + ", ".join(f"{n} {v:+.3f}" for n, v in zip(W.NAMES, coef[phase])))
 
-    flat = [(predict(coef, p, x), y, last, p) for pts, y in valid for p, x, last in pts]
+    flat = [(predict(coef, R.power_phase(p), x), y, last, p) for pts, y in valid for p, x, last in pts]
     print("\nvalidação (partidas que o ajuste não viu)")
     base = report("sem modelo (50%)", [(0.5, y) for _, y, _, _ in flat])
     full = report("todos os instantes", [(p, y) for p, y, _, _ in flat])
     report("sem o último confronto", [(p, y) for p, y, last, _ in flat if not last])
     for phase in W.PHASES:
-        report(f"fase {phase}", [(p, y) for p, y, _, ph in flat if ph == phase])
+        report(f"fase {phase}", [(p, y) for p, y, _, ph in flat if R.power_phase(ph) == phase])
     print(f"  ganho de Brier sobre 50%: {base - full:.4f}")
     for pop in pops:
-        sub = [(predict(coef, p, x), y) for pts, y in valid_by[pop] for p, x, last in pts if not last]
+        sub = [(predict(coef, R.power_phase(p), x), y) for pts, y in valid_by[pop] for p, x, last in pts if not last]
         report(f"população {pop} (sem o último)", sub)
 
     print("\ncalibração (sem o último confronto): previsto × realizado por faixa")
@@ -173,14 +178,20 @@ def main() -> None:
 
     if args.write:
         path = ROOT / "engine" / "dota86" / "winchance_data.py"
+        from dota86 import winchance_data as D
+        models = {"MODEL": D.MODEL, "MODEL_V2": getattr(D, "MODEL_V2", D.MODEL)}
+        models["MODEL_V2" if args.v2 else "MODEL"] = {"coef": coef}
+        notes = [l for l in path.read_text(encoding="utf-8").splitlines() if l.startswith("# calibrado")]
+        note = (f"# calibrado em {date.today().isoformat()} ({'MODEL_V2, combate novo' if args.v2 else 'MODEL'}): {len(train)} partidas "
+                f"de treino (seeds a partir de {TRAIN_FIRST}, times de bot e decks mistos), validadas em {len(valid)} (a partir de {VALID_FIRST})")
+        keep = [l for l in notes if ("MODEL_V2" in l) != args.v2]
         path.write_text(
-            '"""Coeficientes da chance de vitória. Reescrito por `python -B tools/win_chance_fit.py --write`; '
+            '"""Coeficientes da chance de vitória. Reescrito por `python -B tools/win_chance_fit.py [--v2] --write`; '
             'não editar à mão."""\n'
-            f"# calibrado em {date.today().isoformat()}: {len(train)} partidas de treino (seeds a partir de {TRAIN_FIRST}, "
-            f"times de bot e decks mistos), "
-            f"validadas em {len(valid)} (a partir de {VALID_FIRST})\n"
+            + "\n".join(keep + [note]) + "\n"
             f"# variáveis: {', '.join(W.NAMES)}\n"
-            f"MODEL = {{\"coef\": {{{', '.join(f'{p!r}: {coef[p]!r}' for p in W.PHASES)}}}}}\n", encoding="utf-8", newline="\n")
+            f"MODEL = {{\"coef\": {models['MODEL']['coef']!r}}}\n"
+            f"MODEL_V2 = {{\"coef\": {models['MODEL_V2']['coef']!r}}}\n", encoding="utf-8", newline="\n")
         print(f"\ngravado: {path}")
 
 

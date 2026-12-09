@@ -11,6 +11,11 @@ Atena, vamos continuar o Dotinha86. Leia este contexto antes de qualquer ação.
   Montador e previa do adversario ainda nao mostram a vantagem (so a batalha mostra).
 - **Duracao (2026-12-09): mantida como esta.** Medida em 1.500 partidas por variante (`generated/duracao_075.py`): mediana 52 min, p95 60,8, max 67,4,
   1% acima de 65 min; tiro das torres -40%, high-ground das torres 0,75 e da barraca 0,90 tiram no maximo ~2 min da mediana. Decisao do dono: nao mexer.
+- **Chance de vitoria:** `MODEL_V2` calibrado para o combate novo (so vale com a chave ligada; `python -B tools/win_chance_fit.py --v2 --write`); erro de
+  calibracao 2,4% em 2.000 partidas. Indice de forca ainda nao medido.
+- **Taticas (2026-12-09, adiado pelo dono: "depois a gente equilibra"):** Farmar para o late vence 92% no motor atual e 81% no combate novo;
+  Push cedo 22% e 30%; Gank mid 34% e 35%; Equilibrada 53% e 55% (times de bot, `generated/taticas_075.py`). Nao mexer ate o dono pedir.
+- **Log da luta:** feed de abates e anuncios de streak dentro do cartao de cada luta; a faixa do mapa saiu. Falta ver na tela (ambiente 5195 instavel quando outra conversa mexe em `api/`).
 - **Pendencias:** 11 itens com numero chutado (`data/seed/item_fx.json`, lista na evidencia);
   `winchance` e indice de forca sem recalibrar (`python -B tools/win_chance_fit.py --write`); Manual, Guia e nota de patch
   (`vault/drafts/NOTA-DOTA86-006-patch-combate-novo.md`, so rascunho); regra de item quebrado (D26) nao existe no meio da partida.

@@ -6,7 +6,8 @@ já feitas. Nada do resultado nem do que vem depois entra na conta. O resultado 
 (a batida "end" da janela), nunca por aqui: a estimativa fica sempre entre MIN_PCT e MAX_PCT.
 
 As variáveis são diferenças A − B, e o modelo não tem termo fixo: trocar os lados troca os percentuais, sem favorito.
-Os coeficientes ficam em `winchance_data.py`, que a ferramenta de calibração reescreve.
+Os coeficientes ficam em `winchance_data.py`, que a ferramenta de calibração reescreve: `MODEL` para o combate atual e
+`MODEL_V2` para o combate novo (chave R.COMBAT_V2).
 """
 from __future__ import annotations
 
@@ -54,9 +55,10 @@ def features(hp: dict, kills: dict, dead: dict, gold: dict, power: dict) -> tupl
 
 def estimate(phase: str, x) -> float:
     """Chance de A vencer, em % (uma casa), entre MIN_PCT e MAX_PCT."""
-    from .winchance_data import MODEL
+    from .winchance_data import MODEL, MODEL_V2
 
-    z = sum(w * v for w, v in zip(MODEL["coef"][R.power_phase(phase)], x))
+    model = MODEL_V2 if R.COMBAT_V2 else MODEL     # o combate novo (PLAN-075) tem coeficientes próprios
+    z = sum(w * v for w, v in zip(model["coef"][R.power_phase(phase)], x))
     pct = 100 / (1 + math.exp(-max(-30.0, min(30.0, z))))
     return round(min(MAX_PCT, max(MIN_PCT, pct)), 1)
 
