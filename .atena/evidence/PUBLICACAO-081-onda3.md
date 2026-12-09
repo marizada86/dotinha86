@@ -23,3 +23,6 @@ uma partida de Carreira com o mapa novo (escada → T3 → barraca → ancient) 
 
 ## Reversão
 `DOTA86_COMBAT_V2=0` em `secrets/api.env` e `up -d --wait api worker`. Sem migração.
+
+## Aceite (dono, 2026-12-09)
+Conferência em tela com o combate novo ligado: "tudo certo" (ver `PUBLICACAO-081-onda1.md`, seção Aceite). Onda 3 **aceita**.

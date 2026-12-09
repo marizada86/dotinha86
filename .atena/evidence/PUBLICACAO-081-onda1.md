@@ -57,3 +57,8 @@ Colar o aviso `AVISO-para-o-site-gema-20261209-r1.md` na conversa do site (só t
 - Reversão: `DOTA86_COMMIT=6736bb4076a2` no `.env` e `up -d --wait api web`; sem migração, não restaurar o dump.
 - No ar: nota `2026-12-09.3` do Feed (só aparece com o Feed ligado). Feed desligado; combate novo ligado.
 - O site fica fora do ar enquanto a API aquece (~8 a 12 min): avisar jogadores antes de publicar com a chave ligada.
+
+## Aceite (dono, 2026-12-09)
+Conferência em tela do dota86-dev com o `b986327e93ba` no ar: "tudo certo". Cobriu a Onda 1 (nota `2026-12-09.2`, Gema no texto, Loja, Roleta, mapa da Carreira, telas vazias),
+o combate novo (Manual, Guia, preparação do desafio, mapa com escada/T3/barraca/ancient, log da luta, preços, Competitivo) e a ausência do Feed (aba, nota e seção do Manual).
+Ondas 1 e 3 do PLAN-DOTA86-081 **aceitas**. Fica para o próximo pacote: ajuste da área do time na preparação (`181b241`) e a nota `2026-12-09.2` sem "Diamante".
