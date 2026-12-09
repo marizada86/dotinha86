@@ -64,9 +64,17 @@ body:has(.guide-balloon.sheet) .bt-ov { bottom: 240px; }
 .bt-creeps { pointer-events: none; }
 .bt-creeps circle { opacity: .85; }
 .bt-creeps text { font-size: 10px; font-weight: 700; }
-.bt-high { fill: none; stroke-width: 3; stroke-dasharray: 3 5; opacity: 0.9; }
-.bt-high-off { opacity: 0.35; }
-.bt-high-label { font-size: 11px; font-weight: 700; }
+.bt-high-label { font-size: 14px; font-weight: 800; paint-order: stroke; stroke: var(--pedra-950); stroke-width: 4px; }
+/* PLAN-076: mata, bolsões de farm e o terreno alto de cada base */
+.bt-forest { fill: color-mix(in srgb, var(--agilidade) 16%, var(--pedra-800)); }
+.bt-camp { fill: none; stroke: var(--pedra-600); stroke-width: 2; stroke-dasharray: 3 4; }
+.bt-cliff { fill: var(--pedra-950); }
+.bt-high-ground { fill: color-mix(in srgb, var(--dono) 7%, var(--pedra-700)); stroke: color-mix(in srgb, var(--dono) 35%, var(--pedra-500)); stroke-width: 3; stroke-linejoin: round; }
+.bt-terrace { fill: color-mix(in srgb, var(--dono) 8%, var(--pedra-600)); }
+.bt-plateau.on .bt-high-ground { stroke: var(--dono); stroke-width: 4; filter: drop-shadow(0 0 5px var(--dono)); }
+.bt-ramp rect { fill: var(--pedra-500); stroke: color-mix(in srgb, var(--dono) 55%, var(--pedra-500)); stroke-width: 2; }
+.bt-ramp path { fill: none; stroke: var(--pedra-700); stroke-width: 1.5; }
+.bt-ramp.open rect { fill: var(--pedra-700); stroke: var(--ouro); stroke-dasharray: 4 3; }
 .bt-hit { animation: bt-in var(--lento) var(--curva); }
 @keyframes bt-in { from { opacity: 0; } to { opacity: 1; } }
 

@@ -2,6 +2,7 @@
 // Uso: npm run test:battle   (amostras: python -B tools/battle_fixture.py)
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { AT, ANC, BASE, PATHS, PLATEAU, RACKS_AT, RAMP_AT, TREES, VIEW, fightSpot, inPolygon, onPlateau, point, ramp } from "../src/battle/mapGeometry.js";
 import { MS, PHASE_NAME, farmFor, highlights, levels, buildBeats, frame, hitStructure, inventory, isTeamfight, outcome, pastEntries, reviewBeat, score, SHORT_MS, shortBeats, totalMs, verdict, winChance } from "../src/battle/timeline.js";
 
 const load = (name) => JSON.parse(readFileSync(fileURLToPath(new URL(`../../tests/fixtures/${name}`, import.meta.url)), "utf8"));
@@ -165,6 +166,32 @@ replays.forEach((rp, n) => {
   check(count(beats.length - 1) === total, `${at}: inventário final não bate`);
   check(Object.values(inventory(rp, beats, beats.length - 1)).every((s) => s.items.length <= (rp.expired ? 6 : 12)), `${at}: itens demais num herói`);
 });
+
+// PLAN-DOTA86-076: geometria do mapa. Torre de trilha fora do platô, barraca/ancient/trono dentro, uma rampa por trilha e lado.
+for (const side of ["A", "B"]) {
+  for (const lane of Object.keys(PATHS)) {
+    for (const s of AT[side]) check(!onPlateau(side, point(lane, s)), `mapa: torre ${side} ${lane} dentro do platô`);
+    check(onPlateau(side, point(lane, RACKS_AT[side])), `mapa: barraca ${side} ${lane} fora do platô`);
+    const r = ramp(lane, side);
+    const before = point(lane, RAMP_AT[side] + (side === "A" ? 0.03 : -0.03)), after = point(lane, RAMP_AT[side] + (side === "A" ? -0.03 : 0.03));
+    check(!onPlateau(side, before) && onPlateau(side, after), `mapa: rampa ${side} ${lane} não separa o chão do platô`);
+    check(r.x > 0 && r.x < VIEW && r.y > 0 && r.y < VIEW, `mapa: rampa ${side} ${lane} fora do viewBox`);
+    const s0 = AT[side][2], sr = RAMP_AT[side], sb = RACKS_AT[side];
+    check(side === "A" ? s0 > sr && sr > sb : s0 < sr && sr < sb, `mapa: ordem T3, rampa, barraca em ${side} ${lane}`);
+  }
+  for (const p of [...ANC[side], BASE[side]]) check(onPlateau(side, p), `mapa: ancient ou trono ${side} fora do platô`);
+  check(PLATEAU[side].every(([x, y]) => x >= 0 && x <= VIEW && y >= 0 && y <= VIEW), `mapa: platô ${side} fora do viewBox`);
+}
+check(PLATEAU.B.every(([x, y], i) => x === VIEW - PLATEAU.A[i][0] && y === VIEW - PLATEAU.A[i][1]), "mapa: platôs não são simétricos");
+check(TREES.length > 50 && TREES.every((p) => !onPlateau("A", p) && !onPlateau("B", p)), "mapa: mata cai dentro do platô");
+{
+  const mid = point("mid", 0.5);
+  const flat = fightSpot("mid", null, mid), up = fightSpot("top", "A", mid), upB = fightSpot("bot", "B", mid);
+  check(!flat.ramp && flat.x === mid[0], "mapa: luta sem high-ground deveria ficar no meio");
+  check(up.ramp && onPlateau("A", [up.x + up.t[0] * -30, up.y + up.t[1] * -30]) && !onPlateau("A", [up.x + up.t[0] * 30, up.y + up.t[1] * 30]), "mapa: luta com high-ground de A fora da rampa");
+  check(upB.ramp && onPlateau("B", [upB.x + upB.t[0] * 30, upB.y + upB.t[1] * 30]), "mapa: luta com high-ground de B fora da rampa");
+  check(inPolygon([10, 10], [[0, 0], [20, 0], [20, 20], [0, 20]]), "mapa: inPolygon");
+}
 
 if (fails.length) {
   console.error([...new Set(fails)].map((f) => `FALHA ${f}`).join("\n"));

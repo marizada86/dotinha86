@@ -1,33 +1,11 @@
 import { IN_LANE, fmt, hitStructure } from "./timeline.js";
+import { ANC, AT, BASE, CAMPS, PATHS, PLATEAU, RACKS_AT, RAMP_AT, TERRACE, TREES, fightSpot, point, ramp } from "./mapGeometry.js";
 
 // Minimapa próprio (bíblia §1.2: sem o minimapa oficial e sem "Radiant/Dire"). Você embaixo à esquerda (verde),
 // adversário em cima à direita (vermelho). O motor não tem posição: a luta é desenhada entre as torres de pé da
 // trilha. Vida das estruturas e mortos vêm do replay.
-const PATHS = {                       // sempre da sua base para a do adversário
-  top: [[80, 520], [66, 480], [66, 120], [84, 84], [120, 66], [480, 66], [520, 80]],
-  mid: [[80, 520], [520, 80]],
-  bot: [[80, 520], [120, 534], [480, 534], [516, 516], [534, 480], [534, 120], [520, 80]],
-};
-const AT = { A: [0.40, 0.27, 0.14], B: [0.60, 0.73, 0.86] };   // T1, T2, T3 ao longo da trilha
-const RACKS_AT = { A: 0.075, B: 0.925 };                       // barraca: entre a T3 e o trono
-const BASE = { A: [80, 520], B: [520, 80] };
-const ANC = { A: [[124, 506], [94, 476]], B: [[476, 94], [506, 124]] };   // as duas torres do ancient, ao lado do trono
 const COLOR = { A: "var(--luz)", B: "var(--sombra)" };
 const other = (s) => (s === "A" ? "B" : "A");
-
-function point(lane, s) {
-  const p = PATHS[lane];
-  const seg = p.slice(1).map((q, i) => Math.hypot(q[0] - p[i][0], q[1] - p[i][1]));
-  let left = s * seg.reduce((x, y) => x + y, 0);
-  for (let i = 0; i < seg.length; i++) {
-    if (left <= seg[i]) {
-      const f = left / seg[i];
-      return [p[i][0] + (p[i + 1][0] - p[i][0]) * f, p[i][1] + (p[i + 1][1] - p[i][1]) * f];
-    }
-    left -= seg[i];
-  }
-  return p[p.length - 1];
-}
 
 function front(hp, side, lane) {
   const i = hp[side][lane].findIndex((x) => x > 0);
@@ -94,18 +72,68 @@ function Structures({ structures, lanes, hp }) {
   });
 }
 
+const tri = ([x, y]) => `M${x.toFixed(0)} ${(y - 5).toFixed(0)}l4 9h-8z`;
+const FOREST = TREES.map(tri).join("");
+
+// PLAN-076: chão baixo (mata, rio, bolsões de farm), os dois platôs de high-ground, as rotas e as rampas.
+// `hg[lado+rota]` é verdadeiro/falso quando há luta ali com um defensor no alto; `lit[lado]`, quando o high-ground está ativo.
+function Terrain({ lanes, hg, lit }) {
+  return (
+    <g>
+      <rect width="600" height="600" className="bt-ground" />
+      <path d={FOREST} className="bt-forest" />
+      {CAMPS.map(([x, y]) => <circle key={`${x}${y}`} cx={x} cy={y} r="9" className="bt-camp" />)}
+      <path d="M40 40 L560 560" className="bt-river" />
+      <defs>
+        {["A", "B"].map((side) => <clipPath key={side} id={`bt-plateau-${side}`}><polygon points={PLATEAU[side].join(" ")} /></clipPath>)}
+      </defs>
+      {["A", "B"].map((side) => (
+        <g key={side} className={lit[side] ? "bt-plateau on" : "bt-plateau"} style={{ "--dono": COLOR[side] }}>
+          <polygon points={PLATEAU[side].join(" ")} className="bt-cliff" transform="translate(4 4)" />
+          <polygon points={PLATEAU[side].join(" ")} className="bt-high-ground" />
+          <circle cx={TERRACE[side][0]} cy={TERRACE[side][1]} r={TERRACE[side][2]} className="bt-terrace" clipPath={`url(#bt-plateau-${side})`} />
+        </g>
+      ))}
+      {lanes.map((lane) => <polyline key={lane} points={PATHS[lane].join(" ")} className="bt-lane" />)}
+      {lanes.flatMap((lane) => ["A", "B"].map((side) => {
+        const { x, y, angle } = ramp(lane, side);
+        const open = hg[`${side}${lane}`] === false;
+        return (
+          <g key={`${lane}${side}`} transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${angle.toFixed(1)})`}
+            className={open ? "bt-ramp open" : "bt-ramp"} style={{ "--dono": COLOR[side] }}>
+            <rect x="-13" y="-17" width="26" height="34" rx="3" />
+            <path d="M-6 -14V14M0 -14V14M6 -14V14" />
+          </g>
+        );
+      }))}
+    </g>
+  );
+}
+
+function RampLabels({ hg }) {
+  return Object.entries(hg).map(([key, on]) => {
+    const side = key[0], lane = key.slice(1);
+    const { x, y, t } = ramp(lane, side);
+    let n = [-t[1], t[0]];
+    if (n[0] * (300 - x) + n[1] * (300 - y) < 0) n = [-n[0], -n[1]];
+    return <text key={key} x={x + n[0] * 72} y={y + n[1] * 72 + 4} textAnchor="middle" className="bt-high-label" fill={COLOR[side]}>{on ? "HG" : "sem HG"}</text>;
+  });
+}
+
 // E3-c: as ondas de creeps de cada lado. Quem sofre super ou mega creeps vê a fileira do inimigo mais forte e maior.
 const WAVE = { normal: { n: 3, r: 2.5 }, super: { n: 4, r: 4.2 }, mega: { n: 5, r: 5.8 } };
 
-function Creeps({ lanes, farm }) {
+function Creeps({ lanes, farm, hp }) {
   return (
     <g className="bt-creeps" aria-hidden="true">
       {lanes.flatMap((lane) => ["A", "B"].map((side) => {
         const state = farm.lanes?.[lane]?.[side]?.creeps ?? "normal";
         const { n, r } = WAVE[state];
         const sender = other(side);
-        const from = 0.5;                                              // a fileira marcha do meio da trilha para quem sofre
-        const dots = Array.from({ length: n }, (_, i) => point(lane, side === "A" ? from - 0.06 - i * 0.032 : from + 0.06 + i * 0.032));
+        const up = state !== "normal" && hp[side].barracks?.[lane] <= 0;   // barraca caída: a onda sobe a rampa até o platô
+        const from = up ? RAMP_AT[side] + (side === "A" ? 0.06 : -0.06) : 0.5;   // senão marcha do meio da trilha para quem sofre
+        const gap = up ? 0.022 : 0.032;
+        const dots = Array.from({ length: n }, (_, i) => point(lane, side === "A" ? from - 0.06 - i * gap : from + 0.06 + i * gap));
         const [lx, ly] = dots[0];
         return (
           <g key={`${lane}${side}`}>
@@ -137,21 +165,28 @@ function Marker({ side, pos, x, y, down, image }) {
 export default function BattleMap({ structures, lanes, view, heroImage, farm }) {
   const { hp, start, dead, fights, latest, applied } = view;
   const where = fights.map((f) => IN_LANE[f.lane]).join(", ");
+  const hg = {}, lit = {};
+  for (const f of fights) for (const h of f.high ?? []) { hg[`${h.side}${f.lane}`] = h.on; if (h.on) lit[h.side] = true; }
+  const ramps = Object.keys(hg).length > 0;
   return (
     <svg className="bt-map" viewBox="0 0 600 600" role="img"
-      aria-label={fights.length ? `Minimapa: confronto ${where}` : "Minimapa com as três trilhas"}>
-      <rect width="600" height="600" className="bt-ground" />
-      <path d="M40 40 L560 560" className="bt-river" />
-      {lanes.map((lane) => <polyline key={lane} points={PATHS[lane].join(" ")} className="bt-lane" />)}
+      aria-label={fights.length ? `Minimapa: confronto ${where}${ramps ? ", na rampa do high-ground" : ""}` : "Minimapa com as três trilhas e a área de high-ground de cada base"}>
+      <Terrain lanes={lanes} hg={hg} lit={lit} />
       <text x="300" y="38" textAnchor="middle" className="bt-lane-label">rota de cima</text>
       <text x="300" y="580" textAnchor="middle" className="bt-lane-label">rota de baixo</text>
       <Structures structures={structures} lanes={lanes} hp={hp} />
-      {farm && <Creeps lanes={lanes} farm={farm} />}
+      {farm && <Creeps lanes={lanes} farm={farm} hp={hp} />}
       {fights.map((f) => {
-        const [x, y] = point(f.lane, (front(start, "A", f.lane) + front(start, "B", f.lane)) / 2);
+        const spot = fightSpot(f.lane, (f.high ?? []).length === 1 ? f.high[0].side : null, point(f.lane, (front(start, "A", f.lane) + front(start, "B", f.lane)) / 2));
+        const { x, y } = spot;
         const at = (side, list, pos) => {
           const dx = side === "A" ? -1 : 1;
           const off = (list.indexOf(pos) - (list.length - 1) / 2) * 24;
+          if (spot.ramp) {                       // no alto fica quem defende; o atacante espera na base da rampa
+            const [tx, ty] = spot.t;
+            const d = dx * (side === f.high[0].side ? 26 : 16);
+            return [x + tx * d - ty * off * 0.8, y + ty * d + tx * off * 0.8];
+          }
           return [x + dx * 20 + off * 0.72, y - dx * 20 + off * 0.72];
         };
         const kill = latest.find((k) => k.seq === f.seq && k.killer);
@@ -160,21 +195,16 @@ export default function BattleMap({ structures, lanes, view, heroImage, farm }) 
         return (
           <g key={f.seq}>
             <circle cx={x} cy={y} r="42" className="bt-fight" />
-            {(f.high ?? []).map((h) => (
-              <g key={`hg${h.side}`}>
-                <circle cx={x} cy={y} r={h.side === "A" ? 52 : 58} className={h.on ? "bt-high" : "bt-high bt-high-off"} stroke={COLOR[h.side]} />
-                <text x={x + (h.side === "A" ? -46 : 46)} y={y - 54} textAnchor="middle" className="bt-high-label" fill={COLOR[h.side]}>
-                  {h.on ? "HG" : "sem HG"}
-                </text>
-              </g>
-            ))}
             {(f.shots ?? []).map((sh) => {
               const list = sh.side === "A" ? f.b : f.a;
               const [vx, vy] = at(other(sh.side), list, sh.victim);
               const [sx, sy] = ANC[sh.side][sh.tower - 1];
               return (
                 <g key={`shot${sh.tower}${sh.side}`} className="bt-hit">
-                  <line x1={sx} y1={sy} x2={vx} y2={vy} className="bt-killline" stroke={COLOR[sh.side]} strokeDasharray="4 6" />
+                  {(() => {                            // alcance longe demais (luta na rampa do outro): só o início do tiro, apontando para a luta
+                    const d = Math.hypot(vx - sx, vy - sy), k = d > 200 ? 90 / d : 1;
+                    return <line x1={sx} y1={sy} x2={sx + (vx - sx) * k} y2={sy + (vy - sy) * k} className="bt-killline" stroke={COLOR[sh.side]} strokeDasharray="4 6" />;
+                  })()}
                 </g>
               );
             })}
@@ -192,6 +222,7 @@ export default function BattleMap({ structures, lanes, view, heroImage, farm }) 
           </g>
         );
       })}
+      <RampLabels hg={hg} />
       {applied && fights.filter((f) => f.push).map((f) => {
         const foe = other(f.push.side);
         const hit = hitStructure(start, hp, f.push);
