@@ -1,0 +1,106 @@
+# dota86-dev (PLAN-MZ-FECHAMENTO-20261201 B-D4, CR-FX-001). Projeto: /opt/dota86-dev, nome "dota86-dev".
+# Isolado: banco próprio numa rede interna; só o "web" fica na rede que o Traefik alcança; só a "api" tem saída (rede out). Sem acesso aos bancos da
+# Central nem da Ruth. Segredos só em /opt/dota86-dev/secrets (root 600), nunca neste arquivo.
+# Imagens: geradas pelo dota86-dev-instalar.sh a partir do pacote congelado da frente Dota86 (tag = commit).
+name: dota86-dev
+x-hard: &hard
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  restart: unless-stopped
+  logging: {driver: local, options: {max-size: 10m, max-file: "3"}}
+services:
+  db:
+    <<: *hard
+    image: ${DOTA86_DB_IMAGE:?imagem do Postgres fixada por digest}
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETGID, SETUID]
+    environment:
+      POSTGRES_DB: dota86
+      POSTGRES_USER: dota86
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_password
+    secrets: [db_password]
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+    networks: [db]
+    mem_limit: 512m
+    pids_limit: 128
+    healthcheck: {test: ["CMD-SHELL", "pg_isready -U dota86 -d dota86"], interval: 10s, timeout: 5s, retries: 10}
+    labels: {traefik.enable: "false"}
+  api:
+    <<: *hard
+    image: dota86-api:${DOTA86_COMMIT:?commit do pacote}
+    pull_policy: never
+    read_only: true
+    tmpfs: ["/tmp:size=64m,mode=1777"]
+    env_file: [./secrets/api.env]            # DJANGO_SECRET_KEY, POSTGRES_PASSWORD, DOTA86_OIDC_*, DOTA86_FEDERATION_TOKEN_KEY
+    environment: &api-env
+      DJANGO_DEBUG: "0"
+      DJANGO_ALLOWED_HOSTS: dota86-dev.marizverso.com,api
+      DOTA86_PUBLIC_URL: https://dota86-dev.marizverso.com
+      POSTGRES_HOST: db
+      POSTGRES_DB: dota86
+      POSTGRES_USER: dota86
+      DOTA86_FEDERATION_ENABLED: "1"
+      # Carteira de Marizetes (D3, emendada em 2026-12-02): o .env decide, padrão seguro = desligada. Quem liga e desliga é o
+      # dota86-dev-carteira.sh (on/off/bundles), que também sobe e derruba o worker. Não editar à mão.
+      DOTA86_WALLET_ENABLED: "${DOTA86_WALLET_ENABLED:-0}"
+      DOTA86_WALLET_BUNDLES_ENABLED: "${DOTA86_WALLET_BUNDLES_ENABLED:-0}"
+      DOTA86_ART: ${DOTA86_ART:-procedural}  # D4 emendada (2026-12-01): o .env decide; padrão seguro = procedural
+      DOTA86_WARM_CACHES: "1"
+      DOTA86_WHEEL_ON: "${DOTA86_WHEEL_ON:-0}"  # Roleta (SPEC-DOTA86-047): o .env decide; padrão = desligada
+      PYTHONDONTWRITEBYTECODE: "1"
+    depends_on: {db: {condition: service_healthy}}
+    networks: [db, app, out]                 # out: saída para a internet (o login OIDC fala com a Central pelo servidor)
+    mem_limit: 768m
+    pids_limit: 256
+    healthcheck: {test: ["CMD", "python", "-c", "import urllib.request,sys;sys.exit(0 if urllib.request.urlopen(urllib.request.Request('http://127.0.0.1:8000/api/health',headers={'Host':'api'}),timeout=5).status==200 else 1)"], interval: 30s, timeout: 10s, retries: 3, start_period: 900s}
+    labels: {traefik.enable: "false"}
+  # Entrega das compras com Marizetes (fila da Central -> DOTA86+). Só existe com o perfil "wallet" (docker compose --profile wallet up -d worker),
+  # que o dota86-dev-carteira.sh liga e o atualizar.sh preserva. Mesma imagem e mesmos segredos da api; sem porta, sem rota Traefik.
+  worker:
+    <<: *hard
+    profiles: ["wallet"]
+    image: dota86-api:${DOTA86_COMMIT:?commit do pacote}
+    pull_policy: never
+    read_only: true
+    tmpfs: ["/tmp:size=16m,mode=1777"]
+    env_file: [./secrets/api.env]
+    environment:
+      <<: *api-env
+      DOTA86_WARM_CACHES: "0"
+    command: ["python", "manage.py", "reconcile_wallet", "--every", "5"]
+    depends_on: {db: {condition: service_healthy}}
+    networks: [db, out]                      # db: grava a entrega; out: fala com a Central pelo servidor
+    mem_limit: 384m
+    pids_limit: 128
+    labels: {traefik.enable: "false"}
+  web:
+    <<: *hard
+    image: dota86-web:${DOTA86_COMMIT:?commit do pacote}
+    pull_policy: never
+    read_only: true
+    tmpfs: ["/tmp:size=16m,mode=1777"]
+    depends_on: {api: {condition: service_healthy}}
+    networks: [app, edge]
+    mem_limit: 128m
+    pids_limit: 64
+    healthcheck: {test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/"], interval: 30s, timeout: 5s, retries: 3}
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: dota86dev_edge
+      traefik.http.routers.dota86-dev.rule: "Host(`dota86-dev.marizverso.com`)"
+      traefik.http.routers.dota86-dev.entrypoints: websecure
+      traefik.http.routers.dota86-dev.tls.certresolver: letsencrypt
+      traefik.http.routers.dota86-dev.middlewares: dota86-dev-headers
+      traefik.http.middlewares.dota86-dev-headers.headers.customresponseheaders.X-Robots-Tag: "noindex, nofollow"
+      traefik.http.middlewares.dota86-dev-headers.headers.stsSeconds: "31536000"
+      traefik.http.middlewares.dota86-dev-headers.headers.contentTypeNosniff: "true"
+      traefik.http.middlewares.dota86-dev-headers.headers.referrerPolicy: "same-origin"
+      traefik.http.services.dota86-dev.loadbalancer.server.port: "8080"
+secrets:
+  db_password: {file: ./secrets/db_password}
+volumes:
+  pgdata: {name: dota86dev_pgdata}
+networks:
+  db: {name: dota86dev_db, internal: true}
+  app: {name: dota86dev_app, internal: true}
+  out: {name: dota86dev_out}
+  edge: {name: dota86dev_edge}

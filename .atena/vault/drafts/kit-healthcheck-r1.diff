@@ -1,0 +1,15 @@
+87d86
+< MIGRATED=1
+89c88,93
+< dc run --rm --no-deps -T api python manage.py migrate --noinput | tail -n 6
+---
+> # MIGRATED=1 só se o migrate aplicou algo (ou falhou no meio): sem migração, o rollback NÃO restaura o banco (preserva gravações)
+> MIG=$(mktemp); MRC=0
+> dc run --rm --no-deps -T api python manage.py migrate --noinput >"$MIG" 2>&1 || MRC=$?
+> tail -n 6 "$MIG"
+> if grep -q 'Applying ' "$MIG" || [ "$MRC" != 0 ]; then MIGRATED=1; echo "migrações aplicadas: rollback restaurará o banco"; else echo "sem migrações novas: rollback não restaura o banco"; fi
+> rm -f "$MIG"; [ "$MRC" = 0 ] || false
+54c54
+<     healthcheck: {test: ["CMD", "python", "-c", "import urllib.request,sys;sys.exit(0 if urllib.request.urlopen(urllib.request.Request('http://127.0.0.1:8000/api/health',headers={'Host':'api'}),timeout=5).status==200 else 1)"], interval: 30s, timeout: 10s, retries: 3, start_period: 60s}
+---
+>     healthcheck: {test: ["CMD", "python", "-c", "import urllib.request,sys;sys.exit(0 if urllib.request.urlopen(urllib.request.Request('http://127.0.0.1:8000/api/health',headers={'Host':'api'}),timeout=5).status==200 else 1)"], interval: 30s, timeout: 10s, retries: 3, start_period: 900s}
