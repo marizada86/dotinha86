@@ -2,6 +2,8 @@ Atena, vamos continuar o Dotinha86. Leia este contexto antes de qualquer ação.
 
 ## Estado em 2026-12-09: Subir tudo (PLAN-DOTA86-081)
 
+- **INCIDENTE 2026-12-09 20:28 UTC:** publicar `376a1158a600` (nota do Feed) falhou e fez rollback: com `DOTA86_COMBAT_V2=1` o `warm_index` leva ~10 a 12 min na VPS e o `start_period` do healthcheck é 60 s. Site fora ~13 min; banco restaurado do backup das 20:29. **No ar: `6736bb4076a2`, combate novo ligado.** `376a1158a600` NAO publicado. Ver `evidence/INCIDENTE-081-publicacao-com-combate-novo.md`. **Antes de qualquer nova publicacao:** corrigir o prazo do healthcheck (kit do site) ou desligar a chave durante a publicacao.
+
 - Plano: `vault/drafts/PLAN-DOTA86-081-subir-tudo-pendente-r1.md`. **Onda 1 PUBLICADA no dota86-dev em 2026-12-09 19:43 UTC (`e67083ae97d3 -> 6736bb4076a2`, migração `0060`, backup ok; falta conferir as telas):** `Dota86-6736bb4076a2.tar` + `Dota86-art-20261209.tar`
   (`.atena/generated/pacotes/`; registro em `evidence/PUBLICACAO-081-onda1.md`). Pacote da `main` com combate novo e Feed **desligados**; visíveis: Loja (074 C), Gema (078), visual (079), nota `2026-12-09.2`.
 - `origin/main` em `faadca5` (push feito); `6736bb4` (nota de patch) ainda sem push.
