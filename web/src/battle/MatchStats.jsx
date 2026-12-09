@@ -58,14 +58,17 @@ export default function MatchStats({ replay, opponent, heroImage }) {
       <Table replay={replay} side="A" name="Você" top={top} heroImage={heroImage} />
       <Table replay={replay} side="B" name={opponent} top={top} heroImage={heroImage} />
       <details>
-        <summary>Torres caídas ({falls.filter((x) => x.structure !== "throne").length})</summary>
+        <summary>
+          Torres caídas ({falls.filter((x) => x.structure !== "throne" && x.structure !== "barracks").length})
+          {replay.structures.barracks && ` · barracas (${falls.filter((x) => x.structure === "barracks").length})`}
+        </summary>
         <ol className="bt-falls small">
           {falls.map((x) => (
             <li key={`${x.seq}${x.side}${x.structure}`} className={x.side === "A" ? "bad" : "ok"}>
               {Math.round(x.t)} min ({PHASE_NAME[x.phase]}):{" "}
               {x.structure === "throne"
                 ? (x.side === "A" ? "caiu o seu trono" : "caiu o trono do adversário")
-                : `caiu ${x.side === "A" ? "a sua" : "a"} ${x.structure} (${LANE_NAME[x.lane]})${x.side === "A" ? "" : " do adversário"}`}
+                : `caiu ${x.side === "A" ? "a sua" : "a"} ${x.structure === "barracks" ? "barraca" : x.structure} (${LANE_NAME[x.lane]})${x.side === "A" ? "" : " do adversário"}`}
             </li>
           ))}
         </ol>

@@ -7,6 +7,8 @@ desligado. Reaproveita do motor atual o poder por fase, o farm, as lojas e o for
 - Combate novo (catalog.combat_v2): early mais longo e um super-late, quase só 5x5 e com volta mais demorada.
 - Luta abate a abate. Quem tem mais gente viva depois dela empurra; o time inimigo inteiro morto acelera o push.
 - Cada lado tem T1, T2 e T3 por trilha e um trono, com vida que não se recupera. Vence quem derruba o trono.
+- Combate novo: uma barraca por trilha entre a T3 e o trono. Derrubada, a trilha manda super creeps (as três: mega),
+  que batem no trono do late em diante e pagam menos ouro e XP a quem os enfrenta (SPEC-DOTA86-075-E).
 """
 from __future__ import annotations
 
@@ -24,6 +26,7 @@ from .power import slot_power
 OTHER = {"A": "B", "B": "A"}
 LANE_LABEL = {"top": "rota de cima", "mid": "meio", "bot": "rota de baixo"}   # do ponto de vista de A
 THRONE = "throne"
+BARRACKS = "barracks"
 MAX_FIGHTS = 1000      # trava: com as regras atuais uma partida não chega nem perto
 
 
@@ -47,7 +50,8 @@ class FightResult(MatchResult):
         """Replay versão 2: só dados do que aconteceu; o front não recalcula nada."""
         return {"version": 2, "winner": self.winner, "reason": self.reason, "ended_phase": self.ended_phase,
                 "minutes": round(self.minutes, 2), "bar": _r1(self.bar),
-                "structures": {"towers": list(R.FIGHT_TOWER_HP), "throne": R.FIGHT_THRONE_HP},
+                "structures": {"towers": list(R.FIGHT_TOWER_HP), "throne": R.FIGHT_THRONE_HP,
+                               **({} if self.buys is None else {BARRACKS: R.FIGHT_BARRACKS_HP})},
                 "lanes": list(R.FIGHT_LANES), "heroes": self.heroes, "events": self.fights, "shops": self.shops,
                 "stats": self.stats, "win": self.win,
                 **({} if self.buys is None else {"buys": self.buys, "expired": self.expired})}
@@ -63,6 +67,8 @@ class _Game:
         self.dead_until = {s: {p: 0.0 for p in R.POSITIONS} for s in SIDES}   # minuto em que cada herói volta
         self.towers = {s: {lane: list(R.FIGHT_TOWER_HP) for lane in R.FIGHT_LANES} for s in SIDES}
         self.throne = {s: float(R.FIGHT_THRONE_HP) for s in SIDES}
+        self.racks = ({s: dict.fromkeys(R.FIGHT_LANES, float(R.FIGHT_BARRACKS_HP)) for s in SIDES}
+                      if catalog.combat_v2 else None)
         self.t = 0.0
         self.winner: str | None = None
         self.pw_total = {"A": 0.0, "B": 0.0}
@@ -114,9 +120,15 @@ class _Game:
         factors = sp.factors and {**sp.factors, "match_level": level, "match_level_mult": mult, "pw": sp.pw * mult}
         return replace(sp, pw=sp.pw * mult, factors=factors)
 
-    def super_creeps(self, side, lane_index) -> bool:
-        """`side` enfrenta super creeps nesta trilha? Só quando as barracas existirem (lote E)."""
-        return False
+    def super_creeps(self, side, farm_index) -> bool:
+        """`side` enfrenta super creeps na trilha deste farmador? Sim, se já perdeu a barraca dela."""
+        return self.racks is not None and self.racks[side][R.FARM_LANES[side][farm_index]] <= 0
+
+    def super_lanes(self, side) -> list[str]:
+        """Trilhas em que `side` manda super creeps: as de barraca inimiga caída. As três = mega creeps."""
+        if self.racks is None:
+            return []
+        return [lane for lane in R.FIGHT_LANES if self.racks[OTHER[side]][lane] <= 0]
 
     def shop(self):
         """Combate novo: compra na hora, sem loja fixa."""
@@ -140,17 +152,20 @@ class _Game:
         return [p for p in R.POSITIONS if self.dead_until[side][p] <= self.t]
 
     def hp_left(self, side) -> float:
-        return sum(sum(x) for x in self.towers[side].values()) + self.throne[side]
+        racks = sum(self.racks[side].values()) if self.racks else 0.0
+        return sum(sum(x) for x in self.towers[side].values()) + racks + self.throne[side]
 
     def bar(self) -> float:
         """Vantagem de A em dano de estruturas; ±100 com o trono derrubado."""
         if self.winner:
             return R.PUSH_LIMIT if self.winner == "A" else -R.PUSH_LIMIT
-        total = len(R.FIGHT_LANES) * sum(R.FIGHT_TOWER_HP) + R.FIGHT_THRONE_HP
+        racks = R.FIGHT_BARRACKS_HP if self.racks else 0.0
+        total = len(R.FIGHT_LANES) * (sum(R.FIGHT_TOWER_HP) + racks) + R.FIGHT_THRONE_HP
         return (self.hp_left("A") - self.hp_left("B")) / total * R.PUSH_LIMIT
 
     def snapshot(self) -> dict:
         return {s: {**{lane: [_r1(x) for x in self.towers[s][lane]] for lane in R.FIGHT_LANES},
+                    **({BARRACKS: {lane: _r1(x) for lane, x in self.racks[s].items()}} if self.racks else {}),
                     THRONE: _r1(self.throne[s])} for s in SIDES}
 
     # --- ouro e lojas -----------------------------------------------------
@@ -203,15 +218,24 @@ class _Game:
         self.run_shop(phase)
 
     # --- luta e push ------------------------------------------------------
+    def high_ground(self, side, lane) -> float:
+        """Peso do poder de `side` na luta da trilha: no combate novo, quem defende a barraca de pé (torres da trilha
+        caídas) luta no high-ground."""
+        if self.racks and self.racks[side][lane] > 0 and all(x <= 0 for x in self.towers[side][lane]):
+            return R.BARRACKS_HG_FIGHT
+        return 1.0
+
     def fight(self, lane, pos, phase, no_retreat):
         """Abate a abate: o lado com mais poder vivo tende a matar; quem tem menos poder morre mais; o lado em
         desvantagem numérica pode fugir. Devolve [(lado que matou, posição de quem morreu, quem matou, assistências)]."""
         up = {s: list(pos[s]) for s in SIDES}
         pw = {s: {p: max(self.power(s, p, phase).pw, 1e-9) for p in up[s]} for s in SIDES}
         kills = []
+        hg = {s: self.high_ground(s, lane) for s in SIDES}
         while up["A"] and up["B"]:
-            a = sum(pw["A"][p] for p in up["A"]) ** R.FIGHT_POWER_K
-            b = sum(pw["B"][p] for p in up["B"]) ** R.FIGHT_POWER_K
+            a = sum(pw["A"][p] for p in up["A"]) * hg["A"]
+            b = sum(pw["B"][p] for p in up["B"]) * hg["B"]
+            a, b = a ** R.FIGHT_POWER_K, b ** R.FIGHT_POWER_K
             killer = "A" if self.rng.random() < a / (a + b) else "B"
             loser = OTHER[killer]
             victim = self.rng.choices(up[loser], [1 / pw[loser][p] for p in up[loser]])[0]
@@ -263,13 +287,21 @@ class _Game:
                 self.deal(side, up[side], self.hero_hp() * R.FIGHT_CHIP_DAMAGE * len(up[OTHER[side]]), pw[side])
 
     def open_lane(self, side) -> str:
-        """Trilha em que o inimigo de `side` tem menos vida de torre."""
+        """Trilha em que o inimigo de `side` tem menos vida de torre (e barraca). No combate novo, com alguma barraca já
+        caída, metade das vezes o ataque vai à melhor trilha que ainda tem a sua, em busca dos mega creeps."""
         foe = OTHER[side]
-        return min(R.FIGHT_LANES, key=lambda lane: (sum(self.towers[foe][lane]), self.rng.random()))
+        racks = self.racks[foe] if self.racks else {}
+        lanes = list(R.FIGHT_LANES)
+        standing = [lane for lane in lanes if racks.get(lane, 0.0) > 0]
+        if racks and 0 < len(standing) < len(lanes) and self.rng.random() < R.NEXT_BARRACKS_CHANCE:
+            lanes = standing
+        return min(lanes,
+                   key=lambda lane: (sum(self.towers[foe][lane]) + racks.get(lane, 0.0), self.rng.random()))
 
     def push(self, side, lane, amount, spill, limit):
         """Dano nas estruturas inimigas da trilha. `limit`: até onde a fase deixa chegar (1 = só a T1; 3 = torres;
-        4 = trono). Sem `spill`, o excesso para na primeira estrutura que cair. Devolve (dano, caídas)."""
+        4 = trono). Sem `spill`, o excesso para na primeira estrutura que cair. Devolve (dano, caídas).
+        No combate novo a barraca vem depois da T3 (mesmo limite das torres) e o trono exige a da trilha no chão."""
         foe, fell, dealt = OTHER[side], [], 0.0
         towers = self.towers[foe][lane]
         for i in range(min(limit, len(towers))):
@@ -286,15 +318,59 @@ class _Game:
                 fell.append(f"T{i + 1}")
                 if not spill:
                     return dealt, fell
-        if limit > len(towers) and amount > 0 and all(x <= 0 for x in towers):
-            hit = min(self.throne[foe], amount)
-            self.throne[foe] -= hit
+        cleared = all(x <= 0 for x in towers)
+        if self.racks and limit >= len(towers) and amount > 0 and cleared and self.racks[foe][lane] > 0:
+            mult = 1.0 if spill else R.BARRACKS_HG_DAMAGE   # `spill` = ace: ninguém vivo na defesa, dano cheio
+            hit = min(self.racks[foe][lane], amount * mult)
+            self.racks[foe][lane] -= hit
+            amount -= hit / mult
             dealt += hit
-            if self.throne[foe] <= 1e-9:
-                self.throne[foe] = 0.0
-                self.winner = side
-                fell.append(THRONE)
+            if self.racks[foe][lane] <= 1e-9:
+                self.racks[foe][lane] = 0.0
+                fell.append(BARRACKS)
+                if not spill:
+                    return dealt, fell
+        if self.racks:
+            cleared = cleared and self.racks[foe][lane] <= 0
+        if limit > len(towers) and amount > 0 and cleared:
+            dealt += self.hit_throne(side, amount, fell)
         return dealt, fell
+
+    def hit_throne(self, side, amount, fell) -> float:
+        foe = OTHER[side]
+        hit = min(self.throne[foe], amount)
+        self.throne[foe] -= hit
+        if self.throne[foe] <= 1e-9:
+            self.throne[foe] = 0.0
+            self.winner = side
+            fell.append(THRONE)
+        return hit
+
+    def creep_waves(self, alive, phase):
+        """Super e mega creeps batendo no trono, do late em diante. Devolve (ondas, estruturas caídas)."""
+        if R.power_phase(phase) != "late":
+            return [], []
+        waves = []
+        for side in SIDES:
+            lanes = self.super_lanes(side)
+            mega = len(lanes) == len(R.FIGHT_LANES)
+            if not lanes or (not mega and alive[side] < alive[OTHER[side]]):
+                continue
+            damage = R.MEGA_WAVE_DAMAGE if mega else R.SUPER_WAVE_DAMAGE * len(lanes)
+            if phase == R.SUPERLATE:
+                damage *= R.SUPERLATE_WAVE_MULT
+            waves.append((side, damage, mega, lanes[0]))
+        if len(waves) > 1:                                   # quem tem mais gente viva bate primeiro
+            waves.sort(key=lambda w: (-alive[w[0]], self.rng.random()))
+        out, fell = [], []
+        for side, damage, mega, lane in waves:
+            if self.winner:
+                break
+            down = []
+            dealt = self.hit_throne(side, damage, down)
+            out.append({"side": side, "damage": round(dealt, 2), "mega": mega})
+            fell += [{"side": OTHER[side], "lane": lane, "structure": x} for x in down]
+        return out, fell
 
     def resolve(self, lane, a_pos, b_pos, phase, no_retreat=False):
         if len(self.fights) >= MAX_FIGHTS:
@@ -328,6 +404,8 @@ class _Game:
             if ace:
                 amount *= R.FIGHT_ACE_MULT
             amount *= 1 + max(0.0, self.t - R.FIGHT_ESCALATE_AT) / R.FIGHT_ESCALATE_SPAN
+            if len(self.super_lanes(side)) == len(R.FIGHT_LANES):
+                amount *= R.MEGA_PUSH_MULT
             target = self.open_lane(side) if phase != "early" and (ace or adv >= 3) else lane
             limit = {"early": 1, "mid": 4 if ace else 3, "late": 4}[R.power_phase(phase)]
             dealt, down = self.push(side, target, amount, ace, limit)
@@ -339,12 +417,18 @@ class _Game:
             push = {"side": side, "lane": target, "damage": _r1(dealt), "ace": ace}
             fell = [{"side": OTHER[side], "lane": target, "structure": s} for s in down]
             if self.eco is not None:
-                self.eco.towers(side, [int(s[1]) - 1 for s in down if s != THRONE], pos[side])
+                self.eco.towers(side, [int(s[1]) - 1 for s in down if s not in (BARRACKS, THRONE)], pos[side])
+                if BARRACKS in down:
+                    self.eco.barracks(side, pos[side])
             elif tactic["tower_gold"] and phase in R.FARM_PHASES:
                 for _ in (s for s in down if s != THRONE):
                     for p in R.POSITIONS:
                         self.state[side].add_gold(p, tactic["tower_gold"])
-        self.record(lane, pos, phase, pw, kills, alive, push, fell, factors, levels)
+        waves = []
+        if self.racks and not self.winner:
+            waves, wave_fell = self.creep_waves(alive, phase)
+            fell += wave_fell
+        self.record(lane, pos, phase, pw, kills, alive, push, fell, factors, levels, waves)
         if self.eco is not None and not self.winner:
             self.shop()
 
@@ -354,7 +438,7 @@ class _Game:
             return W.spent(self.shop_log, W.SHOPS_DONE[phase])
         return {s: sum(self.eco.spent[s].values()) for s in SIDES}
 
-    def record(self, lane, pos, phase, pw, kills, alive, push, fell, factors, levels):
+    def record(self, lane, pos, phase, pw, kills, alive, push, fell, factors, levels, waves=()):
         bar = self.bar()
         heroes = {s: " + ".join(self.hero(s, p) for p in pos[s]) for s in SIDES}
         count = {s: sum(k == s for k, *_ in kills) for s in SIDES}
@@ -367,9 +451,17 @@ class _Game:
         line = (f"[{PHASE_LABEL[phase]}] min {self.t:.0f}, {LANE_LABEL[lane]}: A ({heroes['A']}) {pw['A']:.1f} × "
                 f"{pw['B']:.1f} B ({heroes['B']}) | abates A {count['A']} × {count['B']} B"
                 f" | vivos {alive['A']} × {alive['B']} → {who} | barra {bar:+.1f}")
-        towers = [f["structure"] for f in fell if f["structure"] != THRONE]
+        towers = [f for f in fell if f["structure"] != THRONE]
         if towers:
-            line += f" | {fell[0]['side']} perde {', '.join(towers)} ({LANE_LABEL[fell[0]['lane']]})"
+            names = ", ".join("barraca" if f["structure"] == BARRACKS else f["structure"] for f in towers)
+            line += f" | {towers[0]['side']} perde {names} ({LANE_LABEL[towers[0]['lane']]})"
+        for f in towers:
+            if f["structure"] == BARRACKS:
+                winner = OTHER[f["side"]]
+                mega = len(self.super_lanes(winner)) == len(R.FIGHT_LANES)
+                line += f" | {winner} com {'mega creeps' if mega else 'super creeps ' + LANE_LABEL[f['lane']]}"
+        for w in waves:
+            line += f" | onda {'mega' if w['mega'] else 'super'} de {w['side']} tira {w['damage']:.1f} do trono"
         if self.winner:
             line += f" | TRONO DERRUBADO por {self.winner}"
         self.events.append(line)
@@ -381,7 +473,8 @@ class _Game:
                  "alive": dict(alive),
                  "dead": {s: [p for p in R.POSITIONS if self.dead_until[s][p] > self.t] for s in SIDES},
                  "push": push, "fell": fell, "hp": self.snapshot(), "bar": _r1(bar),
-                 **({} if levels is None else {"levels": levels})}
+                 **({} if levels is None else {"levels": levels}),
+                 **({"waves": list(waves)} if waves else {})}
         for s in SIDES:
             self.kill_total[s] += count[s]
             self.win_power[s] += entry["pw_a" if s == "A" else "pw_b"]

@@ -203,6 +203,13 @@ class Economy:
                 if tactic["tower_gold"]:
                     self.earn(side, p, tactic["tower_gold"], "tactic")
 
+    def barracks(self, side, positions) -> None:
+        """Barraca derrubada: todo herói do time ganha; quem tem mais push ganha também o extra do último golpe."""
+        hitter = max(positions, key=lambda p: (self.game.power(side, p, self.game.fight_phase).push, -p))
+        last_hit, each = R.BARRACKS_GOLD
+        for p in R.POSITIONS:
+            self.earn(side, p, each + (last_hit if p == hitter else 0), "towers")
+
     # --- compra -----------------------------------------------------------
     def shop(self) -> set:
         """Cada herói compra, na ordem das listas já abertas, tudo o que o ouro paga agora.

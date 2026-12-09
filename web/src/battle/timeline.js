@@ -61,7 +61,11 @@ export const playbackMs = (replay, short = false) => totalMs(short ? shortBeats(
 export const reviewBeat = (index) => ({ kind: "fight", fights: [index], ms: 0, before: index });
 
 export function fullHp(replay) {
-  const side = () => ({ ...Object.fromEntries(replay.lanes.map((l) => [l, [...replay.structures.towers]])), throne: replay.structures.throne });
+  const racks = replay.structures.barracks;                                       // só o combate novo tem barracas
+  const side = () => ({
+    ...Object.fromEntries(replay.lanes.map((l) => [l, [...replay.structures.towers]])), throne: replay.structures.throne,
+    ...(racks ? { barracks: Object.fromEntries(replay.lanes.map((l) => [l, racks])) } : {}),
+  });
   return { A: side(), B: side() };
 }
 
@@ -143,45 +147,54 @@ export function winChance(win) {
   return { you, them: 100 - you };
 }
 
-/** Estrutura atingida por um push: a 1ª da trilha que perdeu vida ("throne" ou o índice 0 a 2 da torre). */
+/** Estrutura atingida por um push: a 1ª da trilha que perdeu vida (índice 0 a 2 da torre, "barracks" ou "throne"). */
 export function hitStructure(start, end, push) {
   const foe = other(push.side);
   const towers = start[foe][push.lane];
   const hit = towers.findIndex((v, i) => v > end[foe][push.lane][i]);
   if (hit >= 0) return hit;
+  const racks = start[foe].barracks?.[push.lane];
+  if (racks > end[foe].barracks?.[push.lane]) return "barracks";
   if (start[foe].throne > end[foe].throne) return "throne";
   const standing = towers.findIndex((v) => v > 0);          // sem dano: a primeira de pé
-  return standing >= 0 ? standing : "throne";
+  return standing >= 0 ? standing : racks > 0 ? "barracks" : "throne";
 }
 
 export const heroName =(replay, side, pos) => replay.heroes[side].find((h) => h.pos === pos)?.hero ?? `posição ${pos}`;
 
-const structureName = (f) => (f.structure === "throne"
-  ? (f.side === "A" ? "o seu trono" : "o trono do adversário")
-  : `${f.side === "A" ? "a sua" : "a"} ${f.structure}${f.side === "A" ? "" : " do adversário"}`);
+const structureName = (f) => {
+  if (f.structure === "throne") return f.side === "A" ? "o seu trono" : "o trono do adversário";
+  const what = f.structure === "barracks" ? "barraca" : f.structure;
+  const where = f.structure === "barracks" ? ` (${LANE_NAME[f.lane]})` : "";
+  return f.side === "A" ? `a sua ${what}${where}` : `a ${what} do adversário${where}`;
+};
+
+/** A onda dos super e mega creeps no trono e o que caiu no confronto, para somar à frase. */
+const aftermath = (f) => {
+  const waves = (f.waves ?? []).map((w) => ` A onda dos ${w.mega ? "mega" : "super"} creeps ${
+    w.side === "A" ? "do seu time tira" : "do adversário tira"} ${fmt(w.damage)} do ${w.side === "A" ? "trono inimigo" : "seu trono"}.`);
+  return waves.join("") + (f.fell.length ? ` Caiu ${f.fell.map(structureName).join(", ")}.` : "");
+};
 
 /** Frase do resultado de um confronto, sempre do ponto de vista de quem joga (lado A). */
 export function verdict(f) {
-  if (!f.push) return "Mesmo número de vivos: ninguém avança.";
+  if (!f.push) return `Mesmo número de vivos: ninguém avança.${aftermath(f)}`;
   const who = f.push.side === "A" ? "Você" : "O adversário";
-  if (!f.push.damage) return `${who} fica com mais gente viva, mas não há estrutura ao alcance.`;
+  if (!f.push.damage) return `${who} fica com mais gente viva, mas não há estrutura ao alcance.${aftermath(f)}`;
   let text = `${who} avança ${IN_LANE[f.push.lane]}: ${fmt(f.push.damage)} de dano`;
   if (f.push.ace) text += ", com o time inimigo inteiro morto";
-  text += ".";
-  if (f.fell.length) text += ` Caiu ${f.fell.map(structureName).join(", ")}.`;
-  return text;
+  return `${text}.${aftermath(f)}`;
 }
 
 /** Quem ganhou o confronto e o que o avanço causou até a próxima luta: { side, title, detail }. */
 export function outcome(f) {
   const where = IN_LANE[f.lane];
-  if (!f.push) return { side: null, title: `Ninguém venceu a luta ${where}`, detail: "Mesmo número de vivos: sem dano nas torres." };
+  if (!f.push) return { side: null, title: `Ninguém venceu a luta ${where}`, detail: `Mesmo número de vivos: sem dano nas torres.${aftermath(f)}` };
   const { side, damage } = f.push;
   const title = `${side === "A" ? "Você venceu" : "O adversário venceu"} a luta ${where}`;
-  if (!damage) return { side, title, detail: "Sem dano nas torres: nenhuma ao alcance." };
-  let detail = `${fmt(damage)} de dano nas torres${IN_LANE[f.push.lane] === where ? "" : ` ${IN_LANE[f.push.lane]}`}.`;
-  if (f.fell.length) detail += ` Caiu ${f.fell.map(structureName).join(", ")}.`;
-  return { side, title, detail };
+  if (!damage) return { side, title, detail: `Sem dano nas torres: nenhuma ao alcance.${aftermath(f)}` };
+  const detail = `${fmt(damage)} de dano nas torres${IN_LANE[f.push.lane] === where ? "" : ` ${IN_LANE[f.push.lane]}`}.`;
+  return { side, title, detail: detail + aftermath(f) };
 }
 
 /** Fila do Log de combate: tudo o que já acabou antes da batida `at`, o mais recente primeiro. */
@@ -259,6 +272,12 @@ export function highlights(replay, fight) {
   if (!replay.buys) return [];
   const out = [];
   const index = fight.seq - 1;
+  for (const x of fight.fell.filter((y) => y.structure === "barracks")) {
+    const side = other(x.side);
+    const team = side === "A" ? "do seu time" : "do adversário";
+    const mega = Object.values(fight.hp[x.side].barracks).every((v) => v <= 0);
+    out.push({ side, text: mega ? `Mega creeps ${team}!` : `Super creeps ${team} ${IN_LANE[x.lane]}.` });
+  }
   for (const side of SIDES) {
     for (const pos of side === "A" ? fight.a : fight.b) {
       const now = fight.levels[side][pos - 1];

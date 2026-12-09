@@ -9,6 +9,7 @@ const PATHS = {                       // sempre da sua base para a do adversári
   bot: [[80, 520], [120, 534], [480, 534], [516, 516], [534, 480], [534, 120], [520, 80]],
 };
 const AT = { A: [0.40, 0.27, 0.14], B: [0.60, 0.73, 0.86] };   // T1, T2, T3 ao longo da trilha
+const RACKS_AT = { A: 0.075, B: 0.925 };                       // barraca: entre a T3 e o trono
 const BASE = { A: [80, 520], B: [520, 80] };
 const COLOR = { A: "var(--luz)", B: "var(--sombra)" };
 const other = (s) => (s === "A" ? "B" : "A");
@@ -32,6 +33,20 @@ function front(hp, side, lane) {
   return i < 0 ? (side === "A" ? 0.08 : 0.92) : AT[side][i];
 }
 
+const diamond = (x, y, r) => `M${x} ${y - r}L${x + r} ${y}L${x} ${y + r}L${x - r} ${y}Z`;
+
+function Barracks({ lane, side, value, max }) {
+  const [x, y] = point(lane, RACKS_AT[side]);
+  const color = COLOR[side];
+  if (value <= 0) return <path className="bt-ruin" d={`M${x - 6} ${y - 6}l12 12M${x + 6} ${y - 6}l-12 12`} stroke={color} />;
+  return (
+    <g>
+      <path d={diamond(x, y, 12)} className="bt-tower" stroke={color} />
+      <path d={diamond(x, y, 9 * Math.sqrt(value / max))} fill={color} />
+    </g>
+  );
+}
+
 function Structures({ structures, lanes, hp }) {
   return ["A", "B"].map((side) => {
     const color = COLOR[side];
@@ -52,6 +67,9 @@ function Structures({ structures, lanes, hp }) {
             </g>
           );
         }))}
+        {hp[side].barracks && lanes.map((lane) => (
+          <Barracks key={lane} lane={lane} side={side} value={hp[side].barracks[lane]} max={structures.barracks} />
+        ))}
         <circle cx={tx} cy={ty} r="32" className="bt-tower" stroke={color} strokeWidth="4" />
         <circle cx={tx} cy={ty} r={26 * Math.sqrt(Math.max(0, throne) / structures.throne)} fill={color} opacity="0.75" />
         <text x={tx} y={ty + 6} textAnchor="middle" className="bt-throne-label">{side === "A" ? "VOCÊ" : "ELE"}</text>
@@ -118,7 +136,7 @@ export default function BattleMap({ structures, lanes, view, heroImage }) {
       {applied && fights.filter((f) => f.push).map((f) => {
         const foe = other(f.push.side);
         const hit = hitStructure(start, hp, f.push);
-        const [px, py] = hit === "throne" ? BASE[foe] : point(f.push.lane, AT[foe][hit]);
+        const [px, py] = hit === "throne" ? BASE[foe] : point(f.push.lane, hit === "barracks" ? RACKS_AT[foe] : AT[foe][hit]);
         const color = COLOR[f.push.side];
         return (
           <g key={`push${f.seq}`} className="bt-hit">

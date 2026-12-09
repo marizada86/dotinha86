@@ -118,6 +118,19 @@ FIGHT_LANES = {
 }
 FIGHT_TOWER_HP = (4.0, 5.0, 6.0)   # T1, T2, T3 de cada trilha, em pontos de push (não se recuperam)
 FIGHT_THRONE_HP = 8.0              # um trono por lado
+# Barracas do combate novo (PLAN-075 §7, SPEC-DOTA86-075-E): uma por trilha, entre a T3 e o trono. Chutes iniciais.
+FIGHT_BARRACKS_HP = 5.0
+SUPER_WAVE_DAMAGE = 0.2            # onda de super creeps no trono, por trilha aberta e por confronto
+MEGA_WAVE_DAMAGE = 0.8             # as três barracas caídas: mega creeps, sem condição de vivos
+MEGA_PUSH_MULT = 1.25
+NEXT_BARRACKS_CHANCE = 0.5         # com barraca já caída, chance de o ataque grande ir atrás de outra
+SUPERLATE_WAVE_MULT = 1.5
+# High-ground na barraca (pedido do dono, 2026-12-08): com defensor vivo, o dano na barraca cai; sem defensor, é cheio.
+BARRACKS_HG_DAMAGE = 0.75         # multiplicador do dano na barraca enquanto a defesa tem alguém vivo
+BARRACKS_HG_FIGHT = 1.15          # peso do poder de quem defende a barraca da trilha, na luta
+BARRACKS_GOLD = (100, 225)         # (extra de quem bate, cada herói do time)
+# trilha (do ponto de vista de A) de cada farmador, na ordem de prioridade: rota segura, meio, rota difícil
+FARM_LANES = {"A": ("bot", "mid", "top"), "B": ("top", "mid", "bot")}
 FIGHT_EARLY_END = 10.0             # minutos do relógio da partida
 FIGHT_MID_END = 25.0
 FIGHT_EARLY_ROUNDS = 3             # rodadas de rota contra rota
@@ -157,7 +170,7 @@ PASSIVE_GOLD = 90.0                # por minuto, confiável (a morte não leva)
 PASSIVE_XP = 50.0                  # por minuto, inclusive mortos
 # creep: (ouro médio, crescimento do ouro a cada CREEP_GROWTH_EVERY, XP)
 CREEPS = {"melee": (36.5, 1.5, 57), "ranged": (47.5, 6.0, 69), "siege": (87.0, 0.0, 88)}
-SUPER_CREEPS = {"melee": (23.0, 0.0, 25), "ranged": (22.0, 0.0, 22)}   # entram com as barracas (lote E)
+SUPER_CREEPS = {"melee": (23.0, 0.0, 25), "ranged": (22.0, 0.0, 22)}   # quem perdeu a barraca da trilha
 WAVE_MELEE, WAVE_RANGED, SIEGE_EVERY, WAVES_PER_MIN = 3, 1, 10, 2
 CREEP_GROWTH_EVERY = 7.5
 LH_PER_MIN = {"early": 6, "mid": 7, "late": 8, "superlate": 8}         # de quem está farmando

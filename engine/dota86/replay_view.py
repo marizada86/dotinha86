@@ -28,6 +28,8 @@ def swap_event(e: dict) -> dict:
         out["push"] = {**e["push"], "side": FLIP[e["push"]["side"]]}
     if "fell" in e:
         out["fell"] = [{**f, "side": FLIP[f["side"]]} for f in e["fell"]]
+    if "waves" in e:
+        out["waves"] = [{**w, "side": FLIP[w["side"]]} for w in e["waves"]]
     if "bar" in e:
         out["bar"] = -e["bar"] if e["bar"] else e["bar"]
     if "win" in e:

@@ -49,7 +49,8 @@ replays.forEach((rp, n) => {
       const foe = f.push.side === "A" ? "B" : "A";
       const hit = hitStructure(end.start, end.hp, f.push);
       const lost = hit === "throne" ? end.start[foe].throne - end.hp[foe].throne
-        : end.start[foe][f.push.lane][hit] - end.hp[foe][f.push.lane][hit];
+        : hit === "barracks" ? end.start[foe].barracks[f.push.lane] - end.hp[foe].barracks[f.push.lane]
+          : end.start[foe][f.push.lane][hit] - end.hp[foe][f.push.lane][hit];
       check(lost > 0, `${where}: estrutura marcada não perdeu vida`);
     }
     let count = 0;
@@ -131,6 +132,8 @@ replays.forEach((rp, n) => {
     check(Object.keys(ranks[0]).every((k) => ranks.every((r, i) => i === 0 || r[k] >= ranks[i - 1][k])), `${at}: nível diminui`);
     const notes = ev.flatMap((f) => highlights(rp, f).map((x) => x.text));
     check(notes.some((t) => t.startsWith("Primeiro abate") || t.startsWith("Fim da sequência")), `${at}: sem destaque de abate`);
+    check(rp.structures.barracks > 0 && notes.some((t) => /^(Super|Mega) creeps/.test(t)), `${at}: sem aviso de barraca`);
+    check(ev.some((f) => f.waves) && ev.filter((f) => f.waves).every((f) => verdict(f).includes("creeps") && outcome(f).detail.includes("creeps")), `${at}: onda fora da frase`);
     check(notes.some((t) => t.includes("nível 6")) && notes.every((t) => !/undefined|NaN/.test(t)), `${at}: destaques quebrados: ${notes[0]}`);
   } else {
     check(levels(rp, beats.at(-1)) === null && ev.every((f) => highlights(rp, f).length === 0), `${at}: replay antigo ganhou nível`);

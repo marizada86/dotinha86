@@ -6,16 +6,22 @@ conversation:
 active_plan:
   id: PLAN-DOTA86-075
   plan: .atena/vault/drafts/PLAN-DOTA86-075-combate-itens-barracas-fases-r4.md
-  current_step: 'D'
+  current_step: 'E'
   total_steps: 11
   status: APPROVED
   approval:
     mode: per-batch
-    checkpoint: 'D'
+    checkpoint: 'E'
     status: APPROVED
-    approval_evidence: "Libera o lote D (2026-12-08)"
+    approval_evidence: "Libera o lote E (2026-12-08)"
 suspension: null
 deferred_requests: []
 plan_cursor:
-  current: "Lote D com playtest aprovado pelo dono (2026-12-08), sem commit (.atena/evidence/LOTE-D-075.md). Lote C: commit 797c819."
-  next: "Autorização de commit do lote D; lote E só com nova liberação."
+  current: "Lote E implementado, com high-ground na barraca (E11-E13, sem avisos nas telas), sem commit; playtest do dono pendente (.atena/evidence/LOTE-E-075.md). Lote D: commit 167e889."
+  next: "Decisão sobre mega creeps, playtest do lote E e autorização de commit; lote F só com nova liberação e a lista de counters corrigida."
+addendum:
+  id: PLAN-DOTA86-075-E2
+  plan: .atena/vault/drafts/PLAN-DOTA86-075-ancient-e-multitrilha-r1.md
+  status: DECISIONS_APPROVED
+  approval_evidence: "Recomendações aprovadas, D1 a D8 (2026-12-08). Lotes E2-a a E2-d ainda não liberados."
+  after: "commit do lote E"
