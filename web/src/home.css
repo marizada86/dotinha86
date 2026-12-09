@@ -16,6 +16,35 @@
 .home-next-vs b { font: 700 28px/1 var(--fonte-numero); font-variant-numeric: tabular-nums; }
 .home-next-vs .ico { color: var(--texto-2); }
 .home-next-go { display: inline-flex; align-items: center; gap: var(--esp-2); min-height: 44px; padding: 0 var(--esp-5); }
+.home-first {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--esp-4);
+  align-items: center;
+}
+.home-first-art { width: clamp(68px, 16vw, 124px); height: auto; object-fit: contain; }
+.home-first > div { grid-column: 2; min-width: 0; }
+.home-first:has(.home-first-art[hidden]) > div { grid-column: 1 / -1; }
+.home-first :is(h2, p) { margin: 0 0 var(--esp-2); }
+.home-next.home-next-campaign {
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 0;
+  align-items: stretch;
+  padding: 0;
+  clip-path: none;
+  border: 1px solid var(--pedra-600);
+  border-radius: var(--raio);
+  overflow: hidden;
+}
+.home-next-campaign .career-art { grid-column: 2; grid-row: 1; }
+.home-next-info { grid-column: 1; grid-row: 1; padding: var(--esp-4) var(--esp-5); min-width: 0; overflow-wrap: anywhere; }
+.home-next-info > :is(h2, .home-next-vs) { margin-bottom: var(--esp-3); }
+.home-next-info .home-next-go { margin-top: var(--esp-2); }
+.home-next-details { margin-top: var(--esp-2); }
+.home-next-details summary { display: list-item; width: fit-content; min-height: 24px; color: var(--texto-2); cursor: pointer; }
+.home-next-campaign .home-next-wear { padding: var(--esp-3) var(--esp-5); }
+/* no Início atual o confronto e o botão ficam fora de .home-next-info: mesmo recuo do texto */
+.home-next-campaign > :is(.home-next-vs, .home-next-go) { margin: 0 var(--esp-5) var(--esp-3); }
 
 /* Início (PLAN-DOTA86-074 §2.3): próximo passo, Agora ao lado da trilha, uma linha de decks e Novidades recolhidas */
 .home { gap: var(--esp-3); }
@@ -88,6 +117,21 @@
   .mchip { grid-template-columns: auto minmax(0, 1fr) auto; }
   .mchip-rew { display: none; }
   .plans { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 700px) {
+  .home-next.home-next-campaign { grid-template-columns: minmax(0, 1fr); }
+  .home-next-campaign .career-art {
+    --career-art-mask: linear-gradient(to top, transparent, #000 35%, #000 96%, transparent);
+    grid-column: 1;
+    min-height: clamp(108px, 34vw, 175px);
+  }
+  .home-next-info { grid-row: 2; padding: var(--esp-4); }
+  .home-next-info .home-next-go { width: 100%; }
+  .home-next-campaign > :is(.home-next-vs, .home-next-go) { margin-inline: var(--esp-4); }
+}
+@media (max-width: 390px) {
+  .home-first { gap: var(--esp-2); }
+  .home-first button.primary.career-action { width: 100%; padding-inline: var(--esp-3); }
 }
 
 /* Pacotes do Dotinha+ (PLAN-DOTA86-014): 4 cartões; o anual marcado como melhor preço */

@@ -138,7 +138,7 @@ export default function Achievements({ ctx }) {
       {header}
       <section className="panel grid ach-top" data-guide="conquistas.title">
         <div className="ach-total">
-          <b>{st.count.done} de {st.count.total} desbloqueadas</b>
+          <b className="journey-heading"><Glyph id="shield-ok" size={20} /> {st.count.done} de {st.count.total} desbloqueadas</b>
           <div className="ach-bar" role="progressbar" aria-valuemin={0} aria-valuemax={st.count.total} aria-valuenow={st.count.done}
             aria-label="Conquistas desbloqueadas">
             <span style={{ width: `${(100 * st.count.done) / st.count.total}%` }} />

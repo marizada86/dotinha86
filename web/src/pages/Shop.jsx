@@ -7,6 +7,7 @@ import Tip from "../Tip.jsx";
 import HelpLink from "../guide/HelpLink.jsx";
 import { useGuideProgress } from "../guide/Guide.jsx";
 import OpeningOverlay from "../OpeningOverlay.jsx";
+import { ChestPreview } from "../ChestOpening.jsx";
 import { OWN, ownSet, preloadOpening } from "../ownArt.js";
 import "../shop.css";
 
@@ -16,7 +17,6 @@ import "../shop.css";
 // Pacote inicial (PLAN-DOTA86-013, D1): 5 baús comuns aleatórios; me.starter.next é o número do próximo (1–5).
 // Pro-player e time no avulso: quem a conta já venceu na Carreira e quem não joga nela (me.single_allowed, do servidor).
 const POSITIONS = [1, 2, 3, 4, 5];
-const THEME_ICON = { pros: "swords", heroes: "shield-ok", items: "anvil" };
 const KIND_ICON = { pro: "swords", hero: "shield-ok", team: "throne", item: "anvil" };
 const MAX_SHORTCUTS = 4;
 const SINGLE_LABEL = { pro: "Pro", hero: "Herói", team: "Time", item: "Item" };
@@ -106,6 +106,9 @@ export default function Shop({ ctx }) {
   const [themePos, setThemePos] = useState(1);
   const [themedQty, setThemedQty] = useState(1);
   const inFlight = useRef(false);
+  const openingTrigger = useRef(null);
+  const titleRef = useRef(null);
+  const freeChestRef = useRef(null);
 
   const loadOwned = async () => {
     const [cs, forge] = await Promise.all([api("collection"), api("combat/forge")]);
@@ -117,7 +120,7 @@ export default function Shop({ ctx }) {
 
   // `lists`: uma lista de cartas por baú, na ordem em que saíram. O que é NOVO e o que dá para forjar é calculado AGORA, com
   // o que o jogador tinha antes (depois da abertura a coleção já inclui as cartas).
-  const stage = (lists, chest = true, canHaveBonus = false) => {
+  const stage = (lists, chest = true, canHaveBonus = false, theme) => {
     const seen = new Set(owned ?? []);
     const isNew = new Set();
     for (const c of lists.flat()) {
@@ -126,7 +129,7 @@ export default function Shop({ ctx }) {
     }
     const newItems = lists.flat().filter((c) => c.kind === "item" && !found.has(c.card_id) && forgeable.has(c.card_id));
     const batches = lists.map((cards) => ({
-      cards, chest, bonusId: canHaveBonus ? cards[me.prices.chest_cards]?.id : undefined,
+      cards, chest, theme, bonusId: canHaveBonus ? cards[me.prices.chest_cards]?.id : undefined,
     }));
     setOpening({ batches, isNew, forge: new Set(newItems.map((c) => c.card_id)).size });
   };
@@ -135,6 +138,7 @@ export default function Shop({ ctx }) {
   const send = async (work) => {
     if (inFlight.current) return;
     inFlight.current = true;
+    openingTrigger.current = document.activeElement;
     setSending(true);
     setError("");
     try { await work(); } catch (e) { setError(e.message); notify(e.message, "error"); }
@@ -143,7 +147,7 @@ export default function Shop({ ctx }) {
   // Sem aviso de sucesso: ele entregaria a carta antes de o baú abrir.
   const openChests = (source, count, extra = {}) => send(async () => {
     const lists = await api("shop/chest", { source, count, ...extra });
-    stage(lists, true, ["free", "paid", "mission"].includes(source));
+    stage(lists, true, ["free", "paid", "mission"].includes(source), source === "themed" ? extra.theme : undefined);
   });
 
   const busy = !!opening || sending;
@@ -244,10 +248,17 @@ export default function Shop({ ctx }) {
   const missions = Math.min(me.mission_chests ?? 0, maxChests);
   const opened = starter.total - starter.left;
 
+  const openingReturnTarget = () => {
+    const trigger = openingTrigger.current;
+    if (trigger?.isConnected && trigger !== document.body && !trigger.matches(":disabled")) return trigger;
+    const freeChest = freeChestRef.current;
+    return freeChest?.isConnected && !freeChest.disabled ? freeChest : titleRef.current;
+  };
+
   return (
     <div className="grid shop shop-page">
       <div className="row shop-head">
-        <div className="row page-head"><h1 style={{ margin: 0 }}>Loja</h1><HelpLink ctx={ctx} place="loja" /></div>
+        <div className="row page-head"><h1 ref={titleRef} tabIndex={-1} style={{ margin: 0 }}>Loja</h1><HelpLink ctx={ctx} place="loja" /></div>
         <span className="small muted">Gasta Pontos · você tem <Coin kind="points" value={me.points} /></span>
       </div>
       <FounderBanner ctx={ctx} />
@@ -279,7 +290,7 @@ export default function Shop({ ctx }) {
         <ChestCard title="Baú grátis" sub={`${odds.chest_cards} cartas · ${t.free_chests_cap} por dia`}
           art={<Art name={freeLeft > 0 ? OWN.chest.closed : OWN.chest.open} size="var(--card-art)" />}
           odds={<Odds groups={bothOdds} note={bonusNote} />}>
-          <button type="button" className="primary shop-free" data-guide="loja.free-chest" disabled={freeLeft <= 0 || busy}
+          <button ref={freeChestRef} type="button" className="primary shop-free" data-guide="loja.free-chest" disabled={freeLeft <= 0 || busy}
             onClick={() => openChests("free", freeLeft)}>
             <Glyph id="chest" size={18} />
             {freeLeft > 1 ? `Abrir os ${freeLeft} de hoje` : freeLeft === 1 ? "Abrir o de hoje" : `Aberto · volta às ${hour(t.resets_at)}`}
@@ -330,7 +341,8 @@ export default function Shop({ ctx }) {
           <div className="shop-row shop-row-4">
             {Object.keys(th.chests).map((k) => (
               <ChestCard key={k} title={themeShort(k)}
-                art={k === "position" ? <PosGlyph pos={themePos} size={40} /> : <Glyph id={THEME_ICON[k] ?? "chest"} size={40} />}
+                art={Object.hasOwn(OWN.chestThemes, k) ? <ChestPreview theme={k} size={56} />
+                  : k === "position" ? <PosGlyph pos={themePos} size={40} /> : <Glyph id={THEME_ICON[k] ?? "chest"} size={40} />}
                 odds={<Odds groups={themedOdds[k] ?? bothOdds} />}>
                 {k === "position" && (
                   <div className="lanes-pick" role="group" aria-label="Posição">
@@ -385,6 +397,7 @@ export default function Shop({ ctx }) {
           openAll={!!me.perks?.includes("open_all")}
           skipChest={!!me.perks?.includes("skip_open")}
           flipAll={!!me.perks?.includes("flip_all")} ctx={ctx}
+          returnFocus={openingReturnTarget}
           onSettled={() => loadOwned().catch(() => {})}
           onClose={(pending) => { setOpening(null); if (pending === true) notify("As cartas já estão na sua Coleção"); }} />
       )}

@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 480">
+  <defs>
+    <radialGradient id="sea" cx="49%" cy="38%" r="74%">
+      <stop stop-color="#3b2524"/>
+      <stop offset=".65" stop-color="#20191c"/>
+      <stop offset="1" stop-color="#100e11"/>
+    </radialGradient>
+    <linearGradient id="land" x2="0" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#695345"/>
+      <stop offset=".64" stop-color="#423330"/>
+      <stop offset="1" stop-color="#302628"/>
+    </linearGradient>
+    <radialGradient id="ember">
+      <stop stop-color="#c24c2a" stop-opacity=".32"/>
+      <stop offset="1" stop-color="#c24c2a" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="engraving" width="19" height="19" patternUnits="userSpaceOnUse">
+      <path fill="none" stroke="#e3b581" stroke-opacity=".08" d="m2 12 2-1m9-5 3-2m-1 12 1-1"/>
+    </pattern>
+  </defs>
+  <path fill="url(#sea)" d="M0 0h960v480H0z"/>
+  <ellipse cx="69" cy="381" rx="214" ry="144" fill="url(#ember)"/>
+  <ellipse cx="876" cy="249" rx="215" ry="198" fill="url(#ember)"/>
+  <g fill="none" stroke="#c9b48b" stroke-opacity=".16">
+    <path d="M10 80h940M10 160h940M10 240h940M10 320h940M10 400h940"/>
+    <path d="M480 12v456M456 12Q295 240 456 468M504 12q161 228 0 456M410 12Q98 240 410 468M550 12q312 228 0 456M359 12Q-99 240 359 468M601 12q458 228 0 456"/>
+  </g>
+  <g fill="url(#land)" stroke="#c69b72" stroke-opacity=".74" stroke-width="1.6" stroke-linejoin="round">
+    <path d="M55 117l22-17 23 2 16-11 34 1 24-17 26 9 20-11 20 9 21-9 22 6 11 12-8 10 16 7-5 12 20-1 24 13-7 11-27 6-13 17-25 8-15 16-8 21-12 1-5-21-18 2-10 13 13 11 6 15 23 10 4 9-22-2-20-13-12-20-14-9-6-25-22-23-16-7-15-23-16-4-24 12-23-4z"/>
+    <path d="m176 63 17-15 22 1 15-11 22 4 12 12-15 10-31-4-24 11zm73 2 19-17 27 2 18 16-19 9-21-6zm55 27 20-9 18 15-10 11-27-6z"/>
+    <path d="m320 52 22-14 37 4 29-14 30 12-12 15-19 7-7 22-22 16-13 23-20-8-4-20-18-9z"/>
+    <path d="m261 252 19-7 22 5 15 13 24 3 14 14 31 9 9 14-15 26-21 18-14 24-14 5-9 23-15 7 10 19-16-5-14-15-6-26-10-22 2-24-10-18-24-18-10-20 9-21 13-6z"/>
+    <path d="m441 103 14-6 16 5 2 8-21 2zm7 37 9-11 4 11-4 12-11 3zm18 12 3-14 10 6 3 13-13 6z"/>
+    <path d="m464 189 4-16 21-7 6-17 12-10 4-16 18-20 24-12 8 12-18 27 7 10 23-16 17-18 9-22 27-3 13 9 29-14 18 7 32-14 31 5 9-10 39 10 20-7 26 9 31 2 22 10 37 3 18 16-23 15-28-6-14 13 11 15-14 17-12-15-21 10-13 20-9 3-5 23-13 15-22 7-9 20-17 6 9 13-5 24-14-8-10-27-16-10-18-1-9 16-12 24-16-19-8-23-18-9-17-14-22 1-16-16-21-4-10-18-14-1-15 7-11-8 1-15-11-4-13 12-23 2-10-9-21 7-15-5z"/>
+    <path d="m492 208 18-4 21 6 12 11 27 4 16 13 7 16 25 5-11 21-13 12-2 29-20 26-12 20-20 2-10-18-6-29-13-12-5-24-15-9-23-1-18-15-4-21 6-17 17-10z"/>
+    <path d="m595 223 15 5 13 13 20 3-11 17-23 5-9-17zm20 107 9-6 3 16-9 18-10-9z"/>
+    <path d="m752 268 15 6 10 16 13 7-2 9-16-4-10-17zm28 43 25 6 21-1 12 7-15 5-24-3zm38-31 9-14 11 11 5 15-12 5zm21 36 15-7 24 12 4 10-16-2zm26-134 12-23 8 6-9 24-11 11-6-5z"/>
+    <path d="m780 365 14-15 23-1 14-13 16 7 5 13 13-13 15 10 12 23-7 19-24 10-19-8-15-11-25 10-21-3zm75 45 12-3 8 10-14 6zm65-8 9-17 8 2-4 14-13 12-10 2z"/>
+    <path d="m63 454 32-4 44 6 48-8 66 5 43-6 48 6 52-4 63 7 67-9 52 5 45-8 55 9 47-5 57 6 63-7 46 9-17 9H80z" opacity=".48"/>
+  </g>
+  <path fill="url(#engraving)" d="M0 0h960v480H0z"/>
+  <g fill="none" stroke="#f3b17c" stroke-opacity=".21" stroke-linecap="round">
+    <path d="m92 349 34-13 40 2 41-10m-92 37 45-11 34 2 33-10m552-127 24-11 33 2 50-16m-90 45 31-13 33-1 36-11"/>
+    <path d="M14 58V14h44m844 0h44v44m0 364v44h-44M58 466H14v-44"/>
+    <path d="M22 43V22h21m874 0h21v21m0 394v21h-21m-874 0H22v-21"/>
+  </g>
+  <g fill="#e49a65" opacity=".5">
+    <circle cx="54" cy="376" r="1.6"/><circle cx="83" cy="391" r="1"/><circle cx="120" cy="396" r="1.5"/>
+    <circle cx="890" cy="237" r="1.6"/><circle cx="918" cy="268" r="1"/><circle cx="896" cy="280" r="1.3"/>
+  </g>
+  <g fill="none" stroke="#e0bf79" stroke-opacity=".8" stroke-width="1.5">
+    <path d="M413 144h37l35 27m53-75v31l24 24m196 137v-13l-16-18"/>
+    <circle cx="485" cy="171" r="3"/>
+    <circle cx="562" cy="151" r="3"/>
+    <circle cx="742" cy="257" r="3"/>
+  </g>
+  <g transform="translate(864 74)" fill="none" stroke="#d4ab67" opacity=".46">
+    <circle r="24"/>
+    <path d="M0-34 6-6 34 0 6 6 0 34-6 6-34 0-6-6Z"/>
+    <path d="M0-34 6-6 0 0-6-6Z" fill="#d4ab67"/>
+  </g>
+</svg>

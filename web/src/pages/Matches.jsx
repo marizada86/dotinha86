@@ -151,7 +151,7 @@ function History({ ctx, mode, title }) {
       <div className="row page-head"><h1 style={{ margin: 0 }}>{title}</h1><HelpLink ctx={ctx} place="partidas" /></div>
       {error && !openId && <div className="error">{error}</div>}
       {list && !listed && panel}
-      {!list && !error ? <Skeleton lines={5} /> : list.length === 0 ? (
+      {!list ? !error && <Skeleton lines={5} /> : list.length === 0 ? (
         <EmptyState icon="swords" text="Nenhuma partida ainda." action={mode === "playtest" ? undefined : { label: "Jogar agora", onClick: () => (window.location.hash = `/${mode}`) }} />
       ) : (
         <>

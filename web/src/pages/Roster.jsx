@@ -4,6 +4,7 @@ import { api, cardInfo, levelCap } from "../api.js";
 import { fusionGroups } from "../album.js";
 import { Glyph } from "../Icons.jsx";
 import { EmptyState, Skeleton } from "../ui.jsx";
+import { OWN } from "../ownArt.js";
 import SponsorshipPanel from "../SponsorshipPanel.jsx";
 import { cardRate, pts } from "../sponsorship.js";
 import EvolveDialog from "./EvolveDialog.jsx";
@@ -52,7 +53,7 @@ export default function Roster({ ctx }) {
       <SponsorshipPanel ctx={ctx} slim />
       {error && !open && <div className="error work-error" role="alert"><Glyph id="alert" size={16} /> {error}</div>}
       {!data ? !error && <Skeleton lines={6} /> : !pros.length ? (
-        <section className="panel"><EmptyState icon="swords" text="Nenhum pro-player na coleção." /></section>
+        <section className="panel"><EmptyState art={OWN.collection.emptyRoster} text="Nenhum pro-player na coleção." /></section>
       ) : (
         <>
           <div className="roster-bar">

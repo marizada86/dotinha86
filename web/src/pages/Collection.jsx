@@ -7,7 +7,8 @@ import { KINDS, buildAlbum, cardPower, combos, duplicates, fusePairsOfStack, loa
 import { ATTR_LABEL } from "../cardStats.js";
 import { brokenDeadline } from "../brokenItem.js";
 import { Glyph } from "../Icons.jsx";
-import { Skeleton, Tabs, closeOnBackdrop } from "../ui.jsx";
+import { EmptyState, Skeleton, Tabs, closeOnBackdrop } from "../ui.jsx";
+import { OWN } from "../ownArt.js";
 import HelpLink from "../guide/HelpLink.jsx";
 import { cardRate, pts } from "../sponsorship.js";
 import { confirmXpLoss } from "./workshop/XpLoss.jsx";
@@ -155,6 +156,7 @@ export default function Collection({ ctx }) {
   const showPos = tab === "all" || tab === "hero" || tab === "pro";
   const pct = Math.round((100 * prog.all.found) / prog.all.total);
   const active = ["rarity", "attr", "pos", "state"].filter((k) => f[k] != null).length;   // filtros ligados (sem a busca)
+  const emptyCollection = prog.all.found === 0 && cards.length === 0;
 
   return (
     <div className={`grid ${mode === "dismantle" ? "with-bar" : ""}`}>
@@ -182,10 +184,17 @@ export default function Collection({ ctx }) {
       {view === "combat" && <CombatView ctx={ctx} />}
 
       {view === "collector" && (<>
+      <div className="collection-types">
       <Tabs label="Tipo de carta" guide="colecao.tabs" value={tab} onChange={(v) => { setTab(v); setFilter({ attr: null, pos: null }); }}
         tabs={[{ id: "sets", label: "Coleções", count: `${sets.sets.filter((s) => s.complete).length}/${sets.sets.length}` },
           ...["all", ...KINDS].map((k) => ({ id: k, label: TAB_LABEL[k], count: `${prog[k].found}/${prog[k].total}` }))]} />
+      </div>
 
+      {emptyCollection && tab === "sets" && (
+        <div className="panel"><EmptyState icon="chest" art={OWN.journey.display}
+          text="Sua coleção começa com as cartas dos primeiros baús."
+          action={me.starter?.left > 0 ? undefined : { label: "Ver baús na Loja", onClick: () => ctx.go("loja") }} /></div>
+      )}
       {tab === "sets" && <SetsPanel ctx={ctx} data={sets} entriesByKey={entriesByKey} openDetail={openDetail}
         reload={async () => { await load(); await refresh(); }} setError={setError} />}
 
@@ -239,9 +248,9 @@ export default function Collection({ ctx }) {
           <Card key={c.id} cat={cat} card={c} selected={sel.has(c.id)} blocked={lockReason(c)} onClick={() => toggle(c)} />
         ))}
       </div>
-      {!tiles.length && (
+      {!(mode === "dismantle" ? copies.length : tiles.length) && (
         <p className="muted">
-          {onlyMine ? "Nenhuma carta sua com esse filtro. " : "Nenhuma carta com esse filtro. "}
+          {emptyCollection && !f.q && !active ? "Você ainda não recebeu cartas. " : onlyMine ? "Nenhuma carta sua com esse filtro. " : "Nenhuma carta com esse filtro. "}
           {onlyMine && <button type="button" className="ghost small" onClick={() => setOnlyMine(false)}>Mostrar também as que faltam</button>}
         </p>
       )}

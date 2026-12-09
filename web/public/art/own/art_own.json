@@ -24,6 +24,18 @@
    "sha256": "4ff697a8868525ce65f7cac7cb047aa8160544bfb040d56f8ac89f908d35fd0c",
    "width": 400
   },
+  "abertura/BAU-BASE-entreaberto-r2.webp": {
+   "bytes": 13520,
+   "height": 200,
+   "sha256": "f5d5a69844241e3e85be97707d589a21efda86aab15ddf36236ec3638648a263",
+   "width": 200
+  },
+  "abertura/BAU-BASE-entreaberto-r2@2x.webp": {
+   "bytes": 40188,
+   "height": 400,
+   "sha256": "c589e0ac0432202ff2a1a4c11e027165cf1f1eba221ade08bd6df5868777a2ac",
+   "width": 400
+  },
   "abertura/BAU-BASE-entreaberto.webp": {
    "bytes": 13858,
    "height": 200,
@@ -48,6 +60,162 @@
    "sha256": "a5e0bcb03a8837615af704ba5134a113c92278e938d1396cf4f4663f8cb54389",
    "width": 400
   },
+  "baus-tematicos-r2/heroes.webp": {
+   "bytes": 2588,
+   "height": 44,
+   "sha256": "9008937b9cb5ce074bec05ce84b629f0007f5b8558c38383cbc8cc94a7f50af8",
+   "width": 96
+  },
+  "baus-tematicos-r2/heroes@2x.webp": {
+   "bytes": 8164,
+   "height": 88,
+   "sha256": "20b8518c1aaf426e607072ed77859472d5877420693f3f31e08c08af6a65d30e",
+   "width": 192
+  },
+  "baus-tematicos-r2/items.webp": {
+   "bytes": 2440,
+   "height": 44,
+   "sha256": "1d7d96c60521309646d49ee3b4580581abc1af1a334dcbead4588774b446040d",
+   "width": 96
+  },
+  "baus-tematicos-r2/items@2x.webp": {
+   "bytes": 7556,
+   "height": 88,
+   "sha256": "148b1e6c6a908c8c786cd3d15bf93e00764bd9d14ab4677e84cc3aa5963bb9b8",
+   "width": 192
+  },
+  "baus-tematicos-r2/position.webp": {
+   "bytes": 2436,
+   "height": 44,
+   "sha256": "cb7f26af7ed787555719a4ac18b7a6124a3f8d1e2e94f35b40f824c2058bf1eb",
+   "width": 96
+  },
+  "baus-tematicos-r2/position@2x.webp": {
+   "bytes": 7492,
+   "height": 88,
+   "sha256": "1edea7a32498dd718d1beddda2590b6d608a93ae4f73b0b8d088030c47263223",
+   "width": 192
+  },
+  "baus-tematicos-r2/pros.webp": {
+   "bytes": 2762,
+   "height": 44,
+   "sha256": "c6398fb7642130a3214d00cf261784a00ce2950cc47dc0d69aefa1733f075dc1",
+   "width": 96
+  },
+  "baus-tematicos-r2/pros@2x.webp": {
+   "bytes": 8256,
+   "height": 88,
+   "sha256": "ada7f1d6ca78f2ddb22e4f244af1dbb8a1f8fbc106292f212ffe9f01a12abed1",
+   "width": 192
+  },
+  "baus-tematicos-r2/wheel-rim.webp": {
+   "bytes": 17692,
+   "height": 256,
+   "sha256": "2784134312c8ed9101f8225e3e16e2c038d16fd8dcee0e44ca2f664509bb55d5",
+   "width": 256
+  },
+  "baus-tematicos-r2/wheel-rim@2x.webp": {
+   "bytes": 48380,
+   "height": 512,
+   "sha256": "7f779a37a8a232089b07b95ac86a9750eba27e6e9014c8c80e76f442938096c2",
+   "width": 512
+  },
+  "baus-tematicos/heroes.webp": {
+   "bytes": 3032,
+   "height": 80,
+   "sha256": "01f1c62131a58aafa81cad65fb788824cfd685202a4126a1055c3f08cf96e27f",
+   "width": 80
+  },
+  "baus-tematicos/heroes@2x.webp": {
+   "bytes": 8664,
+   "height": 160,
+   "sha256": "1b410b63ff65f86f8a290159e0df81c9183764795e31f99761975acc91a2c611",
+   "width": 160
+  },
+  "baus-tematicos/items.webp": {
+   "bytes": 2616,
+   "height": 80,
+   "sha256": "c585eed0c0d7daa8c94ae1fa0ac2b3b6c6dc8d845f4338bfb030033c4b236b49",
+   "width": 80
+  },
+  "baus-tematicos/items@2x.webp": {
+   "bytes": 7168,
+   "height": 160,
+   "sha256": "ff137f47bec9be2d49085b2a2ca30e5f441aabe61395cd783be9364008361b30",
+   "width": 160
+  },
+  "baus-tematicos/position.webp": {
+   "bytes": 2522,
+   "height": 80,
+   "sha256": "5d7ada69fa38c18e3c80af04c92c2a4a001cce31452a9a5a40b984eb3a01b58a",
+   "width": 80
+  },
+  "baus-tematicos/position@2x.webp": {
+   "bytes": 6676,
+   "height": 160,
+   "sha256": "b52d4f147e2d7f0fcc39445bf319fc7836790c79e39e563a6962843ea27d767c",
+   "width": 160
+  },
+  "baus-tematicos/pros.webp": {
+   "bytes": 2602,
+   "height": 80,
+   "sha256": "56bdc33ddec56303fbd5872f08c0415ef229235ac50981e0764de8c78f1014fe",
+   "width": 80
+  },
+  "baus-tematicos/pros@2x.webp": {
+   "bytes": 6996,
+   "height": 160,
+   "sha256": "c559e9946cfa094a0b8d9a55f11049fadf5e3b9053b0b19a1980e4760842b503",
+   "width": 160
+  },
+  "baus-tematicos/roulette.webp": {
+   "bytes": 2986,
+   "height": 80,
+   "sha256": "8cc30417a937db627571956e0de48932a5c69da226656ce10ae47ee860154dcd",
+   "width": 80
+  },
+  "baus-tematicos/roulette@2x.webp": {
+   "bytes": 8272,
+   "height": 160,
+   "sha256": "a9e282a2161648dd6efbd6fe6808663a5f6aa922f13ca2b0bea4098ea0ad1c5c",
+   "width": 160
+  },
+  "carreira/arena-ao-entardecer-celular.webp": {
+   "bytes": 29532,
+   "height": 640,
+   "sha256": "e5f8450b0e52a8c420f4af6145e7e351a49beac864d6e935ce01e4806cacfce8",
+   "width": 640
+  },
+  "carreira/arena-ao-entardecer-desktop.webp": {
+   "bytes": 44022,
+   "height": 720,
+   "sha256": "8d1da5e4c9b625c0eb6a3154f0b1d524088e14f876fa5cf05f704a26962ff7e7",
+   "width": 1520
+  },
+  "carreira/bau-pacote-inicial-r2.webp": {
+   "bytes": 11126,
+   "height": 192,
+   "sha256": "b0f8ef1c42426172896b3c4df3c2a2ada4be927b021b57eea917ad90cca3f3ae",
+   "width": 192
+  },
+  "carreira/bau-pacote-inicial-r2@2x.webp": {
+   "bytes": 29260,
+   "height": 384,
+   "sha256": "2d53c9778c0463e13a8ea5cd59ac31f971d9ad5af14170700dc0dca9e4a2a4bc",
+   "width": 384
+  },
+  "carreira/cartas-primeiro-deck-r2.webp": {
+   "bytes": 10258,
+   "height": 192,
+   "sha256": "993563e619539fadeccf8c7e64cc6e0ce0eed30705561b77464fed1c3c945b4b",
+   "width": 192
+  },
+  "carreira/cartas-primeiro-deck-r2@2x.webp": {
+   "bytes": 24184,
+   "height": 384,
+   "sha256": "3c2de1544ccd55c55a6bad4ff4e9521e3864751491f19cadd0a7b689a0ad430e",
+   "width": 384
+  },
   "cenarios/CENA-ALTAR-01.webp": {
    "bytes": 251944,
    "height": 1440,
@@ -59,6 +227,36 @@
    "height": 1440,
    "sha256": "1f1bba32798041b4f2355eb804fd5cad5bc7da5ddc164ce5a7984172c873704e",
    "width": 2560
+  },
+  "colecao/bigorna-fria.webp": {
+   "bytes": 5542,
+   "height": 160,
+   "sha256": "5723fef8d056bc1f90afc14333c94d4ec456e42adf43d3213dc73cd3d980e7ea",
+   "width": 160
+  },
+  "colecao/bigorna-fria@2x.webp": {
+   "bytes": 13418,
+   "height": 320,
+   "sha256": "e653570ce0040c794b6fd3b7c24360f291501ffe2e51ce75fa059449519100b3",
+   "width": 320
+  },
+  "colecao/expositor-vazio.webp": {
+   "bytes": 6826,
+   "height": 160,
+   "sha256": "8a3672841e10c1477214b32ca0f377b7c9f3466b2e2c1f12c9dcd02a3e5d9b9b",
+   "width": 160
+  },
+  "colecao/expositor-vazio@2x.webp": {
+   "bytes": 17120,
+   "height": 320,
+   "sha256": "3293f72a09363a0e28966ec202bf0c906edb0d7655c103ba6d87adaf4b04685c",
+   "width": 320
+  },
+  "colecao/verso-pedra.webp": {
+   "bytes": 5348,
+   "height": 336,
+   "sha256": "b2b2e313a83edc59a97507ff248492f97d1eb91fe245501e56d37998d253484e",
+   "width": 224
   },
   "efeitos/FX-FAISCAS-ABERTURA-comum.webp": {
    "bytes": 566,
@@ -119,6 +317,90 @@
    "height": 400,
    "sha256": "553a87a7a13707c2d7b34f76c9fdf612f9e23ebf6af0880ed836befbefde29aa",
    "width": 400
+  },
+  "lote-loja-elenco-trocas/bau-itens.webp": {
+   "bytes": 3572,
+   "height": 96,
+   "sha256": "1f3be961ed8a784af97bc32f8d62d8e6bbf9e287cc75d649e114e5cd378f7951",
+   "width": 96
+  },
+  "lote-loja-elenco-trocas/bau-itens@2x.webp": {
+   "bytes": 8250,
+   "height": 192,
+   "sha256": "246f3414bd131d4fa4000129a955eda76f19a8817aa1b08de58dd5f0237c26b3",
+   "width": 192
+  },
+  "lote-loja-elenco-trocas/elenco-vazio.webp": {
+   "bytes": 3070,
+   "height": 96,
+   "sha256": "5bddc1cb667d8d11b36358118f1471656970ddecc600bc54d7af43dcc354618c",
+   "width": 96
+  },
+  "lote-loja-elenco-trocas/elenco-vazio@2x.webp": {
+   "bytes": 7070,
+   "height": 192,
+   "sha256": "1999b8c73702efb6332491faea4424d41108a88ef28a81f5b28c1d28171f135a",
+   "width": 192
+  },
+  "lote-loja-elenco-trocas/vitrine-trocas.webp": {
+   "bytes": 3132,
+   "height": 96,
+   "sha256": "6346b8a4ad68559929ee5c593f56723fa28bf5ac77608178ea139c3582ba6ce4",
+   "width": 96
+  },
+  "lote-loja-elenco-trocas/vitrine-trocas@2x.webp": {
+   "bytes": 7362,
+   "height": 192,
+   "sha256": "a76e6059a5c50a35c357e177efa04560d3e7712ba97ddad06e85cc17048d929f",
+   "width": 192
+  },
+  "lote-main/escudo-defesa.webp": {
+   "bytes": 3154,
+   "height": 96,
+   "sha256": "0da04416c55188e7cfd094f82d6689f2021e915f6deaadb0c7197b4c4dba36fb",
+   "width": 96
+  },
+  "lote-main/escudo-defesa@2x.webp": {
+   "bytes": 8122,
+   "height": 192,
+   "sha256": "104f12eb1b3403418dfafd0d0884c90a86528ab18c624f5e5deb4ee3057a80e6",
+   "width": 192
+  },
+  "lote-main/insignia-derrota.webp": {
+   "bytes": 4084,
+   "height": 96,
+   "sha256": "f562e0f0feba7fdaf81fbd6159e674d6a1370805d9d4cc9dad56f1d98f76671d",
+   "width": 96
+  },
+  "lote-main/insignia-derrota@2x.webp": {
+   "bytes": 10638,
+   "height": 192,
+   "sha256": "26f04c9a02408934ce0a59eb01f2eab1b16022beaf77e51ba3cf9c01048e7a20",
+   "width": 192
+  },
+  "lote-main/insignia-vitoria.webp": {
+   "bytes": 4466,
+   "height": 96,
+   "sha256": "b25cb821c1a875d384314d9931a58d7bcac4000349d5591618b4262158bb1b44",
+   "width": 96
+  },
+  "lote-main/insignia-vitoria@2x.webp": {
+   "bytes": 12056,
+   "height": 192,
+   "sha256": "46708bd5abbbc6623588318f6cc55223784de4187a98ada8614b2db7a30ef849",
+   "width": 192
+  },
+  "lote-main/mesa-tatica.webp": {
+   "bytes": 3580,
+   "height": 96,
+   "sha256": "b09e1a03734c397843434ecde0a4c8043f6571814571cecf7d740d21b37d0271",
+   "width": 96
+  },
+  "lote-main/mesa-tatica@2x.webp": {
+   "bytes": 9468,
+   "height": 192,
+   "sha256": "7dddc57ad84d734205e788540bef1f741834f185ae3792874f542984cd0b45ba",
+   "width": 192
   },
   "objetos/CRISTAL-BASE-01.webp": {
    "bytes": 10068,

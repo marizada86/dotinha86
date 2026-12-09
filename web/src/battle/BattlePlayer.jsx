@@ -392,7 +392,7 @@ export default function BattlePlayer({ match, cat, onFinish, actions, extra, sta
         <div className="bt-pop" role="dialog" aria-modal="true" aria-label="Resultado da partida">
           <div className={`bt-pop-box ${outcomeTone(match)}`} ref={result} tabIndex={-1}>
             {onCloseAll && <button type="button" className="ghost bt-pop-x" aria-label="Fechar a batalha" onClick={onCloseAll}><Glyph id="close" size={18} /></button>}
-            <MatchOutcome match={match} actions={<>{actions}<button type="button" className="ghost small" onClick={() => setPopup(false)}>Ver o resumo</button></>} />
+            <MatchOutcome illustrated match={match} actions={<>{actions}<button type="button" className="ghost small" onClick={() => setPopup(false)}>Ver o resumo</button></>} />
             {extra}
           </div>
         </div>

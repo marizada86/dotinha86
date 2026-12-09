@@ -3,6 +3,7 @@ import { api } from "../../api.js";
 import { Glyph } from "../../Icons.jsx";
 import { EmptyState } from "../../ui.jsx";
 import { resetText } from "../../resetText.js";
+import { OWN } from "../../ownArt.js";
 import { DeckSections, DeckTag, FavoriteItemButton, WorkRow } from "./Row.jsx";
 
 // Forja (PLAN-DOTA86-005): cópia Comum de item descoberto; grátis, com limite diário; não funde nem desmonta.
@@ -20,7 +21,8 @@ export default function Forge({ ctx, cards, forge, left, run, places }) {
     if (!real) return `sem a carta${forged ? ` (só ${forged} ${forged === 1 ? "forjada" : "forjadas"})` : ""}: ganhe ou compre de novo`;
     return `você tem ${real}${forged ? ` + ${forged} ${forged === 1 ? "forjada" : "forjadas"}` : ""}${broken ? ` (${broken} ${broken === 1 ? "quebrado" : "quebrados"})` : ""}`;
   };
-  const list = forge.items.filter((x) => x.discovered && x.forgeable)
+  const eligible = forge.items.filter((x) => x.discovered && x.forgeable);
+  const list = eligible
     .filter((x) => !filter || cat.item[x.item_id]?.name.toLowerCase().includes(filter.toLowerCase()))
     .sort((a, b) => (Number(b.owned) - Number(a.owned))
       || (Number(favorites.has(b.item_id)) - Number(favorites.has(a.item_id)))
@@ -75,14 +77,17 @@ export default function Forge({ ctx, cards, forge, left, run, places }) {
         </p>
       </details>
       <div className="row">
-        <input type="search" placeholder="filtrar item" value={filter} onChange={(e) => setFilter(e.target.value)} aria-label="Filtrar item" style={{ maxWidth: 320 }} />
+        {eligible.length > 0 && <input type="search" placeholder="filtrar item" value={filter} onChange={(e) => setFilter(e.target.value)} aria-label="Filtrar item" style={{ maxWidth: 320 }} />}
         <button type="button" disabled={left <= 0 || readyFavorites === 0}
           onClick={() => run(() => api("combat/forge-favorites", {}), "Favoritas forjadas.")}>
           <Glyph id="anvil" size={14} /> Forjar Favoritas
         </button>
       </div>
       {list.length === 0
-        ? <EmptyState icon="anvil" text={filter ? "Nenhum item com esse nome." : "Nenhum item forjável na coleção. Abra baús na Loja para ganhar itens."} />
+        ? eligible.length > 0
+          ? <EmptyState icon="anvil" text="Nenhum item com esse nome." />
+          : <EmptyState icon="anvil" art={OWN.journey.anvil} text="Nenhum item forjável na coleção. Abra baús na Loja para ganhar itens."
+              action={{ label: "Ir para a Loja", onClick: () => ctx.go("loja") }} />
         : <DeckSections mine={mine} rest={rest} render={row} restOpen={Boolean(filter) || !mine.some((x) => x.owned)} />}
     </section>
   );

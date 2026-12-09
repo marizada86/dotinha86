@@ -38,20 +38,42 @@ body.opening-lock .toast-zone { top: 76px; bottom: auto; }
 .opening-card .card-back:is(.rare, .epic, .legendary) {
   background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--back-glow) 22%, var(--pedra-800)) 0 6px, var(--pedra-800) 6px 12px);
   box-shadow: inset 0 0 0 2px var(--back-glow), inset 0 0 22px color-mix(in srgb, var(--back-glow) 45%, transparent);
-  animation: deal var(--medio) var(--curva) both, rare-back-shake 760ms var(--medio) ease-in-out 3;
+  animation: deal var(--medio) var(--curva) both;
 }
 .opening-card .card-back:is(.rare, .epic, .legendary) span { color: var(--back-glow); }
 .opening-card .card-back:is(.rare, .epic, .legendary):focus-visible {
   box-shadow: inset 0 0 0 2px var(--back-glow), inset 0 0 0 5px var(--texto);
 }
-@keyframes rare-back-shake {
-  25% { transform: translateX(-2px) rotate(-1deg); }
-  60% { transform: translateX(2px) rotate(1deg); }
+.opening-ov .burst.rare { --drop-light: var(--rara); --drop-duration: 540ms; --drop-strength: .4; --drop-reach: 5px; }
+.opening-ov .burst.epic { --drop-light: var(--epica); --drop-duration: 740ms; --drop-strength: .56; --drop-reach: 8px; }
+.opening-ov .burst.legendary { --drop-light: var(--lendaria); --drop-duration: 920ms; --drop-strength: .72; --drop-reach: 12px; }
+.opening-ov .burst:is(.rare, .epic, .legendary):not(.still) { position: relative; isolation: isolate; }
+.opening-ov .burst:is(.rare, .epic, .legendary):not(.still)::before,
+.opening-ov .burst:is(.epic, .legendary):not(.still)::after {
+  content: ""; position: absolute; z-index: -1; inset: calc(-1 * var(--drop-reach));
+  border-radius: 12px; pointer-events: none; opacity: 0;
+  animation: card-reward-light var(--drop-duration) ease-out both;
 }
+.opening-ov .burst:is(.rare, .epic, .legendary):not(.still)::before {
+  background: var(--drop-light); filter: blur(var(--drop-reach));
+}
+.opening-ov .burst:is(.epic, .legendary):not(.still)::after {
+  background: repeating-conic-gradient(from 10deg, var(--drop-light) 0 5deg, transparent 10deg 34deg);
+  mask-image: radial-gradient(ellipse, transparent 43%, #000 58%, transparent 73%);
+}
+@keyframes card-reward-light {
+  0% { opacity: 0; transform: scale(.97); }
+  32% { opacity: var(--drop-strength); }
+  100% { opacity: 0; transform: scale(1.025); }
+}
+.opening-ov .card-back { position: relative; }
+.opening-ov .card-back img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; }
+.opening-card .card-back:has(img:not([hidden])):focus-visible { outline: 3px solid var(--ouro); outline-offset: -3px; }
 .open-queue { justify-content: center; }
 .opening-ov .flip.shown.still { animation: none; }
 @media (prefers-reduced-motion: reduce) {
   .opening-ov .card-back, .opening-ov .flip.shown, .opening-ov .pack-env { animation: none !important; }
+  .opening-ov .burst::before, .opening-ov .burst::after { animation: none !important; }
 }
 /* no celular o principal fica na última linha, em largura total; a linha do secundário existe mesmo vazia */
 @media (max-width: 640px) {

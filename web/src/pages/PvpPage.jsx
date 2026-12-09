@@ -10,10 +10,12 @@ import { TitleTag } from "../Title.jsx";
 import { LockPanel } from "../Locked.jsx";
 import { EmptyState, Skeleton } from "../ui.jsx";
 import "../play.css";
+import "../career-art.css";
 import HelpLink from "../guide/HelpLink.jsx";
 import Challenge from "./Challenge.jsx";
 import { onceKeeper } from "../battle/unseen.js";
 import { NO_ATTACK_DECK, attackDecks } from "../defense.js";
+import { OWN, ownSet } from "../ownArt.js";
 
 // Arena PvP (SPEC-DOTA86-008 M2.3). Bíblia §1.1: você à esquerda em verde, adversário à direita em vermelho;
 // nenhum estado só por cor (ícone e texto junto, U2). O índice de força vai de 0 a 25 (vitórias contra os 25 bots).
@@ -65,7 +67,10 @@ function Defense({ cat, decks, defense, busy, onSet, onRemove, test }) {
   useEffect(() => { setDeck(String(defense?.deck ?? decks[0]?.id ?? "")); }, [defense, decks]);
   return (
     <section className="panel grid pvp-defense" data-guide="pvp.defense">
-      <h3 style={{ margin: 0 }}><Glyph id="shield-ok" size={16} /> Sua defesa</h3>
+      <h3 className="battle-art-heading" style={{ margin: 0 }}>
+        <img className="battle-heading-art" {...ownSet(OWN.battle.defense)} width="48" height="48" alt="" />
+        <span><Glyph id="shield-ok" size={16} /> Sua defesa</span>
+      </h3>
       <p className="small muted" style={{ margin: 0 }}>
         {test
           ? "Conta de playtester: a defesa fica congelada como numa conta normal, mas não aparece na busca de outros jogadores."
@@ -115,7 +120,7 @@ function Opponent({ cat, o, myIndex, busy, onPlay, test, blocked }) {
       <span className="small muted">Chance estimada de vitória: <b>{pct(o.expected)}</b></span>
       {/* dica própria no invólucro: o title do navegador demora e botão desativado nem sempre o mostra */}
       <span className="pvp-challenge" data-tip={blocked || undefined}>
-        <button id={`ranked-challenge-${o.kind}-${o.id}`} className="primary" disabled={busy || Boolean(blocked)} aria-describedby={blocked ? "pvp-needs-defense" : undefined} onClick={() => onPlay(o)}><Glyph id="swords" size={16} /> Desafiar</button>
+        <button id={`ranked-challenge-${o.kind}-${o.id}`} className="primary career-action career-action--play" disabled={busy || Boolean(blocked)} aria-describedby={blocked ? "pvp-needs-defense" : undefined} onClick={() => onPlay(o)}><Glyph id="swords" size={16} /> Desafiar</button>
       </span>
     </li>
   );
@@ -301,7 +306,7 @@ function Arena({ ctx }) {
               <select value={deck} onChange={(e) => setDeck(e.target.value)} aria-label="Deck de ataque">
                 {attack.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
               </select>
-              {!offer && <button className="primary" disabled={!!busy || !deck} onClick={() => search(false)}>{busy === "search" ? "Procurando…" : "Procurar oponentes"}</button>}
+              {!offer && <button type="button" disabled={!!busy || !deck} onClick={() => search(false)}>{busy === "search" ? "Procurando…" : "Procurar oponentes"}</button>}
               {offer && <button disabled={!!busy || !canRefresh} onClick={() => search(true)}>Trocar a lista</button>}
               {offer && !canRefresh && next && (
                 <span className="small muted">Nova lista às {next.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}</span>

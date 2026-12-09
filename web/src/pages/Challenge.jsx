@@ -9,6 +9,7 @@ import MiniCard from "../MiniCard.jsx";
 import { candidates, clearItems, itemIds, normalizeDeck, placeCard, POS_NAME, tacticText } from "../deck.js";
 import { defenseWarning } from "../defense.js";
 import { GUIDE_CHANGED } from "../guide/Guide.jsx";
+import { OWN, ownSet } from "../ownArt.js";
 import { relativeLevel } from "../powerLevel.js";
 import ShopDialog from "../ShopDialog.jsx";
 import Tip from "../Tip.jsx";
@@ -246,9 +247,12 @@ export default function Challenge({ ctx, decks, selected, mode, opponent, oppone
     <ChallengeModal titleId="challenge-title" onClose={cancel}>
     <div className="challenge">
       <header className="challenge-bar row">
-        <div>
-          <span className="small muted">{mode}</span>
-          <h2 id="challenge-title">Preparar desafio</h2>
+        <div className="battle-art-heading">
+          <img className="battle-heading-art" {...ownSet(OWN.battle.tactics)} width="48" height="48" alt="" />
+          <div>
+            <span className="small muted">{mode}</span>
+            <h2 id="challenge-title">Preparar desafio</h2>
+          </div>
         </div>
         <button type="button" className="ghost icon" aria-label="Fechar preparação" disabled={!!busy} onClick={cancel}>
           <Glyph id="close" size={18} />

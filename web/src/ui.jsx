@@ -8,6 +8,7 @@ import Card from "./Card.jsx";
 import { RARITIES, RARITY_LABEL, cardInfo } from "./api.js";
 import { Glyph } from "./Icons.jsx";
 import { ATTR_LABEL } from "./cardStats.js";
+import { ownSet } from "./ownArt.js";
 
 const n = (v) => Number(v ?? 0).toLocaleString("pt-BR");
 
@@ -172,10 +173,10 @@ export function ToastZone({ items, dismiss }) {
 }
 
 // ---------------------------------------------------------------- Estado vazio e Esqueleto
-export function EmptyState({ icon = "chest", text, action }) {
+export function EmptyState({ icon = "chest", text, action, art }) {
   return (
-    <div className="empty">
-      <Glyph id={icon} size={28} />
+    <div className={art ? "empty empty-with-art" : "empty"}>
+      {art ? <img {...ownSet(art)} width="64" height="64" loading="lazy" alt="" /> : <Glyph id={icon} size={28} />}
       <p>{text}</p>
       {action && <button type="button" className="primary" data-guide={action.guide} onClick={action.onClick}>{action.label}</button>}
     </div>

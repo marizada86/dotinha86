@@ -212,6 +212,21 @@ a.chip { display: inline-flex; align-items: center; min-height: 34px; border: 1p
 /* estado vazio e esqueleto (§7) */
 .empty { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 24px; text-align: center; color: var(--texto-2); }
 .empty p { margin: 0; }
+.empty.empty-with-art { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 12px; padding: 12px; }
+.empty-with-art img { object-fit: contain; }
+.deck-save-hint { grid-column: 1 / -1; margin: 0; overflow-wrap: anywhere; }
+.deck-actions button[data-guide="decks.save"] { min-height: 44px; }
+.deck-management { flex-basis: 100%; }
+.deck-management summary { width: fit-content; min-height: 24px; cursor: pointer; color: var(--texto-2); }
+.deck-positions { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--esp-1); }
+.deck-positions button { min-height: 44px; padding: 4px; flex-wrap: wrap; }
+.journey-heading { display: inline-flex; gap: var(--esp-2); align-items: center; }
+.journey-heading .ico { color: var(--ouro); }
+.lanes .lane[id] { scroll-margin-top: 64px; }
+@media (max-width: 600px) {
+  .collection-types .tabs { flex-wrap: wrap; }
+  .collection-types .tabs button { min-width: 0; }
+}
 .skel { display: grid; gap: 10px; }
 .sk { background: var(--pedra-700); animation: sk 1.6s ease-in-out infinite; }
 .sk-card { height: 236px; clip-path: var(--cut); }

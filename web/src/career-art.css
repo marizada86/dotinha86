@@ -1,0 +1,77 @@
+.career-art {
+  --career-art-mask: linear-gradient(to right, transparent, #000 32%, #000 96%, transparent);
+  display: block;
+  position: relative;
+  min-height: 108px;
+  overflow: hidden;
+  background: linear-gradient(145deg, var(--pedra-900), var(--pedra-700));
+  mask-image: var(--career-art-mask);
+}
+
+.career-art img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 82% 38%;
+}
+
+.circuit-emblem { flex: none; color: var(--ouro); }
+.circuit-heading { display: flex; align-items: center; gap: var(--esp-2); min-width: 0; }
+
+button.primary.career-action {
+  position: relative;
+  min-height: 44px;
+  padding: var(--esp-2) var(--esp-5);
+  border-color: var(--luz);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--luz) 77%, var(--texto)), var(--luz));
+  box-shadow: inset 0 1px color-mix(in srgb, var(--texto) 65%, transparent), 0 2px var(--luz-texto);
+  line-height: 1.2;
+}
+
+button.primary.career-action::before,
+button.primary.career-action::after {
+  content: "";
+  position: absolute;
+  inset-block: 9px;
+  width: 5px;
+  border-block: 1px solid currentColor;
+  pointer-events: none;
+}
+
+button.primary.career-action::before { inset-inline-start: 6px; border-inline-start: 1px solid currentColor; }
+button.primary.career-action::after { inset-inline-end: 6px; border-inline-end: 1px solid currentColor; }
+button.primary.career-action .ico { color: currentColor; flex: none; }
+button.primary.career-action:active:not(:disabled) { box-shadow: inset 0 2px var(--luz-texto); }
+
+button.primary.career-action.career-action--play {
+  min-height: 48px;
+  border: 2px solid var(--luz-texto);
+  border-radius: 3px;
+  background:
+    linear-gradient(112deg, transparent 19%, color-mix(in srgb, var(--luz-texto) 15%, transparent) 19.5%, transparent 20%),
+    linear-gradient(66deg, transparent 69%, color-mix(in srgb, var(--texto) 16%, transparent) 69.5%),
+    linear-gradient(180deg, color-mix(in srgb, var(--luz) 84%, var(--texto)), var(--luz));
+  box-shadow:
+    inset 0 1px color-mix(in srgb, var(--texto) 54%, transparent),
+    inset 0 -2px color-mix(in srgb, var(--luz-texto) 35%, transparent),
+    0 0 0 1px var(--pedra-500);
+  font: 700 16px/1.15 var(--fonte-numero);
+  letter-spacing: .09em;
+  text-transform: uppercase;
+}
+
+button.primary.career-action--play::before,
+button.primary.career-action--play::after { content: none; }
+button.primary.career-action.career-action--play:hover:not(:disabled) { border-color: var(--luz-texto); }
+
+@media (forced-colors: active) {
+  button.primary.career-action { border-color: ButtonText; }
+  button.primary.career-action.career-action--play:hover:not(:disabled) { border-color: ButtonText; }
+  button.primary.career-action:disabled { border-color: GrayText; }
+}
+
+@media (max-width: 700px) {
+  .career-art img { object-position: center 35%; }
+}

@@ -15,6 +15,8 @@ import { onceKeeper } from "../battle/unseen.js";
 import { NO_ATTACK_DECK, attackDecks } from "../defense.js";
 import { nextStageOf, visibleCircuits, visibleStages } from "../careerRegion.js";
 import RegionPicker from "../RegionPicker.jsx";
+import { CircuitEmblem } from "../CareerArt.jsx";
+import { reducedMotion } from "../ownArt.js";
 
 // Caminho até o TI em fases (PLAN-DOTA86-070), bot fixo por etapa, mostrado antes (SPEC-DOTA86-005).
 const STATUS = { cleared: "vencida", next: "próxima", locked: "bloqueada" };
@@ -81,7 +83,7 @@ function Matchup({ decks, deck, setDeck, powers, current, total, tactics, busy, 
             ? `Limite do dia: a recompensa cai para ${Math.round(afterCap * 100)}%`
             : `Recompensa cheia hoje: ${today.full_reward_matches}/${today.full_reward_cap} partidas`}
         </span>
-        <button className="primary" data-guide="pve.challenge" disabled={busy || (!deck && !current.training_deck) || current.status === "locked"} onClick={onPlay}>
+        <button className="primary career-action career-action--play" data-guide="pve.challenge" disabled={busy || (!deck && !current.training_deck) || current.status === "locked"} onClick={onPlay}>
           <Glyph id="swords" size={16} /> {busy ? "Jogando…" : !deck && current.training_deck ? "Jogar Pro Net" : "Desafiar"}
         </button>
       </div>
@@ -220,7 +222,7 @@ export default function Pve({ ctx, home, onHomeClose }) {
     return () => clearInterval(timer.current);
   }, [replayDone, match]);
   useEffect(() => {
-    if (match && match.replay?.version !== 2) replayRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (match && match.replay?.version !== 2) replayRef.current?.scrollIntoView({ behavior: reducedMotion() ? "instant" : "smooth", block: "start" });
   }, [match]);
 
   const pickRegion = async (region) => {
@@ -263,14 +265,14 @@ export default function Pve({ ctx, home, onHomeClose }) {
   const actions = match && (
     <>
       {resultTarget && resultTarget.status !== "locked" && (
-        <button className="primary" disabled={busy} onClick={() => prepare(resultTarget)}>
+        <button className="primary career-action career-action--play" disabled={busy} onClick={() => prepare(resultTarget)}>
           <Glyph id="swords" size={16} />{" "}
           {advanced ? `Desafiar a próxima etapa (${nextStage.index}/${nextStage.of})` : match.won ? "Jogar de novo" : "Tentar de novo"}
         </button>
       )}
       {match.casual && !battle && <a className="small" href={`#/pve?partida=${match.id}`}>Abrir no console</a>}
       {home ? <button className="ghost small" onClick={closeBattle}>Voltar ao Início</button> : (
-        <button className="ghost small" onClick={() => { if (battle) closeBattle(); matchupRef.current?.scrollIntoView({ behavior: "smooth" }); }}>Ver o circuito</button>
+        <button className="ghost small" onClick={() => { if (battle) closeBattle(); matchupRef.current?.scrollIntoView({ behavior: reducedMotion() ? "instant" : "smooth" }); }}>Ver o circuito</button>
       )}
     </>
   );
@@ -423,15 +425,15 @@ export default function Pve({ ctx, home, onHomeClose }) {
       )}
       {circuits.map((c) => ((c.cleared || c.locked) && !expanded.has(c.id) && !c.stages.some((s) => s.stage === stage)) ? (
         <div className="panel row" key={c.id} style={{ justifyContent: "space-between" }}>
-          <h3 style={{ margin: 0 }}>{c.name}{c.id === "pro_net" && ` · ${data.region}`}{" "}
-            <span className={`small ${c.cleared ? "ok" : "muted"}`}>· {c.cleared ? "concluído" : "bloqueada"}</span></h3>
+          <div className="circuit-heading"><CircuitEmblem circuitId={c.phase ?? c.id} /><h3 style={{ margin: 0 }}>{c.name}{c.id === "pro_net" && ` · ${data.region}`}{" "}
+            <span className={`small ${c.cleared ? "ok" : "muted"}`}>· {c.cleared ? "concluído" : "bloqueada"}</span></h3></div>
           <span className="row"><span className="small muted">{c.stages.length} etapas</span>
             <button type="button" className="ghost small" onClick={() => setExpanded((e) => new Set([...e, c.id]))}>Ver etapas</button></span>
         </div>
       ) : (
         <div className="panel" key={c.id}>
           <div className="row" style={{ justifyContent: "space-between" }}>
-            <h3 style={{ margin: 0 }}>{c.name}{c.id === "pro_net" && ` · ${data.region}`} {c.cleared && <span className="ok small">· concluído</span>}</h3>
+            <div className="circuit-heading"><CircuitEmblem circuitId={c.phase ?? c.id} /><h3 style={{ margin: 0 }}>{c.name}{c.id === "pro_net" && ` · ${data.region}`} {c.cleared && <span className="ok small">· concluído</span>}</h3></div>
             <span className="small muted">{c.stages.filter((s) => s.status === "cleared").length}/{c.stages.length}</span>
           </div>
           {c.locked && (

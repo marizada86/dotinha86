@@ -6,7 +6,14 @@
 export const OWN_DIR = "/art/own";
 
 export const OWN = {
-  chest: { closed: "abertura/BAU-BASE-fechado", ajar: "abertura/BAU-BASE-entreaberto", open: "abertura/BAU-BASE-aberto" },
+  chest: { closed: "abertura/BAU-BASE-fechado", ajar: "abertura/BAU-BASE-entreaberto-r2", open: "abertura/BAU-BASE-aberto" },
+  chestThemes: {
+    pros: "baus-tematicos-r2/pros",
+    heroes: "baus-tematicos-r2/heroes",
+    items: "baus-tematicos-r2/items",
+    position: "baus-tematicos-r2/position",
+  },
+  wheelRim: "baus-tematicos-r2/wheel-rim",
   fx: {
     sparksCommon: "efeitos/FX-FAISCAS-ABERTURA-comum",
     sparksBig: "efeitos/FX-FAISCAS-ABERTURA-maior-raridade",
@@ -20,6 +27,23 @@ export const OWN = {
   crystal: { prism: "objetos/CRISTAL-BASE-01", raw: "objetos/CRISTAL-BASE-02" },
   corner: { stone: "objetos/VINHETA-BASE-01", iron: "objetos/VINHETA-BASE-02" },
   scene: { altar: "cenarios/CENA-ALTAR-01", entrance: "cenarios/CENA-ENTRADA-01" },
+  battle: {
+    tactics: "lote-main/mesa-tatica",
+    defense: "lote-main/escudo-defesa",
+    victory: "lote-main/insignia-vitoria",
+    defeat: "lote-main/insignia-derrota",
+  },
+  collection: {
+    emptyRoster: "lote-loja-elenco-trocas/elenco-vazio",
+    emptyShowcase: "lote-loja-elenco-trocas/vitrine-trocas",
+  },
+  journey: {
+    starterChest: "carreira/bau-pacote-inicial-r2",
+    firstDeck: "carreira/cartas-primeiro-deck-r2",
+    display: "colecao/expositor-vazio",
+    anvil: "colecao/bigorna-fria",
+    cardBack: "colecao/verso-pedra",
+  },
 };
 
 // Atlas da luz de abertura: grade e cadência do MANIFEST (17 quadros, 25 quadros por segundo, uma vez).

@@ -1,5 +1,35 @@
 # Arte própria do Dota86
 
+## Coleção, Oficina e abertura · lotes visuais r1
+
+| Uso | Arquivo | Dimensões | Bytes |
+| --- | --- | ---: | ---: |
+| Verso durante a revelação | [Verso de pedra](colecao/verso-pedra.webp) | 224 × 336 | 5.348 |
+| Coleção sem cartas | [Expositor](colecao/expositor-vazio.webp) · [@2x](colecao/expositor-vazio@2x.webp) | 160 e 320 px | 6.826 e 17.120 |
+| Forja sem itens disponíveis | [Bigorna](colecao/bigorna-fria.webp) · [@2x](colecao/bigorna-fria@2x.webp) | 160 e 320 px | 5.542 e 13.418 |
+
+O verso é opaco e aparece durante a revelação. Os objetos têm transparência e acompanham mensagens em HTML. Os hashes dos exports estão no [manifesto técnico](art_own.json). [Masters e prompts](../../../../art/prompts/LOTES-VISUAIS-r1.md).
+
+## Carreira · identidade visual r1
+
+**Arena ao entardecer** é uma pintura ambiental original de teste para o Início e o Modo Carreira. O texto, o adversário, o deck e os controles são renderizados pela interface. A outra direção, Portão da arena, ficou no material de avaliação.
+
+| Uso | Export | Dimensões | Bytes |
+| --- | --- | --- | --- |
+| Desktop | [Arena ao entardecer](carreira/arena-ao-entardecer-desktop.webp) | 1520 × 720 | 44.022 |
+| Celular | [Arena ao entardecer](carreira/arena-ao-entardecer-celular.webp) | 640 × 640 | 29.532 |
+
+Origem e masters: [ficha de produção](../../../../art/prompts/CARREIRA-ARENAS-r1.md). Os hashes dos WebP estão em [art_own.json](art_own.json). Os emblemas próprios da Carreira estão no [sprite de ícones](../../../src/icons.svg), com o nome de cada circuito ao lado na interface.
+
+## Ilustrações dos primeiros passos · r2
+
+| Tela | 192 × 192 | 384 × 384 |
+| --- | --- | --- |
+| Seu pacote inicial | [Baú](carreira/bau-pacote-inicial-r2.webp) · 11.126 bytes | [Baú @2x](carreira/bau-pacote-inicial-r2@2x.webp) · 29.260 bytes |
+| Seu primeiro deck | [Cartas](carreira/cartas-primeiro-deck-r2.webp) · 10.258 bytes | [Cartas @2x](carreira/cartas-primeiro-deck-r2@2x.webp) · 24.184 bytes |
+
+Exports WebP com transparência. [Ficha de produção, prompts e masters](../../../../art/prompts/INICIO-PRIMEIROS-PASSOS-r2.md).
+
 | Peça | Estilo | Origem | 1x | 2x |
 |---|---|---|---|---|
 | BAU-BASE-fechado | v1 · âncora aprovada | ImageGen integrado · 2026-11-30 · B-001-04 | [200 × 200 WebP](BAU-BASE-fechado.webp) · 15.350 bytes | [400 × 400 WebP](BAU-BASE-fechado@2x.webp) · 46.890 bytes |
@@ -76,3 +106,49 @@ Estilo v1, formato 16:9. Os PNGs de origem medem 1672 × 941 px e foram ampliado
 Os efeitos estáticos são WebP sem perdas, em cinza neutro sobre preto. A posição aprovada foi incorporada ao canvas de cada efeito. Usar composição em modo tela e a mesma posição e escala do [baú aberto](abertura/BAU-BASE-aberto.webp). A avaliação em jogo segue pendente.
 
 > **Conferência técnica** (PLAN-DOTA86-022 A1): `python -B tools/art_own_manifest.py` grava `art_own.json` (bytes, sha256 e dimensões de cada WebP) e confere o orçamento e o par 1x/2x; `--check` só confere. A pasta `objetos/` era `teste-b003/`.
+
+## Preparação, defesa e resultado · lote main r1
+
+| Arte | WebP 96 × 96 | WebP 192 × 192 |
+| --- | ---: | ---: |
+| Mesa tática | 3.580 bytes | 9.468 bytes |
+| Escudo de defesa | 3.154 bytes | 8.122 bytes |
+| Insígnia de vitória | 4.466 bytes | 12.056 bytes |
+| Insígnia de derrota | 4.084 bytes | 10.638 bytes |
+
+Lote experimental com alfa e sem animação. O resultado carrega somente a insígnia correspondente. [Prompts e proveniência](../../../../art/prompts/LOTE-MAIN-VISUAL-r1.md).
+
+## Loja, Elenco e Trocas · lote main r1
+
+| Arte | WebP 96 × 96 | WebP 192 × 192 |
+| --- | ---: | ---: |
+| Baú de Itens | 3.572 bytes | 8.250 bytes |
+| Elenco vazio | 3.070 bytes | 7.070 bytes |
+| Vitrine de trocas | 3.132 bytes | 7.362 bytes |
+
+Ilustrações estáticas, com alfa. [Prompts e proveniência](../../../../art/prompts/LOTE-MAIN-LOJA-ELENCO-TROCAS-r1.md).
+
+## Tranca e baús temáticos · r1
+
+| Arte | WebP 1× | WebP 2× |
+| --- | ---: | ---: |
+| Baú-base entreaberto r2 | 200 px · 13.520 bytes | 400 px · 40.188 bytes |
+| Placa Pros | 80 px · 2.602 bytes | 160 px · 6.996 bytes |
+| Placa Heróis | 80 px · 3.032 bytes | 160 px · 8.664 bytes |
+| Placa Itens | 80 px · 2.616 bytes | 160 px · 7.168 bytes |
+| Placa Posição | 80 px · 2.522 bytes | 160 px · 6.676 bytes |
+| Placa Roleta | 80 px · 2.986 bytes | 160 px · 8.272 bytes |
+
+A placa acompanha o corpo usando a mesma transformação em cada quadro. O quadro entreaberto anterior fica disponível para comparação. A aplicação usa a r2. [Prompts e proveniência](../../../../art/prompts/BAUS-TEMATICOS-r1.md).
+
+## Baús e Roleta · r2
+
+| Arte | WebP 1× | WebP 2× |
+| --- | ---: | ---: |
+| Painel Pro-players | 2.762 bytes | 8.256 bytes |
+| Painel Heróis | 2.588 bytes | 8.164 bytes |
+| Painel Itens | 2.440 bytes | 7.556 bytes |
+| Painel Posição | 2.436 bytes | 7.492 bytes |
+| Aro da Roleta | 17.692 bytes | 48.380 bytes |
+
+Painéis em 96 × 44 e 192 × 88, com transparência. Aro em 256 × 256 e 512 × 512, com centro vazado. O aro é desenhado dentro do disco existente e gira com as fatias. As primeiras placas foram mantidas como registro da r1. [Prompts e masters](../../../../art/prompts/BAUS-ROLETA-r2.md).

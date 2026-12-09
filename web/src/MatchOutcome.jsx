@@ -1,5 +1,6 @@
 // Fim de partida: resultado e recompensas. Usado pelo replay (Replay.jsx) e pela janela da batalha (battle/).
 import { Glyph } from "./Icons.jsx";
+import { OWN, ownSet } from "./ownArt.js";
 const REASON = { throne: "por trono", bar: "por pontos, no tempo", pw: "no poder acumulado", tie_default: "no desempate" };
 const PHASE_NAME = { early: "Early", mid: "Mid", late: "Late", superlate: "Super-late" };
 
@@ -10,13 +11,25 @@ export function outcomeTone(match) {
   return match.won ? "ok" : "bad";
 }
 
-export default function MatchOutcome({ match, actions }) {
+function OutcomeHeading({ art, children }) {
+  if (!art) return <h2>{children}</h2>;
+  return (
+    <h2 className="battle-art-heading">
+      <img className="battle-heading-art" {...ownSet(art)} width="60" height="60" alt="" />
+      <span>{children}</span>
+    </h2>
+  );
+}
+
+export default function MatchOutcome({ match, actions, illustrated = false }) {
   const r = match.rewards;
+  const won = r.duel ? r.duel.won : match.won;
+  const art = illustrated && (!r.duel || r.duel.settled) ? (won ? OWN.battle.victory : OWN.battle.defeat) : null;
   if (r.duel) {   // duelo com Diamantes de teste (PLAN-062 Lote C): o resultado já foi liquidado no início
     const d = r.duel;
     return (
       <div className={`panel ${d.won ? "ok" : d.settled ? "bad" : ""}`}>
-        <h2>{!d.settled ? "Empate" : d.won ? "Vitória" : "Derrota"} {REASON[match.reason] ?? ""}</h2>
+        <OutcomeHeading art={art}>{!d.settled ? "Empate" : d.won ? "Vitória" : "Derrota"} {REASON[match.reason] ?? ""}</OutcomeHeading>
         <span className="muted" data-duel-result>
           {!d.settled ? "Participação devolvida: nenhum Diamante de teste mudou."
             : d.won ? `+${d.prize - d.stake} Diamantes de teste (prêmio de ${d.prize}, com a participação de ${d.stake} de volta).`
@@ -31,7 +44,7 @@ export default function MatchOutcome({ match, actions }) {
     const w = r.would_get;
     return (
       <div className={`panel ${match.won ? "ok" : "bad"}`}>
-        <h2>{match.won ? "Vitória" : "Derrota"} {REASON[match.reason] ?? ""} <span className="tag warn">Teste</span></h2>
+        <OutcomeHeading art={art}>{match.won ? "Vitória" : "Derrota"} {REASON[match.reason] ?? ""} <span className="tag warn">Teste</span></OutcomeHeading>
         <span className="muted">
           Partida de teste: nada foi creditado nem gasto.
           {match.mode === "pvp" && " Não conta no ranking, e o defensor não ganha nem perde nada."}
@@ -44,7 +57,7 @@ export default function MatchOutcome({ match, actions }) {
   }
   return (
     <div className={`panel ${match.won ? "ok" : "bad"}`}>
-      <h2>{match.won ? "Vitória" : "Derrota"} {REASON[match.reason] ?? ""} <span className="muted">({PHASE_NAME[match.ended_phase] ?? match.ended_phase})</span></h2>
+      <OutcomeHeading art={art}>{match.won ? "Vitória" : "Derrota"} {REASON[match.reason] ?? ""} <span className="muted">({PHASE_NAME[match.ended_phase] ?? match.ended_phase})</span></OutcomeHeading>
       {match.mode === "pvp" && (
         <p className="small" style={{ margin: 0 }}>
           {r.rating
@@ -55,7 +68,7 @@ export default function MatchOutcome({ match, actions }) {
       <span className="muted">
         <span className="ok">+{match.rewards.points} Pontos · +{match.rewards.fragments} Fragmentos · +{match.rewards.pro_xp ?? 0} XP por pro-player Rara ou melhor</span>
         {!match.rewards.full_reward && <> · <span className="bad">recompensa reduzida (limite diário)</span></>}
-        {" · "}<span className={match.rewards.worn_cards.length ? "bad" : ""}>{match.rewards.worn_cards.length} itens desgastados</span>
+        {" · "}<span className={(match.rewards.worn_cards?.length ?? 0) ? "bad" : ""}>{(match.rewards.worn_cards?.length ?? 0)} itens desgastados</span>
         {match.rewards.auto_repair > 0 && <> · <span className="bad">reparo automático antes da partida: −{match.rewards.auto_repair} Fragmentos</span></>}
       </span>
       {match.rewards.broken?.length > 0 && (

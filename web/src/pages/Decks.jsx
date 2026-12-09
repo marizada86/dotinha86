@@ -272,6 +272,7 @@ export default function Decks({ ctx }) {
   const power = fresh && preview.pv.completo ? preview.pv.potenciais.poder_efetivo : null;
   const slot = deck.slots.find((entry) => entry.position === position) ?? deck.slots[0];
   const lanePower = fresh ? preview.pv.lanes?.[slot.position] : null;
+  const saveHint = missing.length ? `Para salvar, faltam ${missing.length} cartas.` : !dirty ? "Deck salvo. Edite uma posição para fazer mudanças." : "";
   // itens do deck aberto que estão desgastados (aviso + Reparar; mesma conta do servidor: pontos que faltam × preço)
   const per = ctx.me.prices.repair_per_point;
   const deckItems = deck.slots.flatMap(itemIds).map((id) => byId[id]).filter(Boolean);
@@ -356,15 +357,19 @@ export default function Decks({ ctx }) {
           {dirty && <span className="tag warn">alterações não salvas</span>}
           <button type="button" data-guide="decks.autofill" onClick={autofill}>Sugerir time</button>
           {ctx.me.perks?.includes("deck_helper") && <button type="button" disabled={deck.slots.every((s) => !s.hero)} onClick={fillItems}>Preencher só os itens</button>}
-          <button type="button" className="primary" data-guide="decks.save" disabled={missing.length > 0 || !dirty} onClick={save}
-            title={missing.length ? `Falta: ${missing.join(", ")}` : dirty ? "" : "Nada para salvar"}>Salvar</button>
+          {!empty && <button type="button" className="primary" data-guide="decks.save" disabled={missing.length > 0 || !dirty} onClick={save}
+            aria-describedby={saveHint ? "deck-save-hint" : undefined}>Salvar</button>}
           {deck.id && (
-            <button type="button" className="ghost small deck-delete" data-guide="decks.delete" onClick={remove}
-              title="Excluir este deck (as cartas voltam para a coleção)">
-              <Glyph id="close" size={14} /> Excluir deck
-            </button>
+            <details className="deck-management">
+              <summary>Gerenciar deck</summary>
+              <button type="button" className="danger small" data-guide="decks.delete" onClick={remove}
+                title="Excluir este deck (as cartas voltam para a coleção)">
+                <Glyph id="close" size={14} /> Excluir deck
+              </button>
+            </details>
           )}
         </div>
+        {!empty && saveHint && <p id="deck-save-hint" className="small muted deck-save-hint">{saveHint}</p>}
       </section>
 
       {empty && !ctx.me.has_cards ? (

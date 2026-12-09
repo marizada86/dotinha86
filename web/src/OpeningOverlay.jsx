@@ -11,12 +11,11 @@ import "./opening.css";
 
 // A animação entrega os versos. Os botões das cartas revelam cada frente.
 // A apresentação só lê as cartas já entregues pelo servidor.
-const bestOf = (cards) => cards.reduce((r, c) => (RARITIES.indexOf(c.rarity) > RARITIES.indexOf(r) ? c.rarity : r), "common");
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 const CHEST_KIT_SKU = "dota86_perk_chest_kit";   // Melhoria do Baú: 1 Diamante libera Pular, Abrir todos, Virar todas e Quick abrir
 const GUARD_MS = 400;     // depois que o botão principal muda de rótulo, cliques são ignorados (clique duplo)
 
-export default function OpeningOverlay({ cat, batches, isNew, forgeCount = 0, openAll = false, skipChest = false, flipAll = false, ctx, startAll = false, onClose, onSettled }) {
+export default function OpeningOverlay({ cat, batches, isNew, forgeCount = 0, openAll = false, skipChest = false, flipAll = false, ctx, startAll = false, onClose, onSettled, returnFocus }) {
   const N = batches.length;
   const batchLabel = batches.every((batch) => batch.chest) ? "baús" : "aberturas";
   const [{ index: i, stage, revealed }, dispatch] = useReducer(
@@ -85,7 +84,11 @@ export default function OpeningOverlay({ cat, batches, isNew, forgeCount = 0, op
   useLayoutEffect(() => {
     back.current = document.activeElement;
     document.body.classList.add("opening-lock");
-    return () => { document.body.classList.remove("opening-lock"); back.current?.focus?.({ preventScroll: true }); };
+    return () => {
+      document.body.classList.remove("opening-lock");
+      // o foco volta no quadro seguinte: ao desmontar, quem abriu ainda está desativado (Loja ocupada)
+      requestAnimationFrame(() => { const target = returnFocus ? returnFocus() : back.current; target?.focus?.({ preventScroll: true }); });
+    };
   }, []);
   useLayoutEffect(() => {
     (body.current?.querySelector(".card-back") ?? primary.current ?? root.current)?.focus({ preventScroll: true });
@@ -116,7 +119,6 @@ export default function OpeningOverlay({ cat, batches, isNew, forgeCount = 0, op
     else if (!e.shiftKey && active === last) { e.preventDefault(); first.focus(); }
   };
 
-  const rarityNow = animating ? "common" : bestOf(batch.cards);
   const byR = RARITIES.slice().reverse().map((r) => [r, all.filter((c) => c.rarity === r).length]).filter(([, n]) => n);
   const fresh = isNew.size;
   const heading = settled || showAll ? `Você recebeu ${plural(all.length, "carta", "cartas")}`
@@ -135,7 +137,7 @@ export default function OpeningOverlay({ cat, batches, isNew, forgeCount = 0, op
         </header>
 
         <div ref={body} className="opening-body" role="group" aria-label="Cartas da abertura">
-          {live && <ChestOpening key={i} rarity={rarityNow} size={animating ? 200 : 112} still={!animating} onOpen={opened} />}
+          {live && <ChestOpening key={i} theme={batch.theme} size={animating ? 200 : 112} still={!animating} onOpen={opened} />}
           {!batch.chest && animating && <PackOpening key={i} onOpen={opened} />}
           {N > 1 && !showAll && (
             <ol className="starter-steps open-queue" aria-label="Fila de baús">
@@ -163,6 +165,7 @@ export default function OpeningOverlay({ cat, batches, isNew, forgeCount = 0, op
                           dispatch({ type: "reveal", id: c.id, index: i });
                         }}>
                         <span aria-hidden="true">86</span>
+                        {c.rarity === "common" && <img src={ownUrl(OWN.journey.cardBack)} alt="" onError={(event) => { event.currentTarget.hidden = true; }} />}
                       </button>}
                 </div>
               ))}

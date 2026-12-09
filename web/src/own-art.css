@@ -1,10 +1,27 @@
 /* Arte própria (PLAN-DOTA86-018/022). Efeitos são cinza sobre preto; a cor vem do token de raridade (bíblia §2.4). */
+.battle-art-heading { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.battle-heading-art { flex: none; display: block; object-fit: contain; pointer-events: none; }
 .own-chest { --glow: var(--texto); position: relative; width: var(--own-size, 200px); aspect-ratio: 1; margin: 0 auto; }
 .own-chest.rare { --glow: var(--rara); }
 .own-chest.epic { --glow: var(--epica); }
 .own-chest.legendary { --glow: var(--lendaria); }
+.own-chest[data-chest-light="pros"] { --glow: #a1d4c2; }
+.own-chest[data-chest-light="heroes"] { --glow: #e6a081; }
+.own-chest[data-chest-light="items"] { --glow: #e6bf8a; }
+.own-chest[data-chest-light="position"] { --glow: #aabfe9; }
 .own-chest .spr { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; user-select: none; }
 .own-chest .spr.on { opacity: 1; }
+.chest-sprite-base { display: block; width: 100%; height: 100%; filter: var(--chest-finish, none); }
+[data-chest-theme="pros"] { --chest-finish: sepia(.6) hue-rotate(115deg) saturate(1.28); }
+[data-chest-theme="heroes"] { --chest-finish: sepia(.67) hue-rotate(332deg) saturate(1.48); }
+[data-chest-theme="items"] { --chest-finish: sepia(.56) saturate(1.44); }
+[data-chest-theme="position"] { --chest-finish: sepia(.52) hue-rotate(166deg) saturate(1.4); }
+.chest-theme-badge {
+  position: absolute; top: 64%; left: 45.5%; width: 42%; height: 20%;
+  object-fit: contain; transform: translate(-50%, -50%) rotate(2deg);
+  filter: drop-shadow(0 1px 2px #0009);
+}
+.chest-preview { display: block; flex: none; margin: 0; }
 .own-chest .spr.shake { animation: chest-anticipation var(--chest-ajar) ease-in-out both; }
 .own-chest .spr.ajar.on { animation: chest-lid 1100ms ease-out both; }
 @keyframes chest-anticipation {
@@ -27,6 +44,8 @@
 .own-fx .atlas { background-repeat: no-repeat; background-image: var(--atlas-1x); }
 @media (min-resolution: 1.25dppx) { .own-fx .atlas { background-image: var(--atlas-2x); } }
 .own-fx .tint { position: absolute; inset: 0; background: var(--glow, var(--texto)); mix-blend-mode: multiply; }
+.own-fx.chest-soft-fx > img { opacity: .5; }
+.opening-ov .own-fx:has(.atlas) { opacity: .65; }
 /* sem clarão: só desaparece/aparece em fade (WCAG 2.3.1) */
 .own-fx.dust, .own-fx.rays, .own-fx.sparks { animation: own-fx-in var(--medio) var(--curva) both; }
 @keyframes own-fx-in { from { opacity: 0; } to { opacity: 1; } }

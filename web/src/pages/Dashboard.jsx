@@ -8,6 +8,7 @@ import HomeNotices from "../Notices.jsx";
 import PatchNotes from "../PatchNotes.jsx";
 import PerkLock, { LockedPerkButton } from "./workshop/PerkLock.jsx";
 import { QuickRepairList } from "../quick.jsx";
+import { CareerArt, CircuitEmblem, FirstStepArt } from "../CareerArt.jsx";
 import "../home.css";
 import Pve from "./Pve.jsx";
 import { nextStageOf } from "../careerRegion.js";
@@ -29,7 +30,7 @@ function NextChallenge({ circuits, power, go, wear, onChallenge, invite }) {
           <h2>Modo Carreira completo</h2>
           <p className="muted">Você venceu as {circuits.total} etapas. Repetir etapas rende a recompensa normal, com o limite diário.</p>
         </div>
-        <button className="primary" onClick={() => go("pve")}>Jogar de novo</button>
+        <button className="primary career-action career-action--play" onClick={() => go("pve")}>Jogar de novo</button>
         {invite}
       </div>
     );
@@ -37,10 +38,14 @@ function NextChallenge({ circuits, power, go, wear, onChallenge, invite }) {
   const circuit = circuits.circuits.find((c) => c.stages.includes(next));
   const prize = next.first_clear ?? circuit.first_clear;
   return (
-    <div className="panel home-next" data-guide="inicio.next">
+    <section className="panel home-next home-next-campaign" data-guide="inicio.next" aria-labelledby="home-next-title">
+      <CareerArt />
       <div className="home-next-info">
+        <div className="circuit-heading">
+          <CircuitEmblem circuitId={circuit.phase ?? circuit.id} />
           <span className="small muted">Próximo desafio · {next.circuit_name} {next.index}/{next.of}</span>
-        <h2>{next.circuit_name} {next.index}/{next.of}{next.final ? " · final" : ""}</h2>
+        </div>
+        <h2 id="home-next-title">{next.circuit_name} {next.index}/{next.of}{next.final ? " · final" : ""}</h2>
         <p>
           contra <b>{next.team ?? "um time sem carta"}</b>{" "}
           <span className="muted">({next.heroes.join(", ")}) · até {RARITY_LABEL[next.rarity]} · nível {next.level}</span>
@@ -58,7 +63,7 @@ function NextChallenge({ circuits, power, go, wear, onChallenge, invite }) {
         <Glyph id="swords" size={22} />
         <span><span className="small muted">Bot</span><b className="bad">{Math.round(next.power).toLocaleString("pt-BR")}</b></span>
       </div>
-      <button className="primary home-next-go" data-guide="inicio.challenge"
+      <button className="primary career-action career-action--play home-next-go" data-guide="inicio.challenge"
         onClick={() => onChallenge(next)}><Glyph id="swords" size={16} /> {next.training_deck && !power ? "Jogar Pro Net" : "Desafiar"}</button>
       {wear && (
         <div className="home-next-wear" role="status">
@@ -73,15 +78,15 @@ function NextChallenge({ circuits, power, go, wear, onChallenge, invite }) {
           <QuickRepairList ctx={wear.ctx} ids={wear.ids} onDone={wear.reload} />
         </div>
       )}
-    </div>
+    </section>
   );
 }
 
 /** Passo antes do desafio: um texto e um botão. */
-function Step({ icon, title, text, label, onClick, guide, invite }) {
+function Step({ icon, art, title, text, label, onClick, guide, invite }) {
   return (
     <div className="panel home-next done home-step">
-      <Glyph id={icon} size={32} />
+      {art ? <FirstStepArt piece={art} /> : <Glyph id={icon} size={32} />}
       <div>
         <span className="small muted">Próximo passo</span>
         <h2>{title}</h2>
@@ -154,13 +159,13 @@ export default function Dashboard({ ctx }) {
   // Um passo só, na ordem do plano: pacote inicial, montar o time, escolher a região, desafiar.
   const step = () => {
     if (me.starter?.left > 0) {
-      return <Step icon="chest" title="Abrir o pacote inicial" invite={invite} label="Abrir o pacote inicial" guide="inicio.starter"
+      return <Step icon="chest" art="bau-pacote-inicial-r2" title="Abrir o pacote inicial" invite={invite} label="Abrir o pacote inicial" guide="inicio.starter"
         text={`${me.starter.left} ${me.starter.left === 1 ? "baú grátis" : "baús grátis"} com as cartas do seu primeiro time.`}
         onClick={() => go("loja")} />;
     }
     if (!decks || !circuits) return <Skeleton lines={3} />;
     if (me.locks?.pve || decks.length === 0) {
-      return <Step icon="swords" title="Montar o time" invite={invite} label="Montar meu time" guide="inicio.first-deck"
+      return <Step icon="swords" art="cartas-primeiro-deck-r2" title="Montar o time" invite={invite} label="Montar meu time" guide="inicio.first-deck"
         text="Um pro-player e um herói em cada uma das cinco posições. Salvar o deck abre o Modo Carreira."
         onClick={() => go("decks")} />;
     }

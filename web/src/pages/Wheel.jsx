@@ -1,9 +1,9 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import Card from "../Card.jsx";
 import OpeningOverlay from "../OpeningOverlay.jsx";
 import { RARITY_LABEL, api } from "../api.js";
 import { Glyph } from "../Icons.jsx";
-import { preloadOpening, reducedMotion } from "../ownArt.js";
+import { OWN, ownUrl, preloadOpening, reducedMotion } from "../ownArt.js";
 import { Coin } from "../ui.jsx";
 import { PRIZE_NAMES as NAME, prizeName, readWheelRequest, saveWheelRequest, wheelSlices, wheelStop } from "../wheel.js";
 import "../shop.css";
@@ -12,6 +12,7 @@ import "../wheel.css";
 // Roleta (SPEC-DOTA86-047, B-003): giros grátis, iguais para todos. O servidor sorteia e paga; aqui a roda só mostra o
 // resultado. As fatias têm o mesmo tamanho: a chance de cada prêmio é a da tabela, e a tela diz isso.
 const SPIN_MS = 3600;
+const RESULT_ICON = { frag: "crystal", chest: "chest", vip: "crown-plus" };
 
 const chance = (v) => `${v.toLocaleString("pt-BR", { maximumFractionDigits: 2 })}%`;
 const hour = (iso) => new Date(iso).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
@@ -27,17 +28,69 @@ function prizeText(r) {
   return NAME[r.prize] ?? r.prize;
 }
 
+function WheelBatchResult({ results }) {
+  const counts = new Map();
+  let fragments = 0;
+  for (const result of results) {
+    const label = prizeText(result);
+    counts.set(label, (counts.get(label) ?? 0) + 1);
+    fragments += result.amount ?? 0;
+  }
+
+  return (
+    <div className="wheel-many" role="status">
+      <div className="wheel-many-heading">
+        <span className="wheel-result-icon"><Glyph id="trophy" size={18} /></span>
+        <span className="wheel-result-caption">
+          Resultado de {results.length} {results.length === 1 ? "giro" : "giros"}
+          {fragments > 0 && <b>{fragments} {fragments === 1 ? "Fragmento" : "Fragmentos"} no total</b>}
+        </span>
+      </div>
+      <ul role="list">
+        {[...counts].map(([label, count]) => (
+          <li key={label}>
+            <span>{label}</span>
+            {count > 1 && <b>{count}×</b>}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 const point = (angle, radius) => {
   const a = (angle * Math.PI) / 180;
   return `${(radius * Math.sin(a)).toFixed(2)} ${(-radius * Math.cos(a)).toFixed(2)}`;
 };
 
 function WheelArt({ slices, rotation, spinning, winner, onStop }) {
+  const decorationId = useId();
+  const edgeShade = `${decorationId}-edge`;
+  const hubMetal = `${decorationId}-metal`;
+  const hubStone = `${decorationId}-stone`;
   const size = 360 / slices.length;
   return (
     <div className="wheel-art">
       <span className={`wheel-pointer ${winner ? "winner" : ""}`} aria-hidden="true" />
       <svg viewBox="-102 -102 204 204" role="img" aria-label="Roleta de prêmios">
+        <defs>
+          <radialGradient id={edgeShade}>
+            <stop offset="70%" stopColor="var(--ouro)" stopOpacity="0" />
+            <stop offset="84%" stopColor="var(--ouro)" stopOpacity=".08" />
+            <stop offset="93%" stopColor="var(--pedra-900)" stopOpacity=".32" />
+            <stop offset="100%" stopColor="var(--pedra-950)" stopOpacity=".74" />
+          </radialGradient>
+          <linearGradient id={hubMetal} x1="0%" x2="18%" y1="0%" y2="100%">
+            <stop offset="0%" stopColor="var(--texto)" />
+            <stop offset="42%" stopColor="var(--ouro)" />
+            <stop offset="62%" stopColor="#d69853" />
+            <stop offset="100%" stopColor="#f4cf87" />
+          </linearGradient>
+          <radialGradient id={hubStone} cx="38%" cy="30%" r="76%">
+            <stop offset="0%" stopColor="var(--pedra-700)" />
+            <stop offset="100%" stopColor="var(--pedra-950)" />
+          </radialGradient>
+        </defs>
         <g className={`wheel-disc ${spinning ? "spinning" : ""}`} style={{ transform: `rotate(${rotation}deg)`, "--wheel-ms": `${SPIN_MS}ms` }}
           onTransitionEnd={(event) => {
             if (spinning && event.target === event.currentTarget && event.propertyName === "transform") onStop();
@@ -48,10 +101,18 @@ function WheelArt({ slices, rotation, spinning, winner, onStop }) {
               <text transform={`rotate(${(i + 0.5) * size}) translate(0 -64) rotate(-90)`}>{short}</text>
             </g>
           ))}
+          <circle r="100" className="wheel-edge-shade" fill={`url(#${edgeShade})`} aria-hidden="true" />
           <circle r="100" className="wheel-rim" />
+          <image className="wheel-rim-art" href={ownUrl(OWN.wheelRim, 2)} x="-102" y="-102" width="204" height="204" aria-hidden="true" />
         </g>
-        <circle r="17" className="wheel-hub" />
-        <text className="wheel-hub-text" y="5">86</text>
+        <g className="wheel-hub" aria-hidden="true">
+          <circle r="20" className="wheel-hub-seat" />
+          <circle r="18.7" fill={`url(#${hubMetal})`} />
+          <circle r="16.7" className="wheel-hub-face" fill={`url(#${hubStone})`} />
+          <circle cx="-14.2" r=".85" className="wheel-hub-rivet" />
+          <circle cx="14.2" r=".85" className="wheel-hub-rivet" />
+          <text className="wheel-hub-text" y="5.6" fill={`url(#${hubMetal})`}>86</text>
+        </g>
       </svg>
     </div>
   );
@@ -72,6 +133,7 @@ export default function Wheel({ ctx }) {
   const sending = useRef(false);
   const timer = useRef(null);
   const [many, setMany] = useState(null);             // resultados do "Girar todas"
+  const oddsTitle = useRef(null);
 
   const loadOwned = useCallback(() => api("collection")
     .then((cs) => setOwned(new Set(cs.map((c) => `${c.kind}:${c.card_id}`)))), []);
@@ -103,9 +165,11 @@ export default function Wheel({ ctx }) {
   };
   const showCards = (results, all) => {
     const batches = results.flatMap((r) => (r.chests ?? (r.cards ? [r.cards] : [])).filter((cards) => cards.length).map((cards) => ({
-      cards, chest: r.prize !== "weekly", bonusId: r.chests ? cards[me.prices.chest_cards]?.id : undefined,
+      cards, chest: r.prize !== "weekly",
+      theme: r.prize.startsWith("pack_") ? r.prize.slice(5) : undefined,
+      bonusId: r.chests ? cards[me.prices.chest_cards]?.id : undefined,
     })));
-    if (!batches.length) return false;
+    if (!batches.length) return;
     const seen = new Set(owned ?? []);
     const isNew = new Set();
     for (const c of batches.flatMap((b) => b.cards)) {
@@ -113,7 +177,6 @@ export default function Wheel({ ctx }) {
       if (!seen.has(k)) { isNew.add(c.id); seen.add(k); }
     }
     setOpening({ isNew, batches, all });
-    return true;
   };
   const reveal = () => {
     const got = pending.current;
@@ -126,7 +189,7 @@ export default function Wheel({ ctx }) {
     setResult(got.result);
     setWheel(got.state);
     refresh();
-    if (!showCards([got.result], false)) notify(`Roleta: ${prizeText(got.result)}`);
+    showCards([got.result], false);
   };
   const revealRef = useRef(reveal);
   revealRef.current = reveal;
@@ -185,6 +248,10 @@ export default function Wheel({ ctx }) {
   if (!wheel) return error ? <div className="error" role="alert">{error}</div> : <p className="muted">Carregando…</p>;
 
   const left = wheel.spins;
+  const prizeTones = new Map(slices.map(([id, , , tone]) => [id, tone]));
+  const visibleResult = phase === "idle" ? result : null;
+  const resultTone = visibleResult && (frame?.slices ?? slices).find(([id]) => id === visibleResult.prize)?.[3];
+  const resultIcon = visibleResult?.diamonds ? "crystal" : (RESULT_ICON[resultTone] ?? "trophy");
   return (
     <div className="grid shop wheel-page">
       <div className="row" style={{ justifyContent: "space-between" }}>
@@ -199,8 +266,13 @@ export default function Wheel({ ctx }) {
       <section className="panel grid wheel-stage" aria-label="Girar">
         <WheelArt slices={frame?.slices ?? slices} rotation={frame?.rotation ?? 0} spinning={phase === "spinning"}
           winner={phase === "idle" && result ? frame?.winner : null} onStop={reveal} />
-        <p className="wheel-result" role="status">
-          {phase === "idle" && result && <>Você ganhou: <b>{prizeText(result)}</b></>}
+        <p className={`wheel-result${visibleResult ? " has-prize" : ""}`} role="status">
+          {visibleResult && (
+            <>
+              <span className="wheel-result-icon"><Glyph id={resultIcon} size={18} /></span>
+              <span className="wheel-result-caption">Você ganhou: <b>{prizeText(visibleResult)}</b></span>
+            </>
+          )}
           {phase === "spinning" && "Girando…"}
           {phase === "sending" && "Consultando o giro…"}
         </p>
@@ -211,6 +283,21 @@ export default function Wheel({ ctx }) {
           </div>
         ) : (
           <>
+            <div className="wheel-availability">
+              <dl>
+                <div>
+                  <dt>Giros disponíveis</dt>
+                  <dd>{left}</dd>
+                </div>
+                <div>
+                  <dt><Glyph id="clock" size={14} /> Próxima reposição</dt>
+                  <dd><time dateTime={wheel.next_window_at}>{hour(wheel.next_window_at)}</time></dd>
+                </div>
+              </dl>
+              <p className="small muted wheel-when">
+                {wheel.per_window} {wheel.per_window === 1 ? "giro" : "giros"} a cada {wheel.window_hours} h · Até {wheel.cap} acumulados
+              </p>
+            </div>
             {phase === "spinning"
               ? <button type="button" className="primary wheel-go" onClick={reveal}>Pular</button>
               : <button type="button" className="primary wheel-go" disabled={(!request && left <= 0) || phase !== "idle" || !!opening}
@@ -224,48 +311,62 @@ export default function Wheel({ ctx }) {
               : <button type="button" className="wheel-all wheel-all-locked" aria-disabled="true">
                   <span><Glyph id="lock" size={12} /> Girar todas</span><small>libere na Oficina › Bancada</small>
                 </button>)}
-            {many && (
-              <div className="wheel-many" role="status">
-                <b>{many.length} {many.length === 1 ? "giro" : "giros"}
-                  {many.some((r) => r.amount) && <> · {many.reduce((n, r) => n + (r.amount ?? 0), 0)} Fragmentos</>}</b>
-                <ul>{many.map((r, i) => <li key={i}>{prizeText(r)}</li>)}</ul>
-              </div>
-            )}
-            <p className="small muted wheel-when">
-              {wheel.per_window} giros a cada {wheel.window_hours} horas (00h, 08h e 16h), guardando até {wheel.cap}.
-              Próximos às {hour(wheel.next_window_at)}.
-            </p>
+            {many && <WheelBatchResult results={many} />}
           </>
         )}
         {!result && wheel.last && phase === "idle" && (
           <p className="small muted wheel-when">Último prêmio: {prizeText(wheel.last)} ({day(wheel.last.at)}).</p>
         )}
+        <button type="button" className="ghost small wheel-odds-jump" onClick={() => oddsTitle.current?.focus()}>
+          Ver chances por giro
+        </button>
       </section>
 
       <section className="panel grid vitrine" aria-labelledby="wheel-pool-title">
-        <h3 id="wheel-pool-title">Pool da semana · troca em {day(wheel.pool.ends_at)}</h3>
-        <p className="small muted" style={{ margin: 0 }}>
-          Ao ganhar a carta da semana, sai uma destas. Raridade:{" "}
-          {Object.entries(wheel.pool.rarity_odds).map(([r, v]) => `${RARITY_LABEL[r]} ${chance(v * 100)}`).join(", ")}.
-          Item sai sempre {RARITY_LABEL[wheel.pool.item_rarity]}.
+        <header className="wheel-pool-header">
+          <h3 id="wheel-pool-title">Pool da semana</h3>
+          <span className="wheel-pool-date">
+            <Glyph id="clock" /> Troca em <time dateTime={wheel.pool.ends_at}>{day(wheel.pool.ends_at)}</time>
+          </span>
+        </header>
+        <p className="small muted wheel-when">A Carta da Semana é sorteada entre as cartas abaixo.</p>
+        <ul className="wheel-pool-odds" aria-label="Chances de raridade de heróis, pro-players e times" role="list">
+          {Object.entries(wheel.pool.rarity_odds).map(([rarity, value]) => (
+            <li key={rarity}>
+              <span className={`rar-name rar-${rarity}`}>{RARITY_LABEL[rarity]}</span>
+              <b>{chance(value * 100)}</b>
+            </li>
+          ))}
+        </ul>
+        <p className="small muted wheel-when">
+          Itens saem sempre na raridade {RARITY_LABEL[wheel.pool.item_rarity]}. As demais cartas aparecem como Raras na prévia.
         </p>
         <div className="reveal wheel-pool">
           {wheel.pool.cards.map((c) => (
-            <Card key={`${c.kind}:${c.card_id}`} cat={cat} card={{ id: `pool:${c.kind}:${c.card_id}`, ...c, rarity: "rare" }} />
+            <Card key={`${c.kind}:${c.card_id}`} cat={cat}
+              card={{ id: `pool:${c.kind}:${c.card_id}`, ...c, rarity: c.kind === "item" ? wheel.pool.item_rarity : "rare" }} />
           ))}
         </div>
       </section>
 
       <section className="panel grid vitrine" aria-labelledby="wheel-odds-title">
-        <h3 id="wheel-odds-title">Chances por giro</h3>
-        <p className="small muted" style={{ margin: 0 }}>
+        <h3 id="wheel-odds-title" ref={oddsTitle} tabIndex={-1}>Chances por giro</h3>
+        <p id="wheel-odds-note" className="small muted" style={{ margin: 0 }}>
           As fatias da roda têm o mesmo tamanho; a chance de cada prêmio é a desta tabela.
         </p>
-        <table className="wheel-odds">
+        <table className="wheel-odds" aria-labelledby="wheel-odds-title" aria-describedby="wheel-odds-note">
           <thead><tr><th scope="col">Prêmio</th><th scope="col">Chance</th></tr></thead>
           <tbody>
             {[...odds.entries()].sort((a, b) => b[1] - a[1]).map(([id, v]) => (
-              <tr key={id}><td>{prizeName(id, diamonds)}</td><td>{chance(v)}</td></tr>
+              <tr key={id}>
+                <th scope="row">
+                  <span className={`wheel-odds-prize ${prizeTones.get(id) ?? ""}`}>
+                    <span className="wheel-odds-marker" aria-hidden="true" />
+                    {prizeName(id, diamonds)}
+                  </span>
+                </th>
+                <td>{chance(v)}</td>
+              </tr>
             ))}
           </tbody>
         </table>

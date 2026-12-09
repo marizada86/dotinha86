@@ -18,11 +18,11 @@ const MILESTONES = [
 const MINUTES = [["inicial", "Na saída", "tower-1"], ["fim do early", "Até 25 min", "tower-2"], ["late", "Até 40 min", "tower-3"]];
 const QUEUE_LABELS = { starting: "Itens iniciais", mid_items: "Itens de mid game", items: "Itens de late game" };
 
-export default function Lane({ cat, slot, byId, build, lane, setPicker, setSlot, moveItem, tools, sequence, updating }) {
+export default function Lane({ cat, slot, byId, build, lane, setPicker, setSlot, moveItem, tools, sequence, updating, id }) {
   const pos = slot.position;
   const title = `Pos ${pos} · ${POS_NAME[pos]}`;
   return (
-    <section className="lane" aria-label={title}>
+    <section className="lane" id={id} tabIndex={id ? -1 : undefined} aria-label={title}>
       <header className="lane-head"><PosGlyph pos={pos} size={18} /> <b>Pos {pos}</b> <span className="muted">{POS_NAME[pos]}</span></header>
 
       <CardSlot cat={cat} card={byId[slot.pro]} label="Escolher pro-player" tools={tools}

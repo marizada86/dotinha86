@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import CardArt from "../CardArt.jsx";
+import { OWN } from "../ownArt.js";
+import { EmptyState } from "../ui.jsx";
 import { api, cardInfo, KIND_LABEL, RARITY_LABEL } from "../api.js";
 import "../market.css";
 
@@ -121,8 +123,8 @@ export default function Trades({ ctx, marketTarget }) {
             {ctx.me.market_chat && card.listed && card.eligible && data?.policy !== "none" && <button type="button" onClick={() => {
               window.dispatchEvent(new CustomEvent("market-chat-share", { detail: { channel: "trades", id: card.id, title: cardInfo(ctx.cat, card).name } }));
             }}>Compartilhar carta</button>}</article>)}
-          {!own.length && <p className="muted">Nenhuma carta elegível.</p>}
         </div>
+        {data && !own.length && <EmptyState art={OWN.collection.emptyShowcase} text="Nenhuma carta elegível." />}
       </details>
     </section>
     {draft && <form className="panel grid" onSubmit={(event) => {

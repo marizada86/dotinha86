@@ -30,7 +30,25 @@ function LightAtlas({ frame }) {
   return <span className="own-fx" aria-hidden="true"><span className="atlas" style={style} /><i className="tint" /></span>;
 }
 
-export default function ChestOpening({ rarity = "common", size = 200, replayKey = 0, still = false, onOpen }) {
+function ChestSprite({ pose, theme, active, shake = false }) {
+  const badge = Object.hasOwn(OWN.chestThemes, theme) ? OWN.chestThemes[theme] : null;
+  return (
+    <span className={`spr ${pose}${active ? " on" : ""}${shake ? " shake" : ""}`} data-chest-theme={badge ? theme : undefined} aria-hidden="true">
+      <img className="chest-sprite-base" {...ownSet(OWN.chest[pose])} alt="" draggable={false} />
+      {badge && <img className="chest-theme-badge" {...ownSet(badge)} alt="" draggable={false} />}
+    </span>
+  );
+}
+
+export function ChestPreview({ theme, size = 84 }) {
+  return (
+    <span className="own-chest chest-preview" style={{ "--own-size": `${size}px` }} aria-hidden="true">
+      <ChestSprite pose="closed" theme={theme} active />
+    </span>
+  );
+}
+
+export default function ChestOpening({ rarity = "common", theme, size = 200, replayKey = 0, still = false, onOpen }) {
   const [step, setStep] = useState(() => still ? "open" : "closed");
   const [frame, setFrame] = useState(-1);          // -1 = luz apagada
   const cb = useRef(onOpen);
@@ -59,11 +77,12 @@ export default function ChestOpening({ rarity = "common", size = 200, replayKey 
 
   const label = step === "open" ? "Baú aberto" : "Baú abrindo";
   return (
-    <div className={`own-chest ${rarity} step-${step}`} style={{ "--own-size": `${size}px`, "--chest-ajar": `${CHEST_TIMELINE.ajar}ms` }} role="img" aria-label={label}>
-      {step === "closed" && <Fx name={OWN.fx.dust} className="dust" />}
-      <img className={`spr closed ${step === "closed" ? "on shake" : ""}`} {...ownSet(OWN.chest.closed)} alt="" draggable={false} />
-      <img className={`spr ajar ${step === "ajar" ? "on" : ""}`} {...ownSet(OWN.chest.ajar)} alt="" draggable={false} />
-      <img className={`spr open ${step === "open" ? "on" : ""}`} {...ownSet(OWN.chest.open)} alt="" draggable={false} />
+    <div className={`own-chest ${rarity} step-${step}`} data-chest-light={theme}
+      style={{ "--own-size": `${size}px`, "--chest-ajar": `${CHEST_TIMELINE.ajar}ms` }} role="img" aria-label={label}>
+      {step === "closed" && <Fx name={OWN.fx.dust} className="dust chest-soft-fx" />}
+      <ChestSprite pose="closed" theme={theme} active={step === "closed"} shake={step === "closed"} />
+      <ChestSprite pose="ajar" theme={theme} active={step === "ajar"} />
+      <ChestSprite pose="open" theme={theme} active={step === "open"} />
       {frame >= 0 && <LightAtlas frame={frame} />}
       {!still && step === "open" && fx.rays && <Fx name={OWN.fx.rays} className="rays" />}
       {!still && step === "open" && <Fx name={OWN.fx[fx.sparks]} className="sparks" />}

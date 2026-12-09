@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { api } from "../api.js";
+import { Glyph } from "../Icons.jsx";
 import { FounderSeal } from "../Founder.jsx";
 import { TitleTag } from "../Title.jsx";
 import { planOf } from "../account.js";
@@ -25,12 +26,12 @@ function OwnProfile({ ctx }) {
   return (
     <div className="grid profile-page">
       <h1 style={{ margin: 0 }}>Perfil</h1>
-      <section className="panel">
+      <section className="panel" aria-label="Sua conta">
         <dl className="profile-list">
           <div><dt>Nick</dt>
             <dd><b>{me.nick || me.username || "sem nick"}</b>
               <button type="button" className="small" data-keeps-panel onClick={ctx.openNick}>Trocar o nick</button></dd></div>
-          <div><dt>Título</dt>
+          <div><dt className="journey-heading"><Glyph id="shield-ok" size={20} /> Título</dt>
             <dd>{me.title ? <TitleTag title={me.title} /> : <span className="muted">sem título</span>}
               <a href="#/conquistas">Escolher nas Conquistas</a></dd></div>
           {me.founder?.is && <div><dt>Selo</dt><dd><FounderSeal founder /></dd></div>}
