@@ -126,7 +126,7 @@ def checkout(player, sku, key, price):
 
     offer = offers().get(sku)
     if offer is None or type(price) is not int or offer["price"] != price:
-        raise S.GameError("Oferta ou preço inválido. Atualize a aba Gemas.")
+        raise S.GameError("Oferta ou preço inválido. Atualize a aba VIP.")
     if legacy_blocks(sku, blocking_legacy(player)):
         raise S.GameError("Conclua ou aguarde a compra em Marizetes antes de comprar em Gemas.")
     perk, pack = offer.get("perk"), offer.get("pack")

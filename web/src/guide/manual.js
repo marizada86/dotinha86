@@ -122,7 +122,7 @@ export const SECTIONS = [
         "Pacote avulso (Escolher uma carta): {single_card_price} Pontos, uma cópia Comum da carta que você escolher. Até {limits.free.singles} cartas diferentes por janela de {singles_reset_hours} h. Herói e item: qualquer um. Pro-player e time que são adversários no Modo Carreira: só depois de você vencê-los; derrota não libera. Quem não é adversário em nenhuma etapa já pode ser comprado. O Pro Net não tem carta de time; os times da Carreira aparecem a partir do Campeonato Regional.",
         "Baú grátis: {limits.free.free_chests} por dia, ao lado do baú comum na Loja.",
       ] },
-      "A Loja tem quatro abas: Baús, Gemas, Dotinha+ e Roleta. Gemas e Roleta aparecem quando estão disponíveis.",
+      "A Loja tem quatro abas: Baús, VIP, Dotinha+ e Roleta. VIP e Roleta aparecem quando estão disponíveis.",
       "A aba Baús tem, de cima para baixo: o pacote inicial (enquanto houver), o baú grátis, o comum e o de missão, os quatro temáticos e Escolher uma carta. Passe o mouse em Chances, no canto de cada baú, para ver as chances por raridade.",
       { h: "Agora" },
       "O botão Agora, no topo de qualquer tela, lista o que há para fazer e leva à tela certa; a mesma lista fica no Início. O número do botão conta o que é de graça ou está esperando por você: baús grátis, do pacote inicial e de missão, forjas, partidas com recompensa cheia, giros, janelas do Patrocínio, itens quebrados, coleções para resgatar, votações e respostas de pedidos. Fundir e comprar baús aparecem na lista, mas não entram no número.",
@@ -130,7 +130,7 @@ export const SECTIONS = [
       "Cada baú leva cinco segundos para mostrar as cartas de costas. Clique, toque ou pressione Enter ou Espaço em uma carta para revelar a frente. Os versos Raros, Épicos e Lendários brilham na cor da raridade. Com movimento reduzido, os versos aparecem de imediato.",
       "A melhoria Mãos extras, na Bancada da Oficina, libera \"Abrir todos\" para mostrar juntos os versos da fila. Pede {perks.open_all.need} baús abertos e custa {perks.open_all.fragments} Fragmentos.",
       "A melhoria Pular abertura permite saltar a animação de um baú. Pede {perks.skip_open.need} baús abertos e custa {perks.skip_open.fragments} Fragmentos. O atalho está sempre disponível para o pacote avulso. Fechar a janela mantém as cartas na Coleção.",
-      "Quando a aba Gemas da Loja está disponível, a Melhoria do Baú custa uma Gema e libera de uma vez Mãos extras, Pular abertura, Quick abrir e Virar todas. O desbloqueio aparece nos próprios botões trancados da abertura, com o preço e a confirmação. Virar todas mostra de uma vez as cartas do baú aberto e não entrega carta nova: elas já estão na Coleção. O que a conta já liberou por Fragmentos continua dela.",
+      "Quando a aba VIP da Loja está disponível, a Melhoria do Baú custa uma Gema e libera de uma vez Mãos extras, Pular abertura, Quick abrir e Virar todas. O desbloqueio aparece nos próprios botões trancados da abertura, com o preço e a confirmação. Virar todas mostra de uma vez as cartas do baú aberto e não entrega carta nova: elas já estão na Coleção. O que a conta já liberou por Fragmentos continua dela.",
       "No pacote avulso, \"Falta no seu deck\" abre a lista já filtrada no que falta para o deck completo.",
       "Chance de raridade de cada carta do baú: pro-players, heróis e times: Comum {rarity_odds.common|pct}, Rara {rarity_odds.rare|pct}, Épica {rarity_odds.epic|pct}, Lendária {rarity_odds.legendary|pct}. Itens: Comum {item_rarity_odds.common|pct}, Rara {item_rarity_odds.rare|pct}, Épica {item_rarity_odds.epic|pct}, Lendária {item_rarity_odds.legendary|pct}. Item forte vem sobretudo de carta avulsa e fusão. O pacote inicial não traz item Épico ou melhor, e a carta garantida da sorte acumulada não é item, exceto no Baú de Itens, que só traz itens.",
       { h: "Sorte acumulada" },
@@ -217,9 +217,9 @@ export const SECTIONS = [
         "Recompensa das partidas {vip_reward_mult|delta} (Pontos, Fragmentos e XP do pro-player) e 1ª vitória nas etapas {vip_first_clear_mult|delta}.",
         "Limites do dia maiores (veja Moedas e lojas).",
         "Fechar o Campeonato Regional dá {vip_trial_days} dias de cortesia, uma vez por conta.",
-        "Quando a aba Gemas da Loja está disponível, ela mostra os planos e os preços em Gemas. Os dias somam ao que restar e não há renovação automática.",
+        "Quando a aba VIP da Loja está disponível, ela mostra os planos e os preços em Gemas. Os dias somam ao que restar e não há renovação automática.",
       ] },
-      "Na aba Gemas da Loja, eles também compram skins e melhorias elegíveis da Oficina. Marizetes ficam na carteira Marizverso. Cotações antigas mantêm o valor e a moeda da confirmação original.",
+      "Na aba VIP da Loja, eles também compram skins e melhorias elegíveis da Oficina. Marizetes ficam na carteira Marizverso. Cotações antigas mantêm o valor e a moeda da confirmação original.",
     ],
   },
 ];
@@ -383,7 +383,7 @@ const diamondBlock = (b) => {
     ? "{wheel.diamonds} Gemas: {wheel.odds.vip|chance}." : line)) };
   if (b?.h === "Dotinha+ na Roleta") return { h: "Gemas na Roleta" };
   if (typeof b === "string" && b.startsWith("Só para quem fechou o Campeonato Regional. São {wheel.vip_days}"))
-    return "Só para quem fechou o Campeonato Regional. São {wheel.diamonds} Gemas, usadas na aba Gemas da Loja, no máximo uma vez a cada {wheel.vip_cooldown_days} dias. Quando o prêmio fica indisponível, a chance dele é dividida entre os pacotes, os baús e a Carta da Semana.";
+    return "Só para quem fechou o Campeonato Regional. São {wheel.diamonds} Gemas, usadas na aba VIP da Loja, no máximo uma vez a cada {wheel.vip_cooldown_days} dias. Quando o prêmio fica indisponível, a chance dele é dividida entre os pacotes, os baús e a Carta da Semana.";
   return b;
 };
 const wheelSection = (n) => (n.wheel_diamonds ? { ...WHEEL_SECTION, blocks: WHEEL_SECTION.blocks.map(diamondBlock) } : WHEEL_SECTION);
@@ -391,9 +391,9 @@ const wheelSection = (n) => (n.wheel_diamonds ? { ...WHEEL_SECTION, blocks: WHEE
 // Porta das Gemas aberta (PLAN-DOTA86-073, L4): nada mais é vendido em Marizetes (`diamonds_only`).
 const DIAMOND_TEXT = [
   ["Com conta Marizverso e a venda ligada, há um segundo caminho: um Marizete libera na hora, sem o uso e sem Fragmentos (cada vaga de deck também).",
-    "Há um segundo caminho: na aba Gemas da Loja, uma Gema libera na hora, sem o uso e sem Fragmentos (cada vaga de deck também)."],
+    "Há um segundo caminho: na aba VIP da Loja, uma Gema libera na hora, sem o uso e sem Fragmentos (cada vaga de deck também)."],
   ["queimar carta que não é da Forja e Marizetes sempre confirmam.", "queimar carta que não é da Forja e gastar Gemas sempre confirmam."],
-  ["Quando a aba Gemas da Loja está disponível, ela mostra os planos e os preços em Gemas.", "O Dotinha+ é comprado com Gemas, na aba Gemas da Loja."],
+  ["Quando a aba VIP da Loja está disponível, ela mostra os planos e os preços em Gemas.", "O Dotinha+ é comprado com Gemas, na aba VIP da Loja."],
   ["Marizetes ficam na carteira Marizverso. Cotações antigas mantêm o valor e a moeda da confirmação original.",
     "Marizetes servem só para virar Gemas, um por um, na tela Dotinha+, sem volta. Compras antigas mantêm o valor e a moeda da confirmação original."],
 ];

@@ -64,7 +64,7 @@ check("Roleta em Gemas", roleta(diamantes).includes("{wheel.diamonds} Gemas: {wh
 const tudo = (m) => sectionsFor(m).flatMap((s) => sectionText(s)).join(" ");
 const soGemas = { ...fights, diamonds_only: 1 };
 check("Porta fechada: segundo caminho em Marizete", tudo(fights).includes("um Marizete libera na hora"));
-check("Porta aberta: sem venda em Marizetes", !/um Marizete libera|e Marizetes sempre|Quando a aba Gemas da Loja está disponível, ela mostra/.test(tudo(soGemas)));
+check("Porta aberta: sem venda em Marizetes", !/um Marizete libera|e Marizetes sempre|Quando a aba VIP da Loja está disponível, ela mostra/.test(tudo(soGemas)));
 check("Porta aberta: textos novos", ["uma Gema libera na hora", "gastar Gemas sempre confirmam", "comprado com Gemas",
   "só para virar Gemas"].every((t) => tudo(soGemas).includes(t)));
 check("Porta aberta: título", sectionsFor(soGemas).find((s) => s.id === "dotaplus").title === "Dotinha+");

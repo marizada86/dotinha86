@@ -124,7 +124,7 @@ export default function VipShop({ ctx }) {
   const checkout = (item, inline = false) => <DiamondBuy ctx={ctx} sku={item.sku} offer={item} onPurchase={load} inline={inline} />;
 
   return <div className="grid vip-shop">
-    <header className="row page-head"><h1>Gemas</h1><HelpLink ctx={ctx} place="loja-vip" /></header>
+    <header className="row page-head"><h1>VIP</h1><HelpLink ctx={ctx} place="loja-vip" /></header>
     {error && <p className="error" role="alert">{error}</p>}
     {data && !data.enabled && <p className="muted">Compra em Gemas indisponível neste ambiente.</p>}
     {data?.enabled && <>

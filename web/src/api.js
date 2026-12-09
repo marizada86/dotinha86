@@ -19,7 +19,7 @@ export const ERROR_TEXT = {
   perk_unavailable: "Esta Melhoria não está à venda por Marizetes agora.",
   perk_owned: "Você já tem esta Melhoria.",
   purchase_pending: "Há uma compra com Marizetes em andamento. Espere a entrega.",
-  wallet_product_migrated: "Esta oferta agora é em Gemas, na aba Gemas da Loja.",
+  wallet_product_migrated: "Esta oferta agora é em Gemas, na aba VIP da Loja.",
   wallet_invalid_quantity: "Quantidade inválida.",
   diamond_conversion_unavailable: "A conversão em Gemas não está disponível agora. Nada foi cobrado.",
   diamond_quote_refused: "Este saldo não pode ser convertido neste ambiente. Nada foi cobrado.",

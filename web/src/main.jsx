@@ -72,7 +72,7 @@ const NAV = [
   ["Social", [["trocas", "Mercado", Trades], ["comunidade", "Comunidade", Community]]],
 ];
 // Páginas que são aba de um item do menu: a rota continua a mesma de antes.
-const TAB_PAGES = [["pvp-diamantes", "Desafio apostado", DiamondPvp], ["loja-vip", "Gemas", VipShop], ["roleta", "Roleta", Wheel],
+const TAB_PAGES = [["pvp-diamantes", "Desafio apostado", DiamondPvp], ["loja-vip", "VIP", VipShop], ["roleta", "Roleta", Wheel],
   ["marizetes", "Dotinha+", Marizetes], ["leilao", "Leilão", Auctions], ["amigos", "Amigos", Friends],
   ["conquistas", "Conquistas", Achievements], ["pedidos", "Pedir personagem", Requests], ["log", "Log", Log]];
 // Modo playtester (PLAN-DOTA86-011, SPEC-012 PT3): grupo do menu só para contas com a permissão.
@@ -381,7 +381,7 @@ function Shell() {
           hint={`Partidas de hoje com recompensa cheia. Depois do limite, a recompensa cai para ${Math.round(me.prices.after_cap_mult * 100)}%.${me.vip ? "" : ` Com Dotinha+: ${me.vip_offer.limits.full_reward_matches} por dia.`}`} />
         <span className="spacer" />
         {me.title && <a href="#/conquistas" className="top-title" aria-label={`Título: ${me.title.text}. Abrir conquistas`}><TitleTag title={me.title} small /></a>}
-        {me.vip_shop && <a className="pill vip-balance" href="#/loja-vip" aria-label={`${diamonds(me.vip_shop.available)}. Abrir a aba Gemas`}>
+        {me.vip_shop && <a className="pill vip-balance" href="#/loja-vip" aria-label={`${diamonds(me.vip_shop.available)}. Abrir a aba VIP`}>
           <Glyph id="gem" size={18} />
           <b>{me.vip_shop.available}</b>
           <span className="vip-balance-label">{me.vip_shop.available === 1 ? "Gema" : "Gemas"}</span>

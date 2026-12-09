@@ -38,3 +38,11 @@ Recomendações aprovadas pelo dono em 2026-12-09. Tudo local, **sem commit e se
   baú (lote C completo).
 - Dono colar o aviso no site.
 - Commit, merge e publicação: aprovação explícita do dono (`.atena/add.yaml`).
+
+## Ajuste pós-playtest (2026-12-09)
+
+Dono aprovou o resto no playtest e pediu: a aba da Loja se chama **VIP**, não "Gemas". A moeda continua Gema.
+- Rótulo da aba (`sections.js`, `main.jsx`), título da página, "aba VIP" em telas, Manual, erro da API e a nota
+  2026-12-08.7 ("a Loja VIP virou uma aba da Loja").
+- `check_manual`, `check_menu`, `check_guide`, `check_wheel`, `check_shop`, `vite build`, `test_vip_shop` e
+  `test_patch_notes`: ok. Navegador: abas "Baús · VIP · Dotinha+ · Roleta", título VIP, preços em Gemas.
