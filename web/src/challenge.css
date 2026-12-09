@@ -74,14 +74,14 @@ body:has(.challenge-modal) { overflow: hidden; }
 .challenge-tools { align-items: flex-end; gap: 12px; }
 .challenge-top { display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px 12px; }
 .challenge-top > .challenge-tools { flex: 0 1 auto; align-content: center; }
-.challenge-top > .challenge-editor { flex: 1 1 420px; }
-.challenge-lineup { height: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 8px; background: var(--pedra-800); border: 2px solid var(--ouro); border-radius: var(--raio); }
-.challenge button.challenge-teamcard { display: flex; align-items: center; gap: 10px; min-height: 52px; text-align: start; }
-.challenge button.challenge-teamcard.rar-frame { border: 2px solid var(--r); }
+.challenge-top > .challenge-editor { flex: 0 1 auto; }
+.challenge-lineup { height: 100%; width: fit-content; max-width: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 4px 6px; background: var(--pedra-800); border: 1px solid var(--pedra-600); border-radius: var(--raio); }
+.challenge button.challenge-teamcard { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 2px 8px; text-align: start; }
+.challenge button.challenge-teamcard.rar-frame { border: 1px solid var(--pedra-600); }
 .challenge-teamcard > span:not(.thumb) { display: grid; }
-.challenge .challenge-teamcard-action { margin-inline-start: 8px; color: var(--ouro); font-weight: 700; }
+.challenge .challenge-teamcard-action { margin-inline-start: 4px; font-size: .8rem; color: var(--ouro); font-weight: 700; }
 .challenge-lineup.missing .challenge-teamcard { justify-content: center; min-width: 220px; font-size: 16px; }
-.challenge-tactic { flex: 1 1 200px; }
+.challenge-tactic { flex: 0 1 auto; }
 .vs-board { gap: 8px; border-top: 1px solid var(--pedra-600); padding-top: 12px; }
 .vs-heads { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
 .vs-head { display: flex; flex-wrap: wrap; align-content: flex-start; align-items: baseline; gap: 4px 12px; min-width: 0; }

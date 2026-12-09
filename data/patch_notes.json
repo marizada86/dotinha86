@@ -16,7 +16,7 @@
       "date": "2026-12-09",
       "title": "Gemas, baús temáticos, Roleta e mapa da Carreira com arte nova",
       "items": [
-        {"kind": "ajuste", "text": "O Diamante agora se chama Gema. Seu saldo continua o mesmo: 1 Diamante virou 1 Gema."},
+        {"kind": "ajuste", "text": "A moeda premium agora se chama Gema. Seu saldo continua o mesmo, um para um."},
         {"kind": "novidade", "text": "Os quatro baús temáticos têm arte própria na Loja e na abertura."},
         {"kind": "novidade", "text": "A Roleta ganhou aro, medalhão e ponteiro novos e mostra o prêmio de cada giro."},
         {"kind": "novidade", "text": "A região da Carreira se escolhe num mapa. No celular, pela lista."},

@@ -106,7 +106,7 @@ function TeamPick({ cat, card, pros, onPick, onRemove, children }) {
       {card ? (
         <button type="button" className={`challenge-teamcard${rarityFrame(card.rarity)}`} onClick={onPick}
           aria-label={`Trocar time: ${cat.team[card.card_id]?.name}, ${RARITY_LABEL[card.rarity]}`}>
-          <BuildThumbnail cat={cat} card={card} width={56} height={40} />
+          <BuildThumbnail cat={cat} card={card} width={44} height={32} />
           <span>
             <b>{cat.team[card.card_id]?.name}</b>
             <small className={count >= 2 ? "ok" : "muted"}>{count >= 2 ? `${count} pro-players do time: +${fmtPct(stats.bonusByCount[Math.min(count, 5)])}`
