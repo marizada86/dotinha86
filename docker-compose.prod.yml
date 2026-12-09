@@ -51,7 +51,7 @@ services:
     depends_on: {db: {condition: service_healthy}}
     # "app" alcança a web; "out" dá saída para a internet (o login OIDC fala com a Central do lado do servidor)
     networks: [db, app, out]
-    healthcheck: {test: ["CMD", "python", "-c", "import urllib.request,sys;sys.exit(0 if urllib.request.urlopen(urllib.request.Request('http://127.0.0.1:8000/api/health',headers={'Host':'api'}),timeout=5).status==200 else 1)"], interval: 15s, timeout: 10s, retries: 3, start_period: 600s}
+    healthcheck: {test: ["CMD", "python", "-c", "import urllib.request,sys;sys.exit(0 if urllib.request.urlopen(urllib.request.Request('http://127.0.0.1:8000/api/health',headers={'Host':'api'}),timeout=5).status==200 else 1)"], interval: 15s, timeout: 10s, retries: 3, start_period: 900s}
 
   # carteira (rc6b): só com DOTA86_WALLET_ENABLED=1 e --profile wallet
   worker:
