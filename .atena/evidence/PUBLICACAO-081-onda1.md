@@ -62,3 +62,14 @@ Colar o aviso `AVISO-para-o-site-gema-20261209-r1.md` na conversa do site (só t
 Conferência em tela do dota86-dev com o `b986327e93ba` no ar: "tudo certo". Cobriu a Onda 1 (nota `2026-12-09.2`, Gema no texto, Loja, Roleta, mapa da Carreira, telas vazias),
 o combate novo (Manual, Guia, preparação do desafio, mapa com escada/T3/barraca/ancient, log da luta, preços, Competitivo) e a ausência do Feed (aba, nota e seção do Manual).
 Ondas 1 e 3 do PLAN-DOTA86-081 **aceitas**. Fica para o próximo pacote: ajuste da área do time na preparação (`181b241`) e a nota `2026-12-09.2` sem "Diamante".
+
+## Publicação do `32c4db817065` com o Mercado e o Feed ligados (pelo dono, 2026-12-09)
+- 22:54:27 UTC: `PASS dota86-dev atualizado: b986327e93ba -> 32c4db817065`. Log: `~/atena-ops/dota86-dev-atualizar-20261209T224531Z.log`.
+- Pacote do commit `32c4db8`: área do time na preparação menor e sem contorno amarelo (`181b241`), nota `2026-12-09.2` sem "Diamante", nota `2026-12-09.3` do Feed.
+- Antes (passo 1 do roteiro): `DOTA86_MARKET_ENABLED=1`, `DOTA86_MARKET_PILOT_IDS=*` e `DOTA86_MARKET_FEED_ON=1` em `secrets/api.env`, com cópia. No dota86-dev elas estavam sem valor (Mercado desligado).
+  Decisão do dono: liberar para **todos com conta logada**. Abre Trocas, vitrine, Leilão e o Feed de drops.
+- `printenv` na API depois da publicação: `1`, `*`, `1`.
+- Backup `dota86_dev-20261209T224614Z.dump` (1.117.642 bytes; restaurado: auth_user=10, django_migrations=78; offsite ok, 51 no Drive). "No migrations to apply"; rollback não restauraria o banco.
+- Troca de api e web de 22:47:10 a ~22:54:13 (~7 min, aquecimento do `warm_index`), sem rollback. API, web e worker saudáveis; sondas públicas ok.
+- Reversão: as três chaves em `0` e recriar a API (e, para voltar a imagem, `DOTA86_COMMIT=b986327e93ba`; sem migração, não restaurar o dump).
+- Falta: retorno dos playtesters; conferir em tela, logado, a área do time menor e o Feed.
