@@ -79,6 +79,10 @@ ele for um valor de desenvolvimento ou se `DOTA86_PUBLIC_URL` não for `https://
 | `DOTA86_WALLET_PROJECTOR_SECRET` | **sim** | — | gerada (rc6b) | ≥ 32 caracteres; obrigatória com a carteira ligada |
 | `DOTA86_ART` | | `procedural` | `official` | `official` liga imagens oficiais e fotos dos pros (vêm do pacote de arte); no beta aberto volta a `procedural` |
 | `DOTA86_WARM_CACHES` | | `0` | `1` | aquece o índice dos bots ao subir (grava em `/tmp`) |
+
+Com o combate novo (`DOTA86_COMBAT_V2`) o índice de força leva ~10 s por deck e alguns minutos para os 25 bots. Antes de subir o servidor, rode
+`python manage.py warm_index` (grava o cache dos bots em `/tmp`) e, ao ligar a chave com defesas já salvas, `python manage.py warm_index --reindex`.
+O índice de cada deck fica guardado por motor e retrato (`pvp.deck_index`), então salvar defesa e batalhar não recalculam o que já foi medido.
 | `DOTA86_METRICS_TOKEN` | **sim** | vazio = **desligado** | gerado (ver "Métricas agregadas") | liga `GET /api/internal/metrics/v1`; ≥ 32 bytes, só por variável de ambiente |
 | `DOTA86_METRICS_ENV` | | `dev` | `dev` | ambiente que esta instância é (`dev`, `staging` ou `prod`); a consulta com outro `env` leva 400 `bad_env` |
 | `DOTA86_BUILD_ID` | | vazio | commit curto do pacote | opcional; sai como `build_id` no envelope (só `A-Z a-z 0-9 . _ -`, até 40 caracteres) |

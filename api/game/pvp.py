@@ -16,6 +16,8 @@ from __future__ import annotations
 import json
 import os
 import tempfile
+import threading
+from collections import OrderedDict
 from datetime import timedelta
 from functools import lru_cache
 from pathlib import Path
@@ -94,6 +96,63 @@ def bot_indexes() -> dict[int, float]:
     return data
 
 
+# Índice de um deck (PLAN-075): com o combate novo a conta leva ~10 s, então fica guardada por (motor+catálogo, retrato do
+# deck). O índice não depende de desgaste nem de seed do servidor, só do retrato. Memória do processo + arquivo no diretório
+# temporário (os dois processos do gunicorn e as subidas seguintes se aproveitam); qualquer mudança no motor ou nos bots
+# troca a impressão digital e, com ela, o arquivo.
+DECK_INDEX_MAX = 4000
+_deck_index: OrderedDict = OrderedDict()
+_deck_index_lock = threading.Lock()
+_deck_index_loaded: str | None = None
+
+
+def _deck_index_file() -> Path:
+    v = fingerprint.versions()
+    return BOT_INDEX_DIR / f"dota86-deck-index-{v['engine']}-{v['catalog']}.json"
+
+
+def _deck_index_load(f: Path) -> None:
+    global _deck_index_loaded
+    if _deck_index_loaded == str(f):
+        return
+    _deck_index.clear()
+    try:
+        _deck_index.update({str(k): float(v) for k, v in json.loads(f.read_text(encoding="utf-8")).items()})
+    except (OSError, ValueError, AttributeError):
+        pass
+    _deck_index_loaded = str(f)
+
+
+def deck_index(cat, lineup) -> float:
+    """Índice de força do deck, da memória quando o mesmo retrato já foi medido neste motor."""
+    key = snapshot_hash(lineup_to_json(lineup))
+    f = _deck_index_file()
+    with _deck_index_lock:
+        _deck_index_load(f)
+        if key in _deck_index:
+            _deck_index.move_to_end(key)
+            return _deck_index[key]
+    value = ST.strength_index(cat, lineup)                 # fora do trinco: são ~10 s de CPU
+    with _deck_index_lock:
+        _deck_index[key] = value
+        while len(_deck_index) > DECK_INDEX_MAX:
+            _deck_index.popitem(last=False)
+        try:                                               # grava inteiro ou nada
+            tmp = f.with_suffix(f".{os.getpid()}.tmp")
+            tmp.write_text(json.dumps(_deck_index), encoding="utf-8")
+            os.replace(tmp, f)
+        except OSError:
+            pass
+    return value
+
+
+def deck_index_clear() -> None:
+    global _deck_index_loaded
+    with _deck_index_lock:
+        _deck_index.clear()
+        _deck_index_loaded = None
+
+
 def _summary(lu) -> dict:
     """O que o desafiante vê do oponente antes de desafiar: time, tática, heróis (SPEC-008 §3) e pro-players com
     nível (pedido do dono em 2026-12-07)."""
@@ -111,7 +170,7 @@ def set_defense(player_id: int, deck_id: int) -> DefenseDeck:
         raise GameError("Deck inexistente")
     lu, _ = S._lineup(p, deck.tactic, deck.team_card_id, deck.slots)
     snap = lineup_to_json(lu)
-    index = ST.strength_index(S.catalog(), lu)
+    index = deck_index(S.catalog(), lu)
     d, _ = DefenseDeck.objects.update_or_create(player=p, defaults={
         "deck": deck, "snapshot": snap, "snapshot_hash": snapshot_hash(snap), "index": index,
         "market_card_ids": sorted(card_id for card_id in deck.card_ids() if card_id is not None)})
@@ -146,7 +205,7 @@ def reindex_defenses() -> int:
     cat, n = S.catalog(), 0
     for d in DefenseDeck.objects.all().iterator():
         DefenseDeck.objects.filter(pk=d.pk).update(                      # update: não mexe em `updated` (inatividade)
-            index=ST.strength_index(cat, lineup_from_json(d.snapshot)))
+            index=deck_index(cat, lineup_from_json(d.snapshot)))
         n += 1
     Rating.objects.update(offer={}, offer_at=None)
     return n
@@ -185,7 +244,7 @@ def opponents(player_id: int, deck_id: int | None, refresh: bool = False) -> dic
         raise GameError("Escolha o deck com que vai desafiar")
     cat = S.catalog()
     lu, _ = S._lineup(p, deck.tactic, deck.team_card_id, deck.slots)
-    my_index = ST.strength_index(cat, lu)
+    my_index = deck_index(cat, lu)
     found = ST.find_opponents(my_index, _candidates(p), S._rng)
     entries = []
     defenses = {d.player_id: d for d in DefenseDeck.objects.filter(player_id__in=found["opponents"])
@@ -242,7 +301,7 @@ def battle(player_id: int, deck_id: int, kind: str, opp_id: int) -> Match:
     S.require_out_of_defense(p, deck.card_ids())
     repaired = 0 if casual else S.run_auto_repair(p, deck)
     lu, mapping = S._lineup(p, deck.tactic, deck.team_card_id, deck.slots)
-    my_index = ST.strength_index(cat, lu)
+    my_index = deck_index(cat, lu)
     if human:
         defense = DefenseDeck.objects.select_for_update().filter(player_id=opp_id).first()
         if defense is None:

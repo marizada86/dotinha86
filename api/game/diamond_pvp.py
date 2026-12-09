@@ -15,7 +15,7 @@ from dota86.replay_view import swap_sides
 from dota86.snapshot import lineup_from_json, lineup_to_json
 
 from . import diamonds as D
-from . import market, services as S, vip_shop as VS
+from . import market, pvp, services as S, vip_shop as VS
 from .models import ChatMember, DiamondDuel, Player
 
 logger = logging.getLogger(__name__)
@@ -90,7 +90,7 @@ def _lineup(player, deck_id):
     S.require_out_of_defense(player, deck.card_ids())
     lineup, _ = S._lineup(player, deck.tactic, deck.team_card_id, deck.slots)
     cards = sorted(i for i in deck.card_ids() if i is not None)       # para reconferir a defesa no início
-    return {**lineup_to_json(lineup), "cards": cards}, strength.strength_index(S.catalog(), lineup)
+    return {**lineup_to_json(lineup), "cards": cards}, pvp.deck_index(S.catalog(), lineup)
 
 
 @transaction.atomic

@@ -37,6 +37,10 @@ Atena, vamos continuar o Dotinha86. Leia este contexto antes de qualquer ação.
   ficam ~7x mais lentos). Perfil: sem ponto quente unico (resolve 5 s de 7: luta 2, poder 1,5, economia 1, itemfx 0,5; 32 lutas por partida
   contra 25). Cortei o desperdicio sem mudar resultado (memoria do inventario em `_SideState.active` e do poder por nivel em `_Game.power`):
   13,1 s → 10,4 s por deck (-20%), indices identicos nos 18 decks de referencia, 401 testes passam. Ainda ~5x mais lento que desligada.
+- **Cache do indice do deck e `warm_index` (2026-12-09):** `pvp.deck_index(cat, lu)` guarda o indice por (motor+catalogo, retrato) em memoria e em
+  `/tmp`; usado em salvar defesa, lista de oponentes, batalha, diamond_pvp e `reindex_defenses`. Comando `manage.py warm_index [--reindex]`
+  para rodar no deploy antes de subir (documentado em `DEPLOY.md`). **Falta, com sua autorizacao:** chamar o comando no `CMD`/entrada do
+  `Dockerfile.api` (hoje so documentado).
 - **Pendencias:** recalibrar escala do indice e reduzir o custo dele com a chave ligada; Guia sem tarefa nova para o combate novo; regra de item quebrado (D26) nao existe no meio da partida.
 - **Falta, com autorizacao propria:** ligar a chave, push, pacote e publicacao. Ambiente do playtest: `.atena/generated/combate-075.yml` (porta 5195).
 
