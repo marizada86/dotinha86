@@ -88,6 +88,7 @@ class _Game:
         self.win_last = (W.FULL_HP, {s: [] for s in SIDES}, dict(self.kill_total), dict(self.win_power))
         self.win_shops: dict = {}
         self._power: dict = {}                                     # só muda quando há loja
+        self._leveled: dict = {}                                   # poder já multiplicado pelo nível (muda com a loja ou o nível)
         self.stats = {s: {p: {"kills": 0, "deaths": 0, "assists": 0, "hero_damage": 0.0, "tower_damage": 0.0}
                           for p in R.POSITIONS} for s in SIDES}
         self.eco = Economy(self) if catalog.combat_v2 else None    # SPEC-DOTA86-075-C
@@ -116,7 +117,13 @@ class _Game:
             if explain:
                 return self.leveled(side, pos, sp)
             self._power[key] = sp
-        return self.leveled(side, pos, self._power[key])
+        if self.eco is None:
+            return self._power[key]
+        lkey = (key, self.eco.level(side, pos))
+        hit = self._leveled.get(lkey)
+        if hit is None or hit[0] is not self._power[key]:
+            hit = self._leveled[lkey] = (self._power[key], self.leveled(side, pos, self._power[key]))
+        return hit[1]
 
     def leveled(self, side, pos, sp):
         """No combate novo o nível do herói na partida entra no poder."""

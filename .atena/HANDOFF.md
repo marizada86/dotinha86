@@ -31,7 +31,13 @@ Atena, vamos continuar o Dotinha86. Leia este contexto antes de qualquer ação.
 - **Itens revisados (2026-12-09):** Halberd mira o inimigo com mais LETAL (`TRAVA_LETAL`), Vanguard 15% no early/mid e 10% no late
   (`TANQUE_FASE`), Pipe so imuniza contra EXPLODE e AREA (`IMUNE_SPLASH`); os outros 10 ficaram como estavam
   (`vault/drafts/REVISAO-ITENS-CHUTADOS-075-r1.md`).
-- **Pendencias:** indice de forca sem medir com a chave ligada; Guia sem tarefa nova para o combate novo; regra de item quebrado (D26) nao existe no meio da partida.
+- **Indice de forca com a chave ligada (medido 2026-12-09, `tools/index_sim.py`, seed 86, 500 pares):** erro 0,0116 com a escala 2,2
+  (desligada: 0,0073; limite 0,01); melhor escala 2,74 ainda da 0,0108. Segue prevendo (maior indice vence 82% com diferenca 3-6, 95% em 6-12),
+  mas mais ruidoso. Nao mexi na escala (calibrar fica para depois). **Custo: ~13 s por deck contra ~2 s** (o indice dos 25 bots e o de cada deck salvo
+  ficam ~7x mais lentos). Perfil: sem ponto quente unico (resolve 5 s de 7: luta 2, poder 1,5, economia 1, itemfx 0,5; 32 lutas por partida
+  contra 25). Cortei o desperdicio sem mudar resultado (memoria do inventario em `_SideState.active` e do poder por nivel em `_Game.power`):
+  13,1 s → 10,4 s por deck (-20%), indices identicos nos 18 decks de referencia, 401 testes passam. Ainda ~5x mais lento que desligada.
+- **Pendencias:** recalibrar escala do indice e reduzir o custo dele com a chave ligada; Guia sem tarefa nova para o combate novo; regra de item quebrado (D26) nao existe no meio da partida.
 - **Falta, com autorizacao propria:** ligar a chave, push, pacote e publicacao. Ambiente do playtest: `.atena/generated/combate-075.yml` (porta 5195).
 
 ## Estado em 2026-12-09: Entrega visual do zip de 09/12 (PLAN-DOTA86-079; era 077, renumerado por choque com o PLAN-077 de farm por herói)

@@ -88,6 +88,7 @@ class _SideState:
     def __init__(self, lineup: Lineup, catalog: Catalog | None = None):
         self.lineup = lineup
         self.catalog = catalog
+        self._active: dict = {}               # memória de `active` (a linha de montagem não muda durante a partida)
         pos = [s.position for s in lineup.slots]
         self.gold = {p: float(R.STARTING_GOLD) for p in pos}
         self.earned = {p: float(R.STARTING_GOLD) for p in pos}
@@ -104,7 +105,12 @@ class _SideState:
     def active(self, slot, phase):
         pos = slot.position
         o = {queue: self.owned[pos][queue] - self.gone[pos][queue] for queue in R.BUILD_LISTS}
-        return inventory(slot, phase, o["starting"], o["items"], o["mid_items"], self.catalog)
+        # o inventário só muda quando o herói compra, vende ou consome; a luta o pede dezenas de vezes por partida
+        key = (pos, phase, frozenset(o["starting"]), frozenset(o["items"]), frozenset(o["mid_items"]))
+        hit = self._active.get(key)
+        if hit is None:
+            hit = self._active[key] = inventory(slot, phase, o["starting"], o["items"], o["mid_items"], self.catalog)
+        return list(hit)
 
 
 def _side_power(catalog, st: _SideState, positions, phase, explain: bool = False):
